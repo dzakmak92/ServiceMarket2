@@ -118,14 +118,25 @@ async def user_handover(user_id: str, _: dict = Depends(require_admin)):
     """Where a business came from (migration 102): the prospect, the campaign
     and the invite that opened its account, the demo kept for its website,
     and what it did with the pre-filled fields at onboarding. Null for an
-    account that was not opened through an invite."""
+    account that was not opened through an invite; such an account may
+    still have been linked to a prospect by hand in the Prospector
+    (`linked_prospect`). A malformed id or a database before migration 102
+    has no origin; any other failure is a 500, so the screen can say so
+    instead of showing "no invite"."""
+    import uuid as _uuid
     from services import prospect_sales
     try:
-        h = await prospect_sales.handover_for(pg, user_id)
-    except Exception:  # noqa: BLE001 — a malformed id, or migration 102 not applied
-        h = None
+        user_id = str(_uuid.UUID(user_id))
+    except ValueError:
+        return {"handover": None, "linked_prospect": None}
+    linked = await pg.fetchrow(
+        "select id::text as id, ref_code, name, status, linked_at from prospects "
+        "where user_id = $1::uuid order by linked_at desc nulls last limit 1", user_id)
+    if not await prospect_sales.ready(pg):
+        return {"handover": None, "linked_prospect": linked}
+    h = await prospect_sales.handover_for(pg, user_id)
     if not h:
-        return {"handover": None}
+        return {"handover": None, "linked_prospect": linked}
     demo = None
     if h.get("demo_id"):
         demo = await pg.fetchrow(
@@ -145,7 +156,7 @@ async def user_handover(user_id: str, _: dict = Depends(require_admin)):
         trade_req = dict(req)
         trade_req["labels"] = {k: trades.LABELS.get(k, k)
                                for k in {*req["requested_trades"], *req["current_trades"]}}
-    return {"handover": {
+    return {"linked_prospect": linked, "handover": {
         "prospect": prospect, "prospect_ref": h.get("prospect_ref"),
         "campaign": ({"id": h.get("campaign_id"), "code": h.get("campaign_code"), "name": h.get("campaign_name")}
                      if h.get("campaign_code") else None),
@@ -251,7 +262,20 @@ async def decide_trade_request(request_id: str, body: TradeDecisionIn,
             "decision_note = $4, decided_at = now() where id = $1 returning *",
             req["id"], "approved" if body.approve else "declined", admin_id, note)
     names = ", ".join(trades.LABELS.get(t, t) for t in row["requested_trades"])
-    if body.approve:
+    if row.get("source") == "invite":
+        # The trade came with the invite (migration 102): the business never
+        # filed a request, so it is not told about "its request".
+        added = ", ".join(trades.LABELS.get(t, t) for t in row["requested_trades"]
+                          if t not in (row["current_trades"] or []))
+        if body.approve:
+            title = "Gewerk bestätigt"
+            text = f"Das Gewerk aus Ihrer Einladung ist bestätigt: {added}. Ihre Gewerke: {names}."
+        else:
+            title = "Gewerk aus der Einladung nicht bestätigt"
+            text = (f"Das Gewerk aus Ihrer Einladung ({added}) konnten wir nicht bestätigen."
+                    + (f" Begründung: {note}" if note else "")
+                    + " Eine Änderung beantragen Sie in den Einstellungen unter Gewerk mit Ihrem Gewerbeschein.")
+    elif body.approve:
         title, text = "Gewerk freigegeben", f"Ihr Antrag ist freigegeben. Ihre Gewerke: {names}."
     else:
         title = "Gewerk-Antrag abgelehnt"

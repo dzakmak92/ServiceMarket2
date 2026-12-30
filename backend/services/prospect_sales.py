@@ -148,15 +148,28 @@ def _norm(v: Any) -> str:
     return re.sub(r"\s+", " ", str(v or "")).strip().casefold()
 
 
-def prefill_result(prefill: dict, submitted: dict) -> dict:
+def prefill_result(prefill: dict, submitted: dict, confirmed: Optional[Iterable[str]] = None) -> dict:
     """What the business did with each pre-filled field at onboarding:
-    accepted (kept as offered), edited, or cleared."""
-    out = {}
+    accepted (kept as offered and confirmed field by field), unconfirmed
+    (sent back unchanged without its confirmation: an API client or an older
+    app), edited, or cleared. `changed_to` keeps the new value of an edited
+    field for the admin view."""
+    ok = set(confirmed or ())
+    out: dict = {}
+    changed: dict = {}
     for k in PREFILL_FIELDS:
         if not prefill.get(k):
             continue
         got = _norm(submitted.get(k))
-        out[k] = "cleared" if not got else "accepted" if got == _norm(prefill[k]) else "edited"
+        if not got:
+            out[k] = "cleared"
+        elif got == _norm(prefill[k]):
+            out[k] = "accepted" if k in ok else "unconfirmed"
+        else:
+            out[k] = "edited"
+            changed[k] = _txt(submitted.get(k), 500)
+    if changed:
+        out["changed_to"] = changed
     return out
 
 
@@ -213,17 +226,30 @@ async def handover(con, pid: str, user_id: str, email: str) -> None:
         "on conflict (user_id) do nothing",
         user_id, pid, p["ref_code"], p["campaign_id"], p["campaign_code"], p["campaign_name"],
         p["invite_created_at"], demo, json.dumps(prefill_of(p)), prospect_trades(p["category_key"]))
-    # The business is a customer now: no campaign writes to it again.
+    # The business is a customer now: no campaign writes to it again. Only
+    # the campaign the invite came from counts it as answered and won; every
+    # other campaign it is in just ends for it ('ended', reason customer), so
+    # a draft or a campaign that never reached it shows no contact, answer
+    # or customer it did not produce (cmp.funnel).
     rows = await con.fetch(
-        "update campaign_recipients set state = 'customer', ended_reason = 'customer', "
-        "replied_at = coalesce(replied_at, now()), updated_at = now() "
+        "update campaign_recipients set "
+        "state = case when campaign_id = $2::uuid then 'customer' else 'ended' end, "
+        "ended_reason = 'customer', "
+        "replied_at = case when campaign_id = $2::uuid then coalesce(replied_at, now()) else replied_at end, "
+        "updated_at = now() "
         "where prospect_id = $1::uuid and state not in ('customer', 'removed') "
-        "returning id::text as id, campaign_id::text as campaign_id", pid)
+        "and (campaign_id = $2::uuid or state <> 'ended') "
+        "returning id::text as id, campaign_id::text as campaign_id, state", pid, p["campaign_id"])
     for r in rows:
+        won = r["state"] == "customer"
         await con.execute(
             "insert into campaign_events (campaign_id, recipient_id, kind, outcome, body) "
-            "values ($1::uuid, $2::uuid, 'customer', 'account_opened', $3)",
-            r["campaign_id"], r["id"], f"{p['name']}: Konto über die Einladung eröffnet")
+            "values ($1::uuid, $2::uuid, $3, $4, $5)",
+            r["campaign_id"], r["id"], "customer" if won else "state",
+            "account_opened" if won else "account_opened_elsewhere",
+            f"{p['name']}: Konto über die Einladung eröffnet" if won else
+            f"{p['name']}: Konto eröffnet (Einladung aus einer anderen Kampagne oder dem Prospector) – "
+            "endet hier ohne Zählung als Kunde")
 
 
 async def handover_for(db, user_id: str) -> Optional[dict]:
@@ -239,3 +265,75 @@ async def handover_for(db, user_id: str) -> Optional[dict]:
             row[k] = json.loads(row[k])
     row["trades"] = list(row.get("trades") or [])
     return row
+
+
+# ── The trade taken from the prospect waits for the admin ──────────────
+# Wherever a business first names its trades (the onboarding, or the first
+# choice in Settings while none is stored), the ones its invite took from
+# the prospect go into a trade_change_requests row with source 'invite',
+# decided in the existing approval flow. The admins are told at once.
+
+INVITE_TRADE_NOTE = "Gewerk aus Ihrer Einladung – wird von uns bestätigt."
+
+
+async def invite_trades(con, user_id: str) -> Optional[list[str]]:
+    """The catalogue trades this account's invite took from the prospect;
+    None for an account not opened through an invite."""
+    if not await ready(con):
+        return None
+    row = await con.fetchrow("select trades from account_handovers where user_id = $1::uuid", user_id)
+    return list(row["trades"] or []) if row else None
+
+
+async def request_invite_trades(con, pro_id, own: list[str], pending: list[str],
+                                licence_ref: Optional[str] = None) -> bool:
+    """In `con`'s transaction: the request for the trades taken from the
+    prospect. False when one is already open (nothing changes then)."""
+    from services import trades as trade_svc
+    done = await con.fetchval(
+        "insert into trade_change_requests (pro_id, current_trades, requested_trades, licence_ref, "
+        "note, source) values ($1, $2, $3, $4, $5, 'invite') on conflict do nothing returning 1",
+        pro_id, own, trade_svc.clean([*own, *pending]), licence_ref, INVITE_TRADE_NOTE)
+    return bool(done)
+
+
+async def notify_invite_trade(db, user_id: str, pending: list[str]) -> None:
+    """Tell every admin, in the bell and by mail when a mailer is set up, that
+    an invited business waits for its trade: until it is confirmed, the
+    business has no catalogue and no calculator for it. Best effort, after
+    the request is stored."""
+    import logging
+    from auth import ADMIN_EMAILS
+    from services import mailer
+    from services import trades as trade_svc
+    log = logging.getLogger(__name__)
+    try:
+        who = await db.fetchrow(
+            "select coalesce(nullif(p.business_name, ''), u.name, u.email::text) as name "
+            "from users u left join pro_profiles p on p.user_id = u.id where u.id = $1::uuid", user_id)
+        admins = await db.fetch(
+            "select u.id, u.email::text as email, u.name from users u "
+            "where u.deleted_at is null and (u.role = 'admin' or (u.is_email_verified "
+            "and lower(u.email::text) = any($1::text[])))", sorted(ADMIN_EMAILS))
+    except Exception:  # noqa: BLE001
+        log.exception("invite trade: admin lookup failed")
+        return
+    business = (who and who["name"]) or "Ein Betrieb"
+    names = ", ".join(trade_svc.LABELS.get(t, t) for t in pending)
+    title = f"Gewerk bestätigen: {business} (Einladung)"[:200]
+    body = (f"{business} hat sich über eine Einladung registriert und wartet auf die Bestätigung des "
+            f"Gewerks {names}. Bis dahin hat der Betrieb dafür keinen Katalog und keine Kalkulation.")[:1000]
+    for a in admins:
+        if str(a["id"]) == str(user_id):
+            continue
+        try:
+            await db.execute(
+                "insert into notifications (user_id, kind, title, body, link_to) "
+                "values ($1, 'trade_request', $2, $3, '/admin?tab=trades')", a["id"], title, body)
+        except Exception:  # noqa: BLE001
+            log.exception("invite trade: notification failed")
+        if mailer.configured():
+            try:
+                await mailer.send(to=a["email"], subject=title, text=f"{mailer.greeting(a['name'])}\n\n{body}\n")
+            except Exception:  # noqa: BLE001
+                log.exception("invite trade: mail failed")

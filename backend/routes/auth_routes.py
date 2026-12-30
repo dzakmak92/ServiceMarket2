@@ -26,7 +26,7 @@ from auth import (JWT_ALGORITHM, clear_auth_cookies, get_current_user,
                   verify_password)
 from db import pg
 from repositories import ownership
-from routes.profile_routes import clean_vat_id
+from routes.profile_routes import clean_vat_id, clean_website
 from services import email_verification, mailer, prospect_sales, trades
 from services.epc_qr import is_valid_iban, normalize_iban
 
@@ -178,6 +178,10 @@ class OnboardingIn(BaseModel):
     # The business's own website (migration 102). Asked only when the invite
     # pre-filled one; optional like the phone.
     website: Optional[str] = Field(default=None, max_length=500)
+    # The pre-filled fields (migration 102) the business confirmed one by
+    # one. A field sent back unchanged without its confirmation is recorded
+    # as "unconfirmed", not as accepted.
+    prefill_confirmed: Optional[list[str]] = Field(default=None, max_length=20)
     turnstile_token: Optional[str] = None
     # The tax-status step (migration 097). The form requires the answer;
     # the API keeps it optional, like the documents above, so an older
@@ -196,15 +200,7 @@ class OnboardingIn(BaseModel):
     @field_validator("website")
     @classmethod
     def _website(cls, v: Optional[str]) -> Optional[str]:
-        v = (v or "").strip()
-        if not v:
-            return None
-        if any(ch.isspace() for ch in v) or "." not in v:
-            raise PydanticCustomError(
-                "website_format",
-                "Bitte eine Website-Adresse wie www.beispiel.at eingeben oder leer lassen. "
-                "(Not a website address.)")
-        return v
+        return clean_website(v) or None
 
     @field_validator("tax_number")
     @classmethod
@@ -797,11 +793,12 @@ async def my_handover(user: dict = Depends(get_current_user)):
     Prospector invite (migration 102): only the caller's own, and only plain
     business data (prospect_sales.PREFILL_FIELDS). `trades` are the catalogue
     trades taken from the prospect: chosen again at onboarding, they wait for
-    the admin's confirmation. Null for every other account."""
-    try:
-        h = await prospect_sales.handover_for(pg, user["id"])
-    except Exception:  # noqa: BLE001 — migration 102 not applied: nothing to pre-fill
-        h = None
+    the admin's confirmation. Null for every other account, and before
+    migration 102; any other failure is a 500, so the page can say so and not
+    pretend there was no invite."""
+    if not await prospect_sales.ready(pg):
+        return {"handover": None}
+    h = await prospect_sales.handover_for(pg, user["id"])
     if not h:
         return {"handover": None}
     return {"handover": {
@@ -813,44 +810,41 @@ async def my_handover(user: dict = Depends(get_current_user)):
 
 
 async def _apply_handover(con, user_id: str, pro_id, data: "OnboardingIn",
-                          chosen: list[str], licence_ref: Optional[str]) -> Optional[list[str]]:
+                          chosen: list[str], licence_ref: Optional[str]) -> tuple[Optional[list[str]], list[str]]:
     """The onboarding of an account opened through an invite (migration 102):
     records what the business did with each pre-filled field and keeps the
     trades taken from the prospect off until the admin confirms them, as a
     trade_change_requests row (source 'invite') in the existing approval
-    flow. Returns the trades to switch on now, or None when nothing differs
-    from an ordinary onboarding."""
+    flow. Returns the trades to switch on now (None when nothing differs
+    from an ordinary onboarding) and the trades left waiting."""
     if not await prospect_sales.ready(con):
-        return None
+        return None, []
     h = await con.fetchrow(
         "select id, prospect_id::text as prospect_id, prefill, trades from account_handovers "
         "where user_id = $1::uuid and confirmed_at is null for update", user_id)
     if not h:
-        return None
+        return None, []
     prefill = h["prefill"] if isinstance(h["prefill"], dict) else json.loads(h["prefill"] or "{}")
     own, pending = prospect_sales.split_trades(chosen, h["trades"] or [])
     result = prospect_sales.prefill_result(prefill, {
         "company_name": data.company_name, "address": data.address, "postal_code": data.postal_code,
-        "city": data.city, "country": data.country, "phone": data.phone, "website": data.website})
+        "city": data.city, "country": data.country, "phone": data.phone, "website": data.website},
+        data.prefill_confirmed)
     result["trades"] = {"offered": list(h["trades"] or []), "pending": pending, "own": own}
     await con.execute(
         "update account_handovers set result = $2::jsonb, confirmed_at = now() where id = $1",
         h["id"], json.dumps(result))
     if pending:
-        await con.execute(
-            "insert into trade_change_requests (pro_id, current_trades, requested_trades, licence_ref, "
-            "note, source) values ($1, $2, $3, $4, $5, 'invite')",
-            pro_id, own, trades.clean([*own, *pending]), licence_ref,
-            "Gewerk aus der Einladung (Prospector) übernommen – vom Admin zu bestätigen.")
+        await prospect_sales.request_invite_trades(con, pro_id, own, pending, licence_ref)
     if h["prospect_id"]:
-        kept = sum(1 for v in result.values() if v == "accepted")
-        n = sum(1 for k, v in result.items() if k != "trades")
+        fields = [k for k in prospect_sales.PREFILL_FIELDS if k in result]
+        kept = sum(1 for k in fields if result[k] == "accepted")
         await con.execute(
             "insert into prospect_activities (prospect_id, kind, outcome, body) "
             "values ($1::uuid, 'status', 'onboarding_done', $2)", h["prospect_id"],
-            f"Onboarding finished: {kept} of {n} pre-filled fields accepted as offered"
+            f"Onboarding finished: {kept} of {len(fields)} pre-filled fields confirmed as offered"
             + (f"; trade waiting for the admin: {', '.join(pending)}" if pending else ""))
-    return own if pending else None
+    return (own if pending else None), pending
 
 
 @router.post("/onboarding")
@@ -1010,7 +1004,7 @@ async def onboarding(data: OnboardingIn, request: Request,
         # 'invite'); only the business's own choice is switched on now.
         # A profile whose trades are already set keeps them: then nothing is
         # taken from the prospect at all.
-        invited = await _apply_handover(
+        invited, waiting = await _apply_handover(
             con, user["id"], prof["id"], data,
             trades.chosen(prof["service_categories"]) if prof["enabled_trades"] is None else [],
             licence_file_id)
@@ -1032,4 +1026,6 @@ async def onboarding(data: OnboardingIn, request: Request,
                     "update pro_profiles set service_categories = $2 where id = $1",
                     prof["id"], fixed)
 
+    if waiting:
+        await prospect_sales.notify_invite_trade(pg, user["id"], waiting)
     return await load_user(user["id"])
