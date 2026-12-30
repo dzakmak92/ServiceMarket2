@@ -1,5 +1,6 @@
-"""Anfragen-Rechner storage (migration 093): one website calculator per
-business, and the hit rows behind its rate limit.
+"""Anfragen-Rechner storage (migrations 093, 095): one website calculator per
+business, and the hit rows behind its rate limit. `mode` (095) says what the
+widget shows: the calculator, a plain contact form, or both.
 
 Every accessor is scoped: by `pro_id` for the settings page, by the public
 key for the widget. A public key resolves to exactly one calculator and so
@@ -12,9 +13,10 @@ from typing import Any, Optional
 
 from db import pg
 
+# `mode` comes from migration 095: apply it before deploying this code.
 COLUMNS = ("id, pro_id, public_key, enabled, allowed_origins, job_keys, headline, "
            "privacy_url, accent, contact_email, contact_phone, contact_saved_at, "
-           "created_at, updated_at")
+           "mode, created_at, updated_at")
 
 
 def new_key() -> str:

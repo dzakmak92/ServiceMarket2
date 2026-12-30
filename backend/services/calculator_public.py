@@ -9,7 +9,9 @@ own (tests/test_calculator_routes.py):
 * the gross range shown to the visitor, from the estimator's own net range;
 * the signed `estimate_ref` that records which range the visitor saw;
 * origins as the settings page stores them and as browsers send them;
-* the salted hash that stands in for the client address in the rate limit.
+* the salted hash that stands in for the client address in the rate limit;
+* the plain contact form (migration 095): which mode a widget is in, and
+  reading a contact-only enquiry (no job, no price).
 
 Nothing returned from here to the public carries a unit price, a rate key,
 a margin or an id of the business: the visitor sees a job list, questions, a
@@ -590,6 +592,22 @@ def is_phone(v: str) -> bool:
             and sum(c.isdigit() for c in v) >= 5)
 
 
+# Control characters other than tab and line breaks (Postgres refuses NUL in
+# text), and lone surrogates (not valid UTF-8): refused as a bad field, never
+# a 500.
+_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def is_clean_text(v: str) -> bool:
+    if _CONTROL.search(v):
+        return False
+    try:
+        v.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
 def read_contact(body: dict) -> dict:
     """The contact fields, trimmed and checked. Raises AnswerError with the
     field at fault: contact_required, invalid_contact or consent_required."""
@@ -598,7 +616,7 @@ def read_contact(body: dict) -> dict:
         v = body.get(k)
         if v is None:
             continue
-        if not isinstance(v, str):
+        if not isinstance(v, str) or not is_clean_text(v):
             raise AnswerError("invalid_contact", k, "Bitte die Kontaktangaben prüfen.")
         v = v.strip() if k == "message" else " ".join(v.split())
         if len(v) > limit:
@@ -621,6 +639,56 @@ def read_contact(body: dict) -> dict:
         raise AnswerError("consent_required", "consent",
                           "Bitte der Verarbeitung Ihrer Angaben zustimmen.")
     return out
+
+
+# ── Contact-only enquiry (migration 095) ──────────────────────────────
+# What the widget shows: the calculator, a plain contact form, or both. An
+# unknown or missing value is read as the calculator. The repository selects
+# the `mode` column, so migration 095 must be applied before this code runs.
+MODES = ("calculator", "contact", "both")
+CONTACT_MESSAGE_MAX = 2000
+CONTACT_FIELDS = ("name", "email", "phone", "zip", "message")
+CONTACT_LABEL_DE = "Kontaktanfrage"
+_ZIP = re.compile(r"^[0-9A-Za-z][0-9A-Za-z -]{2,11}$")
+
+
+def mode_of(calc: Optional[dict]) -> str:
+    m = (calc or {}).get("mode")
+    return m if m in MODES else "calculator"
+
+
+def offers_calculator(mode: str) -> bool:
+    return mode in ("calculator", "both")
+
+
+def offers_contact(mode: str) -> bool:
+    return mode in ("contact", "both")
+
+
+def read_contact_message(body: dict) -> dict:
+    """The fields of the plain contact form, trimmed and checked: name,
+    e-mail and/or phone, message (required, at most CONTACT_MESSAGE_MAX
+    characters), postcode (optional), consent. Anything else the body
+    carries (street, answers, a job key) is ignored. Raises AnswerError like
+    read_contact: contact_required, invalid_contact, message_required or
+    consent_required, with the field at fault."""
+    msg = body.get("message")
+    if msg is not None and (not isinstance(msg, str) or not is_clean_text(msg)):
+        raise AnswerError("invalid_contact", "message", "Bitte die Nachricht prüfen.")
+    if isinstance(msg, str) and len(msg.strip()) > CONTACT_MESSAGE_MAX:
+        raise AnswerError("invalid_contact", "message",
+                          f"Die Nachricht ist zu lang (höchstens {CONTACT_MESSAGE_MAX} Zeichen).")
+    out = read_contact({k: body.get(k) for k in CONTACT_FIELDS} | {"consent": body.get("consent")})
+    if not out.get("message"):
+        raise AnswerError("message_required", "message", "Bitte schreiben Sie kurz, worum es geht.")
+    if out.get("zip") and not _ZIP.match(out["zip"]):
+        raise AnswerError("invalid_contact", "zip", "Die Postleitzahl ist nicht gültig.")
+    return out
+
+
+def contact_title(name: str) -> str:
+    """The job title of a contact enquiry: "Kontaktanfrage – Anna Muster"."""
+    return f"{CONTACT_LABEL_DE} – {name}"[:200]
 
 
 def customer_type(customer_answers: dict) -> str:
