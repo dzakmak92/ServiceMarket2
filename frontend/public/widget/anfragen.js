@@ -130,7 +130,6 @@
       reach_q: 'Fragen? {biz} direkt erreichen:',
       err_unavailable: 'Der Rechner ist derzeit nicht verfügbar.',
       err_unavailable_hint: 'Bitte nehmen Sie direkt Kontakt mit dem Betrieb auf.',
-      err_not_set: 'Der Rechner ist derzeit nicht verfügbar.',
       err_job_gone: 'Diese Leistung kann hier gerade nicht berechnet werden.',
       err_network: 'Die Verbindung hat gerade nicht geklappt. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es noch einmal.',
       err_rate: 'Gerade kamen zu viele Anfragen auf einmal. Bitte versuchen Sie es in {wait} noch einmal.',
@@ -162,7 +161,12 @@
       err_message: 'Bitte schreiben Sie kurz, worum es geht.',
       err_message_long: 'Die Nachricht ist zu lang – höchstens {max} Zeichen.',
       err_zip: 'Bitte eine gültige Postleitzahl angeben, z. B. 1100.',
-      err_form_unavailable: 'Das Kontaktformular ist derzeit nicht verfügbar.'
+      err_form_unavailable: 'Das Kontaktformular ist derzeit nicht verfügbar.',
+      // Mode not known yet (first visit, /config not answered): no price or
+      // calculator wording, the Betrieb may have chosen to show no prices.
+      n_form: 'Anfrageformular',
+      n_powered: 'ServiceMarket',
+      err_unavailable_any: 'Das Formular ist derzeit nicht verfügbar.'
     },
     en: {
       steps: ['Service', 'Details', 'Price', 'Contact'],
@@ -244,7 +248,6 @@
       reach_q: 'Questions? Reach {biz} directly:',
       err_unavailable: 'The calculator is not available at the moment.',
       err_unavailable_hint: 'Please contact the business directly.',
-      err_not_set: 'The calculator is not available at the moment.',
       err_job_gone: 'This service cannot be calculated here right now.',
       err_network: 'The connection did not work just now. Please check your internet connection and try again.',
       err_rate: 'Too many requests at once. Please try again in {wait}.',
@@ -276,7 +279,10 @@
       err_message: 'Please write briefly what it is about.',
       err_message_long: 'The message is too long – at most {max} characters.',
       err_zip: 'Please enter a valid postcode, e.g. 1100.',
-      err_form_unavailable: 'The contact form is not available at the moment.'
+      err_form_unavailable: 'The contact form is not available at the moment.',
+      n_form: 'Enquiry form',
+      n_powered: 'ServiceMarket',
+      err_unavailable_any: 'The form is not available at the moment.'
     }
   };
 
@@ -394,6 +400,9 @@
 
   function cacheGet(key) {
     try { var v = window.localStorage.getItem(CACHE_PREFIX + key); return v ? JSON.parse(v) : null; } catch (e) { return null; }
+  }
+  function validMode(m) {
+    return m === 'calculator' || m === 'contact' || m === 'both' ? m : null;
   }
   function cacheSet(key, val) {
     try { window.localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(val)); } catch (e) { /* private mode */ }
@@ -601,23 +610,29 @@
     this.t = TEXT[this.lang];
     var api = (host.getAttribute('data-api') || '').trim();
     this.api = (api || SCRIPT_ORIGIN).replace(/\/+$/, '');
+    var cached = cacheGet(this.key);
     this.state = {
+      // The mode from the last /config answer on this browser, or null: until
+      // it is known the widget speaks neither of prices nor of a contact form.
+      mode: validMode(cached && cached.mode),
+      // One id per form ("both" has two): a resend after a lost answer
+      // returns the same lead, a different enquiry never reuses it.
+      submissionIds: {},
       step: 'loading', config: null, jobs: [], job: null, questions: [], photos: [], qi: 0,
       answers: {}, estimate: null, estimateError: null, contact: {}, errors: {}, sending: false,
-      fatal: null, search: '', submitted: null, submissionId: null, draft: null, qerrorText: null
+      fatal: null, search: '', submitted: null, draft: null, qerrorText: null
     };
     this.interacted = false;
     this.seq = 0;
     if (!host.attachShadow) {
       // A browser without Shadow DOM gets one plain sentence, not unstyled controls.
-      host.textContent = this.t.err_unavailable;
+      host.textContent = this.unavailText();
       return;
     }
     this.root = host.attachShadow({ mode: 'open' });
     this.wrap = el('div', { class: 'w', lang: this.lang });
     this.root.appendChild(el('style', { text: STYLE }));
     this.root.appendChild(this.wrap);
-    var cached = cacheGet(this.key);
     this.applyAccent(cached && cached.accent);
     this.render();
     this.loadConfig();
@@ -735,10 +750,19 @@
     return !!e && (e.status === 403 || e.status === 404 || e.status === -1 || e.status === 401);
   };
 
+  /* "Not available" in the words of what the Betrieb chose to show. */
+  Widget.prototype.unavailText = function () {
+    var t = this.t;
+    var m = this.state.mode;
+    if (m === 'contact') return t.err_form_unavailable;
+    if (m === 'calculator') return t.err_unavailable;
+    return t.err_unavailable_any;
+  };
+
   Widget.prototype.errorText = function (e) {
     var t = this.t;
     if (!e) return t.err_server;
-    if (this.isUnavailable(e)) return t.err_unavailable;
+    if (this.isUnavailable(e)) return this.unavailText();
     if (e.status === 429) return fmt(t.err_rate, { wait: this.waitText(e) });
     if (e.status === 0) return t.err_network;
     return t.err_server;
@@ -757,18 +781,19 @@
     s.step = 'loading';
     s.fatal = null;
     this.render();
-    if (!this.key) { s.fatal = { text: this.t.err_not_set }; s.step = 'fatal'; this.render(); return; }
+    if (!this.key) { s.fatal = { text: this.unavailText() }; s.step = 'fatal'; this.render(); return; }
     var my = ++this.seq;
     this.request('GET', '/config').then(function (cfg) {
       if (my !== self.seq) return;
       cfg = cfg || {};
       s.config = cfg;
       s.jobs = (cfg.jobs || []).filter(function (j) { return j && j.key; });
-      s.mode = cfg.mode === 'contact' || cfg.mode === 'both' ? cfg.mode : 'calculator';
+      s.mode = validMode(cfg.mode) || 'calculator';
       s.formOnly = false;
       self.applyAccent(cfg.accent);
       // Remembered so that a later "not available" can still say how to reach the Betrieb.
-      cacheSet(self.key, { business: cfg.business || {}, accent: cfg.accent || null });
+      // The mode too, so that the next first paint already uses the right words.
+      cacheSet(self.key, { business: cfg.business || {}, accent: cfg.accent || null, mode: s.mode });
       if (cfg.contact_form && (s.mode === 'contact' || !s.jobs.length)) {
         // The plain contact form: contact-only, or "both" with no Leistung on offer.
         s.single = false;
@@ -777,7 +802,7 @@
         self.render();
         if (self.interacted) self.focusHeading();
       } else if (cfg.available === false || !s.jobs.length) {
-        s.fatal = { text: self.t.err_not_set, hint: self.t.err_unavailable_hint };
+        s.fatal = { text: self.unavailText(), hint: self.t.err_unavailable_hint };
         s.step = 'fatal';
         self.render();
       } else if (s.jobs.length === 1 && !cfg.contact_form) {
@@ -938,11 +963,16 @@
     var biz = this.business().name || '';
     var fatal = s.step === 'fatal';
     var plain = this.isContactFlow();
+    // Mode unknown (first visit, /config not answered or refused): neutral words only.
+    var known = !!s.mode;
+    var calc = known && !plain;
+    var loading = s.step === 'loading';
     w.appendChild(el('div', { class: 'hd' }, [
       biz && !fatal ? el('p', { class: 'biz', text: biz }) : null,
-      el('h2', { class: 'hl', text: fatal ? (biz || (plain ? t.c_form : t.calculator))
-        : (cfg.headline || (plain ? t.c_headline : t.default_headline)) }),
-      (s.step === 'pick' || (s.step === 'loading' && !plain)) ? el('p', { class: 'sub', text: t.default_sub }) : null
+      fatal ? el('h2', { class: 'hl', text: biz || (plain ? t.c_form : (s.mode === 'calculator' ? t.calculator : t.n_form)) })
+        : (loading && !known) ? null
+        : el('h2', { class: 'hl', text: cfg.headline || (plain ? t.c_headline : t.default_headline) }),
+      (s.step === 'pick' || (loading && calc)) ? el('p', { class: 'sub', text: t.default_sub }) : null
     ]));
 
     var idx = this.stepIndex();
@@ -962,7 +992,7 @@
       default: body = this.renderLoading(t.loading);
     }
     w.appendChild(body);
-    w.appendChild(el('p', { class: 'ft', text: plain ? t.c_powered : t.powered }));
+    w.appendChild(el('p', { class: 'ft', text: plain ? t.c_powered : (calc ? t.powered : t.n_powered) }));
 
     // Keep focus on the same control across a re-render (typing, ticking).
     if (prevFocusKey) {
@@ -1785,12 +1815,14 @@
     }
     // One id per enquiry, kept across retries: a resend after a lost answer
     // returns the same lead instead of creating a second one.
-    if (!s.submissionId) s.submissionId = uuid();
+    var plain = s.step === 'cform';
+    var kind = plain ? 'contact' : 'inquiry';
+    if (!s.submissionIds[kind]) s.submissionIds[kind] = uuid();
+    var sid = s.submissionIds[kind];
     var c = s.contact;
     var trim = function (v) { v = String(v || '').trim(); return v || undefined; };
-    var plain = s.step === 'cform';
     var body = plain ? {
-      submission_id: s.submissionId,
+      submission_id: sid,
       name: trim(c.name),
       email: trim(c.email),
       phone: trim(c.phone),
@@ -1801,7 +1833,7 @@
       turnstile_token: s.tsToken || undefined,
       website: c.website || ''
     } : {
-      submission_id: s.submissionId,
+      submission_id: sid,
       job_key: s.job.key,
       answers: s.answers,
       estimate_ref: (s.estimate && s.estimate.estimate_ref) || undefined,
@@ -1902,7 +1934,7 @@
     var s = this.state;
     var plain = !!(s.submitted && s.submitted.kind === 'contact');
     s.answers = {}; s.estimate = null; s.estimateError = null; s.contact = {}; s.errors = {};
-    s.submitted = null; s.submissionId = null; s.qi = 0; s.search = ''; s.draft = null;
+    s.submitted = null; s.submissionIds = {}; s.qi = 0; s.search = ''; s.draft = null;
     this.interacted = true;
     if (plain) { this.go(s.formOnly || !s.jobs.length ? 'cform' : 'pick'); return; }
     if (s.single) { s.job = null; this.pickJob(s.jobs[0]); return; }
