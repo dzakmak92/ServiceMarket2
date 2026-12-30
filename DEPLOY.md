@@ -211,18 +211,41 @@ work), and the three new routes (verify, resend, confirm prices) fail.
   Mail erneut senden" (`POST /api/auth/resend-verification`) allows 3 an
   hour and 10 a day per account (429 above). Without a mailer the link is
   not sent and nothing fails; an admin can set `users.is_email_verified`.
-- **Until confirmed**, enquiry mails to the business carry no personal data
-  of the enquirer (the in-app notice does); a website enquiry still mails
-  "new enquiry, details in the app". Admins are never asked.
+  Parallel clicks cannot get past the limit (counted and stored under a
+  per-account lock).
+- **ADMIN_EMAILS**: an address on that list counts as admin once confirmed,
+  so its link is redeemed only from a signed-in session of that same
+  account (403 `needs_session` otherwise, nothing spent). Someone who
+  registered the address with their own password therefore cannot become
+  admin when the mailbox's owner clicks the link. Where an ADMIN_EMAILS
+  address has no account yet, create it before opening sign-up, or set
+  `is_email_verified` by hand for the real owner's account.
+- **Until confirmed**, mails to the business carry no personal data (the
+  in-app notice does): a website enquiry mails "new enquiry, details in the
+  app", a quote, Nachtrag or Abnahme mails its number and "details in the
+  app", anything else a neutral notice. No notice is dropped. Admins are
+  never asked. Existing unconfirmed accounts get no mail at deploy; the
+  banner in the app asks them to confirm.
 - **The enquirer** gets a short German confirmation for every enquiry that
   becomes a lead (not for held enquiries, the honeypot or texts with links),
-  at most 3 per address in 24 hours across businesses; only a keyed hash of
-  the address is kept, and the nightly purge deletes it after 2 days.
-  Reply-To is the business's login e-mail once confirmed.
+  at most 3 per mailbox in 24 hours across businesses (`+tag` and Gmail
+  dots count as the same mailbox) and at most 30 a day per business; only
+  a keyed hash of the address is kept, and the nightly purge deletes it
+  after 2 days. It is sent after the answer to the visitor (5 s timeout),
+  and a send the provider refused gives the slot back. The visitor's name
+  is echoed only when it looks like a name; a business name with a link,
+  domain, address or phone number is not used (neutral subject). Reply-To
+  is the saved "Kontakt für Besucher" address, only when it is also the
+  confirmed login address; the login address is never shown to visitors
+  otherwise.
 - **Switching the widget on** needs a confirmed address and, for calculator
   modes, a verified Gewerbeschein and "Preise bestätigt" (settings page).
-  Widgets that already run are not switched off: **Admin → Gewerke &
-  Freigaben → Website-Widgets ohne Freigabe** lists them.
+  The check and the save run in one transaction with the widget row
+  locked. "Preise bestätigt" needs an hourly rate, and is cleared by a
+  trigger when the hourly rate or a rate the business typed changes (rates
+  learnt from accepted quotes do not clear it). Widgets that already run
+  are not switched off: **Admin → Gewerke & Freigaben → Website-Widgets
+  ohne Freigabe** lists them (also those whose prices changed).
 - **Site builders**: the snippet carries `data-api`. A builder that frames
   custom code on its own host needs that host listed under Websites; a
   sandboxed frame (`Origin: null`) is refused with 403 `origin_opaque`

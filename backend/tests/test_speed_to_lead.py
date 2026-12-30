@@ -83,7 +83,57 @@ def test_confirmation_body_repeats_only_safe_parts():
     text = ec.body(visitor_name="Anna", business="Malerei Muster", reference="A-XYZ234",
                    label=None, via_contact=True)
     assert "Kontaktformular" in text and "A-XYZ234" in text
-    assert ec.subject("Malerei\r\nBcc: x@y.test") == "Ihre Anfrage bei Malerei Bcc: x@y.test"
+    assert ec.subject("Malerei\r\nBetrieb") == "Ihre Anfrage bei Malerei Betrieb"
+    assert ec.subject("Malerei\r\nBcc: x@y.test") == "Ihre Anfrage ist angekommen"
+
+
+# The mail goes to any address a visitor types: nothing a stranger chose.
+@pytest.mark.parametrize("name,shown", [
+    ("Anna Muster", "Anna Muster"),
+    ("Josef Müller-Lüdenscheidt", "Josef Müller-Lüdenscheidt"),
+    ("Seán O'Brien", "Seán O'Brien"),
+    ("Konto gesperrt! Jetzt entsperren: sicher-login.example/x", ""),
+    ("Anna bit.ly/abc", ""),
+    ("Anna 0664 1234567", ""),
+    ("Dr. Anna Muster", ""),
+    ("a" * 61, ""),
+])
+def test_greeting_echoes_only_a_plain_name(name, shown):
+    assert ec.greeting_name(name) == shown
+    text = ec.body(visitor_name=name, business="Malerei Muster", reference="A-ABCDEF",
+                   label=None, via_contact=True)
+    assert text.startswith(f"Guten Tag {shown}," if shown else "Guten Tag,\n")
+    if not shown:
+        assert name not in text
+
+
+@pytest.mark.parametrize("business", [
+    "PayPal Sicherheit: Konto bestaetigen unter pp-sicher.example",
+    "Bank www.example.test", "Hilfe https://x.test", "Konto: support@bank.test",
+    "Rückruf 0800 123 456 789", "x" * 81,
+])
+def test_business_name_with_a_link_is_not_used(business):
+    assert ec.safe_business_name(business) == ""
+    assert ec.subject(business) == "Ihre Anfrage ist angekommen"
+    text = ec.body(visitor_name="Anna", business=business, reference="A-ABCDEF",
+                   label=None, via_contact=True)
+    assert business not in text and "Der Betrieb meldet sich" in text
+    assert "im Auftrag des Betriebs" in text
+
+
+def test_ordinary_business_names_are_kept():
+    for b in ("Malerei Muster GmbH", "Bau 2000", "Müller & Co. KG", "Fliesen-Profi Wien"):
+        assert ec.safe_business_name(b) == b and ec.subject(b) == f"Ihre Anfrage bei {b}"
+
+
+def test_recipient_limit_counts_the_mailbox_not_the_spelling():
+    h = ec.recipient_hash("s", "anna@example.com")
+    assert ec.recipient_hash("s", "Anna+1@Example.com") == h
+    assert ec.recipient_hash("s", "anna+promo@example.com") == h
+    g = ec.recipient_hash("s", "anna.muster@gmail.com")
+    assert ec.recipient_hash("s", "AnnaMuster+x@googlemail.com") == g
+    # Dots matter outside Gmail.
+    assert ec.recipient_hash("s", "anna.m@example.com") != ec.recipient_hash("s", "annam@example.com")
 
 
 def test_confirmation_skips_without_sending(monkeypatch):
@@ -146,6 +196,17 @@ def test_running_widget_is_never_refused_for_clearance():
     contact_on = {"enabled": True, "mode": "contact"}
     assert cr.blocking_clearance(contact_on, {**contact_on, "mode": "both"}, bad) == ["licence", "rates"]
     assert cr.blocking_clearance(off, {**off, "enabled": True, "mode": "contact"}, bad) == ["email_verified"]
+
+
+def test_clearance_message_names_only_what_is_missing():
+    from routes import calculator_routes as cr
+    assert cr.clearance_message(["email_verified"], "contact") == \
+        "Das Kontaktformular kann erst eingeschaltet werden, wenn Ihre E-Mail-Adresse bestätigt ist."
+    assert cr.clearance_message(["licence", "rates"], "calculator") == \
+        ("Der Rechner kann erst eingeschaltet werden, wenn Ihr Gewerbeschein geprüft und "
+         "Ihre Preise bestätigt sind.")
+    m = cr.clearance_message(["email_verified", "licence", "rates"], "both")
+    assert m.startswith("Das Widget kann erst") and "E-Mail-Adresse bestätigt, Ihr Gewerbeschein" in m
 
 
 def test_snippet_carries_data_api(monkeypatch):
