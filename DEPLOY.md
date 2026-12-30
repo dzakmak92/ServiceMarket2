@@ -18,7 +18,7 @@ Leave the build settings alone — `vercel.json` already declares them:
 | Build | copies `.claude/skills/hosting-manager` into `backend/skills/`, then `cd frontend && npm install && GENERATE_SOURCEMAP=false npm run build` (the CI job in `.github/workflows/build.yml` runs the same build with `CI=true`) |
 | Output | `frontend/build` |
 | Function | `api/index.py`, Python runtime, `maxDuration` 60 s, bundles `backend/**` minus `.vercelignore` |
-| Cron | `GET /api/me/purge-due` daily at 03:00 UTC |
+| Cron | one entry per nightly job, `GET /api/cron/<job>`, daily from 03:00 UTC five minutes apart (11 entries) — see "The nightly jobs" below |
 | Headers | security headers on every path; a Content-Security-Policy on every non-`/api` path — see "Security headers" below |
 | Region | `fra1` (Frankfurt) — EU residency, and closest to the Supabase project in `eu-west-1` |
 
@@ -41,8 +41,8 @@ a supported state.
 | `ENVIRONMENT` | `production` | — | Makes auth cookies `Secure`, turns off `/api/docs`, `/api/redoc` and `/api/openapi.json`, and drops the localhost CORS origins. Vercel's own `VERCEL_ENV=production` (set automatically) counts the same, so preview deployments keep the docs |
 | `ADMIN_EMAILS` | `owner@your-domain.at` | — | Comma-separated. Adds the admin panel to these accounts, on top of the owner's address, which is hard-coded in `backend/auth.py` (`OWNER_ADMIN_EMAIL`) and always admin. An address counts only when that account's `users.is_email_verified` is true. There is no verification mail yet, so set it by hand once: `update users set is_email_verified = true where email = 'owner@your-domain.at';`. Accounts with `role = 'admin'` are admins regardless |
 | `REGISTRATION_MODE` | `open` or `invite` | `open` | Who may create an account (`routes/auth_routes.py`). `open` (also when unset or empty, the default since go-live package P5): anyone may sign up and starts the 30-day trial (Explorer, see "Plans, trial and paywalls" below). An invite token (`/auth?invite=…`) is optional: a valid one links the prospect exactly as in invite mode; an invalid, used or expired one does not stop the sign-up, the account is opened without the link and the answer carries `invite_status: "invalid"`, so the page shows a short note. `invite` (also any other, misspelt value): `/api/auth/register` needs a valid, unused, unexpired Prospector invite token (created in the prospect file); without one it answers 403 before anything is written, and the sign-up spends the token and links the prospect. There is no exemption in invite mode, the admin addresses included. Before setting `is_email_verified` for an admin address (see `ADMIN_EMAILS`), check that the account is the one you opened yourself (`select id, created_at from users where email = …`). Sign-in, password reset and existing accounts are unaffected by the mode. The sign-in page reads it from `GET /api/auth/registration` (public, `{mode}`, no secrets) |
-| `PURGE_SECRET` | a long random string | — | `openssl rand -base64 32`. Authenticates the nightly erasure job. **Without it the job refuses and no account is ever deleted** — see below |
-| `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Not read by the code: Vercel sends it as `Authorization: Bearer` on every cron invocation, and the endpoint compares that with `PURGE_SECRET` |
+| `PURGE_SECRET` | a long random string | — | `openssl rand -base64 32`. Authenticates the nightly jobs (the erasure among them). **Without it every job refuses and no account is ever deleted** — see below |
+| `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Not read by the code: Vercel sends it as `Authorization: Bearer` on every cron invocation, and the job endpoints (`/api/cron/<job>`, `/api/me/purge-due`) compare that with `PURGE_SECRET` |
 | `RESEND_API_KEY` | Resend API key | — | **Required for password reset.** Without a mailer no reset mail is sent and a locked-out user cannot get back in — see below |
 | `MAIL_FROM` | `no-reply@your-domain.at` | `no-reply@servicemarket.at` | Must be a domain verified with your mail provider |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_STARTTLS` | *(alternative to Resend)* | port `587`, STARTTLS on | Used only when `RESEND_API_KEY` is unset |
@@ -77,6 +77,7 @@ a supported state.
 | `SM_API_URL`, `SM_ADMIN`, `SM_PRO` | `backend/tests/test_ops_admin.py` | Optional live half of that test (`email:password` pairs) |
 | `BACKUP_TEST_DSN`, `BACKUP_TEST_RESTORE_DSN` | `backend/tests/test_backup_pg.py` | Optional dump/restore rehearsal |
 | `SCRIPT_TEST_TIMEOUT` | `backend/tests/conftest.py` | Seconds per script-style test under pytest (default 900) |
+| `DATABASE_URL`, `PYTHON`, `DB_TEST_TIMEOUT`, `DB_TESTS_LOG_DIR`, `DB_TESTS_VERBOSE`, `DB_TESTS_ALLOW_REMOTE` | `backend/tools/run_db_tests.sh` | Runs every `backend/tests/*_db.py` on its own fresh copy of a database with all migrations applied, as the `db-tests` CI job does (`.github/workflows/build.yml`, Postgres 16). `DATABASE_URL` names a **local** scratch server the script may create databases and roles on, e.g. `postgresql://postgres@127.0.0.1:5432/postgres?sslmode=disable`; it refuses any other host unless `DB_TESTS_ALLOW_REMOTE=1`. Never a shared or production server |
 
 **Not read by any code** — safe to delete from the Vercel project if they are
 set: `REACT_APP_TURNSTILE_SITE_KEY` (the challenge was removed from
@@ -103,29 +104,65 @@ on self-service resets. The Resend request itself (endpoint, bearer key,
 sender, recipient, link in the body) is covered by
 `backend/tests/test_reset_mail.py` against a mocked HTTP call.
 
-### The erasure job
+### The nightly jobs
 
-`vercel.json` schedules `GET /api/me/purge-due` at 03:00 daily. That endpoint
-is what actually carries out an Art. 17 request once the grace period has
-expired — until it runs, a user who asked to be deleted is only *scheduled*
-for deletion.
+The nightly work is eleven jobs (`backend/services/cron_jobs.py`, `JOBS`),
+each callable on its own at `GET` or `POST /api/cron/<job>` with the same
+secret. `vercel.json` schedules each one as its own cron entry, daily, in
+this order and five minutes apart, so every job gets its own function call
+and its own 60 s instead of sharing one:
 
-It fails closed: with no `PURGE_SECRET` it returns 503 rather than running
-unauthenticated, because an endpoint that erases accounts must never be
-reachable by accident. Set both variables, then confirm after the first
-night that the run is in the Vercel cron log.
+| UTC | Job | What it does |
+|---|---|---|
+| 03:00 | `erasure` | Art. 17: carries out the deletions whose grace period expired |
+| 03:05 | `campaign_tick` | sends due Kampagnen e-mail steps (only with the owner's switch on and a mailer); second, so they go out at 04:05 CET / 05:05 CEST, the "gegen 4–5 Uhr" the Kampagnen screens name |
+| 03:10 | `price_index` | rebuilds the pooled price index (086), after the erasure |
+| 03:15 | `quote_expiry` | closes offers past their validity date |
+| 03:20 | `recurring_top_up` | keeps recurring contracts' visits 90 days ahead |
+| 03:25 | `overdue_marking` | marks unpaid invoices past their due date overdue |
+| 03:30 | `security_traces` | deletes spent reset tokens and old login-throttle counters |
+| 03:35 | `prospect_purge` | purges old Prospector demos and builds |
+| 03:40 | `build_expiry` | closes website builds nobody polls any more |
+| 03:45 | `calculator_hits` | deletes Anfragen-Rechner rate-limit rows older than two days (093) |
+| 03:50 | `held_enquiries` | deletes held website enquiries that are due (098, see "Plans, trial and paywalls") |
+| 03:55 | `speed_to_lead` | deletes spent e-mail confirmation tokens after a week and enquirer-mail counters after two days (100, see "Speed to lead") |
 
-The same run expires stale quotes, deletes spent reset tokens and old
-login-throttle counters (`platform_settings` keys `login_attempt:*`, older
-than a day) and purges old Prospector demos and builds. Each step runs even
-if another fails, but a failure is no longer swallowed: it is logged with the
-step's name and context, listed under `failures` in the response, and the
-response is **500** — so a broken night shows as a failed cron invocation
-rather than a green one. An account whose deletion had to be postponed
-(its files could not be erased) counts as a failure too. Nothing alerts on
-that yet — see "Error tracking" below. Since migration 098 the run also
-deletes held website enquiries that are due (see "Plans, trial and
-paywalls"); the response counts them as `held_enquiries_deleted`.
+Eleven entries, each daily at a fixed minute: this needs the Pro plan's cron
+limits (the Hobby plan runs crons at most once a day each and not at an exact
+minute). Check the current cron limits in the Vercel dashboard before adding
+more entries.
+
+Each job has its own time budget below the 60 s function limit; one that
+runs out is stopped and reported as `timed_out`, with what it had already
+committed as its `result` (marked `partial: true`; the erasure, the build
+expiry and the campaign tick record their counts as they go). A campaign
+tick whose own sending budget ran out with due e-mails unsent reports
+`campaign_emails_left: true` and fails, so a backlog that waits a day does
+not look like a clean night. Every job is idempotent: a
+second run, or a retry, finds nothing left to do. Each answers with a report
+(`{job, ok, seconds, budget_s, result}`, plus `error` when not ok) and with
+**500** when it failed, so a broken night shows as a failed cron invocation
+in the Vercel cron log rather than a green one. An account whose deletion had
+to be postponed (its files could not be erased) fails the `erasure` job.
+`GET /api/cron` (secret required) lists the jobs and their budgets.
+
+The erasure job is what actually carries out an Art. 17 request once the
+grace period has expired — until it runs, a user who asked to be deleted is
+only *scheduled* for deletion. Every job fails closed: with no
+`PURGE_SECRET` it returns 503 rather than running unauthenticated, because
+an endpoint that erases accounts must never be reachable by accident. Set
+both variables, then confirm after the first night that every entry is in
+the Vercel cron log.
+
+`GET /api/me/purge-due`, the old single endpoint, still works and is no
+longer scheduled: it is the dispatcher for a manual run (or anything still
+calling it). It runs every job in the order above, each within its own budget
+and what is left of 55 s, carries on after a job fails, and answers with every
+job's counts at the top level as before, `jobs` (one report each), and
+`failures` plus a 500 when any job failed or was not reached in time. To run
+one job by hand: `GET /api/cron/<job>` with `Authorization: Bearer
+<PURGE_SECRET>` or the `x-purge-secret` header. Nothing alerts on a failure
+yet — see "Error tracking" below.
 
 ## Plans, trial and paywalls
 
@@ -195,6 +232,112 @@ ones and has new website enquiries held until its plan is active.
   is recorded in `plan_events` (who, when, what). Ending or downgrading
   never deletes data.
 
+## Lead to cash: reopen, spam, lost quotes, Auftrag → Projekt
+
+Migration **099** (`099_lead_to_cash_chain.sql`). Apply it with the deploy,
+like 098. Code that is live before it has run behaves as before: no Spam
+tab content, quotes leave their job alone, "Verloren" is saved without its
+short reason, no project link (the link answers 409). Every statement that
+names a 099 column is behind `jobs.chain_ready()`; marking a quote lost,
+the customer's decline in the portal and reopening a quote are tested with
+the 099 quote columns removed (`test_lead_chain_db.py`, 5e). Still, apply
+099 together with the code rather than leave a window. The project link's
+foreign key uses `on delete set null (project_id)`, which needs
+PostgreSQL 15 or later: check the live server's version before applying.
+
+**What the first run after 099 does to existing data.** The first nightly
+`/api/me/purge-due` (or the first time a business opens its job or quote
+lists) expires every sent quote past its date, as before, and then moves
+every job still in 'quoted' whose quotes are all lost (declined or marked
+verloren) or past their date, with none open or accepted, to `cancelled`
+with `quote_outcome` lost or expired. Not moved: a job with an appointment
+still ahead (`scheduled_end`, or `scheduled_start`, in the future) stays
+'quoted' and in the calendar until that date has passed; a job with no
+quote that ever went out; a job cancelled by hand. Nothing is deleted, and
+each moved job can be brought back: reopen a quote (an expired one gets a
+new validity date: the business's own, or as many days from today as the
+offer originally ran), send a new one, or set the status to accepted ("the
+order came by phone"), or give it a date with the order confirmed.
+
+- **Anfragen:** a declined enquiry can be reopened (filter "Abgelehnt",
+  "Wieder öffnen"). "Als Spam markieren" takes an open enquiry out of the
+  inbox, every count and the plan's Anfragen, and deletes its bell
+  entries; "Kein Spam" in the Spam tab undoes it (402 at the trial's limit,
+  as a new enquiry would be). A new website enquiry from the same e-mail or
+  phone to the same business is written straight into Spam: no customer
+  record, no notification, not counted, never held. Matching is per
+  business only. Who declined, reopened or marked what, and when, is in
+  `lead_events` and on the Anfrage-Akte.
+- **Quotes:** "Verloren" takes an optional reason (zu teuer, anderer
+  Anbieter, Zeitpunkt, keine Rückmeldung, Umfang geändert, Sonstiges) and
+  free text. When every offer on a job is lost or past its date, the job
+  leaves 'quoted' (`status` cancelled, `quote_outcome` lost or expired);
+  reopening a quote, sending a new one or an acceptance brings it back. A
+  still-valid quote keeps the job 'quoted', so the customer's link still
+  accepts it. Expiry runs in the nightly `/api/me/purge-due` and whenever
+  the business opens its job or quote lists; jobs left in 'quoted' by
+  older quotes move on the first of those runs after 099.
+- **Auftrag → Projekt:** `PUT /api/jobs/{id}/project` links a plain job to a
+  project of the same business (`jobs.project_id`); "Aus Auftrag ein
+  Projekt machen" saves `mode = 'project'`. Both need a plan with Projekte
+  (402 `plan_feature` on Solo); unlinking never does.
+
+## Speed to lead: e-mail confirmation, enquirer mail, widget approval
+
+Migration **100** (`100_speed_to_lead.sql`) adds two tables
+(`email_verification_tokens`, `enquiry_confirmations`, both RLS-closed) and
+`pro_profiles.rates_confirmed_at`. It changes no account: whoever is
+verified stays verified, whoever is not stays unverified. Apply it with the
+deploy. Code that is live before 100 has run keeps the settings page and the
+admin list working (prices count as not confirmed); the confirmation links
+and the enquirer mail are not sent (logged, sign-up and enquiries still
+work), and the three new routes (verify, resend, confirm prices) fail.
+
+- **Sign-up** mails a link to `{FRONTEND_URL}/verify?token=…` (48 hours,
+  single use, only its SHA-256 stored, bound to the address). "Bestätigungs-
+  Mail erneut senden" (`POST /api/auth/resend-verification`) allows 3 an
+  hour and 10 a day per account (429 above). Without a mailer the link is
+  not sent and nothing fails; an admin can set `users.is_email_verified`.
+  Parallel clicks cannot get past the limit (counted and stored under a
+  per-account lock).
+- **ADMIN_EMAILS**: an address on that list counts as admin once confirmed,
+  so its link is redeemed only from a signed-in session of that same
+  account (403 `needs_session` otherwise, nothing spent). Someone who
+  registered the address with their own password therefore cannot become
+  admin when the mailbox's owner clicks the link. Where an ADMIN_EMAILS
+  address has no account yet, create it before opening sign-up, or set
+  `is_email_verified` by hand for the real owner's account.
+- **Until confirmed**, mails to the business carry no personal data (the
+  in-app notice does): a website enquiry mails "new enquiry, details in the
+  app", a quote, Nachtrag or Abnahme mails its number and "details in the
+  app", anything else a neutral notice. No notice is dropped. Admins are
+  never asked. Existing unconfirmed accounts get no mail at deploy; the
+  banner in the app asks them to confirm.
+- **The enquirer** gets a short German confirmation for every enquiry that
+  becomes a lead (not for held enquiries, the honeypot or texts with links),
+  at most 3 per mailbox in 24 hours across businesses (`+tag` and Gmail
+  dots count as the same mailbox) and at most 30 a day per business; only
+  a keyed hash of the address is kept, and the nightly purge deletes it
+  after 2 days. It is sent after the answer to the visitor (5 s timeout),
+  and a send the provider refused gives the slot back. The visitor's name
+  is echoed only when it looks like a name; a business name with a link,
+  domain, address or phone number is not used (neutral subject). Reply-To
+  is the saved "Kontakt für Besucher" address, only when it is also the
+  confirmed login address; the login address is never shown to visitors
+  otherwise.
+- **Switching the widget on** needs a confirmed address and, for calculator
+  modes, a verified Gewerbeschein and "Preise bestätigt" (settings page).
+  The check and the save run in one transaction with the widget row
+  locked. "Preise bestätigt" needs an hourly rate, and is cleared by a
+  trigger when the hourly rate or a rate the business typed changes (rates
+  learnt from accepted quotes do not clear it). Widgets that already run
+  are not switched off: **Admin → Gewerke & Freigaben → Website-Widgets
+  ohne Freigabe** lists them (also those whose prices changed).
+- **Site builders**: the snippet carries `data-api`. A builder that frames
+  custom code on its own host needs that host listed under Websites; a
+  sandboxed frame (`Origin: null`) is refused with 403 `origin_opaque`
+  before anything is stored (see `routes/site_open_routes.py`).
+
 ## 2b · The custom domain
 
 The production domain is **`servicemarket.at`**. Add it under Settings →
@@ -246,14 +389,18 @@ Expected:
 
 ```json
 {"status":"ok","database":"connected","database_url_set":true,
- "routes_mounted":237,"version":"2.0.0","region":"fra1"}
+ "routes_mounted":237,"version":"2.0.0","region":"fra1","failed_routers":[]}
 ```
 
 `"database": "unavailable"` means `DATABASE_URL` is wrong or unreachable —
 the body then carries a `detail` and a password-free breakdown of the DSN,
 and `python backend/tools/check_db.py` run locally with the same value names
-the cause. An `import_error` means a route module failed to import and the
-API routes are not mounted.
+the cause. An `import_error` means a core module (the database layer, auth,
+the plan gate or the ownership check) failed to import and **no** API route is
+mounted. A name under `failed_routers` (with `"status": "degraded"`) means
+that one router module failed to import: its routes answer 404, everything
+else is up. The function log has the module's traceback ("router module …
+failed to import").
 
 Interactive API docs (`/api/docs`, `/api/redoc`, `/api/openapi.json`) exist
 locally and on preview deployments only; production does not serve them.
@@ -272,8 +419,9 @@ DATEV, Steuerberater share), notifications, feedback, privacy and
 data-subject rights including the erasure job, the admin panel and the
 Prospector. `/api/health` reports the exact count it mounted.
 
-**Not live:** Stripe. `POST /api/webhook/stripe` is a logged placeholder that
-answers 200 and ignores the event; there is no subscription billing yet.
+**Not live:** Stripe and online payment. There is no payment webhook and no
+pay page (the unused placeholder and page were removed in go-live wave 2);
+there is no subscription billing yet.
 The MongoDB-era modules are gone from `backend/routes/`; what is left of that
 era is in `backend/tools/` (export, import, GridFS move), which
 `.vercelignore` keeps out of the function.
@@ -349,8 +497,8 @@ lives, and how long dumps are kept.
 2. **Import it** — `backend/tools/import_from_mongo.py`.
 3. **Move the GridFS binaries** — `backend/tools/migrate_gridfs.py`.
 4. **Replace `emergentintegrations`** — the real Stripe SDK for payments, a
-   direct LLM SDK for receipt OCR and classification. The Stripe webhook in
-   `api/index.py` is a logged placeholder until then.
+   direct LLM SDK for receipt OCR and classification. A Stripe webhook is
+   added to `api/index.py` with it (there is none until then).
 5. **Port the remaining routes** listed above.
 
 ## Migrations

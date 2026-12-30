@@ -9,9 +9,10 @@ import QuoteDocumentPanel from '../../components/pro/QuoteDocumentPanel';
 import { groupTitles, oz } from '../../utils/quoteTitles';
 import SendQuoteSheet from '../../components/pro/SendQuoteSheet';
 import { useWide } from './arbeit/ui';
-import { counts, rawNet, lineNet } from './angebote/angeboteLogic';
+import { counts, rawNet, lineNet, lostError } from './angebote/angeboteLogic';
 import LineFields from './angebote/LineFields';
 import EditorDesk from './angebote/EditorDesk';
+import LostDialog from './angebote/LostDialog';
 import {
   ArrowLeft, Loader2, Plus, Save, FileDown, Check, Ban,
   AlertCircle, CalendarPlus, Pencil, Repeat, Copy, Calculator,
@@ -72,6 +73,7 @@ export default function QuoteEditorPage() {
   const [lines, setLines] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
+  const [losing, setLosing] = useState(false);   // "Verloren": the reason dialog
   const [error, setError] = useState('');
   const [dirty, setDirty] = useState(false);
   // Turning the quote into work. This used to live on the quotes list as a
@@ -303,6 +305,26 @@ export default function QuoteEditorPage() {
     await api.post(`/api/quotes/${quoteId}/${path}`, body || {});
     await load();
   });
+  /* "Abgelehnt / verloren" asks why first (optional), then rejects. */
+  const actOrAsk = (path, body) => (path === 'reject' ? setLosing(true) : act(path, body));
+  const lostDialog = losing && (
+    <LostDialog q={quote} t={t} onClose={() => setLosing(false)}
+                onSave={async (body) => {
+                  // Errors stay in the dialog (LostDialog), not on the page under it.
+                  setBusy('reject');
+                  try {
+                    await api.post(`/api/quotes/${quoteId}/reject`, body);
+                  } catch (e) {
+                    // Passed its date meanwhile: the editor shows it as abgelaufen.
+                    if (e?.response?.status === 409) load();
+                    return lostError(e?.response);
+                  } finally {
+                    setBusy('');
+                  }
+                  await load();
+                  return true;
+                }} />
+  );
 
   /* Sending from the Akte, the list's path: with a customer link the sheet
      opens and its choice marks the quote sent (POST /send, which also moves
@@ -377,7 +399,7 @@ export default function QuoteEditorPage() {
           editable={editable} pending={pending} dirty={dirty} previewNet={previewNet}
           busy={busy} error={error} contractOffer={contractOffer}
           on={{
-            save, act, openPdf, duplicate, send,
+            save, act: actOrAsk, openPdf, duplicate, send,
             convert: () => setConverting(true),
             contract: () => navigate(`/recurring?from_quote=${quoteId}`),
             append: () => navigate(`/estimate?into=${quoteId}&job=${quote.job_id}`),
@@ -385,6 +407,7 @@ export default function QuoteEditorPage() {
           terms={<QuoteTerms quote={quote} t={t} onSaved={setQuote} onError={onDocError} />}
           docPanel={<QuoteDocumentPanel quote={quote} t={t} onSaved={setQuote} onError={onDocError} />} />
         {convertSheet}
+        {lostDialog}
         {sending && (
           <SendQuoteSheet q={quote} t={t} onClose={() => setSending(false)}
                           onSend={(q) => { if (q.status === 'draft') act('send'); }} />
@@ -676,7 +699,7 @@ export default function QuoteEditorPage() {
                 <Check size={14} />{t('mark_accepted')}
               </button>
               <button type="button" className={`${CHIP} ${CHIP_PLAIN}`}
-                      disabled={!!busy} onClick={() => act('reject', { reason: '' })}
+                      disabled={!!busy} onClick={() => setLosing(true)}
                       data-testid="quote-editor-reject">
                 <Ban size={14} />{t('mark_rejected')}
               </button>
@@ -736,6 +759,7 @@ export default function QuoteEditorPage() {
       </div>
 
       {convertSheet}
+      {lostDialog}
     </div>
   );
 }

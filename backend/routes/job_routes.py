@@ -15,6 +15,7 @@ from pydantic import BaseModel, EmailStr, Field
 from auth import get_current_user
 from db import pg
 from repositories import jobs as repo
+from repositories import quotes as quotes_repo
 from services import plan_guard, plans
 from routes._pro import require_pro_id
 
@@ -94,18 +95,25 @@ async def list_jobs(
     q: str = "",
     limit: int = Query(default=50, le=200),
     offset: int = 0,
+    project_id: Optional[str] = None,
     user: dict = Depends(get_current_user),
 ):
+    """`project_id`: only the Aufträge that belong to that project."""
     pro_id = await require_pro_id(user)
+    # A quote past its date leaves its job 'quoted' before the list is read
+    # (migration 099), not only after the nightly run.
+    await quotes_repo.expire_stale(pro_id)
     return await repo.list_for_pro(
         pro_id, status=status, mode=mode, customer_id=customer_id,
-        q=q, limit=limit, offset=offset)
+        q=q, limit=limit, offset=offset, project_id=project_id)
 
 
 @router.get("/counts")
 async def job_counts(user: dict = Depends(get_current_user)):
     """Dashboard tiles. Declared before /{job_id} so it is not swallowed."""
-    return await repo.dashboard_counts(await require_pro_id(user))
+    pro_id = await require_pro_id(user)
+    await quotes_repo.expire_stale(pro_id)
+    return await repo.dashboard_counts(pro_id)
 
 
 @router.get("/schedule")
@@ -269,10 +277,20 @@ async def set_schedule(job_id: str, body: SchedulePatch,
     # "lead" and "Arbeit beginnen" was refused. An accepted job with a date
     # is scheduled; a lead or quoted one only when the pro confirms the order.
     path = {"accepted": ["scheduled"]}
+    status = str(job.get("status"))
     if body.order_confirmed:
         path.update({"lead": ["accepted", "scheduled"],
                      "quoted": ["accepted", "scheduled"]})
-    for step in path.get(str(job.get("status")), []):
+        if status == "cancelled" and job.get("quote_outcome"):
+            # Its offers were lost or ran out, and now the order came after
+            # all (repo.allowed_transitions).
+            path["cancelled"] = ["accepted", "scheduled"]
+    elif status == "cancelled" and job.get("quote_outcome"):
+        # A date ahead keeps a job 'quoted' (repo.QUOTE_OUTCOME_SQL): back
+        # in the calendar, still waiting for the order.
+        if await repo.sync_quote_outcome(None, job_id):
+            job = await repo.get(pro_id, job_id)
+    for step in path.get(status, []):
         job = await repo.set_status(pro_id, job_id, step)
     return job
 
@@ -358,6 +376,37 @@ async def update_job(job_id: str, body: JobPatch, user: dict = Depends(get_curre
     except LookupError as exc:
         # A customer id that is not this business's: the same 404 an unknown
         # one gets, so probing cannot tell the two apart.
+        raise HTTPException(404, str(exc)) from exc
+    if not job:
+        raise HTTPException(404, "Job not found")
+    return job
+
+
+class ProjectLinkIn(BaseModel):
+    # None unlinks the Auftrag from its project.
+    project_id: Optional[str] = None
+
+
+@router.put("/{job_id}/project")
+async def set_project(job_id: str, body: ProjectLinkIn, user: dict = Depends(get_current_user)):
+    """Auftrag einem Projekt zuordnen: the job belongs to a project of the
+    same business from now on (`project_id`), or to none (`null`).
+
+    Linking needs a plan with Projekte (402 plan_feature, as creating a
+    project does); unlinking never does, so a downgrade cannot trap an
+    Auftrag in a project. A project of another business answers 404, as an
+    unknown one does. "Aus Auftrag ein Projekt machen" is PATCH /{job_id}
+    with mode 'project'."""
+    pro_id = await require_pro_id(user)
+    if body.project_id is not None:
+        await plan_guard.require_feature(user, pro_id, "projects")
+    if not await repo.chain_ready():
+        raise HTTPException(409, "Projekt-Zuordnung ist noch nicht verfügbar.")
+    try:
+        job = await repo.set_project(pro_id, job_id, body.project_id)
+    except repo.NotAnAuftrag as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except LookupError as exc:
         raise HTTPException(404, str(exc)) from exc
     if not job:
         raise HTTPException(404, "Job not found")

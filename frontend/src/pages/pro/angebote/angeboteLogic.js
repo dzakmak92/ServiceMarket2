@@ -16,6 +16,38 @@ export const VERDICT_OF = {
 };
 export const verdictOf = (q) => (q?.status === 'superseded' ? null : (VERDICT_OF[q?.status] || 'open'));
 
+/** Why a quote was lost, as the server keeps it (quotes.lost_reason,
+ *  migration 099): a short list, then free text. Labels: w2c_lost_r_<key>. */
+export const LOST_REASONS = ['price', 'competitor', 'timing', 'no_reply', 'scope', 'other'];
+
+/** The body of "Als verloren markieren": the reason only when it is one of
+ *  the list, the text trimmed and cut to what the server takes. */
+export function lostBody(reason, text) {
+  const out = { reason: String(text || '').trim().slice(0, 500) };
+  if (LOST_REASONS.includes(reason)) out.lost_reason = reason;
+  return out;
+}
+
+/** The sentence the "verloren" dialog shows when the reject call failed:
+ *  `{key}` to translate or `{text}` from the server. An offer that passed its
+ *  date while the dialog was open answers 409 quote_expired. */
+export function lostError(response) {
+  const d = response?.data?.detail;
+  if (response?.status === 409 && d && d.code === 'quote_expired') return { key: 'w2c_lost_err_expired' };
+  if (typeof d === 'string' && d.trim()) return { text: d };
+  if (d && typeof d.message === 'string' && d.message.trim()) return { text: d.message };
+  return { key: 'generic_error' };
+}
+
+/** What a lost quote says under "Abgelehnt": the reason from the list, the
+ *  free text, or both. Keys in the form `say()` in AkteParts translates. */
+export function lostSub(q) {
+  const text = q?.reject_reason || null;
+  const r = LOST_REASONS.includes(q?.lost_reason) ? [`w2c_lost_r_${q.lost_reason}`] : null;
+  if (r && text) return ['w2c_lost_sub', { r, x: text }];
+  return r || text;
+}
+
 export const CHIPS = ['open', 'won', 'lost', 'all'];
 export const chipOf = (v) => (CHIPS.includes(v) ? v : 'open');
 
@@ -214,7 +246,7 @@ export function quoteSteps(q, job, now = new Date()) {
   } else if (v === 'lost') {
     steps.push({ key: 'answer', done: true,
       title: [q.status === 'expired' ? 'rsq_step_expired' : 'rsq_step_rejected'],
-      sub: q.reject_reason || null, date: q.status === 'expired' ? (q.valid_until || q.decided_at) : q.decided_at });
+      sub: q.status === 'expired' ? null : lostSub(q), date: q.status === 'expired' ? (q.valid_until || q.decided_at) : q.decided_at });
   } else {
     const quiet = quietDays(q, now);
     steps.push(quiet != null && quiet >= FOLLOW_UP_DAYS

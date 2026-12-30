@@ -4,6 +4,7 @@ import api from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
 import AdminPagination from '../../../components/admin/AdminPagination';
 import AdminVerifications from './AdminVerifications';
+import AdminWidgetFlags from './AdminWidgetFlags';
 import { ACard, AdmHead, ATag, Loading, Seg } from '../ui';
 
 /**
@@ -19,6 +20,10 @@ import { ACard, AdmHead, ATag, Loading, Seg } from '../ui';
  * Kalkulation und werden auch vom Server abgelehnt. „Nicht gewählt“ heißt:
  * der Betrieb hat noch kein Gewerk festgelegt und sieht keinen Katalog
  * (Migration 091).
+ *
+ * „Website-Rechner ohne Freigabe“ (Migration 100): eingeschaltete Widgets,
+ * denen die Bestätigung der E-Mail, der geprüfte Gewerbeschein oder die
+ * bestätigten Preise fehlen (AdminWidgetFlags).
  */
 const LICENCE = { verified: 'rsa_lic_verified', pending: 'rsa_lic_pending', rejected: 'rsa_lic_rejected', missing: 'rsa_lic_missing', none: 'rsa_lic_missing' };
 
@@ -108,6 +113,8 @@ export default function AdminTrades({ flash, focusDocs }) {
           )}
         </ACard>
       </div>
+
+      <AdminWidgetFlags />
 
       <div className="adm-2 even">
         <ACard title={t('rsa_trades_platform')} note={catalog ? t('rsa_n_trades', { n: catalog.trades.length }) : ''}

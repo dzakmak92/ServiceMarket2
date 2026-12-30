@@ -293,7 +293,7 @@ function Row({ j, t, amount, sel, dim, today, onPick }) {
   } else if (j.status === 'accepted') {
     when = t('ov_waits_date');
   } else {
-    when = statusLabel(j.status, t);
+    when = statusLabel(j.status, t, j);
   }
   const place = j.customer_city || j.site_city;
   return (

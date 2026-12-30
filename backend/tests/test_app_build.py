@@ -32,20 +32,23 @@ def test_every_route_mounted_and_schema_builds(monkeypatch):
     app = _build(monkeypatch, production=False)
     schema = app.openapi()          # raised PydanticUserError (ForwardRef) before
     assert len(schema["paths"]) > 150
-    assert "/api/webhook/stripe" in schema["paths"]
+    # The placeholder Stripe webhook was removed (go-live wave 2): nothing
+    # sent to it, and it answered 200 to anyone.
+    assert "/api/webhook/stripe" not in schema["paths"]
     c = TestClient(app)
     assert c.get("/api/openapi.json").status_code == 200
     assert c.get("/api/docs").status_code == 200
 
 
-def test_stripe_webhook_is_not_a_422(monkeypatch):
-    c = TestClient(_build(monkeypatch, production=False))
-    r = c.post("/api/webhook/stripe", content=b'{"type":"ping"}',
-               headers={"content-type": "application/json"})
-    assert r.status_code == 200, r.text
-    # No query parameter called `request` in the schema either.
-    op = index._build_app().openapi()["paths"]["/api/webhook/stripe"]["post"]
-    assert not op.get("parameters")
+def test_no_route_reads_request_as_a_query_parameter(monkeypatch):
+    # Postponed annotations once made FastAPI take `request: Request` for a
+    # query parameter (422 on every call). No operation in the schema may
+    # carry one called `request`.
+    schema = _build(monkeypatch, production=False).openapi()
+    for path, ops in schema["paths"].items():
+        for op in ops.values():
+            names = [p.get("name") for p in op.get("parameters", [])]
+            assert "request" not in names, path
 
 
 @pytest.mark.parametrize("path", ["/api/docs", "/api/redoc", "/api/openapi.json"])

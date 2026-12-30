@@ -278,7 +278,7 @@ function ProjectRow({ j, t, tasks, amount, sel, onPick }) {
     : j.status === 'completed' ? { tone: 'warn', text: statusLabel(j.status, t) }
       : ['accepted', 'scheduled'].includes(j.status) && s ? { tone: 'info', text: t('ar_from', { d: shortRange(s.start) }) }
         : ['invoiced', 'closed'].includes(j.status) ? { tone: 'ok', text: statusLabel(j.status, t) }
-          : { tone: STATUS_TONE[j.status], text: statusLabel(j.status, t) };
+          : { tone: STATUS_TONE[j.status], text: statusLabel(j.status, t, j) };
   return (
     <button type="button" onClick={onPick} data-testid="pj-row" data-id={j.id} aria-current={sel || undefined}
             className={`w-full text-left grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1 px-4 py-3 ${sel ? 'bg-[#d9e7eb]' : 'hover:bg-[#fcf6ea]'}`}

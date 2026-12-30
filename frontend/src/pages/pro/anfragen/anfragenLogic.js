@@ -9,7 +9,9 @@
  *  sidebar badge and the phone banner count again without waiting. */
 export const LEADS_EVENT = 'sm:leads-changed';
 
-export const FILTERS = ['new', 'open', 'declined'];
+/* 'spam': filed as spam by hand, or on arrival because the same sender is
+   already spam at this business; undone from there. */
+export const FILTERS = ['new', 'open', 'declined', 'spam'];
 export const filterOf = (v) => (FILTERS.includes(v) ? v : 'open');
 
 /* jobs.source, as the database allows it (repositories/jobs.py). Anything

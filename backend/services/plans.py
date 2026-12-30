@@ -317,6 +317,7 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     "PUT /api/tax/datev-settings",
     "PUT /api/calculator",
     "POST /api/calculator/rotate-key",
+    "POST /api/calculator/confirm-rates",
     "POST /api/uploads",
     "POST /api/uploads/file",
     "DELETE /api/uploads",
@@ -341,12 +342,13 @@ NEVER_LIMITED: frozenset[str] = frozenset({
 
 # Not tenant routes at all: sign-in and logout, the customer portal and the
 # other public links (no business session), and the admin/owner screens
-# (require_admin; an admin is never limited anyway).
+# (require_admin; an admin is never limited anyway), and the scheduled jobs
+# (/api/cron/, shared secret, no session).
 NOT_TENANT_PREFIXES: tuple[str, ...] = (
     "/api/auth/",
     "/api/portal/", "/api/pm/public/", "/api/site-open/", "/api/campaign-open/",
     "/api/prospector-open/", "/api/webhook/",
-    "/api/admin/", "/api/owner/", "/api/privacy/admin/",
+    "/api/admin/", "/api/owner/", "/api/privacy/admin/", "/api/cron/",
     "/api/prospector", "/api/campaigns",
 )
 
@@ -385,6 +387,9 @@ PROJECT_EXEMPT: frozenset[str] = frozenset({
     "POST /api/jobs/{job_id}/abschlag-invoice",
     "POST /api/jobs/{job_id}/seen",
     "POST /api/jobs/{job_id}/decline",
+    "POST /api/jobs/{job_id}/reopen",
+    "POST /api/jobs/{job_id}/spam",
+    "POST /api/jobs/{job_id}/unspam",
     "POST /api/jobs/{job_id}/merge-customer",
     "POST /api/jobs/{job_id}/change-orders/{co_id}/send",
 })

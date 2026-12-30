@@ -41,7 +41,7 @@ def client(monkeypatch):
     async def mark_overdue():
         return 0
 
-    async def expire_stuck(_pg):
+    async def expire_stuck(_pg, progress=None):
         return 0
 
     async def fetchval(sql, *a):
@@ -77,7 +77,7 @@ def test_failing_step_is_500_and_logged(client, monkeypatch, caplog):
                                  "error": "RuntimeError: quotes table locked"}]
     # The other steps still ran.
     assert body["login_attempts_deleted"] == 3 and body["deleted"] == 0
-    assert "purge-due: step quote_expiry failed" in caplog.text
+    assert "cron: job quote_expiry failed" in caplog.text
 
 
 def test_postponed_erasure_is_a_failure(client, monkeypatch):

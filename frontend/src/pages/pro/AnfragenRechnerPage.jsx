@@ -10,6 +10,7 @@ import { useLang } from '../../contexts/LangContext';
 import { usePlan } from '../../contexts/PlanContext';
 import { joinNames, planNamesFor } from '../../utils/planLogic';
 import { savedOf, draftOf, sameDraft, jobKeysPatch } from './rechnerDraft.js';
+import { clearanceItems, clearanceBlocksSwitchOn, licenceKey, dateDe } from '../../utils/speedToLead';
 
 /**
  * Anfragen-Rechner settings (/settings/anfragen-rechner).
@@ -30,6 +31,12 @@ import { savedOf, draftOf, sameDraft, jobKeysPatch } from './rechnerDraft.js';
  * "Was zeigt das Widget?" (`mode`, migration 095): the price calculator, a
  * plain contact form (no prices, no Leistung, no trade needed) or both. It
  * saves at once; the embed snippet stays the same for every mode.
+ *
+ * "Freigabe" (migration 100): switching on also needs a confirmed e-mail
+ * address and, where the widget shows prices, a verified Gewerbeschein and
+ * "Preise bestätigt" (POST /api/calculator/confirm-rates). The server sends
+ * `clearance_missing`; a widget that already runs is never switched off for
+ * it, the page only says so (`flagged`) and the admin sees it in a list.
  *
  * "Kontakt für Besucher" is the only e-mail / phone the widget and the
  * snippet show. Until the Betrieb has saved it once, the fields hold the
@@ -144,6 +151,8 @@ export default function AnfragenRechnerPage() {
   const [contactTouched, setContactTouched] = useState(false);
   const [modeBusy, setModeBusy] = useState(false);
   const [modeError, setModeError] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const [rateError, setRateError] = useState('');
   const siteInput = useRef(null);
   const privacyInput = useRef(null);
   const jobsBox = useRef(null);
@@ -262,6 +271,10 @@ export default function AnfragenRechnerPage() {
       focusMissing(missing.find((m) => m !== 'trades'));
       return;
     }
+    if (next && clearanceBlocksSwitchOn(data)) {
+      setSwitchNote(t('w2l_clear_first'));
+      return;
+    }
     setToggling(true);
     try {
       // Unsaved text goes with it, so "on" is never switched on a stale privacy URL.
@@ -318,6 +331,19 @@ export default function AnfragenRechnerPage() {
     } catch (e) {
       setModeError(formatError(e));
     } finally { setModeBusy(false); }
+  };
+
+  /* "Preise bestätigt am …": the business checked the prices the
+     calculator shows; confirming again moves the date. */
+  const confirmRates = async () => {
+    setConfirming(true); setRateError('');
+    try {
+      const { data: d } = await api.post('/api/calculator/confirm-rates', null, { params: { lang } });
+      apply(d, true);
+      toast.success(t('w2l_clear_rates_saved'));
+    } catch (e) {
+      setRateError(formatError(e));
+    } finally { setConfirming(false); }
   };
 
   const copySnippet = async () => {
@@ -401,6 +427,19 @@ export default function AnfragenRechnerPage() {
   // "no_jobs" is open whenever there is no trade either: nothing is on offer.
   const isOpen = (k) => missing.includes(k) || (k === 'no_jobs' && missing.includes('trades'));
   const brokenWhileOn = data.enabled && (data.missing || []).length > 0;
+  const clearance = clearanceItems(data);
+  const clearanceText = {
+    email_verified: (done) => t(done ? 'w2l_clear_email' : 'w2l_clear_email_open'),
+    licence: (done, item) => t(licenceKey(item.status)),
+    rates: (done, item) => (done
+      ? t('w2l_clear_rates_done', { date: dateDe(item.date) })
+      : t('w2l_clear_rates_open')),
+  };
+  const clearanceAction = {
+    email_verified: null,
+    licence: <Link to="/settings?tab=services_areas" className="font-semibold text-teal underline">{t('w2l_clear_licence_link')}</Link>,
+    rates: <Link to="/estimate" className="font-semibold text-teal underline">{t('w2l_clear_rates_link')}</Link>,
+  };
   const accentShown = HEX.test(draft.accent.trim()) ? (draft.accent.trim().startsWith('#') ? draft.accent.trim() : `#${draft.accent.trim()}`) : '#1e405a';
 
   return (
@@ -464,6 +503,43 @@ export default function AnfragenRechnerPage() {
                   })}
                 </ul>
               </div>
+            )}
+          </Section>
+
+          {/* 1a · Freigabe: confirmed address, Gewerbeschein, prices (migration 100) */}
+          <Section id="ar-clearance" icon={ShieldCheck} title={t('w2l_clear_title')} hint={t('w2l_clear_hint')} testid="ar-clearance">
+            {data.flagged && (
+              <p role="alert" className="mb-3 text-sm text-amber-text flex items-start gap-2" data-testid="ar-flagged">
+                <AlertCircle size={16} className="shrink-0 mt-0.5" />{t('w2l_clear_flagged')}
+              </p>
+            )}
+            <ul className="space-y-2">
+              {clearance.map((item) => (
+                <li key={item.key} className="flex items-start gap-2.5 text-sm" data-testid={`ar-clear-${item.key}`}>
+                  {item.done
+                    ? <CheckCircle2 size={18} className="text-green-text shrink-0 mt-0.5" aria-label={t('rch_done')} />
+                    : <Circle size={18} className="text-ink-faint shrink-0 mt-0.5" aria-label={t('rch_open')} />}
+                  <span className={item.done ? 'text-ink-muted' : 'text-ink'}>
+                    {clearanceText[item.key](item.done, item)}
+                    {!item.done && clearanceAction[item.key] && <> {clearanceAction[item.key]}</>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {clearance.some((i) => i.key === 'rates') && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button type="button" className="btn-secondary" onClick={confirmRates} disabled={confirming}
+                        data-testid="ar-confirm-rates">
+                  {confirming ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
+                  {t('w2l_clear_rates_confirm')}
+                </button>
+                <span className="text-xs text-ink-muted">{t('w2l_clear_rates_confirm_hint')}</span>
+              </div>
+            )}
+            {rateError && (
+              <p role="alert" className="mt-3 text-sm text-red-text flex items-start gap-2" data-testid="ar-rates-error">
+                <AlertCircle size={16} className="shrink-0 mt-0.5" />{rateError}
+              </p>
             )}
           </Section>
 
@@ -702,6 +778,10 @@ export default function AnfragenRechnerPage() {
           {/* 6 · Snippet */}
           <Section id="ar-embed" icon={Copy} title={t('rch_embed_title')} testid="ar-embed">
             <p className="text-sm text-ink-muted mb-3" data-testid="ar-embed-same">{t('w1c_embed_same')}</p>
+            {/* Site builders (Wix, Jimdo, …) often put custom code in a frame
+                on their own host: that host has to be listed as a website,
+                and a sandboxed frame cannot send enquiries at all. */}
+            <p className="text-xs text-ink-muted mb-3" data-testid="ar-embed-frames">{t('w2l_embed_frames')}</p>
             <ol className="list-decimal pl-5 space-y-1 text-sm text-ink mb-3">
               <li>{t('rch_embed_step1')}</li>
               <li>{t('rch_embed_step2')}</li>

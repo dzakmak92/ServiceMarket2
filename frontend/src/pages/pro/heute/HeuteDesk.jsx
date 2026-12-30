@@ -35,6 +35,13 @@ import ReadyToInvoiceCard from './ReadyToInvoiceCard';
 
 const LIVE = ['accepted', 'scheduled', 'in_progress'];
 const OPENQ = ['sent', 'viewed', 'negotiating'];
+/* An offer past its validity date is no longer waiting for an answer
+   ("abgelaufen"), even before the server has marked it so. */
+const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+const waitingQuote = (q, today) => OPENQ.includes(q.status) && !(q.valid_until && String(q.valid_until).slice(0, 10) < today);
 const STEP_LABELS = ['ov_step_quote', 'ov_step_sched', 'ov_step_work', 'ov_step_finish', 'ov_step_bill'];
 const DAY = 86400000;
 
@@ -399,7 +406,8 @@ export default function HeuteDesk({ jobs, t, act }) {
     /* To the inbox, where each enquiry has its Kalkulieren (it pointed at an
        empty calculator, with no enquiry attached). */
     if (c.leads) out.push({ key: 'leads', icon: Inbox, title: t('h2_w_leads'), meta: t('h2_w_leads_m', { n: c.leads }), b: t('anf_h2_open'), to: '/anfragen' });
-    const openQ = side.quotes.filter((q) => OPENQ.includes(q.status));
+    const today = todayIso();
+    const openQ = side.quotes.filter((q) => waitingQuote(q, today));
     if (openQ.length) {
       const oldest = openQ.reduce((m, q) => Math.min(m, +new Date(q.sent_at || q.created_at)), Date.now());
       out.push({ key: 'quotes', icon: Send, title: t('h2_w_quotes'),

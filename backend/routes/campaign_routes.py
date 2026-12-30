@@ -10,8 +10,8 @@ Owner API (require_admin), prefix /api/campaigns:
   POST   /templates · PATCH /templates/{tid} · POST /templates/{tid}/copy · DELETE /templates/{tid}
   GET    /variables                  the {{variables}} a text can use
   GET    /email-backlog              what switching e-mail on would send at once (sends nothing)
-  POST   /tick                       run due e-mail steps now (also nightly, see privacy_pg_routes;
-                                     never from a GET)
+  POST   /tick                       run due e-mail steps now (also nightly: the campaign_tick job,
+                                     services/cron_jobs, /api/cron/campaign_tick; never from a GET)
   GET    /{cid}                      the file: steps (dates, per-step counts), recipients, figures
   PATCH  /{cid}                      name, area, country, start_at, end_on
   DELETE /{cid}                      a draft only
@@ -1180,8 +1180,9 @@ STALE_CLAIM = timedelta(minutes=10)
 # Resend keeps an idempotency key for 24 hours; a retry under the same key
 # within that time cannot deliver twice. A margin for clock and queue.
 IDEMPOTENT_FOR = timedelta(hours=20)
-# The nightly job and this tick share one serverless call with a time limit
-# (vercel.json maxDuration 60 s): no new send starts after this many seconds.
+# A tick runs inside one serverless call with a time limit (vercel.json
+# maxDuration 60 s; the nightly campaign_tick job in services/cron_jobs has
+# its own budget below that): no new send starts after this many seconds.
 TICK_BUDGET_S = 30.0
 
 
@@ -1237,7 +1238,7 @@ async def _finish_claim(claim: str, status: str, c: dict, r: dict, st_n: int, su
 
 
 async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly: bool = False,
-               budget_s: float = TICK_BUDGET_S) -> dict:
+               budget_s: float = TICK_BUDGET_S, progress: Optional[dict] = None) -> dict:
     """Send the e-mail steps that are due, for every running campaign (or
     one). Runs from the nightly job (`nightly`) and from the owner's explicit
     POST /tick, never from reading a page.
@@ -1249,10 +1250,11 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
     Replies go to the sender's address from the settings.
 
     When: a step's own day counts from its send time for the owner's run;
-    the nightly run (about 4–5 in the morning in Austria and Germany) sends
-    the steps of the day it runs on, so nothing goes out a day late. A
-    business gets at most one campaign e-mail per day: a backlog (e-mail
-    switched on late) goes out one step per day, not all at once.
+    the nightly run (/api/cron/campaign_tick at 03:05 UTC, about 4–5 in
+    the morning in Austria and Germany) sends the steps of the day it runs
+    on, so nothing goes out a day late. A business gets at most one
+    campaign e-mail per day: a backlog (e-mail switched on late) goes out
+    one step per day, not all at once.
 
     Each step goes to a business at most once, even with two ticks running
     at the same time: before sending, the tick claims the step with an
@@ -1262,7 +1264,11 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
     back; a send that may have gone out (timeout, 5xx, a run stopped half
     way) keeps it as 'unclear': retried under the same key while the
     provider honours it, otherwise shown in the file for the owner to
-    decide. No new send starts after `budget_s` seconds."""
+    decide. No new send starts after `budget_s` seconds.
+
+    `progress` (the nightly job's record, services/cron_jobs.progress) gets
+    the counts after every send, so a run stopped from outside still says
+    what went out."""
     started = monotonic()
     settings = await _settings()
     if not settings.get("email_enabled"):
@@ -1323,6 +1329,8 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                     reply_to=reply_to, idempotency_key=u["id"])
                 if await _finish_claim(u["id"], status, c, r, u["step_n"], f["subject"] or c["name"]):
                     sent += 1
+                    if progress is not None:
+                        progress["campaign_emails_sent"] = sent
         for st in steps:
             if not nightly and cmp.step_day(c.get("start_at"), st["day_offset"], c.get("country") or "AT") == today \
                     and now_local.time() < st["send_time"]:
@@ -1366,6 +1374,8 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                 else:
                     done[r["id"]].discard(st["n"])
                     lately[r["prospect_id"]].pop()
+                if progress is not None:
+                    progress.update(campaign_emails_sent=sent, campaign_emails_unclear=unclear)
             if more:
                 break
     return {"sent": sent, "unclear": unclear, "more": more, "email_enabled": True, "mailer": True}

@@ -154,11 +154,15 @@ async def capacity_error(pg, *, paid: bool) -> Optional[str]:
     return None
 
 
-async def expire_stuck(pg) -> int:
+async def expire_stuck(pg, progress: Optional[dict] = None) -> int:
     """Close builds nobody will finish. An API build only moves when someone
     polls it, so a closed browser left it "running" for good, holding a
     concurrency slot and its reserved budget. Its agent session is
-    interrupted where the API is reachable."""
+    interrupted where the API is reachable.
+
+    The builds are closed (committed) before the interrupts go out;
+    `progress` (the nightly job's record) gets that count first, so a run
+    stopped during the interrupts still reports it."""
     rows = await pg.fetch(
         "update prospect_builds set status = 'failed', finished_at = now(), updated_at = now(), "
         "  error = case when mode = 'chat' then $2 else $3 end "
@@ -170,6 +174,8 @@ async def expire_stuck(pg) -> int:
         f"Kein Ergebnis vom Claude-Code-Chat nach {CHAT_STUCK_HOURS} Stunden",
         f"Zeitüberschreitung: nach {max_minutes()} Minuten ohne Abschluss geschlossen.",
         CHAT_STUCK_HOURS)
+    if progress is not None:
+        progress["prospect_builds_expired"] = len(rows)
     sessions = [r["session_id"] for r in rows if r["mode"] != "chat" and r["session_id"]]
     if sessions and not missing_config():
         try:

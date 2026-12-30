@@ -16,6 +16,8 @@ import QuoteOverview from '../../components/pro/QuoteOverview';
 import { ViewSwitch, SKINS } from '../../components/pro/JobOverview';
 import { useWide } from './arbeit/ui';
 import AngeboteDesk from './angebote/AngeboteDesk';
+import LostDialog from './angebote/LostDialog';
+import { lostError } from './angebote/angeboteLogic';
 import {
   Loader2, Check, Ban, FileText, AlertCircle, Trash2,
   Calculator, Clock, Pencil, Share2, FileDown,
@@ -272,6 +274,7 @@ export default function QuotesPage() {
   };
   // Which quote is being turned into work. Null when the sheet is closed.
   const [converting, setConverting] = useState(null);
+  const [losing, setLosing] = useState(null);     // the quote being marked lost
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
@@ -431,6 +434,8 @@ export default function QuotesPage() {
   const setVerdict = async (q, v) => {
     const verdict = verdictOf(q);
     if (v === verdict || verdict === null) return;
+    /* Verloren asks why first (optional): a short list and free text. */
+    if (v === 'lost') { setLosing(q); return; }
     if (v !== 'won') {
       if (await act(q.id, VERDICT[v].to, { reason: '' })) {
         setMoved({ to: v, id: q.id, from: verdict });
@@ -503,6 +508,26 @@ export default function QuotesPage() {
                         onSend={(q) => { if (q.status === 'draft') act(q.id, 'send'); }} />
       )}
 
+      {losing && (
+        <LostDialog q={losing} t={t} onClose={() => setLosing(null)}
+                    onSave={async (body) => {
+                      // Errors stay in the dialog (LostDialog), not on the page under it.
+                      const q = losing;
+                      setBusyId(q.id);
+                      try {
+                        await api.post(`/api/quotes/${q.id}/reject`, body);
+                      } catch (e) {
+                        // Passed its date meanwhile: the list shows it as abgelaufen.
+                        if (e?.response?.status === 409) load();
+                        return lostError(e?.response);
+                      } finally {
+                        setBusyId(null);
+                      }
+                      setMoved({ to: 'lost', id: q.id, from: verdictOf(q) });
+                      await load();
+                      return true;
+                    }} />
+      )}
       {converting && (
         <ConvertSheet
           quote={converting}

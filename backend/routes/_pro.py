@@ -33,3 +33,14 @@ async def require_pro_id(user: dict) -> str:
     if not pro_id:
         raise HTTPException(404, "Pro profile not found")
     return str(pro_id)
+
+
+async def user_uuid(user: dict) -> str | None:
+    """The caller's users.id, for "who did it" columns (the JWT may still
+    carry the legacy id). None when there is no such row."""
+    uid = str(user.get("_id") or "")
+    if not uid:
+        return None
+    found = await pg.fetchval(
+        "select id::text from users where id::text = $1 or legacy_id = $1 limit 1", uid)
+    return found

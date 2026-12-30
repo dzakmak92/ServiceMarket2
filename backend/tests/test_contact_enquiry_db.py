@@ -73,6 +73,12 @@ def signup(c, tag, trade):
         "contact_person": f"Inhaber {tag}", "company_name": f"Betrieb {tag}", "lang": "de",
         "trades": [trade]})
     assert r.status_code < 400, r.text[:200]
+    # Cleared to switch the widget on (migration 100: confirmed address,
+    # verified licence, confirmed rates); tests/test_speed_to_lead_db.py
+    # covers the refusals.
+    c.portal.call(pg.execute, "update users set is_email_verified = true where email = $1", email)
+    c.portal.call(pg.execute, "update pro_profiles p set licence_status = 'verified', "
+                  "rates_confirmed_at = now() from users u where u.id = p.user_id and u.email = $1", email)
     return email
 
 

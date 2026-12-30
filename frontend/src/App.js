@@ -39,6 +39,8 @@ import { PlanProvider } from "./contexts/PlanContext";
 import TrialBanner from "./components/plan/TrialBanner";
 import PaywallDialog from "./components/plan/PaywallDialog";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import VerifyEmailPage from "./pages/VerifyEmailPage";
+import EmailVerifyBanner from "./components/EmailVerifyBanner";
 import OverduePage from "./pages/pro/OverduePage";
 import CustomersPage from "./pages/pro/CustomersPage";
 import QuotesPage from "./pages/pro/QuotesPage";
@@ -175,10 +177,10 @@ function AppShell() {
     location.pathname.startsWith("/v/") ||
     location.pathname.startsWith("/sub/") ||
     location.pathname.startsWith("/accountant/") ||
-    location.pathname.startsWith("/pay/") ||
     location.pathname.startsWith("/folie/") ||
     location.pathname === "/forgot-password" ||
     location.pathname === "/reset-password" ||
+    location.pathname === "/verify" ||
     location.pathname === "/privacy" ||
     location.pathname === "/terms" ||
     location.pathname === "/imprint" ||
@@ -217,7 +219,11 @@ function AppShell() {
       {withSidebar && <TopBar />}
       {/* The trial's days left, or the read-only line after it (P5). */}
       {showChrome && user.role === "tradesperson" && (
-        <TrialBanner hidden={location.pathname === "/billing"} />
+        <>
+          <TrialBanner hidden={location.pathname === "/billing"} />
+          {/* Until the address is confirmed (migration 100). */}
+          <EmailVerifyBanner />
+        </>
       )}
       <div className={withSidebar ? "sms-content" : undefined}>
 
@@ -241,6 +247,7 @@ function AppShell() {
             the mail lands back on /reset-password?token=…. */}
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ForgotPasswordPage />} />
+        <Route path="/verify" element={<VerifyEmailPage />} />
         <Route path="/onboarding" element={<OnboardingRoute />} />
 
         {/* Legal & privacy pages — public, reachable by anyone */}
@@ -262,9 +269,6 @@ function AppShell() {
         <Route path="/sub/:subToken" element={<SubContractorPage />} />
         {/* Accountant share view — no auth required */}
         <Route path="/accountant/:token" element={<AccountantSharePage />} />
-        {/* No /pay/:token route: the online payment link has no API behind
-            it, so the page could only fail. PayInvoicePage stays in the tree
-            for when it exists — without the consumer surcharge it promised. */}
         {/* Folierungsrechner für Endkunden: ohne Login, ohne Chrome. */}
         <Route
           path="/feedback"
