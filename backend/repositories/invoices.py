@@ -1293,9 +1293,21 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
     from services import local_time
     await mark_overdue(pro_id)
     today = local_time.today()
+    # The last reminder the platform mailed (W2-DOCS, migration 101), for
+    # "Gesendet am … an …" on the dunning list. Absent before 101.
+    mailed = bool(await pg.fetchval("select to_regclass('document_deliveries') is not null"))
+    mail_cols = ("m.created_at as last_mail_at, m.recipient as last_mail_to, "
+                 "m.status as last_mail_status, m.reminder_level as last_mail_level,"
+                 if mailed else "")
+    mail_join = ("""
+          left join lateral (
+            select created_at, recipient, status, reminder_level from document_deliveries
+             where invoice_id = i.id and pro_id = i.pro_id and doc_type = 'reminder'
+             order by created_at desc limit 1
+          ) m on true""" if mailed else "")
     rows = await pg.fetch(
         """
-        select i.id, i.invoice_number, i.type::text as type,
+        select """ + mail_cols + """ i.id, i.invoice_number, i.type::text as type,
                i.payment_state::text as payment_state,
                i.issue_date, i.due_date, i.gross_total, i.paid_total,
                i.outstanding,
@@ -1321,7 +1333,7 @@ async def overdue_for_pro(pro_id: str) -> list[dict]:
           left join lateral (
             select max(array_position(array['reminder','first','second'], level)) as rank
               from invoice_reminders where invoice_id = i.id
-          ) top on true
+          ) top on true""" + mail_join + """
          where i.pro_id = $1
            and i.status <> 'draft' and i.cancelled_at is null
            and i.type <> 'storno'

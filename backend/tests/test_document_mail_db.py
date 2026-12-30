@@ -391,6 +391,10 @@ with TestClient(entry.app) as c:
           "and recorded on the ladder, channel e-mail")
     log = A.get(f"/api/documents/invoice/{late['id']}/deliveries").json()["deliveries"]
     check(len(log) == 1 and log[0]["doc_type"] == "reminder", "the invoice's log shows the reminder")
+    ov = [x for x in A.get("/api/invoices/overdue").json()["invoices"] if x["id"] == late["id"]]
+    check(ov and ov[0].get("last_mail_to") == f"erika-{PID}@kunde.example"
+          and ov[0].get("last_mail_status") == "sent" and ov[0].get("last_mail_level") == "reminder",
+          "the dunning list carries the last mailed reminder (Gesendet am … an …)")
     d = A.get(rurl).json()
     check(d["level"] == "reminder" and d["can_send"], "until the deadline runs, the same level may go again")
 
