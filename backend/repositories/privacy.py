@@ -179,6 +179,11 @@ EXPORT_BY_PRO = [
                           "from accountant_shares where pro_id = $1"),
     # Migration 101 (W2-DOCS): quotes, invoices and reminders the platform
     # mailed: to whom, with which subject and text, and what came of it.
+    # Migration 107 (W3-DATA): the calendar subscription's settings. The
+    # address itself is never stored (only its hash, left out here).
+    ("calendar_feeds", "select pro_id, include_details, include_holidays, created_at, "
+                       "rotated_at, last_fetched_at, token_hash is not null as active "
+                       "from calendar_feeds where pro_id = $1"),
     ("document_deliveries", "select id, doc_type, quote_id, invoice_id, reminder_level, "
                             "doc_number, recipient, reply_to, subject, body, attachment_name, "
                             "sent_by, status, error, provider, provider_message_id, message_id, "
@@ -187,7 +192,7 @@ EXPORT_BY_PRO = [
 ]
 
 # Never exported, whatever the table holds.
-REDACT = {"password_hash", "token", "sub_token", "share_token"}
+REDACT = {"password_hash", "token", "token_hash", "sub_token", "share_token"}
 
 
 def _clean(rows: list) -> list[dict]:
@@ -219,6 +224,7 @@ async def export(user: dict) -> dict:
         has_decisions = await pg.fetchval("select to_regclass('customer_decisions') is not null")
         has_lead_events = await pg.fetchval("select to_regclass('lead_events') is not null")
         has_deliveries = await pg.fetchval("select to_regclass('document_deliveries') is not null")
+        has_feeds = await pg.fetchval("select to_regclass('calendar_feeds') is not null")
         for name, sql in EXPORT_BY_PRO:
             # Migration 045 may not be applied yet; every other table is.
             if name == "customer_decisions" and not has_decisions:
@@ -226,6 +232,8 @@ async def export(user: dict) -> dict:
             if name == "lead_events" and not has_lead_events:
                 continue
             if name == "document_deliveries" and not has_deliveries:
+                continue
+            if name == "calendar_feeds" and not has_feeds:
                 continue
             data[name] = _clean(await pg.fetch(sql, str(pro_id)))
 
@@ -837,6 +845,12 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                 if await con.fetchval("select to_regclass('document_deliveries') is not null"):
                     await con.execute(
                         "delete from document_deliveries where pro_id = $1", str(pro_id))
+                # Migration 107: the secret calendar address would otherwise
+                # keep serving the kept jobs (title, site address, customer
+                # name) to whoever holds it.
+                if await con.fetchval("select to_regclass('calendar_feeds') is not null"):
+                    await con.execute(
+                        "delete from calendar_feeds where pro_id = $1", str(pro_id))
                 for sql in PURGE_BY_PRO:
                     await con.execute(sql, str(pro_id))
                 # The business profile keeps only what an invoice must show:

@@ -7,10 +7,15 @@ makes a new token (the old address stops at once); revoking removes it.
 
 What the feed holds:
 * every appointment of the business (jobs with a scheduled_start, the
-  Wartung visits included) from 60 days back to 400 days ahead, apart from
-  cancelled and deleted ones; the job's own title and number as summary;
+  Wartung visits included) that has not ended more than 60 days ago and
+  starts less than 400 days ahead, apart from cancelled and deleted ones;
+  the job's own title and number as summary;
 * customer names and addresses (the job's site address, else the
-  customer's) only when the business switched `include_details` on;
+  customer's) only when the business switched `include_details` on.
+  Without them a title that came from a website enquiry ("{job} – {name}",
+  services/web_leads) loses the name, and a title that holds the
+  customer's name or company in any other way is replaced by "Termin":
+  only the job number stays to find it in the app;
 * public holidays (services/holidays) as all-day events when it switched
   `include_holidays` on.
 
@@ -81,12 +86,54 @@ def _address(*parts: Optional[str]) -> str:
     return ", ".join(x for x in (street, place) if x)
 
 
+NEUTRAL_TITLE = "Termin"
+_DASHES = (" – ", " - ", " — ")
+
+
+def _names(job: dict) -> list[str]:
+    """The customer's name and company as they could appear in a title."""
+    out = []
+    for k in ("customer_name", "customer_company"):
+        v = " ".join(str(job.get(k) or "").split())
+        if len(v) >= 2:
+            out.append(v.casefold())
+    return out
+
+
+def public_title(job: dict) -> str:
+    """The job's title as the feed may show it without customer details.
+
+    A website enquiry is titled "{job label} – {customer name}"
+    (services/web_leads._write): the name is cut off and the label kept.
+    Any title that still holds the customer's name or company (typed by
+    the pro, or an enquiry whose customer was renamed since) becomes the
+    neutral "Termin"; so does every enquiry title that does not have the
+    expected shape, because its tail may be a name the customer record no
+    longer carries."""
+    title = " ".join(str(job.get("title") or "").split())
+    if not title:
+        return NEUTRAL_TITLE
+    names = _names(job)
+    if job.get("lead_captured_at"):
+        for dash in _DASHES:
+            head, sep, tail = title.rpartition(dash)
+            if sep and head.strip():
+                title = head.strip()
+                break
+        else:
+            return NEUTRAL_TITLE
+    low = title.casefold()
+    if any(n in low for n in names):
+        return NEUTRAL_TITLE
+    return title
+
+
 def event_lines(job: dict, *, include_details: bool, stamp: datetime) -> list[str]:
     start = job["scheduled_start"]
     end = job.get("scheduled_end") or (start + timedelta(hours=1))
     if end <= start:
         end = start + timedelta(hours=1)
-    title = job.get("title") or "Termin"
+    title = (job.get("title") or NEUTRAL_TITLE) if include_details else public_title(job)
     if job.get("recurring_contract_id"):
         title = f"Wartung: {title}"
     if job.get("job_number"):

@@ -148,10 +148,13 @@ async def make_feed(request: Request, user: dict = Depends(get_current_user)):
 
 @router.delete("/feed")
 async def revoke_feed(user: dict = Depends(get_current_user)):
+    """Switch the subscription off. The details switch goes back to its
+    default (off): a new address made later starts without names and
+    addresses until the pro switches them on again for it."""
     pro_id = await require_pro_id(user)
     row = await pg.fetchrow(
-        "update calendar_feeds set token_hash = null, rotated_at = now(), last_fetched_at = null "
-        "where pro_id = $1 returning *", pro_id)
+        "update calendar_feeds set token_hash = null, rotated_at = now(), last_fetched_at = null, "
+        "include_details = false where pro_id = $1 returning *", pro_id)
     return {"revoked": True, "feed": _feed_state(row)}
 
 
@@ -159,7 +162,7 @@ async def revoke_feed(user: dict = Depends(get_current_user)):
 
 FEED_SQL = """
 select j.id::text as id, j.job_number, j.title, j.status::text as status,
-       j.scheduled_start, j.scheduled_end, j.recurring_contract_id,
+       j.scheduled_start, j.scheduled_end, j.recurring_contract_id, j.lead_captured_at,
        j.site_address, j.site_postal_code, j.site_city,
        c.name as customer_name, c.company_name as customer_company,
        c.address as customer_address, c.postal_code as customer_postal_code,
@@ -170,7 +173,10 @@ select j.id::text as id, j.job_number, j.title, j.status::text as status,
    and j.deleted_at is null
    and j.status <> 'cancelled'
    and j.scheduled_start is not null
-   and j.scheduled_start >= $2
+   -- still running at the window's start (a project that began earlier
+   -- and ends later is in it, as on the in-app board), starting before
+   -- its end
+   and coalesce(j.scheduled_end, j.scheduled_start) >= $2
    and j.scheduled_start < $3
  order by j.scheduled_start
 """
@@ -180,9 +186,15 @@ select j.id::text as id, j.job_number, j.title, j.status::text as status,
 async def ics(token: str):
     if not feed.looks_like_token(token):
         raise HTTPException(404, "Not found")
+    # The account behind the address must still exist: a deleted one serves
+    # nothing, even if a feed row were left behind (repositories/privacy
+    # .purge_due deletes it). During the grace period before a deletion the
+    # feed still works, as the rest of the account does.
     row = await pg.fetchrow(
-        "select f.*, p.id::text as pro from calendar_feeds f join pro_profiles p on p.id = f.pro_id "
-        "where f.token_hash = $1", feed.token_hash(token))
+        "select f.*, p.id::text as pro from calendar_feeds f "
+        "join pro_profiles p on p.id = f.pro_id "
+        "join users u on u.id = p.user_id "
+        "where f.token_hash = $1 and u.deleted_at is null", feed.token_hash(token))
     if not row:
         raise HTTPException(404, "Not found")
     pro_id = row["pro"]
