@@ -6,7 +6,9 @@ import {
   Play, Plus, Repeat, Send, UserPlus, Users,
 } from 'lucide-react';
 import api from '../../../api/client';
-import { API, CHANNEL, REASON, STATUS, canInvite, errText, fmtDate, fmtDateTime, fmtWhen, nf, pct, pl, reach, returned } from './lib';
+import {
+  API, CHANNEL, REASON, STATUS, canInvite, errText, fmtDate, fmtDateTime, fmtWhen, inviteOpen, nf, openInviteUntil, pct, pl, reach, returned,
+} from './lib';
 import { Empty, Field, Modal, Seg, Tag, VStrip } from './parts';
 import AkteProfile, { copyText, recTag } from './AkteProfile';
 import { MessageTab, PrintButton, ScheduleTab, StartDialog } from './AkteTabs';
@@ -180,9 +182,16 @@ const lastTxt = (r) => {
 };
 
 /* "Einladung" in a recipient row: the same invite link as the file on the
-   right ("Einladungslink kopieren"), made and copied in one click. */
+   right ("Einladungslink kopieren"), made and copied in one click — only
+   while no invite is open. An open invite is replaced only from the file,
+   after a question: a click here must not kill the link the business
+   already has. */
 function RowInvite({ c, r, onChanged }) {
   const [busy, setBusy] = useState(false);
+  if (inviteOpen(r)) {
+    return <span title={`Einladung offen bis ${fmtDate(r.invite_expires_at)}`} data-testid={`row-invite-open-${r.id}`}>
+      <Tag l="Einladung offen" c="t-progress" /></span>;
+  }
   const go = async (e) => {
     e.stopPropagation();
     setBusy(true);
@@ -190,7 +199,12 @@ function RowInvite({ c, r, onChanged }) {
       const { data } = await api.post(`${API}/${c.id}/recipients/${r.id}/invite`);
       await copyText(data.url);
       onChanged();
-    } catch (err) { toast.error(errText(err)); } finally { setBusy(false); }
+    } catch (err) {
+      // Opened meanwhile (another tab): say so, replace only from the file.
+      const until = openInviteUntil(err);
+      toast.error(until ? `Eine Einladung ist schon offen bis ${fmtDate(until)} – ersetzen nur im Bereich „Einladung“ rechts.` : errText(err));
+      if (until) onChanged();
+    } finally { setBusy(false); }
   };
   return (
     <button type="button" className="btn quiet sm" style={{ height: 24, padding: '0 6px', marginLeft: 4 }} disabled={busy} onClick={go}

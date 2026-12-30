@@ -91,8 +91,13 @@ export default function OnboardingPage() {
   /* The invite's pre-fill, if this account was opened through one. */
   const [pre, setPre] = useState(null);          // { prefill, categories } or null
   const [okd, setOkd] = useState({});            // field -> confirmed
+  /* A failed load is said, with a retry: it must not look like "no invite",
+     because the server still keeps an invite trade waiting for the admin. */
+  const [preFailed, setPreFailed] = useState(false);
+  const [preTry, setPreTry] = useState(0);
   useEffect(() => {
     let live = true;
+    setPreFailed(false);
     api.get('/api/auth/handover').then(({ data }) => {
       const h = data?.handover;
       if (!live || !h || h.confirmed) return;
@@ -106,13 +111,18 @@ export default function OnboardingPage() {
       }));
       const cats = (h.categories || []).filter((c) => TRADES.some((x) => x.cat === c));
       if (cats.length) setTrades((xs) => [...new Set([...xs, ...cats])]);
-    }).catch(() => {});
+    }).catch(() => { if (live) setPreFailed(true); });
     return () => { live = false; };
-  }, []);
+  }, [preTry]);
   const preVal = (k) => pre?.prefill?.[k];
   const curVal = (k) => (k === 'country' ? country : form[k]);
   const handled = (k) => !preVal(k) || okd[k] || norm(curVal(k)) !== norm(preVal(k));
   const fromInvite = (cat) => !!pre?.categories?.includes(cat);
+  /* The trades chosen that came with the invite: they wait for the admin. */
+  const waitingTrades = TRADES.filter((x) => trades.includes(x.cat) && fromInvite(x.cat));
+  /* Sent with the onboarding: the pre-filled fields confirmed one by one and
+     still as offered (the server records the others as unconfirmed). */
+  const confirmedFields = () => Object.keys(okd).filter((k) => okd[k] && preVal(k) && norm(curVal(k)) === norm(preVal(k)));
   const prefillNote = (k) => (preVal(k) ? (
     <PrefillNote t={t} k={k} edited={norm(curVal(k)) !== norm(preVal(k))} ok={!!okd[k]}
                  onOk={(v) => setOkd((o) => ({ ...o, [k]: v }))} />
@@ -216,6 +226,7 @@ export default function OnboardingPage() {
         company_name: form.company_name.trim(),
         phone: form.phone.trim() || undefined,
         website: form.website.trim() || undefined,
+        prefill_confirmed: pre ? confirmedFields() : undefined,
         licence_file_id: form.licence_file_id || undefined,
         insurance_file_id: form.insurance_file_id || undefined,
         meister_file_id: form.meister_file_id || undefined,
@@ -642,6 +653,13 @@ export default function OnboardingPage() {
             <>
               <h2 className="font-headings font-bold text-ink text-lg">{t('onboarding_docs_title')}</h2>
               <p className="text-ink-muted text-sm">{t('onboarding_docs_subtitle')}</p>
+              {waitingTrades.length > 0 && (
+                <div className="rounded-[12px] border border-[#f0d9a8] bg-[#fdf8ef] p-3 text-[13px] text-ink"
+                     role="status" data-testid="onboarding-trade-waiting">
+                  <b>{t('w2h_wait_title')}</b>
+                  <p className="mt-1 text-ink-soft">{t('w2h_wait_text', { trades: waitingTrades.map((x) => t(`trade_${x.key}`)).join(', ') })}</p>
+                </div>
+              )}
 
               <DocUploader
                 kind="licence"
@@ -696,6 +714,14 @@ export default function OnboardingPage() {
                 </div>
               </div>
             </>
+          )}
+
+          {preFailed && (
+            <div className="flex flex-wrap items-center gap-2 text-red-warn bg-red-50 rounded-[14px] p-3 text-sm"
+                 role="alert" data-testid="onboarding-prefill-failed">
+              <AlertCircle size={16} /> {t('w2h_prefill_failed')}
+              <button type="button" className="underline font-semibold" onClick={() => setPreTry((n) => n + 1)}>{t('ui_retry')}</button>
+            </div>
           )}
 
           {error && (

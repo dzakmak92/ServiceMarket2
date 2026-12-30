@@ -3,7 +3,9 @@
    calls and the wording of the new rule codes. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { HINT, REASON, canInvite, inviteSendBlock, presumedCall, returned } from './lib.js';
+import {
+  HINT, REASON, canInvite, inviteOpen, inviteSendBlock, openInviteUntil, presumedCall, replaceQuestion, returned,
+} from './lib.js';
 
 const r = (x) => ({ state: 'active', do_not_contact: false, user_id: null, termin_at: null, rules: { phone: {} }, ...x });
 
@@ -43,4 +45,23 @@ test('a returned letter is shown with its reason', () => {
   assert.equal(returned(r({ letter_returned_at: '2027-01-05T09:00:00Z' })), true);
   assert.equal(returned(r({})), false);
   assert.ok(REASON.letter_returned && HINT.letter_returned);
+});
+
+test('Einladung senden respects the switch for campaign e-mail', () => {
+  const ok = r({ state: 'callback', consent_email_at: '2027-01-02T10:00:00Z', email_consent_address: 'chef@example.com' });
+  assert.equal(inviteSendBlock(ok, true, false), 'email_off_invite');
+  assert.equal(inviteSendBlock(ok, true, true), null);
+  assert.ok(REASON.email_off_invite && REASON.not_sendable);
+});
+
+test('an open invite is replaced only after a question with its end date', () => {
+  const now = new Date('2027-01-10T12:00:00Z');
+  assert.equal(inviteOpen(r({ invite_expires_at: '2027-03-01T12:00:00Z' }), now), true);
+  assert.equal(inviteOpen(r({ invite_expires_at: '2027-01-01T12:00:00Z' }), now), false);
+  assert.equal(inviteOpen(r({}), now), false);
+  const q = replaceQuestion('2027-03-01T12:00:00Z');
+  assert.ok(q.includes('01.03.2027') && q.includes('funktioniert danach nicht mehr'));
+  const e = { response: { status: 409, data: { detail: { code: 'invite_open', expires_at: '2027-03-01T12:00:00Z' } } } };
+  assert.equal(openInviteUntil(e), '2027-03-01T12:00:00Z');
+  assert.equal(openInviteUntil({ response: { status: 409, data: { detail: 'x' } } }), null);
 });

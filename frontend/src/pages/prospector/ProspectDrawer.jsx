@@ -217,10 +217,33 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   const copyLink = async (url, okMsg) => {
     try { await navigator.clipboard.writeText(url); toast.success(okMsg); } catch { window.prompt(okMsg, url); }
   };
+  // An open invite is replaced only after a question (w2h_): the link the
+  // business already has, e.g. from the invite e-mail, stops working.
   const makeInvite = async () => {
+    const ask = (until) => window.confirm(t('w2h_invite_replace', { date: fmtDate(until) }));
+    const open = d.prospect.invite_expires_at;
+    let replace = false;
+    if (open && new Date(open) > new Date()) {
+      if (!ask(open)) return;
+      replace = true;
+    }
     try {
-      const { data } = await api.post(`/api/prospector/${id}/invite`);
-      await copyLink(data.url, t('pr_invite_copied')); reload(); onChanged();
+      let res;
+      try {
+        res = await api.post(`/api/prospector/${id}/invite`, null, { params: replace ? { replace: true } : {} });
+      } catch (e) {
+        const det = e?.response?.data?.detail;
+        if (replace || det?.code !== 'invite_open' || !ask(det.expires_at)) throw e;
+        res = await api.post(`/api/prospector/${id}/invite`, null, { params: { replace: true } });
+      }
+      await copyLink(res.data.url, t('pr_invite_copied')); reload(); onChanged();
+    } catch (e) { toast.error(formatError(e)); }
+  };
+  const undoReturned = async () => {
+    if (!window.confirm(t('w2h_returned_undo_ask'))) return;
+    try {
+      await api.delete(`/api/prospector/${id}/letter-returned`);
+      toast.success(t('w2h_returned_undone')); reload(); onChanged();
     } catch (e) { toast.error(formatError(e)); }
   };
   const linkAccount = async () => {
@@ -398,6 +421,8 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                     <div className="text-[11px] text-[#8a2a1a] mt-1" data-testid="letter-returned">
                       {t('w2h_returned_notice', { date: fmtDate(p.letter_returned_at) })}
                       {p.letter_returned_note ? ` · ${p.letter_returned_note}` : ''}
+                      {' · '}<button type="button" className="underline font-semibold" onClick={undoReturned}
+                        data-testid="letter-returned-undo">{t('w2h_returned_undo')}</button>
                     </div>
                   )}
                 </dd>

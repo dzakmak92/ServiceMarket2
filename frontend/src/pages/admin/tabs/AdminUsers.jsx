@@ -163,15 +163,38 @@ const RESULT_KEYS = ['company_name', 'address', 'postal_code', 'city', 'country'
 
 export function UserOrigin({ userId, t }) {
   const [h, setH] = useState(undefined);
+  const [linked, setLinked] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [n, setN] = useState(0);
   useEffect(() => {
     let live = true;
+    setFailed(false);
     api.get(`/api/admin/users/${userId}/handover`)
-      .then(({ data }) => { if (live) setH(data.handover); })
-      .catch(() => { if (live) setH(null); });
+      .then(({ data }) => { if (live) { setH(data.handover); setLinked(data.linked_prospect || null); } })
+      .catch(() => { if (live) { setH(undefined); setFailed(true); } });
     return () => { live = false; };
-  }, [userId]);
-  if (!h) return null;
+  }, [userId, n]);
+  /* A failed load is not "no invite": say so, with a retry. */
+  if (failed) {
+    return (
+      <div className="mt-4 border-t border-sm-border pt-3 text-sm text-red-warn" role="alert" data-testid={`user-origin-failed-${userId}`}>
+        {t('w2h_origin_failed')}{' '}
+        <button type="button" className="underline font-semibold" onClick={() => setN((x) => x + 1)}>{t('ui_retry')}</button>
+      </div>
+    );
+  }
+  /* Linked by hand in the Prospector (or before migration 102): only that. */
+  if (!h) {
+    if (!linked) return null;
+    return (
+      <div className="mt-4 border-t border-sm-border pt-3 text-sm" data-testid={`user-origin-linked-${userId}`}>
+        <p className="text-[11px] uppercase text-ink-muted font-bold mb-1">{t('w2h_origin_title')}</p>
+        <p className="text-ink text-xs">{t('w2h_origin_hand_linked', { name: linked.name || linked.ref_code || '—', date: fmtD(linked.linked_at) })}</p>
+      </div>
+    );
+  }
   const res = h.result || {};
+  const changed = res.changed_to || {};
   const tr = h.trade_request;
   const label = (k) => (h.trade_labels || {})[k] || (tr?.labels || {})[k] || k;
   return (
@@ -197,8 +220,8 @@ export function UserOrigin({ userId, t }) {
           {RESULT_KEYS.filter((k) => h.prefill?.[k]).map((k) => (
             <tr key={k}>
               <td className="pr-3 text-ink-muted">{t(`w2h_field_${k}`)}</td>
-              <td className="pr-3 text-ink">{h.prefill[k]}</td>
-              <td className="font-semibold">{h.confirmed_at ? t(`w2h_res_${res[k] || 'accepted'}`) : t('w2h_res_open')}</td>
+              <td className="pr-3 text-ink">{h.prefill[k]}{changed[k] ? ` → ${changed[k]}` : ''}</td>
+              <td className="font-semibold">{h.confirmed_at ? t(`w2h_res_${res[k] || 'unconfirmed'}`) : t('w2h_res_open')}</td>
             </tr>
           ))}
         </tbody>
