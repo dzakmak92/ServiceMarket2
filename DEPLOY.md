@@ -132,10 +132,19 @@ paywalls"); the response counts them as `held_enquiries_deleted`.
 Migration **098** (`098_plans_trial.sql`) gives every business a plan
 (`pro_profiles.plan`: `explorer` = the trial, `solo`, `team`, `solo_plus`,
 `team_plus`), a status (`trial`, `active`, `ended`) and a trial end. Apply it
-like any other migration (`python backend/tools/migrate.py`).
+like any other migration (`python backend/tools/migrate.py`), together with
+the deploy. Code that is live before 098 has run limits nothing and shows no
+plan (`GET /api/plan` answers a neutral state, the Anfragen counts show no
+held enquiries); nothing answers 500 in that window.
+Right after it has run, activate the plan of every business that already
+pays (Admin → Pläne): from that moment every existing business is in the
+trial, and one with more than 10 documents in a section gets 402 on new
+ones and has new website enquiries held until its plan is active.
 
 - **Existing businesses** start a 30-day trial on the day 098 runs. A new
-  sign-up's trial runs 30 days from its account's creation. `plan_tier` is
+  business's trial runs 30 days from when it is set up (its profile is
+  created at onboarding), so finishing onboarding late does not start with
+  a trial that is already over. `plan_tier` is
   kept equal to `plan` by a trigger, so older code reading it stays right.
 - **The rules** are in one module, `backend/services/plans.py` (unit tested
   in `tests/test_plans.py`); `services/plan_guard.py` loads the stored plan
@@ -145,6 +154,14 @@ like any other migration (`python backend/tools/migrate.py`).
   counts), Wartungsverträge, Ausgaben and Anfragen. The 11th answers
   **402** `{code: "plan_limit", section, limit, used}`. Solo has no projects
   (`plan_feature`), Team adds projects, the Plus plans add the widget.
+  Every job counts in exactly one section (`plans.job_section`): a project
+  in Projekte however it was made (also "Neues Projekt" through the capture
+  form, or a quote accepted as a project), an enquiry in Anfragen, a
+  Wartung visit in none, every other job in Aufträge (also the job an
+  estimator quote makes). Changing a job's mode into another section is a
+  create there. Counting and creating run under one lock per business and
+  section (`plan_guard.creating`), so parallel requests cannot pass the
+  limit; website enquiries likewise (`plan_guard.enquiry_slot`).
 - **After the trial without a plan** the account is read-only: one
   dependency on every mounted router (`plan_guard.gate`, wired in
   `api/index.py`) answers 402 `plan_required` to every mutating tenant call
@@ -160,8 +177,9 @@ like any other migration (`python backend/tools/migrate.py`).
   job, nothing in lists or searches. The business sees only "N weitere
   Anfragen warten – Plan wählen" and a notification without the enquirer's
   details. Activating any plan writes them as leads at once. The nightly
-  purge deletes them 30 days after the trial or plan ended without a plan
-  (on a plan without the widget: 30 days after each came in).
+  purge deletes them 30 days after the trial or plan ended without a plan;
+  on an active plan without the widget they are kept until a plan with it
+  releases them (or that plan ends and the 30 days run).
 - **Admins are never limited**: `role = 'admin'` and the verified
   `ADMIN_EMAILS` addresses, the owner's included.
 - **Prices and plan names** shown on "Plan wählen" (`/billing`) come only
@@ -172,7 +190,8 @@ like any other migration (`python backend/tools/migrate.py`).
   mailer is configured. Nothing is charged by the app.
 - **Admin → Pläne** lists every business with plan, status, trial end,
   usage and held enquiries; activates a plan, extends a trial by N days (not
-  while a plan is active), ends a plan, and marks requests done. Each action
+  while a plan is active), ends a plan, and marks requests done (activating
+  a plan also closes the business's open request). Each action
   is recorded in `plan_events` (who, when, what). Ending or downgrading
   never deletes data.
 
