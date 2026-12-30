@@ -340,9 +340,9 @@ work), and the three new routes (verify, resend, confirm prices) fail.
 
 ## Websites: customer sites registry and minutes log
 
-Migration **103** (`103_customer_sites.sql`) adds three admin-only tables
-(`customer_sites`, `customer_site_entries`, `customer_site_months`; RLS on,
-anon and authenticated revoked). Apply it with the deploy. Code that is live
+Migration **103** (`103_customer_sites.sql`) adds four admin-only tables
+(`customer_sites`, `customer_site_entries`, `customer_site_months`,
+`customer_site_dns_history`; RLS on, anon and authenticated revoked). Apply it with the deploy. Code that is live
 before 103 has run keeps the Prospector and the nightly demo purge working
 as before (the registry clause of the demo exemption is added only once the
 table exists, `prospect_sales.sites_ready`); the Websites pages and
@@ -353,10 +353,14 @@ table exists, `prospect_sales.sites_ready`); the Websites pages and
   business (account) and/or the Prospector business and demo, status
   (geplant, in Arbeit, live, pausiert, beendet), host, domain, who holds the
   domain and the DNS (Kunde, ServiceMarket, Dritte), the DNS records before
-  any change (free text with the time it was noted), version, go-live and
-  end date, notes.
+  any change (free text with the time it was noted; records already noted
+  are replaced only when that is ticked, and the earlier text stays in the
+  site's DNS history), version, go-live and end date, notes.
 - **Demo purge**: a prospect with a site in the registry keeps its demos
   past the 60 days, like a prospect linked to an account or at "customer".
+  The nightly purge asks the database itself whether the registry exists;
+  if that question fails, the job fails (and runs again the next night)
+  rather than purging without the exemption.
 - **Minutes log**: date, minutes in 15-minute steps, what was changed, who
   asked, customer approval for paid work. Per month the allowance from the
   owner catalogue ("… Minuten Änderungen pro Monat") is included in date
@@ -367,16 +371,34 @@ table exists, `prospect_sales.sites_ready`); the Websites pages and
 - **Abgerechnet**: the owner issues the invoice from their own business in
   the app and enters its number here. The month then stores a snapshot of
   what was billed and is locked (API and a trigger); a site with a billed
-  month cannot be deleted. "Abrechnung aufheben" reopens a month (for a
-  cancelled invoice). CSV per month for the invoice.
+  month cannot be deleted, and its business or Prospector business cannot
+  be changed. Only months that have ended (Vienna date) can be billed.
+  "Abrechnung aufheben" reopens a month (for a cancelled invoice). CSV per
+  month for the invoice.
 - **Erasure of a business** (`DELETE /api/me`, nightly erasure job): its
-  sites without a billed month and every unbilled log entry are deleted. A
+  sites are found by the business profile or by the Prospector business
+  linked to the account (a site registered before the account existed;
+  linking the account, or finishing onboarding after the link, also fills
+  in the site's business). Its sites without a billed month and every
+  unbilled log entry are deleted. A
   billed month's entries are kept as the record behind ServiceMarket's own
   invoice (date, minutes, what was changed, approval; "who asked" is
   removed), and the kept site loses notes, DNS snapshot, version note and
   Prospector links. The deletion notice lists this with the invoices rule
   (7 years, § 132 BAO); have the Steuerberater confirm that period. Nothing
   deletes it automatically after the period yet (same as invoices).
+- **Erasure of a Prospector business** (Art. 17 in the Prospector, or the
+  objection link of a campaign letter): the same rule for its sites that
+  name no business account. A site that names an account stays that
+  account's and only loses the Prospector link. A kept site without
+  business or Prospector business stays editable.
+- **Open points for the owner** (not decided by the spec): erasing an
+  account ends a live site in the registry (deleted when nothing was
+  billed, else set to "beendet" without its DNS records), although hosting
+  and the domain may outlive the app account; approved but not yet billed
+  work is deleted with the account after the grace period; the allowance
+  applies to every site, whatever the business bought; the business's own
+  data export does not include the registry or the log.
 
 ## 2b · The custom domain
 
