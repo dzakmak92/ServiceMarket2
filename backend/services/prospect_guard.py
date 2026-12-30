@@ -104,6 +104,12 @@ def objection_entries(p: dict) -> list[tuple[str, str]]:
     em = (p.get("email") or "").strip().lower()
     if "@" in em:
         out.append(("email", em))
+    # The address an e-mail consent was given for (migration 096) is the
+    # business's own, and campaign e-mail goes nowhere else: it is blocked
+    # with the business even when it is no longer the stored address.
+    ca = str(p.get("email_consent_address") or "").strip().lower()
+    if "@" in ca and ca != em:
+        out.append(("email", ca))
     return [(k, v) for k, v in out if len(v) >= 3]
 
 
@@ -142,7 +148,8 @@ async def record_objection(con, pids: Iterable[str], by: Optional[str], *,
         return 0
     own = None if block_identifiers is None else set(await twin_group(con, block_identifiers))
     rows = await con.fetch(
-        "select id::text as id, name, place_id, domain, phone, email::text as email, country, do_not_contact "
+        "select id::text as id, name, place_id, domain, phone, email::text as email, "
+        "email_consent_address::text as email_consent_address, country, do_not_contact "
         "from prospects where id = any($1::uuid[])", ids)
     entries: dict[tuple[str, str], str] = {}
     for p in rows:

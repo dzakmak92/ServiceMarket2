@@ -650,8 +650,12 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
               <div className="space-y-1.5 text-[12.5px]">
                 <Check2 checked={!!p.consent_phone_at} disabled={busy || p.do_not_contact} onChange={(v) => patch({ consent_phone: v })}
                   label={t('rsp_consent_phone')} date={p.consent_phone_at} testid="consent-phone" />
-                <Check2 checked={!!p.consent_email_at} disabled={busy || p.do_not_contact} onChange={(v) => patch({ consent_email: v })}
-                  label={t('rsp_consent_email')} date={p.consent_email_at} testid="consent-email" />
+                <Check2 checked={!!p.consent_email_at} disabled={busy || p.do_not_contact || (!p.consent_email_at && !p.email)}
+                  onChange={(v) => patch({ consent_email: v })} testid="consent-email" date={p.consent_email_at}
+                  label={<>{t('rsp_consent_email')}{p.consent_email_at && (p.email_consent_address
+                    ? <span className="text-ink-muted"> · {t('w1k_consent_for', { a: p.email_consent_address })}</span>
+                    : <span className="text-[#8a5a10]"> · {t('w1k_consent_no_address')}</span>)}
+                  {!p.consent_email_at && !p.email && <span className="text-ink-muted"> · {t('w1k_consent_needs_email')}</span>}</>} />
                 <Check2 checked={!!p.art14_notified_at} disabled={busy} onChange={(v) => patch({ art14_notified: v })}
                   label={t('rsp_art14_told')} date={p.art14_notified_at} testid="art14-told" />
               </div>
