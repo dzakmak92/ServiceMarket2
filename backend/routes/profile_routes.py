@@ -27,6 +27,7 @@ from db import pg
 from services import trades
 from routes._pro import require_pro_id
 from services import storage
+from services import invoice_readiness as readiness
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
@@ -57,6 +58,28 @@ EDITABLE = {
 }
 
 LOGO_BUCKET = storage.BUCKET_LOGOS
+
+
+def clean_vat_id(v: Optional[str]) -> Optional[str]:
+    """Stored the way it is printed: upper case, no spaces or dots.
+
+    Only the shape is checked (two-letter country prefix, then 2-13
+    characters). Whether the number is live is a VIES question.
+    An empty string is kept, so a pro can clear the field. Shared with
+    onboarding (routes/auth_routes.OnboardingIn).
+    """
+    if v is None:
+        return v
+    clean = re.sub(r"[\s.\-]", "", v).upper()
+    if clean and not re.fullmatch(r"[A-Z]{2}[0-9A-Z+*]{2,13}", clean):
+        # PydanticCustomError, so the message reaches the screen without
+        # Pydantic's "Value error, " prefix in front of it.
+        raise PydanticCustomError(
+            "vat_id_format",
+            "UID / USt-IdNr. muss mit dem Länderkürzel beginnen, z. B. "
+            "ATU12345678 oder DE123456789. (A VAT ID starts with its "
+            "country code.)")
+    return clean
 
 
 class ProfilePatch(BaseModel):
@@ -93,27 +116,16 @@ class ProfilePatch(BaseModel):
     service_center_lng: Optional[float] = Field(default=None, ge=-180, le=180)
     service_radius_km: Optional[int] = Field(default=None, ge=0, le=500)
 
+    # Not a column. True when the pro confirmed the Kleinunternehmer answer
+    # as it stands (Settings' "Steuerstatus bestätigen"); sending
+    # is_kleinunternehmer itself confirms it too. Sets
+    # tax_status_confirmed_at (migration 097).
+    tax_status_confirmed: Optional[bool] = None
+
     @field_validator("vat_id")
     @classmethod
     def _vat_id(cls, v: Optional[str]) -> Optional[str]:
-        """Stored the way it is printed: upper case, no spaces or dots.
-
-        Only the shape is checked (two-letter country prefix, then 2-13
-        characters). Whether the number is live is a VIES question.
-        An empty string is kept, so a pro can clear the field.
-        """
-        if v is None:
-            return v
-        clean = re.sub(r"[\s.\-]", "", v).upper()
-        if clean and not re.fullmatch(r"[A-Z]{2}[0-9A-Z+*]{2,13}", clean):
-            # PydanticCustomError, so the message reaches the screen without
-            # Pydantic's "Value error, " prefix in front of it.
-            raise PydanticCustomError(
-                "vat_id_format",
-                "UID / USt-IdNr. muss mit dem Länderkürzel beginnen, z. B. "
-                "ATU12345678 oder DE123456789. (A VAT ID starts with its "
-                "country code.)")
-        return clean
+        return clean_vat_id(v)
 
     @field_validator("tax_number")
     @classmethod
@@ -212,7 +224,11 @@ async def get_pro_profile(user: dict = Depends(get_current_user)):
 async def patch_pro_profile(body: ProfilePatch, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     data = {k: v for k, v in body.model_dump(exclude_none=True).items() if k in EDITABLE}
-    if not data:
+    # Answering the Kleinunternehmer question, by changing the switch or by
+    # confirming it as it is, records when (migration 097). Settings sends
+    # only changed fields, hence the separate confirm flag.
+    confirm = "is_kleinunternehmer" in data or bool(body.tax_status_confirmed)
+    if not data and not confirm:
         return await _payload(pro_id)
     if "service_categories" in data:
         # The profile may not claim a trade the business is not enabled for
@@ -222,11 +238,24 @@ async def patch_pro_profile(body: ProfilePatch, user: dict = Depends(get_current
         trades.check_categories(data["service_categories"], trades.effective(stored))
 
     cols = list(data)
-    sets = ", ".join(f"{c} = ${i}" for i, c in enumerate(cols, start=2))
+    sets = "".join(f"{c} = ${i}, " for i, c in enumerate(cols, start=2))
+    if confirm:
+        sets += "tax_status_confirmed_at = now(), "
     await pg.execute(
-        f"update pro_profiles set {sets}, updated_at = now() where id = $1",
+        f"update pro_profiles set {sets}updated_at = now() where id = $1",
         pro_id, *data.values())
     return await _payload(pro_id)
+
+
+@router.get("/pro/readiness")
+async def invoice_readiness(user: dict = Depends(get_current_user)):
+    """"Bereit zum Rechnungen schreiben": what is still missing before this
+    business can issue a complete invoice (services/invoice_readiness)."""
+    pro_id = await require_pro_id(user)
+    row = await pg.fetchrow("select * from pro_profiles where id = $1", pro_id)
+    if not row:
+        raise HTTPException(404, "Pro profile not found")
+    return readiness.readiness(dict(row))
 
 
 class DocumentIn(BaseModel):

@@ -21,6 +21,7 @@ if not os.environ.get("DATABASE_URL"):
     sys.exit(0)
 
 os.environ.setdefault("JWT_SECRET", "tradelock-local-only-not-a-secret")
+os.environ.setdefault("REGISTRATION_MODE", "open")  # signs up without an invite
 
 from fastapi.testclient import TestClient  # noqa: E402
 
