@@ -154,11 +154,13 @@ async def email_log(kind: str, doc_id: str, user: dict = Depends(get_current_use
 async def resend_events(request: Request):
     """Resend's delivery events. Signed (Svix); without RESEND_WEBHOOK_SECRET
     nothing is accepted. Answers 200 for an event about a mail that is not a
-    document mail, so the provider does not retry it forever."""
-    raw = await request.body()
+    document mail, so the provider does not retry it forever; with 409 while
+    a document mail is between the provider's answer and its stored id
+    (dm.sending_recently), so the provider retries the event."""
     secret = resend_webhook.secret()
     if not secret:
         raise HTTPException(503, "Webhook not configured")
+    raw = await request.body()
     headers = {k.lower(): v for k, v in request.headers.items()}
     if not resend_webhook.verify(secret, headers, raw):
         raise HTTPException(401, "Invalid signature")
@@ -179,7 +181,11 @@ async def resend_events(request: Request):
     except ValueError:
         at = None
     changed = 0
+    kind = str(event.get("type") or "")
     if await dm.ready():
-        changed = await dm.apply_event(str(event.get("type") or ""), provider_id,
+        changed = await dm.apply_event(kind, provider_id,
                                        detail=resend_webhook.detail_of(event), at=at)
+        if (not changed and provider_id and dm.EVENT_STATUS.get(kind)
+                and await dm.sending_recently()):
+            raise HTTPException(409, "Not known yet; retry")
     return {"ok": True, "changed": changed}

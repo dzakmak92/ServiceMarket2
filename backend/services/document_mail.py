@@ -19,7 +19,10 @@ Refused, with a code and a German message (`Refused`):
     wrong_state        a draft quote or invoice; a reminder the ladder does
     reminder_refused   not allow (repositories/invoices.check_reminder) or
     not_due            for an invoice not yet due
-    no_customer_email  the customer has no e-mail address
+    cancelled          an invoice a Storno cancelled (the Storno itself
+                       may be mailed)
+    no_customer_email  the customer has no e-mail address, or the customer
+                       was deleted
     not_confirmed      the business has not confirmed its own address
     mailer_off         no mailer configured (503)
     rate_limited       more than MAX_PER_HOUR mails of this business in the
@@ -31,7 +34,14 @@ quote, invoice and reminder screens). One press of "Senden" carries an
 idempotency key from the browser: a double click or a retried request finds
 the row of the first and sends nothing (unique index, and the reservation
 runs under a lock per business, which also makes the hourly count exact).
-Sending again is a new press, a new key, a new row.
+Sending again is a new press, a new key, a new row. A key that comes back
+with another subject or text is refused (key_reused): an edited message is
+never answered with the row of the earlier one.
+
+A row leaves 'sending' in a finally block, also when the request is
+cancelled ('unclear', the mail may have gone). A row still 'sending' after
+IN_FLIGHT (the process died) reads as 'unclear' in the log and is turned
+into 'unclear' by the business's next send.
 """
 from __future__ import annotations
 
@@ -156,7 +166,10 @@ def compose(doc: Doc, subject: str, text: str) -> dict:
 
 
 def clean_subject(v: Any) -> str:
-    s = " ".join(str(v or "").split())
+    # One line of printable characters: whitespace runs become one space,
+    # anything else that is not printable (NUL, ESC, U+2028) is dropped.
+    s = " ".join("".join(ch if ch.isprintable() else " " if ch.isspace() else ""
+                         for ch in str(v or "")).split())
     if not s:
         raise Refused(422, "bad_subject", "Bitte einen Betreff eingeben.")
     if len(s) > MAX_SUBJECT:
@@ -231,12 +244,20 @@ def _portal(base_url: str, token: Optional[str]) -> Optional[str]:
 
 async def _quote(pro_id: str, quote_id: str, base_url: str, biz: dict) -> Doc:
     from repositories import quotes as quotes_repo
-    from services.quote_pdf import file_name
+    # The mailed quote links to the page where it can be accepted only while
+    # it can be (the PDF's QR code uses the same set, PORTAL_STATUSES): an
+    # accepted quote's mail carries no "ansehen und annehmen" line.
+    from services.quote_pdf import PORTAL_STATUSES, file_name
     q = await quotes_repo.get(pro_id, quote_id)
     if not q:
         raise LookupError("Quote not found")
-    to = mailer.clean_reply_to(q.get("customer_email"))
-    portal = _portal(base_url, q.get("share_token")) if q.get("status") in QUOTE_SENDABLE else None
+    # The address of a customer the business has not deleted (quotes_repo
+    # joins deleted customers too, for the editor's history).
+    to = mailer.clean_reply_to(await pg.fetchval(
+        "select c.email::text from quotes q join customers c on c.id = q.customer_id "
+        "and c.pro_id = q.pro_id and c.deleted_at is null where q.id = $1 and q.pro_id = $2",
+        quote_id, pro_id))
+    portal = _portal(base_url, q.get("share_token")) if q.get("status") in PORTAL_STATUSES else None
     number = q.get("quote_number")
     title = one_line(q.get("title") or q.get("job_title"), 120)
     subject = " · ".join(x for x in (" ".join(x for x in ("Angebot", number) if x), title) if x)
@@ -271,6 +292,7 @@ async def _invoice_row(pro_id: str, invoice_id: str) -> tuple[dict, dict]:
                j.share_token, o.invoice_number as storno_of_number
           from invoices i
           left join customers c on c.id = i.customer_id and c.pro_id = i.pro_id
+                and c.deleted_at is null
           left join jobs j on j.id = i.job_id and j.pro_id = i.pro_id and j.deleted_at is null
           left join invoices o on o.id = i.storno_of_id and o.pro_id = i.pro_id
          where i.id = $1 and i.pro_id = $2
@@ -292,7 +314,8 @@ async def _invoice(pro_id: str, invoice_id: str, base_url: str, biz: dict) -> Do
     number = inv.get("invoice_number")
     to = mailer.clean_reply_to(extra.get("customer_email"))
     issued = inv.get("status") != "draft"
-    portal = _portal(base_url, extra.get("share_token")) if issued else None
+    cancelled = inv.get("status") == "cancelled" or bool(inv.get("cancelled_at"))
+    portal = _portal(base_url, extra.get("share_token")) if issued and not cancelled else None
     lines = [greeting(extra.get("name")), ""]
     if inv.get("type") == "storno":
         lines.append(f"anbei erhalten Sie unsere Stornorechnung {number or ''}".rstrip() + "."
@@ -301,7 +324,8 @@ async def _invoice(pro_id: str, invoice_id: str, base_url: str, biz: dict) -> Do
     else:
         lines.append(f"anbei erhalten Sie unsere {label} {number or ''}".rstrip()
                      + f" über {eur(inv.get('gross_total'))}.")
-        if inv.get("due_date") and Decimal(str(inv.get("outstanding") or 0)) > 0:
+        if (not cancelled and inv.get("due_date")
+                and Decimal(str(inv.get("outstanding") or 0)) > 0):
             lines.append(f"Bitte überweisen Sie den offenen Betrag bis {de_date(inv['due_date'])}.")
     if portal:
         lines += ["", "Ihre Unterlagen und die Zahlungsdetails finden Sie auch hier:", portal]
@@ -314,6 +338,10 @@ async def _invoice(pro_id: str, invoice_id: str, base_url: str, biz: dict) -> Do
     if not issued:
         doc.refusal = Refused(409, "wrong_state",
                               "Eine Rechnung kann erst nach dem Ausstellen per E-Mail gesendet werden.")
+    elif cancelled:
+        doc.refusal = Refused(409, "cancelled",
+                              "Diese Rechnung ist storniert. Bitte stattdessen die Stornorechnung "
+                              "senden.")
     else:
         doc.refusal = _common_refusal(to, biz)
     return doc
@@ -395,9 +423,14 @@ async def render_pdf(doc: Doc, *, base_url: str, user_id: Optional[str]) -> byte
 
 # ── the log ────────────────────────────────────────────────────────────
 
+_STALE = f"interval '{int(IN_FLIGHT.total_seconds())} seconds'"
+# A row still 'sending' after IN_FLIGHT lost its request (the process died):
+# whether the mail went out is not known, so the log says 'unclear'.
+STATUS_SQL = (f"case when d.status = 'sending' and d.created_at < now() - {_STALE} "
+              "then 'unclear' else d.status end")
 LOG_COLUMNS = ("d.id::text as id, d.doc_type, d.reminder_level, d.doc_number, d.recipient, "
-               "d.reply_to, d.subject, d.attachment_name, d.status, d.error, d.created_at, "
-               "d.finished_at, d.event_at, u.name as sent_by_name")
+               f"d.reply_to, d.subject, d.attachment_name, {STATUS_SQL} as status, d.error, "
+               "d.created_at, d.finished_at, d.event_at, u.name as sent_by_name")
 
 
 async def deliveries(pro_id: str, kind: str, doc_id: str) -> list[dict]:
@@ -411,6 +444,19 @@ async def deliveries(pro_id: str, kind: str, doc_id: str) -> list[dict]:
         pro_id, str(doc_id))
 
 
+def _same_press(row: dict, doc: Doc, msg: dict) -> None:
+    """The row of an earlier request with this key belongs to this press
+    only for the same document and the same message; otherwise the key was
+    reused (an edited text must be sent, not answered with the old row)."""
+    col = "quote_id" if doc.kind == "quote" else "invoice_id"
+    if str(row.get(col) or "") != doc.doc_id or row.get("doc_type") != doc.kind:
+        raise Refused(409, "key_reused", "Bitte das Fenster schließen und erneut öffnen.")
+    if row.get("subject") != msg["subject"] or row.get("body") != msg["text"]:
+        raise Refused(409, "key_reused",
+                      "Betreff oder Text wurden nach dem Senden geändert. Bitte das Fenster "
+                      "schließen und erneut öffnen.")
+
+
 async def _reserve(doc: Doc, msg: dict, *, key: str, user_id: Optional[str]) -> tuple[dict, bool]:
     """Insert the 'sending' row, or find the row of the same press. Under a
     lock per business: the in-flight check and the hourly count cannot be
@@ -418,13 +464,21 @@ async def _reserve(doc: Doc, msg: dict, *, key: str, user_id: Optional[str]) -> 
     col = "quote_id" if doc.kind == "quote" else "invoice_id"
     async with pg.transaction() as con:
         await con.execute("select pg_advisory_xact_lock(hashtext($1))", f"docmail:{doc.pro_id}")
+        # Rows whose request died while 'sending' (see the module text).
+        await con.execute(
+            "update document_deliveries set status = 'unclear', "
+            "error = coalesce(error, 'no answer recorded'), finished_at = now() "
+            f"where pro_id = $1 and status = 'sending' and created_at < now() - {_STALE}",
+            doc.pro_id)
         same = await con.fetchrow(
             "select * from document_deliveries where pro_id = $1 and idempotency_key = $2",
             doc.pro_id, key)
         if same:
-            if str(same.get(col) or "") != doc.doc_id or same["doc_type"] != doc.kind:
-                raise Refused(409, "key_reused", "Bitte das Fenster schließen und erneut öffnen.")
-            return dict(same), True
+            same = dict(same)
+            same["quote_id"] = str(same["quote_id"]) if same.get("quote_id") else None
+            same["invoice_id"] = str(same["invoice_id"]) if same.get("invoice_id") else None
+            _same_press(same, doc, msg)
+            return same, True
         busy = await con.fetchval(
             f"select 1 from document_deliveries where pro_id = $1 and {col} = $2 "
             "and doc_type = $3 and status = 'sending' and created_at > now() - $4::interval limit 1",
@@ -455,6 +509,24 @@ _OUTCOME = {mailer.SENT: "sent", mailer.REFUSED: "failed", mailer.OFF: "failed",
             mailer.UNCLEAR: "unclear"}
 
 
+async def _log_row(pro_id: str, delivery_id: Any) -> dict:
+    out = await pg.fetchrow(
+        f"select {LOG_COLUMNS} from document_deliveries d left join users u on u.id = d.sent_by "
+        "where d.id = $1 and d.pro_id = $2", delivery_id, pro_id)
+    return dict(out or {})
+
+
+async def _finish(row: dict, doc: Doc, result: "mailer.Result") -> str:
+    status = _OUTCOME.get(result.status, "failed")
+    await pg.execute(
+        "update document_deliveries set status = $3, error = $4, provider = $5, "
+        "provider_message_id = $6, message_id = $7, finished_at = now() "
+        "where id = $1 and pro_id = $2 and status = 'sending'",
+        row["id"], doc.pro_id, status, (result.error or None) and str(result.error)[:200],
+        result.provider, result.provider_id, result.message_id)
+    return status
+
+
 async def send(doc: Doc, *, subject: Any, text: Any, key: Any, base_url: str,
                user_id: Optional[str]) -> tuple[dict, bool]:
     """Send `doc` with the business's subject and text. Returns (the log
@@ -463,41 +535,55 @@ async def send(doc: Doc, *, subject: Any, text: Any, key: Any, base_url: str,
     key = str(key or "")
     if not _KEY.match(key):
         raise Refused(422, "bad_key", "Bitte das Fenster schließen und erneut öffnen.")
+    msg = compose(doc, clean_subject(subject), clean_text(text))
     existing = await pg.fetchrow(
-        f"select {LOG_COLUMNS}, d.quote_id::text as quote_id, d.invoice_id::text as invoice_id "
-        "from document_deliveries d left join users u on u.id = d.sent_by "
+        "select d.id, d.doc_type, d.subject, d.body, d.quote_id::text as quote_id, "
+        "d.invoice_id::text as invoice_id from document_deliveries d "
         "where d.pro_id = $1 and d.idempotency_key = $2", doc.pro_id, key)
     if existing:
         # The same press again: nothing is checked or sent a second time.
-        same_doc = existing.get("quote_id") if doc.kind == "quote" else existing.get("invoice_id")
-        if same_doc != doc.doc_id or existing.get("doc_type") != doc.kind:
-            raise Refused(409, "key_reused", "Bitte das Fenster schließen und erneut öffnen.")
-        return dict(existing), True
+        _same_press(dict(existing), doc, msg)
+        return await _log_row(doc.pro_id, existing["id"]), True
     if doc.refusal:
         raise doc.refusal
-    msg = compose(doc, clean_subject(subject), clean_text(text))
-    pdf = await render_pdf(doc, base_url=base_url, user_id=user_id)
+    # Reserve first: a business over its hourly limit, or a second press
+    # while one is in flight, makes the server render no PDF.
     row, dup = await _reserve(doc, msg, key=key, user_id=user_id)
     if dup:
-        return row, True
+        return await _log_row(doc.pro_id, row["id"]), True
+    result: Optional[mailer.Result] = None
+    finished = False
     try:
-        result = await asyncio.wait_for(mailer.deliver(
-            to=msg["to"], subject=msg["subject"], text=msg["text"], reply_to=msg["reply_to"],
-            idempotency_key=f"doc-{row['id']}",
-            attachments=[mailer.Attachment(doc.attachment_name, pdf, "application/pdf")],
-            from_name=mailer.clean_display_name(doc.business) or None), timeout=SEND_TIMEOUT)
-    except asyncio.TimeoutError:
-        result = mailer.Result(mailer.UNCLEAR, error="timeout")
-    except Exception as exc:  # noqa: BLE001 — the row must not stay 'sending'
-        logger.exception("document mail %s failed", row["id"])
-        result = mailer.Result(mailer.UNCLEAR, error=type(exc).__name__)
-    status = _OUTCOME.get(result.status, "failed")
-    await pg.execute(
-        "update document_deliveries set status = $3, error = $4, provider = $5, "
-        "provider_message_id = $6, message_id = $7, finished_at = now() "
-        "where id = $1 and pro_id = $2",
-        row["id"], doc.pro_id, status, (result.error or None) and str(result.error)[:200],
-        result.provider, result.provider_id, result.message_id)
+        try:
+            pdf = await render_pdf(doc, base_url=base_url, user_id=user_id)
+        except Exception as exc:  # noqa: BLE001 — recorded as a failed send
+            logger.exception("document mail %s: PDF failed", row["id"])
+            result = mailer.Result(mailer.REFUSED, error=f"pdf: {type(exc).__name__}")
+        else:
+            try:
+                result = await asyncio.wait_for(mailer.deliver(
+                    to=msg["to"], subject=msg["subject"], text=msg["text"],
+                    reply_to=msg["reply_to"], idempotency_key=f"doc-{row['id']}",
+                    attachments=[mailer.Attachment(doc.attachment_name, pdf, "application/pdf")],
+                    from_name=mailer.clean_display_name(doc.business) or None),
+                    timeout=SEND_TIMEOUT)
+            except asyncio.TimeoutError:
+                result = mailer.Result(mailer.UNCLEAR, error="timeout")
+            except Exception as exc:  # noqa: BLE001 — the row must not stay 'sending'
+                logger.exception("document mail %s failed", row["id"])
+                result = mailer.Result(mailer.UNCLEAR, error=type(exc).__name__)
+        status = await _finish(row, doc, result)
+        finished = True
+    finally:
+        if not finished:
+            # Cancelled (the client went away, the worker stopped) or the
+            # update itself failed: the mail may have gone, so 'unclear',
+            # never a row that stays 'sending'.
+            try:
+                await asyncio.shield(_finish(
+                    row, doc, result or mailer.Result(mailer.UNCLEAR, error="interrupted")))
+            except BaseException:  # noqa: BLE001 — the first error is the one raised
+                logger.exception("document mail %s: could not record the outcome", row["id"])
     if doc.kind == "reminder" and status == "sent":
         # The ladder moves as with "Als gesendet markieren".
         from repositories import invoices as inv_repo
@@ -505,10 +591,7 @@ async def send(doc: Doc, *, subject: Any, text: Any, key: Any, base_url: str,
             await inv_repo.record_reminder(doc.pro_id, doc.doc_id, level=doc.level, channel="email")
         except (LookupError, ValueError) as e:
             logger.warning("reminder mailed but not recorded (%s): %s", doc.doc_id, e)
-    out = await pg.fetchrow(
-        f"select {LOG_COLUMNS} from document_deliveries d left join users u on u.id = d.sent_by "
-        "where d.id = $1 and d.pro_id = $2", row["id"], doc.pro_id)
-    return dict(out or {}), False
+    return await _log_row(doc.pro_id, row["id"]), False
 
 
 # ── provider events (bounces, complaints) ──────────────────────────────
@@ -548,3 +631,17 @@ async def apply_event(event_type: str, provider_id: str, *, detail: Optional[str
         return int(str(r).rsplit(" ", 1)[-1])
     except ValueError:
         return 0
+
+
+# A mail whose provider id is not stored yet: the provider answered, the
+# row's UPDATE has not run. An event for it in that moment matches nothing.
+EVENT_GRACE = timedelta(minutes=1)
+
+
+async def sending_recently() -> bool:
+    """Whether some document mail is between the provider's answer and its
+    UPDATE (a 'sending' row younger than EVENT_GRACE). The webhook then
+    answers an unmatched event with a status the provider retries."""
+    return bool(await pg.fetchval(
+        "select 1 from document_deliveries where status = 'sending' "
+        "and created_at > now() - $1::interval limit 1", EVENT_GRACE))

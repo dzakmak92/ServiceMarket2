@@ -889,6 +889,12 @@ def file_name(quote: dict) -> str:
     return f"Angebot-{quote.get('quote_number') or str(quote.get('id') or '')[:8]}.pdf"
 
 
+# The statuses whose quote the customer's page offers to accept: the PDF's
+# QR code ("Online ansehen und annehmen") and the mailed quote's portal
+# line (services/document_mail) use the same set.
+PORTAL_STATUSES = ("sent", "viewed", "negotiating")
+
+
 async def build_for_pro(pro_id: str, quote: dict, *, base_url: str) -> tuple[bytes, str]:
     """The Angebot PDF of one of this business's quotes (`quote` as
     repositories/quotes.get returns it) and its file name. Used by the
@@ -918,7 +924,7 @@ async def build_for_pro(pro_id: str, quote: dict, *, base_url: str) -> tuple[byt
     # the portal lists sent quotes, so a draft's code would open a page that
     # does not show this offer.
     portal_url = None
-    if quote.get("share_token") and quote.get("status") in ("sent", "viewed", "negotiating"):
+    if quote.get("share_token") and quote.get("status") in PORTAL_STATUSES:
         portal_url = f"{base_url.rstrip('/')}/p/{quote['share_token']}"
 
     quote = dict(quote)

@@ -21,8 +21,9 @@ identically whether or not the address exists.
 `deliver` is the full form (go-live W2, documents sent by the platform):
 attachments (bytes, file name, content type), Reply-To, a display name in
 front of the platform sender, a small allowlist of extra headers
-(SAFE_HEADERS; List-Unsubscribe only where a caller passes it, which
-documents to a customer never do), and a `Result` with the provider's
+(SAFE_HEADERS; List-Unsubscribe only where a caller passes it: campaign
+e-mails do, with the recipient's objection link; documents to a customer
+never do), and a `Result` with the provider's
 message id (Resend's email id) or the Message-ID header we set (SMTP), so a
 delivery record can be matched to a later bounce. `send` and `send_status`
 are thin wrappers and keep their old answers.
@@ -97,6 +98,10 @@ def clean_reply_to(reply_to: Optional[str]) -> Optional[str]:
     header value with CR/LF in it could add headers of its own)."""
     v = str(reply_to or "").strip()
     if not v or any(ch in v for ch in "\r\n,;<>") or v.count("@") != 1:
+        return None
+    # No whitespace or control character anywhere (a tab, NUL or U+2028
+    # inside an address only gets the mail refused by the provider).
+    if any(ch.isspace() or not ch.isprintable() for ch in v):
         return None
     local, _, domain = v.partition("@")
     if not local or "." not in domain or " " in v:

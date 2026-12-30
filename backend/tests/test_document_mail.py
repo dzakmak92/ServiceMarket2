@@ -83,3 +83,39 @@ def test_rate_limit_setting(monkeypatch):
     assert dm.max_per_hour() == 5
     monkeypatch.setenv("DOC_MAIL_MAX_PER_HOUR", "nonsense")
     assert dm.max_per_hour() == 30
+
+
+# ── review fixes ───────────────────────────────────────────────────────
+
+def test_subject_drops_control_characters():
+    assert dm.clean_subject("Rechnung\x00 RE-1\x1b[31m") == "Rechnung RE-1[31m"
+    assert dm.clean_subject("A\u2028B\tC") == "A B C"
+    with pytest.raises(dm.Refused):
+        dm.clean_subject("\x00\x1b")
+
+
+def test_recipient_address_rejects_whitespace_and_control_characters():
+    from services import mailer
+    assert mailer.clean_reply_to("kunde@example.at") == "kunde@example.at"
+    assert mailer.clean_reply_to("  kunde@example.at  ") == "kunde@example.at"
+    for bad in ("a@b.c\x00", "a\t@b.c", "a@b\u2028.c", "a\x1b@b.c", "a @b.c", "a@b.c\x7f"):
+        assert mailer.clean_reply_to(bad) is None, repr(bad)
+
+
+def test_same_key_with_another_message_is_refused():
+    doc = _doc()
+    msg = dm.compose(doc, "Betreff", "Text")
+    row = {"doc_type": doc.kind, "invoice_id": doc.doc_id, "subject": msg["subject"], "body": msg["text"]}
+    dm._same_press(row, doc, msg)  # the same press: no error
+    edited = dm.compose(doc, "Betreff", "Text, geändert")
+    with pytest.raises(dm.Refused) as e:
+        dm._same_press(row, doc, edited)
+    assert e.value.code == "key_reused" and e.value.status == 409
+    with pytest.raises(dm.Refused):
+        dm._same_press({**row, "invoice_id": "another"}, doc, msg)
+
+
+def test_stale_sending_reads_unclear_in_the_log():
+    assert "'sending'" in dm.STATUS_SQL and "'unclear'" in dm.STATUS_SQL
+    assert f"{int(dm.IN_FLIGHT.total_seconds())} seconds" in dm.STATUS_SQL
+    assert dm.STATUS_SQL in dm.LOG_COLUMNS

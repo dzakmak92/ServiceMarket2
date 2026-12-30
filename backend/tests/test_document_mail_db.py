@@ -23,6 +23,13 @@ Mail is captured, never sent (services.mailer.deliver is replaced).
    row.
 8. Plan guard: sending existing documents works once the trial ended.
 9. The data export lists the log; the erasure job deletes it.
+10. Review fixes: an edited text under the same key is refused, not
+    answered as a duplicate; a cancelled invoice is refused (the Storno is
+    sent instead); an accepted quote's mail has no "annehmen" line; a
+    deleted customer gets no mail; a row whose request died reads and
+    becomes 'unclear'; a cancelled request leaves 'unclear', not
+    'sending'; the PDF is rendered after the limits and a failed PDF is
+    logged; an event for a mail whose id is not stored yet is retried.
 """
 from __future__ import annotations
 
@@ -281,6 +288,12 @@ with TestClient(entry.app) as c:
     log = A.get(f"/api/documents/quote/{QID}/deliveries").json()["deliveries"]
     check(len(log) == 1 and log[0]["recipient"] == f"erika-{PID}@kunde.example" and log[0]["created_at"],
           "the log on the quote screen: Gesendet am … an …")
+    check(log[0]["sent_by_name"] == "Inhaber alpha", f"and who sent it ({log[0].get('sent_by_name')})")
+    n0 = len(OUTBOX)
+    r = A.post(url, json={**body, "text": "Guten Tag,\n\nanbei unser geändertes Angebot."})
+    check(r.status_code == 409 and r.json()["detail"]["code"] == "key_reused" and len(OUTBOX) == n0
+          and len(rows_for("quote_id", QID)) == 1,
+          f"the same key with an edited text: 409 key_reused, not a duplicate ({r.status_code})")
 
     print("\n── 4. double click, again, in flight, the hourly limit ──")
     n0 = len(OUTBOX)
@@ -311,11 +324,62 @@ with TestClient(entry.app) as c:
     r = A.post(url, json={**body, "idempotency_key": key()})
     check(r.status_code == 409 and r.json()["detail"]["code"] == "in_flight", "a send in flight blocks a second")
     ex("delete from document_deliveries where idempotency_key like 'stuck-%'")
+    stale = "stale-" + key()
+    ex("insert into document_deliveries (pro_id, doc_type, quote_id, recipient, subject, body, "
+       "idempotency_key, created_at) values ($1, 'quote', $2, 'x@kunde.example', 'S', 'T', $3, "
+       "now() - interval '5 minutes')", a_pro, QID, stale)
+    log = A.get(f"/api/documents/quote/{QID}/deliveries").json()["deliveries"]
+    check([x["status"] for x in log if x["recipient"] == "x@kunde.example"] == ["unclear"],
+          "a row whose request died ('sending' for minutes) reads 'unclear' in the log")
+    renders = {"n": 0}
+    real_render = dm.render_pdf
+
+    async def counting_render(*a, **kw):
+        renders["n"] += 1
+        return await real_render(*a, **kw)
+    dm.render_pdf = counting_render
+    r = A.post(url, json={**body, "idempotency_key": key()})
+    check(r.status_code == 200 and renders["n"] == 1, "a send renders its PDF once")
+    st = q("select status, error from document_deliveries where idempotency_key = $1", stale)[0]
+    check(st["status"] == "unclear" and st["error"] == "no answer recorded",
+          f"and the business's next send turns the dead row into 'unclear' ({dict(st)})")
+    ex("delete from document_deliveries where idempotency_key = $1", stale)
     os.environ["DOC_MAIL_MAX_PER_HOUR"] = "3"
     r = A.post(url, json={**body, "idempotency_key": key()})
     check(r.status_code == 429 and r.json()["detail"]["code"] == "rate_limited",
           f"over the hourly limit: 429 ({r.status_code})")
+    check(renders["n"] == 1, "a refused send renders no PDF (the limit is checked first)")
     os.environ.pop("DOC_MAIL_MAX_PER_HOUR")
+
+    async def broken_render(*a, **kw):
+        raise OSError("archive unreadable")
+    dm.render_pdf = broken_render
+    n0 = len(OUTBOX)
+    r = A.post(url, json={**body, "idempotency_key": key()})
+    dl = r.json().get("delivery") or {}
+    check(r.status_code == 200 and dl.get("status") == "failed" and dl.get("error") == "pdf: OSError"
+          and len(OUTBOX) == n0, f"a PDF that cannot be rendered: logged as failed, nothing sent ({detail(r)})")
+    dm.render_pdf = real_render
+
+    async def cancelled_send():
+        doc = await dm.load(a_pro, "quote", QID, base_url="https://app.docs.test")
+        MODE["delay"] = 2.0
+        task = asyncio.ensure_future(dm.send(doc, subject="S", text="T", key=kc,
+                                             base_url="https://app.docs.test", user_id=None))
+        await asyncio.sleep(0.5)
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            return "cancelled"
+        finally:
+            MODE["delay"] = 0.0
+        return "not cancelled"
+    kc = key()
+    res = c.portal.call(cancelled_send)
+    st = q("select status, error from document_deliveries where idempotency_key = $1", kc)
+    check(res == "cancelled" and st and st[0]["status"] == "unclear" and st[0]["error"] == "interrupted",
+          f"a cancelled request leaves 'unclear', not 'sending' ({res}, {[dict(x) for x in st]})")
 
     print("\n── 5. a refused or unclear send is recorded ──")
     MODE["result"] = mailer.REFUSED
@@ -346,6 +410,13 @@ with TestClient(entry.app) as c:
     d = A.get(f"/api/documents/invoice/{sid}/email").json()
     check(d["can_send"] and d["label"] == "Stornorechnung" and inv["invoice_number"] in d["text"],
           f"a Storno may be sent and names the cancelled invoice ({d.get('label')})")
+    dc = A.get(iurl).json()
+    check(dc["can_send"] is False and dc["refusal"]["code"] == "cancelled"
+          and "Stornorechnung" in dc["refusal"]["message"] and "überweisen" not in dc["text"]
+          and not dc["portal_url"],
+          f"the cancelled invoice: refused, no payment demand ({dc.get('refusal')})")
+    r = A.post(iurl, json={"subject": dc["subject"], "text": dc["text"], "idempotency_key": key()})
+    check(r.status_code == 409 and r.json()["detail"]["code"] == "cancelled", "sending it: 409 cancelled")
     r = A.post(f"/api/documents/invoice/{sid}/email",
                json={"subject": d["subject"], "text": d["text"], "idempotency_key": key()})
     check(r.status_code == 200 and r.json()["delivery"]["status"] == "sent"
@@ -365,6 +436,25 @@ with TestClient(entry.app) as c:
     check(r.status_code == 200 and r.json()["delivery"]["status"] == "sent", "the Schlussrechnung is mailed")
     d = A.get(f"/api/documents/quote/{pq['id']}/email").json()
     check(d["can_send"], "an accepted quote may be mailed too")
+    check("annehmen" not in d["text"] and not d["portal_url"],
+          "without 'online ansehen und annehmen' (the PDF has no QR code for it either)")
+    gone = A.post("/api/customers", json={
+        "name": "Kunde Weg", "email": f"weg-{PID}@kunde.example", "type": "private",
+        "address": "Teststraße 3", "postal_code": "1010", "city": "Wien", "country": "AT",
+        "force": True}).json()
+    gone = gone.get("customer") or gone
+    gj = A.post("/api/jobs", json={"title": "Bad", "customer_id": gone["id"]}).json()
+    gq = A.post("/api/quotes", json={"job_id": gj["id"], "lines": LINE}).json()
+    A.post(f"/api/quotes/{gq['id']}/send")
+    gd = A.post(f"/api/jobs/{gj['id']}/draft-invoice").json()
+    A.put(f"/api/invoices/{gd['id']}/lines", json={"lines": LINE})
+    A.post(f"/api/invoices/{gd['id']}/issue", json=SERVICE)
+    check(A.get(f"/api/documents/quote/{gq['id']}/email").json()["can_send"], "before: the quote may be mailed")
+    check(A.delete(f"/api/customers/{gone['id']}").status_code == 200, "the customer is deleted")
+    for kind, did in (("quote", gq["id"]), ("invoice", gd["id"])):
+        d = A.get(f"/api/documents/{kind}/{did}/email").json()
+        check(d["refusal"] and d["refusal"]["code"] == "no_customer_email" and not d["to"],
+              f"a deleted customer's {kind}: no_customer_email ({d.get('refusal')})")
 
     print("\n── 7. payment reminders ──")
     j3 = A.post("/api/jobs", json={"customer_id": cust["id"], "title": "Stiegenhaus"}).json()
@@ -452,6 +542,13 @@ with TestClient(entry.app) as c:
            headers={"svix-id": "m4", "svix-timestamp": ts, "svix-signature": rw.sign(secret, "m4", ts, ev3)})
     check(rows_for("quote_id", QID)[2]["status"] == "complained", "a complaint is recorded")
     ev4 = json.dumps({"type": "email.bounced", "data": {"email_id": "re_unknown"}}).encode()
+    ex("insert into document_deliveries (pro_id, doc_type, quote_id, recipient, subject, body, "
+       "idempotency_key) values ($1, 'quote', $2, 'x@kunde.example', 'S', 'T', $3)",
+       a_pro, QID, "early-" + key())
+    r = c.post("/api/webhook/resend", content=ev4,
+               headers={"svix-id": "m6", "svix-timestamp": ts, "svix-signature": rw.sign(secret, "m6", ts, ev4)})
+    check(r.status_code == 409, f"an event while a mail's id is not stored yet: 409, retried ({r.status_code})")
+    ex("delete from document_deliveries where idempotency_key like 'early-%'")
     r = c.post("/api/webhook/resend", content=ev4,
                headers={"svix-id": "m5", "svix-timestamp": ts, "svix-signature": rw.sign(secret, "m5", ts, ev4)})
     check(r.status_code == 200 and r.json()["changed"] == 0, "an unknown message id: 200, nothing changed")
@@ -464,7 +561,8 @@ with TestClient(entry.app) as c:
     check(r.status_code == 402, f"creating is refused once the trial ended ({r.status_code})")
     r = A.post(url + "/preview", json={"subject": "S", "text": "T"})
     check(r.status_code == 200, f"the preview still works ({r.status_code})")
-    r = A.post(iurl, json={"subject": "Rechnung", "text": "Anbei.", "idempotency_key": key()})
+    r = A.post(f"/api/documents/invoice/{fin['id']}/email",
+               json={"subject": "Rechnung", "text": "Anbei.", "idempotency_key": key()})
     check(r.status_code == 200 and r.json()["delivery"]["status"] == "sent",
           f"sending an existing invoice still works ({r.status_code} {detail(r)})")
 
