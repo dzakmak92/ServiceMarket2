@@ -12,7 +12,9 @@
 --    single use (nulled when redeemed) and expires (expires_at).
 -- 2. prospects.email_optin_confirmed_at: the confirmation of the consent
 --    stored now (prospects.consent_email_at, email_consent_address). A new
---    consent for another address, or a withdrawn one, clears it. Consents
+--    consent for another address, or a withdrawn one, clears it; a trigger
+--    clears it on any change of the consent address, whichever code path
+--    makes it, so a confirmation never carries over to another address. Consents
 --    recorded before this migration have none: they stay recorded but do
 --    not allow campaign e-mail until confirmed.
 -- 3. Objection with a grace period (OBJECTION_GRACE_DAYS, off when unset):
@@ -34,6 +36,21 @@ alter table prospects add column if not exists email_optin_confirmed_at timestam
 alter table prospects add column if not exists objection_erase_after timestamptz;
 alter table prospects add column if not exists objection_review_at timestamptz;
 alter table prospects add column if not exists objection_review_note text;
+
+create or replace function prospects_optin_follows_address() returns trigger
+language plpgsql set search_path = public, pg_temp as $$
+begin
+  if lower(coalesce(new.email_consent_address::text, '')) is distinct from
+     lower(coalesce(old.email_consent_address::text, ''))
+     and new.email_optin_confirmed_at is not distinct from old.email_optin_confirmed_at then
+    new.email_optin_confirmed_at := null;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists prospects_optin_follows_address on prospects;
+create trigger prospects_optin_follows_address before update of email_consent_address on prospects
+  for each row execute function prospects_optin_follows_address();
 
 create table if not exists prospect_email_optins (
   id                 uuid primary key default gen_random_uuid(),
