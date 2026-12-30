@@ -46,6 +46,8 @@ a supported state.
 | `RESEND_API_KEY` | Resend API key | — | **Required for password reset.** Without a mailer no reset mail is sent and a locked-out user cannot get back in — see below |
 | `MAIL_FROM` | `no-reply@your-domain.at` | `no-reply@servicemarket.at` | Must be a domain verified with your mail provider |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_STARTTLS` | *(alternative to Resend)* | port `587`, STARTTLS on | Used only when `RESEND_API_KEY` is unset |
+| `RESEND_WEBHOOK_SECRET` | the signing secret Resend shows for the webhook (`whsec_…`) | — | Bounces and spam complaints for documents sent by the platform (see "Documents sent by the platform" below). Unset, `/api/webhook/resend` answers 503 and accepts nothing |
+| `DOC_MAIL_MAX_PER_HOUR` | integer | `30` | How many quotes, invoices and reminders one business may send by e-mail per hour (every attempt counts, failed ones too) |
 | `PRIVACY_NOTIFY_EMAIL` | comma-separated addresses | the admin list | Who is mailed when a data-subject request arrives |
 | `DB_POOL_MIN` / `DB_POOL_MAX` | integers | `0` / `3` | Connections per function instance. None idle, because an instance can sit frozen and the pooler counts open clients; a few rather than one, because one serialised overlapping requests. Raise `DB_POOL_MAX` only with the pooler's client limit in mind (instances × max) |
 | `DB_ACQUIRE_TIMEOUT` | seconds | `10` | How long a request waits for a free connection before answering 503 with `Retry-After` |
@@ -337,6 +339,61 @@ work), and the three new routes (verify, resend, confirm prices) fail.
   custom code on its own host needs that host listed under Websites; a
   sandboxed frame (`Origin: null`) is refused with 403 `origin_opaque`
   before anything is stored (see `routes/site_open_routes.py`).
+
+## Documents sent by the platform: "Per E-Mail senden", delivery log
+
+Migration **101** (`101_document_deliveries.sql`) adds `document_deliveries`
+(RLS-closed). Apply it with the deploy; until it has run the new routes
+fail and the dunning list and data export carry no mail entries, nothing
+else changes.
+
+- **What can be sent**: a quote once it is with the customer (sent, viewed,
+  negotiating, accepted), an issued invoice (also Storno, Schluss- and
+  Abschlagsrechnung, Rechnungskorrektur) and a payment reminder (the level
+  the ladder allows, only once the invoice is overdue). The PDF is the same
+  one the download serves (an issued invoice's archived PDF; a reminder
+  carries the invoice PDF). The text is German, editable, with the portal
+  link where the job has one; a fixed footer says the mail is sent through
+  ServiceMarket on behalf of the business and where replies go. "Vorschau"
+  shows exactly what goes out.
+- **Sender**: From is `MAIL_FROM` with the business name as display name;
+  Reply-To is the business's login address, only when it is confirmed.
+- **Refused** (409/503, with a code and a German sentence) when the business
+  has not confirmed its address (`not_confirmed`), the customer has no
+  e-mail address (`no_customer_email`), no mailer is configured
+  (`mailer_off`), the document is a draft (`wrong_state`), or the reminder
+  is not due (`not_due`, `reminder_refused`). Per business: one send at a
+  time per document (`in_flight`), `DOC_MAIL_MAX_PER_HOUR` per hour
+  (`rate_limited`, 429).
+- **Double click**: each press of "Jetzt senden" carries a key; the same key
+  sends once and answers the first log row. Sending again is a new press
+  and a new row.
+- **Delivery log**: who sent what to which address, when and with what
+  result (`sent`, `failed` with a short reason, `unclear` when the provider
+  did not answer in time, then `delivered`, `bounced`, `complained` from the
+  webhook). Shown on the quote, the invoice and the dunning list ("Gesendet
+  am … an …"). It is part of the data export (`document_deliveries`) and is
+  deleted with the account by the erasure job. A mailed reminder is also
+  recorded on the ladder (channel `email`).
+- **Plans**: sending and previewing existing documents is never limited
+  (`NEVER_LIMITED` in `services/plans.py`).
+- **Bounces (Resend)**: in Resend, add a webhook to
+  `https://<your-domain>/api/webhook/resend` for `email.delivered`,
+  `email.bounced`, `email.complained` (and `email.delivery_delayed` if
+  wanted), and put its signing secret into `RESEND_WEBHOOK_SECRET`. The
+  signature (`svix-id`, `svix-timestamp`, `svix-signature`, 5 minutes
+  tolerance) is checked before anything is read; a delivered event never
+  overrides a bounce or complaint already recorded. Only the bounce type is
+  stored, not the provider's message.
+- **Bounces (SMTP)**: not available. With `SMTP_HOST` instead of Resend the
+  log records what the SMTP server answered at send time (accepted, or
+  refused with the reason); a bounce that arrives later as a mail in the
+  sender's mailbox is not read. The log then says "gesendet", which means
+  "accepted by the server", not "delivered".
+- **Message ids**: Resend's id is stored (`provider_message_id`) and matched
+  by the webhook; with SMTP the `Message-ID` header the platform set is
+  stored. No `List-Unsubscribe` header is set on documents (they are not
+  marketing).
 
 ## 2b · The custom domain
 
