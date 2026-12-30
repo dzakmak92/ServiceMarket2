@@ -1,0 +1,37 @@
+/* Websites (owner): the sites registry and minutes log. Builds on the
+   Kampagnen styles (.okamp, kampagnen.css, loaded through ../kampagnen/parts). */
+.okamp.owebs .owebs-q { max-width: 320px; margin-left: auto; min-height: 34px; padding: 6px 10px; }
+.okamp.owebs .owebs-row { cursor: pointer; }
+.okamp.owebs .owebs-over { color: var(--warn); font-weight: 600; }
+.okamp.owebs .owebs-warn { color: var(--warn); }
+.okamp.owebs h1 .tag { vertical-align: 6px; margin-left: 6px; }
+.okamp.owebs .owebs-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.okamp.owebs .owebs-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.okamp.owebs .owebs-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 12px; }
+.okamp.owebs .owebs-month { padding: 0; }
+.okamp.owebs .owebs-mh { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 16px; flex-wrap: wrap; }
+.okamp.owebs .owebs-mh h3 { font-size: 17px; line-height: 22px; margin-bottom: 2px; }
+.okamp.owebs .owebs-tw { border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.okamp.owebs .owebs-tw td { height: auto; padding-top: 8px; padding-bottom: 8px; }
+.okamp.owebs .owebs-none { padding: 0 16px 14px; }
+.okamp.owebs .owebs-ok { align-items: center; font-size: 13px; }
+.okamp.owebs .owebs-dl { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 6px 10px; margin: 0; font-size: 13px; line-height: 18px; }
+.okamp.owebs .owebs-dl dt { color: var(--ink-2); }
+.okamp.owebs .owebs-dl dd { margin: 0; overflow-wrap: anywhere; }
+.okamp.owebs .owebs-notes { margin-top: 10px; font-size: 13px; line-height: 19px; }
+.okamp.owebs .owebs-pre { margin: 0 0 6px; padding: 10px; background: var(--sunk); border-radius: var(--r-m); font: 400 12.5px/18px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+.okamp.owebs .owebs-hist { margin-top: 8px; font-size: 13px; }
+.okamp.owebs .owebs-hist summary { cursor: pointer; color: var(--ink-2); margin-bottom: 6px; }
+.okamp .owebs-hits { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow: auto; }
+.okamp .owebs-hit { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); cursor: pointer; text-align: left; font: inherit; color: var(--ink); }
+.okamp .owebs-hit:hover { background: var(--sunk); }
+.okamp .owebs-hit span { font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.okamp .owebs-link { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+@media (max-width: 1100px) {
+  .okamp.owebs .owebs-grid { grid-template-columns: minmax(0, 1fr); }
+  .okamp.owebs .owebs-side { position: static; }
+}
+@media (max-width: 767px) {
+  .okamp.owebs .owebs-q { max-width: none; margin-left: 0; }
+  .okamp.owebs .tbar { flex-wrap: wrap; }
+}

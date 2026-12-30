@@ -36,6 +36,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
 from db import pg
+from repositories import customer_sites
 
 logger = logging.getLogger(__name__)
 
@@ -277,6 +278,10 @@ async def plan_deletion(user_id: str) -> dict:
                 "de": rule["de"],
             })
 
+    site = await _site_log_retained(pro_id, user_id)
+    if site:
+        retained.append(site)
+
     return {
         "grace_days": DELETE_GRACE_DAYS,
         # German prose *and* stable keys. The prose is the fallback and what
@@ -314,6 +319,36 @@ async def plan_deletion(user_id: str) -> dict:
             if retained else
             "Es bestehen keine gesetzlichen Aufbewahrungspflichten für Ihr "
             "Konto; es wird vollständig gelöscht."),
+    }
+
+
+async def _site_log_retained(pro_id, user_id) -> Optional[dict]:
+    """The website minutes log (migration 103) behind a month ServiceMarket
+    billed this business for. That log is the record behind an invoice
+    ServiceMarket issued, so it is kept like an invoice (the "invoices"
+    rule above, under ServiceMarket's own Austrian obligation) and stated
+    here. Everything else about the business's websites is deleted. The
+    sites are found as the erasure finds them: by the profile, or by the
+    Prospector business linked to the account."""
+    async with pg.connection() as con:
+        ids = await customer_sites.site_ids_of_business(con, pro_id, user_id)
+        if not ids:
+            return None
+        row = await con.fetchrow(
+            "select count(e.id) as n, max(m.month) as newest from customer_site_months m "
+            "left join customer_site_entries e on e.site_id = m.site_id "
+            "and date_trunc('month', e.work_date)::date = m.month where m.site_id = any($1::uuid[])", ids)
+    if not row or not row["newest"]:
+        return None
+    rule = next(r for r in RETENTION if r["what"] == "invoices")
+    return {
+        "what": "site_minutes",
+        "label_key": "w2s_retain_site_minutes",
+        "count": int(row["n"]),
+        "until": date(row["newest"].year + rule["years"], 12, 31).isoformat(),
+        "basis": rule["basis_at"],
+        "de": "Änderungsprotokoll Ihrer Website zu bereits abgerechneten Monaten "
+              "(Grundlage unserer Rechnungen an Sie)",
     }
 
 
@@ -851,6 +886,15 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                     await con.execute(
                         "update customer_decisions d set ip = null, user_agent = null "
                         "from jobs j where j.id = d.job_id and j.pro_id = $1", str(pro_id))
+            # Websites (migration 103): the owner's records about this
+            # business's websites, found by its profile or by the Prospector
+            # business linked to its account (a site registered before the
+            # account existed). What was never billed goes; a billed month's
+            # log stays as the record behind an invoice, without who asked
+            # (repositories/customer_sites.erase_sites; disclosed in
+            # plan_deletion).
+            await customer_sites.erase_sites(
+                con, await customer_sites.site_ids_of_business(con, pro_id, user_id))
             await con.execute("delete from push_subscriptions where user_id = $1", user_id)
             await con.execute("delete from notifications where user_id = $1", user_id)
             await con.execute("delete from feedback where user_id = $1", user_id)

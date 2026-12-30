@@ -20,22 +20,65 @@ BEFORE_TRIAL = ("new", "researched", "contacted", "replied", "demo")
 
 # A demo is a 60-day draft, except once the business bought: a prospect linked
 # to an account (user_id) or at stage "customer" keeps its demos, because the
-# demo may be the only copy of the website that was sold. The nightly purge,
-# the admin view, the drawer list, the list and map flags and the share
-# link all use these.
-DEMO_KEPT_SQL = (
+# demo may be the only copy of the website that was sold. So does a prospect
+# with a site in the customer-sites registry (migration 103), whatever its
+# stage: the site may have been built from that demo. The nightly purge, the
+# admin view, the drawer list, the list and map flags and the share link all
+# use these.
+_KEPT_BY_ACCOUNT = (
     "exists (select 1 from prospects kp where kp.id = {demo}.prospect_id "
     "and (kp.user_id is not null or kp.status = 'customer'))")
+_KEPT_BY_SITE = "exists (select 1 from customer_sites ks where ks.prospect_id = {demo}.prospect_id)"
+
+# Whether migration 103 is applied. Until it is, the registry clause is left
+# out, so code deployed before the migration keeps working (sites_ready).
+_sites = False
 
 
-# A demo that can still be opened and shared: inside its 60 days, or kept.
-# The list, the map, the drawer and the share link all use it.
-DEMO_LIVE_SQL = "({demo}.delete_after >= current_date or " + DEMO_KEPT_SQL + ")"
+async def sites_ready(pg) -> bool:
+    """Checks once per process until the table exists, then stays true.
+    For read paths only: an error answers False. The nightly purge, which
+    deletes, asks the database itself (cron_jobs._prospect_purge)."""
+    global _sites
+    if not _sites:
+        try:
+            _sites = bool(await pg.fetchval("select to_regclass('customer_sites') is not null"))
+        except Exception:  # noqa: BLE001 — no database: the caller's own query answers
+            return False
+    return _sites
+
+
+def demo_kept_sql(demo: str, sites: Optional[bool] = None) -> str:
+    """SQL: the demo aliased `demo` is exempt from the 60-day limit. `sites`
+    says whether the registry exists; left out, the cached `sites_ready`
+    answer is used."""
+    with_sites = _sites if sites is None else sites
+    parts = [_KEPT_BY_ACCOUNT] + ([_KEPT_BY_SITE] if with_sites else [])
+    return "(" + " or ".join(parts).format(demo=demo) + ")"
+
+
+def demo_live_sql(demo: str) -> str:
+    """SQL: a demo that can still be opened and shared: inside its 60 days,
+    or kept. The list, the map, the drawer and the share link all use it."""
+    return f"({demo}.delete_after >= current_date or {demo_kept_sql(demo)})"
+
+
+def demo_kept_reason(p: dict) -> Optional[str]:
+    """Why a prospect's demos are exempt from the 60-day limit: "account"
+    (linked to an account), "customer" (stage), "site" (a site in the
+    registry; `has_site` is set by prospector_routes._load), or None."""
+    if p.get("user_id"):
+        return "account"
+    if p.get("status") == "customer":
+        return "customer"
+    if p.get("has_site"):
+        return "site"
+    return None
 
 
 def demo_kept(p: dict) -> bool:
     """Whether a prospect's demos are exempt from the 60-day limit."""
-    return bool(p.get("user_id")) or p.get("status") == "customer"
+    return demo_kept_reason(p) is not None
 
 
 def new_token() -> str:
@@ -57,6 +100,10 @@ async def link(con, pid: str, user_id: str, note: str, by: Optional[str] = None)
     await con.execute(
         "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
         "values ($1::uuid, 'status', 'account_linked', $2, $3::uuid)", pid, note[:5000], by)
+    # Its sites in the registry (migration 103) now belong to that account,
+    # so the account's own erasure finds them.
+    from repositories import customer_sites
+    await customer_sites.link_business(con, pid, user_id)
 
 
 async def invite_target(pg, token: str) -> Optional[dict]:

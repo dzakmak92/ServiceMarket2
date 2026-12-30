@@ -24,7 +24,7 @@ from auth import (JWT_ALGORITHM, clear_auth_cookies, get_current_user,
                   load_user_and_version, session_expired, start_session,
                   verify_password)
 from db import pg
-from repositories import ownership
+from repositories import customer_sites, ownership
 from routes.profile_routes import clean_vat_id
 from services import email_verification, mailer, prospect_sales, trades
 from services.epc_qr import is_valid_iban, normalize_iban
@@ -933,5 +933,9 @@ async def onboarding(data: OnboardingIn, request: Request,
                 await con.execute(
                     "update pro_profiles set service_categories = $2 where id = $1",
                     prof["id"], fixed)
+
+        # A website registered for the Prospector business this account was
+        # linked to (migration 103) now names the business profile.
+        await customer_sites.adopt_for_user(con, user["id"])
 
     return await load_user(user["id"])
