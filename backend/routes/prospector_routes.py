@@ -1233,8 +1233,14 @@ async def export_prospect(pid: str, _: dict = Depends(require_admin)):
         p.get("place_id"), p.get("domain"), p.get("phone"), p.get("email"), p.get("emails"), p.get("country"))
     for k in ("fit",):
         p.pop(k, None)
+    # The e-mail consent requests and their confirmations (migration 105),
+    # without the link's hash.
+    optins = await pg.fetch(
+        "select address::text as address, source, wording_version, wording, requested_at, mail_sent_at, "
+        "expires_at, confirmed_at, superseded_at from prospect_email_optins where prospect_id = $1::uuid "
+        "order by requested_at", pid) if await optin.ready() else []
     return {"exported_at": datetime.now(timezone.utc), "prospect": p, "activities": acts,
-            "demos": demos, "builds": builds, "block_list": blocks,
+            "demos": demos, "builds": builds, "block_list": blocks, "email_optins": optins,
             "source_note": "Collected from public listings (Google Maps / OpenStreetMap) or added by hand; "
                            "see source and source_query."}
 

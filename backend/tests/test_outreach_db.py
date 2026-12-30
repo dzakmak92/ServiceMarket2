@@ -33,8 +33,7 @@ if not os.environ.get("DATABASE_URL"):
 
 os.environ.setdefault("JWT_SECRET", "outreach-local-only-not-a-secret")
 for k in ("TURNSTILE_SITE_KEY", "RESEND_API_KEY", "SMTP_HOST", "MAIL_FROM", "CAMPAIGN_MAIL_FROM",
-          "OBJECTION_GRACE_DAYS", "PROSPECT_RETENTION_DAYS", "SITE_BUILDER_BUDGET_USD",
-          "CLAUDE_CODE_CHAT_URL", "CLAUDE_CODE_TRIGGER_URL"):
+          "OBJECTION_GRACE_DAYS", "PROSPECT_RETENTION_DAYS", "SITE_BUILDER_BUDGET_USD"):
     os.environ.pop(k, None)
 os.environ["FRONTEND_URL"] = "https://app.outreach.test"
 CAMPAIGN_FROM = "versand@kampagne-local.example.com"
@@ -286,6 +285,10 @@ with TestClient(entry.app) as c:
            "and confirmed_at is not null", pa)
     check(o and o["confirmed_ip_hash"] and o["token_hash"] is None, "confirmation time and hashed IP kept, link gone")
     check(qv("select email_optin_confirmed_at is not null from prospects where id = $1::uuid", pa), "consent counts now")
+    login(c, owner)
+    exp = c.get(f"/api/prospector/{pa}/export").json()
+    check(any(x["confirmed_at"] and x["wording_version"] == "v2" for x in exp.get("email_optins", []))
+          and "token_hash" not in json.dumps(exp), "the Art. 15 export lists the consent and its confirmation")
 
     # Expired: the owner records a consent in the Prospector for Beta.
     login(c, owner)
@@ -444,6 +447,9 @@ with TestClient(entry.app) as c:
     os.environ.pop("PROSPECT_RETENTION_DAYS", None)
 
     print("\n── bulk preview builds: cap, queue, cancel ──")
+    # API builds (they have a cost); the chat mode is counts only (test_outreach.py).
+    real_chat = site_builder_chat.configured
+    site_builder_chat.configured = lambda: False
     nodemo = [prospect(f"Ohne Vorschau {i} {PID}", f"+43 1 555 12{i:02d}", demo=False) for i in range(3)]
     other = prospect(f"Andere Kampagne {PID}", "+43 1 555 1299", demo=False)
     cid_q, _ = campaign("Vorschau", nodemo + [pa], email_step=False)
@@ -476,14 +482,13 @@ with TestClient(entry.app) as c:
     async def no_poll(*_a, **_k):
         return None
 
-    real = (orr.start_one, orr._advance_running, site_builder.missing_config, site_builder_chat.configured)
+    real = (orr.start_one, orr._advance_running, site_builder.missing_config)
     orr.start_one, orr._advance_running = fake_start, no_poll
     site_builder.missing_config = lambda: []
-    site_builder_chat.configured = lambda: False
     try:
         res = c.portal.call(orr.process_build_queue, 120.0)
     finally:
-        orr.start_one, orr._advance_running, site_builder.missing_config, site_builder_chat.configured = real
+        orr.start_one, orr._advance_running, site_builder.missing_config = real
     check(res["builds_started"] == 2 and len(started) == 2 and "Monatsbudget" in (res.get("waiting_reason") or ""),
           f"two start, the rest waits for the monthly budget ({res})")
     b = c.get(f"{OUT}/campaigns/{cid_q}/builds").json()
@@ -498,6 +503,7 @@ with TestClient(entry.app) as c:
           and r.json()["queue"]["queued"] == 0 and r.json()["queue"]["started"] == 2,
           f"cancel: what waited is cancelled, what runs runs on ({r.json().get('queue')})")
     check(c.get(f"{OUT}/campaigns/00000000-0000-0000-0000-000000000000/builds").status_code == 404, "unknown campaign: 404")
+    site_builder_chat.configured = real_chat
 
     print("\n── a business account: 403 on every owner route ──")
     login(c, betrieb)
