@@ -1057,6 +1057,12 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
         log.append(("note", "address", "Address changed: " + (_address(
             cur.get("street"), cur.get("postal_code"), cur.get("city")) or "–") + " → " + (_address(
             merged["street"], merged["postal_code"], merged["city"]) or "–")))
+        # A returned letter stopped the postal steps until the address is
+        # corrected (migration 102): this is the correction.
+        if cur.get("letter_returned_at"):
+            sets.append("letter_returned_at = null, letter_returned_note = null")
+            log.append(("note", "letter_returned_cleared",
+                        "Returned letter cleared: the address was corrected, letters and postcards go out again"))
     if "region" in data and _clean(data["region"]) != cur.get("region"):
         put("region", _clean(data["region"]))
     if "owner_name" in data:
@@ -1436,19 +1442,33 @@ def _site(request: Request) -> str:
 
 @router.post("/{pid}/invite")
 async def make_invite(pid: str, request: Request, admin: dict = Depends(require_admin)):
+    return await create_invite(pid, request, admin)
+
+
+async def create_invite(pid: str, request: Request, admin: dict,
+                        campaign: Optional[dict] = None) -> dict:
+    """A new invite link for this business; an earlier one stops working.
+    `campaign` (the campaign file it was made from) is kept with the invite
+    (migration 102), so the account it opens knows where it came from. The
+    invite is on the business's timeline either way."""
     cur = await _load(pid)
     guard.require_open(cur, "invite")
     if cur.get("user_id"):
         raise HTTPException(409, "This business already has an account")
     token = sales.new_token()
+    via = f" from campaign {campaign['code']} ({campaign['name']})" if campaign else ""
     async with pg.transaction() as con:
         until = await con.fetchval(
             "update prospects set invite_hash = $2, invite_expires_at = now() + make_interval(days => $3) "
             "where id = $1::uuid returning invite_expires_at", pid, sales.token_hash(token), sales.INVITE_DAYS)
+        if await sales.ready(con):
+            await con.execute(
+                "update prospects set invite_campaign_id = $2::uuid, invite_created_at = now() "
+                "where id = $1::uuid", pid, (campaign or {}).get("id"))
         await con.execute(
             "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
             "values ($1::uuid, 'note', 'invite', $2, $3::uuid)",
-            pid, f"Invite link created (valid until {until:%d.%m.%Y}); an earlier one no longer works",
+            pid, f"Invite link created{via} (valid until {until:%d.%m.%Y}); an earlier one no longer works",
             admin["id"])
     return {"url": f"{_site(request)}/auth?invite={token}", "expires_at": until}
 
