@@ -16,17 +16,26 @@ no longer exists), the way the plan gate's walk does for tenant routes. A
 route missing from ACTIONS is still written (action = method and path), so
 a gap costs a name, never a row.
 
-The target id is the last id in the path ({pid}, {cid}/{rid} → rid); the
-other path ids go into details. A route that creates something can name the
-new id with `note(target_id=...)`, and add a detail the request alone does
-not show.
+The target id is the last id in the path ({pid}, {cid}/{rid} → rid), or
+the path parameter ACTIONS names (…/email/{n} → rid); the other path ids go
+into details. A route that creates something can name the new id with
+`note(target_id=...)`, and add a detail the request alone does not show. A
+bulk change keeps the ids it names (ids, prospect_ids ..., the first 200 and
+the count) as details.target_ids, and the target filter finds the row by any
+of them.
 
-Details are short and stripped: the names of the fields sent, and values
-only where they are a flag, a number or a short code under a key that is
-known to hold no personal data (status, plan, outcome ...). Free text, names,
-addresses, e-mail addresses, phone numbers, passwords, codes and tokens are
-never stored, only that the field was sent. The caller's address is kept as
-a keyed hash, never in the clear.
+Details are short and stripped: the names of the fields the route's model
+declares (other fields are only counted), and values only where they are a
+flag, a number or a short code under a key that is known to hold no personal
+data (status, plan, priority ...), or an id under an id key. Free text,
+names, addresses, e-mail addresses, phone numbers, passwords, codes and
+tokens are never stored, only that the field was sent. The caller's address
+is kept as a keyed hash, never in the clear.
+
+Whatever a body holds, the row is written: field names lose control
+characters, NaN and Infinity are dropped, and when the full row still cannot
+be stored a minimal one (details {"details_dropped": true}) is written
+instead, so a request cannot switch its own row off.
 
 Retention: AUDIT_RETENTION_DAYS (unset or 0 = keep). The nightly
 security_traces job deletes older rows (purge_expired).
@@ -39,16 +48,21 @@ import hmac
 import ipaddress
 import json
 import logging
+import math
 import os
 import re
+import unicodedata
 from typing import Any, Optional
 
 log = logging.getLogger(__name__)
 
 MUTATING = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 
-# route key → (action, target type). Grouped by area, like the screens.
-ACTIONS: dict[str, tuple[str, str]] = {
+# route key → (action, target type[, the path parameter that is the target]).
+# Without the third element the target is the last path parameter; routes
+# whose path ends in something else (a mail number, a step, a month) name
+# the parameter that holds the object's id. Grouped by area, like the screens.
+ACTIONS: dict[str, tuple] = {
     # Admin: businesses, trades, documents, price index
     "POST /api/admin/price-index/recompute": ("price_index.recompute", "price_index"),
     "PATCH /api/admin/users/{user_id}/ban": ("user.ban", "user"),
@@ -70,8 +84,8 @@ ACTIONS: dict[str, tuple[str, str]] = {
     "POST /api/owner/sites/{sid}/entries": ("site_entry.create", "site"),
     "PATCH /api/owner/sites/{sid}/entries/{eid}": ("site_entry.update", "site_entry"),
     "DELETE /api/owner/sites/{sid}/entries/{eid}": ("site_entry.delete", "site_entry"),
-    "POST /api/owner/sites/{sid}/months/{ym}/bill": ("site_month.bill", "site_month"),
-    "DELETE /api/owner/sites/{sid}/months/{ym}/bill": ("site_month.unbill", "site_month"),
+    "POST /api/owner/sites/{sid}/months/{ym}/bill": ("site_month.bill", "site", "sid"),
+    "DELETE /api/owner/sites/{sid}/months/{ym}/bill": ("site_month.unbill", "site", "sid"),
     # Prospector
     "POST /api/prospector/suppressions": ("suppression.add", "suppression"),
     "DELETE /api/prospector/suppressions/{sid}": ("suppression.delete", "suppression"),
@@ -115,8 +129,8 @@ ACTIONS: dict[str, tuple[str, str]] = {
     "POST /api/campaigns/{cid}/recipients/{rid}/events": ("campaign_recipient.event", "campaign_recipient"),
     "POST /api/campaigns/{cid}/recipients/{rid}/invite": ("campaign_recipient.invite", "campaign_recipient"),
     "POST /api/campaigns/{cid}/recipients/{rid}/invite/send": ("campaign_recipient.invite_send", "campaign_recipient"),
-    "POST /api/campaigns/{cid}/recipients/{rid}/email/{n}": ("campaign_recipient.email_resolve", "campaign_recipient"),
-    "POST /api/campaigns/{cid}/steps/{n}/printed": ("campaign_step.printed", "campaign_step"),
+    "POST /api/campaigns/{cid}/recipients/{rid}/email/{n}": ("campaign_recipient.email_resolve", "campaign_recipient", "rid"),
+    "POST /api/campaigns/{cid}/steps/{n}/printed": ("campaign_step.printed", "campaign", "cid"),
     "POST /api/campaigns/tick": ("campaign.tick", "campaign"),
 }
 
@@ -133,11 +147,25 @@ SAFE_KEYS = frozenset({
     "licence_status", "insurance_status", "meister_status", "doc", "document", "scope",
     "source", "priority", "visibility", "live_on", "ended_on", "domain_owner", "dns_owner",
     "reason_code", "limit", "enabled", "month", "test", "dry_run", "n", "count", "billing",
+    "minutes", "price", "published_version", "approve",
 })
 # Never even a length: these name secrets.
 SECRET_KEYS = re.compile(r"pass|secret|token|code|otp|key|auth|cookie|session|iban|signature", re.I)
-_TOKEN = re.compile(r"^[A-Za-z0-9_.:\-+]{1,40}$")
-_ID = re.compile(r"^[0-9a-fA-F-]{8,40}$|^[0-9]{1,12}$|^[A-Za-z0-9_.:\-]{1,64}$")
+# A short code as the screens send it: lower case ("do_not_contact",
+# "maler.innen"), a country ("AT"), a date or time, or a number of at most
+# four digits. Not a name ("Max"), not a phone number ("+43664...").
+_TOKEN = re.compile(
+    r"^[a-z][a-z0-9_.:\-]{0,39}$"
+    r"|^[A-Z]{2}$"
+    r"|^\d{4}-\d{2}(-\d{2})?([T ]\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:?\d{2})?)?$"
+    r"|^\d{1,4}$")
+# An id as this platform makes them: a UUID, or a small serial number.
+_ID = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                 r"|^[0-9]{1,9}$")
+# Body fields that name the objects a bulk change touches. Their ids are the
+# row's targets (details.target_ids), so the target filter finds the row.
+ID_LIST_KEYS = frozenset({"ids", "prospect_ids", "recipient_ids", "user_ids", "pro_ids"})
+MAX_TARGET_IDS = 200
 MAX_FIELDS = 40
 MAX_LIST = 20
 MAX_DETAILS_BYTES = 2000
@@ -155,8 +183,17 @@ def action_for(method: str, path: str) -> tuple[str, Optional[str]]:
     method and path rather than skipped."""
     hit = ACTIONS.get(route_key(method, path))
     if hit:
-        return hit
+        return hit[0], hit[1]
     return f"{method.lower()} {path}", None
+
+
+def target_param(method: str, path: str, names: list[str]) -> Optional[str]:
+    """The path parameter that holds the target's id: the one ACTIONS names,
+    else the last one."""
+    hit = ACTIONS.get(route_key(method, path))
+    if hit and len(hit) > 2 and hit[2] in names:
+        return hit[2]
+    return names[-1] if names else None
 
 
 def begin() -> contextvars.Token:
@@ -173,20 +210,51 @@ def end(token: contextvars.Token) -> None:
 
 def note(*, target_id: Any = None, **details: Any) -> None:
     """For a route: name the id it created, or add a detail the request does
-    not carry. Ignored outside an audited request."""
+    not carry (an id it copied from, say: id-shaped values are kept under any
+    name that does not name a secret). Ignored outside an audited request."""
     cur = _NOTE.get()
     if cur is None:
         return
     if target_id is not None:
-        cur["target_id"] = str(target_id)
+        cur["target_id"] = _text(target_id, 120)
     if details:
-        cur.setdefault("details", {}).update(_clean_dict(details, depth=1))
+        cleaned = _clean_dict(details, depth=1)
+        for k, v in details.items():
+            key = _key(k)
+            if not SECRET_KEYS.search(key) and _is_id(v):
+                cleaned[key] = str(v)
+                sent = [x for x in cleaned.get("_sent", []) if x != key]
+                if sent:
+                    cleaned["_sent"] = sent
+                else:
+                    cleaned.pop("_sent", None)
+        cur.setdefault("details", {}).update(cleaned)
 
 
 # ── stripping ─────────────────────────────────────────────────────────
 
+def _text(v: Any, limit: int) -> str:
+    """Text that the database stores whatever was sent: no control
+    characters (jsonb and text refuse NUL) and no lone surrogates (not
+    encodable as UTF-8)."""
+    s = str(v)[:limit * 2]
+    return "".join(ch for ch in s if unicodedata.category(ch) not in ("Cc", "Cs"))[:limit]
+
+
+def _key(k: Any) -> str:
+    return _text(k, 40) or "_"
+
+
 def _token(v: Any) -> bool:
     return isinstance(v, str) and bool(_TOKEN.match(v))
+
+
+def _is_id(v: Any) -> bool:
+    return isinstance(v, str) and bool(_ID.match(v))
+
+
+def _number(v: Any) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
 def _clean_value(key: str, v: Any, depth: int) -> Any:
@@ -196,13 +264,13 @@ def _clean_value(key: str, v: Any, depth: int) -> Any:
         return ...
     if v is None or isinstance(v, bool):
         return v
-    if isinstance(v, (int, float)):
-        return v
     if key in SAFE_KEYS:
-        if _token(v):
+        if _number(v) or _token(v):
             return v
-        if isinstance(v, list) and len(v) <= MAX_LIST and all(_token(x) or isinstance(x, (int, float, bool)) for x in v):
+        if isinstance(v, list) and len(v) <= MAX_LIST and all(_token(x) or _number(x) or isinstance(x, bool) for x in v):
             return v
+    elif (key.endswith("_id") or key == "id") and _is_id(v):
+        return v
     if isinstance(v, list):
         return {"count": len(v)}
     if isinstance(v, dict) and depth > 0:
@@ -210,40 +278,89 @@ def _clean_value(key: str, v: Any, depth: int) -> Any:
     return ...
 
 
-def _clean_dict(d: dict, depth: int = 1) -> dict:
+def _clean_dict(d: dict, depth: int = 1, declared: Optional[set] = None) -> dict:
     out: dict = {}
     sent: list[str] = []
+    undeclared = 0
     for k in list(d.keys())[:MAX_FIELDS]:
-        key = str(k)[:40]
+        if declared is not None and k not in declared:
+            undeclared += 1
+            continue
+        key = _key(k)
         val = _clean_value(key, d[k], depth)
         if val is ...:
             sent.append(key)
         else:
             out[key] = val
     if sent:
-        out["_sent"] = sorted(sent)
+        out["_sent"] = sorted(set(sent))
+    if undeclared:
+        out["_undeclared"] = undeclared
     return out
 
 
-def clean_body(body: Any) -> dict:
+def clean_body(body: Any, declared: Optional[set] = None) -> dict:
     """A request body as audit details: field names always, values only
-    where they are safe (see the module docstring)."""
+    where they are safe (see the module docstring). With `declared` (the
+    fields the route's model has), any other field is only counted."""
     if isinstance(body, dict):
-        return _clean_dict(body, depth=1)
+        return _clean_dict(body, depth=1, declared=declared)
     if isinstance(body, list):
         return {"items": len(body)}
     return {}
 
 
-def _fit(details: dict) -> dict:
-    raw = json.dumps(details, default=str, ensure_ascii=False)
-    if len(raw.encode("utf-8")) <= MAX_DETAILS_BYTES:
-        return details
-    keep = {k: details[k] for k in ("ids", "query") if k in details}
-    keep["truncated"] = True
-    keep["fields"] = sorted(details.get("body", {}).keys())[:MAX_FIELDS] if isinstance(details.get("body"), dict) else []
-    return keep
+def body_target_ids(body: Any) -> tuple[list[str], int]:
+    """The ids a bulk change names (ids, prospect_ids ...): the first
+    MAX_TARGET_IDS of them, and how many there were."""
+    if not isinstance(body, dict):
+        return [], 0
+    out: list[str] = []
+    total = 0
+    for k in ID_LIST_KEYS:
+        v = body.get(k)
+        if not isinstance(v, list):
+            continue
+        ids = [x for x in v if _is_id(x)]
+        total += len(ids)
+        out.extend(ids[:max(0, MAX_TARGET_IDS - len(out))])
+    return out, total
 
+
+def declared_fields(route) -> Optional[set]:
+    """The body fields a route's model declares, or None when the route
+    takes a free dict (then every field is cleaned as it comes)."""
+    dep = getattr(route, "dependant", None)
+    params = list(getattr(dep, "body_params", None) or [])
+    if not params:
+        return None
+    if len(params) > 1:
+        return {p.alias for p in params}
+    p = params[0]
+    ann = getattr(p.field_info, "annotation", None)
+    if getattr(p.field_info, "embed", False):
+        return {p.alias}
+    fields = getattr(ann, "model_fields", None) if isinstance(ann, type) else None
+    if not fields:
+        return None
+    return {f.alias or n for n, f in fields.items()} | set(fields)
+
+
+def _dump(details: dict) -> str:
+    """JSON the database accepts: no NaN or Infinity (refused by jsonb)."""
+    return json.dumps(details, default=str, ensure_ascii=False, allow_nan=False)
+
+
+def _fit(details: dict) -> dict:
+    targets = {k: details[k] for k in ("target_ids", "target_ids_count") if k in details}
+    rest = {k: v for k, v in details.items() if k not in targets}
+    if len(_dump(rest).encode("utf-8")) <= MAX_DETAILS_BYTES:
+        return details
+    keep = {k: rest[k] for k in ("ids", "query") if k in rest}
+    keep["truncated"] = True
+    keep["fields"] = sorted(rest.get("body", {}).keys())[:MAX_FIELDS] if isinstance(rest.get("body"), dict) else []
+    keep.update(targets)
+    return keep
 
 # ── the caller's address ───────────────────────────────────────────────
 
@@ -275,15 +392,42 @@ async def record(*, actor_id: Optional[str], action: str, method: str = "POST",
                  route: Optional[str] = None, target_type: Optional[str] = None,
                  target_id: Optional[str] = None, details: Optional[dict] = None,
                  ip: Optional[str] = None, con=None) -> None:
-    """Write one row. Raises on a database error; the caller decides."""
+    """Write one row. Raises on a database error; the caller decides
+    (record_or_minimal is what the routes use)."""
     from db import pg
     run = con.execute if con is not None else pg.execute
+    try:
+        payload = _dump(_fit(details or {}))
+    except (TypeError, ValueError):
+        payload = _dump({"details_dropped": True})
     await run(
         "insert into admin_audit (actor_id, action, method, route, target_type, target_id, "
         "details, ip_hash) values ($1::uuid, $2, $3, $4, $5, $6, $7::jsonb, $8)",
-        actor_id, action[:120], method.upper()[:10], (route or "")[:200] or None,
-        (target_type or "")[:60] or None, (str(target_id)[:120] if target_id is not None else None),
-        json.dumps(_fit(details or {}), default=str, ensure_ascii=False), ip_hash(ip))
+        actor_id, _text(action, 120), _text(method.upper(), 10), _text(route or "", 200) or None,
+        _text(target_type or "", 60) or None,
+        (_text(target_id, 120) or None) if target_id is not None else None,
+        payload, ip_hash(ip))
+
+
+async def record_or_minimal(**kw) -> bool:
+    """One row, whatever the details hold. When the full row cannot be
+    written, a second, minimal one (actor, action, target, details
+    {"details_dropped": true}) is tried before giving up, so a request body
+    cannot switch the trail off. Never raises: the change is made by now.
+    True when a row was written."""
+    try:
+        await record(**kw)
+        return True
+    except Exception:  # noqa: BLE001
+        log.warning("admin audit row with details failed for %s; writing a minimal one",
+                    kw.get("action"), exc_info=True)
+    try:
+        await record(**{**kw, "details": {"details_dropped": True}})
+        return True
+    except Exception:  # noqa: BLE001 — loudly, see the docstring
+        log.error("admin audit row NOT written for %s %s by %s", kw.get("method"),
+                  kw.get("route"), kw.get("actor_id"), exc_info=True)
+        return False
 
 
 async def _body_of(request) -> Any:
@@ -312,14 +456,15 @@ async def write_for_request(request, user: dict) -> None:
     route = request.scope.get("route")
     path = getattr(route, "path", None) or request.url.path
     action, target_type = action_for(method, path)
-    params = {k: str(v)[:120] for k, v in (request.path_params or {}).items()}
+    params = {k: _text(v, 120) for k, v in (request.path_params or {}).items()}
     names = list(params.keys())
-    target_id = params.get(names[-1]) if names else None
-    ids = {k: params[k] for k in names[:-1]}
+    tparam = target_param(method, path, names)
+    target_id = params.get(tparam) if tparam else None
+    ids = {k: params[k] for k in names if k != tparam}
     noted = _NOTE.get() or {}
     if noted.get("target_id"):
         if target_id is not None:
-            ids[names[-1]] = target_id
+            ids[tparam] = target_id
         target_id = noted["target_id"]
     details: dict = {}
     if ids:
@@ -327,19 +472,20 @@ async def write_for_request(request, user: dict) -> None:
     query = {k: v for k, v in request.query_params.items()}
     if query:
         details["query"] = _clean_dict(query, depth=0)
-    body = clean_body(await _body_of(request))
+    raw_body = await _body_of(request)
+    body = clean_body(raw_body, declared_fields(route))
     if body:
         details["body"] = body
+    targets, n_targets = body_target_ids(raw_body)
+    if targets:
+        details["target_ids"] = targets
+        if n_targets > len(targets):
+            details["target_ids_count"] = n_targets
     if noted.get("details"):
         details["note"] = noted["details"]
-    try:
-        await record(actor_id=str(user.get("id") or user.get("_id") or "") or None,
-                     action=action, method=method, route=path, target_type=target_type,
-                     target_id=target_id, details=details, ip=client_ip(request))
-    except Exception:  # noqa: BLE001 — see the docstring
-        log.error("admin audit row NOT written for %s %s by %s", method, path,
-                  user.get("id"), exc_info=True)
-
+    await record_or_minimal(actor_id=str(user.get("id") or user.get("_id") or "") or None,
+                            action=action, method=method, route=path, target_type=target_type,
+                            target_id=target_id, details=details, ip=client_ip(request))
 
 # ── reading ────────────────────────────────────────────────────────────
 
@@ -358,7 +504,8 @@ def _filters(actor: Optional[str], action: Optional[str], target_type: Optional[
         where.append(f"a.target_type = ${len(args)}")
     if target_id:
         args.append(target_id)
-        where.append(f"a.target_id = ${len(args)}")
+        # The row's own target, or one of the ids a bulk change named.
+        where.append(f"(a.target_id = ${len(args)} or a.details->'target_ids' ? ${len(args)})")
     if date_from:
         args.append(date_from)
         where.append(f"a.created_at >= (${len(args)}::date)::timestamp at time zone 'Europe/Vienna'")
