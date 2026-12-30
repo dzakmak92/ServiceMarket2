@@ -5,6 +5,7 @@ import api from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
 import { Chips, GroupHead, Tag, Btn, LINE, useWide } from '../arbeit/ui';
 import AnfrageAkte from './AnfrageAkte';
+import PlanUsage from '../../../components/plan/PlanUsage';
 import {
   LEADS_EVENT, filterOf, groupLeads, sourceBadge, receivedAt,
   PAGE, appendPage, hasMore, reloadSize, marksSeen, AUTO_OPENED,
@@ -211,10 +212,23 @@ export default function AnfragenPage() {
             {t('side_requests')}
           </h1>
           <p className="text-[14px] text-ink-muted pb-1 hidden md:block">{t('anf_intro')}</p>
-          <Btn as={Link} to="/leads/new" primary className="ml-auto" data-testid="anf-capture">
-            <Plus size={17} aria-hidden="true" />{t('capture_lead')}
-          </Btn>
+          <div className="ml-auto flex items-center gap-2.5 flex-wrap">
+            <PlanUsage section="anfragen" />
+            <Btn as={Link} to="/leads/new" primary data-testid="anf-capture">
+              <Plus size={17} aria-hidden="true" />{t('capture_lead')}
+            </Btn>
+          </div>
         </div>
+        {/* Website enquiries the plan holds back (P5): only their number;
+            who wrote stays hidden until a plan releases them. */}
+        {counts.held > 0 && (
+          <Link to="/billing" data-testid="anf-held"
+                className="mb-4 flex items-center gap-2 rounded-xl px-4 py-3 text-[14px] font-semibold text-[#7a4a10] bg-[#fbeee0]"
+                style={{ border: '1px solid #ecd2ad' }}>
+            <Inbox size={17} aria-hidden="true" />
+            {t(counts.held === 1 ? 'w1t_held_one' : 'w1t_held', { n: counts.held })}
+          </Link>
+        )}
         {wide ? (
           <div className="grid grid-cols-[minmax(340px,420px)_minmax(0,1fr)] bg-paper rounded-xl overflow-hidden items-stretch min-h-[560px]"
                style={{ border: `1px solid ${LINE}` }}>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import PlanUsage from '../../components/plan/PlanUsage';
 import NumberField from '../../components/NumberField';
 import EstimateCards from './EstimateCards';
 import GroupDial from '../../components/pro/GroupDial';
@@ -1398,6 +1399,7 @@ function EstimateWorkspace({ wide }) {
                 {t('est_pick_trade')}
               </p>
             </div>
+            <PlanUsage section="kalkulationen" className="shrink-0" />
           </div>
         )}
 

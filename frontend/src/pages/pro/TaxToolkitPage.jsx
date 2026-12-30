@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api, { formatError, apiBase } from '../../api/client';
 import NumberField from '../../components/NumberField';
 import { useLang } from '../../contexts/LangContext';
+import PlanUsage from '../../components/plan/PlanUsage';
 import {
   TrendingUp, Banknote, Hourglass, Calculator, FileSpreadsheet, FileDown,
   Receipt, Car, Loader2, AlertCircle, FileText, Upload, Calendar, Coins, Eye,
@@ -770,11 +771,14 @@ function ReceiptsTab({ year, t, isDE }) {
             {t('tax_expenses_input_vat')}: {fmtEur(deductibleVat)} · {rows.length} {t('tax_tab_receipts')}
           </p>
         </div>
-        <button type="button" className="btn-primary text-sm"
-                onClick={() => { setEditing(null); setStaleRate(null); setForm(blank()); setOpen((o) => !o); }}
-                data-testid="tax-expense-new">
-          {open ? t('cancel') : t('tax_expense_add')}
-        </button>
+        <div className="flex items-center gap-2.5 flex-wrap justify-end">
+          <PlanUsage section="ausgaben" />
+          <button type="button" className="btn-primary text-sm"
+                  onClick={() => { setEditing(null); setStaleRate(null); setForm(blank()); setOpen((o) => !o); }}
+                  data-testid="tax-expense-new">
+            {open ? t('cancel') : t('tax_expense_add')}
+          </button>
+        </div>
       </div>
 
       {error && (

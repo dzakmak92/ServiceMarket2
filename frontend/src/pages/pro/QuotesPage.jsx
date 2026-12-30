@@ -4,6 +4,7 @@ import CalcDraftList, { useCalcDrafts } from '../../components/pro/CalcDraftList
 import SkeletonList from '../../components/motion/SkeletonList';
 import api, { errorText } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import PlanUsage from '../../components/plan/PlanUsage';
 import { fmtEur } from '../../utils/money';
 import ConvertSheet from '../../components/pro/ConvertSheet';
 import SendQuoteSheet from '../../components/pro/SendQuoteSheet';
@@ -594,11 +595,14 @@ export default function QuotesPage() {
               answer to "what do I charge" was one small link buried inside it.
               The estimator is that answer, and it ends by writing the quote —
               so the button goes straight there. */}
-          <Link to="/estimate" className="btn-primary flex items-center gap-2"
-                data-testid="quote-new-btn">
-            <Calculator size={16} />
-            {t('new_quote') || 'Neues Angebot'}
-          </Link>
+          <div className="flex items-center gap-2.5 flex-wrap justify-end">
+            <PlanUsage section="angebote" />
+            <Link to="/estimate" className="btn-primary flex items-center gap-2"
+                  data-testid="quote-new-btn">
+              <Calculator size={16} />
+              {t('new_quote') || 'Neues Angebot'}
+            </Link>
+          </div>
         </div>
 
         <div className="mb-3">

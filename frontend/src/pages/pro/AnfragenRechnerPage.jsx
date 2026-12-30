@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import api, { apiBase, formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import { usePlan } from '../../contexts/PlanContext';
+import { joinNames, planNamesFor } from '../../utils/planLogic';
 import { savedOf, draftOf, sameDraft, jobKeysPatch } from './rechnerDraft.js';
 
 /**
@@ -124,6 +126,7 @@ function WidgetPreview({ publicKey, lang, nonce }) {
 
 export default function AnfragenRechnerPage() {
   const { t, lang } = useLang();
+  const { plan } = usePlan();
   const [data, setData] = useState(null);
   const [loadError, setLoadError] = useState('');
   const [draft, setDraft] = useState(null);
@@ -411,6 +414,16 @@ export default function AnfragenRechnerPage() {
           <h1 className="text-3xl font-headings font-bold text-ink">{t('rch_title')}</h1>
           <p className="text-ink-muted text-sm mt-1">{t('rch_subtitle')}</p>
         </div>
+
+        {/* The widget is in Solo Plus and Team Plus (and the trial). On any
+            other plan enquiries are accepted but held until it changes (P5). */}
+        {plan && !plan.features?.widget && (
+          <Link to="/billing" data-testid="ar-widget-plan-note"
+                className="mb-5 block rounded-[14px] px-4 py-3 text-[14px] leading-5 text-[#7a4a10] bg-[#fbeee0] border border-[#ecd2ad]">
+            <span className="font-semibold">{t('w1t_widget_note', { plans: joinNames(planNamesFor(plan, 'widget'), t('w1t_or')) })}</span>
+            {' '}{t('w1t_widget_note_held')}
+          </Link>
+        )}
 
         <div className="space-y-5">
           {/* 1 · On / off, with what is still missing */}

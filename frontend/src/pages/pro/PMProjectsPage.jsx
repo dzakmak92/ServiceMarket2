@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import PlanUsage from '../../components/plan/PlanUsage';
 import {
   Briefcase, Loader2, Search, CalendarClock, LayoutDashboard, List,
 } from 'lucide-react';
@@ -202,6 +203,7 @@ function PMProjectsMobile() {
               {isProject ? t('nav_projects') : t('nav_jobs')}
             </h1>
           </span>
+          {isProject && <PlanUsage section="projekte" className="shrink-0" />}
           <Link to="/schedule" className="ml-auto shrink-0 w-10 h-10 rounded-[13px] bg-paper
                      border grid place-items-center text-ink-muted"
                 style={{ borderColor: '#dbe4ec' }}

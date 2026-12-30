@@ -34,7 +34,10 @@ import RemovalPage from "./pages/legal/RemovalPage";
 import ProHomePage from "./pages/pro/ProHomePage";
 import ProDashboard from "./pages/pro/ProDashboardPage";
 import ToolsPage from "./pages/pro/ToolsPage";
-import PilotPlanPage from "./pages/pro/PilotPlanPage";
+import PlanPage from "./pages/pro/PlanPage";
+import { PlanProvider } from "./contexts/PlanContext";
+import TrialBanner from "./components/plan/TrialBanner";
+import PaywallDialog from "./components/plan/PaywallDialog";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import OverduePage from "./pages/pro/OverduePage";
 import CustomersPage from "./pages/pro/CustomersPage";
@@ -212,6 +215,10 @@ function AppShell() {
       {withSidebar && <AppSidebar />}
       <div className={withSidebar ? "sms-main" : undefined}>
       {withSidebar && <TopBar />}
+      {/* The trial's days left, or the read-only line after it (P5). */}
+      {showChrome && user.role === "tradesperson" && (
+        <TrialBanner hidden={location.pathname === "/billing"} />
+      )}
       <div className={withSidebar ? "sms-content" : undefined}>
 
       {/* One boundary around the whole route tree. React unmounts the entire
@@ -282,7 +289,7 @@ function AppShell() {
           path="/billing"
           element={
             <ProtectedRoute roles={["tradesperson"]}>
-              <PilotPlanPage />
+              <PlanPage />
             </ProtectedRoute>
           }
         />
@@ -592,7 +599,11 @@ export default function App() {
         <AuthProvider>
           <AccountLanguage />
           <CookieConsentProvider>
-            <AppShell />
+            <PlanProvider>
+              <AppShell />
+              {/* A 402 from the plan gate opens this (api/client.js). */}
+              <PaywallDialog />
+            </PlanProvider>
             <Toaster position="top-right" richColors closeButton />
           </CookieConsentProvider>
         </AuthProvider>
