@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
-  AlertTriangle, CalendarDays, Check, ChevronLeft, ChevronRight, Copy, ExternalLink, Flag, MessageSquare, Phone, Star, UserPlus, X,
+  AlertTriangle, CalendarDays, Check, ChevronLeft, ChevronRight, Copy, ExternalLink, Flag, Mail, MailX, MessageSquare, Phone, Star,
+  UserCheck, UserPlus, X,
 } from 'lucide-react';
 import api from '../../../api/client';
 import {
-  API, CHANNEL, HINT, REASON, STATE, canInvite, consentTxt, errText, fmtDate, fmtDateTime, fromLocalInput, presumedCall, toLocalInput,
+  API, CHANNEL, HINT, REASON, STATE, canInvite, consentTxt, errText, fmtDate, fmtDateTime, fromLocalInput, inviteSendBlock, presumedCall,
+  returned, toLocalInput,
 } from './lib';
 import { Field, Modal, Seg, Tag } from './parts';
 
@@ -85,10 +87,19 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
                 <CalendarDays className="i s16" />Termin</button>
               <button className="btn secondary" type="button" disabled={draft} onClick={() => setAct('outcome')} data-testid="act-outcome">
                 <Flag className="i s16" />Ergebnis</button>
+              <button className="btn secondary" type="button" disabled={draft || returned(r)} onClick={() => setAct('returned')}
+                title={returned(r) ? 'Rücklauf ist schon eingetragen' : 'Brief oder Postkarte kam zurück'} data-testid="act-returned">
+                <MailX className="i s16" />Rücklauf</button>
             </div>
           )}
         </div>
         {r.do_not_contact && <div className="okbad" style={{ margin: '0 16px 12px' }}><AlertTriangle className="i s16" /><span>{HINT.objected}</span></div>}
+        {!r.do_not_contact && returned(r) && (
+          <div className="okwarn" style={{ margin: '0 16px 12px' }} data-testid="akte-returned"><MailX className="i s16" />
+            <span><b>Rücklauf</b> · {fmtDateTime(r.letter_returned_at)}{r.letter_returned_note ? <><br />{r.letter_returned_note}</> : null}<br />
+              Weitere Briefe und Postkarten an diesen Betrieb sind gestoppt – in dieser und jeder anderen Kampagne –, bis die Adresse korrigiert ist.{' '}
+              <Link to={`/prospector?p=${r.prospect_id}`}>Adresse im Prospector korrigieren</Link></span></div>
+        )}
         {r.state === 'callback' && r.callback_note && (
           <div className="okwarn" style={{ margin: '0 16px 12px' }}><Phone className="i s16" />
             <span><b>Rückruf gewünscht</b> · {fmtDateTime(r.callback_at)}<br />{r.callback_note}</span></div>
@@ -160,7 +171,7 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
         <p className="cap" style={{ marginTop: 8 }}><Link to={`/prospector?p=${r.prospect_id}`}>Im Prospector öffnen</Link></p>
       </section>
 
-      {canInvite(r) && <InviteBox key={r.id} c={c} r={r} onChanged={onChanged} />}
+      {r.user_id ? <AccountBox r={r} /> : canInvite(r) && <InviteBox key={r.id} d={d} r={r} onChanged={onChanged} />}
 
       {act && <ActionDialog mode={act} d={d} r={r} onClose={() => setAct(null)} onDone={() => { setAct(null); onChanged(); }} />}
     </>
@@ -170,7 +181,7 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
 /* Copies a link and says so only when it worked. When the browser refuses
    (no clipboard API, no permission), the link field (if any) is selected
    for copying by hand. */
-async function copyText(text, fieldTestId) {
+export async function copyText(text, fieldTestId) {
   try {
     if (!navigator.clipboard?.writeText) throw new Error('no clipboard');
     await navigator.clipboard.writeText(text);
@@ -204,44 +215,75 @@ function UnclearMail({ c, r, n, onChanged }) {
   );
 }
 
-/* Einladung erstellen: the Prospector's invite link (sign-up pre-filled and
-   linked to this business), for a business that showed interest. Logged in
-   the campaign log. The link is shown once, with a copy button. */
-function InviteBox({ c, r, onChanged }) {
+/* The business opened its account (through the invite or linked in the
+   Prospector): no invite any more. */
+function AccountBox({ r }) {
+  return (
+    <section className="akbox akd" data-testid="akte-account">
+      <div className="sl">Konto</div>
+      <p className="meta"><UserCheck className="i s16" style={{ verticalAlign: -3 }} /> Konto eröffnet{r.linked_at ? ` am ${fmtDate(r.linked_at)}` : ''}.
+        Die Vorschau-Seite bleibt erhalten; die Herkunft steht in der Verwaltung beim Betrieb.</p>
+    </section>
+  );
+}
+
+/* Einladung: the Prospector's invite link (sign-up pre-filled from this
+   business and linked to it), for a business that showed interest. Two ways:
+   "Einladung senden" e-mails it to the address the business gave its consent
+   for; "Einladungslink kopieren" makes the link to pass on by hand. Either is
+   in the campaign log and on the business's timeline; a new link replaces
+   the earlier one. */
+function InviteBox({ d, r, onChanged }) {
+  const c = d.campaign;
   const [inv, setInv] = useState(null);
   const [busy, setBusy] = useState(false);
-  const make = async () => {
+  const block = inviteSendBlock(r, !!d.mailer);
+  const copyLink = async () => {
     setBusy(true);
     try {
       const { data } = await api.post(`${API}/${c.id}/recipients/${r.id}/invite`);
-      setInv(data);
-      toast.success('Einladung erstellt');
+      setInv({ ...data, sent: false });
+      await copyText(data.url, 'invite-url');
       onChanged();
     } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
   };
-  const copy = () => copyText(inv.url, 'invite-url');
+  const send = async () => {
+    if (!window.confirm(`Einladung per E-Mail an ${r.email_consent_address} senden? Ein früherer Einladungslink funktioniert danach nicht mehr.`)) return;
+    setBusy(true);
+    try {
+      const { data } = await api.post(`${API}/${c.id}/recipients/${r.id}/invite/send`);
+      setInv(data);
+      if (data.sent) toast.success(`Einladung an ${data.to} gesendet`);
+      else toast.error('Die E-Mail ging nicht sicher raus – bitte den Link kopieren und selbst weitergeben.');
+      onChanged();
+    } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
+  };
+  const open = r.invite_expires_at && new Date(r.invite_expires_at) > new Date();
   return (
     <section className="akbox akd" data-testid="akte-invite">
       <div className="sl">Einladung</div>
-      {inv ? (
+      <p className="meta">{r.state === 'customer' ? 'Kunde geworden' : r.termin_at ? 'Termin vereinbart' : 'Rückruf gewünscht'} – noch kein Konto.
+        {open && !inv ? ` Eine Einladung ist offen bis ${fmtDate(r.invite_expires_at)}${r.invite_created_at ? ` (erstellt ${fmtDate(r.invite_created_at)})` : ''}.` : ''}</p>
+      {inv && (
         <>
-          <p className="meta">Für <b>{r.name}</b> · gültig bis {fmtDate(inv.expires_at)}. Ein früherer Einladungslink funktioniert nicht mehr.</p>
+          <p className="meta" style={{ marginTop: 6 }} data-testid="invite-result">
+            {inv.sent ? <>Per E-Mail an <b>{inv.to}</b> gesendet · </> : null}gültig bis {fmtDate(inv.expires_at)}. Ein früherer Einladungslink funktioniert nicht mehr.</p>
           <div className="okacts" style={{ marginTop: 8, alignItems: 'center' }}>
             <input className="okin" style={{ flex: 1, minHeight: 32 }} readOnly value={inv.url} aria-label="Einladungslink"
               onFocus={(e) => e.target.select()} data-testid="invite-url" />
-            <button className="btn secondary sm" type="button" onClick={copy}><Copy className="i s16" />Kopieren</button>
-          </div>
-          <p className="cap" style={{ marginTop: 6 }}>Über diesen Link registriert, ist das Konto mit diesem Betrieb im Prospector verknüpft.</p>
-        </>
-      ) : (
-        <>
-          <p className="meta">{r.state === 'customer' ? 'Kunde geworden' : r.termin_at ? 'Termin vereinbart' : 'Rückruf gewünscht'} – noch kein Konto.</p>
-          <div className="okacts" style={{ marginTop: 8 }}>
-            <button className="btn secondary sm" type="button" disabled={busy} onClick={make} data-testid="invite-make">
-              <UserPlus className="i s16" />Einladung erstellen</button>
+            <button className="btn secondary sm" type="button" onClick={() => copyText(inv.url, 'invite-url')}><Copy className="i s16" />Kopieren</button>
           </div>
         </>
       )}
+      <div className="okacts" style={{ marginTop: 8 }}>
+        <button className="btn secondary sm" type="button" disabled={busy || !!block} onClick={send}
+          title={block ? REASON[block] || '' : `an ${r.email_consent_address}`} data-testid="invite-send">
+          <Mail className="i s16" />Einladung senden</button>
+        <button className="btn secondary sm" type="button" disabled={busy} onClick={copyLink} data-testid="invite-make">
+          <UserPlus className="i s16" />Einladungslink kopieren</button>
+      </div>
+      {block && block !== 'not_allowed' && <p className="cap" style={{ marginTop: 6 }} data-testid="invite-send-why">{REASON[block]}</p>}
+      <p className="cap" style={{ marginTop: 6 }}>Wer sich über den Link registriert, findet Name, Adresse, Telefon, Website und Gewerk vorausgefüllt und bestätigt jedes Feld; das Gewerk geben Sie danach unter Gewerke frei. Das Konto ist mit diesem Betrieb verknüpft.</p>
     </section>
   );
 }
@@ -280,13 +322,23 @@ function ActionDialog({ mode, d, r, onClose, onDone }) {
     body = (
       <div className="okform">
         <Seg sm value={f.kind} onChange={set('kind')} label="Art"
-          items={[['reply', 'Antwort eingegangen'], ['note', 'Notiz'], ['returned', 'Brief kam zurück']]} />
+          items={[['reply', 'Antwort eingegangen'], ['note', 'Notiz']]} />
         <Field label="Text" htmlFor="ad-t"><textarea id="ad-t" rows={4} value={f.body} onChange={set('body')} maxLength={5000}
           placeholder={f.kind === 'reply' ? 'z. B. „Hat per E-Mail geantwortet, möchte einen Termin im Februar“' : ''} /></Field>
-        {f.kind === 'returned' && <p className="cap">Prüfen Sie die Adresse im Prospector – ein weiterer Brief geht sonst wieder an dieselbe Anschrift.</p>}
       </div>
     );
     go = () => api.post(`${API}/${c.id}/recipients/${r.id}/events`, { kind: f.kind, body: f.body || null });
+  } else if (mode === 'returned') {
+    title = `Rücklauf · ${r.name}`;
+    body = (
+      <div className="okform">
+        <p className="meta">Brief oder Postkarte kam zurück an: {[r.street || r.address, [r.postal_code, r.city].filter(Boolean).join(' ')].filter(Boolean).join(', ') || '–'}</p>
+        <Field label="Grund (z. B. Vermerk der Post)" htmlFor="ad-rt"><input id="ad-rt" value={f.body} onChange={set('body')} maxLength={1000}
+          placeholder="z. B. „Empfänger unbekannt verzogen“" /></Field>
+        <p className="cap">Danach geht an diesen Betrieb kein Brief und keine Postkarte mehr – in dieser und in jeder späteren Kampagne –, bis die Adresse im Prospector korrigiert ist. Anrufe und E-Mails sind davon nicht betroffen.</p>
+      </div>
+    );
+    go = () => api.post(`${API}/${c.id}/recipients/${r.id}/events`, { kind: 'returned', body: f.body || null });
   } else if (mode === 'termin') {
     title = `Termin mit ${r.name}`;
     body = (

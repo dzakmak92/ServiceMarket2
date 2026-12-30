@@ -394,6 +394,12 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                   ) : (
                     <span>{address || '–'} <span className="text-ink-muted">· {p.country}{p.region ? ` · ${p.region}` : ''}</span></span>
                   )}
+                  {p.letter_returned_at && (
+                    <div className="text-[11px] text-[#8a2a1a] mt-1" data-testid="letter-returned">
+                      {t('w2h_returned_notice', { date: fmtDate(p.letter_returned_at) })}
+                      {p.letter_returned_note ? ` · ${p.letter_returned_note}` : ''}
+                    </div>
+                  )}
                 </dd>
                 <dt>{t('rsp_col_web')}</dt>
                 <dd>{p.website ? <a className="text-teal font-semibold break-all" href={p.website} target="_blank" rel="noreferrer">{p.domain || p.website}</a> : <span className="text-ink-muted">{t('rsp_none')}</span>}</dd>

@@ -61,6 +61,9 @@ export const REASON = {
   email_off: 'E-Mail-Versand für Kampagnen ist ausgeschaltet',
   no_consent_address: 'keine E-Mail-Adresse, für die eine Einwilligung vorliegt',
   email_unclear: 'Versand unklar: der Mail-Dienst hat nicht bestätigt, ob die E-Mail rausging',
+  letter_returned: 'Brief kam zurück – keine Post mehr, bis die Adresse im Prospector korrigiert ist',
+  no_consent_address_invite: 'Keine E-Mail-Adresse mit Einwilligung – Link kopieren und selbst weitergeben',
+  mail_off: 'Der Mail-Versand ist nicht eingerichtet – Link kopieren und selbst weitergeben',
   visited: 'hat die Vorschau schon geöffnet',
   answered: 'hat schon geantwortet',
   not_yet: 'noch nicht dran',
@@ -78,6 +81,7 @@ export const HINT = {
   no_demo: 'Vorschau-Seite fehlt – der Brief wartet, bis sie da ist',
   no_owner: 'Inhaber unbekannt – Anrede „Sehr geehrte Damen und Herren“',
   objected: 'Widerspruch – wird nie kontaktiert',
+  letter_returned: 'Brief kam zurück – Briefe und Postkarten gestoppt, bis die Adresse korrigiert ist',
 };
 
 export const PROBLEM = {
@@ -183,6 +187,20 @@ export function canInvite(r) {
   if (!r || r.do_not_contact || r.user_id) return false;
   return ['callback', 'termin', 'customer'].includes(r.state) || !!r.termin_at;
 }
+
+/* "Einladung senden" goes by e-mail, and only to the address the business
+   gave its consent for (backend cmp.email_to); with no such address, or no
+   mail service, the reason is shown and the link can be copied instead. */
+export function inviteSendBlock(r, mailOk) {
+  if (!canInvite(r)) return 'not_allowed';
+  if (!(r.consent_email_at && r.email_consent_address)) return 'no_consent_address_invite';
+  if (!mailOk) return 'mail_off';
+  return null;
+}
+
+/* A letter to this business came back: every later letter and postcard
+   stops, in every campaign, until the address is corrected. */
+export const returned = (r) => !!r?.letter_returned_at;
 
 /* "1 Betrieb" / "3 Betriebe" */
 export const pl = (n, one, many) => `${n ?? 0} ${Number(n) === 1 ? one : many}`;
