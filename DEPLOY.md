@@ -40,6 +40,7 @@ a supported state.
 | `FRONTEND_URL` | `https://servicemarket.at` | — | The canonical origin. Feeds the CORS allowlist and, more importantly, the **password-reset link**. Unset, the link falls back to `request.base_url`, so a reset mail sends the user to whatever host the request happened to arrive on — including the `*.vercel.app` one. In production a localhost value is ignored for CORS |
 | `ENVIRONMENT` | `production` | — | Makes auth cookies `Secure`, turns off `/api/docs`, `/api/redoc` and `/api/openapi.json`, and drops the localhost CORS origins. Vercel's own `VERCEL_ENV=production` (set automatically) counts the same, so preview deployments keep the docs |
 | `ADMIN_EMAILS` | `owner@your-domain.at` | — | Comma-separated. Adds the admin panel to these accounts, on top of the owner's address, which is hard-coded in `backend/auth.py` (`OWNER_ADMIN_EMAIL`) and always admin. An address counts only when that account's `users.is_email_verified` is true. There is no verification mail yet, so set it by hand once: `update users set is_email_verified = true where email = 'owner@your-domain.at';`. Accounts with `role = 'admin'` are admins regardless |
+| `REGISTRATION_MODE` | `invite` or `open` | `invite` | Who may create an account (`routes/auth_routes.py`). `invite` (also when unset or misspelt): `/api/auth/register` needs a valid, unused, unexpired Prospector invite token (`/auth?invite=…`, created in the prospect file); without one it answers 403 before anything is written, and the sign-up spends the token and links the prospect. The addresses on `ADMIN_EMAILS` and the owner's address may sign up without an invite. `open`: anyone may sign up, as before; an invite token still links its prospect. Sign-in, password reset and existing accounts are unaffected. The sign-in page reads the mode from `GET /api/auth/registration` |
 | `PURGE_SECRET` | a long random string | — | `openssl rand -base64 32`. Authenticates the nightly erasure job. **Without it the job refuses and no account is ever deleted** — see below |
 | `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Not read by the code: Vercel sends it as `Authorization: Bearer` on every cron invocation, and the endpoint compares that with `PURGE_SECRET` |
 | `RESEND_API_KEY` | Resend API key | — | **Required for password reset.** Without a mailer no reset mail is sent and a locked-out user cannot get back in — see below |
@@ -365,6 +366,8 @@ adding it to the policy, or the browser blocks it — check the console for
   session. Making both identical means not signing the user in on
   registration and finishing it by mail instead — a change to the sign-up
   flow that needs a working mailer first. Not done; it needs the owner's call.
+  With `REGISTRATION_MODE=invite` (the default) the invite is checked first,
+  so only someone holding a valid invite gets as far as that answer.
 
 ## Error tracking
 
