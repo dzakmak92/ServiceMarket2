@@ -11,14 +11,25 @@ Import, step by step, as the routes use it:
 4. `classify(...)`: every row against the business's existing customers
    (same e-mail, same phone number, or same name and postcode) and against
    the rows above it in the file. Each row gets an action: create, merge,
-   skip, or invalid.
+   skip, or invalid. "Fill in empty fields" (on_duplicate=merge) is applied
+   on its own only to a strict match: the same e-mail, the same name and
+   postcode, or the same phone number and the same name, with nothing in
+   the row contradicting the stored record (repositories/customers
+   ._conflicts, the rule lead intake uses). Anything weaker (one shared
+   switchboard number, a different name behind the same e-mail) is
+   skipped unless the pro chooses for that row: a wrong merge writes one
+   person's e-mail into another's record, and quotes follow it.
 5. `merge_patch(existing, record)`: what a merge writes: empty fields of
    the existing record are filled, nothing already stored is overwritten
-   (a differing value is reported as a conflict), tags are added.
+   (a differing value is reported as a conflict; phone numbers are compared
+   as full international numbers), tags are added.
 
 Export: `export_rows(customers)` with headers the import recognises, every
 cell through services/csv_safe (a leading = + - @ becomes text), written by
 `to_csv` with a BOM and ";" so Excel opens it with umlauts and columns.
+Phone numbers, postcodes and UIDs that Excel would change when it reads
+them as numbers (a leading 0 or +, more than 11 digits, a dot or comma)
+get a leading apostrophe, so they stay as written; the import takes it off.
 """
 from __future__ import annotations
 
@@ -29,6 +40,7 @@ import unicodedata
 from datetime import datetime
 from typing import Any, Optional
 
+from repositories import customers as customers_repo
 from services import csv_safe, eu_vat
 from services import phone as phone_mod
 
@@ -122,9 +134,19 @@ def decode(raw: bytes) -> tuple[str, str]:
     as "CSV (Trennzeichen-getrennt)". Windows-1252 accepts nearly any byte,
     so it is tried last."""
     if raw.startswith(b"\xef\xbb\xbf"):
-        return raw[3:].decode("utf-8", errors="strict"), "utf-8"
-    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
-        return raw.decode("utf-16"), "utf-16"
+        try:
+            return raw[3:].decode("utf-8", errors="strict"), "utf-8"
+        except UnicodeDecodeError:
+            # A BOM, then bytes that are not UTF-8: a file edited in a
+            # program that kept the BOM but saved in the Windows set.
+            raw = raw[3:]
+    elif raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        try:
+            return raw.decode("utf-16"), "utf-16"
+        except UnicodeDecodeError as exc:
+            raise ImportError_("Die Datei ist als UTF-16 gespeichert, aber beschädigt oder "
+                               "unvollständig. Bitte in Excel erneut als „CSV UTF-8“ "
+                               "speichern.") from exc
     try:
         return raw.decode("utf-8"), "utf-8"
     except UnicodeDecodeError:
@@ -237,6 +259,18 @@ def _cell(v: Optional[str]) -> str:
     return s
 
 
+# Fields the export writes as text with a leading apostrophe when Excel
+# would read them as a number; the import takes it off again.
+TEXT_FIELDS = ("phone", "postal_code", "vat_id")
+_EXCEL_NUMBER = re.compile(r"^[+-]?\d[\d.,]*([eE][+-]?\d+)?$")
+
+
+def _uncell_text(v: str) -> str:
+    if len(v) > 1 and v[0] == "'" and (v[1].isdigit() or v[1] in "+-"):
+        return v[1:]
+    return v
+
+
 def _country(v: str) -> Optional[str]:
     key = _fold(v).lower().replace(".", "").strip()
     if key in COUNTRY_WORDS:
@@ -253,6 +287,8 @@ def build_record(row: list[str], mapping: list[Optional[str]],
     for i, field in enumerate(mapping):
         if field and i < len(row):
             raw[field] = _cell(row[i])
+            if field in TEXT_FIELDS:
+                raw[field] = _uncell_text(raw[field])
     errors: list[str] = []
     warnings: list[str] = []
     rec: dict[str, Any] = {}
@@ -372,9 +408,16 @@ def _same(a: Any, b: Any) -> bool:
     return " ".join(str(a).split()).casefold() == " ".join(str(b).split()).casefold()
 
 
+def _same_phone(new: Any, old: Any, rec: dict, existing: dict) -> bool:
+    a = phone_mod.e164_digits(new, rec.get("country") or existing.get("country") or "AT")
+    b = phone_mod.e164_digits(old, existing.get("country") or "AT")
+    return (a == b) if (a and b) else _same(new, old)
+
+
 def merge_patch(existing: dict, rec: dict) -> tuple[dict, list[str]]:
     """(patch, conflicts): blanks of `existing` filled from `rec`; fields
-    where both hold different values are conflicts and are left alone."""
+    where both hold different values are conflicts and are left alone.
+    Phone numbers are the same when their international form is."""
     patch: dict[str, Any] = {}
     conflicts: list[str] = []
     for f in MERGE_FIELDS:
@@ -383,6 +426,9 @@ def merge_patch(existing: dict, rec: dict) -> tuple[dict, list[str]]:
             continue
         if not old:
             patch[f] = new
+        elif f == "phone":
+            if not _same_phone(new, old, rec, existing):
+                conflicts.append(f)
         elif not _same(new, old):
             conflicts.append(f)
     tags_old = list(existing.get("tags") or [])
@@ -395,6 +441,18 @@ def merge_patch(existing: dict, rec: dict) -> tuple[dict, list[str]]:
 ACTIONS = ("create", "merge", "skip")
 
 
+def match_strength(hit: dict, rec: dict, reasons: list[str]) -> tuple[bool, list[str]]:
+    """(strict, identity conflicts) of a match. Strict: the same e-mail, the
+    same name and postcode, or the same phone number and the same name,
+    and no identity field of the row contradicting the stored record (the
+    rule of repositories/customers.get_or_create)."""
+    same_name = norm_name(hit.get("name")) == norm_name(rec.get("name"))
+    strong = ("email" in reasons or "name_postcode" in reasons
+              or ("phone" in reasons and same_name))
+    conflicts = customers_repo._conflicts(hit, rec)
+    return strong and not conflicts, conflicts
+
+
 def classify(rows: list[list[str]], mapping: list[Optional[str]], default_country: str,
              existing: list[dict], on_duplicate: str = "skip",
              row_actions: Optional[dict] = None) -> list[dict]:
@@ -404,7 +462,10 @@ def classify(rows: list[list[str]], mapping: list[Optional[str]], default_countr
     action: create | merge | skip | invalid. A duplicate of an existing
     customer follows `on_duplicate` (skip or merge) unless `row_actions`
     names the row ("skip", "merge" or "create": the pro says it is someone
-    else). A row repeating an earlier row of the same file is skipped (it
+    else). A merge by `on_duplicate` alone needs a strict match
+    (`match_strength`); a weaker one is skipped and marked `needs_choice`,
+    with `name_differs` when the names differ, until the pro chooses for
+    the row. A row repeating an earlier row of the same file is skipped (it
     would create the same person twice), unless the pro says create."""
     if on_duplicate not in ("skip", "merge"):
         on_duplicate = "skip"
@@ -417,7 +478,9 @@ def classify(rows: list[list[str]], mapping: list[Optional[str]], default_countr
         rec, errors, warnings = build_record(row, mapping, default_country)
         item: dict[str, Any] = {"row": line, "record": rec, "errors": errors,
                                 "warnings": warnings, "match": None, "reasons": [],
-                                "conflicts": [], "patch": {}, "file_duplicate_of": None}
+                                "conflicts": [], "patch": {}, "file_duplicate_of": None,
+                                "strict": None, "needs_choice": False, "name_differs": False,
+                                "identity_conflicts": []}
         if errors:
             item["action"] = "invalid"
             out.append(item)
@@ -430,7 +493,16 @@ def classify(rows: list[list[str]], mapping: list[Optional[str]], default_countr
                              "email": hit.get("email"), "phone": hit.get("phone"),
                              "postal_code": hit.get("postal_code"), "city": hit.get("city")}
             item["reasons"] = reasons
+            strict, identity = match_strength(hit, rec, reasons)
+            item["strict"] = strict
+            item["identity_conflicts"] = identity
+            item["name_differs"] = norm_name(hit.get("name")) != norm_name(rec.get("name"))
             action = want or on_duplicate
+            if not want and not strict:
+                # Not sure it is the same person: nothing is written to the
+                # stored record until the pro says so for this row.
+                item["needs_choice"] = True
+                action = "skip"
             if action == "merge":
                 patch, conflicts = merge_patch(hit, rec)
                 item["patch"], item["conflicts"] = patch, conflicts
@@ -455,14 +527,31 @@ def classify(rows: list[list[str]], mapping: list[Optional[str]], default_countr
 
 def summary(items: list[dict]) -> dict:
     s = {"rows": len(items), "create": 0, "merge": 0, "skip": 0, "invalid": 0,
-         "duplicates": 0, "file_duplicates": 0}
+         "duplicates": 0, "file_duplicates": 0, "needs_choice": 0}
     for it in items:
         s[it["action"]] += 1
         if it["match"]:
             s["duplicates"] += 1
+        if it.get("needs_choice"):
+            s["needs_choice"] += 1
         if it["file_duplicate_of"]:
             s["file_duplicates"] += 1
     return s
+
+
+def preview_order(items: list[dict], chosen: set[int]) -> list[dict]:
+    """Rows for the preview list, those that need a look first: refused,
+    duplicates of existing customers, repeats within the file, warnings,
+    and every row the pro chose for, whatever its action is now (a chosen
+    row must stay visible, or its choice could neither be seen nor taken
+    back, and a screen that only sends choices for listed rows would lose
+    it). Chosen rows come first, so they are in the list even when more
+    than DETAIL_ROWS rows need a look. Then the plain new rows, each group
+    by row number."""
+    def plain(it: dict) -> bool:
+        return (it["action"] == "create" and not it["warnings"] and not it["match"]
+                and not it["file_duplicate_of"] and it["row"] not in chosen)
+    return sorted(items, key=lambda it: (plain(it), it["row"] not in chosen, it["row"]))
 
 
 # ── export ─────────────────────────────────────────────────────────────
@@ -487,10 +576,20 @@ def _export_value(field: str, v: Any) -> str:
     return str(v)
 
 
+def _as_text(field: str, v: str) -> str:
+    """A phone number, postcode or UID that Excel would turn into a number
+    ("+436641234567" -> 4,36641E+11, "01067" -> 1067) is written with a
+    leading apostrophe, so it stays text; the import takes it off."""
+    if field in TEXT_FIELDS and _EXCEL_NUMBER.match(v) and (
+            v[0] in "0+-" or len(re.sub(r"\D", "", v)) > 11 or any(ch in v for ch in ".,eE")):
+        return "'" + v
+    return csv_safe.cell(v)
+
+
 def export_rows(customers: list[dict]) -> list[list[str]]:
     out = [[h for h, _ in EXPORT_COLUMNS]]
     for c in customers:
-        out.append(csv_safe.row([_export_value(f, c.get(f)) for _, f in EXPORT_COLUMNS]))
+        out.append([_as_text(f, _export_value(f, c.get(f))) for _, f in EXPORT_COLUMNS])
     return out
 
 

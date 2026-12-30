@@ -166,7 +166,7 @@ EXISTING = [
 ]
 
 DUP_FILE = ("Name;E-Mail;Telefon;Straße;PLZ;Ort;Tags\n"
-            "Anna H.;ANNA@example.com;;Ringstraße 5;1010;Wien;neu\n"      # e-mail
+            "Anna Huber;ANNA@example.com;;Ringstraße 5;1010;Wien;neu\n"   # e-mail
             "B. Maier;;+43 664 2222222;Neue Gasse 9;8020;Graz;\n"        # phone, other format
             "clara  berg;;;;4020;Linz;\n"                                # name + postcode
             "Clara Berg;;;;5020;Salzburg;\n"                             # same name, other PLZ
@@ -178,16 +178,18 @@ DUP_FILE = ("Name;E-Mail;Telefon;Straße;PLZ;Ort;Tags\n"
 def test_duplicates_skip():
     _, items = classify(DUP_FILE, EXISTING)
     by = {it["row"]: it for it in items}
-    assert by[2]["action"] == "skip" and by[2]["match"]["id"] == "c1" and by[2]["reasons"] == ["email"]
+    assert by[2]["action"] == "skip" and by[2]["match"]["id"] == "c1"
+    assert by[2]["reasons"] == ["email", "name_postcode"] and by[2]["strict"]
     assert by[3]["action"] == "skip" and by[3]["match"]["id"] == "c2" and by[3]["reasons"] == ["phone"]
-    assert by[4]["action"] == "skip" and by[4]["reasons"] == ["name_postcode"]
+    assert by[3]["strict"] is False and by[3]["needs_choice"] and by[3]["name_differs"]
+    assert by[4]["action"] == "skip" and by[4]["reasons"] == ["name_postcode"] and by[4]["strict"]
     assert by[5]["action"] == "create" and by[5]["match"] is None
     assert by[6]["action"] == "create"
     assert by[7]["action"] == "skip" and by[7]["file_duplicate_of"] == 6 and by[7]["match"] is None
     assert by[8]["action"] == "invalid"
     s = ci.summary(items)
     assert s == {"rows": 7, "create": 2, "merge": 0, "skip": 4, "invalid": 1,
-                 "duplicates": 3, "file_duplicates": 1}
+                 "duplicates": 3, "file_duplicates": 1, "needs_choice": 1}
 
 
 def test_duplicates_merge_fills_blanks_only():
@@ -197,9 +199,51 @@ def test_duplicates_merge_fills_blanks_only():
     assert a["action"] == "merge"
     assert a["patch"] == {"address": "Ringstraße 5", "tags": ["alt", "neu"]}
     assert "name" not in a["patch"] and "email" not in a["patch"]
-    b = by[3]
-    # Maier already has an address and a postcode: kept, reported.
-    assert "address" not in b["patch"] and set(b["conflicts"]) >= {"address", "postal_code"}
+    assert by[4]["action"] == "merge"                       # same name and postcode
+    # Maier matches on the phone alone, under another name: not merged
+    # until the pro says so for the row.
+    assert by[3]["action"] == "skip" and by[3]["needs_choice"] and by[3]["patch"] == {}
+    _, items = classify(DUP_FILE, EXISTING, on_duplicate="merge", row_actions={3: "merge"})
+    b = {it["row"]: it for it in items}[3]
+    # Chosen: Maier already has an address and a postcode: kept, reported.
+    # The phone, written differently, is the same number and no conflict.
+    assert b["action"] == "merge" and not b["needs_choice"]
+    assert "address" not in b["patch"] and set(b["conflicts"]) == {"address", "postal_code"}
+
+
+def test_shared_phone_of_another_person_is_not_merged():
+    existing = [{"id": "hv", "name": "Hausverwaltung Müller GmbH", "phone": "+43 1 5551234",
+                 "country": "AT", "email": None, "address": None, "postal_code": None,
+                 "city": None, "tags": []}]
+    text = ("Name;E-Mail;Telefon;Straße;PLZ;Ort\n"
+            "Peter Huber;peter@example.com;01 5551234;Gasse 2;1030;Wien\n")
+    _, items = classify(text, existing, on_duplicate="merge")
+    it = items[0]
+    assert it["reasons"] == ["phone"] and it["action"] == "skip"
+    assert it["needs_choice"] and it["name_differs"] and it["patch"] == {}
+    assert existing[0]["email"] is None
+    _, items = classify(text, existing, on_duplicate="merge", row_actions={2: "create"})
+    assert items[0]["action"] == "create"
+
+
+def test_same_name_and_postcode_with_another_email_is_not_merged():
+    existing = [{"id": "m1", "name": "Maria Huber", "email": "maria.alt@example.com",
+                 "phone": None, "postal_code": "1100", "country": "AT", "city": "Wien",
+                 "address": None, "tags": []}]
+    text = "Name;E-Mail;Telefon;PLZ;Ort\nMaria Huber;maria.neu@example.com;0664 9999999;1100;Wien\n"
+    _, items = classify(text, existing, on_duplicate="merge")
+    it = items[0]
+    assert it["reasons"] == ["name_postcode"] and it["action"] == "skip"
+    assert it["needs_choice"] and it["identity_conflicts"] == ["email"] and not it["name_differs"]
+
+
+def test_same_phone_and_same_name_merges():
+    existing = [{"id": "p", "name": "Bernd Maier", "phone": "0664 2222222", "country": "AT",
+                 "email": None, "address": None, "postal_code": None, "city": None, "tags": []}]
+    text = "Name;Telefon;E-Mail\nbernd maier;+43 664 2222222;bm@example.com\n"
+    _, items = classify(text, existing, on_duplicate="merge")
+    assert items[0]["action"] == "merge" and items[0]["strict"]
+    assert items[0]["patch"] == {"email": "bm@example.com"} and items[0]["conflicts"] == []
 
 
 def test_row_actions_override():
@@ -212,10 +256,15 @@ def test_row_actions_override():
 
 
 def test_two_rows_merging_into_one_customer():
-    text = "Name;E-Mail;Straße;Ort\nA;anna@example.com;Weg 1;\nA;anna@example.com;Weg 2;Wien-Neu\n"
+    text = ("Name;E-Mail;Straße;Ort\nAnna Huber;anna@example.com;Weg 1;\n"
+            "Anna Huber;anna@example.com;Weg 2;Wien-Neu\n")
     _, items = classify(text, EXISTING, on_duplicate="merge")
     assert items[0]["patch"] == {"address": "Weg 1"}
-    # the second sees the first's address as stored, and Wien as the city
+    # the second sees the first's address as stored, and Wien as the city:
+    # it contradicts the record, so it waits for the pro's choice
+    assert items[1]["action"] == "skip" and items[1]["needs_choice"]
+    assert set(items[1]["identity_conflicts"]) == {"address", "city"}
+    _, items = classify(text, EXISTING, on_duplicate="merge", row_actions={3: "merge"})
     assert items[1]["patch"] == {} and set(items[1]["conflicts"]) == {"address", "city"}
 
 
@@ -262,3 +311,67 @@ def test_export_reimports_to_the_same_values():
 def test_export_of_nothing_has_the_header():
     rows = ci.export_rows([])
     assert len(rows) == 1 and rows[0][0] == "Name"
+
+
+# ── review fixes: broken bytes, Excel-safe numbers ─────────────────────
+
+def test_utf8_bom_with_a_windows_byte_is_read_as_windows_1252():
+    raw = b"\xef\xbb\xbfName;Ort\nJ\xfcrgen;Wien\n"       # BOM, then cp1252 "ü"
+    p = ci.parse(raw)
+    assert p["encoding"] == "windows-1252"
+    assert p["headers"] == ["Name", "Ort"] and p["rows"][0][0] == "Jürgen"
+
+
+def test_broken_utf16_is_a_readable_error():
+    raw = "Name;Ort\nJürgen;Wien\n".encode("utf-16")[:-1]  # cut in half a character
+    with pytest.raises(ci.ImportError_) as exc:
+        ci.parse(raw)
+    assert "UTF-16" in str(exc.value)
+
+
+def test_export_keeps_phone_postcode_and_uid_as_text():
+    customers = [{"name": "Dresden Kunde", "phone": "+436641234567", "postal_code": "01067",
+                  "vat_id": None, "country": "DE", "type": "private", "tags": [],
+                  "created_at": datetime(2026, 1, 2)},
+                 {"name": "Wien Kunde", "phone": "+43 664 7654321", "postal_code": "1010",
+                  "country": "AT", "type": "private", "tags": [], "created_at": None}]
+    rows = ci.export_rows(customers)
+    assert rows[1][5] == "'+436641234567" and rows[1][7] == "'01067"
+    assert rows[2][5] == "'+43 664 7654321"          # formula-like: escaped as before
+    assert rows[2][7] == "1010"                      # nothing Excel would change
+    body = ci.to_csv(rows)
+    # Round trip: the import takes the apostrophes off and finds both again.
+    p, items = classify(body, [dict(c, id=f"x{i}") for i, c in enumerate(customers)])
+    rec = items[0]["record"]
+    assert rec["phone"] == "+436641234567" and rec["postal_code"] == "01067"
+    assert items[0]["match"]["id"] == "x0" and set(items[0]["reasons"]) == {"phone", "name_postcode"}
+    assert items[1]["match"]["id"] == "x1"
+
+
+def test_apostrophe_is_only_taken_off_number_fields():
+    m = ["name", "phone", "notes"]
+    rec, errors, _ = ci.build_record(["'90er Band", "'0664 1234567", "'1 Stück"], m, "AT")
+    assert rec["name"] == "'90er Band" and rec["notes"] == "'1 Stück"
+    assert rec["phone"] == "0664 1234567" and not errors
+
+
+def test_a_chosen_row_stays_in_the_preview_of_a_large_file():
+    existing = [{"id": f"e{i}", "name": f"Kunde {i}", "postal_code": "1010", "country": "AT",
+                 "tags": []} for i in range(1200)]
+    text = "Name;PLZ\n" + "".join(f"Kunde {i};1010\n" for i in range(3000))
+    p = ci.parse(text.encode())
+    m = ci.suggest_mapping(p["headers"])
+    # Row 2502 is "Kunde 2500", not a duplicate; row 1002 ("Kunde 1000") is one,
+    # chosen as a new customer.
+    items = ci.classify(p["rows"], m, "AT", [dict(e) for e in existing], "skip", {1002: "create"})
+    by = {it["row"]: it for it in items}
+    assert by[1002]["action"] == "create" and by[1002]["match"]
+    order = ci.preview_order(items, {1002, 2502})
+    shown = [it["row"] for it in order[:ci.DETAIL_ROWS]]
+    # 1,200 duplicates need a look: more than DETAIL_ROWS. The chosen rows
+    # come first, so both are shown, whatever their action now.
+    assert shown[:2] == [1002, 2502]
+    rest = [it["row"] for it in order[2:] if it["match"]]
+    assert rest == sorted(rest) and len(rest) == 1199
+    assert order.index(by[2502]) < order.index(by[1203])
+    assert all(not it["match"] for it in order[1201:])     # plain new rows last

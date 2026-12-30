@@ -35,6 +35,7 @@ from services import customer_import as ci
 
 router = APIRouter(prefix="/customers", tags=["customers"])
 
+CREATE_BATCH = 500
 EXISTING_COLUMNS = ("id, name, company_name, contact_person, email::text as email, phone, "
                     "address, postal_code, city, country, vat_id, notes, tags")
 
@@ -110,7 +111,8 @@ async def _analyse(pro_id: str, raw: bytes, mapping_json: Optional[str], on_dupl
 
 def _public_item(it: dict) -> dict:
     return {k: it[k] for k in ("row", "action", "record", "errors", "warnings", "match",
-                               "reasons", "conflicts", "patch", "file_duplicate_of")}
+                               "reasons", "conflicts", "patch", "file_duplicate_of",
+                               "strict", "needs_choice", "name_differs", "identity_conflicts")}
 
 
 @router.post("/import/preview")
@@ -121,9 +123,12 @@ async def import_preview(file: UploadFile = File(...), mapping: Optional[str] = 
     pro_id = await require_pro_id(user)
     parsed, mapping_used, items = await _analyse(pro_id, await _read(file), mapping,
                                                   on_duplicate, row_actions)
-    # The rows that need a look first (refused, duplicates), then the rest,
-    # up to DETAIL_ROWS; the summary always counts every row.
-    ordered = sorted(items, key=lambda it: (it["action"] == "create" and not it["warnings"], it["row"]))
+    # The rows that need a look first (refused, duplicates, in-file
+    # repeats, warnings, and every row the pro chose for, whatever it is
+    # now), then the plain new ones, up to DETAIL_ROWS; the summary always
+    # counts every row. A chosen row stays in the list so the choice can
+    # be seen and taken back.
+    ordered = ci.preview_order(items, set(_row_actions(row_actions)))
     return {
         "encoding": parsed["encoding"],
         "separator": {";": "semicolon", ",": "comma", "\t": "tab"}[parsed["separator"]],
@@ -152,12 +157,15 @@ async def import_commit(file: UploadFile = File(...), mapping: str = Form(...),
         _, _, items = await _analyse(pro_id, raw, mapping, on_duplicate, row_actions)
         if not items:
             raise HTTPException(422, "Bitte eine Spalte als Name, Nachname oder Firma zuordnen.")
-        created = merged = 0
+        # New customers in batches (one round trip per batch, not per row),
+        # then the merges, which are few and each checked.
+        created = 0
+        news = [it["record"] for it in items if it["action"] == "create"]
+        for i in range(0, len(news), CREATE_BATCH):
+            created += await repo.create_many(pro_id, news[i:i + CREATE_BATCH])
+        merged = 0
         for it in items:
-            if it["action"] == "create":
-                await repo.create(pro_id, it["record"])
-                created += 1
-            elif it["action"] == "merge" and it["patch"]:
+            if it["action"] == "merge" and it["patch"]:
                 done = await repo.update(pro_id, it["match"]["id"], it["patch"])
                 if not done:
                     raise HTTPException(409, "Ein Kunde hat sich während des Imports geändert. "
