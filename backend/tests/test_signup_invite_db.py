@@ -32,7 +32,7 @@ os.environ.setdefault("JWT_SECRET", "signup-invite-local-only-not-a-secret")
 os.environ.pop("REGISTRATION_MODE", None)
 PID = os.getpid()
 BOSS = f"boss-{PID}@signup-local.example.com"
-# Read when auth.py is imported: an extra admin address for the bypass check.
+# Read when auth.py is imported: an admin address, which gets no bypass.
 os.environ["ADMIN_EMAILS"] = BOSS
 os.environ["FRONTEND_URL"] = "https://app.signup.test"
 
@@ -181,8 +181,14 @@ with TestClient(entry.app) as c:
     check(r.status_code == 401, "a wrong password is still 401")
     r = c.post("/api/auth/forgot-password", json={"email": ea})
     check(r.status_code == 200 and r.json()["sent"] is True, "password reset still answers")
+    # No exemption for admin addresses: they are known, and one without an
+    # account yet would otherwise be open to anyone (review finding).
     r = register(BOSS)
-    check(r.status_code == 201, f"an admin address signs up without an invite ({r.status_code})")
+    check(r.status_code == 403, f"an admin address needs an invite too ({r.status_code})")
+    check(users_with(BOSS) == 0, "and no account is written for it")
+    _, tok_boss = prospect("boss")
+    r = register(BOSS, invite=tok_boss)
+    check(r.status_code == 201, f"with an invite it signs up ({r.status_code})")
     check(r.json().get("role") == "tradesperson", "as a plain account")
     me = c.get("/api/auth/me").json()
     check(me.get("is_admin") is False, "admin rights still wait for the e-mail verification")

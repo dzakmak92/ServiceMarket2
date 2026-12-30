@@ -82,3 +82,41 @@ def test_registration_mode_defaults_to_invite(monkeypatch):
                     ("opne", "invite"), ("", "invite"), ("closed", "invite")):
         monkeypatch.setenv("REGISTRATION_MODE", v)
         assert auth_routes.registration_mode() == want, v
+
+
+class _NoDatabase:
+    """Stands in for the pool: any use of it fails the test."""
+    def __getattr__(self, name):
+        raise AssertionError(f"the database was touched ({name}) before the invite check")
+
+
+def _register_without_invite(monkeypatch, email):
+    import asyncio
+    from fastapi import HTTPException
+    from routes import auth_routes
+    monkeypatch.setattr(auth_routes, "pg", _NoDatabase())
+    data = auth_routes.RegisterIn(email=email, password="Sichergenug!23", name="Inhaberin Test",
+                                  accepted_terms=True, accepted_privacy=True)
+    try:
+        asyncio.run(auth_routes.register(data, None, None))
+    except HTTPException as e:
+        return e
+    raise AssertionError("register() returned without an invite")
+
+
+def test_invite_mode_refuses_a_sign_up_without_token_before_the_database(monkeypatch):
+    from routes import auth_routes
+    monkeypatch.delenv("REGISTRATION_MODE", raising=False)
+    e = _register_without_invite(monkeypatch, "neu@signup-local.example.com")
+    assert e.status_code == 403 and e.detail == auth_routes.INVITE_REQUIRED
+
+
+def test_invite_mode_has_no_exemption_for_admin_addresses(monkeypatch):
+    """The admin addresses are known; one without an account must not be
+    open to anyone who types it (review finding)."""
+    import auth
+    from routes import auth_routes
+    monkeypatch.delenv("REGISTRATION_MODE", raising=False)
+    for email in sorted(auth.ADMIN_EMAILS):
+        e = _register_without_invite(monkeypatch, email)
+        assert e.status_code == 403 and e.detail == auth_routes.INVITE_REQUIRED, email

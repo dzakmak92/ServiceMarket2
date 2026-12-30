@@ -18,7 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field, field_validator
 from pydantic_core import PydanticCustomError
 
-from auth import (ADMIN_EMAILS, JWT_ALGORITHM, clear_auth_cookies, get_current_user,
+from auth import (JWT_ALGORITHM, clear_auth_cookies, get_current_user,
                   get_jwt_secret, hash_password, is_admin, load_user,
                   load_user_and_version, session_expired, start_session,
                   verify_password)
@@ -247,12 +247,14 @@ async def register(data: RegisterIn, response: Response, request: Request):
 
     # Invite-only (B10): the token is checked before anything is written and
     # before the address is looked up, so a caller without an invite learns
-    # nothing about which addresses have accounts. The admin addresses
-    # (auth.ADMIN_EMAILS) may sign up without one, so the owner can always
-    # create their own account; the admin rights still wait for the manual
-    # e-mail verification described in DEPLOY.md.
+    # nothing about which addresses have accounts. There is no exemption for
+    # the admin addresses: they are public knowledge (the owner's is in
+    # auth.py), so an exemption let anyone who knew one that had no account
+    # yet open it, and DEPLOY.md then tells the owner to mark exactly that
+    # address verified, which makes it an admin. The owner's first account
+    # is opened with REGISTRATION_MODE=open or with an invite (DEPLOY.md).
     invite = (data.invite or "").strip()
-    invite_only = registration_mode() == "invite" and email not in ADMIN_EMAILS
+    invite_only = registration_mode() == "invite"
     if invite_only:
         if not invite:
             raise HTTPException(403, INVITE_REQUIRED)
@@ -296,7 +298,7 @@ async def register(data: RegisterIn, response: Response, request: Request):
     }, request)
 
     if invite and not invite_only:
-        # Open registration (or an admin address): the invite is a bonus
+        # Open registration: the invite is a bonus
         # that links the prospect, and a bad one does not stop the sign-up.
         try:
             await prospect_sales.claim_invite(pg, invite, row["id"], email)
