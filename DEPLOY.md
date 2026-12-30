@@ -77,6 +77,7 @@ a supported state.
 | `SM_API_URL`, `SM_ADMIN`, `SM_PRO` | `backend/tests/test_ops_admin.py` | Optional live half of that test (`email:password` pairs) |
 | `BACKUP_TEST_DSN`, `BACKUP_TEST_RESTORE_DSN` | `backend/tests/test_backup_pg.py` | Optional dump/restore rehearsal |
 | `SCRIPT_TEST_TIMEOUT` | `backend/tests/conftest.py` | Seconds per script-style test under pytest (default 900) |
+| `DATABASE_URL`, `PYTHON`, `DB_TEST_TIMEOUT`, `DB_TESTS_LOG_DIR`, `DB_TESTS_VERBOSE`, `DB_TESTS_ALLOW_REMOTE` | `backend/tools/run_db_tests.sh` | Runs every `backend/tests/*_db.py` on its own fresh copy of a database with all migrations applied, as the `db-tests` CI job does (`.github/workflows/build.yml`, Postgres 16). `DATABASE_URL` names a **local** scratch server the script may create databases and roles on, e.g. `postgresql://postgres@127.0.0.1:5432/postgres?sslmode=disable`; it refuses any other host unless `DB_TESTS_ALLOW_REMOTE=1`. Never a shared or production server |
 
 **Not read by any code** — safe to delete from the Vercel project if they are
 set: `REACT_APP_TURNSTILE_SITE_KEY` (the challenge was removed from
