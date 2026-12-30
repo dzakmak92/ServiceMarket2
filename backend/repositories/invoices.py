@@ -1418,8 +1418,39 @@ async def list_reminders(pro_id: str, invoice_id: str) -> list[dict]:
 async def record_reminder(pro_id: str, invoice_id: str, *, level: str,
                           channel: str = "other", note: Optional[str] = None) -> list[dict]:
     """Remember that a reminder went out. Called only when the pro says it
-    was sent ("Als gesendet markieren"), never on copy. The same level twice
-    on one day is one reminder (unique index)."""
+    was sent ("Als gesendet markieren"), never on copy, and after a reminder
+    the platform mailed (services/document_mail, channel 'email'). The same
+    level twice on one day is one reminder (unique index)."""
+    today = await check_reminder(pro_id, invoice_id, level)
+    await pg.execute(
+        """
+        insert into invoice_reminders (invoice_id, pro_id, level, channel, sent_on, note)
+        values ($1, $2, $3, $4, $5, $6)
+        on conflict do nothing
+        """, invoice_id, pro_id, level, channel, today, (note or None))
+    return await list_reminders(pro_id, invoice_id)
+
+
+async def reminder_level_now(pro_id: str, invoice_id: str) -> str:
+    """The level the pro may send now for this invoice (reminder_ladder's
+    reminder_level_now), from what was recorded."""
+    from services import local_time
+    country = await pg.fetchval(
+        "select invoice_country from invoices where id = $1 and pro_id = $2", invoice_id, pro_id)
+    seen = await pg.fetchrow(
+        """
+        select max(array_position(array['reminder','first','second'], level)) as rank,
+               max(sent_on) as last_on
+          from invoice_reminders where invoice_id = $1 and pro_id = $2
+        """, invoice_id, pro_id)
+    return reminder_ladder(seen["rank"], seen["last_on"],
+                           local_time.today(country))["reminder_level_now"]
+
+
+async def check_reminder(pro_id: str, invoice_id: str, level: str):
+    """Raise LookupError (not this business's invoice) or ValueError (with
+    the German reason) unless a reminder of `level` may go out today.
+    Returns the business's today."""
     from services import local_time
     if level not in REMINDER_LEVELS:
         raise ValueError("Unbekannte Mahnstufe.")
@@ -1456,13 +1487,7 @@ async def record_reminder(pro_id: str, invoice_id: str, *, level: str,
                 f"Die {REMINDER_LABELS[level]} ist frühestens am "
                 f"{opens.strftime('%d.%m.%Y')} möglich: die Frist aus der letzten "
                 "Erinnerung läuft noch.")
-    await pg.execute(
-        """
-        insert into invoice_reminders (invoice_id, pro_id, level, channel, sent_on, note)
-        values ($1, $2, $3, $4, $5, $6)
-        on conflict do nothing
-        """, invoice_id, pro_id, level, channel, today, (note or None))
-    return await list_reminders(pro_id, invoice_id)
+    return today
 
 
 async def delete_reminder(pro_id: str, invoice_id: str, reminder_id: str) -> list[dict]:
