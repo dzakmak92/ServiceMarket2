@@ -386,9 +386,12 @@ def world(monkeypatch):
     async def fetchrow(sql, *a):
         if "from pro_profiles p join users u" in sql:
             return profiles[a[0]]
-        if "lead_submission_id" in sql:
+        if "lead_submission_id" in sql or "from held_enquiries" in sql:
             return None                       # no earlier submission
         raise AssertionError(sql)
+
+    async def enquiry_route(_pro_id):
+        return "accept", None                 # the plan takes it (tests/test_plans_db.py holds)
 
     async def hits_since(cid, kind, secs, iph=None):
         n = sum(1 for c, k, h in hits if c == cid and k == kind and (iph is None or h == iph))
@@ -414,6 +417,8 @@ def world(monkeypatch):
     monkeypatch.setattr(repo, "take_hit", take_hit)
     monkeypatch.setattr(pg, "fetchrow", fetchrow)
     monkeypatch.setattr(er, "_estimate", fake_estimate)
+    from services import plan_guard
+    monkeypatch.setattr(plan_guard, "enquiry_route", enquiry_route)
     from fastapi.testclient import TestClient
     client = TestClient(index._build_app())
     client.hits = hits

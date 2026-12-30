@@ -553,6 +553,20 @@ async def purge_due(request: Request):
 
     await step("calculator_hits", calculator_hits_purge)
 
+    # Held website enquiries (migration 098) of a business that has had no
+    # plan for 30 days since its trial or plan ended go: the enquiry and its
+    # consent record (both in the held row; a held enquiry has no customer
+    # row and no job until it is released). services/plans.held_purge_due
+    # decides. Skipped until 098 is applied.
+    async def held_enquiries_purge():
+        from db import pg
+        if not await pg.fetchval("select to_regclass('held_enquiries') is not null"):
+            return {}
+        from services import plan_guard
+        return {"held_enquiries_deleted": await plan_guard.purge_held()}
+
+    await step("held_enquiries", held_enquiries_purge)
+
     # Kampagnen: e-mail steps that came due (only with the owner's switch on,
     # only to the address a business consented for, only with a mail
     # provider). The only automatic run: reading a page never sends. As the

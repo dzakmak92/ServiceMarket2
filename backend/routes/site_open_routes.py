@@ -65,7 +65,7 @@ from db import pg
 from repositories import calculators as repo
 from routes import estimate_routes as est_routes
 from services import calculator_public as cp
-from services import catalogue_ui, trades, web_leads
+from services import catalogue_ui, plan_guard, trades, web_leads
 
 logger = logging.getLogger(__name__)
 
@@ -463,15 +463,21 @@ async def inquiry(public_key: str, request: Request, lang: str = "de"):
                         "text": cp.consent_text(name, lang),
                         "calculator_id": ctx.calculator_id},
         }
+        rate = {"ip_hash": iph, "limits": _limits((INQUIRY_IP_LIMIT, True),
+                                                  (INQUIRY_KEY_LIMIT, False))}
+        held = await _hold_if_plan_says(
+            ctx, sid=sid, country=country, job=job, label_de=label_de, contact=contact,
+            customer_type=cp.customer_type(cust_answers), payload=payload,
+            estimate=priced["result"], rate=rate)
+        if held is not None:
+            return held
         suggestion = await web_leads.merge_suggestion(ctx.pro_id, contact, country)
         try:
             created = await web_leads.create(
                 pro_id=ctx.pro_id, calculator_id=ctx.calculator_id, submission_id=sid,
                 country=country, job=job, job_label_de=label_de, contact=contact,
                 customer_type=cp.customer_type(cust_answers), payload=payload,
-                suggestion=suggestion, estimate=priced["result"],
-                rate={"ip_hash": iph, "limits": _limits((INQUIRY_IP_LIMIT, True),
-                                                        (INQUIRY_KEY_LIMIT, False))})
+                suggestion=suggestion, estimate=priced["result"], rate=rate)
         except web_leads.DuplicateSubmission:
             done = await web_leads.existing_reference(ctx.pro_id, sid)
             return {"ok": True, "reference": done["reference"] if done else None}
@@ -532,14 +538,20 @@ async def contact(public_key: str, request: Request, lang: str = "de"):
                         "text": cp.consent_text(name, lang),
                         "calculator_id": ctx.calculator_id},
         }
+        rate = {"ip_hash": iph, "limits": _limits((INQUIRY_IP_LIMIT, True),
+                                                  (INQUIRY_KEY_LIMIT, False))}
+        held = await _hold_if_plan_says(
+            ctx, sid=sid, country=country, job=None, label_de=cp.CONTACT_LABEL_DE,
+            contact=contact, customer_type="private", payload=payload, estimate=None, rate=rate)
+        if held is not None:
+            return held
         suggestion = await web_leads.merge_suggestion(ctx.pro_id, contact, country)
         try:
             created = await web_leads.create(
                 pro_id=ctx.pro_id, calculator_id=ctx.calculator_id, submission_id=sid,
                 country=country, job=None, job_label_de=cp.CONTACT_LABEL_DE, contact=contact,
                 customer_type="private", payload=payload, suggestion=suggestion, estimate=None,
-                rate={"ip_hash": iph, "limits": _limits((INQUIRY_IP_LIMIT, True),
-                                                        (INQUIRY_KEY_LIMIT, False))})
+                rate=rate)
         except web_leads.DuplicateSubmission:
             done = await web_leads.existing_reference(ctx.pro_id, sid)
             return {"ok": True, "reference": done["reference"] if done else None}
@@ -548,6 +560,46 @@ async def contact(public_key: str, request: Request, lang: str = "de"):
         await _notify(ctx.pro_id, created, cp.CONTACT_LABEL_DE, contact, None, via_contact=True)
         return {"ok": True, "reference": created["reference"]}
     return await _handle(public_key, request, run, need_enabled_always=True)
+
+
+async def _hold_if_plan_says(ctx: _Ctx, *, sid: str, country: str, job: Optional[dict],
+                             label_de: str, contact: dict, customer_type: str, payload: dict,
+                             estimate: Optional[dict], rate: dict) -> Optional[dict]:
+    """Held instead of written when the business's plan does not take this
+    enquiry now (services/plans.enquiry_route: past the trial's 10, trial
+    ended without a plan, or a plan without the widget). The visitor gets
+    the normal success answer, with a reference, so nothing about the
+    business's plan reaches the public. None: write the lead as usual."""
+    route, reason = await plan_guard.enquiry_route(ctx.pro_id)
+    if route != "hold":
+        return None
+    try:
+        held = await web_leads.hold(
+            pro_id=ctx.pro_id, calculator_id=ctx.calculator_id, submission_id=sid,
+            country=country, job=job, job_label_de=label_de, contact=contact,
+            customer_type=customer_type, payload=payload, estimate=estimate,
+            reason=reason or "no_plan", rate=rate)
+    except web_leads.DuplicateSubmission:
+        done = await web_leads.existing_reference(ctx.pro_id, sid)
+        return {"ok": True, "reference": done["reference"] if done else None}
+    except repo.RateLimited as e:
+        raise _rate_limited(e.wait, INQUIRY_IP_LIMIT[1]) from None
+    await _notify_held(ctx.pro_id)
+    return {"ok": True, "reference": held["reference"]}
+
+
+async def _notify_held(pro_id: str) -> None:
+    """One line for the business, without the enquirer's details: who wrote
+    and what about stays hidden until the enquiry is released."""
+    from services.notify import notify_pro
+    try:
+        await notify_pro(pro_id, kind="web_inquiry_held",
+                         title="Eine weitere Anfrage wartet",
+                         body="Über Ihre Website ist eine weitere Anfrage eingegangen. "
+                              "Sie wird sichtbar, sobald Ihr Plan sie einschließt. Plan wählen.",
+                         link_to="/billing")
+    except Exception:  # noqa: BLE001 — the enquiry is stored; a failed notice must not undo it
+        logger.exception("site-open: held notification failed")
 
 
 async def _notify(pro_id: str, created: dict, label: str, contact: dict, rng,

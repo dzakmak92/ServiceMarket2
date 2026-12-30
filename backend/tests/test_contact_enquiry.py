@@ -223,6 +223,12 @@ def world(monkeypatch):
     monkeypatch.setattr(web_leads, "create", create)
     monkeypatch.setattr(so, "_notify", notify)
     monkeypatch.setattr(so._Ctx, "enabled_trades", enabled_trades)
+
+    async def enquiry_route(_pro_id):
+        return "accept", None     # the plan takes it (held ones: tests/test_plans_db.py)
+
+    from services import plan_guard
+    monkeypatch.setattr(plan_guard, "enquiry_route", enquiry_route)
     from fastapi.testclient import TestClient
     client = TestClient(index._build_app())
     client.hits, client.made, client.trades_read, client.so = hits, made, trades_read, so
