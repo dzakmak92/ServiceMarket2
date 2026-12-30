@@ -109,7 +109,44 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.cron_routes", "router"),             # scheduled jobs, one each
     ("routes.document_mail_routes", "router"),    # documents sent by the platform
     ("routes.document_mail_routes", "webhook_router"),  # provider events (signed)
+    ("routes.error_routes", "public_router"),     # POST /client-errors (public)
+    ("routes.error_routes", "admin_router"),      # admin "Fehler" section
 )
+
+
+async def _capture(scope, *, exc=None, status=500) -> None:
+    """Hand a failed request to services/error_log. Never raises."""
+    try:
+        from services import error_log
+        await error_log.capture_request(scope, exc=exc, status=status)
+    except Exception as e:  # noqa: BLE001 — recording must never fail a request
+        logger.warning("error capture unavailable: %s", type(e).__name__)
+
+
+def _secret_ok(headers) -> bool:
+    """The cron secret (PURGE_SECRET) opens the full /api/health, for the
+    operator, even when auth itself failed to import. Standard library only."""
+    import hmac
+    secret = os.environ.get("PURGE_SECRET")
+    if not secret:
+        return False
+    supplied = (headers.get("x-purge-secret")
+                or (headers.get("authorization") or "").removeprefix("Bearer ").strip())
+    return bool(supplied) and hmac.compare_digest(
+        supplied.encode("utf-8", "surrogatepass"), secret.encode("utf-8", "surrogatepass"))
+
+
+async def _health_admin(request) -> bool:
+    """An admin session, or the cron secret. Never raises."""
+    try:
+        if _secret_ok(request.headers):
+            return True
+        import asyncio
+        from auth import get_current_user_optional, is_admin
+        user = await asyncio.wait_for(get_current_user_optional(request), timeout=3.0)
+        return is_admin(user)
+    except Exception:  # noqa: BLE001 — no database, no auth: not an admin
+        return False
 
 
 def _build_app():
@@ -161,6 +198,36 @@ def _build_app():
             return await self.inner(scope, receive, strip)
 
     app.add_middleware(_NoCredentialsOnSiteOpen)
+
+    # Own error tracking (services/error_log.py, migration 104): an
+    # unhandled exception or a 5xx answer is recorded, grouped by
+    # fingerprint, scrubbed. Added last, so it wraps every other middleware
+    # and sees the status the client gets. The response is never changed:
+    # an exception is re-raised for Starlette's own 500, and the recorder
+    # never raises and gives up within a few seconds, so a database that is
+    # down cannot turn a 500 into a hang.
+    class _ErrorCapture:
+        def __init__(self, inner):
+            self.inner = inner
+
+        async def __call__(self, scope, receive, send):
+            if scope.get("type") != "http":
+                return await self.inner(scope, receive, send)
+            seen = {"status": 0}
+
+            async def watch(message):
+                if message.get("type") == "http.response.start":
+                    seen["status"] = int(message.get("status") or 0)
+                await send(message)
+            try:
+                await self.inner(scope, receive, watch)
+            except Exception as exc:
+                await _capture(scope, exc=exc, status=500)
+                raise
+            if seen["status"] >= 500:
+                await _capture(scope, status=seen["status"])
+
+    app.add_middleware(_ErrorCapture)
 
     # Route imports are guarded in two tiers. The core (CORE_MODULES: auth,
     # the database layer, the plan gate, the ownership 404) fails hard as it
@@ -278,7 +345,12 @@ def _build_app():
             logger.warning("shutdown: %s", _scrub(str(exc)))
 
     @app.get("/api/health")
-    async def health():
+    async def health(request: Request):
+        """Public: status, database and how many router modules failed to
+        import. Everything else (route count, region, version, release,
+        whether DATABASE_URL is set, the failed modules' names, the
+        database error and the DSN breakdown, a core import error) only for
+        an admin session or the cron secret (_health_admin)."""
         detail = None
         try:
             from db.pg import fetchval
@@ -288,13 +360,21 @@ def _build_app():
             db_ok = False
             detail = _scrub(f"{type(exc).__name__}: {exc}")
             logger.error("health: database unreachable: %s", detail)
-        body = {
-            "status": "ok" if db_ok else "degraded",
+        degraded = (not db_ok) or bool(import_error) or bool(failed_routers)
+        public = {
+            "status": "degraded" if degraded else "ok",
             "database": "connected" if db_ok else "unavailable",
+            "failed_router_count": len(failed_routers),
+        }
+        if not await _health_admin(request):
+            return public
+        body = {
+            **public,
             "database_url_set": bool(os.environ.get("DATABASE_URL")),
             "routes_mounted": len(app.routes),
             "version": "2.0.0",
             "region": os.environ.get("VERCEL_REGION"),
+            "release": (os.environ.get("VERCEL_GIT_COMMIT_SHA") or "")[:12] or None,
         }
         if detail:
             body["detail"] = detail
@@ -323,13 +403,10 @@ def _build_app():
                 except Exception as exc:  # noqa: BLE001 — reporting only
                     body["dsn"] = {"parse_error": f"{type(exc).__name__}: {exc}"[:160]}
         if import_error:
-            body["status"] = "degraded"
             body["import_error"] = _scrub(import_error)
         # Module names only: what is missing, not why (the why, with its
         # traceback, is in the function log).
         body["failed_routers"] = list(failed_routers)
-        if failed_routers:
-            body["status"] = "degraded"
         return body
 
     return app

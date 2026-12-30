@@ -2,7 +2,8 @@
 
 api/index.py imports every router module on its own: a module that fails is
 logged with its name, left out, and listed in /api/health (which then says
-"degraded"); everything else is mounted. The core (auth, the database
+"degraded"; the names for an admin or the cron secret, the count for
+everyone); everything else is mounted. The core (auth, the database
 layer, the plan gate, the ownership check) still fails hard: nothing is
 mounted, as before.
 
@@ -27,10 +28,26 @@ def _paths(app):
     return {getattr(r, "path", "") for r in app.routes}
 
 
+SECRET = "router-guard-local-secret"
+
+
+@pytest.fixture(autouse=True)
+def _operator_secret(monkeypatch):
+    """The full /api/health is for an admin or the cron secret (W2-ERRORS);
+    these tests read it with the secret."""
+    monkeypatch.setenv("PURGE_SECRET", SECRET)
+
+
 def _health(app):
-    r = TestClient(app).get("/api/health")
+    r = TestClient(app).get("/api/health", headers={"Authorization": f"Bearer {SECRET}"})
     assert r.status_code == 200, r.text
-    return r.json()
+    body = r.json()
+    # The public answer is the count alone, and says the same.
+    pub = TestClient(app).get("/api/health").json()
+    assert pub["failed_router_count"] == len(body["failed_routers"])
+    assert pub["status"] == body["status"]
+    assert set(pub) == {"status", "database", "failed_router_count"}, pub
+    return body
 
 
 def test_every_router_mounts_and_health_lists_no_failure():
