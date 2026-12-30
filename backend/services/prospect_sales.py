@@ -20,22 +20,48 @@ BEFORE_TRIAL = ("new", "researched", "contacted", "replied", "demo")
 
 # A demo is a 60-day draft, except once the business bought: a prospect linked
 # to an account (user_id) or at stage "customer" keeps its demos, because the
-# demo may be the only copy of the website that was sold. The nightly purge,
-# the admin view, the drawer list, the list and map flags and the share
-# link all use these.
-DEMO_KEPT_SQL = (
+# demo may be the only copy of the website that was sold. So does a prospect
+# with a site in the customer-sites registry (migration 103), whatever its
+# stage: the site may have been built from that demo. The nightly purge, the
+# admin view, the drawer list, the list and map flags and the share link all
+# use these.
+_KEPT_BY_ACCOUNT = (
     "exists (select 1 from prospects kp where kp.id = {demo}.prospect_id "
     "and (kp.user_id is not null or kp.status = 'customer'))")
+_KEPT_BY_SITE = "exists (select 1 from customer_sites ks where ks.prospect_id = {demo}.prospect_id)"
+
+# Whether migration 103 is applied. Until it is, the registry clause is left
+# out, so code deployed before the migration keeps working (sites_ready).
+_sites = False
 
 
-# A demo that can still be opened and shared: inside its 60 days, or kept.
-# The list, the map, the drawer and the share link all use it.
-DEMO_LIVE_SQL = "({demo}.delete_after >= current_date or " + DEMO_KEPT_SQL + ")"
+async def sites_ready(pg) -> bool:
+    """Checks once per process until the table exists, then stays true."""
+    global _sites
+    if not _sites:
+        try:
+            _sites = bool(await pg.fetchval("select to_regclass('customer_sites') is not null"))
+        except Exception:  # noqa: BLE001 — no database: the caller's own query answers
+            return False
+    return _sites
+
+
+def demo_kept_sql(demo: str) -> str:
+    """SQL: the demo aliased `demo` is exempt from the 60-day limit."""
+    parts = [_KEPT_BY_ACCOUNT] + ([_KEPT_BY_SITE] if _sites else [])
+    return "(" + " or ".join(parts).format(demo=demo) + ")"
+
+
+def demo_live_sql(demo: str) -> str:
+    """SQL: a demo that can still be opened and shared: inside its 60 days,
+    or kept. The list, the map, the drawer and the share link all use it."""
+    return f"({demo}.delete_after >= current_date or {demo_kept_sql(demo)})"
 
 
 def demo_kept(p: dict) -> bool:
-    """Whether a prospect's demos are exempt from the 60-day limit."""
-    return bool(p.get("user_id")) or p.get("status") == "customer"
+    """Whether a prospect's demos are exempt from the 60-day limit. `has_site`
+    is set by the Prospector's loader (prospector_routes._load)."""
+    return bool(p.get("user_id")) or p.get("status") == "customer" or bool(p.get("has_site"))
 
 
 def new_token() -> str:

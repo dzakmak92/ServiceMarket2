@@ -143,14 +143,16 @@ async def _security_traces(_budget: float) -> dict:
 async def _prospect_purge(_budget: float) -> dict:
     """Prospect demo drafts are kept 60 days, website-build research as long.
     A demo of a business that bought is never purged: it may be the only
-    copy of the website that was sold."""
+    copy of the website that was sold, and neither is one of a business with
+    a site in the customer-sites registry (migration 103)."""
     from db import pg
-    from services.prospect_sales import DEMO_KEPT_SQL
+    from services import prospect_sales
+    await prospect_sales.sites_ready(pg)
     res = {}
     if await pg.fetchval("select to_regclass('prospect_demos') is not null"):
         res["prospect_demos_deleted"] = await pg.fetchval(
             "with d as (delete from prospect_demos dm where dm.delete_after < current_date "
-            "and not " + DEMO_KEPT_SQL.format(demo="dm") + " returning 1) select count(*) from d")
+            "and not " + prospect_sales.demo_kept_sql("dm") + " returning 1) select count(*) from d")
     if await pg.fetchval("select to_regclass('prospect_builds') is not null"):
         res["prospect_builds_deleted"] = await pg.fetchval(
             "with d as (delete from prospect_builds where status in ('done', 'failed') "

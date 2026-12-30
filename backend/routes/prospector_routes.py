@@ -39,7 +39,13 @@ from routes import prospector_chat_routes
 from services import prospect_guard as guard, prospect_sales as sales, safe_fetch, site_builder, site_builder_chat, webscore
 from services.prospect_categories import CATEGORIES, HOLD
 
-router = APIRouter(prefix="/prospector", tags=["prospector"])
+async def _sites_probe() -> None:
+    """Whether the customer-sites registry exists (migration 103) decides
+    which demos count as kept; asked once per process until it does."""
+    await sales.sites_ready(pg)
+
+
+router = APIRouter(prefix="/prospector", tags=["prospector"], dependencies=[Depends(_sites_probe)])
 # The only routes here without the admin check: an invite link and a shared
 # demo, each reached by a random token whose hash alone is stored.
 public_router = APIRouter(prefix="/prospector-open", tags=["prospector"])
@@ -56,13 +62,19 @@ CATS = ([{"key": c[0], "label": c[1], "group": c[2], "wave": c[3], "term_at": c[
 CAT_BY_KEY = {c["key"]: c for c in CATS}
 TREG_MAPS = "https://treg.to/call/crawl4ai.google.serp.maps"
 
-LIST_COLS = """id::text as id, ref_code, name, category_key, wave, city, postal_code, region, country,
+_LIST_COLS_HEAD = """id::text as id, ref_code, name, category_key, wave, city, postal_code, region, country,
   lat::float8 as lat, lng::float8 as lng, phone, email::text as email, website, domain,
   rating::float8 as rating, review_count, legal_form, sole_proprietor, web_label, web_score,
   status, priority, next_follow_up, last_activity_at, do_not_contact, fit, source,
   consent_email_at, consent_phone_at,
   exists(select 1 from prospect_demos dm where dm.prospect_id = prospects.id
-         and """ + sales.DEMO_LIVE_SQL.format(demo="dm") + """) as has_demo"""
+         and """
+
+
+def _list_cols() -> str:
+    """The list's columns. Built per request: whether a demo is kept depends
+    on whether migration 103 is applied (prospect_sales.sites_ready)."""
+    return _LIST_COLS_HEAD + sales.demo_live_sql("dm") + ") as has_demo"
 
 
 # ── Filters ────────────────────────────────────────────────────────────
@@ -360,7 +372,7 @@ async def map_data(zoom: int = Query(7, ge=3, le=19), f: Filters = Depends(),
                    category_key, fit, city, phone, rating::float8 as rating, review_count, domain,
                    (website is not null) as has_website, do_not_contact,
                    exists(select 1 from prospect_demos dm where dm.prospect_id = prospects.id
-                          and {sales.DEMO_LIVE_SQL.format(demo="dm")}) as has_demo
+                          and {sales.demo_live_sql("dm")}) as has_demo
             from prospects where {f.where} and lat is not null limit 2500""", *f.args)
     return {"total": total, "cells": [[c["lat"], c["lng"], c["n"]] for c in cells], "points": points}
 
@@ -391,7 +403,7 @@ async def list_prospects(f: Filters = Depends(),
     total = await pg.fetchval(f"select count(*) from prospects where {f.where}", *f.args)
     args = f.args + [per_page, (page - 1) * per_page]
     rows = await pg.fetch(
-        f"select {LIST_COLS} from prospects where {f.where} order by {order}, id "
+        f"select {_list_cols()} from prospects where {f.where} order by {order}, id "
         f"limit ${len(args) - 1} offset ${len(args)}", *args)
     return {"total": total, "page": page, "per_page": per_page, "rows": rows}
 
@@ -441,7 +453,7 @@ async def export_csv(f: Filters = Depends(), limit: int = Query(20000, ge=1, le=
 @router.get("/followups")
 async def followups(_: dict = Depends(require_admin)):
     rows = await pg.fetch(
-        f"select {LIST_COLS}, notes from prospects where next_follow_up is not null "
+        f"select {_list_cols()}, notes from prospects where next_follow_up is not null "
         "and not do_not_contact and next_follow_up <= current_date + 14 "
         "order by next_follow_up asc, priority desc limit 200")
     return {"rows": rows}
@@ -919,6 +931,9 @@ async def _load(pid: str) -> dict:
     if not p:
         raise HTTPException(404, "Prospect not found")
     p["web_checks"] = _json(p.get("web_checks"))
+    # A site in the customer-sites registry keeps the demos (prospect_sales).
+    p["has_site"] = bool(await sales.sites_ready(pg) and await pg.fetchval(
+        "select 1 from customer_sites where prospect_id = $1::uuid limit 1", pid))
     p.pop("invite_hash", None)
     p.pop("id_keys", None)  # index keys (migration 075), not data about the business
     return p
@@ -1494,12 +1509,12 @@ async def share_demo(pid: str, did: str, request: Request, admin: dict = Depends
     bought) is not deleted, so its link runs the full SHARE_DAYS."""
     guard.require_open(await _load(pid), "demo link")
     token = sales.new_token()
-    kept = sales.DEMO_KEPT_SQL.format(demo="d")
+    kept = sales.demo_kept_sql("d")
     row = await pg.fetchrow(
         "update prospect_demos d set share_hash = $3, share_viewed_at = null, "
         "share_expires_at = case when " + kept + " then now() + make_interval(days => $4) "
         "else least(now() + make_interval(days => $4), (d.delete_after + 1)::timestamptz) end "
-        "where d.id = $1::uuid and d.prospect_id = $2::uuid and " + sales.DEMO_LIVE_SQL.format(demo="d") + " "
+        "where d.id = $1::uuid and d.prospect_id = $2::uuid and " + sales.demo_live_sql("d") + " "
         "returning d.share_expires_at", did, pid, sales.token_hash(token), sales.SHARE_DAYS)
     if not row:
         raise HTTPException(404, "Demo not found")
