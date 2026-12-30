@@ -4,8 +4,8 @@ import api from '../../api/client';
 import useSheetModal from '../../hooks/useSheetModal';
 import { fmtDateTime } from '../../utils/money';
 import {
-  docPath, initialState, validate, edit, previewBody, sendBody, canSend, afterSend,
-  errorOf, refusalOf, errorText, deliveryLine,
+  docPath, initialState, validate, edit, backToEdit, showsResult, previewBody, sendBody, canSend,
+  afterSend, errorOf, refusalOf, errorText, deliveryLine,
 } from './sendDocumentLogic';
 
 const TONE = {
@@ -139,7 +139,7 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
               </div>
             )}
 
-            {state.step === 'done' && state.result && (
+            {showsResult(state) && (
               <p className={`rounded-lg border border-sm-border bg-cream px-3 py-2 text-[13px] ${TONE[deliveryLine(state.result, { t, fmtDateTime }).tone]}`}
                  role="status" data-testid="send-doc-result">
                 {deliveryLine(state.result, { t, fmtDateTime }).text}
@@ -166,7 +166,7 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
               {state.step === 'preview' && (
                 <>
                   <button type="button" className="btn-secondary h-10 px-4 text-[14px] inline-flex items-center gap-1.5"
-                          onClick={() => setState((s) => ({ ...s, step: 'edit', error: null }))} disabled={busy}>
+                          onClick={() => setState(backToEdit)} disabled={busy} data-testid="send-doc-edit">
                     <Pencil size={14} aria-hidden="true" />{t('w2d_edit')}
                   </button>
                   <button type="button" className="btn-primary h-10 px-4 text-[14px] inline-flex items-center gap-1.5"
@@ -210,6 +210,7 @@ export function DeliveryList({ rows, t, testid = 'send-doc-log' }) {
             <span className="text-ink-muted">{l.what} · </span>
             <span className={TONE[l.tone]}>{l.text}</span>
             {l.tone !== 'ok' && <span className={`ml-1 font-semibold ${TONE[l.tone]}`}>({l.status}{l.error ? `: ${l.error}` : ''})</span>}
+            {l.byText && <span className="text-ink-muted"> · {l.byText}</span>}
           </li>
         );
       })}

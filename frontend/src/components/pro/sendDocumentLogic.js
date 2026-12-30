@@ -12,8 +12,10 @@
 
    One press of "Jetzt senden" carries one idempotency key: a double click
    or a retried request sends once (the server answers the first row).
-   Editing again, or "Erneut senden" after a result, takes a new key, so
-   sending again is always an explicit second press. */
+   "Bearbeiten" from the preview (backToEdit), or "Erneut senden" after a
+   result, takes a new key, so sending again is always an explicit second
+   press and an edited text is never answered with the row of an earlier
+   send (the server also refuses a known key with another text). */
 
 export const KINDS = ['quote', 'invoice', 'reminder'];
 
@@ -62,9 +64,21 @@ export function validate({ subject, text }) {
   return errs;
 }
 
-/** An edit: back to the edit step, and a new key (what goes out changed). */
+/** A change of subject or text on the edit step. */
 export function edit(state, field, value) {
   return { ...state, [field]: value, step: 'edit', preview: null, error: null, key: state.step === 'edit' ? state.key : newKey() };
+}
+
+/** "Bearbeiten" from the preview: back to the edit step with a new key.
+    A send whose answer was lost may have reached the server under the old
+    key; what is sent after editing is a new press. */
+export function backToEdit(state) {
+  return { ...state, step: 'edit', preview: null, error: null, key: newKey() };
+}
+
+/** The dialog after a send: whether it stays open on its result. */
+export function showsResult(state) {
+  return !!state && state.step === 'done' && !!state.result;
 }
 
 export function previewBody(state, level) {
@@ -123,16 +137,25 @@ export const STATUS_TONE = {
   sending: 'muted', sent: 'ok', delivered: 'ok', failed: 'bad', unclear: 'warn', bounced: 'bad', complained: 'bad',
 };
 
+/* The lines whose date is the provider's event ("Zugestellt am …",
+   "Fehlgeschlagen am …" from a webhook); the others name the send time
+   ("Gesendet am …, unzustellbar"). */
+const EVENT_DATED = ['delivered', 'failed'];
+
 /** One log row as the screens print it: "Gesendet am 30.12.2026, 14:05 an
-    kunde@example.at" (or "Fehlgeschlagen am …"), and what it was. */
+    kunde@example.at" (or "Zugestellt am …" with the provider's time), what
+    it was, and who sent it. */
 export function deliveryLine(d, { t, fmtDateTime }) {
   const status = STATUS_TONE[d.status] ? d.status : 'sent';
   const what = d.doc_type === 'reminder' ? t(`w2d_level_${d.reminder_level || 'reminder'}`) : t(`w2d_doc_${d.doc_type}`);
+  const when = EVENT_DATED.includes(status) && d.event_at ? d.event_at : d.created_at;
+  const by = d.sent_by_name || '';
   return {
     key: d.id,
     tone: STATUS_TONE[status],
     what,
-    text: t(`w2d_log_${status}`, { d: fmtDateTime(d.created_at), to: d.recipient }),
+    text: t(`w2d_log_${status}`, { d: fmtDateTime(when), to: d.recipient }),
+    byText: by ? t('w2d_log_by', { by }) : '',
     status: t(`w2d_status_${status}`),
     error: d.error || '',
     by: d.sent_by_name || '',

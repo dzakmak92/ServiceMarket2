@@ -1,8 +1,8 @@
 /* node src/components/pro/sendDocumentLogic.test.mjs  (from frontend/) */
 import assert from 'node:assert/strict';
 import {
-  docPath, newKey, initialState, validate, edit, previewBody, sendBody, canSend, afterSend,
-  errorOf, refusalOf, errorText, deliveryLine, latest, MAX_SUBJECT, MAX_TEXT,
+  docPath, newKey, initialState, validate, edit, backToEdit, showsResult, previewBody, sendBody,
+  canSend, afterSend, errorOf, refusalOf, errorText, deliveryLine, latest, MAX_SUBJECT, MAX_TEXT,
 } from './sendDocumentLogic.js';
 
 let n = 0;
@@ -15,6 +15,8 @@ const DRAFT = {
 const TR = {
   w2d_log_sent: 'Gesendet am {d} an {to}',
   w2d_log_failed: 'Fehlgeschlagen am {d} an {to}',
+  w2d_log_delivered: 'Zugestellt am {d} an {to}',
+  w2d_log_by: 'von {by}',
   w2d_log_bounced: 'Gesendet am {d} an {to}, unzustellbar',
   w2d_status_failed: 'fehlgeschlagen',
   w2d_status_sent: 'gesendet',
@@ -93,6 +95,21 @@ ok('editing after the preview goes back to edit with a new key', () => {
   assert.equal(again.key, e.key, 'typing on the edit step keeps the key');
 });
 
+ok('"Bearbeiten" from the preview (the button the dialog has) takes a new key', () => {
+  // A send whose answer was lost may have reached the server under the old
+  // key; the edited text must go out as a new press, not be answered with
+  // the earlier row.
+  const s = { ...initialState(DRAFT, 'press-key-1'), step: 'preview', preview: { subject: 'x' } };
+  const b = backToEdit(s);
+  assert.equal(b.step, 'edit');
+  assert.equal(b.preview, null);
+  assert.equal(b.subject, DRAFT.subject, 'the text stays');
+  assert.notEqual(b.key, 'press-key-1');
+  const typed = edit(b, 'text', 'geändert');
+  assert.equal(typed.key, b.key);
+  assert.notEqual(sendBody(typed).idempotency_key, 'press-key-1');
+});
+
 ok('after a send the result is shown and the next press is a new send', () => {
   const s = { ...initialState(DRAFT, 'press-key-1'), step: 'preview', preview: {} };
   const row = { id: 'd1', status: 'sent', recipient: 'kunde@example.org' };
@@ -100,6 +117,9 @@ ok('after a send the result is shown and the next press is a new send', () => {
   assert.equal(d.step, 'done');
   assert.equal(d.result, row);
   assert.notEqual(d.key, 'press-key-1');
+  assert.equal(showsResult(d), true);
+  assert.equal(showsResult(s), false);
+  assert.equal(showsResult(null), false);
 });
 
 ok('refusals: the server code becomes a translated message, else its sentence', () => {
@@ -131,6 +151,18 @@ ok('log line: "Gesendet am … an …", failures and bounces marked', () => {
   assert.equal(rem.status, 'unzustellbar');
   const odd = deliveryLine({ id: 'd', doc_type: 'quote', status: 'weird', created_at: 'T4', recipient: 'q@example.org' }, { t, fmtDateTime });
   assert.equal(odd.tone, 'ok', 'an unknown status reads as sent, never crashes');
+});
+
+ok('log line: "Zugestellt am" is the provider\'s time; who sent it', () => {
+  const d = deliveryLine({ id: 'e', doc_type: 'quote', status: 'delivered', created_at: 'T1', event_at: 'T9',
+    recipient: 'x@example.org', sent_by_name: 'Inhaberin Muster' }, { t, fmtDateTime });
+  assert.equal(d.text, 'Zugestellt am <T9> an x@example.org');
+  assert.equal(d.byText, 'von Inhaberin Muster');
+  const noEvent = deliveryLine({ id: 'f', doc_type: 'quote', status: 'delivered', created_at: 'T1', recipient: 'x@example.org' }, { t, fmtDateTime });
+  assert.equal(noEvent.text, 'Zugestellt am <T1> an x@example.org');
+  assert.equal(noEvent.byText, '');
+  const bounced = deliveryLine({ id: 'g', doc_type: 'quote', status: 'bounced', created_at: 'T1', event_at: 'T9', recipient: 'x@example.org' }, { t, fmtDateTime });
+  assert.equal(bounced.text, 'Gesendet am <T1> an x@example.org, unzustellbar', 'a bounce line names the send time');
 });
 
 ok('latest: the newest row', () => {

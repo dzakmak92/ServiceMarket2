@@ -233,7 +233,8 @@ export default function RechnungAkte({ id, t, act, stamp, backTo, focus }) {
           </section>
 
           {!isDraft && (
-            <DocumentMailPanel kind="invoice" id={inv.id} t={t} refresh={mailStamp} />
+            <DocumentMailPanel kind="invoice" id={inv.id} t={t} refresh={mailStamp}
+                               enabled={s.key !== 'cancelled' && !inv.cancelled_at} />
           )}
 
           <section className="bg-paper rounded-2xl px-[18px] py-4" style={{ border: `1px solid ${LINE}` }} data-testid="rsr-akte-history">
@@ -298,7 +299,9 @@ function NextCard({ inv, s, move, ovRow, pro, t, act, reload }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [channel, setChannel] = useState('other');
-  const [mailing, setMailing] = useState(false);
+  // The level the dialog was opened for: a reload after the send must not
+  // change it (a new level would reload the dialog as a fresh form).
+  const [mailing, setMailing] = useState(null);
 
   const btnP = 'inline-flex items-center gap-2 h-10 px-4 rounded-[10px] text-[14px] font-semibold whitespace-nowrap bg-cream text-teal-deep hover:bg-paper disabled:opacity-60';
   const btnQ = 'inline-flex items-center gap-1.5 h-10 px-2 rounded-[10px] text-[14px] font-semibold whitespace-nowrap text-cream hover:underline';
@@ -343,7 +346,7 @@ function NextCard({ inv, s, move, ovRow, pro, t, act, reload }) {
           {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}{copied ? t('overdue_copied') : t('overdue_copy')}
         </button>
         {ovRow && (
-          <button type="button" onClick={() => setMailing(true)} className={btnQ} data-testid={`rsr-remind-platform-${inv.id}`}>
+          <button type="button" onClick={() => setMailing(st.key)} className={btnQ} data-testid={`rsr-remind-platform-${inv.id}`}>
             <Send size={15} aria-hidden="true" />{t('w2d_send')}
           </button>
         )}
@@ -378,8 +381,8 @@ function NextCard({ inv, s, move, ovRow, pro, t, act, reload }) {
         {err && <p className="mt-2 text-[12.5px] text-[#fbd5da]" role="alert">{err}</p>}
         <p className="mt-3 text-[11.5px] leading-4 text-[#c9dce2]">{t('overdue_legal_note')}</p>
         {mailing && (
-          <SendDocumentDialog kind="reminder" id={inv.id} level={st.key} t={t}
-                              onClose={() => setMailing(false)} onSent={() => { reload(); }} />
+          <SendDocumentDialog kind="reminder" id={inv.id} level={mailing} t={t}
+                              onClose={() => setMailing(null)} onSent={() => { reload(); }} />
         )}
       </>
     );

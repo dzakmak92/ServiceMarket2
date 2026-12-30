@@ -14,19 +14,22 @@ import { docPath } from './sendDocumentLogic';
  */
 export default function DocumentMailPanel({ kind, id, t, enabled = true, className = '', onSent, refresh }) {
   const [rows, setRows] = useState([]);
+  // A log that did not load is said so, never shown as "not sent yet".
+  const [state, setState] = useState('loading');
   const [open, setOpen] = useState(false);
 
   const load = useCallback(async () => {
     try {
       const { data } = await api.get(`${docPath(kind, id)}/deliveries`);
       setRows(data?.deliveries || []);
+      setState('ok');
     } catch {
-      setRows([]);
+      setState('error');
     }
   }, [kind, id]);
   useEffect(() => { load(); }, [load, refresh]);
 
-  if (!enabled && rows.length === 0) return null;
+  if (!enabled && rows.length === 0 && state !== 'error') return null;
   return (
     <section className={`bg-paper rounded-2xl px-[18px] py-4 border border-sm-border ${className}`} data-testid={`doc-mail-${kind}`}>
       <h4 className="flex items-center justify-between gap-2 text-[13px] font-semibold text-ink-muted mb-2">
@@ -39,12 +42,20 @@ export default function DocumentMailPanel({ kind, id, t, enabled = true, classNa
           </button>
         )}
       </h4>
-      {rows.length > 0
-        ? <DeliveryList rows={rows.slice(0, 8)} t={t} testid={`doc-mail-log-${kind}`} />
-        : <p className="text-[12.5px] text-ink-muted">{t('w2d_none_yet')}</p>}
+      {state === 'error' && (
+        <p role="alert" className="text-[12.5px] text-red-text mb-1.5" data-testid={`doc-mail-log-error-${kind}`}>
+          {t('w2d_log_error')}{' '}
+          <button type="button" onClick={load} className="font-semibold text-teal hover:underline">{t('w2d_retry')}</button>
+        </p>
+      )}
+      {rows.length > 0 && <DeliveryList rows={rows.slice(0, 8)} t={t} testid={`doc-mail-log-${kind}`} />}
+      {rows.length === 0 && state === 'ok' && <p className="text-[12.5px] text-ink-muted">{t('w2d_none_yet')}</p>}
       {open && (
         <SendDocumentDialog kind={kind} id={id} t={t} onClose={() => setOpen(false)}
-                            onSent={(answer) => { setRows(answer?.deliveries || rows); onSent?.(answer); }} />
+                            onSent={(answer) => {
+                              if (answer?.deliveries) { setRows(answer.deliveries); setState('ok'); }
+                              onSent?.(answer);
+                            }} />
       )}
     </section>
   );

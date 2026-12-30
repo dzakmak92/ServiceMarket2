@@ -58,8 +58,12 @@ export default function OverduePage() {
   // The row whose reminder is being mailed by the platform (W2-DOCS).
   const [mailing, setMailing] = useState(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  /* `silent` refreshes the rows without the full-page spinner. After the
+     platform mailed a reminder the list is reloaded silently: the spinner
+     return below would unmount the open dialog and mount it again as a
+     fresh, ready-to-send form, hiding the result of the send. */
+  const load = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     try {
       const [{ data }, { data: p }] = await Promise.all([
         api.get('/api/invoices/overdue'),
@@ -228,9 +232,10 @@ export default function OverduePage() {
                       <p className="text-[12.5px] text-ink-muted mt-0.5" data-testid={`overdue-mailed-${r.id}`}>
                         {(() => {
                           const l = deliveryLine({ id: r.id, doc_type: 'reminder', reminder_level: r.last_mail_level,
-                            status: r.last_mail_status, created_at: r.last_mail_at, recipient: r.last_mail_to },
+                            status: r.last_mail_status, created_at: r.last_mail_at, recipient: r.last_mail_to,
+                            event_at: r.last_mail_event_at, sent_by_name: r.last_mail_by },
                           { t, fmtDateTime });
-                          return `${l.what}: ${l.text}${l.tone !== 'ok' ? ` (${l.status})` : ''}`;
+                          return `${l.what}: ${l.text}${l.tone !== 'ok' ? ` (${l.status})` : ''}${l.byText ? ` · ${l.byText}` : ''}`;
                         })()}
                       </p>
                     )}
@@ -301,7 +306,7 @@ export default function OverduePage() {
         )}
         {mailing && (
           <SendDocumentDialog kind="reminder" id={mailing.id} level={mailing.level} t={t}
-                              onClose={() => setMailing(null)} onSent={() => { load(); }} />
+                              onClose={() => setMailing(null)} onSent={() => { load({ silent: true }); }} />
         )}
       </div>
     </div>
