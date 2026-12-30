@@ -92,6 +92,7 @@ WORK = {
     "build_expiry": ("prospect_builds_expired",),
     "calculator_hits": ("calculator_hits_deleted",),
     "held_enquiries": ("held_enquiries_deleted",),
+    "speed_to_lead": ("email_verification_tokens_deleted", "enquiry_confirmations_deleted"),
 }
 GAUGES = {"recurring.contracts"}
 
@@ -292,6 +293,16 @@ with TestClient(entry.app) as c:
         q(pg.execute, "insert into held_enquiries (pro_id, submission_id, reference, kind, reason, lead, received_at) "
           "values ($1::uuid, $2, $3, 'website_contact', 'no_plan', '{}'::jsonb, now() - interval '40 days')",
           who["pro_id"], f"cronheld{sub}{PID}".ljust(20, "x"), f"H-{sub}")
+
+    # speed_to_lead: B's spent token of ten days ago and an enquirer-mail
+    # counter of five days ago are due; a fresh token and counter are not.
+    q(pg.execute, "insert into email_verification_tokens (user_id, email, token_hash, expires_at, used_at) values "
+      "($1::uuid, 'x@cron.example.com', $2, now() - interval '9 days', now() - interval '10 days'), "
+      "($1::uuid, 'x@cron.example.com', $3, now() + interval '1 day', null)",
+      b["user_id"], f"crontokold{PID}", f"crontoknew{PID}")
+    q(pg.execute, "insert into enquiry_confirmations (pro_id, recipient_hash, created_at) values "
+      "($1::uuid, $2, now() - interval '5 days'), ($1::uuid, $3, now())",
+      b["pro_id"], f"cronrcpold{PID}", f"cronrcpnew{PID}")
 
     # campaign_tick: a running campaign with an e-mail step due today to a
     # business that consented, e-mail switched on, a fake mail provider.

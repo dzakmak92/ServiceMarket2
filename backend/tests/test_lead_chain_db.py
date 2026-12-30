@@ -128,6 +128,8 @@ def pro_of(email):
 
 def widget(b, tag):
     site = f"chain-{tag}.test"
+    # Speed to lead (migration 100): the contact form needs a confirmed address.
+    ex("update users set is_email_verified = true where email like $1", f"%{tag}%")
     r = b.put("/api/calculator", json={"mode": "contact", "allowed_origins": [site],
                                        "privacy_url": f"https://{site}/ds", "enabled": True})
     assert r.status_code == 200, detail(r)
