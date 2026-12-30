@@ -181,7 +181,10 @@ async def _counts(pro_id: str) -> dict:
     # Held website enquiries (migration 098) are not leads and are in none
     # of the three: only their number, for the line "N weitere Anfragen
     # warten – Plan wählen". Who wrote stays hidden until they are released.
-    held = await pg.fetchval("select count(*) from held_enquiries where pro_id = $1", pro_id)
+    # Before migration 098 there is no such table: none are held.
+    from services import plan_guard
+    held = (await pg.fetchval("select count(*) from held_enquiries where pro_id = $1", pro_id)
+            if await plan_guard.ready() else 0)
     return {"new": r["new"], "open": r["open"], "declined": r["declined"], "held": int(held or 0)}
 
 

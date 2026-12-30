@@ -5,7 +5,8 @@
 --      plan               explorer (the trial) | solo | team | solo_plus | team_plus
 --                         (the software items of the owner catalogue)
 --      plan_status        trial | active | ended
---      trial_ends_at      end of the trial: 30 days from sign-up
+--      trial_ends_at      end of the trial: 30 days after the business was
+--                         set up (its pro_profiles row)
 --      plan_activated_at  when an admin activated the current paid plan
 --      plan_activated_by  and who
 --      plan_ended_at      when an admin ended the plan
@@ -17,8 +18,11 @@
 --    plan_expires_at stay unused, as before.
 --
 --    Existing businesses at migration time start a trial now, for 30 days
---    (the owner's decision). A new profile's trial ends 30 days after its
---    user signed up (users.created_at), set by the insert trigger.
+--    (the owner's decision). A new profile's trial ends 30 days after the
+--    profile is created, set by the insert trigger: the profile is made at
+--    onboarding (or the first upload), and counting from the user row
+--    instead would hand someone who finishes onboarding a month after
+--    registering a trial that is already over.
 --
 -- 2. plan_requests: "Plan anfragen" on the plan page. One open request per
 --    business (a new one replaces the plan of the open one); an admin marks
@@ -80,13 +84,12 @@ begin
   end if;
 end $$;
 
--- plan_tier follows plan; the trial ends 30 days after sign-up.
+-- plan_tier follows plan; the trial ends 30 days after the business is set up.
 create or replace function pro_profiles_plan_sync() returns trigger
 language plpgsql set search_path = public as $$
 begin
   if tg_op = 'INSERT' and new.trial_ends_at is null then
-    new.trial_ends_at := coalesce((select u.created_at from users u where u.id = new.user_id), now())
-                         + interval '30 days';
+    new.trial_ends_at := now() + interval '30 days';
   end if;
   new.plan_tier := new.plan;
   return new;
@@ -109,7 +112,7 @@ comment on column pro_profiles.plan is
 comment on column pro_profiles.plan_status is
   'trial | active | ended (migration 098). A trial past trial_ends_at counts as ended (services/plans.py).';
 comment on column pro_profiles.trial_ends_at is
-  'End of the trial: 30 days after sign-up; for businesses that existed at migration 098, 30 days after it ran.';
+  'End of the trial: 30 days after the business was set up; for businesses that existed at migration 098, 30 days after it ran.';
 
 create table if not exists plan_requests (
   id            uuid primary key default gen_random_uuid(),

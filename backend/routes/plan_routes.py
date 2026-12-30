@@ -70,6 +70,9 @@ def _state_out(row: dict, eff: plans.Effective, names: dict) -> dict:
         "days_left": eff.days_left, "read_only": eff.read_only,
         "unlimited": eff.unlimited,
         "ended_since": _iso(eff.ended_since),
+        # Which wording an ended state takes: "trial" (Testphase beendet) or
+        # "plan" (a paid plan an admin ended).
+        "ended_kind": eff.ended_kind,
         "activated_at": _iso(row.get("plan_activated_at")),
     }
 
@@ -79,10 +82,19 @@ def _state_out(row: dict, eff: plans.Effective, names: dict) -> dict:
 @router.get("")
 async def my_plan(user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    row = await plan_guard.row_for(pro_id) or {}
-    eff = plans.effective(plan_guard.state_of(row, is_admin(user)), plan_guard.now())
     shaped = await plan_catalog.items()
     names = plan_catalog.names(shaped)
+    if not await plan_guard.ready():
+        # Code deployed before migration 098: nothing is limited yet, so the
+        # app shows no banner and no usage rather than an error.
+        return {"plan": None, "plan_name": None, "status": "unknown", "stored_status": None,
+                "trial_ends_at": None, "days_left": None, "read_only": False,
+                "unlimited": True, "ended_since": None, "ended_kind": None,
+                "activated_at": None, "features": {f: True for f in plans.FEATURES},
+                "usage": {}, "held_enquiries": 0, "widget_plans": [], "projects_plans": [],
+                "open_request": None, "migrated": False}
+    row = await plan_guard.row_for(pro_id) or {}
+    eff = plans.effective(plan_guard.state_of(row, is_admin(user)), plan_guard.now())
     req = await pg.fetchrow(
         "select id::text as id, plan, created_at from plan_requests "
         "where pro_id = $1 and done_at is null", pro_id)
@@ -237,6 +249,15 @@ async def admin_activate(pro_id: str, body: ActivateIn, admin: dict = Depends(re
             "plan_activated_by = $3, plan_ended_at = null where id::text = $1",
             pro_id, body.plan, admin["id"])
         await _event(pro_id, admin, "activate", {"plan": body.plan, "before": _before(before)}, con=con)
+        # The business's open "Plan anfragen" is answered by this: closed,
+        # and recorded like a request marked done by hand.
+        req = await con.fetchrow(
+            "update plan_requests set done_at = now(), done_by = $2 "
+            "where pro_id::text = $1 and done_at is null returning id::text as id, plan",
+            pro_id, admin["id"])
+        if req:
+            await _event(pro_id, admin, "request_done",
+                         {"plan": req["plan"], "request_id": req["id"], "by": "activate"}, con=con)
     # Activating a plan releases every held enquiry at once. The plan is
     # active either way; one that could not be written stays held, is
     # reported, and goes with the next activation.
@@ -253,7 +274,8 @@ async def admin_activate(pro_id: str, body: ActivateIn, admin: dict = Depends(re
         from services.notify import notify_pro
         text = f"Ihr Plan {names.get(body.plan, body.plan)} ist aktiv."
         if released:
-            text += f" {released} wartende Anfrage{'n' if released != 1 else ''} stehen jetzt in Anfragen."
+            text += (f" {released} wartende Anfrage steht jetzt in Anfragen." if released == 1
+                     else f" {released} wartende Anfragen stehen jetzt in Anfragen.")
         await notify_pro(pro_id, kind="plan_active", title=f"Plan {names.get(body.plan, body.plan)} aktiv",
                          body=text, link_to="/anfragen" if released else "/billing")
     except Exception:  # noqa: BLE001 — the plan is active either way
