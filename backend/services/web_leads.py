@@ -8,6 +8,9 @@
   description, the site address, lead_captured_at now, and `lead_payload`
   with answers, ranges and the consent record (no IP);
 * a job_estimates row with the server-computed estimate (source 'web');
+* a contact-form enquiry (migration 095, `job=None`) is the same lead
+  without a Leistung and without an estimate: source_ref
+  'kontakt:<calculator id>', title "Kontaktanfrage – <Name>", no category;
 * the widget's `submission_id` on the job, unique per business, so a
   resubmit finds the same job instead of making a second one;
 * a short random `reference` ("A-7KQ2MX") in lead_payload: what the visitor
@@ -87,15 +90,21 @@ def _estimate_row(pro_id: str, job_id: str, est: dict) -> dict:
 
 
 async def create(*, pro_id: str, calculator_id: str, submission_id: str, country: str,
-                 job: dict, job_label_de: str, contact: dict, customer_type: str,
+                 job: Optional[dict], job_label_de: str, contact: dict, customer_type: str,
                  payload: dict, suggestion: Optional[dict],
                  estimate: Optional[dict], rate: Optional[dict] = None) -> dict:
     """Write the lead. Returns {job_id, job_number, reference, customer_id,
     estimate_id}. Raises DuplicateSubmission when the submission_id already
     exists, calculators.RateLimited when `rate` ({ip_hash, limits}) is
-    reached — both with nothing written."""
+    reached — both with nothing written.
+
+    `job` None is a contact-form enquiry: no category, no estimate, and
+    source_ref 'kontakt:<calculator id>' so the inbox tells the two apart."""
     now = datetime.now(timezone.utc)
     title = f"{job_label_de} – {contact['name']}"[:200]
+    source_ref = f"{'rechner' if job else 'kontakt'}:{calculator_id}"
+    if not job:
+        estimate = None
     reference = new_reference()
     try:
         async with pg.transaction() as con:
@@ -125,9 +134,10 @@ async def create(*, pro_id: str, calculator_id: str, submission_id: str, country
                         'normal', $11, $12::jsonb, $13, $14, $15)
                 returning id::text as id, job_number
                 """,
-                pro_id, customer_id, title, contact.get("message") or "", job["trade"],
+                pro_id, customer_id, title, contact.get("message") or "",
+                job["trade"] if job else None,
                 contact.get("street"), contact.get("zip"), contact.get("city"), country,
-                f"rechner:{calculator_id}", now, json.dumps(body, default=str),
+                source_ref, now, json.dumps(body, default=str),
                 (suggestion or {}).get("customer_id"), submission_id,
                 _share_token())
             estimate_id = None

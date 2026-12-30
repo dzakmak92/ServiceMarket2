@@ -12,6 +12,11 @@ profile's details (`contact_suggestion`, the login e-mail and phone) until
 the Betrieb has saved the section once (`contact_saved`); nothing is
 published before that.
 
+`mode` (migration 095): 'calculator', 'contact' (a plain contact form, for
+a business that shows no prices or whose trade has no calculator) or
+'both'. A contact-only widget needs no trade and no Leistung to be switched
+on, only the privacy URL and a website; the embed snippet is the same.
+
 The public side, which a visitor's browser calls from the business's own
 website, is routes/site_open_routes.py; the enquiries it creates are read
 through routes/lead_routes.py.
@@ -91,12 +96,15 @@ def _missing(row: dict, offered: list[str], country: str) -> list[str]:
     """What blocks switching on: trades | no_jobs | privacy_url |
     allowed_origins. `offered` is the trades the calculator can offer
     (OFFERED_TRADES only); `no_jobs` when those trades are set but the
-    selection leaves no job on offer."""
+    selection leaves no job on offer. Trades and Leistungen are needed only
+    in 'calculator' mode: with the contact form ('contact', 'both') the
+    widget always has something to offer."""
     out = []
-    if not offered:
-        out.append("trades")
-    elif not cp.offered_jobs(offered, list(row.get("job_keys") or []), country):
-        out.append("no_jobs")
+    if cp.mode_of(row) == "calculator":
+        if not offered:
+            out.append("trades")
+        elif not cp.offered_jobs(offered, list(row.get("job_keys") or []), country):
+            out.append("no_jobs")
     if not row.get("privacy_url"):
         out.append("privacy_url")
     if not row.get("allowed_origins"):
@@ -111,6 +119,7 @@ async def _shape(pro_id: str, row: dict, lang: str = "de") -> dict:
     profile = await _profile_contact(pro_id)
     return {
         "enabled": bool(row["enabled"]),
+        "mode": cp.mode_of(row),
         "public_key": row["public_key"],
         "allowed_origins": list(row.get("allowed_origins") or []),
         "job_keys": list(row.get("job_keys") or []),
@@ -133,6 +142,7 @@ async def _shape(pro_id: str, row: dict, lang: str = "de") -> dict:
 
 class CalculatorPatch(BaseModel):
     enabled: Optional[bool] = None
+    mode: Optional[str] = Field(default=None, max_length=20)
     allowed_origins: Optional[list[str]] = Field(default=None, max_length=40)
     job_keys: Optional[list[str]] = Field(default=None, max_length=500)
     headline: Optional[str] = Field(default=None, max_length=120)
@@ -227,6 +237,12 @@ async def put_calculator(body: CalculatorPatch, lang: str = LANG,
             data["contact_phone"] = ph or None
         data["contact_saved_at"] = datetime.now(timezone.utc)
 
+    if "mode" in sent and body.mode is not None:
+        if body.mode not in cp.MODES:
+            raise HTTPException(422, detail={
+                "message": "Unbekannte Art des Widgets.", "code": "invalid_mode"})
+        data["mode"] = body.mode
+
     if "enabled" in sent and body.enabled is not None:
         data["enabled"] = body.enabled
 
@@ -236,11 +252,14 @@ async def put_calculator(body: CalculatorPatch, lang: str = LANG,
     if after.get("enabled"):
         missing = _missing(after, await offered_trades(pro_id), await _country_for(pro_id))
         if missing:
+            message = ("Der Rechner kann erst eingeschaltet werden, wenn Gewerk, "
+                       "mindestens eine angebotene Leistung, Datenschutz-Adresse und "
+                       "mindestens eine Website eingetragen sind.")
+            if cp.mode_of(after) != "calculator":
+                message = ("Das Formular kann erst eingeschaltet werden, wenn Datenschutz-Adresse "
+                           "und mindestens eine Website eingetragen sind.")
             raise HTTPException(422, detail={
-                "message": "Der Rechner kann erst eingeschaltet werden, wenn Gewerk, "
-                           "mindestens eine angebotene Leistung, Datenschutz-Adresse und "
-                           "mindestens eine Website eingetragen sind.",
-                "code": "cannot_enable", "missing": missing})
+                "message": message, "code": "cannot_enable", "missing": missing})
 
     row = await repo.update(pro_id, data)
     return await _shape(pro_id, row, lang)

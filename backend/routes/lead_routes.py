@@ -99,8 +99,21 @@ def _range(p: dict) -> Optional[dict]:
     return None
 
 
+def web_form(source_ref: Optional[str]) -> Optional[str]:
+    """Which website form a lead came from: 'calculator' (source_ref
+    'rechner:…'), 'contact' (the plain contact form, 'kontakt:…', migration
+    095) or None (captured by hand, or another channel)."""
+    ref = source_ref or ""
+    if ref.startswith("rechner:"):
+        return "calculator"
+    if ref.startswith("kontakt:"):
+        return "contact"
+    return None
+
+
 def _row(r: dict) -> dict:
     p = payload_json(r.get("lead_payload"))
+    form = web_form(r.get("source_ref"))
     job_key = p.get("job_key") or r.get("est_job_key")
     typed = (p.get("contact") or {}) if not r.get("customer_id") else {}
     return {
@@ -108,7 +121,10 @@ def _row(r: dict) -> dict:
         # What the visitor was told ("A-7KQ2MX"); null for leads not from the widget.
         "reference": p.get("reference"),
         "status": r["status"], "source": r["source"],
-        "via_calculator": (r.get("source_ref") or "").startswith("rechner:"),
+        "via_calculator": form == "calculator",
+        # The plain contact form: no Leistung, no price ("Kontaktformular").
+        "via_contact_form": form == "contact",
+        "web_form": form,
         # A declined website enquiry may have lost its customer record (see
         # decline); its row still names the person from what they typed.
         "customer": {"id": r.get("customer_id"),
@@ -198,9 +214,9 @@ async def inquiry(job_id: str, user: dict = Depends(get_current_user)):
     answers = p.get("answers_readable") or []
     return {
         **_row(r),
-        "origin": ({"kind": "website_calculator", "calculator_id": p.get("calculator_id"),
+        "origin": ({"kind": p["kind"], "calculator_id": p.get("calculator_id"),
                     "page_origin": p.get("page_origin"), "received_at": p.get("received_at")}
-                   if p.get("kind") == "website_calculator" else
+                   if p.get("kind") in ("website_calculator", "website_contact") else
                    {"kind": r["source"], "calculator_id": None, "page_origin": None,
                     "received_at": r.get("lead_captured_at") or r["created_at"]}),
         "contact": contact,
@@ -220,7 +236,9 @@ async def inquiry(job_id: str, user: dict = Depends(get_current_user)):
             "estimate_id": (estimate_row or {}).get("id"),
             "job_key": (estimate_row or {}).get("job_key") or p.get("job_key"),
             "answers": est_answers if est_answers is not None else (p.get("estimator_answers") or {}),
-        } if (p or estimate_row) else None,
+        # A contact-form enquiry carries no price (the visitor never saw
+        # one) until the Betrieb calculates it.
+        } if (estimate_row or (p and p.get("kind") != "website_contact")) else None,
         "consent": p.get("consent"),
     }
 
