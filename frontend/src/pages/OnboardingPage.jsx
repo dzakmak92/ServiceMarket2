@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
-import { formatError } from '../api/client';
+import api, { formatError } from '../api/client';
 import { COUNTRIES, isKnownCity, searchCities } from '../data/cities';
 import TradeMark from '../components/TradeMark';
 import { uploadFile, uploadErrorMessage } from '../utils/upload';
@@ -38,7 +38,18 @@ const LANGUAGES = [
 
 /* Fields of the business step (step 3) the server may refuse with a 422. */
 const BUSINESS_FIELDS = new Set(['vat_id', 'tax_number', 'bank_iban', 'is_kleinunternehmer',
-  'company_name', 'address', 'postal_code', 'city', 'contact_person']);
+  'company_name', 'address', 'postal_code', 'city', 'contact_person', 'phone', 'website']);
+
+/* Invite pre-fill (migration 102): a business that signs up through the
+   admin's invite finds what the admin already knows about it filled in:
+   name, address, postcode, city, country, phone, website and the trade.
+   Every pre-filled field must be confirmed or changed before the step goes
+   on; nothing is filled into tax, bank or legal fields. A pre-filled field
+   counts as handled when it was confirmed, or when its value no longer
+   matches what was filled in. */
+const norm = (v) => String(v ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+const WHERE_PREFILL = ['country', 'city'];
+const BUSINESS_PREFILL = ['company_name', 'address', 'postal_code', 'phone', 'website'];
 
 export default function OnboardingPage() {
   const { completeOnboarding, refreshUser } = useAuth();
@@ -55,7 +66,7 @@ export default function OnboardingPage() {
   const [error, setError] = useState('');
 
   const [form, setForm] = useState({
-    address: '', postal_code: '', city: '', contact_person: '', company_name: '',
+    address: '', postal_code: '', city: '', contact_person: '', company_name: '', phone: '', website: '',
     licence_file_id: '', insurance_file_id: '', meister_file_id: '',
     licence_filename: '', insurance_filename: '', meister_filename: '',
   });
@@ -77,18 +88,61 @@ export default function OnboardingPage() {
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
+  /* The invite's pre-fill, if this account was opened through one. */
+  const [pre, setPre] = useState(null);          // { prefill, categories } or null
+  const [okd, setOkd] = useState({});            // field -> confirmed
+  /* A failed load is said, with a retry: it must not look like "no invite",
+     because the server still keeps an invite trade waiting for the admin. */
+  const [preFailed, setPreFailed] = useState(false);
+  const [preTry, setPreTry] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setPreFailed(false);
+    api.get('/api/auth/handover').then(({ data }) => {
+      const h = data?.handover;
+      if (!live || !h || h.confirmed) return;
+      const pf = h.prefill || {};
+      setPre({ prefill: pf, categories: (h.categories || []).filter((c) => TRADES.some((x) => x.cat === c)) });
+      if (pf.country && COUNTRIES.some((c) => c.code === pf.country)) setCountry(pf.country);
+      setForm((f) => ({
+        ...f,
+        ...Object.fromEntries(['company_name', 'address', 'postal_code', 'city', 'phone', 'website']
+          .filter((k) => pf[k]).map((k) => [k, pf[k]])),
+      }));
+      const cats = (h.categories || []).filter((c) => TRADES.some((x) => x.cat === c));
+      if (cats.length) setTrades((xs) => [...new Set([...xs, ...cats])]);
+    }).catch(() => { if (live) setPreFailed(true); });
+    return () => { live = false; };
+  }, [preTry]);
+  const preVal = (k) => pre?.prefill?.[k];
+  const curVal = (k) => (k === 'country' ? country : form[k]);
+  const handled = (k) => !preVal(k) || okd[k] || norm(curVal(k)) !== norm(preVal(k));
+  const fromInvite = (cat) => !!pre?.categories?.includes(cat);
+  /* The trades chosen that came with the invite: they wait for the admin. */
+  const waitingTrades = TRADES.filter((x) => trades.includes(x.cat) && fromInvite(x.cat));
+  /* Sent with the onboarding: the pre-filled fields confirmed one by one and
+     still as offered (the server records the others as unconfirmed). */
+  const confirmedFields = () => Object.keys(okd).filter((k) => okd[k] && preVal(k) && norm(curVal(k)) === norm(preVal(k)));
+  const prefillNote = (k) => (preVal(k) ? (
+    <PrefillNote t={t} k={k} edited={norm(curVal(k)) !== norm(preVal(k))} ok={!!okd[k]}
+                 onOk={(v) => setOkd((o) => ({ ...o, [k]: v }))} />
+  ) : null);
+
   const completion = STEPS[step].pct;
   const totalSteps = STEPS.length;
   const lastStep = STEPS.length - 1;
 
-  const whereValid = () => !!country && !!form.city.trim();
+  const whereValid = () => !!country && !!form.city.trim() && WHERE_PREFILL.every(handled);
   /* Both are checked here with the server's own rules, so a mistyped UID
      or IBAN is marked on this step and not refused only on Finish, two
      screens later (review finding). */
   const ibanOk = () => !normalizeIban(tax.bank_iban) || isValidIban(tax.bank_iban);
   const vatOk = () => isVatIdShapeOk(tax.vat_id);
   const businessValid = () => ['company_name', 'address', 'postal_code', 'city',
-    'contact_person'].every((k) => form[k].trim()) && klein !== null && ibanOk() && vatOk();
+    'contact_person'].every((k) => form[k].trim()) && klein !== null && ibanOk() && vatOk()
+    && BUSINESS_PREFILL.every(handled) && websiteOk();
+  /* The same rule as the server: no spaces, at least one dot. */
+  const websiteOk = () => !form.website.trim() || (!/\s/.test(form.website.trim()) && form.website.includes('.'));
   /* Documents do NOT gate entry.
      Finish used to require a licence file, with no skip and no alternative
      path — and ProtectedRoute sends every other route back here. So a pro
@@ -170,6 +224,9 @@ export default function OnboardingPage() {
         city: form.city.trim(),
         contact_person: form.contact_person.trim(),
         company_name: form.company_name.trim(),
+        phone: form.phone.trim() || undefined,
+        website: form.website.trim() || undefined,
+        prefill_confirmed: pre ? confirmedFields() : undefined,
         licence_file_id: form.licence_file_id || undefined,
         insurance_file_id: form.insurance_file_id || undefined,
         meister_file_id: form.meister_file_id || undefined,
@@ -283,12 +340,14 @@ export default function OnboardingPage() {
                 <p className="mt-1.5 text-[12px] text-ink-muted leading-snug">
                   {t('onboarding_country_vat_help')}
                 </p>
+                {prefillNote('country')}
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-ink mb-1.5">
                   {t('onboarding_city')} *
                 </label>
+                {form.city && prefillNote('city')}
 
                 {form.city ? (
                   <div className="flex items-center gap-2 rounded-[12px] border-[1.5px] border-teal
@@ -435,6 +494,10 @@ export default function OnboardingPage() {
                         <em className="block not-italic text-[10.5px] text-ink-muted">
                           {tr.n ? t('est_templates_n', { n: tr.n }) : t('pa_trade_manual')}
                         </em>
+                        {fromInvite(tr.cat) && (
+                          <em className="block not-italic text-[10.5px] font-bold text-[#8a5a10]"
+                              data-testid={`onboarding-trade-pending-${tr.key}`}>{t('w2h_trade_pending')}</em>
+                        )}
                       </span>
                       <span aria-hidden="true"
                             className={`w-6 h-6 rounded-[7px] border-[1.5px] shrink-0 grid place-items-center
@@ -446,6 +509,9 @@ export default function OnboardingPage() {
                 })}
               </div>
 
+              {pre?.categories?.length > 0 && (
+                <p className="text-[11.5px] text-ink-soft" data-testid="onboarding-trades-invite">{t('w2h_trades_hint')}</p>
+              )}
               <p className="text-[11.5px] text-ink-muted" data-testid="onboarding-trades-count">
                 {t('onboarding_trades_count', {
                   n: trades.length,
@@ -469,17 +535,20 @@ export default function OnboardingPage() {
                   <input value={form.company_name} onChange={(e) => set('company_name', e.target.value)}
                          placeholder="Weber Installations GmbH" className="sm-input"
                          data-testid="onboarding-company-name" />
+                  {prefillNote('company_name')}
                 </div>
                 <div className="sm:col-span-2">
                   <label className="block text-sm font-medium text-ink mb-1.5">{t('field_address')} *</label>
                   <input value={form.address} onChange={(e) => set('address', e.target.value)}
                          placeholder="Mariahilfer Straße 12" className="sm-input"
                          data-testid="onboarding-address" />
+                  {prefillNote('address')}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-ink mb-1.5">{t('field_postal_code')} *</label>
                   <input value={form.postal_code} onChange={(e) => set('postal_code', e.target.value)}
                          placeholder="1070" className="sm-input" data-testid="onboarding-postal" />
+                  {prefillNote('postal_code')}
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-ink mb-1.5">{t('field_city')} *</label>
@@ -492,7 +561,25 @@ export default function OnboardingPage() {
                          placeholder="Markus Weber" className="sm-input"
                          data-testid="onboarding-contact-person" />
                 </div>
+                {pre && (
+                  <>
+                    <div>
+                      <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-phone">{t('w2h_phone')}</label>
+                      <input id="ob-phone" value={form.phone} onChange={(e) => set('phone', e.target.value)}
+                             className="sm-input" inputMode="tel" maxLength={40} data-testid="onboarding-phone" />
+                      {prefillNote('phone')}
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-web">{t('w2h_website')}</label>
+                      <input id="ob-web" value={form.website} onChange={(e) => set('website', e.target.value)}
+                             className="sm-input" inputMode="url" maxLength={500} data-testid="onboarding-website" />
+                      {!websiteOk() && <p className="text-[11.5px] text-[#a33] mt-1">{t('w2h_website_bad')}</p>}
+                      {prefillNote('website')}
+                    </div>
+                  </>
+                )}
               </div>
+              {pre && <p className="text-[11.5px] text-ink-soft" data-testid="onboarding-prefill-hint">{t('w2h_prefill_hint')}</p>}
 
               {/* ── tax status ── */}
               <fieldset className="rounded-[12px] border border-sm-border p-3 space-y-3" data-testid="onboarding-tax">
@@ -566,6 +653,13 @@ export default function OnboardingPage() {
             <>
               <h2 className="font-headings font-bold text-ink text-lg">{t('onboarding_docs_title')}</h2>
               <p className="text-ink-muted text-sm">{t('onboarding_docs_subtitle')}</p>
+              {waitingTrades.length > 0 && (
+                <div className="rounded-[12px] border border-[#f0d9a8] bg-[#fdf8ef] p-3 text-[13px] text-ink"
+                     role="status" data-testid="onboarding-trade-waiting">
+                  <b>{t('w2h_wait_title')}</b>
+                  <p className="mt-1 text-ink-soft">{t('w2h_wait_text', { trades: waitingTrades.map((x) => t(`trade_${x.key}`)).join(', ') })}</p>
+                </div>
+              )}
 
               <DocUploader
                 kind="licence"
@@ -622,11 +716,23 @@ export default function OnboardingPage() {
             </>
           )}
 
+          {preFailed && (
+            <div className="flex flex-wrap items-center gap-2 text-red-warn bg-red-50 rounded-[14px] p-3 text-sm"
+                 role="alert" data-testid="onboarding-prefill-failed">
+              <AlertCircle size={16} /> {t('w2h_prefill_failed')}
+              <button type="button" className="underline font-semibold" onClick={() => setPreTry((n) => n + 1)}>{t('ui_retry')}</button>
+            </div>
+          )}
+
           {error && (
             <div className="flex items-center gap-2 text-red-warn bg-red-50 rounded-[14px] p-3 text-sm"
                  data-testid="onboarding-error">
               <AlertCircle size={16} /> {error}
             </div>
+          )}
+
+          {(step === 1 ? WHERE_PREFILL : step === 3 ? BUSINESS_PREFILL : []).some((k) => !handled(k)) && (
+            <p className="text-[12px] font-semibold text-[#8a5a10]" data-testid="onboarding-prefill-open">{t('w2h_prefill_open')}</p>
           )}
 
           <div className="flex items-center justify-between pt-2 border-t border-sm-border">
@@ -643,7 +749,8 @@ export default function OnboardingPage() {
               <button
                 onClick={() => {
                   if (!stepValid(step)) {
-                    return setError(step === 1 ? t('onboarding_pick_city')
+                    const open = (step === 1 ? WHERE_PREFILL : step === 3 ? BUSINESS_PREFILL : []).some((k) => !handled(k));
+                    return setError(open ? t('w2h_prefill_open') : step === 1 ? t('onboarding_pick_city')
                       : step === 2 ? t('onboarding_pick_trade')
                         : t('onboarding_fill_required'));
                   }
@@ -670,6 +777,21 @@ export default function OnboardingPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/* Under a field the invite pre-filled: confirm it as it is, or change it. */
+function PrefillNote({ t, k, edited, ok, onOk }) {
+  if (edited) {
+    return <p className="text-[11.5px] text-ink-muted mt-1" data-testid={`prefill-${k}-edited`}>{t('w2h_prefill_edited')}</p>;
+  }
+  return (
+    <label className={`flex items-center gap-1.5 mt-1 text-[11.5px] font-semibold
+                       ${ok ? 'text-teal' : 'text-[#8a5a10]'}`} data-testid={`prefill-${k}`}>
+      <input type="checkbox" checked={ok} onChange={(e) => onOk(e.target.checked)}
+             data-testid={`prefill-${k}-ok`} />
+      {ok ? t('w2h_prefill_confirmed') : t('w2h_prefill_confirm')}
+    </label>
   );
 }
 

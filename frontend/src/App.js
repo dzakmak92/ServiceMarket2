@@ -104,6 +104,8 @@ const OwnerCatalogPage = lazyPage(() => import("./pages/owner/OwnerCatalogPage")
 const KampagnenPage = lazyPage(() => import("./pages/owner/kampagnen/KampagnenPage"), { preload: false });
 const KampagneAktePage = lazyPage(() => import("./pages/owner/kampagnen/KampagneAktePage"), { preload: false });
 const VorlagenPage = lazyPage(() => import("./pages/owner/kampagnen/VorlagenPage"), { preload: false });
+const WebsitesPage = lazyPage(() => import("./pages/owner/websites/WebsitesPage"), { preload: false });
+const WebsiteAktePage = lazyPage(() => import("./pages/owner/websites/WebsiteAktePage"), { preload: false });
 const CampaignOpenPage = lazyPage(() => import("./pages/campaign/CampaignOpenPage"), { preload: false });
 
 const Loader = () => (
@@ -522,6 +524,9 @@ function AppShell() {
         <Route path="/owner/kampagnen" element={<ProtectedRoute roles={["admin"]}><KampagnenPage /></ProtectedRoute>} />
         <Route path="/owner/kampagnen/vorlagen" element={<ProtectedRoute roles={["admin"]}><VorlagenPage /></ProtectedRoute>} />
         <Route path="/owner/kampagnen/:id" element={<ProtectedRoute roles={["admin"]}><KampagneAktePage /></ProtectedRoute>} />
+        {/* Websites: customer sites registry and minutes log. Owner only. */}
+        <Route path="/owner/websites" element={<ProtectedRoute roles={["admin"]}><WebsitesPage /></ProtectedRoute>} />
+        <Route path="/owner/websites/:id" element={<ProtectedRoute roles={["admin"]}><WebsiteAktePage /></ProtectedRoute>} />
         {/* The page a campaign letter opens: preview, call-back form, objection. Public. */}
         <Route path="/v/:code" element={<CampaignOpenPage />} />
         <Route path="/v/:code/stop" element={<CampaignOpenPage stop />} />

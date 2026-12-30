@@ -20,8 +20,11 @@ Owner API (require_admin), prefix /api/campaigns:
   POST   /{cid}/recipients           {prospect_ids}
   PATCH  /{cid}/recipients/{rid}     outcome {state, termin_at?, note?}
   DELETE /{cid}/recipients/{rid}     a draft drops the row; a started campaign marks it removed
-  POST   /{cid}/recipients/{rid}/events   {kind call|note|reply|returned, outcome?, body?, step_n?}
+  POST   /{cid}/recipients/{rid}/events   {kind call|note|reply|returned, outcome?, body?, step_n?};
+                                     returned stops every later letter and postcard to the business
+                                     until its address is corrected (migration 102)
   POST   /{cid}/recipients/{rid}/invite   invite link for the business (Prospector's invite), logged here
+  POST   /{cid}/recipients/{rid}/invite/send  the same, e-mailed to the address with consent
   POST   /{cid}/recipients/{rid}/email/{n} {action confirm|release}: an e-mail whose sending is unclear
   GET    /{cid}/preview?rid=&template_id=  a text filled in for one business
   GET    /{cid}/print?step=&rids=    printable letters/postcards (A4/A6, QR code)
@@ -66,6 +69,8 @@ from routes import prospector_routes as pr
 from services import campaigns as cmp
 from services import local_time, mailer
 from services import prospect_guard as guard
+from services import prospect_sales as sales
+from services import trades
 
 logger = logging.getLogger(__name__)
 
@@ -131,20 +136,65 @@ select r.id::text as id, r.prospect_id::text as prospect_id, r.code, r.variant, 
        p.review_count, p.legal_form, p.sole_proprietor, p.status, p.do_not_contact,
        p.consent_email_at, p.consent_phone_at, p.category_key, p.ref_code, p.source,
        p.email_consent_address::text as email_consent_address, p.user_id::text as user_id,
-       d.id::text as demo_id, d.delete_after as demo_until
+       p.invite_expires_at, p.linked_at,
+       -- migration 102, read through jsonb so the file still opens before it
+       (to_jsonb(p) ->> 'invite_created_at')::timestamptz as invite_created_at,
+       (to_jsonb(p) ->> 'letter_returned_at')::timestamptz as letter_returned_at,
+       to_jsonb(p) ->> 'letter_returned_note' as letter_returned_note,
+       -- The owner's file also shows a demo kept past its 60 days for a
+       -- customer (sales.demo_live_sql, filled in per call, the website handover); its public link is
+       -- closed then (_by_code), so it has no end date, does not count as a
+       -- preview a letter can point to, and is marked demo_kept.
+       d.id::text as demo_id,
+       case when d.delete_after >= current_date then d.delete_after end as demo_until,
+       (d.id is not null and d.delete_after < current_date) as demo_kept
   from campaign_recipients r
   join prospects p on p.id = r.prospect_id
   left join lateral (
-    select id, delete_after from prospect_demos
-     where prospect_id = p.id and kind = 'site' and delete_after >= current_date
-     order by created_at desc limit 1) d on true
+    select dd.id, dd.delete_after from prospect_demos dd
+     where dd.prospect_id = p.id and dd.kind = 'site' and __DEMO_LIVE__
+     order by (dd.delete_after >= current_date) desc, dd.created_at desc limit 1) d on true
 """
+
+
+async def _recipient_sql() -> str:
+    """RECIPIENT_SQL with the demo rule of this moment: the customer-sites
+    clause joins once migration 103 is there (sales.sites_ready)."""
+    await sales.sites_ready(pg)
+    return RECIPIENT_SQL.replace("__DEMO_LIVE__", sales.demo_live_sql("dd"))
 
 
 async def _recipients(cid: str, rid: Optional[str] = None) -> list[dict]:
     if rid:
-        return await pg.fetch(RECIPIENT_SQL + " where r.campaign_id = $1::uuid and r.id = $2::uuid", cid, rid)
-    return await pg.fetch(RECIPIENT_SQL + " where r.campaign_id = $1::uuid order by p.name", cid)
+        rows = await pg.fetch(await _recipient_sql() + " where r.campaign_id = $1::uuid and r.id = $2::uuid", cid, rid)
+    else:
+        rows = await pg.fetch(await _recipient_sql() + " where r.campaign_id = $1::uuid order by p.name", cid)
+    await _with_handover(rows)
+    return rows
+
+
+async def _with_handover(rows: list[dict]) -> None:
+    """For a business with an account: whether it was opened through an
+    invite (migration 102), when, and the state of the trade taken from the
+    prospect, which waits for the admin ("handover"; null for an account
+    linked by hand in the Prospector or before migration 102)."""
+    users = sorted({r["user_id"] for r in rows if r.get("user_id")})
+    for r in rows:
+        r["handover"] = None
+    if not users or not await sales.ready(pg):
+        return
+    found = await pg.fetch(
+        "select h.user_id::text as user_id, h.linked_at, h.confirmed_at, h.trades, "
+        "(select t.status from trade_change_requests t join pro_profiles pp on pp.id = t.pro_id "
+        "  where pp.user_id = h.user_id and t.source = 'invite' order by t.created_at desc limit 1) as trade_status "
+        "from account_handovers h where h.user_id = any($1::uuid[])", users)
+    by_user = {h["user_id"]: h for h in found}
+    for r in rows:
+        h = by_user.get(r.get("user_id"))
+        if h:
+            r["handover"] = {"linked_at": h["linked_at"], "onboarded": h["confirmed_at"] is not None,
+                             "trades": [trades.LABELS.get(t, t) for t in (h["trades"] or [])],
+                             "trade_status": h["trade_status"]}
 
 
 async def _done(cid: str) -> dict[str, set]:
@@ -171,7 +221,7 @@ def _rules(rec: dict, settings: dict) -> dict:
 def _decide(c: dict, step: dict, rec: dict, done: dict, today: date, settings: dict) -> dict:
     return cmp.decide(step=step, rec=rec, prospect=rec, rules=_rules(rec, settings), end_on=c["end_on"],
                       today=today, start_at=c.get("start_at") if c["status"] != "draft" else None,
-                      done_steps=done.get(rec["id"], set()), has_demo=bool(rec.get("demo_id")),
+                      done_steps=done.get(rec["id"], set()), has_demo=bool(rec.get("demo_until")),
                       country=c.get("country") or "AT", email_enabled=bool(settings.get("email_enabled")))
 
 
@@ -550,7 +600,7 @@ async def get_campaign(cid: str, _: dict = Depends(require_admin)):
     for r in recs:
         rules = _rules(r, settings)
         r["rules"] = rules
-        r["ready"] = cmp.readiness(r, rules, bool(r.get("demo_id")))
+        r["ready"] = cmp.readiness(r, rules, bool(r.get("demo_until")))
         r["last"] = last.get(r["id"])
         r["steps"] = {}
         r["contacted"] = r["id"] in contacted
@@ -903,6 +953,13 @@ async def add_event(cid: str, rid: str, body: EventIn, admin: dict = Depends(req
         if body.kind == "reply":
             await con.execute("update campaign_recipients set replied_at = coalesce(replied_at, now()), "
                               "updated_at = now() where id = $1::uuid", rid)
+        if body.kind == "returned" and await sales.ready(con):
+            # Rücklauf (migration 102): every later letter and postcard to this
+            # business stops, in this campaign and in every other, until the
+            # address is corrected in the Prospector (patch_prospect clears it).
+            await con.execute(
+                "update prospects set letter_returned_at = now(), letter_returned_note = $2 "
+                "where id = $1::uuid", r["prospect_id"], f"{c['name']}: {text}"[:1000])
         if body.kind == "call" and r["state"] == "callback" and body.outcome == "reached":
             await con.execute("update campaign_recipients set state = 'active', updated_at = now() "
                               "where id = $1::uuid", rid)
@@ -915,26 +972,114 @@ async def add_event(cid: str, rid: str, body: EventIn, admin: dict = Depends(req
 
 
 @router.post("/{cid}/recipients/{rid}/invite")
-async def invite_recipient(cid: str, rid: str, request: Request, admin: dict = Depends(require_admin)):
+async def invite_recipient(cid: str, rid: str, request: Request, replace: bool = False,
+                           admin: dict = Depends(require_admin)):
     """The Prospector's invite link for this business (sign-up pre-filled and
-    linked to it), created from the campaign file and logged in its log."""
-    await _campaign(cid)
+    linked to it), created from the campaign file and logged in its log.
+    While an invite is open: 409 invite_open, unless `replace` (the owner
+    confirmed that the earlier link stops working)."""
+    c = await _campaign(cid)
     r = await _recipient(cid, rid)
-    if r["do_not_contact"]:
-        raise HTTPException(409, "Dieser Betrieb hat widersprochen – keine Einladung.")
-    if r.get("user_id"):
-        raise HTTPException(409, "Dieser Betrieb hat schon ein Konto.")
     # Only for a business that showed interest (as the file offers it):
     # asked for a call-back, has an appointment, or became a customer.
-    if r["state"] not in ("callback", "termin", "customer") and not r.get("termin_at"):
-        raise HTTPException(409, "Eine Einladung gibt es erst nach Rückrufwunsch, Termin oder Abschluss.")
-    out = await pr.make_invite(r["prospect_id"], request, admin)
+    _invite_allowed(r)
+    out = await pr.create_invite(r["prospect_id"], request, admin, campaign=c, replace=replace)
     until = out["expires_at"].astimezone(local_time.zone(r.get("country") or "AT"))
     await pg.execute(
         "insert into campaign_events (campaign_id, recipient_id, kind, outcome, body, created_by) "
         "values ($1::uuid, $2::uuid, 'note', 'invite', $3, $4::uuid)", cid, rid,
         f"{r['name']}: Einladung zur Registrierung erstellt, gültig bis {until:%d.%m.%Y}", admin.get("id"))
     return out
+
+
+def _invite_allowed(r: dict) -> None:
+    if r["do_not_contact"]:
+        raise HTTPException(409, "Dieser Betrieb hat widersprochen – keine Einladung.")
+    if r.get("user_id"):
+        raise HTTPException(409, "Dieser Betrieb hat schon ein Konto.")
+    if r["state"] not in ("callback", "termin", "customer") and not r.get("termin_at"):
+        raise HTTPException(409, "Eine Einladung gibt es erst nach Rückrufwunsch, Termin oder Abschluss.")
+
+
+# A second "Einladung senden" within this many minutes is refused, even when
+# confirmed: a retry after a timeout, or a second tab, would put a second mail
+# in the business's inbox and kill the link in the first.
+INVITE_RESEND_MINUTES = 10
+
+
+@router.post("/{cid}/recipients/{rid}/invite/send")
+async def send_invite(cid: str, rid: str, request: Request, replace: bool = False,
+                      admin: dict = Depends(require_admin)):
+    """Einladung senden: a new invite link, e-mailed to the business.
+
+    The rules of every campaign e-mail apply: only to the address the
+    business gave its consent for (cmp.email_to), re-read right before the
+    send (_sendable: no objection, consent still for this address, not on the
+    block list), and only while the owner's switch "E-Mail-Versand für
+    Kampagnen" (email_enabled) is on — with it off, no campaign e-mail of any
+    kind goes out, and the file offers the link to copy instead. While an
+    invite is open, only with `replace` (409 invite_open); within
+    INVITE_RESEND_MINUTES of the last invite mail, not at all. A link that was
+    made but not delivered stays valid, and the answer carries it so the
+    owner can pass it on by hand."""
+    c = await _campaign(cid)
+    r = await _recipient(cid, rid)
+    _invite_allowed(r)
+    to = cmp.email_to(r)
+    if not to:
+        raise HTTPException(409, {"code": "no_consent_address",
+                                  "detail": "Keine E-Mail-Adresse mit Einwilligung – Link kopieren und selbst weitergeben."})
+    settings = await _settings()
+    if not settings.get("email_enabled"):
+        raise HTTPException(409, {"code": "email_off",
+                                  "detail": "E-Mail-Versand für Kampagnen ist ausgeschaltet – Link kopieren und selbst "
+                                            "weitergeben, oder den Versand in den Einstellungen einschalten."})
+    if not mailer.configured():
+        raise HTTPException(503, {"code": "mail_off",
+                                  "detail": "Der Mail-Versand ist nicht eingerichtet – Link kopieren und selbst weitergeben."})
+    if not await _sendable(r["prospect_id"], to):
+        raise HTTPException(409, {"code": "not_sendable",
+                                  "detail": "An diese Adresse darf gerade keine E-Mail gehen (Widerspruch, Einwilligung "
+                                            "für eine andere Adresse oder Sperrliste)."})
+    last = await pg.fetchval(
+        "select max(e.created_at) from campaign_events e join campaign_recipients cr on cr.id = e.recipient_id "
+        "where cr.prospect_id = $1::uuid and e.outcome in ('invite_sent', 'invite_unsent') "
+        "and e.created_at > now() - make_interval(mins => $2)", r["prospect_id"], INVITE_RESEND_MINUTES)
+    if last:
+        raise HTTPException(409, {"code": "invite_recent",
+                                  "detail": f"Die Einladung ging erst vor Kurzem raus. Eine weitere E-Mail ist frühestens "
+                                            f"{INVITE_RESEND_MINUTES} Minuten danach möglich."})
+    out = await pr.create_invite(r["prospect_id"], request, admin, campaign=c, replace=replace)
+    until = out["expires_at"].astimezone(local_time.zone(r.get("country") or "AT"))
+    site = _site(request)
+    mail = cmp.invite_mail(name=r["name"], owner_name=r.get("owner_name"), url=out["url"],
+                           until=until.date(), settings=settings,
+                           footer=cmp.privacy_note(_privacy_block(), site, r["code"]))
+    status = mailer.REFUSED
+    # Once more right before the send: an objection may have come in while
+    # the link was made.
+    if await _sendable(r["prospect_id"], to):
+        try:
+            status = await mailer.send_status(to=to, subject=mail["subject"], text=mail["text"],
+                                              reply_to=mailer.clean_reply_to(settings.get("sender_email")))
+        except Exception:  # noqa: BLE001 — the link exists either way
+            logger.exception("invite mail failed for recipient %s", rid)
+            status = mailer.REFUSED
+    sent = status == mailer.SENT
+    text = (f"{r['name']}: Einladung per E-Mail an {to} gesendet, gültig bis {until:%d.%m.%Y}" if sent else
+            f"{r['name']}: Einladung erstellt, die E-Mail an {to} ging nicht sicher raus – Link selbst weitergeben")
+    async with pg.transaction() as con:
+        await con.execute(
+            "insert into campaign_events (campaign_id, recipient_id, kind, channel, outcome, body, created_by) "
+            "values ($1::uuid, $2::uuid, 'note', 'email', $3, $4, $5::uuid)", cid, rid,
+            "invite_sent" if sent else "invite_unsent", text, admin.get("id"))
+        await con.execute(
+            "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
+            "values ($1::uuid, 'email', $2, $3, $4::uuid)", r["prospect_id"],
+            "invite_sent" if sent else "invite_unsent",
+            (f"Invite e-mailed to {to}" if sent else f"Invite e-mail to {to} not confirmed by the mail service")
+            + f" ({c['code']})", admin.get("id"))
+    return {**out, "sent": sent, "to": to}
 
 
 def _variant_col(r: dict) -> str:
@@ -960,6 +1105,15 @@ async def _fill(r: dict, template: dict, site: str, settings: dict, prices: dict
     return {"subject": subject, "body": body, "footer": footer, "values": values,
             "missing": cmp.missing((template.get("subject") or "") + "\n" + template["body"], values),
             "url": values["demo_url"], "objection_url": cmp.objection_url(site, r["code"])}
+
+
+def _unsubscribe(filled: dict) -> dict:
+    """List-Unsubscribe for a campaign e-mail (marketing, so it belongs
+    here, unlike on a document): the recipient's objection page, the same
+    link the footer carries. A URL only, no List-Unsubscribe-Post: the
+    objection page asks before it erases, which a one-click POST may not."""
+    url = filled.get("objection_url")
+    return {"List-Unsubscribe": f"<{url}>"} if url else {}
 
 
 @router.get("/{cid}/preview")
@@ -1326,7 +1480,7 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                 f = await _fill(r, await _template(u["tid"]), site, settings, prices)
                 status = await mailer.send_status(
                     to=to, subject=f["subject"] or c["name"], text=f"{f['body']}\n\n--\n{f['footer']}",
-                    reply_to=reply_to, idempotency_key=u["id"])
+                    reply_to=reply_to, idempotency_key=u["id"], headers=_unsubscribe(f))
                 if await _finish_claim(u["id"], status, c, r, u["step_n"], f["subject"] or c["name"]):
                     sent += 1
                     if progress is not None:
@@ -1363,7 +1517,7 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                 try:
                     status = await mailer.send_status(
                         to=to, subject=f["subject"] or c["name"], text=f"{f['body']}\n\n--\n{f['footer']}",
-                        reply_to=reply_to, idempotency_key=claim)
+                        reply_to=reply_to, idempotency_key=claim, headers=_unsubscribe(f))
                 except Exception:  # noqa: BLE001 — it may have gone out
                     logger.exception("campaign e-mail failed")
                     status = mailer.UNCLEAR
@@ -1432,6 +1586,9 @@ async def _by_code(code: str) -> Optional[dict]:
         "p.name, p.city, p.country, p.do_not_contact, p.status, p.email::text as email, "
         "d.id::text as demo_id, d.delete_after as demo_until "
         "from campaign_recipients r join campaigns c on c.id = r.campaign_id join prospects p on p.id = r.prospect_id "
+        # The public preview closes after its 60 days, also for a customer
+        # whose demo is kept for the website handover (sales.demo_kept_sql): kept
+        # is for the owner's file and the handover, not a public link.
         "left join lateral (select id, delete_after from prospect_demos where prospect_id = p.id and kind = 'site' "
         "and delete_after >= current_date order by created_at desc limit 1) d on true where r.code = $1", code)
 

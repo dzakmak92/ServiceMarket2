@@ -61,6 +61,11 @@ export const REASON = {
   email_off: 'E-Mail-Versand für Kampagnen ist ausgeschaltet',
   no_consent_address: 'keine E-Mail-Adresse, für die eine Einwilligung vorliegt',
   email_unclear: 'Versand unklar: der Mail-Dienst hat nicht bestätigt, ob die E-Mail rausging',
+  letter_returned: 'Brief kam zurück – keine Post mehr, bis die Adresse im Prospector korrigiert ist',
+  no_consent_address_invite: 'Keine E-Mail-Adresse mit Einwilligung – Link kopieren und selbst weitergeben',
+  mail_off: 'Der Mail-Versand ist nicht eingerichtet – Link kopieren und selbst weitergeben',
+  email_off_invite: 'E-Mail-Versand für Kampagnen ist ausgeschaltet – Link kopieren und selbst weitergeben',
+  not_sendable: 'An diese Adresse darf gerade keine E-Mail gehen (Widerspruch, Einwilligung für eine andere Adresse oder Sperrliste)',
   visited: 'hat die Vorschau schon geöffnet',
   answered: 'hat schon geantwortet',
   not_yet: 'noch nicht dran',
@@ -78,6 +83,7 @@ export const HINT = {
   no_demo: 'Vorschau-Seite fehlt – der Brief wartet, bis sie da ist',
   no_owner: 'Inhaber unbekannt – Anrede „Sehr geehrte Damen und Herren“',
   objected: 'Widerspruch – wird nie kontaktiert',
+  letter_returned: 'Brief kam zurück – Briefe und Postkarten gestoppt, bis die Adresse korrigiert ist',
 };
 
 export const PROBLEM = {
@@ -183,6 +189,38 @@ export function canInvite(r) {
   if (!r || r.do_not_contact || r.user_id) return false;
   return ['callback', 'termin', 'customer'].includes(r.state) || !!r.termin_at;
 }
+
+/* "Einladung senden" goes by e-mail, and only to the address the business
+   gave its consent for (backend cmp.email_to); with no such address, or no
+   mail service, the reason is shown and the link can be copied instead. */
+export function inviteSendBlock(r, mailOk, emailOn = true) {
+  if (!canInvite(r)) return 'not_allowed';
+  if (!(r.consent_email_at && r.email_consent_address)) return 'no_consent_address_invite';
+  if (!emailOn) return 'email_off_invite';
+  if (!mailOk) return 'mail_off';
+  return null;
+}
+
+/* An invite link is open (made and not yet used or expired). Only its hash
+   is stored, so it cannot be shown again: a new link replaces it, and the
+   business's link (for example from the e-mail) stops working. */
+export const inviteOpen = (r, now = new Date()) => !!r?.invite_expires_at && new Date(r.invite_expires_at) > now;
+
+/* The question before an open invite is replaced, with its end date. */
+export const replaceQuestion = (until) => `Eine Einladung ist noch offen bis ${fmtDate(until)}. `
+  + 'Ein neuer Link ersetzt sie: der Link, den der Betrieb schon hat (zum Beispiel aus der E-Mail), funktioniert danach nicht mehr. Trotzdem fortfahren?';
+
+/* The server refused because an invite is open (409 invite_open): its end
+   date, else null. */
+export function openInviteUntil(e) {
+  const det = e?.response?.data?.detail;
+  return e?.response?.status === 409 && det && typeof det === 'object' && det.code === 'invite_open'
+    ? (det.expires_at || true) : null;
+}
+
+/* A letter to this business came back: every later letter and postcard
+   stops, in every campaign, until the address is corrected. */
+export const returned = (r) => !!r?.letter_returned_at;
 
 /* "1 Betrieb" / "3 Betriebe" */
 export const pl = (n, one, many) => `${n ?? 0} ${Number(n) === 1 ? one : many}`;

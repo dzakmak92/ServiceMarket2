@@ -19,7 +19,7 @@ import { Download, Trash2, AlertCircle, CheckCircle, Loader2, Mail, Cookie, Shie
    server would surface in the UI as the literal string "pv_retain_whatever".
    The German the server already sends is the fallback. */
 function retainLabel(t, r) {
-  const key = `pv_retain_${r.what}`;
+  const key = r.label_key || `pv_retain_${r.what}`;
   const label = t(key);
   return label === key ? r.de : label;
 }

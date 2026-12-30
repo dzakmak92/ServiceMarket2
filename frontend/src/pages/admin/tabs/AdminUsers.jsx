@@ -132,6 +132,7 @@ export default function AdminUsers({ flash }) {
                           <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_onboard')}</p><p className="text-ink">{u.onboarding_complete ? '✓' : '—'}</p></div>
                           <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_email_v')}</p><p className="text-ink">{u.is_email_verified ? '✓' : '—'}</p></div>
                         </div>
+                        <UserOrigin userId={u.id} t={t} />
                       </td>
                     </tr>
                   )}
@@ -150,5 +151,81 @@ export default function AdminUsers({ flash }) {
         )}
       </ACard>
     </>
+  );
+}
+
+/* Where the business came from (migration 102): the prospect, campaign and
+   invite that opened the account, the demo kept for its website, and what it
+   did with each pre-filled field at onboarding. Nothing is shown for an
+   account that was not opened through an invite. */
+const fmtD = (v) => (v ? new Date(v).toLocaleDateString() : '—');
+const RESULT_KEYS = ['company_name', 'address', 'postal_code', 'city', 'country', 'phone', 'website'];
+
+export function UserOrigin({ userId, t }) {
+  const [h, setH] = useState(undefined);
+  const [linked, setLinked] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setFailed(false);
+    api.get(`/api/admin/users/${userId}/handover`)
+      .then(({ data }) => { if (live) { setH(data.handover); setLinked(data.linked_prospect || null); } })
+      .catch(() => { if (live) { setH(undefined); setFailed(true); } });
+    return () => { live = false; };
+  }, [userId, n]);
+  /* A failed load is not "no invite": say so, with a retry. */
+  if (failed) {
+    return (
+      <div className="mt-4 border-t border-sm-border pt-3 text-sm text-red-warn" role="alert" data-testid={`user-origin-failed-${userId}`}>
+        {t('w2h_origin_failed')}{' '}
+        <button type="button" className="underline font-semibold" onClick={() => setN((x) => x + 1)}>{t('ui_retry')}</button>
+      </div>
+    );
+  }
+  /* Linked by hand in the Prospector (or before migration 102): only that. */
+  if (!h) {
+    if (!linked) return null;
+    return (
+      <div className="mt-4 border-t border-sm-border pt-3 text-sm" data-testid={`user-origin-linked-${userId}`}>
+        <p className="text-[11px] uppercase text-ink-muted font-bold mb-1">{t('w2h_origin_title')}</p>
+        <p className="text-ink text-xs">{t('w2h_origin_hand_linked', { name: linked.name || linked.ref_code || '—', date: fmtD(linked.linked_at) })}</p>
+      </div>
+    );
+  }
+  const res = h.result || {};
+  const changed = res.changed_to || {};
+  const tr = h.trade_request;
+  const label = (k) => (h.trade_labels || {})[k] || (tr?.labels || {})[k] || k;
+  return (
+    <div className="mt-4 border-t border-sm-border pt-3 text-sm" data-testid={`user-origin-${userId}`}>
+      <p className="text-[11px] uppercase text-ink-muted font-bold mb-2">{t('w2h_origin_title')}</p>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_campaign')}</p>
+          <p className="text-ink">{h.campaign ? `${h.campaign.code} · ${h.campaign.name}` : t('w2h_origin_no_campaign')}</p></div>
+        <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_prospect')}</p>
+          <p className="text-ink">{h.prospect ? h.prospect.name : (h.prospect_ref || '—')}</p></div>
+        <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_invited')}</p>
+          <p className="text-ink text-xs">{fmtD(h.invite_created_at)}</p></div>
+        <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_linked')}</p>
+          <p className="text-ink text-xs">{fmtD(h.linked_at)}</p></div>
+        <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_demo')}</p>
+          <p className="text-ink text-xs">{h.demo ? `${h.demo.title || '—'}${h.demo.kept ? ` · ${t('w2h_origin_demo_kept')}` : ''}` : '—'}</p></div>
+        <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_trades')}</p>
+          <p className="text-ink text-xs">{h.trades?.length ? h.trades.map(label).join(', ') : '—'}
+            {tr ? ` · ${t(`w2h_trade_req_${tr.status}`)}` : ''}</p></div>
+      </div>
+      <table className="mt-3 text-xs" data-testid={`user-origin-prefill-${userId}`}>
+        <tbody>
+          {RESULT_KEYS.filter((k) => h.prefill?.[k]).map((k) => (
+            <tr key={k}>
+              <td className="pr-3 text-ink-muted">{t(`w2h_field_${k}`)}</td>
+              <td className="pr-3 text-ink">{h.prefill[k]}{changed[k] ? ` → ${changed[k]}` : ''}</td>
+              <td className="font-semibold">{h.confirmed_at ? t(`w2h_res_${res[k] || 'unconfirmed'}`) : t('w2h_res_open')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

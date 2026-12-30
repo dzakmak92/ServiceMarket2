@@ -74,6 +74,9 @@ function buildProPayload(form, cats, langs) {
   return {
     business_name: form.business_name,
     tagline: form.tagline,
+    /* Migration 102: pre-filled from an invite and confirmed at onboarding;
+       editable and removable here ("" removes it). */
+    website: form.website.trim(),
     description: form.description,
     hourly_rate: form.hourly_rate ? Number(form.hourly_rate) : 0,
     years_experience: form.years_experience ? parseInt(form.years_experience) : 0,
@@ -127,7 +130,7 @@ export default function ProSettingsPage() {
   const [proProfile, setProProfile] = useState(null);
   const [userForm, setUserForm] = useState({ name: '', phone: '', city: '', lang: 'en' });
   const [proForm, setProForm] = useState({
-    business_name: '', tagline: '', description: '', hourly_rate: '',
+    business_name: '', tagline: '', website: '', description: '', hourly_rate: '',
     years_experience: '', service_areas: '',
     is_kleinunternehmer: false,
     bank_account_holder: '', bank_iban: '', bank_bic: '', bank_name: '',
@@ -187,6 +190,7 @@ export default function ProSettingsPage() {
       const nextForm = {
         business_name: p.business_name || '',
         tagline: p.tagline || '',
+        website: p.website || '',
         description: p.description || '',
         hourly_rate: p.hourly_rate || '',
         years_experience: p.years_experience || '',
@@ -448,6 +452,13 @@ export default function ProSettingsPage() {
                 <Field label={t('settings_tagline')} htmlFor="rse-tagline">
                   <input id="rse-tagline" value={proForm.tagline} onChange={setPro('tagline')}
                          className="sm-input" placeholder={t('settings_tagline_placeholder')} />
+                </Field>
+                <Field label={t('w2h_website')} htmlFor="rse-website">
+                  <input id="rse-website" value={proForm.website} onChange={setPro('website')} inputMode="url" maxLength={500}
+                         className="sm-input" placeholder="www.beispiel.at" data-testid="settings-website" />
+                  {proForm.website.trim() && (/\s/.test(proForm.website.trim()) || !proForm.website.includes('.')) && (
+                    <p className="text-[11.5px] text-red-warn mt-1">{t('w2h_website_bad')}</p>
+                  )}
                 </Field>
                 <Field label={t('settings_about_me')} htmlFor="rse-description" span="full">
                   <textarea id="rse-description" value={proForm.description} onChange={setPro('description')}

@@ -833,3 +833,6 @@
 .okamp .okrules {margin-top:14px}
 .okamp .okrules .endl {display:flex;flex-direction:column;gap:10px}
 .okamp .okrules .check small {display:block;color:var(--ink-2);font-size:12px;line-height:16px;margin-top:2px}
+/* Recipient status cell: several tags and the invite button wrap onto a second line instead of being cut off. */
+.okamp .tbl td.wrap.tags { display: table-cell; }
+.okamp .tbl td.wrap.tags > * { display: inline-flex; vertical-align: middle; margin: 2px 4px 2px 0; }

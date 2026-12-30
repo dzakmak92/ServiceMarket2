@@ -54,7 +54,7 @@ EDITABLE = {
     "business_address", "business_postal_code", "business_city",
     "business_country", "bank_account_holder", "bank_iban", "bank_bic",
     "bank_name", "service_center_lat", "service_center_lng",
-    "service_radius_km",
+    "service_radius_km", "website",
 }
 
 LOGO_BUCKET = storage.BUCKET_LOGOS
@@ -80,6 +80,21 @@ def clean_vat_id(v: Optional[str]) -> Optional[str]:
             "ATU12345678 oder DE123456789. (A VAT ID starts with its "
             "country code.)")
     return clean
+
+
+def clean_website(v: Optional[str]) -> Optional[str]:
+    """The business's own website (migration 102): no spaces, at least one
+    dot. Blank stays blank (Settings clears the field with it). Shared with
+    onboarding (routes/auth_routes.OnboardingIn)."""
+    if v is None:
+        return v
+    v = v.strip()
+    if v and (any(ch.isspace() for ch in v) or "." not in v):
+        raise PydanticCustomError(
+            "website_format",
+            "Bitte eine Website-Adresse wie www.beispiel.at eingeben oder leer lassen. "
+            "(Not a website address.)")
+    return v
 
 
 class ProfilePatch(BaseModel):
@@ -115,6 +130,9 @@ class ProfilePatch(BaseModel):
     service_center_lat: Optional[float] = Field(default=None, ge=-90, le=90)
     service_center_lng: Optional[float] = Field(default=None, ge=-180, le=180)
     service_radius_km: Optional[int] = Field(default=None, ge=0, le=500)
+    # The website pre-filled from an invite and confirmed at onboarding
+    # (migration 102); editable and removable here. "" removes it.
+    website: Optional[str] = Field(default=None, max_length=500)
 
     # Not a column. True when the pro confirmed the Kleinunternehmer answer
     # as it stands (Settings' "Steuerstatus bestätigen"); sending
@@ -131,6 +149,11 @@ class ProfilePatch(BaseModel):
     @classmethod
     def _tax_number(cls, v: Optional[str]) -> Optional[str]:
         return v.strip()[:40] if v is not None else v
+
+    @field_validator("website")
+    @classmethod
+    def _website(cls, v: Optional[str]) -> Optional[str]:
+        return clean_website(v)
 
     @field_validator("business_name", "business_address")
     @classmethod
@@ -223,6 +246,8 @@ async def get_pro_profile(user: dict = Depends(get_current_user)):
 async def patch_pro_profile(body: ProfilePatch, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     data = {k: v for k, v in body.model_dump(exclude_none=True).items() if k in EDITABLE}
+    if "website" in data:
+        data["website"] = data["website"] or None
     # Answering the Kleinunternehmer question, by changing the switch or by
     # confirming it as it is, records when (migration 097). Settings sends
     # only changed fields, hence the separate confirm flag.
@@ -622,19 +647,34 @@ async def my_trades(user: dict = Depends(get_current_user)):
 
 @router.post("/trades/initial")
 async def choose_trades(body: InitialTradesIn, user: dict = Depends(get_current_user)):
-    """The first choice, for a business that never named a trade. Once."""
+    """The first choice, for a business that never named a trade. Once.
+
+    An account opened through an invite (migration 102): a trade its invite
+    took from the prospect is not switched on here either, the same as at
+    onboarding; it goes into a request (source 'invite') the admin decides,
+    and the admins are told."""
+    from services import prospect_sales
     pro_id = await require_pro_id(user)
     chosen = _catalogue_trades(body.trades)
     if not chosen:
         raise HTTPException(422, "Bitte mindestens ein Gewerk wählen.")
-    cats = await pg.fetchval("select service_categories from pro_profiles where id = $1", pro_id)
-    done = await pg.fetchval(
-        "update pro_profiles set enabled_trades = $2, service_categories = $3, updated_at = now() "
-        "where id = $1 and enabled_trades is null returning id",
-        pro_id, chosen, trades.categories_for(chosen, cats))
-    if not done:
-        raise HTTPException(409, "Ihr Gewerk ist bereits festgelegt. Eine Änderung beantragen "
-                                 "Sie mit Ihrem Gewerbeschein.")
+    pending: list[str] = []
+    async with pg.transaction() as con:
+        cats = await con.fetchval(
+            "select service_categories from pro_profiles where id = $1 and enabled_trades is null for update", pro_id)
+        offered = await prospect_sales.invite_trades(con, user["id"])
+        own, pending = prospect_sales.split_trades(chosen, offered or [])
+        done = await con.fetchval(
+            "update pro_profiles set enabled_trades = $2, service_categories = $3, updated_at = now() "
+            "where id = $1 and enabled_trades is null returning id",
+            pro_id, own, trades.categories_for(own, cats))
+        if not done:
+            raise HTTPException(409, "Ihr Gewerk ist bereits festgelegt. Eine Änderung beantragen "
+                                     "Sie mit Ihrem Gewerbeschein.")
+        if pending:
+            await prospect_sales.request_invite_trades(con, pro_id, own, pending)
+    if pending:
+        await prospect_sales.notify_invite_trade(pg, user["id"], pending)
     return await my_trades(user)
 
 

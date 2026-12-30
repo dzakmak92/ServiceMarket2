@@ -46,6 +46,8 @@ a supported state.
 | `RESEND_API_KEY` | Resend API key | — | **Required for password reset.** Without a mailer no reset mail is sent and a locked-out user cannot get back in — see below |
 | `MAIL_FROM` | `no-reply@your-domain.at` | `no-reply@servicemarket.at` | Must be a domain verified with your mail provider |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_STARTTLS` | *(alternative to Resend)* | port `587`, STARTTLS on | Used only when `RESEND_API_KEY` is unset |
+| `RESEND_WEBHOOK_SECRET` | the signing secret Resend shows for the webhook (`whsec_…`) | — | Bounces and spam complaints for documents sent by the platform (see "Documents sent by the platform" below). Unset, `/api/webhook/resend` answers 503 and accepts nothing |
+| `DOC_MAIL_MAX_PER_HOUR` | integer | `30` | How many quotes, invoices and reminders one business may send by e-mail per hour (every attempt counts, failed ones too) |
 | `PRIVACY_NOTIFY_EMAIL` | comma-separated addresses | the admin list | Who is mailed when a data-subject request arrives |
 | `DB_POOL_MIN` / `DB_POOL_MAX` | integers | `0` / `3` | Connections per function instance. None idle, because an instance can sit frozen and the pooler counts open clients; a few rather than one, because one serialised overlapping requests. Raise `DB_POOL_MAX` only with the pooler's client limit in mind (instances × max) |
 | `DB_ACQUIRE_TIMEOUT` | seconds | `10` | How long a request waits for a free connection before answering 503 with `Retry-After` |
@@ -337,6 +339,197 @@ work), and the three new routes (verify, resend, confirm prices) fail.
   custom code on its own host needs that host listed under Websites; a
   sandboxed frame (`Origin: null`) is refused with 403 `origin_opaque`
   before anything is stored (see `routes/site_open_routes.py`).
+
+## Documents sent by the platform: "Per E-Mail senden", delivery log
+
+Migration **101** (`101_document_deliveries.sql`) adds `document_deliveries`
+(RLS-closed). Apply it with the deploy; until it has run the new routes
+fail and the dunning list and data export carry no mail entries, nothing
+else changes.
+
+- **What can be sent**: a quote once it is with the customer (sent, viewed,
+  negotiating, accepted), an issued invoice (also Storno, Schluss- and
+  Abschlagsrechnung, Rechnungskorrektur) and a payment reminder (the level
+  the ladder allows, only once the invoice is overdue). The PDF is the same
+  one the download serves (an issued invoice's archived PDF; a reminder
+  carries the invoice PDF). The text is German, editable, with the portal
+  link where the job has one; a fixed footer says the mail is sent through
+  ServiceMarket on behalf of the business and where replies go. "Vorschau"
+  shows exactly what goes out.
+- **Sender**: From is `MAIL_FROM` with the business name as display name;
+  Reply-To is the business's login address, only when it is confirmed.
+- **Refused** (409/503, with a code and a German sentence) when the business
+  has not confirmed its address (`not_confirmed`), the customer has no
+  e-mail address or was deleted (`no_customer_email`), no mailer is
+  configured (`mailer_off`), the document is a draft (`wrong_state`), the
+  invoice was cancelled by a Storno (`cancelled`: mail the Storno instead),
+  or the reminder is not due (`not_due`, `reminder_refused`). Per business: one send at a
+  time per document (`in_flight`), `DOC_MAIL_MAX_PER_HOUR` per hour
+  (`rate_limited`, 429).
+- **Double click**: each press of "Jetzt senden" carries a key; the same key
+  sends once and answers the first log row. Sending again is a new press
+  and a new row. "Bearbeiten" in the dialog takes a new key, and a known key
+  that comes back with another subject or text is refused (`key_reused`),
+  so an edited message is never answered as a duplicate of the old one.
+- **Order of the checks**: refusals, then the in-flight and hourly checks,
+  then the PDF. A PDF that cannot be rendered is logged as `failed`
+  (`pdf: <error>`) and nothing is sent.
+- **Rows that stay 'sending'**: a row leaves `sending` in a finally block,
+  also when the request is cancelled (then `unclear`, error `interrupted`).
+  A row still `sending` after 2 minutes (the process died) reads `unclear`
+  in the log and on the dunning list, and the business's next send turns
+  it into `unclear` in the table.
+- **Delivery log**: who sent what to which address, when and with what
+  result (`sent`, `failed` with a short reason, `unclear` when the provider
+  did not answer in time, then `delivered`, `bounced`, `complained` from the
+  webhook). Shown on the quote, the invoice and the dunning list ("Gesendet
+  am … an …"). It is part of the data export (`document_deliveries`) and is
+  deleted with the account by the erasure job. A mailed reminder is also
+  recorded on the ladder (channel `email`).
+- **Plans**: sending and previewing existing documents is never limited
+  (`NEVER_LIMITED` in `services/plans.py`).
+- **Bounces (Resend)**: in Resend, add a webhook to
+  `https://<your-domain>/api/webhook/resend` for `email.delivered`,
+  `email.bounced`, `email.complained`, `email.failed` (and
+  `email.delivery_delayed` if wanted), and put its signing secret into
+  `RESEND_WEBHOOK_SECRET`. An event that matches no row while some
+  document mail is between Resend's answer and its stored id (a `sending`
+  row younger than a minute) is answered 409, so Resend retries it; other
+  unmatched events get 200. The
+  signature (`svix-id`, `svix-timestamp`, `svix-signature`, 5 minutes
+  tolerance) is checked before anything is read; a delivered event never
+  overrides a bounce or complaint already recorded. Only the bounce type is
+  stored, not the provider's message.
+- **Bounces (SMTP)**: not available. With `SMTP_HOST` instead of Resend the
+  log records what the SMTP server answered at send time (accepted, or
+  refused with the reason); a bounce that arrives later as a mail in the
+  sender's mailbox is not read. The log then says "gesendet", which means
+  "accepted by the server", not "delivered".
+- **Message ids**: Resend's id is stored (`provider_message_id`) and matched
+  by the webhook; with SMTP the `Message-ID` header the platform set is
+  stored. No `List-Unsubscribe` header is set on documents (they are not
+  marketing). Campaign e-mails carry `List-Unsubscribe: <objection link>`
+  (the recipient's `/v/<code>/stop` page, the link in their footer); no
+  `List-Unsubscribe-Post`, because that page asks before it erases.
+- **Reminder PDF**: a mailed payment reminder attaches the invoice's PDF
+  and carries the reminder text in the mail; there is no separate
+  Mahnung document.
+
+## Websites: customer sites registry and minutes log
+
+Migration **103** (`103_customer_sites.sql`) adds four admin-only tables
+(`customer_sites`, `customer_site_entries`, `customer_site_months`,
+`customer_site_dns_history`; RLS on, anon and authenticated revoked). Apply it with the deploy. Code that is live
+before 103 has run keeps the Prospector and the nightly demo purge working
+as before (the registry clause of the demo exemption is added only once the
+table exists, `prospect_sales.sites_ready`); the Websites pages and
+`/api/owner/sites` fail until it has run.
+
+- **Owner menu → Websites** (`/owner/websites`, `require_admin` on every
+  route, 403 for a tradesperson): one row per customer site with the
+  business (account) and/or the Prospector business and demo, status
+  (geplant, in Arbeit, live, pausiert, beendet), host, domain, who holds the
+  domain and the DNS (Kunde, ServiceMarket, Dritte), the DNS records before
+  any change (free text with the time it was noted; records already noted
+  are replaced only when that is ticked, and the earlier text stays in the
+  site's DNS history), version, go-live and end date, notes.
+- **Demo purge**: a prospect with a site in the registry keeps its demos
+  past the 60 days, like a prospect linked to an account or at "customer".
+  The nightly purge asks the database itself whether the registry exists;
+  if that question fails, the job fails (and runs again the next night)
+  rather than purging without the exemption.
+- **Minutes log**: date, minutes in 15-minute steps, what was changed, who
+  asked, customer approval for paid work. Per month the allowance from the
+  owner catalogue ("… Minuten Änderungen pro Monat") is included in date
+  order; minutes above it are billable only with approval, rounded up to 15
+  minutes and priced at "Website-Änderungen über … Minuten" with the Mein
+  Katalog override. Nothing is priced when the catalogue lacks the allowance
+  or the price.
+- **Abgerechnet**: the owner issues the invoice from their own business in
+  the app and enters its number here. The month then stores a snapshot of
+  what was billed and is locked (API and a trigger); a site with a billed
+  month cannot be deleted, and its business or Prospector business cannot
+  be changed. Only months that have ended (Vienna date) can be billed.
+  "Abrechnung aufheben" reopens a month (for a cancelled invoice). CSV per
+  month for the invoice.
+- **Erasure of a business** (`DELETE /api/me`, nightly erasure job): its
+  sites are found by the business profile or by the Prospector business
+  linked to the account (a site registered before the account existed;
+  linking the account, or finishing onboarding after the link, also fills
+  in the site's business). Its sites without a billed month and every
+  unbilled log entry are deleted. A
+  billed month's entries are kept as the record behind ServiceMarket's own
+  invoice (date, minutes, what was changed, approval; "who asked" is
+  removed), and the kept site loses notes, DNS snapshot, version note and
+  Prospector links. The deletion notice lists this with the invoices rule
+  (7 years, § 132 BAO); have the Steuerberater confirm that period. Nothing
+  deletes it automatically after the period yet (same as invoices).
+- **Erasure of a Prospector business** (Art. 17 in the Prospector, or the
+  objection link of a campaign letter): the same rule for its sites that
+  name no business account. A site that names an account stays that
+  account's and only loses the Prospector link. A kept site without
+  business or Prospector business stays editable.
+- **Open points for the owner** (not decided by the spec): erasing an
+  account ends a live site in the registry (deleted when nothing was
+  billed, else set to "beendet" without its DNS records), although hosting
+  and the domain may outlive the app account; approved but not yet billed
+  work is deleted with the account after the grace period; the allowance
+  applies to every site, whatever the business bought; the business's own
+  data export does not include the registry or the log.
+
+## From prospect to customer: invite, pre-fill, returned letters
+
+Migration **102** (`102_handover.sql`) adds `account_handovers` (RLS-closed),
+`prospects.invite_campaign_id / invite_created_at / letter_returned_at /
+letter_returned_note`, `pro_profiles.website` and
+`trade_change_requests.source` (`business` or `invite`; `licence_ref` may be
+null only for `invite`). It changes no existing row. Number **101** is not
+used on this branch: it belongs to another Wave 2 package, and the runner
+applies files in number order without needing the numbers to be
+contiguous. If 101 is not merged first, 102 still applies on its own (it
+depends only on 094 and earlier). Code that is live before 102 has run
+links an invited account as before (stage trial, no pre-fill, no handover
+row) and the campaign file opens without the new columns.
+
+- **Invites** (Kampagnen › Akte: "Einladung senden", "Einladungslink
+  kopieren"; the row button; the Prospector drawer). Only the hash of a link
+  is stored, so an open link cannot be shown again. While one is open, a new
+  link is made only after the owner confirms (409 `invite_open`, then
+  `?replace=true`); the row button is not offered then. "Einladung senden"
+  follows the rules of every campaign e-mail: only to the address with
+  consent, re-checked against objection and block list right before the send,
+  and only while **E-Mail-Versand für Kampagnen** is on (409 `email_off`
+  otherwise; copy the link instead). A second invite mail to the same
+  business within 10 minutes is refused (409 `invite_recent`).
+- **Sign-up with an invite** links the account (prospect stage customer; a
+  link made by hand in the Prospector still gives trial), ends its row in the
+  invite's campaign as customer and its rows in every other campaign as
+  `ended` (they count no contact, answer or customer there), and stores the
+  pre-fill (name, address, postcode, city, country, phone, website; never a
+  tax, legal or bank field). Onboarding records each field as accepted
+  (confirmed one by one), unconfirmed (sent back unchanged without the
+  confirmation), edited (with the new value) or cleared; the admin sees this
+  under Verwaltung › Benutzer.
+- **The trade taken from the prospect** is not switched on: at onboarding,
+  and also through the first choice in Settings, it becomes a
+  `trade_change_requests` row with source `invite`, decided in Gewerke &
+  Freigaben. Every admin gets a bell notice (and a mail when a mailer is set
+  up) at once; the business sees the waiting trade at the end of the
+  onboarding, in Settings › Gewerk and on the empty Kalkulation screen. Until
+  confirmed the business has no calculator for that trade (owner decision
+  pending: see the hand-over report).
+- **Demos** of a linked or customer prospect are kept past their 60 days
+  (purge exemption) for the website handover and stay visible in the owner's
+  campaign file and the admin view. The public preview link `/v/{code}` still
+  closes after the 60 days.
+- **Rücklauf**: a returned letter stops every later letter and postcard to
+  that business in every campaign until its street, postcode, city or
+  country is corrected in the Prospector, or the owner takes it back
+  ("Rücklauf zurücknehmen", `DELETE /api/prospector/{id}/letter-returned`).
+  Both are logged on the business's timeline.
+- **GDPR**: `account_handovers` is in the Art. 15 export; account erasure
+  deletes the row and clears `pro_profiles.website`; an Art. 17 erasure of
+  the prospect clears the pre-fill copied from it.
 
 ## 2b · The custom domain
 

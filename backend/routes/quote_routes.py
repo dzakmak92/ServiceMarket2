@@ -5,7 +5,6 @@ account: the customer never logs in, so the share token is their credential.
 """
 from __future__ import annotations
 
-import asyncio
 import os
 from datetime import date, datetime
 from typing import Optional
@@ -298,25 +297,9 @@ async def revise(quote_id: str, body: LinesIn, user: dict = Depends(get_current_
 
 
 async def _aufmass_sheets(quote_id: str) -> list[dict]:
-    """Wave E P01: the Aufmaß of each position of this quote, from the
-    position snapshots (migration 087), for the Aufmaßblatt annex. A database
-    without the column yet prints no annex rather than no PDF."""
-    import json as _json
-
-    from services import estimator as _est
-    try:
-        rows = await pg.fetch(
-            "select job_key, trade, position_label, aufmass from job_estimates "
-            "where quote_id = $1 and aufmass is not null order by created_at, id", quote_id)
-    except Exception:  # noqa: BLE001 — annex only
-        return []
-    out = []
-    for r in rows:
-        a = _json.loads(r["aufmass"]) if isinstance(r["aufmass"], str) else (r["aufmass"] or {})
-        job = _est.get_job(r["job_key"]) or {}
-        out.append({**a, "trade": r["trade"], "label": r.get("position_label"),
-                    "job_label": job.get("label_de") or r["job_key"]})
-    return out
+    """Kept for callers of the old name: services/quote_pdf.aufmass_sheets."""
+    from services.quote_pdf import aufmass_sheets
+    return await aufmass_sheets(quote_id)
 
 
 @router.get("/{quote_id}/pdf")
@@ -324,48 +307,14 @@ async def quote_pdf(quote_id: str, request: Request, user: dict = Depends(get_cu
     """The branded Angebot the customer actually receives."""
     from fastapi.responses import Response
 
-    from services.quote_pdf import render_quote_pdf
+    from services.quote_pdf import build_for_pro
 
     pro_id = await require_pro_id(user)
     quote = await repo.get(pro_id, quote_id)
     if not quote:
         raise HTTPException(404, "Quote not found")
-
-    pro = await pg.fetchrow("select * from pro_profiles where id = $1", pro_id)
-    customer = await pg.fetchrow(
-        "select * from customers where id = $1 and pro_id = $2",
-        quote.get("customer_id"), pro_id) \
-        if quote.get("customer_id") else {}
-
-    pro = dict(pro or {})
-    # The letterhead needs a phone number and an e-mail address, which live on
-    # the user, not on the business profile.
-    owner = await pg.fetchrow("select name, email, phone from users where id = $1",
-                              pro.get("user_id")) if pro.get("user_id") else None
-    if owner:
-        pro["contact_person"] = pro.get("contact_person") or owner.get("name")
-        pro["phone"] = pro.get("phone") or owner.get("phone")
-        pro["email"] = pro.get("email") or (str(owner["email"]) if owner.get("email") else None)
-
-    # A QR code to the customer's page, but only once the quote is on it:
-    # the portal lists sent quotes, so a draft's code would open a page that
-    # does not show this offer.
-    portal_url = None
-    if quote.get("share_token") and quote.get("status") in ("sent", "viewed", "negotiating"):
-        base = (os.environ.get("FRONTEND_URL") or str(request.base_url)).rstrip("/")
-        portal_url = f"{base}/p/{quote['share_token']}"
-
-    quote = dict(quote)
-    quote["aufmass_sheets"] = await _aufmass_sheets(quote_id)
-    # The business's logo in the letterhead, when there is one; a missing or
-    # unreadable file leaves the initials badge (pdf_logo never raises).
-    from services import pdf_logo
-    logo = await pdf_logo.load(pro.get("logo_file_id"))
-    # Drawn in a worker thread like the invoice: decoding a logo and laying
-    # out the pages must not hold up the event loop for other requests.
-    pdf = await asyncio.to_thread(render_quote_pdf, quote, pro=pro, customer=dict(customer or {}),
-                                  portal_url=portal_url, logo=logo)
-    name = f"Angebot-{quote.get('quote_number') or quote_id[:8]}.pdf"
+    base = (os.environ.get("FRONTEND_URL") or str(request.base_url)).rstrip("/")
+    pdf, name = await build_for_pro(pro_id, quote, base_url=base)
     return Response(
         content=pdf, media_type="application/pdf",
         # inline: a tradesperson checks it on the phone before sending, and a

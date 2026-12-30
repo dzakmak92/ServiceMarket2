@@ -114,6 +114,10 @@ export default function TradeLockCard({ t, onChanged, onLoaded }) {
   }
 
   const offered = data.offered.map((o) => o.key);
+  /* A trade taken from an invite (migration 102): the business never filed
+     a request with its Gewerbeschein; we confirm it. Worded as that, without
+     the three steps of a request. */
+  const fromInvite = data.pending?.source === 'invite';
   const current = data.enabled.filter((k) => k !== 'folierung');
   const last = data.requests.find((r) => r.status !== 'pending');
   const sameAsNow = picked.length === current.length && picked.every((k) => current.includes(k));
@@ -182,7 +186,7 @@ export default function TradeLockCard({ t, onChanged, onLoaded }) {
             )}
           </div>
 
-          <ol className="grid grid-cols-1 md:grid-cols-3 gap-2.5 mt-4" data-testid="rse-trade-steps">
+          {!fromInvite && <ol className="grid grid-cols-1 md:grid-cols-3 gap-2.5 mt-4" data-testid="rse-trade-steps">
             {steps.map(([h, sub], i) => (
               <li key={h} className="rounded-xl px-3 py-2.5 text-[12.5px] leading-[17px] text-ink-muted" style={boxStyle}>
                 <b className="flex items-center gap-2 text-[13.5px] font-semibold text-ink mb-0.5">
@@ -192,7 +196,7 @@ export default function TradeLockCard({ t, onChanged, onLoaded }) {
                 {t(sub)}
               </li>
             ))}
-          </ol>
+          </ol>}
 
           {data.pending ? (
             <div className="mt-3 rounded-xl px-3.5 py-3 flex flex-wrap items-center gap-3"
@@ -201,11 +205,24 @@ export default function TradeLockCard({ t, onChanged, onLoaded }) {
                 <FileText size={16} />
               </span>
               <div className="flex-1 min-w-[200px]">
-                <p className="text-[14px] font-semibold text-ink">
-                  {t('rse_trade_request_of', { date: fmtDate(data.pending.created_at) })}{' '}
-                  {data.pending.requested_trades.map(label).join(', ')}
-                </p>
-                {data.pending.note && <p className="text-[12.5px] text-ink-muted break-words">{data.pending.note}</p>}
+                {fromInvite ? (
+                  <>
+                    <p className="text-[14px] font-semibold text-ink" data-testid="trade-lock-invite">
+                      {t('w2h_trade_invite_title', {
+                        trades: data.pending.requested_trades.filter((k) => !(data.pending.current_trades || []).includes(k)).map(label).join(', '),
+                      })}
+                    </p>
+                    <p className="text-[12.5px] text-ink-muted break-words">{t('w2h_trade_invite_text')}</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-[14px] font-semibold text-ink">
+                      {t('rse_trade_request_of', { date: fmtDate(data.pending.created_at) })}{' '}
+                      {data.pending.requested_trades.map(label).join(', ')}
+                    </p>
+                    {data.pending.note && <p className="text-[12.5px] text-ink-muted break-words">{data.pending.note}</p>}
+                  </>
+                )}
               </div>
               <span className="inline-flex items-center gap-1.5 h-[24px] px-2 rounded-md text-[12px] font-semibold bg-[#fbebcb] text-[#8a5a10]">
                 <Clock size={13} aria-hidden="true" /> {t('trade_lock_pending')}
@@ -219,7 +236,7 @@ export default function TradeLockCard({ t, onChanged, onLoaded }) {
             <>
               {last && last.status === 'declined' && (
                 <p className="mt-3 text-sm text-red-warn" data-testid="trade-lock-declined">
-                  {t('trade_lock_declined')}{last.decision_note ? `: ${last.decision_note}` : '.'}
+                  {t(last.source === 'invite' ? 'w2h_trade_invite_declined' : 'trade_lock_declined')}{last.decision_note ? `: ${last.decision_note}` : '.'}
                 </p>
               )}
               {last && last.status === 'approved' && (
