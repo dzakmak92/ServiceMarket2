@@ -302,8 +302,9 @@ DATEV, Steuerberater share), notifications, feedback, privacy and
 data-subject rights including the erasure job, the admin panel and the
 Prospector. `/api/health` reports the exact count it mounted.
 
-**Not live:** Stripe. `POST /api/webhook/stripe` is a logged placeholder that
-answers 200 and ignores the event; there is no subscription billing yet.
+**Not live:** Stripe and online payment. There is no payment webhook and no
+pay page (the unused placeholder and page were removed in go-live wave 2);
+there is no subscription billing yet.
 The MongoDB-era modules are gone from `backend/routes/`; what is left of that
 era is in `backend/tools/` (export, import, GridFS move), which
 `.vercelignore` keeps out of the function.
@@ -379,8 +380,8 @@ lives, and how long dumps are kept.
 2. **Import it** — `backend/tools/import_from_mongo.py`.
 3. **Move the GridFS binaries** — `backend/tools/migrate_gridfs.py`.
 4. **Replace `emergentintegrations`** — the real Stripe SDK for payments, a
-   direct LLM SDK for receipt OCR and classification. The Stripe webhook in
-   `api/index.py` is a logged placeholder until then.
+   direct LLM SDK for receipt OCR and classification. A Stripe webhook is
+   added to `api/index.py` with it (there is none until then).
 5. **Port the remaining routes** listed above.
 
 ## Migrations

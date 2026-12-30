@@ -175,7 +175,6 @@ function AppShell() {
     location.pathname.startsWith("/v/") ||
     location.pathname.startsWith("/sub/") ||
     location.pathname.startsWith("/accountant/") ||
-    location.pathname.startsWith("/pay/") ||
     location.pathname.startsWith("/folie/") ||
     location.pathname === "/forgot-password" ||
     location.pathname === "/reset-password" ||
@@ -262,9 +261,6 @@ function AppShell() {
         <Route path="/sub/:subToken" element={<SubContractorPage />} />
         {/* Accountant share view — no auth required */}
         <Route path="/accountant/:token" element={<AccountantSharePage />} />
-        {/* No /pay/:token route: the online payment link has no API behind
-            it, so the page could only fail. PayInvoicePage stays in the tree
-            for when it exists — without the consumer surcharge it promised. */}
         {/* Folierungsrechner für Endkunden: ohne Login, ohne Chrome. */}
         <Route
           path="/feedback"
