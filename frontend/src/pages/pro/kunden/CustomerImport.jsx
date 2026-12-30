@@ -4,7 +4,7 @@ import api, { formatError } from '../../../api/client';
 import { Btn, LINE } from '../arbeit/ui';
 import { Dialog } from './ui';
 import {
-  FIELD_ORDER, REASON_KEY, attentionRows, fileProblem, hasName, rowActionsFor, setColumn, willWrite,
+  FIELD_ORDER, REASON_KEY, attentionRows, fileProblem, hasName, rowActionsFor, setColumn, weakMatchNote, willWrite,
 } from './importLogic';
 
 /* Kunden importieren (W3-DATA). Three steps in one dialog:
@@ -45,7 +45,7 @@ export default function CustomerImport({ t, onClose, onDone }) {
     setBusy(true);
     setError('');
     try {
-      const actions = preview ? rowActionsFor(ch, preview.rows) : {};
+      const actions = rowActionsFor(ch);
       const { data } = await api.post('/api/customers/import/preview', form(map, dup, actions));
       if (my !== seq.current) return;
       setPreview(data);
@@ -55,7 +55,7 @@ export default function CustomerImport({ t, onClose, onDone }) {
     } finally {
       if (my === seq.current) setBusy(false);
     }
-  }, [file, form, preview]);
+  }, [file, form]);
 
   // A new file: read it with the server's own suggestion.
   useEffect(() => {
@@ -96,7 +96,7 @@ export default function CustomerImport({ t, onClose, onDone }) {
     setBusy(true);
     setError('');
     try {
-      const actions = rowActionsFor(choices, preview.rows);
+      const actions = rowActionsFor(choices);
       const { data } = await api.post('/api/customers/import', form(mapping, onDup, actions));
       setResult(data);
       if (onDone) onDone(data);
@@ -193,6 +193,9 @@ export default function CustomerImport({ t, onClose, onDone }) {
                   {(s.duplicates > 0 || s.file_duplicates > 0) && (
                     <span className="text-ink-muted">{t('w3d_imp_sum_dups', { d: s.duplicates, f: s.file_duplicates })}</span>
                   )}
+                  {s.needs_choice > 0 && (
+                    <span className="text-amber-text">{t('w3d_imp_sum_choice', { n: s.needs_choice })}</span>
+                  )}
                 </div>
               )}
 
@@ -223,6 +226,19 @@ export default function CustomerImport({ t, onClose, onDone }) {
                           {r.conflicts?.length > 0 && ` · ${t('w3d_imp_conflicts', { f: r.conflicts.map((f) => t(`w3d_imp_f_${f}`)).join(', ') })}`}
                         </span>
                       )}
+                      {(() => {
+                        const note = weakMatchNote(r);
+                        if (!note || choices[r.row]) return null;
+                        return (
+                          <span className="text-amber-text" data-testid={`customer-import-weak-${r.row}`}>
+                            {t(note.key, {
+                              file: r.record?.name || '–',
+                              name: note.name,
+                              f: note.fields.map((f) => t(`w3d_imp_f_${f}`)).join(', '),
+                            })}
+                          </span>
+                        );
+                      })()}
                       {r.file_duplicate_of && <span className="text-ink-muted">{t('w3d_imp_file_dup', { n: r.file_duplicate_of })}</span>}
                       {r.warnings?.length > 0 && <span className="text-amber-text">{r.warnings.join(' · ')}</span>}
                     </div>

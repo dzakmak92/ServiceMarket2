@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {
   MAX_BYTES, FIELD_ORDER, setColumn, hasName, fileProblem, attentionRows, rowActionsFor, willWrite, REASON_KEY,
+  weakMatchNote,
 } from './importLogic.js';
 
 let n = 0;
@@ -42,11 +43,26 @@ ok('rows to look at: refused, duplicates, chosen', () => {
   assert.deepEqual(attentionRows(null), []);
 });
 
-ok('every choice for a row in the file is sent, even the default', () => {
-  const rows = [{ row: 2 }, { row: 3 }];
-  assert.deepEqual(rowActionsFor({ 2: 'create', 3: 'skip', 9: 'merge' }, rows), { 2: 'create', 3: 'skip' });
-  assert.deepEqual(rowActionsFor({}, rows), {});
-  assert.deepEqual(rowActionsFor({ 2: '' }, rows), {});
+ok('every choice is sent, even the default and rows outside the listed ones', () => {
+  // The preview lists at most 1,000 rows; row 2502 was chosen earlier.
+  assert.deepEqual(rowActionsFor({ 2: 'create', 3: 'skip', 2502: 'create' }),
+    { 2: 'create', 3: 'skip', 2502: 'create' });
+  assert.deepEqual(rowActionsFor({}), {});
+  assert.deepEqual(rowActionsFor({ 2: '' }), {});
+  assert.deepEqual(rowActionsFor(null), {});
+});
+
+ok('a weak match says why it waits for a choice', () => {
+  assert.equal(weakMatchNote({ match: { name: 'X' }, needs_choice: false }), null);
+  assert.equal(weakMatchNote({ needs_choice: true }), null);
+  assert.deepEqual(
+    weakMatchNote({ match: { name: 'Hausverwaltung Müller GmbH' }, needs_choice: true, name_differs: true,
+      identity_conflicts: ['name'] }),
+    { key: 'w3d_imp_weak_name', name: 'Hausverwaltung Müller GmbH', fields: [] });
+  assert.deepEqual(
+    weakMatchNote({ match: { name: 'Maria Huber', company_name: null }, needs_choice: true, name_differs: false,
+      identity_conflicts: ['email'] }),
+    { key: 'w3d_imp_weak_fields', name: 'Maria Huber', fields: ['email'] });
 });
 
 ok('what the import writes', () => {

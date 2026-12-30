@@ -44,17 +44,31 @@ export function attentionRows(rows, choices = {}) {
     .sort((a, b) => a.row - b.row);
 }
 
-/** The per-row choices to send: every one the pro made for a row that is in
-    the file. A choice equal to today's default is still sent, because the
-    default can move (a row chosen as "create" is no longer an in-file
-    duplicate, and would fall back to "skip" without it). */
-export function rowActionsFor(choices, rows) {
-  const present = new Set((rows || []).map((r) => String(r.row)));
+/** The per-row choices to send: every one the pro made. Not filtered by
+    the rows of the latest preview: that lists at most 1,000 rows, and a
+    choice for a row outside it would be dropped, so the import would differ
+    from the dry run (the server ignores rows the file does not have). A
+    choice equal to today's default is still sent, because the default can
+    move (a row chosen as "create" is no longer an in-file duplicate, and
+    would fall back to "skip" without it). */
+export function rowActionsFor(choices) {
   const out = {};
   Object.entries(choices || {}).forEach(([row, c]) => {
-    if (c && present.has(String(row))) out[row] = c;
+    if (c) out[row] = c;
   });
   return out;
+}
+
+/** The note for a duplicate the server would not merge on its own: the
+    match is weak (one shared phone number, say) or the row contradicts the
+    stored customer. Null when there is nothing to say. */
+export function weakMatchNote(r) {
+  if (!r || !r.match || !r.needs_choice) return null;
+  return {
+    key: r.name_differs ? 'w3d_imp_weak_name' : 'w3d_imp_weak_fields',
+    name: r.match.company_name || r.match.name || '',
+    fields: (r.identity_conflicts || []).filter((f) => f !== 'name'),
+  };
 }
 
 /** What the import will do, from the preview summary. */
