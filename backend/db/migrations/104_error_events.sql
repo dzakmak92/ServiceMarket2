@@ -19,17 +19,30 @@
 --    only callers outside the backend are the Prospector tools
 --    (backend/tools/prospector/source.py, webscore.py, retry.py), which
 --    call prospector_ingest, prospector_web_batch, prospector_retry_batch
---    and prospector_web_update with the anon key; those four check their
---    own secret (migration 074). Every other function here is called only
---    by the backend, which connects as the owner of the functions (owners
---    keep EXECUTE whatever is revoked), or fires as a trigger (no EXECUTE
---    check at fire time). So: EXECUTE is revoked from PUBLIC, anon and
---    authenticated on every function in `public` that does not belong to
---    an extension; the four Prospector RPCs are granted to anon again, and
---    to anon only. Future functions created by this role no longer get
---    EXECUTE for PUBLIC, anon and authenticated by default; one that must
---    be callable through PostgREST is granted in its own migration.
+--    and prospector_web_update with the anon key. Every other function here
+--    is called only by the backend, which connects as the owner of the
+--    functions (owners keep EXECUTE whatever is revoked), or fires as a
+--    trigger (no EXECUTE check at fire time).
 --
+--    Production's four Prospector RPCs are its own (074 created its
+--    reconstructions only where none existed), and their definitions are
+--    not in the repo. A revoke is safe for them only when each one runs as
+--    its owner (SECURITY DEFINER) and that owner is the role running this
+--    migration: then whatever they call in `public` is called by its owner.
+--    So that is checked first. If any of the four that exists is SECURITY
+--    INVOKER or belongs to another role, NOTHING in this section is changed
+--    and a NOTICE names it (DEPLOY.md, "Anon RPC clean-up", says what to do).
+--
+--    Otherwise: EXECUTE is revoked from PUBLIC, anon and authenticated on
+--    every function in `public` that this role owns and that does not
+--    belong to an extension (functions of other roles are left alone: their
+--    callers are unknown here); the four Prospector RPCs are granted to anon
+--    again, and to anon only. New functions created by this role no longer
+--    get EXECUTE for PUBLIC by default, IN EVERY SCHEMA (PostgreSQL has no
+--    per-schema revoke of the global PUBLIC default), and no longer get it
+--    for anon and authenticated in `public`; one that must be callable
+--    through PostgREST is granted in its own migration.
+
 -- 3. Declined enquiries: an index for the nightly declined_enquiries job,
 --    which deletes them DECLINED_ENQUIRY_RETENTION_DAYS after the decline
 --    (unset: kept, the job does nothing; services/retention.py).
@@ -84,13 +97,31 @@ declare
                                'prospector_retry_batch', 'prospector_web_update'];
   has_anon boolean := exists (select 1 from pg_roles where rolname = 'anon');
   has_auth boolean := exists (select 1 from pg_roles where rolname = 'authenticated');
+  unsafe text;
 begin
+  select string_agg(format('%s (%s, owner %s)', p.oid::regprocedure,
+                           case when p.prosecdef then 'security definer' else 'security invoker' end,
+                           pg_get_userbyid(p.proowner)), '; ')
+    into unsafe
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public'
+     and p.proname = any(rpc)
+     and (not p.prosecdef or p.proowner <> (select oid from pg_roles where rolname = current_user));
+  if unsafe is not null then
+    raise notice '104: anon RPC clean-up SKIPPED, nothing revoked: % (each Prospector RPC must be '
+                 'SECURITY DEFINER and owned by %; see DEPLOY.md, "Anon RPC clean-up")',
+                 unsafe, current_user;
+    return;
+  end if;
+
   for f in
     select p.oid::regprocedure::text as sig, p.proname::text as name
       from pg_proc p
       join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public'
        and p.prokind = 'f'
+       and p.proowner = (select oid from pg_roles where rolname = current_user)
        and not exists (select 1 from pg_depend d
                         where d.classid = 'pg_proc'::regclass and d.objid = p.oid
                           and d.deptype = 'e')
@@ -107,8 +138,10 @@ begin
     end if;
   end loop;
 
-  -- Per-schema defaults can only add to the global ones, so PUBLIC's
-  -- EXECUTE on new functions is taken off globally (for this role).
+  -- Global for this role, in every schema: a per-schema default can only
+  -- add to the global one, so PUBLIC's EXECUTE cannot be taken off for
+  -- `public` alone. An extension this role creates later gets no PUBLIC
+  -- EXECUTE on its functions either; grant it in that migration if needed.
   execute 'alter default privileges revoke execute on functions from public';
   if has_anon then
     execute 'alter default privileges in schema public revoke execute on functions from anon';
@@ -117,6 +150,7 @@ begin
     execute 'alter default privileges in schema public revoke execute on functions from authenticated';
   end if;
 end $$;
+-- end of the anon RPC clean-up
 
 -- 3. Declined enquiries, for the retention job.
 create index if not exists jobs_lead_declined_idx on jobs (lead_declined_at)
