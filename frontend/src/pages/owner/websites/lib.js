@@ -75,14 +75,23 @@ export function todayIso(now = new Date()) {
   return `${g('year')}-${g('month')}-${g('day')}`;
 }
 
-/* What a month still needs before it can be marked "abgerechnet". */
-export function billBlockers(m) {
+/* What a month still needs before it can be marked "abgerechnet". The
+   running month (Vienna) is billed only after it ended: a billed month takes
+   no more entries. */
+export function billBlockers(m, today = todayIso()) {
   if (!m || m.billed) return [];
   const out = [];
+  if (m.month && m.month >= String(today).slice(0, 7)) out.push('running');
   if (m.problems?.length) out.push('catalogue');
   if (!m.total_minutes) out.push('empty');
   return out;
 }
+
+export const BLOCKER_TEXT = {
+  running: 'Der laufende Monat wird erst nach seinem Ende abgerechnet',
+  catalogue: 'Katalog unvollständig',
+  empty: 'Keine Einträge',
+};
 
 export function errText(e) {
   const det = e?.response?.data?.detail;

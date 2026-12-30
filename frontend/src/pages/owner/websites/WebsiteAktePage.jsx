@@ -5,7 +5,7 @@ import { ChevronLeft, Download, Lock, Pencil, Plus, Trash2, Unlock } from 'lucid
 import api from '../../../api/client';
 import { Empty, Field, Modal, Tag, VStrip } from '../kampagnen/parts';
 import {
-  API, ENTRY_STATE, HOLDER, MINUTE_STEPS, STATUS, billBlockers, errText, euro, fmtDate, minutesLabel, monthLabel,
+  API, BLOCKER_TEXT, ENTRY_STATE, HOLDER, MINUTE_STEPS, STATUS, billBlockers, errText, euro, fmtDate, minutesLabel, monthLabel,
   todayIso,
 } from './lib';
 import SiteDialog, { DnsDialog } from './SiteDialog';
@@ -76,7 +76,7 @@ export default function WebsiteAktePage() {
           {d.months.map((m) => (
             <Month key={m.month} m={m} site={s}
               onEdit={(e) => setEntry(e)} onBill={() => setBilling(m)}
-              onUnbill={() => window.confirm(`Abrechnung für ${monthLabel(m.month)} aufheben? Die Einträge sind danach wieder änderbar.`)
+              onUnbill={() => window.confirm(`Abrechnung für ${monthLabel(m.month)} aufheben (etwa nach einem Storno)? Die Einträge sind danach wieder änderbar.`)
                 && act(() => api.delete(`${API}/${s.id}/months/${m.month}/bill`))}
               onApprove={(e, v) => act(() => api.patch(`${API}/${s.id}/entries/${e.id}`, { approved: v }))}
               onDelete={(e) => window.confirm('Eintrag löschen?') && act(() => api.delete(`${API}/${s.id}/entries/${e.id}`))} />
@@ -107,6 +107,17 @@ export default function WebsiteAktePage() {
               <><pre className="owebs-pre">{s.dns_snapshot}</pre>
                 <p className="cap">festgehalten {fmtDate(s.dns_snapshot_at)}</p></>
             ) : <p className="okwarn">Noch nicht erfasst. Vor jeder DNS-Änderung MX, SPF, DKIM und DMARC festhalten.</p>}
+            {d.dns_history?.length > 0 && (
+              <details className="owebs-hist" data-testid="dns-history">
+                <summary>Frühere Stände ({d.dns_history.length})</summary>
+                {d.dns_history.map((h) => (
+                  <div key={`${h.replaced_at}${h.snapshot.length}`}>
+                    <p className="cap">festgehalten {fmtDate(h.taken_at)}, ersetzt {fmtDate(h.replaced_at)}{h.replaced_by_name ? ` von ${h.replaced_by_name}` : ''}</p>
+                    <pre className="owebs-pre">{h.snapshot}</pre>
+                  </div>
+                ))}
+              </details>
+            )}
           </div>
           <button type="button" className="btn quiet sm" onClick={del} data-testid="site-delete"><Trash2 className="i s16" />Website löschen</button>
         </aside>
@@ -139,7 +150,7 @@ function Month({ m, site, onEdit, onBill, onUnbill, onApprove, onDelete }) {
           {locked
             ? <button type="button" className="btn quiet sm" onClick={onUnbill} data-testid={`unbill-${m.month}`}><Unlock className="i s16" />Abrechnung aufheben</button>
             : <button type="button" className="btn secondary sm" onClick={onBill} disabled={blockers.length > 0} data-testid={`bill-${m.month}`}
-              title={blockers.includes('empty') ? 'Keine Einträge' : blockers.includes('catalogue') ? 'Katalog unvollständig' : ''}>
+              title={blockers.map((b) => BLOCKER_TEXT[b]).join(' · ')}>
               <Lock className="i s16" />Als abgerechnet markieren</button>}
         </div>
       </div>
@@ -232,7 +243,7 @@ function BillDialog({ site, m, onClose, onSaved }) {
   };
   return (
     <Modal title={`${monthLabel(m.month)} als abgerechnet markieren`} onClose={onClose} testid="bill-dialog"
-      sub="Die Rechnung stellen Sie aus Ihrem eigenen Betrieb in der App aus; hier tragen Sie deren Nummer ein. Danach ist der Monat gesperrt."
+      sub="Die Rechnung stellen Sie aus Ihrem eigenen Betrieb in der App aus; hier tragen Sie deren Nummer ein. Solange der Monat abgerechnet ist, lassen sich seine Einträge nicht ändern; „Abrechnung aufheben“ öffnet ihn wieder (etwa nach einem Storno)."
       foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
         <button type="button" className="btn primary" onClick={save} disabled={busy || !no.trim() || !ok} data-testid="bill-save">Abgerechnet</button></>}>
       <div className="okform">
@@ -240,7 +251,7 @@ function BillDialog({ site, m, onClose, onSaved }) {
         <Field label="Rechnungsnummer" htmlFor="bl-n"><input id="bl-n" value={no} maxLength={60} onChange={(e) => setNo(e.target.value)} data-testid="bill-no" /></Field>
         {accept && (
           <label className="check"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} data-testid="bill-accept" />
-            <span>{minutesLabel(m.unapproved_minutes)} ohne Freigabe des Kunden werden nicht abgerechnet und lassen sich danach nicht mehr nachholen.</span></label>
+            <span>{minutesLabel(m.unapproved_minutes)} ohne Freigabe des Kunden werden nicht abgerechnet. Sie bleiben unberechnet, solange der Monat abgerechnet ist; nachholen geht nur, wenn Sie die Abrechnung aufheben.</span></label>
         )}
       </div>
     </Modal>

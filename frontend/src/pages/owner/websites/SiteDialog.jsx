@@ -69,6 +69,12 @@ export default function SiteDialog({ site, onClose, onSaved }) {
     } catch (e) { toast.error(errText(e)); setBusy(false); }
   };
 
+  // A business or Prospector business is needed for a new site or a changed
+  // link. A kept site whose business was erased has neither and stays
+  // editable.
+  const linksChanged = !site || (f.pro_id || null) !== (site.pro_id || null)
+    || (f.prospect_id || null) !== (site.prospect_id || null);
+
   const holderSel = (k, id) => (
     <select id={id} value={f[k]} onChange={set(k)}>
       <option value="">unbekannt</option>
@@ -81,7 +87,7 @@ export default function SiteDialog({ site, onClose, onSaved }) {
       sub="Für welchen Betrieb, wo sie läuft und wem Domain und DNS gehören."
       foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
         <button type="button" className="btn primary" onClick={save} data-testid="site-save"
-          disabled={busy || (!f.pro_id && !f.prospect_id)}>{site ? 'Speichern' : 'Anlegen'}</button></>}>
+          disabled={busy || (!f.pro_id && !f.prospect_id && linksChanged)}>{site ? 'Speichern' : 'Anlegen'}</button></>}>
       <div className="okform">
         <Field label="Betrieb oder Prospector-Betrieb suchen" htmlFor="sd-q"
           hint="Ein Konto (Betrieb) und/oder der Betrieb aus dem Prospector, dem die Website verkauft wurde. Ein Prospector-Betrieb mit Konto bringt sein Konto mit.">
@@ -144,14 +150,19 @@ export default function SiteDialog({ site, onClose, onSaved }) {
   );
 }
 
-/* The DNS records as they were before any change (go-live runbook). */
+/* The DNS records as they were before any change (go-live runbook). Records
+   already noted down are replaced only when that is ticked; the earlier text
+   stays in the site's history with the time it was noted down. */
 export function DnsDialog({ site, onClose, onSaved }) {
   const [v, setV] = useState(site.dns_snapshot || '');
   const [busy, setBusy] = useState(false);
+  const had = !!site.dns_snapshot;
+  const changed = (v.trim() ? v : null) !== (site.dns_snapshot || null);
+  const [replace, setReplace] = useState(false);
   const save = async () => {
     setBusy(true);
     try {
-      const { data } = await api.patch(`${API}/${site.id}`, { dns_snapshot: v.trim() ? v : null });
+      const { data } = await api.patch(`${API}/${site.id}`, { dns_snapshot: v.trim() ? v : null, replace_dns_snapshot: replace });
       toast.success('DNS-Stand gespeichert');
       onSaved(data);
     } catch (e) { toast.error(errText(e)); setBusy(false); }
@@ -160,9 +171,13 @@ export function DnsDialog({ site, onClose, onSaved }) {
     <Modal title="DNS-Stand vor der Änderung" wide onClose={onClose} testid="dns-dialog"
       sub="Vor jeder DNS-Änderung festhalten: MX, SPF, DKIM, DMARC und was sonst eingetragen ist."
       foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
-        <button type="button" className="btn primary" onClick={save} disabled={busy}>Speichern</button></>}>
+        <button type="button" className="btn primary" onClick={save} disabled={busy || !changed || (had && !replace)} data-testid="dns-save">Speichern</button></>}>
       <div className="okform">
-        <Field label="Einträge" htmlFor="dns-t" hint="Gespeichert wird der Zeitpunkt der letzten Änderung dieses Textes.">
+        {had && (
+          <label className="check" style={{ marginBottom: 8 }}><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} data-testid="dns-replace" />
+            <span>Den festgehaltenen Stand vom {new Date(site.dns_snapshot_at || Date.now()).toLocaleDateString('de-AT')} ersetzen. Er bleibt unter „Frühere Stände“ erhalten.</span></label>
+        )}
+        <Field label="Einträge" htmlFor="dns-t" hint="Gespeichert wird der Zeitpunkt, zu dem dieser Text festgehalten wird.">
           <textarea id="dns-t" className="mono" rows={12} value={v} maxLength={20000} onChange={(e) => setV(e.target.value)}
             placeholder={'MX 10 mail.beispiel.at\nTXT "v=spf1 …"\nselector._domainkey TXT "v=DKIM1; …"\n_dmarc TXT "v=DMARC1; …"'} />
         </Field>

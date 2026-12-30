@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  MINUTE_STEPS, STATUS, STATUS_ORDER, billBlockers, errText, euro, minutesLabel, monthLabel, siteName, todayIso,
+  BLOCKER_TEXT, MINUTE_STEPS, STATUS, STATUS_ORDER, billBlockers, errText, euro, minutesLabel, monthLabel, siteName, todayIso,
 } from './lib.js';
 
 test('every status has a label, in the server order', () => {
@@ -36,10 +36,14 @@ test('a site is named by its domain, else its business', () => {
 });
 
 test('what keeps a month from being billed', () => {
-  assert.deepEqual(billBlockers({ total_minutes: 30, problems: [] }), []);
-  assert.deepEqual(billBlockers({ total_minutes: 0, problems: [] }), ['empty']);
-  assert.deepEqual(billBlockers({ total_minutes: 30, problems: ['no_price'] }), ['catalogue']);
-  assert.deepEqual(billBlockers({ total_minutes: 30, billed: { invoice_no: '1' } }), []);
+  const day = '2026-12-30';
+  assert.deepEqual(billBlockers({ month: '2026-11', total_minutes: 30, problems: [] }, day), []);
+  assert.deepEqual(billBlockers({ month: '2026-11', total_minutes: 0, problems: [] }, day), ['empty']);
+  assert.deepEqual(billBlockers({ month: '2026-11', total_minutes: 30, problems: ['no_price'] }, day), ['catalogue']);
+  assert.deepEqual(billBlockers({ month: '2026-11', total_minutes: 30, billed: { invoice_no: '1' } }, day), []);
+  assert.deepEqual(billBlockers({ month: '2026-12', total_minutes: 30, problems: [] }, day), ['running']);
+  assert.deepEqual(billBlockers({ month: '2026-12', total_minutes: 30, problems: [] }, '2027-01-01'), []);
+  for (const k of ['running', 'catalogue', 'empty']) assert.ok(BLOCKER_TEXT[k], k);
 });
 
 test('today is the Vienna date', () => {

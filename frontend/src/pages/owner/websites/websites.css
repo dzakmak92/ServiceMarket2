@@ -20,6 +20,8 @@
 .okamp.owebs .owebs-dl dd { margin: 0; overflow-wrap: anywhere; }
 .okamp.owebs .owebs-notes { margin-top: 10px; font-size: 13px; line-height: 19px; }
 .okamp.owebs .owebs-pre { margin: 0 0 6px; padding: 10px; background: var(--sunk); border-radius: var(--r-m); font: 400 12.5px/18px ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 260px; overflow: auto; }
+.okamp.owebs .owebs-hist { margin-top: 8px; font-size: 13px; }
+.okamp.owebs .owebs-hist summary { cursor: pointer; color: var(--ink-2); margin-bottom: 6px; }
 .okamp .owebs-hits { display: flex; flex-direction: column; gap: 4px; max-height: 220px; overflow: auto; }
 .okamp .owebs-hit { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--surface); cursor: pointer; text-align: left; font: inherit; color: var(--ink); }
 .okamp .owebs-hit:hover { background: var(--sunk); }
