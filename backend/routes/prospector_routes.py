@@ -1011,6 +1011,17 @@ class ProspectPatch(BaseModel):
     owner_name: Optional[str] = Field(default=None, max_length=120)
 
 
+def _clear_returned(cur: dict, sets: list, log: list, why: str) -> bool:
+    """A returned letter (migration 102) stopped every postal step to this
+    business until its address is corrected: this is the correction."""
+    if not cur.get("letter_returned_at"):
+        return False
+    sets.append("letter_returned_at = null, letter_returned_note = null")
+    log.append(("note", "letter_returned_cleared",
+                f"Returned letter cleared: {why}, letters and postcards go out again"))
+    return True
+
+
 @router.patch("/{pid}")
 async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(require_admin)):
     cur = await _load(pid)
@@ -1064,6 +1075,7 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
     # Address and country: a business filed under the wrong country got the
     # wrong contact rules, and nothing could correct it.
     place = {k: _clean(data[k]) for k in ("street", "postal_code", "city") if k in data}
+    returned_cleared = False
     if any(place[k] != cur.get(k) for k in place):
         for k, v in place.items():
             put(k, v)
@@ -1075,6 +1087,7 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
         log.append(("note", "address", "Address changed: " + (_address(
             cur.get("street"), cur.get("postal_code"), cur.get("city")) or "–") + " → " + (_address(
             merged["street"], merged["postal_code"], merged["city"]) or "–")))
+        returned_cleared = _clear_returned(cur, sets, log, "the address was corrected")
     if "region" in data and _clean(data["region"]) != cur.get("region"):
         put("region", _clean(data["region"]))
     if "owner_name" in data:
@@ -1095,6 +1108,10 @@ async def patch_prospect(pid: str, body: ProspectPatch, admin: dict = Depends(re
         put("ref_code", code)
         log.append(("note", "country", f"Country changed: {cur['country']} → {new_country}; "
                                        f"number {cur.get('ref_code')} → {code}"))
+        # The country is part of the postal address: a letter that came
+        # back to the old one may reach the corrected one.
+        if not returned_cleared:
+            returned_cleared = _clear_returned(cur, sets, log, "the country was corrected")
     for key, col, label in (("consent_email", "consent_email_at", "e-mail"),
                             ("consent_phone", "consent_phone_at", "phone")):
         if key in data and data[key] is not None and bool(cur.get(col)) != data[key]:
@@ -1257,6 +1274,14 @@ async def erase_in(con, cur: dict, reason: str, by: Optional[str]) -> dict:
             "delete from prospect_suppressions s using unnest($1::text[], $2::text[]) e(kind, value) "
             "where s.kind = e.kind and s.value = e.value",
             [k for k, _ in entries], [v for _, v in entries])
+    # An account opened through this business's invite (migration 102) kept
+    # a copy of the prospect record as its pre-fill: it goes with the
+    # prospect, so only the hashes remain. What the account holder entered
+    # at onboarding is the account's own data and stays with the account.
+    if await sales.ready(con):
+        await con.execute(
+            "update account_handovers set prefill = '{}'::jsonb, prospect_ref = null, prospect_id = null, "
+            "demo_id = null where prospect_id = any($1::uuid[])", ids)
     await con.execute("delete from prospects where id = any($1::uuid[])", ids)
     label = f"Gelöscht (Art. 17) {cur.get('ref_code') or ''}".strip()
     hashed = list(dict.fromkeys((k, guard.hashed(k, v)) for k, v in entries))
@@ -1459,21 +1484,80 @@ def _site(request: Request) -> str:
     return (os.environ.get("FRONTEND_URL") or str(request.base_url)).rstrip("/")
 
 
+@router.delete("/{pid}/letter-returned")
+async def undo_letter_returned(pid: str, admin: dict = Depends(require_admin)):
+    """Rücklauf zurücknehmen: a returned letter entered for the wrong business
+    (or by mistake) is taken back without touching the address. Logged on
+    the business's timeline; letters and postcards go out again."""
+    cur = await _load(pid)
+    if not cur.get("letter_returned_at"):
+        raise HTTPException(409, "Für diesen Betrieb ist kein Rücklauf eingetragen.")
+    async with pg.transaction() as con:
+        await con.execute(
+            "update prospects set letter_returned_at = null, letter_returned_note = null, "
+            "last_activity_at = now() where id = $1::uuid", pid)
+        await con.execute(
+            "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
+            "values ($1::uuid, 'note', 'letter_returned_undone', $2, $3::uuid)", pid,
+            "Returned letter taken back by the owner (entered by mistake): letters and postcards go out again"
+            + (f" – was: {cur.get('letter_returned_note')}" if cur.get("letter_returned_note") else ""),
+            admin["id"])
+    return await get_prospect(pid, admin)
+
+
 @router.post("/{pid}/invite")
-async def make_invite(pid: str, request: Request, admin: dict = Depends(require_admin)):
+async def make_invite(pid: str, request: Request, replace: bool = False,
+                      admin: dict = Depends(require_admin)):
+    return await create_invite(pid, request, admin, replace=replace)
+
+
+def invite_open_error(until) -> HTTPException:
+    """An invite is still open: a new link would stop the one the business
+    may already hold (only the hash is stored, so the open link cannot be
+    shown again). The caller asks the owner and repeats with replace=true."""
+    return HTTPException(409, {
+        "code": "invite_open",
+        "detail": (f"Eine Einladung ist noch offen bis {until:%d.%m.%Y}. Ein neuer Link ersetzt sie: "
+                   "der Link, den der Betrieb schon hat, funktioniert danach nicht mehr."),
+        "expires_at": until.isoformat()})
+
+
+async def create_invite(pid: str, request: Request, admin: dict,
+                        campaign: Optional[dict] = None, *, replace: bool = False) -> dict:
+    """A new invite link for this business. `campaign` (the campaign file it
+    was made from) is kept with the invite (migration 102), so the account it
+    opens knows where it came from. The invite is on the business's timeline
+    either way.
+
+    While an earlier invite is still open, a new one is made only with
+    `replace` (409 invite_open otherwise): the earlier link stops working,
+    and a link the business already has from an e-mail must not die by a
+    click on "copy"."""
     cur = await _load(pid)
     guard.require_open(cur, "invite")
     if cur.get("user_id"):
         raise HTTPException(409, "This business already has an account")
     token = sales.new_token()
+    via = f" from campaign {campaign['code']} ({campaign['name']})" if campaign else ""
     async with pg.transaction() as con:
+        # Under the row lock: two clicks (or two tabs) cannot both pass.
+        open_until = await con.fetchval(
+            "select invite_expires_at from prospects where id = $1::uuid and invite_hash is not null "
+            "and invite_expires_at > now() for update", pid)
+        if open_until and not replace:
+            raise invite_open_error(open_until)
         until = await con.fetchval(
             "update prospects set invite_hash = $2, invite_expires_at = now() + make_interval(days => $3) "
             "where id = $1::uuid returning invite_expires_at", pid, sales.token_hash(token), sales.INVITE_DAYS)
+        if await sales.ready(con):
+            await con.execute(
+                "update prospects set invite_campaign_id = $2::uuid, invite_created_at = now() "
+                "where id = $1::uuid", pid, (campaign or {}).get("id"))
         await con.execute(
             "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
             "values ($1::uuid, 'note', 'invite', $2, $3::uuid)",
-            pid, f"Invite link created (valid until {until:%d.%m.%Y}); an earlier one no longer works",
+            pid, f"Invite link created{via} (valid until {until:%d.%m.%Y})"
+            + ("; the invite that was open until " + f"{open_until:%d.%m.%Y} no longer works" if open_until else ""),
             admin["id"])
     return {"url": f"{_site(request)}/auth?invite={token}", "expires_at": until}
 

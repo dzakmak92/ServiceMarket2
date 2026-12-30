@@ -2,13 +2,15 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
-  Ban, CalendarDays, Check, ChevronLeft, Clock, Download, FileText, Flag, Mail, Map as MapIcon, Monitor, Pause, Pencil, Phone,
-  Play, Plus, Repeat, Send, Users,
+  Ban, CalendarDays, Check, ChevronLeft, Clock, Download, FileText, Flag, Mail, MailX, Map as MapIcon, Monitor, Pause, Pencil, Phone,
+  Play, Plus, Repeat, Send, UserPlus, Users,
 } from 'lucide-react';
 import api from '../../../api/client';
-import { API, CHANNEL, REASON, STATUS, errText, fmtDate, fmtDateTime, fmtWhen, nf, pct, pl, reach } from './lib';
+import {
+  API, CHANNEL, REASON, STATUS, canInvite, errText, fmtDate, fmtDateTime, fmtWhen, inviteOpen, nf, openInviteUntil, pct, pl, reach, returned,
+} from './lib';
 import { Empty, Field, Modal, Seg, Tag, VStrip } from './parts';
-import AkteProfile, { recTag } from './AkteProfile';
+import AkteProfile, { copyText, recTag } from './AkteProfile';
 import { MessageTab, PrintButton, ScheduleTab, StartDialog } from './AkteTabs';
 import { nextItems } from './KampagnenPage';
 
@@ -140,7 +142,7 @@ export default function KampagneAktePage() {
       <div className="akg">
         <div className="aksheet">
           {tab === 'empfaenger' && <Recipients d={d} list={list} all={visible} fil={fil} setFil={setFil} sel={rec?.id} setSel={setSel}
-            onAdd={() => setAdding(true)} setData={setD} />}
+            onAdd={() => setAdding(true)} setData={setD} onChanged={load} />}
           {tab === 'nachricht' && <div className="tpad"><MessageTab d={d} rec={rec} onStep={step} templates={tpl?.templates} variables={tpl?.variables}
             reloadTemplates={loadTpl} onChanged={load} /></div>}
           {tab === 'ablauf' && <div className="tpad"><ScheduleTab d={d} templates={tpl?.templates} onChanged={load} setData={setD} /></div>}
@@ -179,7 +181,38 @@ const lastTxt = (r) => {
   return [fmtWhen(e.created_at), e.body || ''];
 };
 
-function Recipients({ d, list, all, fil, setFil, sel, setSel, onAdd, setData }) {
+/* "Einladung" in a recipient row: the same invite link as the file on the
+   right ("Einladungslink kopieren"), made and copied in one click — only
+   while no invite is open. An open invite is replaced only from the file,
+   after a question: a click here must not kill the link the business
+   already has. */
+function RowInvite({ c, r, onChanged }) {
+  const [busy, setBusy] = useState(false);
+  if (inviteOpen(r)) {
+    return <span title={`Einladung offen bis ${fmtDate(r.invite_expires_at)}`} data-testid={`row-invite-open-${r.id}`}>
+      <Tag l="Einladung offen" c="t-progress" /></span>;
+  }
+  const go = async (e) => {
+    e.stopPropagation();
+    setBusy(true);
+    try {
+      const { data } = await api.post(`${API}/${c.id}/recipients/${r.id}/invite`);
+      await copyText(data.url);
+      onChanged();
+    } catch (err) {
+      // Opened meanwhile (another tab): say so, replace only from the file.
+      const until = openInviteUntil(err);
+      toast.error(until ? `Eine Einladung ist schon offen bis ${fmtDate(until)} – ersetzen nur im Bereich „Einladung“ rechts.` : errText(err));
+      if (until) onChanged();
+    } finally { setBusy(false); }
+  };
+  return (
+    <button type="button" className="btn quiet sm" style={{ height: 24, padding: '0 6px', marginLeft: 4 }} disabled={busy} onClick={go}
+      title="Einladungslink erstellen und kopieren" data-testid={`row-invite-${r.id}`}><UserPlus className="i s16" />Einladung</button>
+  );
+}
+
+function Recipients({ d, list, all, fil, setFil, sel, setSel, onAdd, setData, onChanged }) {
   const c = d.campaign;
   const draft = c.status === 'draft';
   const count = (k) => filterRecs(all, k, d).length;
@@ -256,7 +289,10 @@ function Recipients({ d, list, all, fil, setFil, sel, setSel, onAdd, setData }) 
                   return (
                     <tr key={r.id} className={r.id === sel ? 'sel' : ''} tabIndex={0} onClick={() => setSel(r.id)} onKeyDown={(e) => { if (e.key === 'Enter') setSel(r.id); }} data-testid={`rec-${r.id}`}>
                       <td><b>{r.name}</b><span className="sub">{r.city || '–'}</span></td>
-                      <td>{recTag(r, false)}</td>
+                      <td>{recTag(r, false)}
+                        {r.user_id && <Tag l="Konto" c="t-ok" />}
+                        {returned(r) && !r.do_not_contact && <span title={REASON.letter_returned}><Tag l={<><MailX className="i s16" style={{ verticalAlign: -3 }} /> Rücklauf</>} c="t-bad" /></span>}
+                        {canInvite(r) && c.status !== 'done' && <RowInvite c={c} r={r} onChanged={onChanged} />}</td>
                       <td className="r">{r.visits ? `${r.visits}×` : <span className="mut">–</span>}</td>
                       <td>{r.consent_email_at || r.consent_phone_at ? <Tag l="ja" c="t-ok" /> : <Tag l="keine" c="t-neutral" />}</td>
                       <td className="wrap"><span>{w}</span><span className="sub">{b.length > 70 ? `${b.slice(0, 70)} …` : b}</span></td>
@@ -276,7 +312,7 @@ function Recipients({ d, list, all, fil, setFil, sel, setSel, onAdd, setData }) 
 
 const FEED = [['alle', 'Alle'], ['answers', 'Antworten'], ['calls', 'Anrufe'], ['steps', 'Versand'], ['outcomes', 'Ergebnisse']];
 const KIND_ICON = { letter_printed: FileText, email_sent: Mail, call: Phone, visit: Monitor, callback: Phone, reply: Mail, termin: CalendarDays,
-  customer: Check, no_interest: Flag, unreachable: Flag, returned: FileText, note: Pencil, state: Flag, campaign: Clock, step_skipped: Clock };
+  customer: Check, no_interest: Flag, unreachable: Flag, returned: MailX, note: Pencil, state: Flag, campaign: Clock, step_skipped: Clock };
 
 function Log({ cid, total, draft }) {
   const [k, setK] = useState('alle');

@@ -36,7 +36,9 @@ names = [n for n, _ in P.EXPORT_BY_USER + P.EXPORT_BY_PRO]
 check(len(names) == len(set(names)), "no section is exported twice")
 check(len(names) >= 25, f"{len(names)} sections")
 for must in ("account", "invoices", "customers", "quotes", "expenses",
-             "consent_history", "job_diary", "estimates", "rates"):
+             "consent_history", "job_diary", "estimates", "rates",
+             # migration 102: the invite's pre-fill and the onboarding result
+             "account_handover"):
     check(must in names, f"{must} is in the export")
 
 print("\n── secrets never leave, whatever the table holds ──")

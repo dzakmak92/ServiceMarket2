@@ -8,6 +8,7 @@ import EstimateCards from './EstimateCards';
 import GroupDial from '../../components/pro/GroupDial';
 import DialSwipe from '../../components/pro/DialSwipe';
 import TradeRow from '../../components/pro/TradeRow';
+import InviteTradeWait from '../../components/pro/InviteTradeWait';
 import CustomerPicker from '../../components/pro/CustomerPicker';
 import FolierungPanel, { DIAL as FOL_DIAL } from '../../folierung/FolierungPanel';
 import SuccessCheck from '../../components/motion/SuccessCheck';
@@ -979,6 +980,7 @@ function EstimateWorkspace({ wide }) {
         <div className="max-w-md mx-auto rounded-[14px] bg-row px-4 py-5 text-center">
           <p className="font-bold text-ink text-[15px]">{t('est_no_trade')}</p>
           <p className="text-[13px] text-ink-muted mt-1.5">{t('est_no_trade_hint')}</p>
+          <InviteTradeWait t={t} />
           <Link to="/settings?tab=services_areas" className="btn-primary inline-flex mt-4 !text-[13px]">{t('est_no_trade_go')}</Link>
         </div>
       </div>

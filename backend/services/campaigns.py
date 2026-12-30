@@ -14,6 +14,9 @@ time, by `decide()`:
     (then with care, and each such call is logged with its reason);
   · whether the business has what the channel needs (postal address, phone,
     e-mail) and, for printed steps, a preview page the letter points to;
+  · for printed steps, whether a letter to this business came back: then no
+    letter or postcard goes out, in any campaign, until the address is
+    corrected (migration 102);
   · the step's audience (everyone, no visit yet, no answer yet);
   · whether the campaign already ended for this business (an outcome it
     ends on, removed, objected).
@@ -151,6 +154,10 @@ def decide(*, step: dict, rec: dict, prospect: dict, rules: dict, end_on: Iterab
             return {"state": "blocked", "reason": rules["letter"]["code"]}
         if not has_postal(prospect):
             return {"state": "skip", "reason": "no_address"}
+        # A letter came back (migration 102): no more post to this address,
+        # in any campaign, until it is corrected in the Prospector.
+        if prospect.get("letter_returned_at"):
+            return {"state": "skip", "reason": "letter_returned"}
     elif ch == "email":
         if not email_enabled:
             return {"state": "skip", "reason": "email_off"}
@@ -188,6 +195,8 @@ def readiness(prospect: dict, rules: dict, has_demo: bool) -> dict:
     hints = []
     if not has_postal(prospect):
         hints.append("no_address")
+    elif prospect.get("letter_returned_at"):
+        hints.append("letter_returned")
     if not has_demo:
         hints.append("no_demo")
     if not prospect.get("owner_name"):
@@ -262,6 +271,28 @@ def preview_url(site: str, code: str) -> str:
 
 def objection_url(site: str, code: str) -> str:
     return f"{site.rstrip('/')}/v/{code}/stop"
+
+
+def invite_mail(*, name: str, owner_name: Optional[str], url: str, until: date, settings: dict,
+                footer: Optional[str] = None) -> dict:
+    """The e-mail that carries an invite link (Einladung senden). Plain text,
+    no price: what the business signs up for is on the page it opens."""
+    lines = [
+        f"{salutation(owner_name)},",
+        "",
+        f"hier finden Sie Ihren persönlichen Link zur Registrierung von {name} bei ServiceMarket:",
+        url,
+        "",
+        "Die Angaben, die wir zu Ihrem Betrieb haben, sind im Formular vorausgefüllt. "
+        "Bitte prüfen Sie jedes Feld und ändern Sie, was nicht stimmt.",
+        f"Der Link gilt bis {until:%d.%m.%Y} und kann einmal verwendet werden.",
+        "",
+        "Mit freundlichen Grüßen",
+        sender_line(settings) or "ServiceMarket",
+    ]
+    if footer:
+        lines += ["", "--", footer]
+    return {"subject": f"Ihr Zugang zu ServiceMarket – {name}", "text": "\n".join(lines)}
 
 
 def privacy_note(block: Optional[str], site: str, code: str) -> str:
