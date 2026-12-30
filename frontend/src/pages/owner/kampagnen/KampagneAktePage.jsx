@@ -13,6 +13,7 @@ import { Empty, Field, Modal, Seg, Tag, VStrip } from './parts';
 import AkteProfile, { copyText, recTag } from './AkteProfile';
 import { MessageTab, PrintButton, ScheduleTab, StartDialog } from './AkteTabs';
 import { nextItems } from './KampagnenPage';
+import BuildQueueDialog from './BuildQueueDialog';
 
 /**
  * One campaign as a file (design screens 27, 27b, 27c and 28): Empfänger,
@@ -35,6 +36,7 @@ export default function KampagneAktePage() {
   const [start, setStart] = useState(false);
   const [rename, setRename] = useState(null);
   const [adding, setAdding] = useState(false);
+  const [builds, setBuilds] = useState(false);
 
   const load = useCallback(() => api.get(`${API}/${id}`).then(({ data }) => { setD(data); setErr(null); })
     .catch((e) => setErr(e?.response?.status === 404 ? 'Diese Kampagne gibt es nicht (mehr).' : errText(e))), [id]);
@@ -123,6 +125,8 @@ export default function KampagneAktePage() {
         </div>
         <div className="ph-actions">
           {draft && <button className="btn secondary" type="button" onClick={del}>Entwurf löschen</button>}
+          {c.status !== 'done' && <button className="btn secondary" type="button" onClick={() => setBuilds(true)} data-testid="build-queue-open">
+            <Monitor className="i" />Vorschauen bauen</button>}
           {draft && <button className="btn primary" type="button" onClick={() => setStart(true)} data-testid="start"><Send className="i" />Kampagne starten</button>}
           {c.status === 'running' && <button className="btn secondary" type="button" onClick={() => life('pause')} data-testid="pause"><Pause className="i" />Pausieren</button>}
           {c.status === 'paused' && <button className="btn primary" type="button" onClick={() => life('resume')} data-testid="resume"><Play className="i" />Fortsetzen</button>}
@@ -154,6 +158,7 @@ export default function KampagneAktePage() {
         </aside>
       </div>
       {start && <StartDialog d={d} onClose={() => setStart(false)} onReload={load} onStarted={(x) => { setD(x); setStart(false); }} />}
+      {builds && <BuildQueueDialog cid={c.id} onClose={() => setBuilds(false)} onChanged={load} />}
       {adding && <AddDialog cid={c.id} onClose={() => setAdding(false)} onAdded={(x) => { setD(x); setAdding(false); }} />}
     </div>
   );
