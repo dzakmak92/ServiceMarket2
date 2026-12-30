@@ -35,6 +35,7 @@ if not os.environ.get("DATABASE_URL"):
     sys.exit(0)
 
 os.environ.setdefault("JWT_SECRET", "billing-test-local-only-not-a-secret")
+os.environ.setdefault("REGISTRATION_MODE", "open")  # signs up without an invite
 # Cloudflare's always-pass test key; onboarding refuses without one.
 os.environ.setdefault("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA")
 

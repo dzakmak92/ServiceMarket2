@@ -72,6 +72,7 @@ def api() -> None:
         print("SKIP: API part needs DATABASE_URL")
         return
     os.environ.setdefault("JWT_SECRET", "tax-rates-local-only-not-a-secret")
+    os.environ.setdefault("REGISTRATION_MODE", "open")  # signs up without an invite
     import importlib.util
     from fastapi.testclient import TestClient
 

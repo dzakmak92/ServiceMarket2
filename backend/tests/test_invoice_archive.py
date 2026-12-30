@@ -26,6 +26,7 @@ if not os.environ.get("DATABASE_URL"):
     sys.exit(0)
 
 os.environ.setdefault("JWT_SECRET", "archive-local-only-not-a-secret")
+os.environ.setdefault("REGISTRATION_MODE", "open")  # signs up without an invite
 os.environ.setdefault("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA")
 # Storage is not configured locally: the archive keeps the bytes in the row.
 os.environ.pop("SUPABASE_URL", None)

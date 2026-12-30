@@ -35,6 +35,7 @@ if not os.environ.get("DATABASE_URL"):
     print("SKIP: set DATABASE_URL to a scratch database to run the books reconcile test")
     sys.exit(0)
 os.environ.setdefault("JWT_SECRET", "books-local-only-not-a-secret")
+os.environ.setdefault("REGISTRATION_MODE", "open")  # signs up without an invite
 
 import importlib.util  # noqa: E402
 
