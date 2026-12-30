@@ -177,23 +177,19 @@ async def _payload(pro_id: str) -> dict:
     data["completed_jobs_count"] = completed
     # The calculators the admin switched on (NULL in the column = the default).
     data["enabled_trades"] = trades.effective(data.get("enabled_trades"))
-    # All three toolkits are on, and nothing enforces them anyway.
-    #
-    # `has_invoice_toolkit` was hardcoded true; `has_tax_toolkit` and
-    # `has_pm_toolkit` were never set at all, so they arrived as undefined and
-    # the navigation — which is the only thing that reads them — hid Projekte
-    # and Steuer. Meanwhile no route on this API checks any of them: /api/tax/*
-    # and the whole project surface serve anyone who asks. The result was the
-    # worst of both: the paid features were free *and* hidden, reachable only
-    # by typing the URL.
-    #
-    # Until there is a billing rail to enforce against, they are declared on.
-    # Hiding working features from your own users costs more than it protects,
-    # and a flag that says "no" while the endpoint says "yes" is a lie the
-    # next reader has to discover.
+    # The navigation reads these. Invoices and taxes are in every plan.
+    # Projekte follow the plan (services/plans.py, migration 098): shown
+    # when the plan includes them, and also when the business already has
+    # projects, which stay readable after a downgrade or the trial's end.
+    # The routes enforce the plan themselves (services/plan_guard.py); these
+    # flags only decide what the menu offers.
+    from services import plan_guard
+    eff = await plan_guard.effective_for(pro_id, await plan_guard.owner_is_admin(pro_id))
     data["has_invoice_toolkit"] = True
     data["has_tax_toolkit"] = True
-    data["has_pm_toolkit"] = True
+    data["has_pm_toolkit"] = eff.feature("projects") or bool(await pg.fetchval(
+        "select 1 from jobs where pro_id = $1 and mode = 'project' and deleted_at is null limit 1",
+        pro_id))
     data["portfolio_photos"] = data.get("portfolio_photos") or []
     # No reviews exist without a marketplace. Absent, not zero — zero would
     # render as "0.0 stars" and read like a bad rating.

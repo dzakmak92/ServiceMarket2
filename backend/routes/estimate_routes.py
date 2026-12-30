@@ -37,6 +37,7 @@ from repositories import estimates as estimates_repo
 from repositories import jobs as jobs_repo
 from repositories import quotes as quotes_repo
 from repositories import rates as rates_repo
+from services import plan_guard
 from routes._pro import require_pro_id
 from services import calibration as calib
 from services import catalogue_ui
@@ -944,6 +945,7 @@ async def estimate_to_quote(body: EstimateToQuoteIn,
     has one language.
     """
     pro_id = await require_pro_id(user)
+    await plan_guard.require_create(user, pro_id, "angebote")
     tiers = ("basic", "standard", "premium") if body.all_tiers else (body.tier,)
     try:
         results = {t: _stamp_job(catalogue_ui.localise_estimate(
@@ -1107,6 +1109,7 @@ async def multi_position_quote(body: MultiQuoteIn,
     averaging would hide exactly the position that needs the site visit.
     """
     pro_id = await require_pro_id(user)
+    await plan_guard.require_create(user, pro_id, "angebote")
     if not body.positions:
         raise HTTPException(400, "at least one position is required")
 

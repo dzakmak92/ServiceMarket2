@@ -15,6 +15,7 @@ from pydantic import BaseModel, EmailStr, Field
 from auth import get_current_user
 from db import pg
 from repositories import jobs as repo
+from services import plan_guard
 from routes._pro import require_pro_id
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -279,6 +280,10 @@ async def set_schedule(job_id: str, body: SchedulePatch,
 @router.post("", status_code=201)
 async def create_job(body: JobIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
+    # A project counts as a Projekt (and needs a plan with Projekte); any
+    # other job the business creates is an Auftrag (services/plans.py).
+    await plan_guard.require_create(user, pro_id,
+                                    "projekte" if body.mode == "project" else "auftraege")
     try:
         return await repo.create(pro_id, body.model_dump(exclude_none=True))
     except ValueError as exc:
@@ -288,6 +293,7 @@ async def create_job(body: JobIn, user: dict = Depends(get_current_user)):
 @router.post("/from-lead", status_code=201)
 async def create_from_lead(body: LeadIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
+    await plan_guard.require_create(user, pro_id, "anfragen")
     payload = body.model_dump(exclude_none=True)
     try:
         return await repo.create_from_lead(pro_id, payload)
@@ -322,6 +328,11 @@ async def update_job(job_id: str, body: JobPatch, user: dict = Depends(get_curre
     """
     pro_id = await require_pro_id(user)
     patch = body.model_dump(exclude_none=True)
+    if patch.get("mode") == "project":
+        # Turning a job into a project makes a Projekt: the plan decides.
+        current = await repo.get(pro_id, job_id)
+        if current and current.get("mode") != "project":
+            await plan_guard.require_create(user, pro_id, "projekte")
 
     if "scheduled_start" in patch or "scheduled_end" in patch:
         current = await repo.get(pro_id, job_id)

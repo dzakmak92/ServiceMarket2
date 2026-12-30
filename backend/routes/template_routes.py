@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from auth import get_current_user
 from repositories import quotes as quotes_repo
 from repositories import templates as repo
+from services import plan_guard
 from routes._pro import require_pro_id
 
 router = APIRouter(prefix="/templates", tags=["templates"])
@@ -55,6 +56,7 @@ async def apply_template(template_id: str, body: ApplyIn,
     already sent to a customer would change an offer after the fact.
     """
     pro_id = await require_pro_id(user)
+    await plan_guard.require_create(user, pro_id, "angebote")
     tpl = await repo.get(pro_id, template_id)
     if not tpl:
         raise HTTPException(404, "Template not found")

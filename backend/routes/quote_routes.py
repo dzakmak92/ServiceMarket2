@@ -17,6 +17,7 @@ from auth import get_current_user
 from db import pg
 from repositories import jobs as jobs_repo
 from repositories import quotes as repo
+from services import plan_guard
 from routes._pro import require_pro_id
 from services import tax_rules
 
@@ -188,6 +189,7 @@ async def list_quotes(job_id: Optional[str] = None, status: Optional[str] = None
 @router.post("", status_code=201)
 async def create_quote(body: QuoteIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
+    await plan_guard.require_create(user, pro_id, "angebote")
     data = body.model_dump(exclude={"lines", "job_id", "tier"}, exclude_none=True)
     try:
         return await repo.create(pro_id, body.job_id, lines=_lines(body.lines),
@@ -203,6 +205,7 @@ async def create_tiered(body: TieredQuoteIn, user: dict = Depends(get_current_us
     """Basic / Standard / Premium in one call — the escape from pure price
     comparison when eight firms are quoting the same lead."""
     pro_id = await require_pro_id(user)
+    await plan_guard.require_create(user, pro_id, "angebote")
     tiers = {t: _lines(getattr(body, t)) for t in ("basic", "standard", "premium")
              if getattr(body, t)}
     if not tiers:
@@ -257,6 +260,7 @@ async def duplicate(quote_id: str, body: DuplicateIn = DuplicateIn(),
     decision) on the same job or on another one. The lines are re-taxed for
     the target job's customer."""
     pro_id = await require_pro_id(user)
+    await plan_guard.require_create(user, pro_id, "angebote")
     try:
         return await repo.duplicate(pro_id, quote_id, job_id=body.job_id)
     except LookupError as e:
@@ -507,6 +511,7 @@ async def complete_job(job_id: str,
     a state the pro can act on: the work really is finished.
     """
     pro_id = await require_pro_id(user)
+    await plan_guard.require_create(user, pro_id, "rechnungen")
     try:
         job = await jobs_repo.set_status(pro_id, job_id, "completed")
     except LookupError as e:
@@ -556,6 +561,7 @@ async def draft_invoice(job_id: str,
     billed twice.
     """
     pro_id = await require_pro_id(user)
+    await plan_guard.require_create(user, pro_id, "rechnungen")
     try:
         return await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
     except LookupError as e:
@@ -595,6 +601,7 @@ async def draft_abschlag(job_id: str, body: AbschlagIn,
     split across the contract's VAT rates — for the pro to check and issue.
     """
     pro_id = await require_pro_id(user)
+    await plan_guard.require_create(user, pro_id, "rechnungen")
     try:
         return await repo.draft_abschlag_from_job(
             pro_id, job_id, percent=body.percent, amount_gross=body.amount_gross,
