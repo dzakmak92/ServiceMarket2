@@ -339,8 +339,12 @@ async def quote_pdf(quote_id: str, request: Request, user: dict = Depends(get_cu
 
     quote = dict(quote)
     quote["aufmass_sheets"] = await _aufmass_sheets(quote_id)
+    # The business's logo in the letterhead, when there is one; a missing or
+    # unreadable file leaves the initials badge (pdf_logo never raises).
+    from services import pdf_logo
+    logo = await pdf_logo.load(pro.get("logo_file_id"))
     pdf = render_quote_pdf(quote, pro=pro, customer=dict(customer or {}),
-                           portal_url=portal_url)
+                           portal_url=portal_url, logo=logo)
     name = f"Angebot-{quote.get('quote_number') or quote_id[:8]}.pdf"
     return Response(
         content=pdf, media_type="application/pdf",

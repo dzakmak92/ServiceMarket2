@@ -5,9 +5,9 @@ import { SetBox, LINE } from './ui';
 
 /* The logo, and only the logo. This section used to sell "White-Label" with
    a choice of three invoice templates, read from /api/invoices/templates/list
-   — never mounted, so the grid was always empty — and the invoice and quote
-   PDFs use neither a template nor the logo. The logo is used by the Job File
-   export, so that is what the copy says until the invoice PDF carries it.
+   — never mounted, so the grid was always empty. The logo is drawn on the
+   quote and invoice PDFs and the Job File export, and the copy says so; an
+   invoice already issued keeps the PDF it was archived with.
    (Moved here from ProSettingsPage, where it was WhiteLabelSection.) */
 export default function LogoSection({ t, proProfile, reload, initials }) {
   const [logoUrl, setLogoUrl] = useState(proProfile?.logo_url || null);
@@ -47,7 +47,7 @@ export default function LogoSection({ t, proProfile, reload, initials }) {
 
   return (
     <SetBox title={t('ops_logo_title')} testid="white-label-section">
-      <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3" data-testid="logo-usage-note">{t('ops_logo_help')}</p>
+      <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3" data-testid="logo-usage-note">{t('w1b_logo_help')}</p>
       <div className="flex items-center gap-3 flex-wrap">
         <div className="w-16 h-16 rounded-xl bg-paper flex items-center justify-center overflow-hidden shrink-0"
              style={{ border: `1px solid ${logoUrl ? LINE : '#9c8866'}` }} data-testid="logo-preview">
