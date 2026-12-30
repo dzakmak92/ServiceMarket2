@@ -1,0 +1,203 @@
+"""Where the routes meet services/plans.py: the business's stored plan, its
+document counts, the central read-only gate and the 402 answer.
+
+Routes never decide what a plan allows; they call `require_create`,
+`require_feature` or `enquiry_route` here, which load the facts and ask
+services/plans.py. `gate` is the one dependency every mounted router runs
+(api/index.py): it refuses every mutating tenant call of a business whose
+trial or plan ended without a plan, except the routes plans.NEVER_LIMITED
+names, and edits of a project on a plan without Projekte.
+
+The 402 body is `{code, section?, feature?, limit?, used?, detail,
+plan_page}` at the top level (api/index.py's handler for PlanRefused).
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Optional
+
+from fastapi import Request
+
+from auth import get_current_user_optional, is_admin
+from db import pg
+from services import plans
+
+# Existing documents per section, as the business sees them in the app.
+#   kalkulationen  open calculations (calc drafts the list still shows)
+#   angebote       quotes, a quote with all its versions and tiers once
+#   auftraege      jobs that are neither incoming enquiries nor projects
+#                  nor Wartung visits
+#   projekte       jobs in project mode
+#   rechnungen     invoices, never the Storno documents
+#   wartung        maintenance contracts
+#   ausgaben       expenses (receipts)
+#   anfragen       incoming enquiries: website calculator, contact form,
+#                  captured by hand (lead_captured_at); held ones are not here
+SECTION_SQL = {
+    "kalkulationen": "select count(*) from calc_drafts where pro_id = $1 "
+                     "and updated_at > now() - interval '30 days'",
+    "angebote": "select count(distinct group_id) from quotes where pro_id = $1",
+    "auftraege": "select count(*) from jobs where pro_id = $1 and deleted_at is null "
+                 "and mode = 'simple' and lead_captured_at is null",
+    "projekte": "select count(*) from jobs where pro_id = $1 and deleted_at is null "
+                "and mode = 'project'",
+    "rechnungen": "select count(*) from invoices where pro_id = $1 and type <> 'storno'",
+    "wartung": "select count(*) from recurring_contracts where pro_id = $1",
+    "ausgaben": "select count(*) from expenses where pro_id = $1",
+    "anfragen": "select count(*) from jobs where pro_id = $1 and deleted_at is null "
+                "and lead_captured_at is not null",
+}
+COUNTS_SQL = "select " + ", ".join(
+    f"({sql}) as {name}" for name, sql in SECTION_SQL.items())
+
+STATE_COLUMNS = ("p.id::text as pro_id, p.plan, p.plan_status, p.trial_ends_at, "
+                 "p.plan_ended_at, p.plan_activated_at")
+
+
+class PlanRefused(Exception):
+    """Answered 402 with refusal.body() (api/index.py)."""
+
+    def __init__(self, refusal: plans.Refusal):
+        super().__init__(refusal.code)
+        self.refusal = refusal
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def state_of(row: dict, admin: bool = False) -> plans.State:
+    return plans.State(plan=row.get("plan") or plans.TRIAL_PLAN,
+                       status=row.get("plan_status") or "trial",
+                       trial_ends_at=row.get("trial_ends_at"),
+                       ended_at=row.get("plan_ended_at"), admin=admin)
+
+
+async def row_for(pro_id: str) -> Optional[dict]:
+    return await pg.fetchrow(f"select {STATE_COLUMNS} from pro_profiles p where p.id = $1", pro_id)
+
+
+async def effective_for(pro_id: str, admin: bool = False) -> plans.Effective:
+    row = await row_for(pro_id) or {}
+    return plans.effective(state_of(row, admin), now())
+
+
+async def owner_is_admin(pro_id: str) -> bool:
+    """The business belongs to an admin (the owner works in the app as a pro)."""
+    u = await pg.fetchrow(
+        "select u.role, u.email::text as email, u.is_email_verified from pro_profiles p "
+        "join users u on u.id = p.user_id where p.id = $1", pro_id)
+    return is_admin(dict(u)) if u else False
+
+
+async def count(pro_id: str, section: str) -> int:
+    return int(await pg.fetchval(SECTION_SQL[section], pro_id) or 0)
+
+
+async def counts(pro_id: str) -> dict:
+    row = await pg.fetchrow(COUNTS_SQL, pro_id) or {}
+    return {s: int(row.get(s) or 0) for s in plans.SECTIONS}
+
+
+# ── what routes call ───────────────────────────────────────────────────
+
+async def require_create(user: dict, pro_id: str, section: str) -> None:
+    """Raise PlanRefused unless the next document of `section` may be made."""
+    eff = await effective_for(pro_id, is_admin(user))
+    if eff.unlimited:
+        return
+    used = await count(pro_id, section) if eff.limit(section) is not None else 0
+    refusal = plans.can_create(eff, section, used)
+    if refusal:
+        raise PlanRefused(refusal)
+
+
+async def require_feature(user: dict, pro_id: str, feature: str) -> None:
+    eff = await effective_for(pro_id, is_admin(user))
+    refusal = plans.can_use(eff, feature)
+    if refusal:
+        raise PlanRefused(refusal)
+
+
+async def enquiry_route(pro_id: str) -> tuple[str, Optional[str]]:
+    """('accept', None) or ('hold', reason) for a website enquiry to this
+    business. reason: trial_limit | no_plan | no_widget."""
+    eff = await effective_for(pro_id, await owner_is_admin(pro_id))
+    used = await count(pro_id, "anfragen") if eff.limit("anfragen") is not None else 0
+    route = plans.enquiry_route(eff, used)
+    if route == "accept":
+        return route, None
+    if eff.read_only:
+        return route, "no_plan"
+    if not eff.feature("widget"):
+        return route, "no_widget"
+    return route, "trial_limit"
+
+
+# ── the central gate ───────────────────────────────────────────────────
+
+async def _caller(request: Request) -> Optional[tuple[dict, str, dict]]:
+    """(user, pro_id, plan row) of a signed-in tradesperson, else None."""
+    user = await get_current_user_optional(request)
+    if not user or user.get("role") != "tradesperson":
+        return None
+    row = await pg.fetchrow(
+        f"select {STATE_COLUMNS} from pro_profiles p join users u on u.id = p.user_id "
+        "where u.id::text = $1 or u.legacy_id = $1 limit 1", str(user["_id"]))
+    if not row:
+        return None
+    return user, row["pro_id"], row
+
+
+async def gate(request: Request) -> None:
+    """Router dependency (api/index.py): one check for every mounted route."""
+    method = request.method.upper()
+    if method in plans.SAFE_METHODS:
+        return
+    route = request.scope.get("route")
+    path = getattr(route, "path", None) or request.url.path
+    if path.startswith(plans.NOT_TENANT_PREFIXES):
+        return
+    caller = await _caller(request)
+    if not caller:
+        return          # not a business session: the route's own guard answers
+    user, pro_id, row = caller
+    eff = plans.effective(state_of(row, is_admin(user)), now())
+    refusal = plans.can_mutate(eff, method, path)
+    if refusal:
+        raise PlanRefused(refusal)
+    if eff.feature("projects") or not plans.project_scoped(method, path):
+        return
+    if path.startswith("/api/pm/templates"):
+        raise PlanRefused(plans.Refusal("plan_feature", feature="projects"))
+    job_id = request.path_params.get("job_id")
+    if job_id and await pg.fetchval(
+            "select 1 from jobs where id::text = $1 and pro_id = $2 and mode = 'project'",
+            str(job_id), pro_id):
+        raise PlanRefused(plans.Refusal("plan_feature", section="projekte", feature="projects"))
+
+
+# ── held enquiries: the nightly purge ──────────────────────────────────
+
+async def purge_held() -> int:
+    """Delete the held enquiries plans.held_purge_due says are due. For the
+    nightly /api/me/purge-due run."""
+    rows = await pg.fetch(
+        f"select {STATE_COLUMNS}, h.id::text as held_id, h.received_at "
+        "from held_enquiries h join pro_profiles p on p.id = h.pro_id")
+    if not rows:
+        return 0
+    t = now()
+    admins: dict[str, bool] = {}
+    due = []
+    for r in rows:
+        if r["pro_id"] not in admins:
+            admins[r["pro_id"]] = await owner_is_admin(r["pro_id"])
+        eff = plans.effective(state_of(r, admins[r["pro_id"]]), t)
+        if plans.held_purge_due(eff, r["received_at"], t):
+            due.append(r["held_id"])
+    if not due:
+        return 0
+    return int(await pg.fetchval(
+        "with d as (delete from held_enquiries where id::text = any($1::text[]) returning 1) "
+        "select count(*) from d", due) or 0)

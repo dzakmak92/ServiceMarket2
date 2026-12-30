@@ -21,6 +21,13 @@
   slip under it.
 
 The notification is sent by the caller after the commit.
+
+Held enquiries (migration 098, go-live package P5): when the business's plan
+does not take the enquiry now (services/plans.enquiry_route), `hold` stores
+everything `create` needs in held_enquiries instead, under the same rate
+limit and the same idempotent submission id, and writes no customer and no
+job. `release` writes the held ones as leads, oldest first, with the time
+they came in; it runs when a plan is activated.
 """
 from __future__ import annotations
 
@@ -50,11 +57,16 @@ def new_reference() -> str:
 
 
 async def existing_reference(pro_id: str, submission_id: str) -> Optional[dict]:
-    """The lead an earlier send of this submission made: {id, reference}."""
+    """The lead an earlier send of this submission made: {id, reference}. A
+    held one answers with its reference and no id."""
     row = await pg.fetchrow(
         "select id::text as id, lead_payload ->> 'reference' as reference from jobs "
         "where pro_id = $1 and lead_submission_id = $2", pro_id, submission_id)
-    return row
+    if row:
+        return row
+    return await pg.fetchrow(
+        "select null::text as id, reference from held_enquiries "
+        "where pro_id = $1 and submission_id = $2", pro_id, submission_id)
 
 
 async def merge_suggestion(pro_id: str, contact: dict, country: str) -> Optional[dict]:
@@ -100,63 +112,174 @@ async def create(*, pro_id: str, calculator_id: str, submission_id: str, country
 
     `job` None is a contact-form enquiry: no category, no estimate, and
     source_ref 'kontakt:<calculator id>' so the inbox tells the two apart."""
-    now = datetime.now(timezone.utc)
-    title = f"{job_label_de} – {contact['name']}"[:200]
-    source_ref = f"{'rechner' if job else 'kontakt'}:{calculator_id}"
-    if not job:
-        estimate = None
-    reference = new_reference()
     try:
         async with pg.transaction() as con:
             if rate:
                 await calc_repo.take_hit(calculator_id, "inquiry", rate["ip_hash"],
                                          rate["limits"], con=con)
-            cust = await con.fetchrow(
-                "insert into customers (pro_id, type, name, email, phone, address, "
-                "postal_code, city, country) "
-                "values ($1, $2::customer_type, $3, $4, $5, $6, $7, $8, $9) returning id",
-                pro_id, customer_type, contact["name"], contact.get("email"),
-                contact.get("phone"), contact.get("street"), contact.get("zip"),
-                contact.get("city"), country)
-            customer_id = str(cust["id"])
-            body = {**payload, "reference": reference, "customer_created_id": customer_id,
-                    "merge_suggestion": suggestion, "received_at": now.isoformat()}
-            if isinstance(body.get("consent"), dict):
-                body["consent"] = {**body["consent"], "at": now.isoformat()}
-            row = await con.fetchrow(
-                """
-                insert into jobs (pro_id, customer_id, status, mode, title, description,
-                                  category, site_address, site_postal_code, site_city,
-                                  site_country, source, source_ref, urgency,
-                                  lead_captured_at, lead_payload, lead_merge_customer_id,
-                                  lead_submission_id, share_token)
-                values ($1, $2, 'lead', 'simple', $3, $4, $5, $6, $7, $8, $9, 'web', $10,
-                        'normal', $11, $12::jsonb, $13, $14, $15)
-                returning id::text as id, job_number
-                """,
-                pro_id, customer_id, title, contact.get("message") or "",
-                job["trade"] if job else None,
-                contact.get("street"), contact.get("zip"), contact.get("city"), country,
-                source_ref, now, json.dumps(body, default=str),
-                (suggestion or {}).get("customer_id"), submission_id,
-                _share_token())
-            estimate_id = None
-            if estimate:
-                er = _estimate_row(pro_id, row["id"], estimate)
-                cols = list(er)
-                estimate_id = await con.fetchval(
-                    f"insert into job_estimates ({', '.join(cols)}) "
-                    f"values ({pg.placeholders(len(cols))}) returning id::text", *er.values())
+            out = await _write(con, pro_id=pro_id, calculator_id=calculator_id,
+                               submission_id=submission_id, country=country, job=job,
+                               job_label_de=job_label_de, contact=contact,
+                               customer_type=customer_type, payload=payload,
+                               suggestion=suggestion, estimate=estimate,
+                               reference=new_reference(), received=datetime.now(timezone.utc))
     except asyncpg.UniqueViolationError as exc:
         if "lead_submission" in str(exc):
             raise DuplicateSubmission() from exc
         raise
     try:
-        await customers_repo.refresh_rollups(customer_id)
+        await customers_repo.refresh_rollups(out["customer_id"])
     except Exception:  # noqa: BLE001 — a rollup is derived; the lead is written
         pass
+    return out
+
+
+async def _write(con, *, pro_id: str, calculator_id: Optional[str], submission_id: str,
+                 country: str, job: Optional[dict], job_label_de: str, contact: dict,
+                 customer_type: str, payload: dict, suggestion: Optional[dict],
+                 estimate: Optional[dict], reference: str, received: datetime) -> dict:
+    """The customer, the job and the estimate of one lead, in `con`'s
+    transaction. `received` is when the enquiry came in (for a released one,
+    earlier than now)."""
+    title = f"{job_label_de} – {contact['name']}"[:200]
+    source_ref = f"{'rechner' if job else 'kontakt'}:{calculator_id}"
+    if not job:
+        estimate = None
+    held = await con.fetchval(
+        "select 1 from held_enquiries where pro_id = $1 and submission_id = $2 "
+        "and received_at <> $3", pro_id, submission_id, received)
+    if held:
+        # Sent again while the first send is held: the same enquiry.
+        raise DuplicateSubmission()
+    cust = await con.fetchrow(
+        "insert into customers (pro_id, type, name, email, phone, address, "
+        "postal_code, city, country) "
+        "values ($1, $2::customer_type, $3, $4, $5, $6, $7, $8, $9) returning id",
+        pro_id, customer_type, contact["name"], contact.get("email"),
+        contact.get("phone"), contact.get("street"), contact.get("zip"),
+        contact.get("city"), country)
+    customer_id = str(cust["id"])
+    body = {**payload, "reference": reference, "customer_created_id": customer_id,
+            "merge_suggestion": suggestion, "received_at": received.isoformat()}
+    if isinstance(body.get("consent"), dict):
+        body["consent"] = {**body["consent"], "at": received.isoformat()}
+    row = await con.fetchrow(
+        """
+        insert into jobs (pro_id, customer_id, status, mode, title, description,
+                          category, site_address, site_postal_code, site_city,
+                          site_country, source, source_ref, urgency,
+                          lead_captured_at, lead_payload, lead_merge_customer_id,
+                          lead_submission_id, share_token)
+        values ($1, $2, 'lead', 'simple', $3, $4, $5, $6, $7, $8, $9, 'web', $10,
+                'normal', $11, $12::jsonb, $13, $14, $15)
+        returning id::text as id, job_number
+        """,
+        pro_id, customer_id, title, contact.get("message") or "",
+        job["trade"] if job else None,
+        contact.get("street"), contact.get("zip"), contact.get("city"), country,
+        source_ref, received, json.dumps(body, default=str),
+        (suggestion or {}).get("customer_id"), submission_id,
+        _share_token())
+    estimate_id = None
+    if estimate:
+        er = _estimate_row(pro_id, row["id"], estimate)
+        cols = list(er)
+        estimate_id = await con.fetchval(
+            f"insert into job_estimates ({', '.join(cols)}) "
+            f"values ({pg.placeholders(len(cols))}) returning id::text", *er.values())
     return {"job_id": row["id"], "job_number": row["job_number"], "reference": reference,
             "customer_id": customer_id, "estimate_id": estimate_id}
+
+
+def _job_min(job: Optional[dict]) -> Optional[dict]:
+    """What _write and _estimate_row read of the catalogue job."""
+    if not job:
+        return None
+    return {"key": job["key"], "trade": job["trade"], "unit": job.get("unit")}
+
+
+def _estimate_min(est: Optional[dict]) -> Optional[dict]:
+    if not est:
+        return None
+    keep = ("catalogue_version", "country", "tier", "answers_echo", "qty", "hours",
+            "labour", "total_net", "hourly_used", "lines")
+    return {**{k: est.get(k) for k in keep}, "job": _job_min(est.get("job"))}
+
+
+async def hold(*, pro_id: str, calculator_id: str, submission_id: str, country: str,
+               job: Optional[dict], job_label_de: str, contact: dict, customer_type: str,
+               payload: dict, estimate: Optional[dict], reason: str,
+               rate: Optional[dict] = None) -> dict:
+    """Store a website enquiry the plan does not take now (migration 098).
+    No customer, no job: nothing of it can show in the business's lists
+    until `release`. Same rate limit and idempotency as `create`.
+    Returns {reference}."""
+    reference = new_reference()
+    lead = {"country": country, "job": _job_min(job), "job_label_de": job_label_de,
+            "contact": contact, "customer_type": customer_type, "payload": payload,
+            "estimate": _estimate_min(estimate)}
+    kind = "website_calculator" if job else "website_contact"
+    try:
+        async with pg.transaction() as con:
+            if rate:
+                await calc_repo.take_hit(calculator_id, "inquiry", rate["ip_hash"],
+                                         rate["limits"], con=con)
+            if await con.fetchval("select 1 from jobs where pro_id = $1 and lead_submission_id = $2",
+                                  pro_id, submission_id):
+                raise DuplicateSubmission()
+            await con.execute(
+                "insert into held_enquiries (pro_id, calculator_id, submission_id, reference, "
+                "kind, reason, lead) values ($1, $2, $3, $4, $5, $6, $7::jsonb)",
+                pro_id, calculator_id, submission_id, reference, kind, reason,
+                json.dumps(lead, default=str))
+    except asyncpg.UniqueViolationError as exc:
+        raise DuplicateSubmission() from exc
+    return {"reference": reference}
+
+
+async def held_count(pro_id: str) -> int:
+    return int(await pg.fetchval(
+        "select count(*) from held_enquiries where pro_id = $1", pro_id) or 0)
+
+
+async def release(pro_id: str) -> int:
+    """Write every held enquiry of this business as a lead, oldest first,
+    each with the time it came in. Returns how many. Each one in its own
+    transaction, claimed with `for update skip locked`, so two releases
+    running at once never write one twice."""
+    n = 0
+    customers: list[str] = []
+    while True:
+        async with pg.transaction() as con:
+            row = await con.fetchrow(
+                "select id, calculator_id::text as calculator_id, submission_id, reference, "
+                "lead, received_at from held_enquiries where pro_id = $1 "
+                "order by received_at, id limit 1 for update skip locked", pro_id)
+            if not row:
+                break
+            lead = payload_json(row["lead"])
+            if not await con.fetchval(
+                    "select 1 from jobs where pro_id = $1 and lead_submission_id = $2",
+                    pro_id, row["submission_id"]):
+                contact = lead.get("contact") or {}
+                suggestion = await merge_suggestion(pro_id, contact, lead.get("country") or "AT")
+                out = await _write(
+                    con, pro_id=pro_id, calculator_id=row["calculator_id"],
+                    submission_id=row["submission_id"], country=lead.get("country") or "AT",
+                    job=lead.get("job"), job_label_de=lead.get("job_label_de") or "Anfrage",
+                    contact=contact, customer_type=lead.get("customer_type") or "private",
+                    payload={**(lead.get("payload") or {}), "released_from_hold": True},
+                    suggestion=suggestion, estimate=lead.get("estimate"),
+                    reference=row["reference"], received=row["received_at"])
+                customers.append(out["customer_id"])
+                n += 1
+            await con.execute("delete from held_enquiries where id = $1", row["id"])
+    for cid in customers:
+        try:
+            await customers_repo.refresh_rollups(cid)
+        except Exception:  # noqa: BLE001 — derived figures only
+            pass
+    return n
 
 
 def _share_token() -> str:
