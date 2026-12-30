@@ -36,6 +36,13 @@ async def for_pro(pro_id: str) -> dict:
     return await pg.fetchrow(f"select {COLUMNS} from website_calculators where pro_id = $1", pro_id)
 
 
+async def for_pro_locked(pro_id: str) -> Optional[dict]:
+    """The business's calculator row, locked (`for update`) until the
+    enclosing transaction ends. Only inside pg.bound_transaction()."""
+    return await pg.fetchrow(
+        f"select {COLUMNS} from website_calculators where pro_id = $1 for update", pro_id)
+
+
 async def by_key(public_key: str) -> Optional[dict]:
     return await pg.fetchrow(
         f"select {COLUMNS} from website_calculators where public_key = $1", public_key)

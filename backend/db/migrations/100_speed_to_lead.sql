@@ -14,6 +14,11 @@
 --    card, the catalogue defaults where nothing is set); before it may be
 --    switched on, the business confirms once that those are the prices it
 --    wants visitors to see. Null until then, for every existing business.
+--    Cleared again (triggers below) when the hourly rate changes or a rate
+--    the business typed itself (pro_rates.is_manual) is set, changed or
+--    removed, so "bestätigt am" never stands for prices that were not
+--    confirmed. Rates learnt from accepted quotes do not clear it: those are
+--    prices the business itself offered and its customer accepted.
 --
 -- 3. enquiry_confirmations: one row per confirmation mail sent to someone
 --    who enquired through a website (calculator or contact form). Only a
@@ -54,6 +59,56 @@ create table if not exists enquiry_confirmations (
 
 create index if not exists enquiry_confirmations_recipient_idx
   on enquiry_confirmations (recipient_hash, created_at desc);
+
+-- The per-business daily cap on confirmations.
+create index if not exists enquiry_confirmations_pro_idx
+  on enquiry_confirmations (pro_id, created_at desc);
+
+-- "Preise bestätigt" stands only for the prices that were confirmed.
+create or replace function pro_rates_confirmation_reset_on_rate() returns trigger
+language plpgsql as $$
+begin
+  if new.hourly_rate is distinct from old.hourly_rate
+     and new.rates_confirmed_at is not distinct from old.rates_confirmed_at then
+    new.rates_confirmed_at := null;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists pro_profiles_rates_confirmation_reset on pro_profiles;
+create trigger pro_profiles_rates_confirmation_reset
+  before update of hourly_rate on pro_profiles
+  for each row execute function pro_rates_confirmation_reset_on_rate();
+
+create or replace function pro_rates_confirmation_reset_on_card() returns trigger
+language plpgsql as $$
+declare
+  pid uuid;
+begin
+  if tg_op = 'DELETE' then
+    if not old.is_manual then return old; end if;
+    pid := old.pro_id;
+  elsif tg_op = 'UPDATE' then
+    if not (new.is_manual or old.is_manual)
+       or (new.amount is not distinct from old.amount
+           and new.unit is not distinct from old.unit
+           and new.is_manual = old.is_manual) then
+      return new;
+    end if;
+    pid := new.pro_id;
+  else
+    if not new.is_manual then return new; end if;
+    pid := new.pro_id;
+  end if;
+  update pro_profiles set rates_confirmed_at = null
+   where id = pid and rates_confirmed_at is not null;
+  return coalesce(new, old);
+end $$;
+
+drop trigger if exists pro_rates_confirmation_reset on pro_rates;
+create trigger pro_rates_confirmation_reset
+  after insert or update or delete on pro_rates
+  for each row execute function pro_rates_confirmation_reset_on_card();
 
 alter table email_verification_tokens enable row level security;
 alter table enquiry_confirmations enable row level security;

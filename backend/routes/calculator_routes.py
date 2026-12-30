@@ -32,7 +32,10 @@ Licence and rates only where the widget shows prices (mode 'calculator' or
 switched on, or when a running contact form starts showing prices; a widget
 that is already running is never switched off for them. It is listed for
 the admin instead (GET /api/admin/widget-flags), and the page shows the
-business what is open.
+business what is open. The check and the save run in one transaction with
+the calculator row locked, so two saves at once cannot each pass alone and
+together switch on what neither could. "Preise bestätigt" needs an hourly
+rate and is cleared when the prices change (migration 100 triggers).
 
 The public side, which a visitor's browser calls from the business's own
 website, is routes/site_open_routes.py; the enquiries it creates are read
@@ -249,7 +252,22 @@ async def get_calculator(lang: str = LANG, user: dict = Depends(get_current_user
 async def put_calculator(body: CalculatorPatch, lang: str = LANG,
                          user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    current = await repo.for_pro(pro_id)
+    # One transaction with the calculator row locked: the check below reads
+    # the current row, decides, and writes only the fields sent. Without the
+    # lock two saves at once (`{mode: contact, enabled: true}` and
+    # `{mode: calculator}`) each passed on their own and together left a
+    # price-showing widget switched on that neither would have been allowed
+    # to switch on. Every query inside (repositories included) runs on this
+    # connection (pg.bound_transaction), so the second save waits and then
+    # judges the row the first one left.
+    async with pg.bound_transaction():
+        await repo.for_pro(pro_id)  # created, switched off, on first use
+        current = await repo.for_pro_locked(pro_id)
+        row = await _apply_patch(pro_id, current, body)
+    return await _shape(pro_id, row, lang)
+
+
+async def _apply_patch(pro_id: str, current: dict, body: CalculatorPatch) -> dict:
     sent = body.model_fields_set
     data: dict[str, Any] = {}
 
@@ -355,14 +373,32 @@ async def put_calculator(body: CalculatorPatch, lang: str = LANG,
         need = blocking_clearance(current, after, await clearance_facts(pro_id))
         if need:
             raise HTTPException(422, detail={
-                "message": CLEARANCE_MESSAGE, "code": "not_cleared", "missing": need})
+                "message": clearance_message(need, cp.mode_of(after)),
+                "code": "not_cleared", "missing": need})
 
-    row = await repo.update(pro_id, data)
-    return await _shape(pro_id, row, lang)
+    return await repo.update(pro_id, data)
 
 
-CLEARANCE_MESSAGE = ("Der Rechner kann erst eingeschaltet werden, wenn Ihre E-Mail-Adresse bestätigt, "
-                     "Ihr Gewerbeschein geprüft und Ihre Preise bestätigt sind.")
+_CLEARANCE_PHRASE = {
+    "email_verified": "Ihre E-Mail-Adresse bestätigt",
+    "licence": "Ihr Gewerbeschein geprüft",
+    "rates": "Ihre Preise bestätigt",
+}
+
+
+def clearance_message(missing: list[str], mode: str) -> str:
+    """The 422 text, built from what is actually missing and what the widget
+    shows (a contact form needs only the confirmed address)."""
+    noun = {"calculator": "Der Rechner", "contact": "Das Kontaktformular"}.get(mode, "Das Widget")
+    parts = [_CLEARANCE_PHRASE[k] for k in CLEARANCE_ITEMS if k in missing]
+    if not parts:
+        return f"{noun} kann noch nicht eingeschaltet werden."
+    joined = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " und " + parts[-1]
+    return f"{noun} kann erst eingeschaltet werden, wenn {joined} {'ist' if len(parts) == 1 else 'sind'}."
+
+
+NO_HOURLY_RATE = ("Bitte tragen Sie zuerst Ihren Stundensatz ein (Kalkulation). Ohne ihn gibt es "
+                  "keine Preise, die Sie bestätigen könnten.")
 
 
 @router.post("/confirm-rates")
@@ -371,9 +407,19 @@ async def confirm_rates(lang: str = LANG, user: dict = Depends(get_current_user)
     calculator shows (its hourly rate, its own rates, the catalogue values
     where it set none) and wants visitors to see them. Stamps
     pro_profiles.rates_confirmed_at with now; confirming again moves the
-    date."""
+    date.
+
+    Refused while no hourly rate is set: there is nothing of the business's
+    own to confirm yet. The date is cleared again when the hourly rate or a
+    rate the business typed changes later (migration 100 triggers), so the
+    page never shows "bestätigt am" for prices that were not; a running
+    widget then shows up in the admin list (GET /api/admin/widget-flags)."""
     pro_id = await require_pro_id(user)
-    await pg.execute("update pro_profiles set rates_confirmed_at = now() where id = $1", pro_id)
+    done = await pg.fetchval(
+        "update pro_profiles set rates_confirmed_at = now() "
+        "where id = $1 and hourly_rate is not null and hourly_rate > 0 returning 1", pro_id)
+    if not done:
+        raise HTTPException(422, detail={"message": NO_HOURLY_RATE, "code": "no_hourly_rate"})
     return await _shape(pro_id, await repo.for_pro(pro_id), lang)
 
 
