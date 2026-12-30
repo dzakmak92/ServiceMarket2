@@ -29,8 +29,13 @@ def test_germany_presumed_consent_only_when_the_owner_switches_it_on():
 
 
 def test_consent_and_objection():
-    ch = channels({"country": "AT", "consent_phone_at": "2026-01-01", "consent_email_at": "2026-01-01"})
+    ch = channels({"country": "AT", "consent_phone_at": "2026-01-01", "consent_email_at": "2026-01-01",
+                   "email_optin_confirmed_at": "2026-01-02"})
     assert ch["phone"]["code"] == ch["email"]["code"] == "consent"
+    # An e-mail consent that the business has not confirmed yet (double
+    # opt-in, migration 105) does not allow e-mail.
+    ch = channels({"country": "AT", "consent_email_at": "2026-01-01", "email_consent_address": "a@b.example"})
+    assert ch["email"] == {**ch["email"], "allowed": False, "code": "optin_pending"}
     blocked = channels({"country": "AT", "do_not_contact": True})
     assert {c["code"] for c in blocked.values()} == {"objected"}
     assert not any(c["allowed"] for c in blocked.values())

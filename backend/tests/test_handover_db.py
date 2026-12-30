@@ -56,6 +56,7 @@ os.environ.pop("MAIL_FROM", None)
 os.environ.pop("REGISTRATION_MODE", None)
 os.environ["REGISTER_MAX_PER_IP"] = "0"
 os.environ["FRONTEND_URL"] = "https://app.handover.test"
+os.environ["CAMPAIGN_MAIL_FROM"] = "Kampagne <versand@handover-local.example.com>"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -298,6 +299,10 @@ with TestClient(entry.app) as c:
     form_mail = f"chef-{PID}@alpha-{DOM}"
     ex("update prospects set consent_email_at = now(), email_consent_address = $2 where id = $1::uuid", pa, form_mail)
     r = c.post(f"{API}/{cid}/recipients/{ra['id']}/invite/send")
+    check(r.status_code == 409 and r.json()["detail"]["code"] == "optin_pending",
+          f"a consent not yet confirmed through its link sends nothing (double opt-in) ({r.status_code})")
+    ex("update prospects set email_optin_confirmed_at = now() where id = $1::uuid", pa)
+    r = c.post(f"{API}/{cid}/recipients/{ra['id']}/invite/send")
     check(r.status_code == 409 and r.json()["detail"]["code"] == "email_off",
           f"and the owner's switch 'E-Mail-Versand für Kampagnen' ({r.status_code})")
     check(c.put(f"{API}/settings", json={"email_enabled": True}).status_code == 200, "the owner switches it on")
@@ -336,6 +341,9 @@ with TestClient(entry.app) as c:
     check(len(fake.sent) == 1 and fake.sent[0]["to"] == form_mail and sent["url"] in fake.sent[0]["text"]
           and fake.sent[0].get("reply_to") == f"absender-{PID}@{DOM}",
           "to the consented address, with the link, Reply-To the campaign sender")
+    check(fake.sent[0].get("sender") == "versand@handover-local.example.com"
+          and (fake.sent[0].get("headers") or {}).get("List-Unsubscribe", "").endswith("/stop>"),
+          f"from the campaign sender, with List-Unsubscribe ({fake.sent[0].get('sender')})")
     check("/v/" in fake.sent[0]["text"] and "€" not in fake.sent[0]["text"]
           and "besprochen" not in fake.sent[0]["text"],
           "with the objection link, without a price and without claiming a conversation")

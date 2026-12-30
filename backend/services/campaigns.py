@@ -8,8 +8,9 @@ time, by `decide()`:
     default): with it off, no e-mail step goes out at all;
   · the business's contact rules (routes/prospector_routes.channels): a
     letter or postcard is allowed until the business objects; an e-mail only
-    with recorded consent, and only to the address that consent was given
-    for; a call only with recorded consent, in Austria and in Germany alike,
+    with recorded consent, only to the address that consent was given for,
+    and only once the business confirmed it through the link sent to that
+    address (double opt-in, migration 105); a call only with recorded consent, in Austria and in Germany alike,
     unless the owner switched on presumed consent for German businesses
     (then with care, and each such call is logged with its reason);
   · whether the business has what the channel needs (postal address, phone,
@@ -110,13 +111,22 @@ def ended_for(rec: dict, end_on: Iterable[str]) -> Optional[str]:
     return None
 
 
-def email_to(prospect: dict) -> Optional[str]:
-    """The one address campaign e-mail may go to: the address the business
-    gave its consent for. Another stored address (found on its website, typed
-    in later) never gets campaign e-mail."""
+def consent_address(prospect: dict) -> Optional[str]:
+    """The address an e-mail consent was given for (confirmed or not)."""
     if not prospect.get("consent_email_at"):
         return None
     return (str(prospect.get("email_consent_address") or "").strip()) or None
+
+
+def email_to(prospect: dict) -> Optional[str]:
+    """The one address campaign e-mail may go to: the address the business
+    gave its consent for, and only once the business confirmed that consent
+    with the link that went to that address (double opt-in, migration 105).
+    Another stored address (found on its website, typed in later) never gets
+    campaign e-mail, and neither does a consent that is not confirmed."""
+    if not prospect.get("email_optin_confirmed_at"):
+        return None
+    return consent_address(prospect)
 
 
 def decide(*, step: dict, rec: dict, prospect: dict, rules: dict, end_on: Iterable[str],
@@ -163,8 +173,10 @@ def decide(*, step: dict, rec: dict, prospect: dict, rules: dict, end_on: Iterab
             return {"state": "skip", "reason": "email_off"}
         if not rules["email"]["allowed"]:
             return {"state": "skip", "reason": rules["email"]["code"]}
-        if not email_to(prospect):
+        if not consent_address(prospect):
             return {"state": "skip", "reason": "no_consent_address"}
+        if not email_to(prospect):
+            return {"state": "skip", "reason": "optin_pending"}
     elif ch == "call":
         # A business that asked for a call-back gets the call whatever the
         # cold-call rule says: it asked.
