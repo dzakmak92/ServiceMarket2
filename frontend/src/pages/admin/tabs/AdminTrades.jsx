@@ -244,7 +244,9 @@ function TradeRequests({ flash, onDecided, fixed, version = 0, onCount }) {
        data-testid={`admin-trade-licence-${r.id}`}>
       <Eye size={16} aria-hidden="true" /> {t('rsa_view_licence')}
     </a>
-  ) : <span className="meta text-[color:var(--d-bad)] px-2">{t('rsa_licence_unavailable')}</span>);
+  ) : r.source === 'invite'
+    ? <span className="meta px-2">{t('w2h_no_licence_invite')}</span>
+    : <span className="meta text-[color:var(--d-bad)] px-2">{t('rsa_licence_unavailable')}</span>);
 
   if (fixed) {
     if (failed) return <p className="errbox">{t('rsa_requests_error')}</p>;
@@ -263,6 +265,9 @@ function TradeRequests({ flash, onDecided, fixed, version = 0, onCount }) {
                   {t('rsa_trade_change')}: {names(r, r.current_trades)} → <span className="font-semibold text-[color:var(--d-ink)]">{names(r, r.requested_trades)}</span> · {date(r.created_at)}
                   {r.note && <> · „{r.note}“</>}
                 </div>
+                {r.source === 'invite' && (
+                  <div className="meta font-semibold" data-testid={`admin-trade-invite-${r.id}`}>{t('w2h_trade_from_invite')}</div>
+                )}
               </div>
               <div className="qa">
                 {doc(r)}
@@ -319,7 +324,7 @@ function TradeRequests({ flash, onDecided, fixed, version = 0, onCount }) {
             <div key={r.id} className="frow" data-testid={`admin-trade-request-${r.id}`}>
               <div className="fl">
                 <b className="truncate">{r.business_name || r.user_name}</b>
-                <small>{date(r.decided_at || r.created_at)} · {t('rsa_requested')}: {names(r, r.requested_trades)}</small>
+                <small>{date(r.decided_at || r.created_at)} · {t('rsa_requested')}: {names(r, r.requested_trades)}{r.source === 'invite' ? ` · ${t('w2h_trade_from_invite')}` : ''}</small>
                 {r.decision_note && <small>{t('rsa_decision')}: {r.decision_note}</small>}
               </div>
               <div className="fc">
