@@ -456,7 +456,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                       <LayoutTemplate size={15} className="text-teal shrink-0" />
                       <div className="flex-1 min-w-0">
                         <div className="text-[13px] font-semibold text-ink truncate">{m.kind === 'compare' ? t('rsp_demo_compare') : t('rsp_demo_site')}</div>
-                        <div className="text-[11px] text-ink-muted">{t('rsp_demo_dates', { made: fmtDate(m.created_at), del: fmtDate(m.delete_after) })}</div>
+                        <div className="text-[11px] text-ink-muted">{m.kept ? t('w1b_demo_kept', { made: fmtDate(m.created_at) }) : t('rsp_demo_dates', { made: fmtDate(m.created_at), del: fmtDate(m.delete_after) })}</div>
                         {m.shared && <div className="text-[11px] text-teal-deep">{t('pr_share_active').replace('{date}', fmtDate(m.share_expires_at))}{m.share_viewed_at ? ` · ${t('pr_share_viewed').replace('{date}', fmtDate(m.share_viewed_at))}` : ''}</div>}
                       </div>
                       <button type="button" onClick={() => shareDemo(m)} disabled={busy || p.do_not_contact} data-testid="share-demo"

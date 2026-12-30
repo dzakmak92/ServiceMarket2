@@ -18,6 +18,19 @@ SHARE_DAYS = 30
 # a closed one is left as the owner set it.
 BEFORE_TRIAL = ("new", "researched", "contacted", "replied", "demo")
 
+# A demo is a 60-day draft, except once the business bought: a prospect linked
+# to an account (user_id) or at stage "customer" keeps its demos, because the
+# demo may be the only copy of the website that was sold. The nightly purge,
+# the admin view and the drawer list all use these two.
+DEMO_KEPT_SQL = (
+    "exists (select 1 from prospects kp where kp.id = {demo}.prospect_id "
+    "and (kp.user_id is not null or kp.status = 'customer'))")
+
+
+def demo_kept(p: dict) -> bool:
+    """Whether a prospect's demos are exempt from the 60-day limit."""
+    return bool(p.get("user_id")) or p.get("status") == "customer"
+
 
 def new_token() -> str:
     return secrets.token_urlsafe(24)

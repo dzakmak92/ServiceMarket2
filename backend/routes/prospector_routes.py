@@ -901,17 +901,24 @@ async def get_prospect(pid: str, _: dict = Depends(require_admin)):
         "where a.prospect_id = $1::uuid order by a.created_at desc limit 200", pid)
     twins = await pg.fetch(
         "select id::text as id, name, city, source from prospects where duplicate_of = $1::uuid limit 10", pid)
+    # A business that bought keeps its demos past the 60 days (the purge
+    # skips them), so they stay listed, marked as kept instead of a date.
+    kept = sales.demo_kept(p)
     try:
         demos = await pg.fetch(
             "select id::text as id, kind, title, created_at, delete_after, "
             "round(length(html) / 1024.0)::int as size_kb, (share_hash is not null) as shared, "
             "share_expires_at, share_viewed_at from prospect_demos "
-            "where prospect_id = $1::uuid and delete_after >= current_date order by kind desc, created_at", pid)
+            "where prospect_id = $1::uuid and ($2::boolean or delete_after >= current_date) "
+            "order by kind desc, created_at", pid, kept)
     except Exception:  # noqa: BLE001 — migration 073 not applied
         demos = await pg.fetch(
             "select id::text as id, kind, title, created_at, delete_after, "
             "round(length(html) / 1024.0)::int as size_kb from prospect_demos "
-            "where prospect_id = $1::uuid and delete_after >= current_date order by kind desc, created_at", pid)
+            "where prospect_id = $1::uuid and ($2::boolean or delete_after >= current_date) "
+            "order by kind desc, created_at", pid, kept)
+    for m in demos:
+        m["kept"] = kept
     account = None
     if p.get("user_id"):
         account = await pg.fetchrow(
@@ -1302,7 +1309,8 @@ DEMO_CSP = "sandbox allow-scripts allow-popups allow-forms; frame-ancestors 'sel
 
 @router.get("/{pid}/demos/{did}", response_class=HTMLResponse)
 async def get_demo(pid: str, did: str, _: dict = Depends(require_admin)):
-    guard.require_open(await _load(pid), "demo")
+    p = await _load(pid)
+    guard.require_open(p, "demo")
     try:
         row = await pg.fetchrow(
             "select html, delete_after from prospect_demos where id = $1::uuid and prospect_id = $2::uuid", did, pid)
@@ -1310,7 +1318,7 @@ async def get_demo(pid: str, did: str, _: dict = Depends(require_admin)):
         row = None
     if not row:
         raise HTTPException(404, "Demo not found")
-    if row["delete_after"] < date.today():
+    if row["delete_after"] < date.today() and not sales.demo_kept(p):
         raise HTTPException(410, "This demo passed its 60-day limit and is due for deletion")
     # The page was written by an LLM from scraped web content, so its scripts
     # are untrusted. Served on the app's own origin they ran with the admin's
