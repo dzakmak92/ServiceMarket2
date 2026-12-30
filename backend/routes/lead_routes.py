@@ -30,8 +30,17 @@ from services.web_leads import payload_json
 
 router = APIRouter(prefix="/jobs", tags=["leads"])
 
+# "Neu" is an enquiry that came in and nobody has opened yet. What came in is
+# marked by lead_captured_at: the website calculator (services/web_leads.py)
+# and a captured enquiry (POST /jobs/from-lead, jobs_repo.create_from_lead)
+# set it, and so must any later intake. A Kalkulation the business starts
+# itself also makes a job in status 'lead' (estimate_routes._new_job), but it
+# is the business's own draft, not an enquiry: it stays under "Offen" and
+# never shows as new.
+NEW_SQL = "{a}status = 'lead' and {a}lead_seen_at is null and {a}lead_captured_at is not null"
+
 FILTERS = {
-    "new": "j.status = 'lead' and j.lead_seen_at is null",
+    "new": NEW_SQL.format(a="j."),
     "open": "j.status = 'lead'",
     "declined": "j.status = 'cancelled' and j.lead_declined_at is not null",
 }
@@ -120,7 +129,9 @@ def _row(r: dict) -> dict:
         "city": r.get("site_city") or r.get("customer_city"),
         "range": _range(p),
         "created_at": r["created_at"], "lead_captured_at": r.get("lead_captured_at"),
-        "seen_at": r.get("lead_seen_at"), "is_new": r["status"] == "lead" and not r.get("lead_seen_at"),
+        "seen_at": r.get("lead_seen_at"),
+        "is_new": (r["status"] == "lead" and not r.get("lead_seen_at")
+                   and r.get("lead_captured_at") is not None),
         "declined_at": r.get("lead_declined_at"), "decline_reason": r.get("lead_decline_reason"),
         "merge_suggestion": _merge(r),
         "customer_locked": bool(r.get("customer_locked")),
@@ -147,7 +158,7 @@ async def list_leads(filter: str = Query(default="open", pattern="^(new|open|dec
 
 async def _counts(pro_id: str) -> dict:
     r = await pg.fetchrow(
-        "select count(*) filter (where status = 'lead' and lead_seen_at is null) as new, "
+        f"select count(*) filter (where {NEW_SQL.format(a='')}) as new, "
         "       count(*) filter (where status = 'lead') as open, "
         "       count(*) filter (where status = 'cancelled' and lead_declined_at is not null) as declined "
         "  from jobs where pro_id = $1 and deleted_at is null", pro_id)
