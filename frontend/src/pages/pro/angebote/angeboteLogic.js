@@ -28,6 +28,17 @@ export function lostBody(reason, text) {
   return out;
 }
 
+/** The sentence the "verloren" dialog shows when the reject call failed:
+ *  `{key}` to translate or `{text}` from the server. An offer that passed its
+ *  date while the dialog was open answers 409 quote_expired. */
+export function lostError(response) {
+  const d = response?.data?.detail;
+  if (response?.status === 409 && d && d.code === 'quote_expired') return { key: 'w2c_lost_err_expired' };
+  if (typeof d === 'string' && d.trim()) return { text: d };
+  if (d && typeof d.message === 'string' && d.message.trim()) return { text: d.message };
+  return { key: 'generic_error' };
+}
+
 /** What a lost quote says under "Abgelehnt": the reason from the list, the
  *  free text, or both. Keys in the form `say()` in AkteParts translates. */
 export function lostSub(q) {

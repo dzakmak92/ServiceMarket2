@@ -17,6 +17,7 @@ import { ViewSwitch, SKINS } from '../../components/pro/JobOverview';
 import { useWide } from './arbeit/ui';
 import AngeboteDesk from './angebote/AngeboteDesk';
 import LostDialog from './angebote/LostDialog';
+import { lostError } from './angebote/angeboteLogic';
 import {
   Loader2, Check, Ban, FileText, AlertCircle, Trash2,
   Calculator, Clock, Pencil, Share2, FileDown,
@@ -510,10 +511,21 @@ export default function QuotesPage() {
       {losing && (
         <LostDialog q={losing} t={t} onClose={() => setLosing(null)}
                     onSave={async (body) => {
+                      // Errors stay in the dialog (LostDialog), not on the page under it.
                       const q = losing;
-                      const ok = await act(q.id, 'reject', body);
-                      if (ok) setMoved({ to: 'lost', id: q.id, from: verdictOf(q) });
-                      return ok;
+                      setBusyId(q.id);
+                      try {
+                        await api.post(`/api/quotes/${q.id}/reject`, body);
+                      } catch (e) {
+                        // Passed its date meanwhile: the list shows it as abgelaufen.
+                        if (e?.response?.status === 409) load();
+                        return lostError(e?.response);
+                      } finally {
+                        setBusyId(null);
+                      }
+                      setMoved({ to: 'lost', id: q.id, from: verdictOf(q) });
+                      await load();
+                      return true;
                     }} />
       )}
       {converting && (

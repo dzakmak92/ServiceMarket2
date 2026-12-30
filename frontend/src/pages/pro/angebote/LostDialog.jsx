@@ -7,13 +7,16 @@ import { LOST_REASONS, lostBody } from './angeboteLogic';
  * "Als verloren markieren": why the offer was lost, from a short list
  * (optional), and a free text (optional). `onSave(body)` posts
  * `{reason, lost_reason?}` to /api/quotes/{id}/reject and resolves true
- * when it went through; the dialog then closes. The job leaves "Angebot
+ * when it went through; the dialog then closes. Otherwise it resolves the
+ * error ({key} or {text}, angeboteLogic.lostError), shown here, in the
+ * dialog, not on the page under the overlay. The job leaves "Angebot
  * gesendet" when no other offer on it is still open (migration 099).
  */
 export default function LostDialog({ q, t, onClose, onSave }) {
   const [reason, setReason] = useState('');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
   const first = useRef(null);
   useEscapeKey(true, onClose);
   useEffect(() => { first.current?.focus(); }, []);
@@ -21,9 +24,11 @@ export default function LostDialog({ q, t, onClose, onSave }) {
   const save = async () => {
     if (busy) return;
     setBusy(true);
-    const ok = await onSave(lostBody(reason, text));
+    setErr(null);
+    const res = await onSave(lostBody(reason, text));
     setBusy(false);
-    if (ok) onClose();
+    if (res === true) onClose();
+    else setErr(res && (res.key || res.text) ? res : { key: 'generic_error' });
   };
 
   return (
@@ -58,6 +63,10 @@ export default function LostDialog({ q, t, onClose, onSave }) {
                     className="input text-[14px]" data-testid="quote-lost-text" />
         </label>
         <p className="text-[12px] text-ink-muted mt-2">{t('w2c_lost_note')}</p>
+        {err && (
+          <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-800"
+             data-testid="quote-lost-error">{err.key ? t(err.key) : err.text}</p>
+        )}
         <div className="flex justify-end gap-2 mt-4">
           <button type="button" className="btn-secondary h-10 px-4 text-[14px]" onClick={onClose}>{t('cancel')}</button>
           <button type="button" className="btn-primary h-10 px-4 text-[14px]" disabled={busy}

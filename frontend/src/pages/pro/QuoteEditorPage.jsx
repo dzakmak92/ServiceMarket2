@@ -9,7 +9,7 @@ import QuoteDocumentPanel from '../../components/pro/QuoteDocumentPanel';
 import { groupTitles, oz } from '../../utils/quoteTitles';
 import SendQuoteSheet from '../../components/pro/SendQuoteSheet';
 import { useWide } from './arbeit/ui';
-import { counts, rawNet, lineNet } from './angebote/angeboteLogic';
+import { counts, rawNet, lineNet, lostError } from './angebote/angeboteLogic';
 import LineFields from './angebote/LineFields';
 import EditorDesk from './angebote/EditorDesk';
 import LostDialog from './angebote/LostDialog';
@@ -310,13 +310,19 @@ export default function QuoteEditorPage() {
   const lostDialog = losing && (
     <LostDialog q={quote} t={t} onClose={() => setLosing(false)}
                 onSave={async (body) => {
-                  let ok = false;
-                  await run('reject', async () => {
+                  // Errors stay in the dialog (LostDialog), not on the page under it.
+                  setBusy('reject');
+                  try {
                     await api.post(`/api/quotes/${quoteId}/reject`, body);
-                    await load();
-                    ok = true;
-                  });
-                  return ok;
+                  } catch (e) {
+                    // Passed its date meanwhile: the editor shows it as abgelaufen.
+                    if (e?.response?.status === 409) load();
+                    return lostError(e?.response);
+                  } finally {
+                    setBusy('');
+                  }
+                  await load();
+                  return true;
                 }} />
   );
 

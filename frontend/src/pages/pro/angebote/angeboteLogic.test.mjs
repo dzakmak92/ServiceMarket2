@@ -4,6 +4,7 @@ import {
   verdictOf, chipOf, daysBetween, quietDays, needsFollowUp, tagOf, headTagParts, whenOf,
   matches, groupQuotes, chipCounts, quoteFigures, vatPct, counts, rawNet, lineNet,
   quoteSteps, stripCells, nextStepOf, FOLLOW_UP_DAYS, LOST_REASONS, lostBody, lostSub,
+  lostError,
 } from './angeboteLogic.js';
 
 let n = 0;
@@ -181,6 +182,15 @@ ok('next step per status', () => {
   assert.equal(nextStepOf(q({ status: 'accepted' }), NOW), 'plan');
   assert.equal(nextStepOf(q({ status: 'converted' }), NOW), 'job');
   assert.equal(nextStepOf(q({ status: 'expired' }), NOW), 'copy');
+});
+
+ok('the verloren dialog says why it failed', () => {
+  assert.deepEqual(lostError({ status: 409, data: { detail: { code: 'quote_expired', message: 'x' } } }),
+    { key: 'w2c_lost_err_expired' });
+  assert.deepEqual(lostError({ status: 404, data: { detail: 'Quote not found' } }), { text: 'Quote not found' });
+  assert.deepEqual(lostError({ status: 409, data: { detail: { code: 'other', message: 'Nein.' } } }), { text: 'Nein.' });
+  assert.deepEqual(lostError(undefined), { key: 'generic_error' });
+  assert.deepEqual(lostError({ status: 500, data: {} }), { key: 'generic_error' });
 });
 
 console.log(`\n${n} passed`);
