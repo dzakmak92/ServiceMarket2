@@ -199,8 +199,28 @@ ones and has new website enquiries held until its plan is active.
 
 Migration **099** (`099_lead_to_cash_chain.sql`). Apply it with the deploy,
 like 098. Code that is live before it has run behaves as before: no Spam
-tab content, quotes leave their job alone, no project link (the link answers
-409); nothing answers 500 in that window.
+tab content, quotes leave their job alone, "Verloren" is saved without its
+short reason, no project link (the link answers 409). Every statement that
+names a 099 column is behind `jobs.chain_ready()`; marking a quote lost,
+the customer's decline in the portal and reopening a quote are tested with
+the 099 quote columns removed (`test_lead_chain_db.py`, 5e). Still, apply
+099 together with the code rather than leave a window. The project link's
+foreign key uses `on delete set null (project_id)`, which needs
+PostgreSQL 15 or later: check the live server's version before applying.
+
+**What the first run after 099 does to existing data.** The first nightly
+`/api/me/purge-due` (or the first time a business opens its job or quote
+lists) expires every sent quote past its date, as before, and then moves
+every job still in 'quoted' whose quotes are all lost (declined or marked
+verloren) or past their date, with none open or accepted, to `cancelled`
+with `quote_outcome` lost or expired. Not moved: a job with an appointment
+still ahead (`scheduled_end`, or `scheduled_start`, in the future) stays
+'quoted' and in the calendar until that date has passed; a job with no
+quote that ever went out; a job cancelled by hand. Nothing is deleted, and
+each moved job can be brought back: reopen a quote (an expired one gets a
+new validity date: the business's own, or as many days from today as the
+offer originally ran), send a new one, or set the status to accepted ("the
+order came by phone"), or give it a date with the order confirmed.
 
 - **Anfragen:** a declined enquiry can be reopened (filter "Abgelehnt",
   "Wieder öffnen"). "Als Spam markieren" takes an open enquiry out of the

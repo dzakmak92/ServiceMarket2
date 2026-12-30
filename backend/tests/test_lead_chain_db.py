@@ -422,7 +422,9 @@ with TestClient(entry.app) as c:
           and q1("select status::text as s from quotes where id = $1::uuid", q3)["s"] == "expired",
           f"past its date: quote abgelaufen, job left 'quoted' when the list is read ({got['status']}, {got.get('quote_outcome')})")
     r = A.post(f"/api/quotes/{q3}/reject", json={"lost_reason": "no_reply"})
-    check(r.status_code == 404, "an expired quote is not marked lost on top")
+    check(r.status_code == 409 and r.json()["detail"]["code"] == "quote_expired"
+          and "abgelaufen" in r.json()["detail"]["message"],
+          f"an expired quote is not marked lost on top: 409 quote_expired ({r.status_code} {detail(r)})")
     j4b = new_job(A, "Garage")
     q4a, tok4 = sent_quote(A, j4b, future)
     q4b, _ = sent_quote(A, j4b, future)
@@ -444,10 +446,14 @@ with TestClient(entry.app) as c:
     r = c.post("/api/me/purge-due", headers={"Authorization": f"Bearer {os.environ['PURGE_SECRET']}"})
     check(r.status_code == 200 and job(j5)["quote_outcome"] == "expired" and job(jb5)["quote_outcome"] == "expired",
           f"the nightly run expires and moves both businesses' jobs ({r.status_code})")
-    ex("update quotes set valid_until = $2::date where id = $1::uuid", q5, date.today() + timedelta(days=10))
     r = A.post(f"/api/quotes/{q5}/reopen")
-    check(r.status_code == 200 and job(j5)["status"] == "quoted",
-          "an expired quote reopened with a new date: quoted again")
+    vu = q1("select valid_until, status::text as s from quotes where id = $1::uuid", q5)
+    check(r.status_code == 200 and vu["s"] == "sent" and vu["valid_until"] >= date.today()
+          and job(j5)["status"] == "quoted" and job(j5)["quote_outcome"] is None,
+          f"Wieder öffnen on an expired quote: sent again with a date ahead, the job quoted ({dict(vu)})")
+    A.get("/api/quotes")
+    check(q1("select status::text as s from quotes where id = $1::uuid", q5)["s"] == "sent"
+          and job(j5)["status"] == "quoted", "and the next list read leaves it open")
     ex("update jobs set status = 'quoted', quote_outcome = null where id = $1::uuid", jb5)
     r = A.get("/api/jobs", params={"limit": 200})
     check(job(jb5)["status"] == "quoted", "reading one business's list moves no other business's job")
@@ -499,6 +505,266 @@ with TestClient(entry.app) as c:
     check(refused(r, "plan_feature") and job(auf2)["mode"] == "simple", "making a project: 402 plan_feature")
     r = A.put(f"/api/jobs/{auf}/project", json={"project_id": None})
     check(r.status_code == 200 and job(auf)["project_id"] is None, "unlinking is allowed")
+
+    # ── 5. review fixes ───────────────────────────────────────────────
+    from repositories import jobs as jobs_mod        # noqa: E402
+    from repositories import privacy as privacy_mod  # noqa: E402
+    ex("update pro_profiles set plan = 'team_plus', plan_status = 'active' where id = $1", a_pro)
+    yesterday = date.today() - timedelta(days=1)
+
+    def jrow(jid):
+        return q1("select status::text as status, quote_outcome, contract_amount, scheduled_start "
+                  "from jobs where id = $1::uuid", jid)
+
+    print("\n── 5a. Annehmen + Auftrag on an expired or lost job ──")
+    je = new_job(A, "Abgelaufen, dann doch")
+    qe, _ = sent_quote(A, je, future)
+    ex("update quotes set valid_until = $2::date where id = $1::uuid", qe, yesterday)
+    A.get("/api/jobs/counts")
+    check(jrow(je)["status"] == "cancelled" and jrow(je)["quote_outcome"] == "expired", "expired first")
+    check("accepted" in A.get(f"/api/jobs/{je}").json()["allowed_transitions"],
+          "the job page offers the order (→ accepted) on an expired job")
+    check(A.post(f"/api/quotes/{qe}/reopen").status_code == 200, "reopened")
+    check(B.post(f"/api/quotes/{qe}/convert", json={"mode": "simple"}).status_code == 404,
+          "another business cannot convert it: 404")
+    start = (date.today() + timedelta(days=3)).isoformat() + "T08:00:00+00:00"
+    end = (date.today() + timedelta(days=3)).isoformat() + "T12:00:00+00:00"
+    r = A.post(f"/api/quotes/{qe}/convert",
+               json={"mode": "simple", "scheduled_start": start, "scheduled_end": end})
+    A.get("/api/jobs")
+    j = jrow(je)
+    check(r.status_code == 200 and j["status"] in ("accepted", "scheduled") and j["quote_outcome"] is None
+          and j["contract_amount"] is not None,
+          f"expired → reopen → convert: the job is ordered, with its amount ({r.status_code} {dict(j)})")
+    appts = A.get("/api/jobs/appointments", params={"day": (date.today() + timedelta(days=3)).isoformat()}).json()
+    check(je in [x["id"] for x in appts["appointments"]], "and its date is in the calendar")
+
+    jl = new_job(A, "Verloren, dann doch")
+    ql, _ = sent_quote(A, jl, future)
+    A.post(f"/api/quotes/{ql}/reject", json={"lost_reason": "price"})
+    check(jrow(jl)["quote_outcome"] == "lost", "lost first")
+    r = A.post("/api/quotes", json={"job_id": jl, "lines": LINE, "valid_until": future})
+    qd = r.json()["id"]
+    check(jrow(jl)["quote_outcome"] == "lost", "a new draft alone keeps it lost")
+    r = A.post(f"/api/quotes/{qd}/convert", json={"mode": "simple"})
+    A.get("/api/jobs/counts")
+    j = jrow(jl)
+    check(r.status_code == 200 and j["status"] == "accepted" and j["quote_outcome"] is None
+          and j["contract_amount"] is not None,
+          f"lost + new draft → convert: accepted, with its amount ({r.status_code} {dict(j)})")
+
+    print("\n── 5b. a quoted job with a date ahead is not cancelled ──")
+    jd = new_job(A, "Besichtigung")
+    qdd, _ = sent_quote(A, jd, future)
+    r = A.patch(f"/api/jobs/{jd}/schedule", json={"scheduled_start": start, "scheduled_end": end})
+    check(r.status_code == 200 and jrow(jd)["status"] == "quoted", "a site visit: still quoted")
+    ex("update quotes set valid_until = $2::date where id = $1::uuid", qdd, yesterday)
+    A.get("/api/jobs/counts")
+    check(jrow(jd)["status"] == "quoted" and jrow(jd)["quote_outcome"] is None,
+          "its offer ran out, but the date ahead keeps it quoted")
+    appts = A.get("/api/jobs/appointments", params={"day": (date.today() + timedelta(days=3)).isoformat()}).json()
+    check(jd in [x["id"] for x in appts["appointments"]], "and in the calendar")
+    ex("update jobs set scheduled_start = now() - interval '2 days', "
+       "scheduled_end = now() - interval '2 days' + interval '1 hour' where id = $1::uuid", jd)
+    A.get("/api/jobs/counts")
+    check(jrow(jd)["quote_outcome"] == "expired", "once the date has passed it expires as any other")
+    r = B.patch(f"/api/jobs/{jd}/status", json={"status": "accepted"})
+    check(r.status_code == 404 and jrow(jd)["status"] == "cancelled", "another business cannot move it: 404")
+    r = A.patch(f"/api/jobs/{jd}/status", json={"status": "accepted"})
+    check(r.status_code == 200 and jrow(jd)["status"] == "accepted" and jrow(jd)["quote_outcome"] is None,
+          f"order by phone: expired → accepted by hand ({r.status_code} {detail(r)})")
+    A.get("/api/jobs/counts")
+    check(jrow(jd)["status"] == "accepted", "and the next read leaves it accepted")
+    other = new_job(A, "Von Hand storniert")
+    A.patch(f"/api/jobs/{other}/status", json={"status": "cancelled"})
+    check(A.patch(f"/api/jobs/{other}/status", json={"status": "accepted"}).status_code == 409,
+          "a job cancelled by hand stays final")
+
+    jo = new_job(A, "Auftrag per Telefon")
+    qo, _ = sent_quote(A, jo, future)
+    A.post(f"/api/quotes/{qo}/reject", json={})
+    check(jrow(jo)["quote_outcome"] == "lost", "lost")
+    r = A.patch(f"/api/jobs/{jo}/schedule",
+                json={"scheduled_start": start, "scheduled_end": end, "order_confirmed": True})
+    check(r.status_code == 200 and jrow(jo)["status"] == "scheduled" and jrow(jo)["quote_outcome"] is None,
+          f"a date with the order confirmed: scheduled ({jrow(jo)['status']})")
+    jv = new_job(A, "Neuer Termin")
+    qv, _ = sent_quote(A, jv, future)
+    A.post(f"/api/quotes/{qv}/reject", json={})
+    r = A.patch(f"/api/jobs/{jv}/schedule", json={"scheduled_start": start, "scheduled_end": end})
+    check(r.status_code == 200 and r.json()["status"] == "quoted" and jrow(jv)["status"] == "quoted",
+          "a date ahead without the order: quoted again, back in the calendar")
+
+    print("\n── 5c. an expired quote revised, or sent with a past date ──")
+    jr = new_job(A, "Revision")
+    qr0, _ = sent_quote(A, jr, future)
+    ex("update quotes set valid_until = $2::date where id = $1::uuid", qr0, yesterday)
+    A.get("/api/quotes")
+    check(jrow(jr)["quote_outcome"] == "expired", "expired")
+    r = A.post(f"/api/quotes/{qr0}/revise", json={"lines": LINE})
+    check(r.status_code == 201 and r.json()["valid_until"] and r.json()["valid_until"][:10] >= date.today().isoformat(),
+          f"the new version gets a date ahead ({r.status_code} {detail(r)})")
+    qr1 = r.json()["id"]
+    r = A.post(f"/api/quotes/{qr1}/send")
+    A.get("/api/quotes")
+    check(r.status_code == 200 and jrow(jr)["status"] == "quoted"
+          and q1("select status::text as s from quotes where id = $1::uuid", qr1)["s"] == "sent",
+          "sent: the job is quoted again and the version stays open")
+    r = A.post("/api/quotes", json={"job_id": jr, "lines": LINE, "valid_until": future})
+    qp = r.json()["id"]
+    ex("update quotes set valid_until = $2::date where id = $1::uuid", qp, yesterday)
+    r = A.post(f"/api/quotes/{qp}/send")
+    check(r.status_code == 409 and "Vergangenheit" in detail(r), f"a draft with a past date is not sent: 409 ({r.status_code})")
+    jx = new_job(A, "Neues Datum")
+    qx, _ = sent_quote(A, jx, future)
+    ex("update quotes set valid_until = $2::date where id = $1::uuid", qx, yesterday)
+    A.get("/api/quotes")
+    given = (date.today() + timedelta(days=21)).isoformat()
+    check(A.post(f"/api/quotes/{qx}/reopen", json={"valid_until": yesterday.isoformat()}).status_code == 400,
+          "reopening with a past date: 400")
+    r = A.post(f"/api/quotes/{qx}/reopen", json={"valid_until": given})
+    check(r.status_code == 200 and str(r.json()["valid_until"])[:10] == given and jrow(jx)["status"] == "quoted",
+          "reopened with the business's own date")
+
+    print("\n── 5d. the customer's link after an offer ran out or was declined ──")
+    jp = new_job(A, "Portal abgelaufen")
+    qp1, tokp = sent_quote(A, jp, future)
+    ex("update quotes set valid_until = $2::date where id = $1::uuid", qp1, yesterday)
+    c.cookies.clear()
+    pv = c.get(f"/api/portal/{tokp}").json()
+    check(jrow(jp)["status"] == "cancelled" and pv["job"]["status"] == "quoted"
+          and pv["job"].get("offer_outcome") == "expired",
+          f"expired: the page is not told the job was cancelled ({pv['job'].get('status')})")
+    jp2 = new_job(A, "Portal abgelehnt")
+    qp2, tokp2 = sent_quote(A, jp2, future)
+    c.cookies.clear()
+    c.post(f"/api/portal/{tokp2}/quotes/{qp2}/reject", json={"name": "Paula Kundin", "reason": "Nein"})
+    pv = c.get(f"/api/portal/{tokp2}").json()
+    check(pv["job"]["status"] == "quoted" and pv["job"].get("offer_outcome") == "lost",
+          f"declined by the customer: the same ({pv['job'].get('status')})")
+    hand = new_job(A, "Portal storniert")
+    _, tokh = sent_quote(A, hand, future)
+    A.patch(f"/api/jobs/{hand}/status", json={"status": "cancelled"})
+    c.cookies.clear()
+    check(c.get(f"/api/portal/{tokh}").json()["job"]["status"] == "cancelled",
+          "a job the business cancelled still reads cancelled")
+
+    print("\n── 5e. before migration 099: lost, declined and reopened answer 200 ──")
+    real_ready = jobs_mod.chain_ready
+
+    async def not_ready():
+        return False
+
+    jn = new_job(A, "Vor 099")
+    qn1, tokn = sent_quote(A, jn, future)
+    qn2, _ = sent_quote(A, jn, future)
+    qn3, _ = sent_quote(A, jn, future)
+    ex("alter table quotes rename column lost_reason to lost_reason_099")
+    ex("alter table quotes rename column lost_by to lost_by_099")
+    jobs_mod.chain_ready = not_ready
+    try:
+        r1 = A.post(f"/api/quotes/{qn1}/reject", json={"reason": "zu teuer", "lost_reason": "price"})
+        c.cookies.clear()
+        r2 = c.post(f"/api/portal/{tokn}/quotes/{qn2}/reject", json={"name": "Paula Kundin", "reason": "Nein"})
+        r3 = A.post(f"/api/quotes/{qn1}/reopen")
+    finally:
+        jobs_mod.chain_ready = real_ready
+        ex("alter table quotes rename column lost_reason_099 to lost_reason")
+        ex("alter table quotes rename column lost_by_099 to lost_by")
+    check(r1.status_code == 200, f"marked lost: 200 ({r1.status_code} {detail(r1)})")
+    check(r2.status_code == 200, f"declined in the portal: 200 ({r2.status_code} {detail(r2)})")
+    check(r3.status_code == 200 and r3.json()["status"] == "sent", f"reopened: 200 ({r3.status_code} {detail(r3)})")
+
+    print("\n── 5f. Kein Spam needs room only in Anfragen ──")
+    pl = A.post("/api/jobs/from-lead", json={"title": "Projektanfrage", "source": "phone", "mode": "project",
+                                             "customer": {"name": "Projekt Kunde"}})
+    check(pl.status_code == 201, f"a project-mode lead ({pl.status_code} {detail(pl)})")
+    pl = str(pl.json()["job"]["id"])
+    check(A.post(f"/api/jobs/{pl}/spam").status_code == 200, "marked as spam")
+    ex("update pro_profiles set plan = 'solo', plan_status = 'active' where id = $1", a_pro)
+    r = A.post(f"/api/jobs/{pl}/unspam")
+    check(r.status_code == 200 and job(pl)["lead_spam_at"] is None,
+          f"on Solo (no Projekte) it still comes back out of Spam ({r.status_code} {detail(r)})")
+    ex("update pro_profiles set plan = 'team_plus', plan_status = 'active' where id = $1", a_pro)
+
+    print("\n── 5g. the customer comes back with the type the enquiry had ──")
+    r, lt = enquire("alpha", "Firma Bau GmbH", email="buero@bau.example")
+    p = q1("select lead_payload from jobs where id = $1::uuid", lt)["lead_payload"]
+    p = json.loads(p) if isinstance(p, str) else p
+    check(p.get("customer_type") == "private", "intake keeps the customer type in the payload")
+    ex("update jobs set lead_payload = jsonb_set(lead_payload, '{customer_type}', '\"business\"') "
+       "where id = $1::uuid", lt)
+    ex("update customers set type = 'business' where id = (select customer_id from jobs where id = $1::uuid)", lt)
+    A.post(f"/api/jobs/{lt}/decline", json={})
+    A.post(f"/api/jobs/{lt}/reopen")
+    check(q1("select c.type::text as t from customers c join jobs j on j.customer_id = c.id "
+             "where j.id = $1::uuid", lt)["t"] == "business", "a business enquiry reopened: business again")
+    A.post(f"/api/jobs/{lt}/spam")
+    A.post(f"/api/jobs/{lt}/unspam")
+    check(q1("select c.type::text as t from customers c join jobs j on j.customer_id = c.id "
+             "where j.id = $1::uuid", lt)["t"] == "business", "and out of Spam: business again")
+    ex("update jobs set lead_payload = lead_payload - 'customer_type' where id = $1::uuid", lt)
+    A.post(f"/api/jobs/{lt}/decline", json={})
+    A.post(f"/api/jobs/{lt}/reopen")
+    check(q1("select c.type::text as t from customers c join jobs j on j.customer_id = c.id "
+             "where j.id = $1::uuid", lt)["t"] == "private", "an older enquiry without it: private")
+
+    print("\n── 5h. a project's Aufträge show their state; a deleted project lets go ──")
+    pj = new_job(A, "Projekt mit Aufträgen", mode="project")
+    aj = new_job(A, "Auftrag im Projekt")
+    A.put(f"/api/jobs/{aj}/project", json={"project_id": pj})
+    qa, _ = sent_quote(A, aj, future)
+    A.post(f"/api/quotes/{qa}/reject", json={})
+    row = next(x for x in A.get(f"/api/jobs/{pj}").json()["project_jobs"] if x["id"] == aj)
+    check(row["status"] == "cancelled" and row["quote_outcome"] == "lost" and "lead_spam_at" in row,
+          f"the project's list carries the reason ({row})")
+    bpj = new_job(B, "B Projekt", mode="project")
+    baj = new_job(B, "B Auftrag")
+    r = B.put(f"/api/jobs/{baj}/project", json={"project_id": bpj})
+    check(r.status_code == 200, f"B links its own Auftrag ({r.status_code} {detail(r)})")
+    check(B.delete(f"/api/jobs/{pj}").status_code == 404 and job(aj)["project_id"] == pj,
+          "another business cannot delete it: 404, link kept")
+    check(A.delete(f"/api/jobs/{pj}").status_code == 200, "deleted")
+    check(job(aj)["project_id"] is None and A.get("/api/jobs", params={"project_id": pj}).json()["jobs"] == [],
+          "its Auftrag belongs to no project any more")
+    check(job(baj)["project_id"] == bpj, "another business's link is untouched")
+
+    print("\n── 5i. erasure takes the spam sender and the history ──")
+    g_mail = register(c, "gamma")
+    G = As(c, g_mail)
+    g_pro = pro_of(g_mail)
+    widget(G, "gamma")
+    ex("update pro_profiles set plan = 'team_plus', plan_status = 'active' where id = $1", g_pro)
+    r, gd = enquire("gamma", "Dora Decline", email="dora@kunde.example", phone="0664 7654321")
+    G.post(f"/api/jobs/{gd}/decline", json={"reason": "Dora wohnt zu weit weg"})
+    G.post(f"/api/jobs/{gd}/reopen")
+    r, gs = enquire("gamma", "Sepp Spam", email="sepp@junk.example", phone="0664 1112223")
+    G.post(f"/api/jobs/{gs}/spam")
+    cust = job(gd)["customer_id"]
+    for jid in (gd, gs):
+        r = G.post("/api/invoices", json={"job_id": jid, "customer_id": cust,
+                                          "lines": [{"description": "Anfahrt", "qty": 1, "unit": "pauschal",
+                                                     "unit_price": 50}]})
+        check(r.status_code in (200, 201), f"an invoice keeps the job ({r.status_code} {detail(r)})")
+    guser = q1("select id::text as id, email::text as email from users where email = $1", g_mail)
+    exp = c.portal.call(privacy_mod.export, {"id": guser["id"], "email": guser["email"]})
+    check(any(e["action"] == "declined" for e in exp["data"].get("lead_events", [])),
+          "the export carries the enquiry history")
+    check(job(gs)["lead_spam_email"] == "sepp@junk.example", "before: the spam sender is on the job")
+    b_events = q1("select count(*) as n from lead_events where pro_id = $1", a_pro)["n"]
+    ex("update users set deletion_scheduled_for = now() - interval '1 day' where email = $1", g_mail)
+    c.cookies.clear()
+    r = c.post("/api/me/purge-due", headers={"Authorization": f"Bearer {os.environ['PURGE_SECRET']}"})
+    check(r.status_code == 200, f"the erasure ran ({r.status_code} {detail(r)})")
+    kept = q("select id::text as id, lead_spam_email, lead_spam_phone, lead_payload, lead_decline_reason "
+             "from jobs where pro_id = $1", g_pro)
+    check({gd, gs} <= {k["id"] for k in kept}, "both jobs kept for their invoices")
+    check(all(k["lead_spam_email"] is None and k["lead_spam_phone"] is None and k["lead_payload"] is None
+              for k in kept), "no sender e-mail, phone or payload left on them")
+    check(q1("select count(*) as n from lead_events where pro_id = $1", g_pro)["n"] == 0,
+          "the enquiry history with its decline reason is gone")
+    check(q1("select count(*) as n from lead_events where pro_id = $1", a_pro)["n"] == b_events,
+          "another business's history is untouched")
 
     print("\n── nothing of A's in B's lists ──")
     bl = B.get("/api/jobs/leads", params={"filter": "spam"}).json()
