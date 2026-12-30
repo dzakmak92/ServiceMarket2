@@ -202,6 +202,8 @@ def test_clearance_message_names_only_what_is_missing():
     from routes import calculator_routes as cr
     assert cr.clearance_message(["email_verified"], "contact") == \
         "Das Kontaktformular kann erst eingeschaltet werden, wenn Ihre E-Mail-Adresse bestätigt ist."
+    assert cr.clearance_message(["rates"], "calculator") == \
+        "Der Rechner kann erst eingeschaltet werden, wenn Ihre Preise bestätigt sind."
     assert cr.clearance_message(["licence", "rates"], "calculator") == \
         ("Der Rechner kann erst eingeschaltet werden, wenn Ihr Gewerbeschein geprüft und "
          "Ihre Preise bestätigt sind.")

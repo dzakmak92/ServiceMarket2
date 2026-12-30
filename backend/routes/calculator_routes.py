@@ -394,7 +394,13 @@ def clearance_message(missing: list[str], mode: str) -> str:
     if not parts:
         return f"{noun} kann noch nicht eingeschaltet werden."
     joined = parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " und " + parts[-1]
-    return f"{noun} kann erst eingeschaltet werden, wenn {joined} {'ist' if len(parts) == 1 else 'sind'}."
+    # "Ihre Preise" is plural on its own: "... wenn Ihre Preise bestätigt sind."
+    plural = len(parts) > 1 or missing_plural(missing)
+    return f"{noun} kann erst eingeschaltet werden, wenn {joined} {'sind' if plural else 'ist'}."
+
+
+def missing_plural(missing: list[str]) -> bool:
+    return [k for k in CLEARANCE_ITEMS if k in missing] == ["rates"]
 
 
 NO_HOURLY_RATE = ("Bitte tragen Sie zuerst Ihren Stundensatz ein (Kalkulation). Ohne ihn gibt es "
