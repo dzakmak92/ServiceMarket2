@@ -25,7 +25,7 @@ from auth import (JWT_ALGORITHM, clear_auth_cookies, get_current_user,
 from db import pg
 from repositories import ownership
 from routes.profile_routes import clean_vat_id
-from services import mailer, prospect_sales, trades
+from services import email_verification, mailer, prospect_sales, trades
 from services.epc_qr import is_valid_iban, normalize_iban
 
 logger = logging.getLogger(__name__)
@@ -334,11 +334,60 @@ async def register(data: RegisterIn, response: Response, request: Request):
             linked = False
         invite_status = "linked" if linked else "invalid"
 
+    # The confirmation link (migration 100). Never allowed to stop the
+    # sign-up: without it the account works, only enquiry mails with
+    # personal data and the website widget wait for the confirmation.
+    try:
+        await email_verification.send_link(
+            user_id=row["id"], email=email, name=row["name"],
+            base_url=email_verification.base_url(request),
+            ip=_client_ip(request), enforce_limit=False)
+    except Exception:  # noqa: BLE001
+        logger.exception("verification mail after sign-up failed for user %s", row["id"])
+
     start_session(response, row["id"], email)
     out = await load_user(row["id"])
     if out is not None and invite_status:
         out["invite_status"] = invite_status
     return out
+
+
+class VerifyEmailIn(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+
+
+VERIFY_INVALID = ("Dieser Bestätigungslink ist abgelaufen oder wurde bereits verwendet. "
+                  "Sie können in der App eine neue Bestätigungs-Mail anfordern.")
+RESEND_TOO_MANY = ("Es wurden gerade mehrere Bestätigungs-Mails gesendet. Bitte sehen Sie auch "
+                   "im Spam-Ordner nach und versuchen Sie es später erneut.")
+
+
+@router.post("/verify-email")
+async def verify_email(data: VerifyEmailIn):
+    """Redeem the link from the confirmation mail. Public: the link is
+    opened from a mailbox, often on another device than the session.
+    Single use and expiring (services/email_verification.redeem)."""
+    user = await email_verification.redeem(data.token.strip())
+    if not user:
+        raise HTTPException(400, VERIFY_INVALID)
+    return {"verified": True}
+
+
+@router.post("/resend-verification")
+async def resend_verification(request: Request, user: dict = Depends(get_current_user)):
+    """"Bestätigungs-Mail erneut senden". At most
+    email_verification.MAX_PER_HOUR an hour (and MAX_PER_DAY a day) per
+    account; the caller is signed in, so saying so reveals nothing."""
+    if not email_verification.needs_verification(user):
+        return {"sent": False, "already_verified": True}
+    try:
+        status = await email_verification.send_link(
+            user_id=user["id"], email=user["email"], name=user.get("name"),
+            base_url=email_verification.base_url(request), ip=_client_ip(request))
+    except email_verification.TooMany:
+        raise HTTPException(429, RESEND_TOO_MANY) from None
+    return {"sent": status == mailer.SENT, "already_verified": False,
+            "mailer": status}
 
 
 async def _register_throttled(ip: Optional[str]) -> bool:

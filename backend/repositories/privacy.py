@@ -817,6 +817,9 @@ async def purge_due(*, limit: int = 50) -> dict:
             await con.execute("delete from notifications where user_id = $1", user_id)
             await con.execute("delete from feedback where user_id = $1", user_id)
             await con.execute("delete from password_reset_tokens where user_id = $1", user_id)
+            if await con.fetchval("select to_regclass('email_verification_tokens') is not null"):
+                await con.execute(
+                    "delete from email_verification_tokens where user_id = $1", user_id)
             await con.execute(
                 "delete from platform_settings where key like $1",
                 f"login_attempt:%:{email.lower()}")
