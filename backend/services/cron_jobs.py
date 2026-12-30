@@ -137,9 +137,14 @@ async def _overdue_marking(_budget: float) -> dict:
 
 
 async def _security_traces(_budget: float) -> dict:
-    """Spent reset tokens and old lockout counters hold IP addresses."""
+    """Spent reset tokens and old lockout counters hold IP addresses. The
+    admin audit trail (migration 106) is kept for AUDIT_RETENTION_DAYS when
+    that is set; unset, it is kept."""
     from repositories import privacy
-    return await privacy.sweep_security_traces()
+    from services import admin_audit
+    out = await privacy.sweep_security_traces()
+    out["admin_audit_deleted"] = await admin_audit.purge_expired()
+    return out
 
 
 async def _prospect_purge(_budget: float) -> dict:
@@ -285,7 +290,8 @@ JOBS: tuple[Job, ...] = (
     Job("quote_expiry", _quote_expiry, 20.0, "close offers past their validity"),
     Job("recurring_top_up", _recurring_top_up, 45.0, "keep recurring visits 90 days ahead"),
     Job("overdue_marking", _overdue_marking, 20.0, "mark unpaid invoices overdue"),
-    Job("security_traces", _security_traces, 20.0, "delete spent reset tokens and lockout counters"),
+    Job("security_traces", _security_traces, 20.0,
+        "delete spent reset tokens, lockout counters and audit rows past AUDIT_RETENTION_DAYS"),
     Job("prospect_purge", _prospect_purge, 30.0, "purge old prospect demos and builds"),
     Job("build_expiry", _build_expiry, 30.0, "close website builds nobody polls"),
     Job("calculator_hits", _calculator_hits, 20.0, "delete old Anfragen-Rechner rate-limit rows"),

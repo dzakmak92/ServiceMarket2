@@ -46,10 +46,11 @@ export default function ForgotPasswordPage() {
     if (pw !== again) return setError(t('pw_mismatch'));
     setBusy(true); setError('');
     try {
-      await api.post('/api/auth/reset-password', { token, new_password: pw });
+      const { data } = await api.post('/api/auth/reset-password', { token, new_password: pw });
       // The endpoint signs the session in, so there is nowhere to send them
-      // but into the app.
-      navigate('/', { replace: true });
+      // but into the app. An admin with two-factor gets no session from the
+      // link (W3-ADMINSEC): they sign in with the new password and the code.
+      navigate(data?.mfa_required ? '/auth' : '/', { replace: true });
     } catch (err) {
       setError(formatError(err));
     } finally { setBusy(false); }

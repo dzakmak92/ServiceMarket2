@@ -40,6 +40,8 @@ a supported state.
 | `FRONTEND_URL` | `https://servicemarket.at` | — | The canonical origin. Feeds the CORS allowlist and, more importantly, the **password-reset link**. Unset, the link falls back to `request.base_url`, so a reset mail sends the user to whatever host the request happened to arrive on — including the `*.vercel.app` one. In production a localhost value is ignored for CORS |
 | `ENVIRONMENT` | `production` | — | Makes auth cookies `Secure`, turns off `/api/docs`, `/api/redoc` and `/api/openapi.json`, and drops the localhost CORS origins. Vercel's own `VERCEL_ENV=production` (set automatically) counts the same, so preview deployments keep the docs |
 | `ADMIN_EMAILS` | `owner@your-domain.at` | — | Comma-separated. Adds the admin panel to these accounts, on top of the owner's address, which is hard-coded in `backend/auth.py` (`OWNER_ADMIN_EMAIL`) and always admin. An address counts only when that account's `users.is_email_verified` is true. There is no verification mail yet, so set it by hand once: `update users set is_email_verified = true where email = 'owner@your-domain.at';`. Accounts with `role = 'admin'` are admins regardless |
+| `ADMIN_MFA_REQUIRED` | `1` | — (optional) | Two-factor login for admins (migration 106, see "Admin two-factor login and audit trail" below). `1` (or `true`, `yes`, `on`): every admin and owner route answers 403 "Zwei-Faktor einrichten" to an admin who has not set it up; the set-up under Admin → Sicherheit (`/api/auth/mfa/*`) stays reachable. Unset: each admin may switch it on. Apply migration 106 before setting it. Tenants are never affected |
+| `AUDIT_RETENTION_DAYS` | integer, e.g. `730` | — (keep) | How long the admin audit trail (`admin_audit`, migration 106) is kept. The nightly `security_traces` job deletes older rows. Unset, `0` or not a number: kept |
 | `REGISTRATION_MODE` | `open` or `invite` | `open` | Who may create an account (`routes/auth_routes.py`). `open` (also when unset or empty, the default since go-live package P5): anyone may sign up and starts the 30-day trial (Explorer, see "Plans, trial and paywalls" below). An invite token (`/auth?invite=…`) is optional: a valid one links the prospect exactly as in invite mode; an invalid, used or expired one does not stop the sign-up, the account is opened without the link and the answer carries `invite_status: "invalid"`, so the page shows a short note. `invite` (also any other, misspelt value): `/api/auth/register` needs a valid, unused, unexpired Prospector invite token (created in the prospect file); without one it answers 403 before anything is written, and the sign-up spends the token and links the prospect. There is no exemption in invite mode, the admin addresses included. Before setting `is_email_verified` for an admin address (see `ADMIN_EMAILS`), check that the account is the one you opened yourself (`select id, created_at from users where email = …`). Sign-in, password reset and existing accounts are unaffected by the mode. The sign-in page reads it from `GET /api/auth/registration` (public, `{mode}`, no secrets) |
 | `PURGE_SECRET` | a long random string | — | `openssl rand -base64 32`. Authenticates the nightly jobs (the erasure among them). **Without it every job refuses and no account is ever deleted** — see below |
 | `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Not read by the code: Vercel sends it as `Authorization: Bearer` on every cron invocation, and the job endpoints (`/api/cron/<job>`, `/api/me/purge-due`) compare that with `PURGE_SECRET` |
@@ -129,7 +131,7 @@ every hour and `demo_build_queue` every ten minutes:
 | 03:15 | `quote_expiry` | closes offers past their validity date |
 | 03:20 | `recurring_top_up` | keeps recurring contracts' visits 90 days ahead |
 | 03:25 | `overdue_marking` | marks unpaid invoices past their due date overdue |
-| 03:30 | `security_traces` | deletes spent reset tokens and old login-throttle counters |
+| 03:30 | `security_traces` | deletes spent reset tokens and old login-throttle counters (also those of two-factor codes), and admin audit rows older than `AUDIT_RETENTION_DAYS` when set |
 | 03:35 | `prospect_purge` | purges old Prospector demos and builds |
 | 03:40 | `build_expiry` | closes website builds nobody polls any more |
 | 03:45 | `calculator_hits` | deletes Anfragen-Rechner rate-limit rows older than two days (093) |
@@ -911,6 +913,87 @@ adding it to the policy, or the browser blocks it — check the console for
   With `REGISTRATION_MODE=invite` the invite is checked first, so only
   someone holding a valid invite gets as far as that answer. In open mode
   (the default) anyone does.
+
+## Admin two-factor login and audit trail
+
+Migration 106 (`admin_mfa`, `admin_mfa_recovery_codes`, `admin_audit`).
+
+**Two-factor login (admins only).** Admin → Sicherheit: "Einrichten" shows a
+key, its `otpauth://` link and a QR code for any authenticator app (TOTP,
+SHA1, 6 digits, 30 seconds). The first correct code switches it on and shows
+ten recovery codes once (stored only as hashes; each works once). From then
+on the admin's sign-in is two steps: the password answers a five-minute
+ticket, and `POST /api/auth/mfa/login` with the code (or a recovery code)
+starts the session. The session carries a two-factor mark through every
+refresh; admin routes refuse an admin session without it (403
+`mfa_step_up`, the admin page then asks for a code). Switching on or off
+ends the admin's other sessions. Switching off needs the password and a
+code; new recovery codes need a code from the app. A code is accepted once
+(the 30-second step is stored), and codes are throttled like passwords: 5
+attempts per account (50 per IP) in 15 minutes, then 429. Each attempt is
+counted before the code is checked, so parallel requests get no more
+guesses; a right code clears the account's count. The five-minute ticket
+works once, and confirming with a code never restarts the 30-day session
+clock (`SESSION_MAX_AGE` counts from the password). Someone who knows the
+password but not the code can keep the second step locked for 15 minutes
+at a time; a password reset ends their tickets. An account that has
+two-factor on but is no longer admin (taken off `ADMIN_EMAILS`, say) still
+needs the code at sign-in and can still see, renew and switch it off under
+Admin → Sicherheit. A password
+reset does not replace the second factor: an admin with two-factor gets no
+session from the reset link and signs in with password and code.
+`ADMIN_MFA_REQUIRED=1` makes it compulsory for the admin routes (see the
+variables table). Set it only after migration 106 is applied: before that,
+set-up answers 503 and the switch closes the whole admin area (the one way
+the switch itself locks admins out; unset it to reopen). Tenants never see
+any of this.
+
+The key is stored in the database in the clear (like the session secret, it
+is what the server checks codes against); anyone who can read the
+database can already change any account, so treat database access as
+admin access.
+
+**Recovery, so the owner is never locked out.** Without the phone: sign in
+with a recovery code instead of the app code (Admin → Sicherheit then
+offers new codes). Without the phone *and* the codes: the owner runs this
+once in the Supabase SQL editor, with the admin's own address:
+
+```sql
+delete from admin_mfa_recovery_codes where user_id = (select id from users where email = 'owner@your-domain.at');
+delete from admin_mfa where user_id = (select id from users where email = 'owner@your-domain.at');
+```
+
+The next sign-in needs the password only; set two-factor up again right
+away (with `ADMIN_MFA_REQUIRED=1` the admin routes ask for it). A forgotten
+password is the ordinary reset link. Nothing here changes who is an admin:
+`OWNER_ADMIN_EMAIL` in `backend/auth.py` stays admin.
+
+**Audit trail.** Every change through an admin or owner route (admin,
+plans, trade approvals, document checks, feedback, data-rights requests,
+Mein Katalog, Websites, Prospector, Kampagnen) writes one `admin_audit` row
+after it succeeded: who, the action (`prospect.update`, `plan.extend` …),
+the target and its id, a short details object, a keyed hash of the caller's
+IP, and the time. The details keep field names, ids and short codes only:
+no names, addresses, e-mail addresses, phone numbers, free text, passwords,
+codes or tokens; only fields the route declares are looked at, numbers only
+under known names. A bulk change keeps the ids it touched (the first 200 and
+the count), and the target-id filter finds the row by any of them. A
+refused change writes nothing; reading writes nothing. Whatever a request
+body holds, the row is written: when the full row cannot be stored, a
+minimal one with `details_dropped` is written instead (and only a database
+failure on both is left to the error log). Not in the trail: sign-ins and
+wrong codes (see the throttle counters), reads and exports, and changes
+made by the scheduled jobs.
+`auth.require_admin` writes the row, so a new admin route is covered by
+the guard it already needs; `services/admin_audit.ACTIONS` names it, and
+`backend/tests/test_admin_security.py` fails when a mutating admin route is
+missing there. Switching two-factor on or off, new recovery codes and a
+sign-in with a recovery code are written too.
+
+Admin → Protokoll lists the trail newest first, filtered by who, action (or
+a whole area such as `prospect`), target, target id and dates (Vienna), and
+exports the same filter as CSV (`GET /api/admin/audit/export.csv`). Kept for
+`AUDIT_RETENTION_DAYS` when set, otherwise for good.
 
 ## Error tracking
 

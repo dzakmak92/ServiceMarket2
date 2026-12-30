@@ -32,7 +32,8 @@ const api = axios.create({
    once and all of them 401, they share the same refresh and are retried
    after it, instead of racing five rotations of the same refresh token. */
 const NO_REFRESH = ['/api/auth/login', '/api/auth/register', '/api/auth/refresh',
-  '/api/auth/logout', '/api/auth/forgot-password', '/api/auth/reset-password'];
+  '/api/auth/logout', '/api/auth/forgot-password', '/api/auth/reset-password',
+  '/api/auth/mfa/login'];
 // 401 reasons a fresh access token can cure. "Session ended" (password
 // changed, logged out everywhere) and a ban cannot, so those skip the call.
 const REFRESHABLE = new Set(['Not authenticated', 'Token expired', 'Invalid token']);
@@ -100,6 +101,16 @@ api.interceptors.response.use(
         window.dispatchEvent(new CustomEvent('sm:paywall', { detail: refusal }));
         window.dispatchEvent(new Event('sm:plan-refresh'));
       }
+    }
+    /* An admin route refused for two-factor (W3-ADMINSEC, auth.require_admin):
+       set it up, or confirm this session with a code. The admin page's
+       Sicherheit section does both; the Prospector, Kampagnen and the owner
+       screens send the admin there. */
+    const mfaCode = error?.response?.data?.detail?.code;
+    if (status === 403 && (mfaCode === 'mfa_step_up' || mfaCode === 'mfa_setup_required')
+        && typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin')) {
+      window.location.assign('/admin?tab=security');
+      return Promise.reject(error);
     }
     if (status !== 401 || config._isRefresh) return Promise.reject(error);
 

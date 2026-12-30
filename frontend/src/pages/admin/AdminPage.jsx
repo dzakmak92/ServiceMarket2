@@ -5,10 +5,12 @@ import { useAuth } from '../../contexts/AuthContext';
 import api from '../../api/client';
 import {
   Activity, ShieldCheck, Building2, BookOpen, Send, EyeOff, MessageSquare,
-  Bell, Lock, Settings, Target, X, CreditCard, Bug,
+  Bell, Lock, Settings, Target, X, CreditCard, KeyRound, Bug, ScrollText,
 } from 'lucide-react';
 import { useWide } from '../pro/arbeit/ui';
+import { Loading } from './ui';
 import { sectionFromTab, notifSection, ADMIN_NOTIF_KINDS, DEFAULT_SECTION } from './sections';
+import { adminGate } from './security';
 import './admin.css';
 
 import AdminOverview from './tabs/AdminOverview';
@@ -20,6 +22,8 @@ import AdminPakete from './tabs/AdminPakete';
 import AdminOutreach from './tabs/AdminOutreach';
 import AdminPlans from './tabs/AdminPlans';
 import AdminErrors from './tabs/AdminErrors';
+import AdminSecurity, { MfaStepUp, MfaStatusError } from './tabs/AdminSecurity';
+import AdminProtokoll from './tabs/AdminProtokoll';
 
 /* Admin-Einstellungen, in the "Baustelle mit Akte" design (screens 24–24d):
    inside the app shell, a section menu on the left and one section at a
@@ -57,6 +61,9 @@ const NAV = [
   { key: 'privacy', icon: EyeOff, label: 'rsa_nav_privacy', badge: 'privacy' },
   { key: 'feedback', icon: MessageSquare, label: 'rsa_nav_feedback', badge: 'feedback' },
   { key: 'errors', icon: Bug, label: 'w2e_nav', badge: 'errors' },
+  /* W3-ADMINSEC: the admin's own two-factor login, and the audit trail. */
+  { key: 'security', icon: KeyRound, label: 'w3a_nav_security', badge: 'security' },
+  { key: 'protokoll', icon: ScrollText, label: 'w3a_nav_log' },
 ];
 
 export default function AdminPage() {
@@ -64,7 +71,12 @@ export default function AdminPage() {
   const { t } = useLang();
   const wide = useWide();
   const [params, setParams] = useSearchParams();
-  const section = sectionFromTab(params.get('tab'));
+  /* Two-factor (W3-ADMINSEC): with ADMIN_MFA_REQUIRED and no set-up, every
+     admin route answers "Zwei-Faktor einrichten", so only Sicherheit is
+     shown; a session not confirmed with a code gets the code prompt. */
+  const [mfa, setMfa] = useState(null);
+  const gate = adminGate(mfa);
+  const section = gate === 'setup' ? 'security' : sectionFromTab(params.get('tab'));
   const [notice, setNotice] = useState(null);
   const [bellOpen, setBellOpen] = useState(false);
   const [adminNotifs, setAdminNotifs] = useState([]);
@@ -111,7 +123,24 @@ export default function AdminPage() {
     } catch { /* noop */ }
   }, []);
 
-  useEffect(() => { fetchAdminNotifs(); loadCounts(); }, [fetchAdminNotifs, loadCounts]);
+  /* A failed status load is not "no two-factor": it is kept as an error,
+     the sections stay closed and the admin can try again. */
+  const loadMfa = useCallback(async () => {
+    try {
+      const { data } = await api.get('/api/auth/mfa/status');
+      setMfa(data);
+      return data;
+    } catch { setMfa({ error: true }); return null; }
+  }, []);
+  const retryMfa = useCallback(() => { setMfa(null); loadMfa(); }, [loadMfa]);
+
+  useEffect(() => { fetchAdminNotifs(); loadCounts(); loadMfa(); }, [fetchAdminNotifs, loadCounts, loadMfa]);
+
+  /* After a code or a set-up the admin routes answer again: reload all. */
+  const mfaChanged = useCallback(async () => {
+    await loadMfa();
+    loadCounts();
+  }, [loadMfa, loadCounts]);
 
   const unreadAdminCount = adminNotifs.filter((n) => !n.is_read).length;
 
@@ -203,7 +232,7 @@ export default function AdminPage() {
           {NAV.map((n) => {
             const Icon = n.icon;
             const on = section === n.key;
-            const c = n.badge ? Number(counts[n.badge] || 0) : 0;
+            const c = n.badge === 'security' ? (gate ? 1 : 0) : n.badge ? Number(counts[n.badge] || 0) : 0;
             return (
               <a key={n.key} href={n.key === DEFAULT_SECTION ? '/admin' : `/admin?tab=${n.key}`}
                  className={on ? 'on' : undefined} aria-current={on ? 'page' : undefined}
@@ -219,6 +248,9 @@ export default function AdminPage() {
         </nav>
 
         <div className="adm-panel" data-testid={`admin-section-${section}`}>
+          {mfa === null ? <Loading /> : gate === 'error' ? <MfaStatusError onRetry={retryMfa} t={t} />
+            : gate === 'step_up' ? <MfaStepUp onDone={mfaChanged} t={t} /> : (
+          <>
           {section === 'overview' && <AdminOverview flash={flash} go={go} />}
           {section === 'trades' && <AdminTrades flash={flash} focusDocs={params.get('tab') === 'verifications'} />}
           {section === 'users' && <AdminUsers flash={flash} />}
@@ -228,6 +260,10 @@ export default function AdminPage() {
           {section === 'privacy' && <AdminPrivacyRequests flash={flash} />}
           {section === 'feedback' && <AdminFeedback flash={flash} />}
           {section === 'errors' && <AdminErrors flash={flash} />}
+          {section === 'security' && <AdminSecurity status={mfa} reload={mfaChanged} flash={flash} />}
+          {section === 'protokoll' && <AdminProtokoll />}
+          </>
+          )}
         </div>
       </div>
 

@@ -523,6 +523,16 @@ async def login(data: LoginIn, response: Response, request: Request):
     # counter stays — a valid login of one's own must not reset a sweep.
     await pg.execute("delete from platform_settings where key = any($1::text[])",
                      [k for k, _ in keys[:2]])
+
+    # An admin with two-factor (migration 106): the password was right, but
+    # there is no session yet. The answer carries a short-lived ticket for
+    # the second step, POST /api/auth/mfa/login with the code
+    # (routes/mfa_routes.py), which starts the session.
+    from services import admin_mfa
+    if await admin_mfa.enabled(row["id"]):
+        from routes.mfa_routes import pending_ticket
+        return {"mfa_required": True, "mfa_token": pending_ticket(row["id"], row["token_version"])}
+
     # For the admin user list. Never allowed to stop a sign-in (migration 074
     # may not be applied yet).
     try:
@@ -674,6 +684,12 @@ async def reset_password(data: ResetPasswordIn, response: Response):
         "delete from platform_settings where key like $1",
         f"login_attempt:%:{user['email']}")
 
+    # A new password does not replace the second factor: an admin with
+    # two-factor signs in again, with the code (no session from the link).
+    from services import admin_mfa
+    if await admin_mfa.enabled(user["id"]):
+        return {"reset": True, "email": user["email"], "mfa_required": True}
+
     start_session(response, user["id"], user["email"], user["token_version"])
     return {"reset": True, "email": user["email"]}
 
@@ -721,7 +737,9 @@ async def change_password(data: ChangePasswordIn, response: Response,
     await pg.execute("delete from platform_settings where key = any($1::text[])",
                      [k for k, _ in keys[:2]])
 
-    start_session(response, row["id"], email, tv)
+    # This device keeps whatever second-factor confirmation it had.
+    start_session(response, row["id"], email, tv,
+                  mfa=bool(getattr(request.state, "session_mfa", False)))
     return {"changed": True, "other_sessions_ended": True,
             "note": "Alle anderen Geräte wurden abgemeldet."}
 
@@ -782,8 +800,10 @@ async def refresh(request: Request, response: Response):
     if session_expired(auth_time):
         raise HTTPException(401, "Session expired")
     # Rotate both: a refresh token that outlives its use is a stolen session
-    # with a seven-day lifetime. auth_time is carried over, not renewed.
-    start_session(response, user["id"], user["email"], tv, auth_time)
+    # with a seven-day lifetime. auth_time is carried over, not renewed, and
+    # so is the second-factor mark (`mfa`, services/admin_mfa).
+    start_session(response, user["id"], user["email"], tv, auth_time,
+                  mfa=bool(payload.get("mfa")))
     return {"message": "Token refreshed"}
 
 
