@@ -160,7 +160,7 @@ with TestClient(entry.app) as c:
     p = q1("select user_id::text as user_id, status, invite_hash, invite_expires_at from prospects where id = $1",
            pid_a)
     check(p["user_id"] == user_a["id"], "the prospect is linked to the new account")
-    check(p["status"] == "trial", f"and moved to trial ({p['status']})")
+    check(p["status"] == "customer", f"and became a customer (migration 102) ({p['status']})")
     check(p["invite_hash"] is None and p["invite_expires_at"] is None, "and the token is spent")
     act = q1("select count(*) as n from prospect_activities where prospect_id = $1 and outcome = 'account_linked'",
              pid_a)
@@ -211,7 +211,8 @@ with TestClient(entry.app) as c:
           == r.json()["id"], "a token still links the prospect")
     check(r.json().get("invite_status") == "linked", f"and the answer says linked ({r.json().get('invite_status')})")
     pc = q1("select status, invite_hash from prospects where id = $1", pid_c)
-    check(pc["status"] == "trial" and pc["invite_hash"] is None, "moved to trial and the token is spent, as in invite mode")
+    check(pc["status"] == "customer" and pc["invite_hash"] is None,
+          "became a customer and the token is spent, as in invite mode")
     eb = f"open-bad-{PID}@signup-local.example.com"
     r = register(eb, invite="not-a-real-token")
     check(r.status_code == 201, "a bad token does not stop an open sign-up")

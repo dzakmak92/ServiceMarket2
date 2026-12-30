@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import ipaddress
+import json
 import logging
 import os
 import secrets
@@ -174,6 +175,9 @@ class OnboardingIn(BaseModel):
     # which the settings page has always read and written — rather than in a
     # new one. Optional so a client that predates the step still finishes.
     trades: Optional[list[str]] = None
+    # The business's own website (migration 102). Asked only when the invite
+    # pre-filled one; optional like the phone.
+    website: Optional[str] = Field(default=None, max_length=500)
     turnstile_token: Optional[str] = None
     # The tax-status step (migration 097). The form requires the answer;
     # the API keeps it optional, like the documents above, so an older
@@ -188,6 +192,19 @@ class OnboardingIn(BaseModel):
     @classmethod
     def _vat_id(cls, v: Optional[str]) -> Optional[str]:
         return clean_vat_id(v) or None
+
+    @field_validator("website")
+    @classmethod
+    def _website(cls, v: Optional[str]) -> Optional[str]:
+        v = (v or "").strip()
+        if not v:
+            return None
+        if any(ch.isspace() for ch in v) or "." not in v:
+            raise PydanticCustomError(
+                "website_format",
+                "Bitte eine Website-Adresse wie www.beispiel.at eingeben oder leer lassen. "
+                "(Not a website address.)")
+        return v
 
     @field_validator("tax_number")
     @classmethod
@@ -243,7 +260,8 @@ INVITE_INVALID = ("Diese Einladung ist nicht mehr gültig. "
 # Claims the invite in the same transaction that creates the account, and
 # only while it is still unused, unexpired and not objected to. Two sign-ups
 # racing with one token: the second finds no row and its account is rolled
-# back. prospect_sales.link then clears the hash, so the token is spent.
+# back. prospect_sales.handover (through link) then clears the hash, so the
+# token is spent.
 _CLAIM = ("select id::text from prospects where invite_hash = $1 "
           "and invite_expires_at > now() and user_id is null "
           "and not coalesce(do_not_contact, false) for update")
@@ -309,8 +327,7 @@ async def register(data: RegisterIn, response: Response, request: Request):
                 # Spent between the check above and now. Raising rolls the
                 # new account back with the transaction.
                 raise HTTPException(403, INVITE_INVALID)
-            await prospect_sales.link(
-                con, pid, row["id"], f"Account opened through the invite link: {email}")
+            await prospect_sales.handover(con, pid, row["id"], email)
 
     await _record_consent(row["id"], "registration", {
         # The AVV is part of the AGB and is accepted with them (AGB § 6).
@@ -774,6 +791,68 @@ async def refresh(request: Request, response: Response):
     return {"message": "Token refreshed"}
 
 
+@router.get("/handover")
+async def my_handover(user: dict = Depends(get_current_user)):
+    """The pre-fill for the onboarding of an account opened through a
+    Prospector invite (migration 102): only the caller's own, and only plain
+    business data (prospect_sales.PREFILL_FIELDS). `trades` are the catalogue
+    trades taken from the prospect: chosen again at onboarding, they wait for
+    the admin's confirmation. Null for every other account."""
+    try:
+        h = await prospect_sales.handover_for(pg, user["id"])
+    except Exception:  # noqa: BLE001 — migration 102 not applied: nothing to pre-fill
+        h = None
+    if not h:
+        return {"handover": None}
+    return {"handover": {
+        "prefill": h["prefill"] or {},
+        "trades": h["trades"],
+        "categories": [TRADE_TO_CATEGORY[t] for t in h["trades"] if t in TRADE_TO_CATEGORY],
+        "confirmed": h.get("confirmed_at") is not None,
+    }}
+
+
+async def _apply_handover(con, user_id: str, pro_id, data: "OnboardingIn",
+                          chosen: list[str], licence_ref: Optional[str]) -> Optional[list[str]]:
+    """The onboarding of an account opened through an invite (migration 102):
+    records what the business did with each pre-filled field and keeps the
+    trades taken from the prospect off until the admin confirms them, as a
+    trade_change_requests row (source 'invite') in the existing approval
+    flow. Returns the trades to switch on now, or None when nothing differs
+    from an ordinary onboarding."""
+    if not await prospect_sales.ready(con):
+        return None
+    h = await con.fetchrow(
+        "select id, prospect_id::text as prospect_id, prefill, trades from account_handovers "
+        "where user_id = $1::uuid and confirmed_at is null for update", user_id)
+    if not h:
+        return None
+    prefill = h["prefill"] if isinstance(h["prefill"], dict) else json.loads(h["prefill"] or "{}")
+    own, pending = prospect_sales.split_trades(chosen, h["trades"] or [])
+    result = prospect_sales.prefill_result(prefill, {
+        "company_name": data.company_name, "address": data.address, "postal_code": data.postal_code,
+        "city": data.city, "country": data.country, "phone": data.phone, "website": data.website})
+    result["trades"] = {"offered": list(h["trades"] or []), "pending": pending, "own": own}
+    await con.execute(
+        "update account_handovers set result = $2::jsonb, confirmed_at = now() where id = $1",
+        h["id"], json.dumps(result))
+    if pending:
+        await con.execute(
+            "insert into trade_change_requests (pro_id, current_trades, requested_trades, licence_ref, "
+            "note, source) values ($1, $2, $3, $4, $5, 'invite')",
+            pro_id, own, trades.clean([*own, *pending]), licence_ref,
+            "Gewerk aus der Einladung (Prospector) übernommen – vom Admin zu bestätigen.")
+    if h["prospect_id"]:
+        kept = sum(1 for v in result.values() if v == "accepted")
+        n = sum(1 for k, v in result.items() if k != "trades")
+        await con.execute(
+            "insert into prospect_activities (prospect_id, kind, outcome, body) "
+            "values ($1::uuid, 'status', 'onboarding_done', $2)", h["prospect_id"],
+            f"Onboarding finished: {kept} of {n} pre-filled fields accepted as offered"
+            + (f"; trade waiting for the admin: {', '.join(pending)}" if pending else ""))
+    return own if pending else None
+
+
 @router.post("/onboarding")
 async def onboarding(data: OnboardingIn, request: Request,
                      user: dict = Depends(get_current_user)):
@@ -920,7 +999,26 @@ async def onboarding(data: OnboardingIn, request: Request,
             prof["id"], data.is_kleinunternehmer, data.vat_id, data.tax_number,
             data.bank_iban)
 
-        if prof["enabled_trades"] is None:
+        # The website (migration 102): only written when sent, so an older
+        # client never empties one already on file.
+        if data.website and await prospect_sales.ready(con):
+            await con.execute("update pro_profiles set website = $2 where id = $1",
+                              prof["id"], data.website)
+
+        # An account opened through an invite: the trades taken from the
+        # prospect wait for the admin (trade_change_requests, source
+        # 'invite'); only the business's own choice is switched on now.
+        # A profile whose trades are already set keeps them: then nothing is
+        # taken from the prospect at all.
+        invited = await _apply_handover(
+            con, user["id"], prof["id"], data,
+            trades.chosen(prof["service_categories"]) if prof["enabled_trades"] is None else [],
+            licence_file_id)
+        if invited is not None:
+            await con.execute(
+                "update pro_profiles set enabled_trades = $2, service_categories = $3 where id = $1",
+                prof["id"], invited, trades.categories_for(invited, prof["service_categories"]))
+        elif prof["enabled_trades"] is None:
             first = trades.chosen(prof["service_categories"])
             if first:
                 await con.execute(

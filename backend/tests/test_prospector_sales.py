@@ -52,7 +52,7 @@ r = requests.post(f"{API}/api/auth/register", json={"email": em, "password": "Te
 check(r.status_code == 201, "sign-up with the invite works")
 d = s.get(f"{P}/{pid}").json()
 check(d["account"] and d["account"]["email"] == em, "the new account is linked to the prospect")
-check(d["prospect"]["status"] == "trial", "stage moved to trial")
+check(d["prospect"]["status"] == "customer", "stage moved to customer (migration 102)")
 check(requests.get(f"{O}/invite/{tok}").status_code == 404, "a used invite is spent")
 
 print("\n── link an existing account ──")
