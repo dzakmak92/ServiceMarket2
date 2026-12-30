@@ -23,8 +23,10 @@ Runs against a scratch database with migrations through 104:
 6. /api/health: status, database and the failed-router count for anyone;
    the rest for an admin session.
 7. Migration 104's revokes: anon and authenticated cannot execute the
-   backend's functions; anon still can the four Prospector RPCs; the
-   backend's own role still calls them all; a function created later gets
+   backend's functions; anon calls the four Prospector RPCs with a valid
+   secret (and is not refused EXECUTE); section 2 run by a non-superuser
+   owner leaves that owner able to call everything; with a SECURITY
+   INVOKER Prospector RPC it changes nothing; a function created later gets
    no EXECUTE for anon.
 8. Declined enquiries: with no period set the job keeps them; with one, it
    deletes the due ones of every business and keeps a recent one, one
@@ -33,6 +35,7 @@ Runs against a scratch database with migrations through 104:
 from __future__ import annotations
 
 import asyncio
+import functools
 import importlib.util
 import os
 import sys
@@ -197,6 +200,26 @@ with TestClient(entry.app, raise_server_exceptions=False) as c:
     cols = set(q(pg.fetchval, "select array_agg(column_name::text) from information_schema.columns "
                               "where table_name = 'error_events'"))
     check(not cols & {"user_id", "pro_id", "email", "ip"}, f"no column names a person ({sorted(cols)})")
+    from services import cron_jobs
+
+    async def _job_boom(_budget):
+        raise RuntimeError("job kaputt für kunde@example.com")
+    real_jobs = (cron_jobs.JOBS, cron_jobs.BY_NAME)
+    cron_jobs.JOBS = tuple(cron_jobs.Job(j.name, _job_boom if j.name in ("quote_expiry", "overdue_marking")
+                                         else j.run, j.budget_s, j.what) for j in cron_jobs.JOBS)
+    cron_jobs.BY_NAME = {j.name: j for j in cron_jobs.JOBS}
+    try:
+        r1 = c.get("/api/cron/quote_expiry", headers=AUTH)
+        r2 = c.get("/api/cron/overdue_marking", headers=AUTH)
+    finally:
+        cron_jobs.JOBS, cron_jobs.BY_NAME = real_jobs
+    rows = q(pg.fetch, "select route, exc_type, message, last_method from error_events "
+                       "where route like '/api/cron/%'")
+    check(r1.status_code == 500 and r2.status_code == 500
+          and {x["route"] for x in rows} == {"/api/cron/quote_expiry", "/api/cron/overdue_marking"}
+          and all(x["exc_type"] == "CronJobFailed" and "job kaputt" in (x["message"] or "")
+                  and "kunde@example.com" not in x["message"] and x["last_method"] == "CRON" for x in rows),
+          f"two failed jobs: two groups by name, with their error, no bare HTTP 500 ({[dict(x) for x in rows]})")
 
     # ── 2. client errors ───────────────────────────────────────────────
     print("\n── 2. POST /api/client-errors ──")
@@ -216,6 +239,32 @@ with TestClient(entry.app, raise_server_exceptions=False) as c:
     fe2 = group(q, "RangeError")
     check(r.status_code == 204 and fe2 and fe2["last_role"] == "tradesperson",
           "a signed-in caller's role is attached")
+
+    print("\n── 2b. the cap on frontend groups ──")
+    q(pg.execute, "update error_events set count = 2 where source = 'frontend'")
+    base = q(pg.fetchval, "select count(*) from error_events where source = 'frontend' "
+                          "and muted_at is null and resolved_at is null")
+    cap = base + 2
+
+    def fe(name, cap=cap, daily=0):
+        ev = error_log.make_event(source="frontend", exc_type=name, message="m", route="/cap")
+        return q(functools.partial(error_log.record, ev, cap=cap, daily=daily))
+
+    def has(name):
+        return q(pg.fetchval, "select count(*) from error_events where exc_type = $1", name) == 1
+    check(fe("CapA") and fe("CapB"), "below the cap: stored")
+    q(pg.execute, "update error_events set muted_at = now() where exc_type = 'CapA'")
+    q(pg.execute, "update error_events set resolved_at = now() where exc_type = 'CapB'")
+    check(fe("CapC") and fe("CapD"), "muted and resolved groups do not count against the cap")
+    check(fe("CapE") and has("CapE") and not has("CapC") and has("CapD") and has("CapA") and has("CapB"),
+          "at the cap, the oldest open group seen once makes room")
+    q(pg.execute, "update error_events set count = 2 where exc_type in ('CapD', 'CapE')")
+    check(not fe("CapF") and not has("CapF"), "nothing to let go: a new group is refused")
+    day_n = q(pg.fetchval, "select count(*) from error_events where source = 'frontend' "
+                           "and first_seen > now() - interval '1 day'")
+    check(not fe("CapG", cap=10 ** 6, daily=day_n) and not has("CapG") and fe("CapH", cap=10 ** 6, daily=day_n + 1),
+          "the daily ceiling on new frontend groups holds")
+    q(pg.execute, "delete from error_events where exc_type like 'Cap%'")
 
     # ── 3. admin only ──────────────────────────────────────────────────
     print("\n── 3. admin only ──")
@@ -245,6 +294,23 @@ with TestClient(entry.app, raise_server_exceptions=False) as c:
             check(not q(pg.fetchval, "select has_table_privilege($1, 'error_events', 'select')", role),
                   f"error_events is closed to {role}")
 
+    error_routes.reset_limits()
+    c.cookies.clear()
+    for junk in ("JunkA", "JunkB"):
+        c.post("/api/client-errors", json={**rep, "type": junk})
+    ja, jb = group(q, "JunkA"), group(q, "JunkB")
+    login(c, b["email"])
+    check(c.delete(f"/api/admin/errors/{ja['id']}").status_code == 403
+          and c.post("/api/admin/errors/delete", json={"state": "all"}).status_code == 403
+          and group(q, "JunkA") is not None, "a tradesperson may not delete")
+    login(c, owner["email"])
+    check(c.delete(f"/api/admin/errors/{ja['id']}").status_code == 200 and group(q, "JunkA") is None
+          and c.delete(f"/api/admin/errors/{ja['id']}").status_code == 404, "the admin deletes one group")
+    c.patch(f"/api/admin/errors/{jb['id']}", json={"action": "mute"})
+    r = c.post("/api/admin/errors/delete", json={"state": "muted", "source": "frontend"})
+    check(r.status_code == 200 and r.json()["deleted"] >= 1 and group(q, "JunkB") is None
+          and group(q, "TypeError") is not None, "and every group in one view, nothing else")
+
     # ── 4. mute, resolve, reopen ───────────────────────────────────────
     print("\n── 4. mute, resolve, reopen ──")
     r = c.patch(f"/api/admin/errors/{gid}", json={"action": "resolve"})
@@ -260,6 +326,23 @@ with TestClient(entry.app, raise_server_exceptions=False) as c:
     g = group(q, "RuntimeError")
     check(g["resolved_at"] is None and g["reopened_at"] is not None and g["alert_due"],
           "a resolved group that comes back is reopened and due for the digest")
+    # Resolved again, and back within the throttle's minute.
+    c.patch(f"/api/admin/errors/{gid}", json={"action": "resolve"})
+    q(pg.execute, "update error_events set alert_due = false where id = $1", gid)
+    before = group(q, "RuntimeError")["count"]
+    c.get("/api/w2e-test/boom/1")
+    error_log._THROTTLE[g["fingerprint"]][2] -= error_log.REOPEN_CHECK_S + 1
+    c.get("/api/w2e-test/boom/2")
+    g = group(q, "RuntimeError")
+    check(g["resolved_at"] is None and g["alert_due"] and g["count"] == before + 2,
+          f"a resolved group that comes back within the minute is reopened at once ({g['count']} vs {before})")
+    # Muted before its first mail, then unmuted: due again.
+    q(error_log.record, error_log.make_event(source="backend", exc_type="MutedFirst", message="m", route="/m"))
+    mf = group(q, "MutedFirst")
+    c.patch(f"/api/admin/errors/{mf['id']}", json={"action": "mute"})
+    check(not group(q, "MutedFirst")["alert_due"], "muted: not due")
+    c.patch(f"/api/admin/errors/{mf['id']}", json={"action": "unmute"})
+    check(group(q, "MutedFirst")["alert_due"], "unmuted before it was ever mailed: due again")
     m = c.patch(f"/api/admin/errors/{g503['id']}", json={"action": "mute"}).json()
     check(m["state"] == "muted", "muted")
     q(pg.execute, "update error_events set resolved_at = now() where id = $1", g503["id"])
@@ -311,6 +394,45 @@ with TestClient(entry.app, raise_server_exceptions=False) as c:
         r = c.get("/api/cron/error_digest", headers=AUTH)
         check(r.json()["result"].get("error_alerts_mailed") == 1 and len(fake.sent) == 2,
               "a group that came back after being resolved is mailed once more")
+        # A send that may have gone out counts as sent, under a key.
+        fake.sent.clear()
+        q(pg.execute, "update error_events set alert_due = true where exc_type = 'TypeError'")
+        fake.status = mailer.UNCLEAR
+        r1 = c.get("/api/cron/error_digest", headers=AUTH).json()["result"]
+        r2 = c.get("/api/cron/error_digest", headers=AUTH).json()["result"]
+        check(r1.get("error_alerts_mailed") == 1 and r2.get("error_alerts_mailed") == 0 and len(fake.sent) == 1
+              and (fake.sent[0].get("idempotency_key") or "").startswith("error-digest-"),
+              f"UNCLEAR is not mailed again the next night; the send has a key ({r1}, {r2})")
+        # Two runs at the same time mail once.
+        fake.status = mailer.SENT
+        fake.sent.clear()
+        q(pg.execute, "update error_events set alert_due = true where exc_type = 'TypeError'")
+
+        class SlowMail(FakeMail):
+            async def send_status(self, **kw):
+                await asyncio.sleep(0.3)
+                return await super().send_status(**kw)
+        slow = SlowMail()
+        mailer.send_status = slow.send_status
+
+        async def both():
+            return await asyncio.gather(error_log.digest(), error_log.digest())
+        res = q(both)
+        check(len(slow.sent) == 1 and sorted(x.get("error_alerts_mailed") for x in res) == [0, 1],
+              f"two runs at the same time: one mail ({res})")
+        mailer.send_status = fake.send_status
+        # Text from the public endpoint never reaches the mail.
+        error_routes.reset_limits()
+        c.cookies.clear()
+        c.post("/api/client-errors", json={"kind": "error", "type": "Sicherheitswarnung",
+                                           "message": "Ihr Konto wurde gesperrt.\nJetzt anmelden: "
+                                                      "https://evil.example/login", "route": "/x"})
+        fake.sent.clear()
+        c.get("/api/cron/error_digest", headers=AUTH)
+        body = fake.sent[0]["text"] if fake.sent else ""
+        check(fake.sent and "Sicherheitswarnung" not in body and "evil.example" not in body
+              and "gesperrt" not in body and "ohne Anmeldung" in body,
+              "an anonymous report is one summary line in the mail, without its text")
         # Retention.
         q(pg.execute, "update error_events set last_seen = now() - interval '91 days' where exc_type = 'RangeError'")
         r = c.get("/api/cron/error_digest", headers=AUTH)
@@ -342,7 +464,8 @@ with TestClient(entry.app, raise_server_exceptions=False) as c:
     check(has_anon and has_auth, "the scratch database has the Supabase roles")
     backend_fns = ["next_invoice_number(uuid,int)", "next_job_number(uuid)", "prospect_hash(text)",
                    "recalc_quote(uuid)", "prospector_check_secret(text)"]
-    rpcs = ["prospector_ingest(text,jsonb,jsonb)", "prospector_web_update(text,jsonb)"]
+    rpcs = ["prospector_ingest(text,jsonb,jsonb)", "prospector_web_update(text,jsonb)",
+            "prospector_web_batch(text,uuid,int,int,int,text)", "prospector_retry_batch(text,uuid,int,int,int)"]
     for fn in backend_fns:
         if not q(pg.fetchval, "select to_regprocedure($1) is not null", fn):
             check(False, f"{fn} exists")
@@ -350,23 +473,123 @@ with TestClient(entry.app, raise_server_exceptions=False) as c:
         check(not q(pg.fetchval, "select has_function_privilege('anon', $1, 'execute')", fn)
               and not q(pg.fetchval, "select has_function_privilege('authenticated', $1, 'execute')", fn),
               f"{fn}: anon and authenticated may not execute it")
-        check(q(pg.fetchval, "select has_function_privilege(current_user, $1, 'execute')", fn),
-              f"{fn}: the backend's role still may")
     for fn in rpcs:
         check(q(pg.fetchval, "select has_function_privilege('anon', $1, 'execute')", fn)
               and not q(pg.fetchval, "select has_function_privilege('authenticated', $1, 'execute')", fn),
               f"{fn}: the Prospector tools' anon key still may, authenticated not")
-    check(q(pg.fetchval, "select prospect_hash('x') is not null"), "the backend calls a revoked function")
 
-    async def as_anon():
-        async with pg.transaction() as con:
-            await con.execute("set local role anon")
-            try:
-                await con.fetchval("select prospect_hash('x')")
-                return "allowed"
-            except Exception as exc:  # noqa: BLE001
-                return type(exc).__name__
-    check(q(as_anon) == "InsufficientPrivilegeError", "as anon the same call is refused")
+    PSECRET = f"prospector-local-{PID}"
+    SET_SECRET = ("insert into platform_settings (key, value) values ('prospector_secret', "
+                  "jsonb_build_object('sha256', encode(sha256(convert_to($1, 'UTF8')), 'hex'))) "
+                  "on conflict (key) do update set value = excluded.value")
+
+    class _Undo(Exception):
+        pass
+
+    async def attempt(con, sql, *args):
+        """One statement in a savepoint: 'ok' or the error."""
+        try:
+            async with con.transaction():
+                if args:
+                    await con.fetch(sql, *args)
+                else:
+                    await con.execute(sql)
+            return "ok"
+        except Exception as exc:  # noqa: BLE001
+            return f"{type(exc).__name__}: {exc}"
+
+    async def rolled_back(work):
+        out: dict = {}
+        try:
+            async with pg.transaction() as con:
+                await work(con, out)
+                raise _Undo
+        except _Undo:
+            pass
+        return out
+
+    denied = "permission denied for function"
+
+    async def anon_calls(con, out):
+        await con.execute(SET_SECRET, PSECRET)
+        await con.execute("set local role anon")
+        out["web_batch"] = await attempt(con, "select * from prospector_web_batch($1, null, 1)", PSECRET)
+        out["retry_batch"] = await attempt(con, "select * from prospector_retry_batch($1, null, 1)", PSECRET)
+        out["ingest"] = await attempt(con, "select prospector_ingest($1, '[]'::jsonb, '{}'::jsonb)", PSECRET)
+        out["web_update"] = await attempt(con, "select prospector_web_update($1, '[]'::jsonb)", PSECRET)
+        out["wrong_secret"] = await attempt(con, "select * from prospector_web_batch('nope', null, 1)")
+        out["check_secret"] = await attempt(con, "select prospector_check_secret($1)", PSECRET)
+        out["prospect_hash"] = await attempt(con, "select prospect_hash('x')")
+    r = q(rolled_back, anon_calls)
+    check(r["web_batch"] == "ok" and r["retry_batch"] == "ok",
+          f"as anon, with the secret, the batch RPCs answer ({r['web_batch']}, {r['retry_batch']})")
+    # ingest and web_update may fail on the scratch database for reasons of
+    # their own (074's reconstruction of web_update needs citext in
+    # `public`); what matters here is that EXECUTE is not what stops them.
+    check(denied not in r["ingest"] and denied not in r["web_update"],
+          f"as anon, ingest and web_update are not refused EXECUTE ({r['ingest'][:80]}, {r['web_update'][:80]})")
+    check("forbidden" in r["wrong_secret"], "a wrong secret is still refused by the RPC itself")
+    check(denied in r["check_secret"] and denied in r["prospect_hash"],
+          "as anon, the helper and a backend function are refused EXECUTE")
+
+    block = (ROOT / "db" / "migrations" / "104_error_events.sql").read_text()
+    block = block[block.index("-- 2. The anon RPC clean-up.\n"):block.index("-- end of the anon RPC clean-up")]
+    owner_role = f"w2e_owner_{PID}"
+
+    async def fns_of_current_user(con):
+        return [r["sig"] for r in await con.fetch(
+            "select p.oid::regprocedure::text as sig from pg_proc p "
+            "join pg_namespace n on n.oid = p.pronamespace "
+            "where n.nspname = 'public' and p.prokind = 'f' and p.proowner = "
+            "(select oid from pg_roles where rolname = current_user) "
+            "and not exists (select 1 from pg_depend d where d.classid = 'pg_proc'::regclass "
+            "and d.objid = p.oid and d.deptype = 'e')")]
+
+    async def as_plain_owner(con, out):
+        """104's section 2 run by a role that owns the functions and is NOT
+        a superuser (as on Supabase): the owner still calls everything, anon
+        only the four RPCs, and those still work through their helper."""
+        await con.execute(SET_SECRET, PSECRET)
+        # Like Supabase's postgres role: not a superuser, but past RLS.
+        await con.execute(f"create role {owner_role} nologin nosuperuser bypassrls")
+        for sig in await fns_of_current_user(con):
+            await con.execute(f"alter function {sig} owner to {owner_role}")
+            await con.execute(f"grant execute on function {sig} to public, anon, authenticated")
+        await con.execute(f"grant select, insert, update, delete on all tables in schema public to {owner_role}")
+        await con.execute(f"grant usage, select on all sequences in schema public to {owner_role}")
+        await con.execute(f"set local role {owner_role}")
+        out["super"] = await con.fetchval("select rolsuper from pg_roles where rolname = current_user")
+        out["block"] = await attempt(con, block)
+        out["owner_hash"] = await attempt(con, "select prospect_hash('x')")
+        out["owner_secret"] = await attempt(con, "select prospector_check_secret($1)", PSECRET)
+        out["owner_batch"] = await attempt(con, "select * from prospector_web_batch($1, null, 1)", PSECRET)
+        await con.execute("reset role")
+        await con.execute("set local role anon")
+        out["anon_hash"] = await attempt(con, "select prospect_hash('x')")
+        out["anon_batch"] = await attempt(con, "select * from prospector_web_batch($1, null, 1)", PSECRET)
+        await con.execute("reset role")
+        out["anon_may_next"] = await con.fetchval(
+            "select has_function_privilege('anon', 'next_job_number(uuid)', 'execute')")
+    r = q(rolled_back, as_plain_owner)
+    check(r.get("super") is False and r.get("block") == "ok",
+          f"section 2 runs as a non-superuser owner ({r.get('super')}, {r.get('block')})")
+    check(r.get("owner_hash") == "ok" and r.get("owner_secret") == "ok" and r.get("owner_batch") == "ok",
+          f"that owner still calls its revoked functions ({r.get('owner_hash')}, {r.get('owner_secret')})")
+    check(denied in (r.get("anon_hash") or "") and r.get("anon_batch") == "ok"
+          and r.get("anon_may_next") is False,
+          f"anon: refused the backend's, the RPC works through its helper ({r.get('anon_batch')})")
+
+    async def invoker_rpc(con, out):
+        """A Prospector RPC that is SECURITY INVOKER (or another role's):
+        section 2 changes nothing."""
+        await con.execute("alter function prospector_web_batch(text,uuid,int,int,int,text) security invoker")
+        await con.execute("grant execute on function prospect_hash(text) to public")
+        out["block"] = await attempt(con, block)
+        out["anon_hash"] = await con.fetchval(
+            "select has_function_privilege('anon', 'prospect_hash(text)', 'execute')")
+    r = q(rolled_back, invoker_rpc)
+    check(r.get("block") == "ok" and r.get("anon_hash") is True,
+          "with a SECURITY INVOKER Prospector RPC the clean-up is skipped, nothing revoked")
 
     async def later_function():
         async with pg.transaction() as con:
@@ -409,7 +632,11 @@ with TestClient(entry.app, raise_server_exceptions=False) as c:
     a_spam = enquiry(a, "A spam", spam=True)
     a_quote = enquiry(a, "A Angebot", days=50, quote=True)
     a_open = enquiry(a, "A offen")
-    all_ids = [a_old, b_old, a_new, a_spam, a_quote, a_open]
+    a_work = enquiry(a, "A Zeit", days=50)
+    q(pg.execute, "insert into job_time_logs (job_id, started_at, stopped_at, note) "
+                  "values ($1::uuid, now() - interval '60 days', now() - interval '59 days', 'Besichtigung')",
+      a_work)
+    all_ids = [a_old, b_old, a_new, a_spam, a_quote, a_open, a_work]
     alive = lambda: {x["id"] for x in q(pg.fetch, "select id::text from jobs where id = any($1::uuid[])", all_ids)}  # noqa: E731
     r = c.get("/api/cron/declined_enquiries", headers=AUTH)
     check(r.status_code == 200 and r.json()["result"] == {"declined_enquiries": "kept"} and alive() == set(all_ids),
@@ -417,10 +644,15 @@ with TestClient(entry.app, raise_server_exceptions=False) as c:
     os.environ["DECLINED_ENQUIRY_RETENTION_DAYS"] = "30"
     try:
         r = c.get("/api/cron/declined_enquiries", headers=AUTH)
-        check(r.status_code == 200 and r.json()["result"].get("declined_enquiries_deleted") == 2,
-              f"30 days: two are due ({r.json()})")
-        check(alive() == {a_new, a_spam, a_quote, a_open},
-              "A's and B's old ones go; the recent one, the spam, the one with a quote and the open one stay")
+        res = r.json()["result"]
+        check(r.status_code == 200 and res.get("declined_enquiries_deleted") == 2
+              and res.get("declined_enquiries_kept_with_records") == 1,
+              f"30 days: two are due, one is kept for its time log ({r.json()})")
+        check(alive() == {a_new, a_spam, a_quote, a_open, a_work},
+              "A's and B's old ones go; the recent one, the spam, the one with a quote, the open one "
+              "and the one with a time log stay")
+        check(q(pg.fetchval, "select count(*) from job_time_logs where job_id = $1::uuid", a_work) == 1,
+              "the time log is untouched")
         check(q(pg.fetchval, "select count(*) from lead_events where job_id = any($1::uuid[])", [a_old, b_old]) == 0,
               "their history went with them")
         r = c.get("/api/cron/declined_enquiries", headers=AUTH)
