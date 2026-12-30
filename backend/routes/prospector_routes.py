@@ -59,7 +59,7 @@ LIST_COLS = """id::text as id, ref_code, name, category_key, wave, city, postal_
   status, priority, next_follow_up, last_activity_at, do_not_contact, fit, source,
   consent_email_at, consent_phone_at,
   exists(select 1 from prospect_demos dm where dm.prospect_id = prospects.id
-         and dm.delete_after >= current_date) as has_demo"""
+         and """ + sales.DEMO_LIVE_SQL.format(demo="dm") + """) as has_demo"""
 
 
 # ── Filters ────────────────────────────────────────────────────────────
@@ -336,7 +336,7 @@ async def map_data(zoom: int = Query(7, ge=3, le=19), f: Filters = Depends(),
                    category_key, fit, city, phone, rating::float8 as rating, review_count, domain,
                    (website is not null) as has_website, do_not_contact,
                    exists(select 1 from prospect_demos dm where dm.prospect_id = prospects.id
-                          and dm.delete_after >= current_date) as has_demo
+                          and {sales.DEMO_LIVE_SQL.format(demo="dm")}) as has_demo
             from prospects where {f.where} and lat is not null limit 2500""", *f.args)
     return {"total": total, "cells": [[c["lat"], c["lng"], c["n"]] for c in cells], "points": points}
 
@@ -1431,14 +1431,17 @@ async def unlink_account(pid: str, admin: dict = Depends(require_admin)):
 @router.post("/{pid}/demos/{did}/share")
 async def share_demo(pid: str, did: str, request: Request, admin: dict = Depends(require_admin)):
     """A link that shows this one demo to the business, until it expires or
-    the demo is deleted (whichever is first)."""
+    the demo is deleted (whichever is first). A kept demo (the business
+    bought) is not deleted, so its link runs the full SHARE_DAYS."""
     guard.require_open(await _load(pid), "demo link")
     token = sales.new_token()
+    kept = sales.DEMO_KEPT_SQL.format(demo="d")
     row = await pg.fetchrow(
-        "update prospect_demos set share_hash = $3, share_viewed_at = null, "
-        "share_expires_at = least(now() + make_interval(days => $4), (delete_after + 1)::timestamptz) "
-        "where id = $1::uuid and prospect_id = $2::uuid and delete_after >= current_date "
-        "returning share_expires_at", did, pid, sales.token_hash(token), sales.SHARE_DAYS)
+        "update prospect_demos d set share_hash = $3, share_viewed_at = null, "
+        "share_expires_at = case when " + kept + " then now() + make_interval(days => $4) "
+        "else least(now() + make_interval(days => $4), (d.delete_after + 1)::timestamptz) end "
+        "where d.id = $1::uuid and d.prospect_id = $2::uuid and " + sales.DEMO_LIVE_SQL.format(demo="d") + " "
+        "returning d.share_expires_at", did, pid, sales.token_hash(token), sales.SHARE_DAYS)
     if not row:
         raise HTTPException(404, "Demo not found")
     await pg.execute(
