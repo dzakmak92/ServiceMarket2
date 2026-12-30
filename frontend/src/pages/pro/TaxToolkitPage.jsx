@@ -16,7 +16,7 @@ import DatevExportCard from '../../components/tax/DatevExportCard';
 import PeriodLocksCard, { usePeriodLocks } from '../../components/tax/PeriodLocksCard';
 import AccountantExportCard from '../../components/tax/AccountantExportCard';
 import { ExpenseHistoryPanel, DeletedExpensesCard, HistoryToggle } from '../../components/tax/ExpenseHistory';
-import { lockFor } from '../../utils/periodLocks';
+import { rowLock } from '../../utils/periodLocks';
 import { downloadFile } from '../../utils/downloadFile';
 
 const TABS = [
@@ -644,7 +644,7 @@ function ReceiptsTab({ year, t, isDE }) {
   const [staleRate, setStaleRate] = useState(null);
   // Locked periods: their rows cannot be changed (the server refuses it);
   // the screen says so instead of offering buttons that fail.
-  const { locks } = usePeriodLocks();
+  const lockState = usePeriodLocks();
   const [historyId, setHistoryId] = useState(null);
   const [deletedKey, setDeletedKey] = useState(0);
 
@@ -906,8 +906,15 @@ function ReceiptsTab({ year, t, isDE }) {
         <div className="flex justify-center py-8"><Loader2 size={22} className="text-teal animate-spin" /></div>
       ) : (
         <div className="space-y-2">
+          {lockState.error && (
+            <p className="text-xs text-amber-deep" role="status" data-testid="tax-expense-locks-unknown">
+              {t('w3b_receipts_locks_unknown')}{' '}
+              <button type="button" className="underline" onClick={lockState.reload}>
+                {t('w3b_retry')}</button>
+            </p>
+          )}
           {rows.map((r) => {
-            const lock = lockFor(locks, r.expense_date);
+            const { known, lock, failed } = rowLock(lockState, r.expense_date);
             return (
             <div key={r.id} className="card-lg" data-testid="tax-expense-row">
               <div className="flex items-start justify-between flex-wrap gap-2">
@@ -941,10 +948,13 @@ function ReceiptsTab({ year, t, isDE }) {
               <div className="flex gap-2 mt-2 flex-wrap">
                 {!lock && (
                   <>
+                    {/* Until the locks are known, no edit or delete is offered;
+                        if they could not be loaded the server still decides. */}
                     <button type="button" className="btn-ghost text-xs" onClick={() => startEdit(r)}
+                            disabled={!known && !failed}
                             data-testid="tax-expense-edit">{t('edit')}</button>
                     <button type="button" className="btn-ghost text-xs text-red-warn"
-                            disabled={busyId === r.id} onClick={() => remove(r.id)}
+                            disabled={busyId === r.id || (!known && !failed)} onClick={() => remove(r.id)}
                             data-testid="tax-expense-delete">{t('delete')}</button>
                   </>
                 )}

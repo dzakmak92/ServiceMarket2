@@ -1,7 +1,9 @@
 /* Run: node --test src/utils/periodLocks.test.mjs */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lockFor, periodEnded, lockablePeriods, historyChanges } from './periodLocks.js';
+import {
+  lockFor, periodEnded, lockablePeriods, historyChanges, rowLock, exportParams, exportFileName,
+} from './periodLocks.js';
 
 const NOV = { id: 'm', kind: 'month', label: '11/2026', start: '2026-11-01', end: '2026-11-30', active: true };
 const Q3 = { id: 'q', kind: 'quarter', label: 'Q3/2026', start: '2026-07-01', end: '2026-09-30', active: true };
@@ -50,4 +52,33 @@ test('history entries list the fields that moved', () => {
   const cre = historyChanges({ action: 'created', after: { vendor: 'B', gross_amount: '1.00', created_at: 'x' } });
   assert.deepEqual(cre.map((c) => c.field), ['vendor', 'gross_amount']);
   assert.deepEqual(historyChanges(null), []);
+});
+
+test('the job link shows as set, removed or changed, never as an id', () => {
+  const linked = historyChanges({ action: 'updated', before: { job_id: null }, after: { job_id: 'uuid-1' } });
+  assert.deepEqual(linked, [{ field: 'job_id', note: 'linked' }]);
+  const changed = historyChanges({ action: 'updated', before: { job_id: 'a' }, after: { job_id: 'b' } });
+  assert.deepEqual(changed, [{ field: 'job_id', note: 'changed' }]);
+  const gone = historyChanges({ action: 'updated', before: { job_id: 'a' }, after: { job_id: null } });
+  assert.deepEqual(gone, [{ field: 'job_id', note: 'unlinked' }]);
+  const cre = historyChanges({ action: 'created', after: { vendor: 'B', job_id: 'uuid-2' } });
+  assert.ok(!JSON.stringify(cre).includes('uuid-2'));
+});
+
+test('a row is not judged unlocked before the locks have loaded', () => {
+  assert.deepEqual(rowLock({ loading: true, locks: [] }, '2026-11-02'), { known: false, lock: null });
+  assert.equal(rowLock({ loading: false, error: 'x', locks: [] }, '2026-11-02').failed, true);
+  assert.equal(rowLock({ loading: false, error: '', locks: [NOV] }, '2026-11-02').lock.id, 'm');
+  assert.deepEqual(rowLock({ loading: false, error: '', locks: [NOV] }, '2026-12-02'),
+    { known: true, lock: null });
+  assert.equal(rowLock(null, '2026-11-02').known, false);
+});
+
+test('export query and file name', () => {
+  assert.deepEqual(exportParams('month', '3', 2026), { year: 2026, month: 3 });
+  assert.deepEqual(exportParams('quarter', 4, '2026'), { year: 2026, quarter: 4 });
+  assert.deepEqual(exportParams('year', 1, 2026), { year: 2026 });
+  assert.equal(exportFileName('month', 3, 2026), 'Buchhaltung-2026-03.zip');
+  assert.equal(exportFileName('quarter', 2, 2026), 'Buchhaltung-2026-Q2.zip');
+  assert.equal(exportFileName('year', 1, 2026), 'Buchhaltung-2026.zip');
 });

@@ -1,35 +1,58 @@
 import React, { useState } from 'react';
 import { FileArchive, FileDown, Loader2, AlertCircle } from 'lucide-react';
+import api, { formatError } from '../../api/client';
 import { downloadFile } from '../../utils/downloadFile';
+import { exportFileName, exportParams } from '../../utils/periodLocks';
 
 /* The accountant ZIP (W3-BOOKS): for one month, quarter or year the
    archived invoice PDFs, the receipts and CSV journals. The CSV layout is
    our own, documented in the ZIP's LIESMICH.txt — it is not a BMD, RZL or
-   DATEV import format, and the card says so. */
+   DATEV import format, and the card says so.
+
+   The server stores the ZIP and answers with a short-lived link: receipt
+   photos make it bigger than a function may answer directly. Where no
+   storage is configured (a local setup) it answers 503 storage_unavailable
+   and the card asks for the ZIP itself. */
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1);
+
+function startDownload(url, name) {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
 
 export default function AccountantExportCard({ year, t }) {
   const [kind, setKind] = useState('quarter');
   const [number, setNumber] = useState('1');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [link, setLink] = useState(null);
 
   const download = async () => {
-    setBusy(true); setError('');
-    let q = '';
-    let slug = String(year);
-    if (kind === 'month') {
-      q = `&month=${number}`;
-      slug = `${year}-${String(number).padStart(2, '0')}`;
-    } else if (kind === 'quarter') {
-      q = `&quarter=${number}`;
-      slug = `${year}-Q${number}`;
+    setBusy(true); setError(''); setLink(null);
+    const params = exportParams(kind, number, year);
+    const name = exportFileName(kind, number, year);
+    try {
+      const r = await api.get('/api/tax/exports/accountant', { params });
+      setLink({ url: r.data.url, name: r.data.filename || name });
+      startDownload(r.data.url, r.data.filename || name);
+    } catch (e) {
+      const detail = e?.response?.data?.detail;
+      if (e?.response?.status === 503 && detail?.code === 'storage_unavailable') {
+        const q = new URLSearchParams(params).toString();
+        const err = await downloadFile(`/api/tax/exports/accountant.zip?${q}`, name);
+        if (err) setError(err);
+      } else {
+        setError(formatError(e));
+      }
+    } finally {
+      setBusy(false);
     }
-    const err = await downloadFile(`/api/tax/exports/accountant.zip?year=${year}${q}`,
-      `Buchhaltung-${slug}.zip`);
-    setBusy(false);
-    if (err) setError(err);
   };
 
   const choices = kind === 'month' ? MONTHS : [1, 2, 3, 4];
@@ -76,6 +99,16 @@ export default function AccountantExportCard({ year, t }) {
           {' '}{t('w3b_export_btn')}
         </button>
       </div>
+
+      <p className="text-[11px] text-ink-muted mt-2">{t('w3b_export_size')}</p>
+
+      {link && !error && (
+        <p className="mt-2 text-xs text-ink-muted" data-testid="accountant-export-link">
+          {t('w3b_export_ready')}{' '}
+          <a href={link.url} download={link.name} rel="noopener" className="text-teal underline">
+            {link.name}</a>
+        </p>
+      )}
 
       {error && (
         <p className="mt-3 text-xs text-red-700 flex items-start gap-1" role="alert"

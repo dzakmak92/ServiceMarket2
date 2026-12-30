@@ -25,7 +25,11 @@ function Changes({ entry, t }) {
   if (!rows.length) return null;
   return (
     <ul className="mt-1 space-y-0.5">
-      {rows.map((c) => (
+      {rows.map((c) => (c.note ? (
+        <li key={c.field} className="text-[11px] text-ink-muted">
+          <span className="text-ink-soft">{t(`w3b_hist_job_${c.note}`)}</span>
+        </li>
+      ) : (
         <li key={c.field} className="text-[11px] text-ink-muted">
           <span className="text-ink-soft">{t(`w3b_field_${c.field}`)}:</span>{' '}
           {entry.action === 'updated' && (
@@ -34,7 +38,7 @@ function Changes({ entry, t }) {
           <span className="text-ink">
             {show(c.field, entry.action === 'deleted' ? c.before : c.after, t)}</span>
         </li>
-      ))}
+      )))}
     </ul>
   );
 }
@@ -50,14 +54,21 @@ export function ExpenseHistoryPanel({ expenseId, t }) {
     return () => { live = false; };
   }, [expenseId]);
 
-  if (error) return <p className="text-xs text-red-warn mt-2">{error}</p>;
+  if (error) return <p className="text-xs text-red-warn mt-2" role="alert">{error}</p>;
   if (!rows) return <Loader2 size={14} className="animate-spin text-teal mt-2" />;
+  if (!rows.length) {
+    return (
+      <p className="text-xs text-ink-muted mt-2" data-testid="tax-expense-history-empty">
+        {t('w3b_hist_empty')}</p>
+    );
+  }
   return (
     <ol className="mt-2 border-l-2 border-cream pl-3 space-y-2" data-testid="tax-expense-history">
       {rows.map((h) => (
         <li key={h.id}>
           <p className="text-xs text-ink">
-            <span className="font-semibold">{t(`w3b_hist_${h.action}`)}</span>
+            <span className="font-semibold">
+              {h.baseline ? t('w3b_hist_baseline') : t(`w3b_hist_${h.action}`)}</span>
             {h.receipt_changed && h.action === 'updated' && (
               <span className="ml-1 text-amber-deep">· {t('w3b_hist_receipt_changed')}</span>)}
             <span className="text-ink-muted"> · {fmtDateTime(h.at)} · {h.by || t('w3b_hist_system')}</span>
@@ -72,11 +83,27 @@ export function ExpenseHistoryPanel({ expenseId, t }) {
 export function DeletedExpensesCard({ year, t, refreshKey }) {
   const [rows, setRows] = useState([]);
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    let live = true;
     api.get('/api/tax/expenses-deleted', { params: { year } })
-      .then((r) => setRows(r.data.deleted || [])).catch(() => setRows([]));
-  }, [year, refreshKey]);
+      .then((r) => { if (live) { setRows(r.data.deleted || []); setError(''); } })
+      .catch((e) => { if (live) { setRows([]); setError(formatError(e)); } });
+    return () => { live = false; };
+  }, [year, refreshKey, attempt]);
 
+  if (error) {
+    return (
+      <div className="card-lg" data-testid="tax-expense-deleted-error">
+        <p className="text-xs text-red-warn" role="alert">
+          {t('w3b_deleted_error')} {error}{' '}
+          <button type="button" className="underline" onClick={() => setAttempt((a) => a + 1)}>
+            {t('w3b_retry')}</button>
+        </p>
+      </div>
+    );
+  }
   if (!rows.length) return null;
   return (
     <div className="card-lg" data-testid="tax-expense-deleted">

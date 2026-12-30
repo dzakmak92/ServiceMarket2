@@ -14,6 +14,9 @@ import { lockablePeriods } from '../../utils/periodLocks';
 
 export function usePeriodLocks() {
   const [data, setData] = useState({ locks: [], history: [], available: true });
+  // Nothing is known until the first answer: a screen must not read the
+  // empty list as "no period is locked".
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const reload = useCallback(async () => {
     try {
@@ -22,15 +25,19 @@ export function usePeriodLocks() {
       setError('');
     } catch (e) {
       setError(formatError(e));
+    } finally {
+      setLoading(false);
     }
   }, []);
   useEffect(() => { reload(); }, [reload]);
-  return { ...data, error, reload };
+  return { ...data, loading, error, reload };
 }
 
 export default function PeriodLocksCard({ year, t, state }) {
   const own = usePeriodLocks();
-  const { locks = [], history = [], available, reload } = state || own;
+  const {
+    locks = [], history = [], available, reload, loading, error: loadError,
+  } = state || own;
   const [kind, setKind] = useState('quarter');
   const [number, setNumber] = useState('');
   const [note, setNote] = useState('');
@@ -89,7 +96,18 @@ export default function PeriodLocksCard({ year, t, state }) {
         </div>
       )}
 
-      {locks.length === 0 ? (
+      {loading ? (
+        <div className="mb-3" data-testid="tax-period-locks-loading">
+          <Loader2 size={14} className="animate-spin text-teal" /></div>
+      ) : loadError ? (
+        <div className="flex items-start gap-2 text-sm text-red-warn mb-3" role="alert"
+             data-testid="tax-period-locks-load-error">
+          <AlertCircle size={14} className="mt-0.5 shrink-0" />
+          <span>{t('w3b_locks_load_error')} {loadError}{' '}
+            <button type="button" className="underline" onClick={reload}>{t('w3b_retry')}</button>
+          </span>
+        </div>
+      ) : locks.length === 0 ? (
         <p className="text-xs text-ink-muted mb-3" data-testid="tax-period-locks-empty">
           {t('w3b_locks_none')}</p>
       ) : (
@@ -169,7 +187,8 @@ export default function PeriodLocksCard({ year, t, state }) {
                  placeholder={t('w3b_locks_note_ph')} onChange={(e) => setNote(e.target.value)} />
         </label>
         <button type="button" className="btn-primary text-xs" onClick={lock}
-                disabled={busy || !number} data-testid="tax-period-lock-do">
+                disabled={busy || !number || loading || !!loadError}
+                data-testid="tax-period-lock-do">
           {busy ? <Loader2 size={12} className="animate-spin" /> : <Lock size={12} />}
           {' '}{t('w3b_locks_lock')}
         </button>
