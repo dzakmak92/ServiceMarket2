@@ -113,6 +113,50 @@ async def set_ban(user_id: str, body: BanIn, admin: dict = Depends(require_admin
     return {"id": done, "banned": body.banned}
 
 
+@router.get("/users/{user_id}/handover")
+async def user_handover(user_id: str, _: dict = Depends(require_admin)):
+    """Where a business came from (migration 102): the prospect, the campaign
+    and the invite that opened its account, the demo kept for its website,
+    and what it did with the pre-filled fields at onboarding. Null for an
+    account that was not opened through an invite."""
+    from services import prospect_sales
+    try:
+        h = await prospect_sales.handover_for(pg, user_id)
+    except Exception:  # noqa: BLE001 — a malformed id, or migration 102 not applied
+        h = None
+    if not h:
+        return {"handover": None}
+    demo = None
+    if h.get("demo_id"):
+        demo = await pg.fetchrow(
+            "select d.id::text as id, d.title, d.created_at, d.delete_after, "
+            + prospect_sales.DEMO_KEPT_SQL.format(demo="d") + " as kept "
+            "from prospect_demos d where d.id = $1::uuid", h["demo_id"])
+    prospect = None
+    if h.get("prospect_id"):
+        prospect = await pg.fetchrow(
+            "select id::text as id, ref_code, name, status from prospects where id = $1::uuid", h["prospect_id"])
+    req = await pg.fetchrow(
+        "select r.id::text as id, r.status, r.requested_trades, r.current_trades, r.decided_at "
+        "from trade_change_requests r join pro_profiles p on p.id = r.pro_id "
+        "where p.user_id = $1::uuid and r.source = 'invite' order by r.created_at desc limit 1", user_id)
+    trade_req = None
+    if req:
+        trade_req = dict(req)
+        trade_req["labels"] = {k: trades.LABELS.get(k, k)
+                               for k in {*req["requested_trades"], *req["current_trades"]}}
+    return {"handover": {
+        "prospect": prospect, "prospect_ref": h.get("prospect_ref"),
+        "campaign": ({"id": h.get("campaign_id"), "code": h.get("campaign_code"), "name": h.get("campaign_name")}
+                     if h.get("campaign_code") else None),
+        "invite_created_at": h.get("invite_created_at"), "linked_at": h.get("linked_at"),
+        "demo": demo, "prefill": h.get("prefill") or {}, "result": h.get("result"),
+        "confirmed_at": h.get("confirmed_at"),
+        "trades": h["trades"], "trade_labels": {k: trades.LABELS.get(k, k) for k in h["trades"]},
+        "trade_request": trade_req,
+    }}
+
+
 class TradesIn(BaseModel):
     trades: list[str]
 
