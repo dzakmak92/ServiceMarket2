@@ -267,6 +267,10 @@ async def plan_deletion(user_id: str) -> dict:
                 "de": rule["de"],
             })
 
+        site = await _site_log_retained(pro_id)
+        if site:
+            retained.append(site)
+
     return {
         "grace_days": DELETE_GRACE_DAYS,
         # German prose *and* stable keys. The prose is the fallback and what
@@ -304,6 +308,33 @@ async def plan_deletion(user_id: str) -> dict:
             if retained else
             "Es bestehen keine gesetzlichen Aufbewahrungspflichten für Ihr "
             "Konto; es wird vollständig gelöscht."),
+    }
+
+
+async def _site_log_retained(pro_id) -> Optional[dict]:
+    """The website minutes log (migration 103) behind a month ServiceMarket
+    billed this business for. That log is the record behind an invoice
+    ServiceMarket issued, so it is kept like an invoice (the "invoices"
+    rule above, under ServiceMarket's own Austrian obligation) and stated
+    here. Everything else about the business's websites is deleted."""
+    if not await pg.fetchval("select to_regclass('customer_site_months') is not null"):
+        return None
+    row = await pg.fetchrow(
+        "select count(e.id) as n, max(m.month) as newest from customer_site_months m "
+        "join customer_sites s on s.id = m.site_id "
+        "left join customer_site_entries e on e.site_id = m.site_id "
+        "and date_trunc('month', e.work_date)::date = m.month where s.pro_id = $1", pro_id)
+    if not row or not row["newest"]:
+        return None
+    rule = next(r for r in RETENTION if r["what"] == "invoices")
+    return {
+        "what": "site_minutes",
+        "label_key": "w2s_retain_site_minutes",
+        "count": int(row["n"]),
+        "until": date(row["newest"].year + rule["years"], 12, 31).isoformat(),
+        "basis": rule["basis_at"],
+        "de": "Änderungsprotokoll Ihrer Website zu bereits abgerechneten Monaten "
+              "(Grundlage unserer Rechnungen an Sie)",
     }
 
 
@@ -819,6 +850,35 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                     await con.execute(
                         "update jobs set lead_payload = null, lead_decline_reason = null "
                         "where pro_id = $1", str(pro_id))
+                # Websites (migration 103): ServiceMarket's own records about
+                # this business's websites. What was never billed goes: the
+                # log entries of unbilled months, and every site without a
+                # billed month. A billed month is the record behind an invoice
+                # ServiceMarket issued, so its entries stay with date,
+                # minutes, what was changed and the approval (disclosed in
+                # plan_deletion); who asked for it goes. A kept site keeps
+                # its domain, host and dates and loses its notes, DNS
+                # snapshot, version note and links to the Prospector.
+                if await con.fetchval("select to_regclass('customer_sites') is not null"):
+                    await con.execute(
+                        """delete from customer_site_entries e using customer_sites s
+                            where s.id = e.site_id and s.pro_id = $1
+                              and not exists (select 1 from customer_site_months m
+                                               where m.site_id = s.id
+                                                 and m.month = date_trunc('month', e.work_date)::date)""",
+                        str(pro_id))
+                    await con.execute(
+                        "update customer_site_entries e set requested_by = null from customer_sites s "
+                        "where s.id = e.site_id and s.pro_id = $1 and e.requested_by is not null",
+                        str(pro_id))
+                    await con.execute(
+                        "delete from customer_sites s where s.pro_id = $1 and not exists "
+                        "(select 1 from customer_site_months m where m.site_id = s.id)", str(pro_id))
+                    await con.execute(
+                        "update customer_sites set notes = null, dns_snapshot = null, "
+                        "dns_snapshot_at = null, published_version = null, prospect_id = null, "
+                        "source_demo_id = null, status = 'beendet', "
+                        "ended_on = coalesce(ended_on, current_date) where pro_id = $1", str(pro_id))
                 # Migration 099 keeps two more copies of a visitor's contact
                 # (the spam sender's e-mail and phone) and the decline reason
                 # in the enquiry history: they go the same way.
