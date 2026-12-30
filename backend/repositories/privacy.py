@@ -32,6 +32,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import secrets
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Optional
 
@@ -205,6 +206,14 @@ def _clean(rows: list) -> list[dict]:
 # written into the ZIP as it comes (services/data_export.py).
 EXPORT_CHUNK = 1000
 
+# Prefix of the SQL cursor each section is read through (one per section,
+# closed before the next). Its name carries the section and a token fresh
+# for every export, so the text "fetch forward N from <cursor>" is never
+# reused: with asyncpg's statement cache on (direct connection), a shared
+# text would apply the first section's column layout to every other one, or
+# an old layout after a migration added a column.
+EXPORT_CURSOR = "sm_export_"
+
 # Sections holding one row, shown as an object rather than a list of one: a
 # person opening the file is looking for their own details, not a table.
 EXPORT_SINGLE = ("account", "business_profile")
@@ -235,8 +244,8 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
 
     One connection, one read-only REPEATABLE READ transaction: every section
     is read from the same snapshot, so a job created halfway through cannot
-    appear in `jobs` but miss from `quotes`. Rows are read through a cursor,
-    so no section is ever held whole.
+    appear in `jobs` but miss from `quotes`. Rows are read through a SQL
+    cursor (DECLARE/FETCH), so no section is ever held whole.
 
     Art. 20 wants a "structured, commonly used and machine-readable format",
     which is JSON. Art. 15 wants completeness, which is why the table list is
@@ -244,6 +253,7 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
     """
     size = max(1, int(chunk or EXPORT_CHUNK))
     user_id = str(user["id"])
+    run = secrets.token_hex(4)
     async with pg.connection() as con:
         # Inside an enclosing transaction (pg.bound_transaction) its snapshot
         # is used: a savepoint cannot change the isolation level.
@@ -251,16 +261,30 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
               else con.transaction(isolation="repeatable_read", readonly=True))
         async with tx:
 
-            async def section(sql: str, arg: str):
-                cur = await con.cursor(sql, arg)
+            async def section(name: str, sql: str, arg: str):
+                # A cursor declared in SQL, not asyncpg's con.cursor(): that
+                # one always prepares a NAMED statement, even with the
+                # statement cache off, and behind the transaction pooler
+                # the name can outlive the transaction on a backend another
+                # instance then collides with ("prepared statement
+                # __asyncpg_stmt_5__ already exists"). DECLARE and FETCH go
+                # through unnamed statements, which leave nothing behind
+                # (pg.py header; test_w3_perf_db checks pg_prepared_statements).
+                # Closed on the normal path only: on an error or an abandoned
+                # download the transaction (or savepoint) is rolled back and
+                # takes the cursor with it, and a CLOSE there would only hide
+                # the real error behind "transaction is aborted".
+                cur = f"{EXPORT_CURSOR}{run}_{name}"
+                await con.execute(f"declare {cur} no scroll cursor for {sql}", arg)
                 first = True
                 while True:
-                    batch = await cur.fetch(size)
+                    batch = await con.fetch(f"fetch forward {size} from {cur}")
                     if batch or first:
                         yield _clean(batch)
                     first = False
                     if len(batch) < size:
-                        return
+                        break
+                await con.execute(f"close {cur}")
 
             async def exists(table: str) -> bool:
                 return bool(await con.fetchval("select to_regclass($1) is not null", table))
@@ -269,7 +293,7 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                 table = EXPORT_OPTIONAL.get(name)
                 if table and not await exists(table):
                     continue
-                async for rows in section(sql, user_id):
+                async for rows in section(name, sql, user_id):
                     yield name, rows
 
             pro_id = await con.fetchval(
@@ -285,7 +309,7 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
             for name, sql in EXPORT_BY_PRO:
                 if name in present and not present[name]:
                     continue
-                async for rows in section(sql, str(pro_id)):
+                async for rows in section(name, sql, str(pro_id)):
                     yield name, rows
 
 

@@ -508,6 +508,37 @@ with TestClient(entry.app) as c:
     check(not any(x in blob_b for x in data_a["customers"] + data_a["jobs"]) and pro_a not in blob_b,
           "nothing of A in B's export")
 
+    # Behind the transaction pooler (statement cache off) the export must
+    # leave no named prepared statement on the backend: asyncpg's own
+    # con.cursor() did, and a fresh instance on the same backend then failed
+    # with "prepared statement __asyncpg_stmt_N__ already exists".
+    async def export_without_cache():
+        import asyncpg
+        old_pool = pg._pool
+        tiny = await asyncpg.create_pool(os.environ["DATABASE_URL"], min_size=1, max_size=1,
+                                         statement_cache_size=0, max_cached_statement_lifetime=0)
+        pg._pool = tiny
+        try:
+            privacy.EXPORT_CHUNK = 3
+            full = await privacy.export(user_a)
+            async with tiny.acquire() as con:
+                # Simple-protocol statements only: an extended-protocol one
+                # would make asyncpg close its leftover first and hide it.
+                await con.execute("drop table if exists w3p_ps; create temp table w3p_ps as "
+                                  "select name from pg_prepared_statements")
+                left = [r["name"] for r in await con.fetch("select name from w3p_ps")]
+                await con.execute("drop table w3p_ps")
+            return full, left
+        finally:
+            pg._pool = old_pool
+            privacy.EXPORT_CHUNK = 500
+            await tiny.close()
+
+    full, left = c.portal.call(export_without_cache)
+    check(len(full["data"]["jobs"]) == len(d["jobs"]) and len(full["data"]["invoice_lines"]) == 20,
+          "export with the statement cache off is complete")
+    check(left == [], f"no named prepared statement left behind ({left})")
+
     print("\n── 5. migration 109 ──")
     check(v("select to_regclass('jobs_list_order_idx') is not null"), "jobs_list_order_idx exists")
     plan = c.portal.call(

@@ -149,8 +149,14 @@ or unique-index probe; legacy ids still work.
 string, zipped it into memory and copied it into the response. Now
 (`backend/services/data_export.py`):
 
-* rows come through a cursor, 1000 at a time, in one read-only
-  repeatable-read transaction (one snapshot for all sections);
+* rows come through a SQL cursor (`DECLARE … NO SCROLL CURSOR`, then
+  `FETCH FORWARD 1000`), in one read-only repeatable-read transaction (one
+  snapshot for all sections). Not asyncpg's `con.cursor()`: that always
+  prepares a named statement, even with the statement cache off, and behind
+  the transaction pooler the name can stay on a backend where another
+  instance's counter collides with it. DECLARE/FETCH run as unnamed
+  statements; `test_w3_perf_db.py` runs the export with the cache off and
+  checks `pg_prepared_statements` is empty afterwards;
 * each chunk is written into the ZIP entry as it arrives, in exactly the
   layout `json.dumps(..., indent=2)` produced, so the file is unchanged;
 * the ZIP goes into a spooled temp file (in memory up to 8 MB, then disk)

@@ -8,8 +8,8 @@ once, on a serverless instance with a fixed memory ceiling.
 
 Now:
 
-* rows come from the database a chunk at a time, through a cursor
-  (repositories/privacy.iter_export);
+* rows come from the database a chunk at a time, through a SQL cursor
+  (DECLARE/FETCH, no named prepared statement; repositories/privacy.iter_export);
 * each chunk is written straight into the ZIP entry as JSON text, in the
   exact layout `json.dumps(payload, indent=2)` produced before, so the file a
   user receives is byte for byte what the old code made;
