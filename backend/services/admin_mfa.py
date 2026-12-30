@@ -89,9 +89,15 @@ async def enabled(user_id: str) -> bool:
 
 # ── recovery codes ─────────────────────────────────────────────────────
 
+_LETTERS = "".join(ch for ch in _ALPHABET if ch.isalpha())
+
+
 def new_recovery_codes(n: int = RECOVERY_COUNT) -> list[str]:
+    """Ten characters, always starting with a letter: a code that began
+    with six or more digits was read as an app code while being typed, and
+    one of digits only was never taken for a recovery code."""
     def one() -> str:
-        raw = "".join(secrets.choice(_ALPHABET) for _ in range(10))
+        raw = secrets.choice(_LETTERS) + "".join(secrets.choice(_ALPHABET) for _ in range(9))
         return f"{raw[:5]}-{raw[5:]}"
     return [one() for _ in range(n)]
 

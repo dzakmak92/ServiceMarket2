@@ -95,11 +95,17 @@ def verify_password(plain: str, hashed: str) -> bool:
 # (services/admin_mfa). It is carried through every refresh like auth_time,
 # and only a session that has it passes require_admin for an admin with
 # two-factor switched on.
-def create_access_token(user_id: str, email: str, tv: int = 0, mfa: bool = False) -> str:
+def create_access_token(user_id: str, email: str, tv: int = 0, mfa: bool = False,
+                        auth_time: Optional[int] = None) -> str:
     claims = {"sub": str(user_id), "email": email, "tv": int(tv or 0),
               "exp": datetime.now(timezone.utc) + ACCESS_TTL, "type": "access"}
     if mfa:
         claims["mfa"] = 1
+    # When the password was typed, as in the refresh token: a route that
+    # starts a new session (the two-factor confirmation) carries it over
+    # instead of restarting the SESSION_MAX_AGE clock.
+    if auth_time is not None:
+        claims["auth_time"] = int(auth_time)
     return jwt.encode(claims, get_jwt_secret(), algorithm=JWT_ALGORITHM)
 
 
@@ -127,8 +133,9 @@ def session_expired(auth_time: Optional[int]) -> bool:
 
 def start_session(response, user_id: str, email: str, tv: int = 0,
                   auth_time: Optional[int] = None, mfa: bool = False) -> None:
-    set_auth_cookies(response, create_access_token(user_id, email, tv, mfa),
-                     create_refresh_token(user_id, tv, auth_time, mfa))
+    at = int(auth_time if auth_time is not None else datetime.now(timezone.utc).timestamp())
+    set_auth_cookies(response, create_access_token(user_id, email, tv, mfa, at),
+                     create_refresh_token(user_id, tv, at, mfa))
 
 
 def set_auth_cookies(response, access_token: str, refresh_token: str) -> None:
@@ -203,6 +210,7 @@ async def get_current_user(request: Request) -> dict:
         raise HTTPException(403, "This account has been suspended.")
     # For require_admin: was this session's sign-in confirmed with a code?
     request.state.session_mfa = bool(payload.get("mfa"))
+    request.state.auth_time = payload.get("auth_time")
     return user
 
 
