@@ -24,7 +24,7 @@ and no traceback — a failure that erases its own explanation.
 # defined inside _build_app() and annotated with names imported there
 # (Request). Postponed annotations are strings resolved against module
 # globals, where those names do not exist, so FastAPI took `request` for a
-# query parameter: the Stripe webhook answered 422 and /api/openapi.json 500.
+# query parameter: a route taking `request` answered 422 and /api/openapi.json 500.
 import json
 import logging
 import os
@@ -328,18 +328,6 @@ def _build_app():
         if failed_routers:
             body["status"] = "degraded"
         return body
-
-    @app.post("/api/webhook/stripe")
-    async def stripe_webhook(request: Request):
-        """Placeholder until the Stripe SDK replaces emergentintegrations.
-
-        Returns 200 so Stripe does not retry indefinitely against an endpoint
-        that cannot yet verify signatures, and logs loudly so the gap stays
-        visible.
-        """
-        logger.warning("Stripe webhook received but the handler is not yet wired "
-                       "to the real SDK — event ignored.")
-        return {"status": "not_configured"}
 
     return app
 

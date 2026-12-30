@@ -36,8 +36,26 @@ export const EARNED = ['completed', 'invoiced', 'closed'];
 // The label, translated. t() returns the key it was given when a translation
 // is missing, and a key is truthy, so `t(k) || fallback` never fires — hence
 // the explicit comparison.
-export const statusLabel = (status, t) => {
-  const key = STATUS_META[status]?.key;
+//
+// `job` (optional) says WHY a job is cancelled, when it says so: its offer
+// was lost or ran out (quote_outcome, migration 099), it was declined in
+// the inbox, or filed as spam. The job's status stays 'cancelled'; only the
+// word changes.
+export const cancelReason = (job) => {
+  if (!job) return null;
+  if (job.spam_at || job.lead_spam_at) return 'spam';
+  if (job.quote_outcome === 'lost' || job.quote_outcome === 'expired') return job.quote_outcome;
+  if (job.declined_at || job.lead_declined_at) return 'declined';
+  return null;
+};
+const REASON_KEY = {
+  lost: 'w2c_status_lost', expired: 'w2c_status_expired',
+  declined: 'w2c_status_declined', spam: 'w2c_status_spam',
+};
+
+export const statusLabel = (status, t, job) => {
+  const reason = status === 'cancelled' ? cancelReason(job) : null;
+  const key = (reason && REASON_KEY[reason]) || STATUS_META[status]?.key;
   if (!key) return status;
   const label = t(key);
   return label === key ? status : label;

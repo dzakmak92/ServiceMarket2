@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {
   verdictOf, chipOf, daysBetween, quietDays, needsFollowUp, tagOf, headTagParts, whenOf,
   matches, groupQuotes, chipCounts, quoteFigures, vatPct, counts, rawNet, lineNet,
-  quoteSteps, stripCells, nextStepOf, FOLLOW_UP_DAYS,
+  quoteSteps, stripCells, nextStepOf, FOLLOW_UP_DAYS, LOST_REASONS, lostBody, lostSub,
+  lostError,
 } from './angeboteLogic.js';
 
 let n = 0;
@@ -143,6 +144,19 @@ ok('steps: rejected never opened — no viewed, no job', () => {
   assert.ok(s.every((x) => x.state === 'done'));
 });
 
+ok('lost: reason from the list, free text, or both', () => {
+  assert.deepEqual(lostBody('competitor', '  Schwager  '), { reason: 'Schwager', lost_reason: 'competitor' });
+  assert.deepEqual(lostBody('bogus', ''), { reason: '' });
+  assert.deepEqual(lostBody('', 'x'.repeat(600)).reason.length, 500);
+  assert.deepEqual(lostSub({ lost_reason: 'price', reject_reason: 'zu hoch' }), ['w2c_lost_sub', { r: ['w2c_lost_r_price'], x: 'zu hoch' }]);
+  assert.deepEqual(lostSub({ lost_reason: 'timing' }), ['w2c_lost_r_timing']);
+  assert.equal(lostSub({ reject_reason: 'nur Text' }), 'nur Text');
+  assert.equal(lostSub({ lost_reason: 'unknown' }), null);
+  const s = quoteSteps(q({ status: 'rejected', sent_at: D(2026, 11, 20), decided_at: D(2026, 12, 2), lost_reason: 'no_reply' }), null, NOW);
+  assert.deepEqual(s[2].sub, ['w2c_lost_r_no_reply']);
+  assert.ok(LOST_REASONS.length === 6);
+});
+
 ok('steps: accepted with a running job', () => {
   const s = quoteSteps(q({ status: 'accepted', sent_at: D(2026, 12, 10), decided_at: D(2026, 12, 18) }),
     { status: 'in_progress', started_at: D(2026, 12, 21), job_number: 'A-31', created_at: D(2026, 12, 8) }, NOW);
@@ -168,6 +182,15 @@ ok('next step per status', () => {
   assert.equal(nextStepOf(q({ status: 'accepted' }), NOW), 'plan');
   assert.equal(nextStepOf(q({ status: 'converted' }), NOW), 'job');
   assert.equal(nextStepOf(q({ status: 'expired' }), NOW), 'copy');
+});
+
+ok('the verloren dialog says why it failed', () => {
+  assert.deepEqual(lostError({ status: 409, data: { detail: { code: 'quote_expired', message: 'x' } } }),
+    { key: 'w2c_lost_err_expired' });
+  assert.deepEqual(lostError({ status: 404, data: { detail: 'Quote not found' } }), { text: 'Quote not found' });
+  assert.deepEqual(lostError({ status: 409, data: { detail: { code: 'other', message: 'Nein.' } } }), { text: 'Nein.' });
+  assert.deepEqual(lostError(undefined), { key: 'generic_error' });
+  assert.deepEqual(lostError({ status: 500, data: {} }), { key: 'generic_error' });
 });
 
 console.log(`\n${n} passed`);

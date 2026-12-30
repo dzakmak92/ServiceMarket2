@@ -24,7 +24,9 @@ export function dayText(v, t, now = new Date()) {
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}/;
 export const say = (t, x) => {
   if (!Array.isArray(x)) return x || '';
-  const [k, vars] = x;
+  const [k, raw] = x;
+  // A value that is itself [key] is a word to translate (a lost reason).
+  const vars = raw && Object.fromEntries(Object.entries(raw).map(([n, v]) => [n, Array.isArray(v) ? say(t, v) : v]));
   if (vars && typeof vars.d === 'string' && ISO_DAY.test(vars.d)) return t(k, { ...vars, d: fmtDate(vars.d) });
   return t(k, vars);
 };

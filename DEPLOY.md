@@ -231,6 +231,56 @@ ones and has new website enquiries held until its plan is active.
   is recorded in `plan_events` (who, when, what). Ending or downgrading
   never deletes data.
 
+## Lead to cash: reopen, spam, lost quotes, Auftrag → Projekt
+
+Migration **099** (`099_lead_to_cash_chain.sql`). Apply it with the deploy,
+like 098. Code that is live before it has run behaves as before: no Spam
+tab content, quotes leave their job alone, "Verloren" is saved without its
+short reason, no project link (the link answers 409). Every statement that
+names a 099 column is behind `jobs.chain_ready()`; marking a quote lost,
+the customer's decline in the portal and reopening a quote are tested with
+the 099 quote columns removed (`test_lead_chain_db.py`, 5e). Still, apply
+099 together with the code rather than leave a window. The project link's
+foreign key uses `on delete set null (project_id)`, which needs
+PostgreSQL 15 or later: check the live server's version before applying.
+
+**What the first run after 099 does to existing data.** The first nightly
+`/api/me/purge-due` (or the first time a business opens its job or quote
+lists) expires every sent quote past its date, as before, and then moves
+every job still in 'quoted' whose quotes are all lost (declined or marked
+verloren) or past their date, with none open or accepted, to `cancelled`
+with `quote_outcome` lost or expired. Not moved: a job with an appointment
+still ahead (`scheduled_end`, or `scheduled_start`, in the future) stays
+'quoted' and in the calendar until that date has passed; a job with no
+quote that ever went out; a job cancelled by hand. Nothing is deleted, and
+each moved job can be brought back: reopen a quote (an expired one gets a
+new validity date: the business's own, or as many days from today as the
+offer originally ran), send a new one, or set the status to accepted ("the
+order came by phone"), or give it a date with the order confirmed.
+
+- **Anfragen:** a declined enquiry can be reopened (filter "Abgelehnt",
+  "Wieder öffnen"). "Als Spam markieren" takes an open enquiry out of the
+  inbox, every count and the plan's Anfragen, and deletes its bell
+  entries; "Kein Spam" in the Spam tab undoes it (402 at the trial's limit,
+  as a new enquiry would be). A new website enquiry from the same e-mail or
+  phone to the same business is written straight into Spam: no customer
+  record, no notification, not counted, never held. Matching is per
+  business only. Who declined, reopened or marked what, and when, is in
+  `lead_events` and on the Anfrage-Akte.
+- **Quotes:** "Verloren" takes an optional reason (zu teuer, anderer
+  Anbieter, Zeitpunkt, keine Rückmeldung, Umfang geändert, Sonstiges) and
+  free text. When every offer on a job is lost or past its date, the job
+  leaves 'quoted' (`status` cancelled, `quote_outcome` lost or expired);
+  reopening a quote, sending a new one or an acceptance brings it back. A
+  still-valid quote keeps the job 'quoted', so the customer's link still
+  accepts it. Expiry runs in the nightly `/api/me/purge-due` and whenever
+  the business opens its job or quote lists; jobs left in 'quoted' by
+  older quotes move on the first of those runs after 099.
+- **Auftrag → Projekt:** `PUT /api/jobs/{id}/project` links a plain job to a
+  project of the same business (`jobs.project_id`); "Aus Auftrag ein
+  Projekt machen" saves `mode = 'project'`. Both need a plan with Projekte
+  (402 `plan_feature` on Solo); unlinking never does.
+
 ## 2b · The custom domain
 
 The production domain is **`servicemarket.at`**. Add it under Settings →
@@ -312,8 +362,9 @@ DATEV, Steuerberater share), notifications, feedback, privacy and
 data-subject rights including the erasure job, the admin panel and the
 Prospector. `/api/health` reports the exact count it mounted.
 
-**Not live:** Stripe. `POST /api/webhook/stripe` is a logged placeholder that
-answers 200 and ignores the event; there is no subscription billing yet.
+**Not live:** Stripe and online payment. There is no payment webhook and no
+pay page (the unused placeholder and page were removed in go-live wave 2);
+there is no subscription billing yet.
 The MongoDB-era modules are gone from `backend/routes/`; what is left of that
 era is in `backend/tools/` (export, import, GridFS move), which
 `.vercelignore` keeps out of the function.
@@ -389,8 +440,8 @@ lives, and how long dumps are kept.
 2. **Import it** — `backend/tools/import_from_mongo.py`.
 3. **Move the GridFS binaries** — `backend/tools/migrate_gridfs.py`.
 4. **Replace `emergentintegrations`** — the real Stripe SDK for payments, a
-   direct LLM SDK for receipt OCR and classification. The Stripe webhook in
-   `api/index.py` is a logged placeholder until then.
+   direct LLM SDK for receipt OCR and classification. A Stripe webhook is
+   added to `api/index.py` with it (there is none until then).
 5. **Port the remaining routes** listed above.
 
 ## Migrations

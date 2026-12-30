@@ -478,6 +478,9 @@ async def inquiry(public_key: str, request: Request, lang: str = "de"):
         if held is not None:
             await _notify_held(ctx.pro_id)
             return {"ok": True, "reference": held["reference"]}
+        if created.get("spam"):
+            # Filed as spam (a known sender): stored, never announced.
+            return {"ok": True, "reference": created["reference"]}
         # consent.at and received_at are stamped in web_leads.create, inside the transaction.
         await _notify(ctx.pro_id, created, label_de, contact, rng)
         return {"ok": True, "reference": created["reference"]}
@@ -548,6 +551,8 @@ async def contact(public_key: str, request: Request, lang: str = "de"):
         if held is not None:
             await _notify_held(ctx.pro_id)
             return {"ok": True, "reference": held["reference"]}
+        if created.get("spam"):
+            return {"ok": True, "reference": created["reference"]}
         await _notify(ctx.pro_id, created, cp.CONTACT_LABEL_DE, contact, None, via_contact=True)
         return {"ok": True, "reference": created["reference"]}
     return await _handle(public_key, request, run, need_enabled_always=True)
@@ -564,7 +569,19 @@ async def _take_enquiry(ctx: _Ctx, *, sid: str, country: str, job: Optional[dict
     visitors cannot all slip under the limit. The visitor gets the normal
     success answer either way, so nothing about the plan reaches the public.
     Raises web_leads.DuplicateSubmission or calculators.RateLimited with
-    nothing written."""
+    nothing written.
+
+    A sender this business already marked as spam (same e-mail or phone,
+    this business only) is written straight into Spam before the plan is
+    asked: not held, not counted, no notification (created["spam"]); the
+    visitor's answer is the same."""
+    if await web_leads.is_spam_sender(ctx.pro_id, contact, country):
+        created = await web_leads.create(
+            pro_id=ctx.pro_id, calculator_id=ctx.calculator_id, submission_id=sid,
+            country=country, job=job, job_label_de=label_de, contact=contact,
+            customer_type=customer_type, payload=payload, suggestion=None,
+            estimate=estimate, rate=rate, spam=True)
+        return None, created
     async with plan_guard.enquiry_slot(ctx.pro_id) as (route, reason):
         if route == "hold":
             held = await web_leads.hold(

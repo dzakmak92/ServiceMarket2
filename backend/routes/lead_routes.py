@@ -1,11 +1,14 @@
 """The Anfragen inbox: a business's leads (jobs with status 'lead'), from the
 website calculator and from everywhere else (phone, e-mail, MyHammer, …).
 
-    GET  /api/jobs/leads?filter=new|open|declined&limit=&offset=
+    GET  /api/jobs/leads?filter=new|open|declined|spam&limit=&offset=
     GET  /api/jobs/leads/counts
     GET  /api/jobs/{job_id}/inquiry
     POST /api/jobs/{job_id}/seen
     POST /api/jobs/{job_id}/decline          {reason?}
+    POST /api/jobs/{job_id}/reopen           (a declined enquiry back to open)
+    POST /api/jobs/{job_id}/spam             (Als Spam markieren)
+    POST /api/jobs/{job_id}/unspam           (Kein Spam: back to open)
     POST /api/jobs/{job_id}/merge-customer   {customer_id}
 
 Mounted BEFORE routes/job_routes.py in api/index.py: `GET /jobs/{job_id}`
@@ -13,6 +16,8 @@ there would otherwise take "leads" for a job id. Everything is scoped by the
 caller's pro_id; another business's job answers 404.
 """
 from __future__ import annotations
+
+import contextlib
 
 import json
 from typing import Any, Optional
@@ -24,8 +29,9 @@ from auth import get_current_user
 from db import pg
 from repositories import customers as customers_repo
 from repositories import jobs as jobs_repo
-from routes._pro import require_pro_id
-from services import estimator
+from routes._pro import require_pro_id, user_uuid
+from services import estimator, plan_guard, plans
+from services import web_leads
 from services.web_leads import payload_json
 
 router = APIRouter(prefix="/jobs", tags=["leads"])
@@ -39,16 +45,32 @@ router = APIRouter(prefix="/jobs", tags=["leads"])
 # never shows as new.
 NEW_SQL = "{a}status = 'lead' and {a}lead_seen_at is null and {a}lead_captured_at is not null"
 
+# Spam (migration 099) is cancelled with lead_spam_at set: in none of the
+# other three, and in no count but its own.
 FILTERS = {
     "new": NEW_SQL.format(a="j."),
     "open": "j.status = 'lead'",
-    "declined": "j.status = 'cancelled' and j.lead_declined_at is not null",
+    "declined": "j.status = 'cancelled' and j.lead_declined_at is not null and j.lead_spam_at is null",
+    "spam": "j.lead_spam_at is not null",
 }
+# Before migration 099 there is no spam column.
+FILTERS_PRE_099 = {**FILTERS,
+                   "declined": "j.status = 'cancelled' and j.lead_declined_at is not null",
+                   "spam": "false"}
+
+
+async def _filters() -> dict:
+    return FILTERS if await jobs_repo.chain_ready() else FILTERS_PRE_099
+
+
+def _spam_cols(ready: bool) -> str:
+    return ("j.lead_spam_at, j.lead_spam_auto" if ready
+            else "null::timestamptz as lead_spam_at, false as lead_spam_auto")
 
 _LIST_SQL = """
 select j.id::text as id, j.job_number, j.title, j.status::text as status, j.source,
        j.source_ref, j.site_city, j.created_at, j.lead_captured_at, j.lead_seen_at,
-       j.lead_declined_at, j.lead_decline_reason, j.lead_payload,
+       j.lead_declined_at, j.lead_decline_reason, j.lead_payload, {spam},
        j.lead_merge_customer_id::text as merge_customer_id,
        c.id::text as customer_id, c.name as customer_name, c.company_name,
        c.email::text as customer_email, c.phone as customer_phone, c.city as customer_city,
@@ -149,21 +171,25 @@ def _row(r: dict) -> dict:
         "is_new": (r["status"] == "lead" and not r.get("lead_seen_at")
                    and r.get("lead_captured_at") is not None),
         "declined_at": r.get("lead_declined_at"), "decline_reason": r.get("lead_decline_reason"),
+        # Spam (migration 099): when it was filed, and whether on arrival
+        # because the same sender was already spam here.
+        "spam_at": r.get("lead_spam_at"), "spam_auto": bool(r.get("lead_spam_auto")),
         "merge_suggestion": _merge(r),
         "customer_locked": bool(r.get("customer_locked")),
     }
 
 
 @router.get("/leads")
-async def list_leads(filter: str = Query(default="open", pattern="^(new|open|declined)$"),
+async def list_leads(filter: str = Query(default="open", pattern="^(new|open|declined|spam)$"),
                      limit: int = Query(default=50, ge=1, le=200),
                      offset: int = Query(default=0, ge=0),
                      user: dict = Depends(get_current_user)):
-    """Leads, newest first: `{leads:[…], total, counts:{new, open, declined, held}}`."""
+    """Leads, newest first: `{leads:[…], total, counts:{new, open, declined,
+    spam, held}}`."""
     pro_id = await require_pro_id(user)
-    where = FILTERS[filter]
+    where = (await _filters())[filter]
     rows = await pg.fetch(
-        _LIST_SQL.format(where=where)
+        _list_sql(where, await jobs_repo.chain_ready())
         + " order by coalesce(j.lead_captured_at, j.created_at) desc, j.created_at desc"
           " limit $2 offset $3", pro_id, limit, offset)
     total = await pg.fetchval(
@@ -172,12 +198,18 @@ async def list_leads(filter: str = Query(default="open", pattern="^(new|open|dec
     return {"leads": [_row(r) for r in rows], "total": total, "counts": await _counts(pro_id)}
 
 
+def _list_sql(where: str, ready: bool) -> str:
+    return _LIST_SQL.format(where=where, spam=_spam_cols(ready))
+
+
 async def _counts(pro_id: str) -> dict:
+    f = await _filters()
     r = await pg.fetchrow(
-        f"select count(*) filter (where {NEW_SQL.format(a='')}) as new, "
-        "       count(*) filter (where status = 'lead') as open, "
-        "       count(*) filter (where status = 'cancelled' and lead_declined_at is not null) as declined "
-        "  from jobs where pro_id = $1 and deleted_at is null", pro_id)
+        f"select count(*) filter (where {f['new']}) as new, "
+        f"       count(*) filter (where {f['open']}) as open, "
+        f"       count(*) filter (where {f['declined']}) as declined, "
+        f"       count(*) filter (where {f['spam']}) as spam "
+        "  from jobs j where j.pro_id = $1 and j.deleted_at is null", pro_id)
     # Held website enquiries (migration 098) are not leads and are in none
     # of the three: only their number, for the line "N weitere Anfragen
     # warten – Plan wählen". Who wrote stays hidden until they are released.
@@ -185,18 +217,20 @@ async def _counts(pro_id: str) -> dict:
     from services import plan_guard
     held = (await pg.fetchval("select count(*) from held_enquiries where pro_id = $1", pro_id)
             if await plan_guard.ready() else 0)
-    return {"new": r["new"], "open": r["open"], "declined": r["declined"], "held": int(held or 0)}
+    return {"new": r["new"], "open": r["open"], "declined": r["declined"],
+            "spam": r["spam"], "held": int(held or 0)}
 
 
 @router.get("/leads/counts")
 async def lead_counts(user: dict = Depends(get_current_user)):
-    """For the sidebar badge: `{new, open, declined, held}`."""
+    """For the sidebar badge: `{new, open, declined, spam, held}`."""
     return await _counts(await require_pro_id(user))
 
 
 async def _lead_row(pro_id: str, job_id: str) -> dict:
     try:
-        rows = await pg.fetch(_LIST_SQL.format(where="j.id = $2::uuid"), pro_id, job_id)
+        rows = await pg.fetch(_list_sql("j.id = $2::uuid", await jobs_repo.chain_ready()),
+                              pro_id, job_id)
     except Exception:  # noqa: BLE001 — a malformed id is a missing job
         rows = []
     if not rows:
@@ -258,7 +292,31 @@ async def inquiry(job_id: str, user: dict = Depends(get_current_user)):
         # one) until the Betrieb calculates it.
         } if (estimate_row or (p and p.get("kind") != "website_contact")) else None,
         "consent": p.get("consent"),
+        # Who declined, reopened or filed it as spam, and when (migration 099).
+        "history": await _history(pro_id, job_id),
     }
+
+
+async def _history(pro_id: str, job_id: str) -> list[dict]:
+    if not await jobs_repo.chain_ready():
+        return []
+    return await pg.fetch(
+        "select e.action, e.created_at as at, e.note, "
+        "       coalesce(nullif(btrim(u.name), ''), u.email::text) as by_name "
+        "  from lead_events e left join users u on u.id = e.by_user "
+        " where e.pro_id = $1 and e.job_id = $2::uuid order by e.created_at, e.id",
+        pro_id, job_id)
+
+
+async def _event(con, pro_id: str, job_id: str, action: str, by_user: Optional[str],
+                 note: Optional[str] = None) -> None:
+    """One line of the enquiry's history, in the caller's transaction."""
+    if not await jobs_repo.chain_ready():
+        return
+    await con.execute(
+        "insert into lead_events (pro_id, job_id, action, by_user, note) "
+        "values ($1, $2::uuid, $3, $4::uuid, $5)",
+        pro_id, job_id, action, by_user, (note or None) and note[:500])
 
 
 @router.post("/{job_id}/seen")
@@ -316,12 +374,174 @@ async def decline(job_id: str, body: DeclineIn, user: dict = Depends(get_current
             "returning customer_id::text as customer_id", job_id, pro_id, reason)
         if not done:
             raise _not_a_lead("abgelehnt")
+        await _event(con, pro_id, job_id, "declined", await user_uuid(user), reason)
         old = done["customer_id"]
         deleted = None
         if r["source"] == "web" and old and created == old:
             deleted = await _delete_if_unused(old, pro_id, con=con, detach_job=job_id)
     if old and not deleted:
         await customers_repo.refresh_rollups(old)
+    return _row(await _lead_row(pro_id, job_id))
+
+
+async def _restore_customer(con, pro_id: str, job_id: str, r: dict) -> Optional[str]:
+    """A website enquiry lost its own customer record when it was declined
+    or filed as spam (nothing else used it). Brought back to open, it gets
+    one again from what the visitor typed (lead_payload.contact), and the
+    payload names the new record as the one the enquiry created, so
+    declining again deletes it again. Any other lead keeps its customer."""
+    if r.get("customer_id") or r["source"] != "web":
+        return None
+    p = payload_json(r.get("lead_payload"))
+    contact = p.get("contact") or {}
+    if not (contact.get("name") or "").strip():
+        return None
+    country = await con.fetchval(
+        "select coalesce(site_country, 'AT') from jobs where id = $1 and pro_id = $2", job_id, pro_id)
+    # The type the enquiry worked out at intake (web_leads._write); older
+    # enquiries did not keep it and come back as private, as before.
+    ctype = p.get("customer_type") if p.get("customer_type") in ("private", "business") else "private"
+    cid = await con.fetchval(
+        "insert into customers (pro_id, type, name, email, phone, address, postal_code, city, country) "
+        "values ($1, $9::customer_type, $2, $3, $4, $5, $6, $7, $8) returning id::text",
+        pro_id, contact["name"].strip()[:200], contact.get("email"), contact.get("phone"),
+        contact.get("street"), contact.get("zip"), contact.get("city"), country or "AT", ctype)
+    await con.execute(
+        "update jobs set customer_id = $3::uuid, "
+        "       lead_payload = jsonb_set(coalesce(lead_payload, '{}'::jsonb), "
+        "                                '{customer_created_id}', to_jsonb($3::text)) "
+        " where id = $1 and pro_id = $2", job_id, pro_id, cid)
+    return cid
+
+
+def _not_declined() -> HTTPException:
+    return HTTPException(409, detail={"code": "not_declined",
+                                      "message": "Nur abgelehnte Anfragen können wieder geöffnet werden."})
+
+
+@router.post("/{job_id}/reopen")
+async def reopen(job_id: str, user: dict = Depends(get_current_user)):
+    """Wieder öffnen: a declined enquiry goes back to the open list, as it
+    was before the decline (seen, its reason kept in the history). Only one
+    that was declined in the inbox, not a job cancelled by other means or
+    filed as spam (that is /unspam)."""
+    pro_id = await require_pro_id(user)
+    r = await _lead_row(pro_id, job_id)
+    if not (r["status"] == "cancelled" and r.get("lead_declined_at") and not r.get("lead_spam_at")):
+        raise _not_declined()
+    by = await user_uuid(user)
+    async with pg.transaction() as con:
+        spam = " and lead_spam_at is null" if await jobs_repo.chain_ready() else ""
+        done = await con.fetchval(
+            "update jobs set status = 'lead'::job_status, lead_declined_at = null, "
+            "       lead_decline_reason = null "
+            " where id = $1 and pro_id = $2 and deleted_at is null and status = 'cancelled' "
+            f"   and lead_declined_at is not null{spam} returning true", job_id, pro_id)
+        if not done:
+            raise _not_declined()
+        await _event(con, pro_id, job_id, "reopened", by, r.get("lead_decline_reason"))
+        cid = await _restore_customer(con, pro_id, job_id, r) or r.get("customer_id")
+    if cid:
+        await customers_repo.refresh_rollups(cid)
+    return _row(await _lead_row(pro_id, job_id))
+
+
+async def _sender_of(pro_id: str, job_id: str, r: dict) -> tuple[Optional[str], Optional[str]]:
+    """(e-mail, phone) of who sent the enquiry, in the form a later one is
+    compared in (services/web_leads.sender_keys)."""
+    typed = payload_json(r.get("lead_payload")).get("contact") or {}
+    contact = {"email": typed.get("email") or r.get("customer_email"),
+               "phone": typed.get("phone") or r.get("customer_phone")}
+    country = await pg.fetchval(
+        "select coalesce(site_country, 'AT') from jobs where id = $1 and pro_id = $2", job_id, pro_id)
+    return web_leads.sender_keys(contact, country or "AT")
+
+
+def _no_spam_yet() -> HTTPException:
+    return HTTPException(409, detail={"code": "not_ready",
+                                      "message": "Spam ist noch nicht verfügbar."})
+
+
+@router.post("/{job_id}/spam")
+async def mark_spam(job_id: str, user: dict = Depends(get_current_user)):
+    """Als Spam markieren: the enquiry leaves the inbox and every count, and
+    no longer counts toward the plan's Anfragen. Its notifications in the
+    bell go too. A website enquiry's own customer record is deleted when
+    nothing else uses it, as on decline (the Akte keeps what was typed).
+    The sender's e-mail and phone are kept on the job: a new website
+    enquiry from either to THIS business lands in Spam directly. Only an
+    open enquiry; undone with /unspam."""
+    pro_id = await require_pro_id(user)
+    if not await jobs_repo.chain_ready():
+        raise _no_spam_yet()
+    r = await _lead_row(pro_id, job_id)
+    if r["status"] != "lead":
+        raise _not_a_lead("als Spam markiert")
+    email, phone = await _sender_of(pro_id, job_id, r)
+    created = payload_json(r.get("lead_payload")).get("customer_created_id")
+    by = await user_uuid(user)
+    async with pg.transaction() as con:
+        done = await con.fetchrow(
+            "update jobs set status = 'cancelled'::job_status, lead_spam_at = now(), "
+            "       lead_spam_by = $3::uuid, lead_spam_auto = false, "
+            "       lead_spam_email = $4, lead_spam_phone = $5, "
+            "       lead_seen_at = coalesce(lead_seen_at, now()) "
+            " where id = $1 and pro_id = $2 and deleted_at is null and status = 'lead' "
+            "returning customer_id::text as customer_id", job_id, pro_id, by, email, phone)
+        if not done:
+            raise _not_a_lead("als Spam markiert")
+        await _event(con, pro_id, job_id, "spam", by)
+        await con.execute(
+            "delete from notifications n using pro_profiles p "
+            " where n.job_id = $1 and p.id = $2 and n.user_id = p.user_id", job_id, pro_id)
+        old = done["customer_id"]
+        deleted = None
+        if r["source"] == "web" and old and created == old:
+            deleted = await _delete_if_unused(old, pro_id, con=con, detach_job=job_id)
+    if old and not deleted:
+        await customers_repo.refresh_rollups(old)
+    return _row(await _lead_row(pro_id, job_id))
+
+
+@router.post("/{job_id}/unspam")
+async def unmark_spam(job_id: str, user: dict = Depends(get_current_user)):
+    """Kein Spam: back to the open list (seen), with a customer record again
+    for a website enquiry. Its sender no longer lands in Spam. It counts
+    toward the plan's Anfragen again, so at the trial's limit this answers
+    402 like a new enquiry would."""
+    pro_id = await require_pro_id(user)
+    if not await jobs_repo.chain_ready():
+        raise _no_spam_yet()
+    r = await _lead_row(pro_id, job_id)
+    if not r.get("lead_spam_at"):
+        raise HTTPException(409, detail={"code": "not_spam",
+                                         "message": "Diese Anfrage ist nicht als Spam markiert."})
+    row = await pg.fetchrow(
+        "select mode::text as mode, lead_captured_at is not null as enquiry, "
+        "recurring_contract_id is not null as visit from jobs where id = $1 and pro_id = $2",
+        job_id, pro_id)
+    section = plans.job_section(row["mode"], row["enquiry"], row["visit"])
+    by = await user_uuid(user)
+    # Spam leaves only the Anfragen count (plan_guard.SECTION_SQL); a spam
+    # Auftrag or Projekt was counted all along, so taking it back out of
+    # Spam needs no room and must not be refused at that section's limit.
+    guard = (plan_guard.creating(user, pro_id, section) if section == "anfragen"
+             else contextlib.nullcontext())
+    async with guard:
+        async with pg.transaction() as con:
+            done = await con.fetchval(
+                "update jobs set status = 'lead'::job_status, lead_spam_at = null, "
+                "       lead_spam_by = null, lead_spam_auto = false, "
+                "       lead_spam_email = null, lead_spam_phone = null "
+                " where id = $1 and pro_id = $2 and deleted_at is null "
+                "   and lead_spam_at is not null returning true", job_id, pro_id)
+            if not done:
+                raise HTTPException(409, detail={"code": "not_spam",
+                                                 "message": "Diese Anfrage ist nicht als Spam markiert."})
+            await _event(con, pro_id, job_id, "unspam", by)
+            cid = await _restore_customer(con, pro_id, job_id, r) or r.get("customer_id")
+    if cid:
+        await customers_repo.refresh_rollups(cid)
     return _row(await _lead_row(pro_id, job_id))
 
 

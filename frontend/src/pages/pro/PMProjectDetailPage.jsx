@@ -135,6 +135,10 @@ export default function PMProjectDetailPage() {
           </div>
         )}
 
+        {(!showTabs || tab === 'overview') && project.mode !== 'recurring' && (
+          <ProjectLink job={project} reload={load} t={t} />
+        )}
+
         {!isProject && !tools && (
           <p className="text-center text-[12px] text-ink-faint leading-relaxed mt-6">
             {t('job_tools_hint')}{' '}
@@ -153,6 +157,108 @@ export default function PMProjectDetailPage() {
         fileName={project.title || project.job_title}
       />
     </div>
+  );
+}
+
+
+/* ──────────────────────────────────────────────
+   Auftrag und Projekt (migration 099), saved on the server:
+   - an Auftrag can be put under one of the business's projects
+     ("Auftrag einem Projekt zuordnen", PUT /api/jobs/{id}/project) or be
+     made a project itself ("Aus Auftrag ein Projekt machen", PATCH mode);
+   - a project lists the Aufträge under it.
+   Both moves need a plan with Projekte: a 402 opens the paywall (the API
+   client raises it), nothing else happens here. Unlinking always works.
+   ────────────────────────────────────────────── */
+function ProjectLink({ job, reload, t }) {
+  const [projects, setProjects] = useState(null);   // null: not read yet
+  const [pick, setPick] = useState('');
+  const [busy, setBusy] = useState(false);
+  const isProject = job.mode === 'project';
+
+  const loadProjects = async () => {
+    if (projects) return;
+    try {
+      const { data } = await api.get('/api/jobs', { params: { mode: 'project', limit: 200 } });
+      setProjects((data?.jobs || []).filter((p) => p.id !== job.id && p.status !== 'cancelled'));
+    } catch (e) {
+      setProjects([]);
+      toast.error(formatError(e));
+    }
+  };
+
+  const run = async (fn, done) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await fn();
+      if (done) toast.success(t(done));
+      await reload();
+    } catch (e) {
+      if (e?.response?.status !== 402) toast.error(formatError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const link = (projectId) => run(
+    () => api.put(`/api/jobs/${job.id}/project`, { project_id: projectId || null }),
+    projectId ? 'w2c_pl_linked' : 'w2c_pl_unlinked');
+  const makeProject = () => run(() => api.patch(`/api/jobs/${job.id}`, { mode: 'project' }), 'w2c_pl_made');
+
+  if (isProject) {
+    const under = job.project_jobs || [];
+    if (!under.length) return null;
+    return (
+      <section className="mt-4 rounded-2xl border border-sm-border bg-paper px-3.5 py-3" data-testid="pm-project-jobs">
+        <h3 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted mb-1.5">{t('w2c_pl_jobs')}</h3>
+        <ul className="grid gap-1">
+          {under.map((j) => (
+            <li key={j.id} className="flex items-baseline gap-2 text-[14px]">
+              <Link to={`/projects/${j.id}`} className="text-teal font-semibold truncate min-w-0">{j.title || j.job_number}</Link>
+              <span className="ml-auto text-[12px] text-ink-muted shrink-0">{statusLabel(j.status, t, j)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mt-4 rounded-2xl border border-sm-border bg-paper px-3.5 py-3 grid gap-2" data-testid="pm-project-link">
+      <h3 className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted">{t('w2c_pl_title')}</h3>
+      {job.project ? (
+        <div className="flex flex-wrap items-center gap-2 text-[14px]">
+          <span className="text-ink-muted">{t('w2c_pl_belongs')}</span>
+          <Link to={`/projects/${job.project.id}`} className="text-teal font-semibold" data-testid="pm-project-link-to">
+            {job.project.title || job.project.job_number}
+          </Link>
+          <button type="button" disabled={busy} onClick={() => link(null)} data-testid="pm-project-unlink"
+                  className="ml-auto text-[12.5px] font-semibold text-ink-muted underline underline-offset-2">
+            {t('w2c_pl_unlink')}
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="pm-project-pick">{t('w2c_pl_assign')}</label>
+            <select id="pm-project-pick" value={pick} onFocus={loadProjects} onMouseDown={loadProjects}
+                    onChange={(e) => setPick(e.target.value)} data-testid="pm-project-pick"
+                    className="input text-[14px] min-w-0 flex-1">
+              <option value="">{projects === null ? t('w2c_pl_choose') : projects.length ? t('w2c_pl_choose') : t('w2c_pl_none')}</option>
+              {(projects || []).map((p) => (
+                <option key={p.id} value={p.id}>{[p.job_number, p.title].filter(Boolean).join(' · ')}</option>
+              ))}
+            </select>
+            <button type="button" className="btn-primary text-sm min-h-[40px] px-4" disabled={busy || !pick}
+                    onClick={() => link(pick)} data-testid="pm-project-assign">{t('w2c_pl_assign')}</button>
+          </div>
+          <button type="button" disabled={busy} onClick={makeProject} data-testid="pm-make-project"
+                  className="justify-self-start text-[13px] font-semibold text-teal underline underline-offset-2">
+            {t('w2c_pl_make')}
+          </button>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -237,7 +343,7 @@ function ProjectStatusSelect({ project, reload, t }) {
   if (!next.length) {
     return (
       <span className="text-xs text-ink-muted" data-testid="pm-status-final">
-        {statusLabel(project.status, t)}
+        {statusLabel(project.status, t, project)}
       </span>
     );
   }
@@ -253,7 +359,7 @@ function ProjectStatusSelect({ project, reload, t }) {
           data-testid="pm-status-select"
         >
           {/* Current first, so the control reads as "it is X, move it to…". */}
-          <option value={project.status}>{statusLabel(project.status, t)}</option>
+          <option value={project.status}>{statusLabel(project.status, t, project)}</option>
           {next.map((s) => (
             <option key={s} value={s}>{statusLabel(s, t)}</option>
           ))}

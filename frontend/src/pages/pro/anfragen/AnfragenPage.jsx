@@ -23,7 +23,7 @@ import { ageText, rangeText } from './format';
  *
  * Read from GET /api/jobs/leads (routes/lead_routes.py), PAGE rows at a
  * time with "Weitere laden" (limit/offset) until `total`. The tab lives in
- * the address (?filter=new|open|declined), so back and reload keep it.
+ * the address (?filter=new|open|declined|spam), so back and reload keep it.
  *
  * "Neu" goes only when the Betrieb opens an enquiry on purpose (a row, a
  * deep link, the notification): the row a desk opens by itself carries
@@ -39,7 +39,7 @@ export default function AnfragenPage() {
   const filter = filterOf(params.get('filter'));
   const [leads, setLeads] = useState([]);
   const [total, setTotal] = useState(0);
-  const [counts, setCounts] = useState({ new: 0, open: 0, declined: 0 });
+  const [counts, setCounts] = useState({ new: 0, open: 0, declined: 0, spam: 0 });
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [more, setMore] = useState('idle');          // idle | loading | failed
@@ -59,7 +59,7 @@ export default function AnfragenPage() {
       onHand.current = rows.length;
       setLeads(rows);
       setTotal(data?.total ?? rows.length);
-      setCounts(data?.counts || { new: 0, open: 0, declined: 0 });
+      setCounts(data?.counts || { new: 0, open: 0, declined: 0, spam: 0 });
       setListFor(filter);
       setFailed(false);
       setMore('idle');
@@ -157,6 +157,7 @@ export default function AnfragenPage() {
           { key: 'new', label: t('anf_tab_new'), count: counts.new },
           { key: 'open', label: t('anf_tab_open'), count: counts.open },
           { key: 'declined', label: t('anf_tab_declined'), count: counts.declined },
+          { key: 'spam', label: t('w2c_tab_spam'), count: counts.spam || 0 },
         ]} />
       </div>
       {failed && !loading ? (
@@ -198,7 +199,7 @@ export default function AnfragenPage() {
       )}
       {!loading && !failed && (
         <p className="mt-auto px-4 py-3 text-[12px] text-ink-muted" style={{ borderTop: `1px solid ${LINE}` }}>
-          {t(filter === 'declined' ? 'anf_foot_declined' : 'anf_foot')}
+          {t(filter === 'declined' ? 'anf_foot_declined' : filter === 'spam' ? 'w2c_foot_spam' : 'anf_foot')}
         </p>
       )}
     </section>
@@ -259,7 +260,8 @@ function Row({ l, t, sel, to }) {
   const badge = sourceBadge(l);
   const name = l.customer?.name || t('anf_no_name');
   const what = l.leistung?.label || l.title;
-  const declined = l.status === 'cancelled';
+  const spam = !!l.spam_at;
+  const declined = l.status === 'cancelled' && !spam;
   return (
     <Link to={to} data-testid="anf-row" data-id={l.id} data-new={l.is_new ? '1' : '0'}
           aria-current={sel || undefined}
@@ -285,7 +287,8 @@ function Row({ l, t, sel, to }) {
       <span className="col-span-2 flex items-center gap-1.5 min-w-0">
         <Tag tone={badge.tone} testid="anf-row-source">{t(badge.key)}</Tag>
         {declined && <Tag tone="muted">{t('anf_declined')}</Tag>}
-        {l.merge_suggestion && !declined && <Tag tone="warn">{t('anf_maybe_known')}</Tag>}
+        {spam && <Tag tone="muted" testid="anf-row-spam">{t(l.spam_auto ? 'w2c_spam_auto' : 'w2c_spam')}</Tag>}
+        {l.merge_suggestion && !declined && !spam && <Tag tone="warn">{t('anf_maybe_known')}</Tag>}
         {l.range && !l.range.shown_price_known && (
           <span className="text-[11.5px] text-ink-muted truncate">{t('anf_range_recomputed_short')}</span>
         )}
@@ -297,8 +300,8 @@ function Row({ l, t, sel, to }) {
 function Empty({ filter, t }) {
   return (
     <div className="px-5 py-10 text-center" data-testid={`anf-empty-${filter}`}>
-      <p className="text-[13.5px] text-ink-muted">{t(`anf_empty_${filter}`)}</p>
-      {filter !== 'declined' && (
+      <p className="text-[13.5px] text-ink-muted">{t(filter === 'spam' ? 'w2c_empty_spam' : `anf_empty_${filter}`)}</p>
+      {filter !== 'declined' && filter !== 'spam' && (
         <Link to="/leads/new" className="inline-flex mt-3 h-9 px-3.5 items-center gap-1.5 rounded-[10px] text-[13px] font-semibold text-teal bg-paper"
               style={{ border: '1px solid #9c8866' }}>
           <Plus size={15} aria-hidden="true" />{t('capture_lead')}
