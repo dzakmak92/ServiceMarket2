@@ -68,3 +68,77 @@ jobs:
         run: pip install -r backend/requirements.txt
       - name: pytest (no database)
         run: python -m pytest -q -rs backend/tests
+
+  # Every backend/tests/*_db.py, each on its own fresh copy of a database
+  # with every migration applied in order. They skip themselves without
+  # DATABASE_URL, so the backend-tests job above never ran them, and a
+  # change that broke tenant isolation or a migration went unnoticed until
+  # someone ran them by hand. backend/tools/run_db_tests.sh does the setup
+  # (the schemas, extension and roles a Supabase project has before 001,
+  # then backend/tools/migrate.py) and runs the same way locally.
+  db-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          # A throwaway container only this job can reach, so no password.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres@localhost:5432/postgres?sslmode=disable
+      PGSSLMODE: disable
+      PYTHON: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install the backend's dependencies
+        run: pip install -r backend/requirements.txt
+      # The runner image ships the PostgreSQL client; this only says which.
+      - name: psql
+        run: psql --version
+      - name: database tests (migrations 001 onwards, then every *_db.py)
+        run: bash backend/tools/run_db_tests.sh
+
+  # The frontend's plain-node tests (frontend/src/**/*.test.mjs). No CRA
+  # test runner is involved: each file runs with `node --test`. One of them
+  # checks the estimate card against the backend's estimator through
+  # python3, so the backend's dependencies are installed too; npm install
+  # brings jsdom, without which the widget test skips itself.
+  frontend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install the backend's dependencies
+        run: pip install -r backend/requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: npm install
+        working-directory: frontend
+        run: npm install
+      - name: node --test, every *.test.mjs
+        working-directory: frontend
+        run: |
+          fail=0
+          for f in $(find src -name '*.test.mjs' | sort); do
+            if out=$(node --test "$f" 2>&1); then
+              echo "ok   $f"
+            else
+              echo "FAIL $f"
+              echo "$out" | tail -n 40
+              fail=1
+            fi
+          done
+          exit $fail

@@ -129,7 +129,8 @@ async def take_hit(calculator_id: str, kind: str, ip_hash: str, limits: list[Lim
 
 
 async def purge_hits(days: int = 2) -> int:
-    """Rate-limit rows older than `days` (daily /api/me/purge-due)."""
+    """Rate-limit rows older than `days` (the nightly calculator_hits job,
+    services/cron_jobs, /api/cron/calculator_hits)."""
     return await pg.fetchval(
         "with d as (delete from calculator_hits "
         "where created_at < now() - make_interval(days => $1) returning 1) "

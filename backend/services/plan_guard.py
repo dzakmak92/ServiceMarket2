@@ -281,7 +281,7 @@ async def gate(request: Request) -> None:
 
 async def purge_held() -> int:
     """Delete the held enquiries plans.held_purge_due says are due. For the
-    nightly /api/me/purge-due run."""
+    nightly held_enquiries job (services/cron_jobs, /api/cron/held_enquiries)."""
     rows = await pg.fetch(
         f"select {STATE_COLUMNS}, h.id::text as held_id, h.received_at "
         "from held_enquiries h join pro_profiles p on p.id = h.pro_id")

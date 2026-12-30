@@ -13,7 +13,6 @@ must, and tells the user which is which — see `repositories/privacy.py`.
 from __future__ import annotations
 
 import io
-import hmac
 import ipaddress
 import json
 import logging
@@ -430,7 +429,8 @@ async def cancel_deletion(user: dict = Depends(get_current_user)):
 # ── The job that carries it out ────────────────────────────────────────
 @me_router.api_route("/purge-due", methods=["GET", "POST"])
 async def purge_due(request: Request):
-    """Delete every account whose grace period has expired.
+    """Delete every account whose grace period has expired, and run the
+    other nightly jobs: the dispatcher over services/cron_jobs.JOBS.
 
     Called on a schedule, not by a person, so it authenticates with a shared
     secret rather than a session. Without PURGE_SECRET set it refuses: an
@@ -440,160 +440,24 @@ async def purge_due(request: Request):
 
     GET as well as POST, and `Authorization: Bearer` as well as the custom
     header, because Vercel Cron only issues GET and only sends a bearer
-    token — so as a POST-with-custom-header this could not be scheduled at
-    all, which is why nothing was calling it. Art. 17 erasure that is
-    implemented, tested, and never triggered is not erasure: the grace period
-    expired and the account sat there.
+    token. Art. 17 erasure that is implemented, tested, and never triggered
+    is not erasure.
+
+    Vercel now calls each job on its own (/api/cron/<job>, one cron entry
+    each, routes/cron_routes.py) so that one slow job cannot eat the others'
+    60 seconds. This endpoint stays for a manual run and for anything still
+    calling it: every job in order, each within its own time budget, the
+    next one starting whatever the last one did. A failure is not swallowed:
+    it is logged with its job, listed under `failures`, and the response is
+    a 500, so the cron log shows the run as failed instead of green. Every
+    job's result keys are merged at the top level as before; `jobs` adds one
+    report per job.
     """
-    import os
-    secret = os.environ.get("PURGE_SECRET")
-    if not secret:
-        raise HTTPException(503, "PURGE_SECRET is not configured.")
-    supplied = (request.headers.get("x-purge-secret")
-                or (request.headers.get("authorization") or "").removeprefix("Bearer ").strip())
-    # compare_digest: this is a bare shared secret on an endpoint that deletes
-    # accounts, and `==` on a str leaks its length and prefix through timing.
-    if not secret or not hmac.compare_digest(supplied or "", secret):
-        raise HTTPException(403, "Forbidden")
-    log = logging.getLogger(__name__)
-    out: dict = {}
-    failures: list[dict] = []
-
-    # Each step runs whatever the others do, but a failure is no longer
-    # swallowed: it is logged with its step and returned, and the response is
-    # a 500, so Vercel's cron log shows the run as failed instead of green.
-    async def step(name: str, fn):
-        try:
-            result = await fn()
-        except Exception as exc:  # noqa: BLE001 — recorded, reported below
-            log.exception("purge-due: step %s failed", name)
-            failures.append({"step": name, "error": f"{type(exc).__name__}: {exc}"[:300]})
-            return
-        if isinstance(result, dict):
-            out.update(result)
-
-    async def erasure():
-        return await repo.purge_due()
-
-    # Offers past their validity date close themselves; before this nothing
-    # did, so an expired quote stayed acceptable until the pro noticed.
-    async def quote_expiry():
-        from repositories import quotes as quotes_repo
-        return {"quotes_expired": await quotes_repo.expire_stale()}
-
-    # Recurring contracts' visits are topped up 90 days ahead by the same daily
-    # run; before, they ran out on the day the pro last pressed "generate".
-    async def recurring_top_up():
-        from repositories import recurring as recurring_repo
-        return {"recurring": await recurring_repo.top_up_all()}
-
-    # Unpaid invoices past their due date become 'overdue' without anyone
-    # having to open the list first.
-    async def overdue_marking():
-        from repositories import invoices as invoices_repo
-        return {"invoices_marked_overdue": await invoices_repo.mark_overdue()}
-
-    # Spent reset tokens and old lockout counters hold IP addresses; the same
-    # daily run removes them once they have no purpose left.
-    async def security_traces():
-        return await repo.sweep_security_traces()
-
-    # Prospect demo drafts are kept 60 days; website-build jobs keep the
-    # research they gave the agent (review texts, website text) as long.
-    # A demo of a business that bought (linked account or stage customer) is
-    # never purged: it may be the only copy of the website that was sold.
-    async def prospect_purge():
-        from db import pg
-        from services.prospect_sales import DEMO_KEPT_SQL
-        res = {}
-        if await pg.fetchval("select to_regclass('prospect_demos') is not null"):
-            res["prospect_demos_deleted"] = await pg.fetchval(
-                "with d as (delete from prospect_demos dm where dm.delete_after < current_date "
-                "and not " + DEMO_KEPT_SQL.format(demo="dm") + " returning 1) select count(*) from d")
-        if await pg.fetchval("select to_regclass('prospect_builds') is not null"):
-            res["prospect_builds_deleted"] = await pg.fetchval(
-                "with d as (delete from prospect_builds where status in ('done', 'failed') "
-                "and started_at < now() - interval '60 days' returning 1) select count(*) from d")
-        return res
-
-    # Builds nobody polled any more stay "running" and hold a slot and their
-    # reserved budget; the daily run closes them.
-    async def build_expiry():
-        from db import pg
-        from services import site_builder
-        return {"prospect_builds_expired": await site_builder.expire_stuck(pg)}
-
-    # The pooled price index (migration 086) is rebuilt from scratch every
-    # day, after the erasure: a business that opted out, or whose account was
-    # just erased, is out of it from today. Skipped until 086 is applied.
-    async def price_index_rebuild():
-        from db import pg
-        from services import price_index
-        if not await pg.fetchval("select to_regclass('price_index_cells') is not null"):
-            return {}
-        return await price_index.recompute()
-
-    await step("erasure", erasure)
-    await step("price_index", price_index_rebuild)
-    await step("quote_expiry", quote_expiry)
-    await step("recurring_top_up", recurring_top_up)
-    await step("overdue_marking", overdue_marking)
-    await step("security_traces", security_traces)
-    await step("prospect_purge", prospect_purge)
-    await step("build_expiry", build_expiry)
-
-    # The Anfragen-Rechner's rate-limit rows (salted address hashes) have no
-    # use after two days (migration 093). Skipped until 093 is applied.
-    async def calculator_hits_purge():
-        from db import pg
-        if not await pg.fetchval("select to_regclass('calculator_hits') is not null"):
-            return {}
-        from repositories import calculators
-        return {"calculator_hits_deleted": await calculators.purge_hits(2)}
-
-    await step("calculator_hits", calculator_hits_purge)
-
-    # Held website enquiries (migration 098) of a business that has had no
-    # plan for 30 days since its trial or plan ended go: the enquiry and its
-    # consent record (both in the held row; a held enquiry has no customer
-    # row and no job until it is released). services/plans.held_purge_due
-    # decides. Skipped until 098 is applied.
-    async def held_enquiries_purge():
-        from db import pg
-        if not await pg.fetchval("select to_regclass('held_enquiries') is not null"):
-            return {}
-        from services import plan_guard
-        return {"held_enquiries_deleted": await plan_guard.purge_held()}
-
-    await step("held_enquiries", held_enquiries_purge)
-
-    # Kampagnen: e-mail steps that came due (only with the owner's switch on,
-    # only to the address a business consented for, only with a mail
-    # provider). The only automatic run: reading a page never sends. As the
-    # nightly run it sends the steps of the day it runs on without waiting
-    # for their send time, so nothing goes out a day late.
-    async def campaign_tick():
-        from db import pg
-        if not await pg.fetchval("select to_regclass('campaigns') is not null"):
-            return {}
-        from routes import campaign_routes
-        res = await campaign_routes.tick(nightly=True)
-        # The salted address hash only serves the public form's hourly limit.
-        cleared = await pg.fetchval(
-            "with u as (update campaign_events set ip_hash = null where ip_hash is not null "
-            "and created_at < now() - interval '2 days' returning 1) select count(*) from u")
-        return {"campaign_emails_sent": res.get("sent", 0), "campaign_emails_unclear": res.get("unclear", 0),
-                "campaign_ip_hashes_cleared": cleared}
-
-    await step("campaign_tick", campaign_tick)
-
-    # An account whose files could not be erased is retried tomorrow, but
-    # today's run did not do its job for that person: that is a failure too.
-    if out.get("postponed"):
-        log.error("purge-due: %d account deletion(s) postponed: %s",
-                  len(out["postponed"]), out["postponed"])
-        failures.append({"step": "erasure", "error": f"{len(out['postponed'])} postponed"})
-    if failures:
-        out["failures"] = failures
+    from services import cron_jobs
+    refused = cron_jobs.check_secret(request.headers)
+    if refused:
+        raise HTTPException(*refused)
+    out = await cron_jobs.run_all()
+    if out.get("failures"):
         return JSONResponse(out, status_code=500)
     return out

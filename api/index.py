@@ -48,6 +48,67 @@ def _scrub(text: str) -> str:
     return re.sub(r"://[^@\s/]+@", "://***@", text)
 
 
+# The modules no route may be served without: authentication, the database
+# layer, the plan gate every router is mounted behind, and the ownership
+# check's 404. If one fails to import, nothing is mounted (see _build_app).
+CORE_MODULES: tuple[str, ...] = (
+    "db.pg",
+    "auth",
+    "routes._pro",
+    "routes.auth_routes",
+    "repositories.ownership",
+    "services.plan_guard",
+)
+
+# Every router, as (module, attribute), in mount order. Order matters where
+# paths overlap: lead_routes before job_routes, or job_routes' GET
+# /jobs/{job_id} would take /jobs/leads. A module that fails to import is
+# skipped with all its routers; the others are mounted.
+ROUTER_SPECS: tuple[tuple[str, str], ...] = (
+    ("routes.admin_routes", "router"),
+    ("routes.auth_routes", "router"),
+    ("routes.customer_routes", "router"),
+    ("routes.lead_routes", "router"),             # Anfragen inbox
+    ("routes.job_routes", "router"),
+    ("routes.quote_routes", "router"),
+    ("routes.profile_routes", "router"),
+    ("routes.recurring_routes", "router"),
+    ("routes.template_routes", "router"),
+    ("routes.estimate_routes", "router"),
+    ("routes.privacy_pg_routes", "router"),
+    ("routes.privacy_pg_routes", "me_router"),
+    ("routes.quote_routes", "invoice_router"),
+    ("routes.invoice_routes", "router"),
+    ("routes.tax_pg_routes", "router"),
+    ("routes.pm_pg_routes", "router"),
+    ("routes.pm_pg_routes", "timer_router"),
+    ("routes.pm_template_routes", "router"),
+    ("routes.pm_template_routes", "job_router"),
+    ("routes.upload_routes", "router"),
+    ("routes.weather_routes", "router"),
+    ("routes.quote_routes", "public_router"),     # customer portal
+    ("routes.pm_pg_routes", "portal_router"),
+    ("routes.pm_template_routes", "public_router"),
+    ("routes.tax_pg_routes", "public_router"),
+    ("routes.upload_routes", "portal_router"),
+    ("routes.prospector_routes", "router"),
+    ("routes.prospector_chat_routes", "router"),
+    ("routes.prospector_routes", "public_router"),
+    ("routes.feedback_routes", "router"),
+    ("routes.feedback_routes", "admin_router"),
+    ("routes.notification_routes", "router"),
+    ("routes.calc_routes", "router"),             # Wave E P01
+    ("routes.owner_catalog_routes", "router"),
+    ("routes.calculator_routes", "router"),       # Anfragen-Rechner
+    ("routes.site_open_routes", "router"),        # public widget API
+    ("routes.campaign_routes", "router"),
+    ("routes.campaign_routes", "public_router"),
+    ("routes.plan_routes", "router"),
+    ("routes.plan_routes", "admin_router"),
+    ("routes.cron_routes", "router"),             # scheduled jobs, one each
+)
+
+
 def _build_app():
     from fastapi import FastAPI, Request
     from fastapi.middleware.cors import CORSMiddleware
@@ -98,81 +159,55 @@ def _build_app():
 
     app.add_middleware(_NoCredentialsOnSiteOpen)
 
-    # Route imports are guarded separately from the app itself: a broken route
-    # module should still leave /api/health able to say which one it was.
+    # Route imports are guarded in two tiers. The core (CORE_MODULES: auth,
+    # the database layer, the plan gate, the ownership 404) fails hard as it
+    # always did: nothing is mounted and /api/health names the error, since
+    # routes without their auth or their plan gate must never be served.
+    # Every other router module is imported on its own: one that fails is
+    # logged with its name and traceback and left out, the rest of the API
+    # stays up, and /api/health lists it under `failed_routers` and reports
+    # "degraded". Before, one broken module removed the whole API.
     import_error: str | None = None
+    failed_routers: list[str] = []
     try:
-        from routes._pro import require_pro_id  # noqa: F401
-        from routes.admin_routes import router as admin_router
-        from routes.auth_routes import router as auth_router
-        from routes.calc_routes import router as calc_router  # Wave E P01
-        from routes.calculator_routes import router as calculator_router  # Anfragen-Rechner
-        from routes.campaign_routes import (public_router as campaign_public_router,
-                                            router as campaign_router)
-        from routes.customer_routes import router as customer_router
-        from routes.estimate_routes import router as estimate_router
-        from routes.feedback_routes import (admin_router as feedback_admin_router,
-                                            router as feedback_router)
-        from routes.invoice_routes import router as invoice_router
-        from routes.job_routes import router as job_router
-        from routes.lead_routes import router as lead_router  # Anfragen inbox
-        from routes.notification_routes import router as notification_router
-        from routes.owner_catalog_routes import router as owner_catalog_router
-        from routes.privacy_pg_routes import (me_router as privacy_me_router,
-                                              router as privacy_router)
-        from routes.profile_routes import router as profile_router
-        from routes.prospector_chat_routes import router as prospector_chat_router
-        from routes.prospector_routes import (public_router as prospector_public_router,
-                                              router as prospector_router)
-        from routes.recurring_routes import router as recurring_router
-        from routes.site_open_routes import router as site_open_router  # public widget API
-        from routes.template_routes import router as template_router
-        from routes.pm_pg_routes import (portal_router as pm_portal_router,
-                                         router as pm_router,
-                                         timer_router as pm_timer_router)
-        from routes.pm_template_routes import (job_router as pm_sub_router,
-                                               public_router as pm_sub_portal,
-                                               router as pm_tpl_router)
-        from routes.quote_routes import (invoice_router as quote_invoice_router,
-                                         public_router as portal_router,
-                                         router as quote_router)
-        from routes.tax_pg_routes import (public_router as tax_public_router,
-                                          router as tax_router)
-        from routes.upload_routes import (portal_router as upload_portal_router,
-                                          router as upload_router)
-        from routes.weather_routes import router as weather_router
-        from routes.plan_routes import (admin_router as plan_admin_router,
-                                        router as plan_router)
+        import importlib
         from fastapi import Depends
-        from services import plan_guard
-
-        # lead_router before job_router: its /jobs/leads would otherwise be
-        # taken by job_routes' GET /jobs/{job_id}.
-        for r in (admin_router, auth_router, customer_router, lead_router, job_router,
-                  quote_router,
-                  profile_router, recurring_router, template_router,
-                  estimate_router, privacy_router, privacy_me_router,
-                  quote_invoice_router, invoice_router, tax_router,
-                  pm_router, pm_timer_router, pm_tpl_router,
-                  pm_sub_router, upload_router, weather_router,
-                  portal_router, pm_portal_router, pm_sub_portal,
-                  tax_public_router,
-                  upload_portal_router, prospector_router, prospector_chat_router,
-                  prospector_public_router,
-                  feedback_router, feedback_admin_router, notification_router,
-                  calc_router, owner_catalog_router,
-                  calculator_router, site_open_router,
-                  campaign_router, campaign_public_router,
-                  plan_router, plan_admin_router):
-            # The plan gate (services/plan_guard.gate) runs before every
-            # route: once the trial or plan ended without a plan, a mutating
-            # tenant call is refused unless services/plans.NEVER_LIMITED
-            # names it. One check for all routes, so a new route cannot
-            # slip past it (tests/test_plans_db.py walks every route).
-            app.include_router(r, prefix="/api", dependencies=[Depends(plan_guard.gate)])
-
         from fastapi.responses import JSONResponse
-        from repositories.ownership import NotOwned
+
+        loaded = {name: importlib.import_module(name) for name in CORE_MODULES}
+        plan_guard = loaded["services.plan_guard"]
+
+        routers: dict[tuple[str, str], object] = {}
+        for module_name, attr in ROUTER_SPECS:
+            if module_name in failed_routers:
+                continue
+            try:
+                mod = loaded.get(module_name) or importlib.import_module(module_name)
+                loaded[module_name] = mod
+                routers[(module_name, attr)] = getattr(mod, attr)
+            except Exception:  # noqa: BLE001 — one router, reported below
+                # A core module (auth's own router) is never skipped softly:
+                # without it the API must not be served at all.
+                if module_name in CORE_MODULES:
+                    raise
+                failed_routers.append(module_name)
+                logger.error("router module %s failed to import; its routes are NOT "
+                             "mounted, the rest of the API is\n%s",
+                             module_name, traceback.format_exc())
+
+        # In ROUTER_SPECS order (lead before job, see there). The plan gate
+        # (services/plan_guard.gate) runs before every route: once the trial
+        # or plan ended without a plan, a mutating tenant call is refused
+        # unless services/plans.NEVER_LIMITED names it. One check for all
+        # routes, so a new route cannot slip past it (tests/test_plans_db.py
+        # walks every route).
+        for module_name, attr in ROUTER_SPECS:
+            if module_name in failed_routers:
+                continue
+            app.include_router(routers[(module_name, attr)], prefix="/api",
+                               dependencies=[Depends(plan_guard.gate)])
+
+        NotOwned = loaded["repositories.ownership"].NotOwned
 
         # An id from another business is answered like a missing one, wherever
         # the check fires. Routes that already catch LookupError keep doing
@@ -189,7 +224,7 @@ def _build_app():
         async def _plan_refused(_request: Request, exc: plan_guard.PlanRefused):
             return JSONResponse(exc.refusal.body(), status_code=402)
 
-        from db.pg import PoolTimeout
+        PoolTimeout = loaded["db.pg"].PoolTimeout
 
         # Every connection on this instance is busy: say so and let the
         # client retry, rather than holding the request open.
@@ -200,7 +235,7 @@ def _build_app():
                                 status_code=503, headers={"Retry-After": "2"})
     except Exception as exc:  # noqa: BLE001 — must not propagate
         import_error = f"{type(exc).__name__}: {exc}"
-        logger.error("route import failed — API routes are NOT mounted\n%s",
+        logger.error("core route import failed — API routes are NOT mounted\n%s",
                      traceback.format_exc())
 
     @app.on_event("startup")
@@ -287,6 +322,11 @@ def _build_app():
         if import_error:
             body["status"] = "degraded"
             body["import_error"] = _scrub(import_error)
+        # Module names only: what is missing, not why (the why, with its
+        # traceback, is in the function log).
+        body["failed_routers"] = list(failed_routers)
+        if failed_routers:
+            body["status"] = "degraded"
         return body
 
     @app.post("/api/webhook/stripe")
