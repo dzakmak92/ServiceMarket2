@@ -736,7 +736,7 @@ def _public_portal(data: dict) -> dict:
 async def _tell_pro_about_quote(q: dict, job: dict, *, accepted: bool,
                                 reason: str = "") -> None:
     """In-app notice and mail to the pro; see services/notify."""
-    from services.notify import eur, notify_pro
+    from services.notify import NEUTRAL_HINT, eur, notify_pro
     number = q.get("quote_number") or "Angebot"
     if accepted:
         title = f"Angebot {number} angenommen"
@@ -746,9 +746,15 @@ async def _tell_pro_about_quote(q: dict, job: dict, *, accepted: bool,
         title = f"Angebot {number} abgelehnt"
         body = (f"Ihr Kunde hat das Angebot {number} für „{job.get('title') or ''}“ abgelehnt."
                 + (f"\nBegründung: {reason}" if reason else ""))
+    # For an address the business has not confirmed: the number only, no
+    # job title, amount or reason (services/notify).
+    verb = "angenommen" if accepted else "abgelehnt"
+    safe = (title, f"Das Angebot {number} wurde {verb}. Die Einzelheiten sehen Sie in der App."
+                   + NEUTRAL_HINT)
     await notify_pro(str(q["pro_id"]), kind="quote_accepted" if accepted else "quote_rejected",
                      title=title, body=body, link_to=f"/quotes/{q['id']}",
-                     job_id=str(q["job_id"]) if q.get("job_id") else None)
+                     job_id=str(q["job_id"]) if q.get("job_id") else None,
+                     mail_without_pii=safe)
 
 
 @public_router.get("/{share_token}/invoices/{invoice_id}/pdf")

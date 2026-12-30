@@ -186,6 +186,18 @@ async def _held_enquiries(_budget: float) -> dict:
     return {"held_enquiries_deleted": await plan_guard.purge_held()}
 
 
+async def _speed_to_lead(_budget: float) -> dict:
+    """Speed to lead (migration 100): spent or expired e-mail confirmation
+    tokens after a week, and the per-recipient counter of enquiry
+    confirmations (salted address hashes) after two days."""
+    from db import pg
+    if not await pg.fetchval("select to_regclass('enquiry_confirmations') is not null"):
+        return {}
+    from services import email_verification, enquirer_confirmation
+    return {"email_verification_tokens_deleted": await email_verification.purge(),
+            "enquiry_confirmations_deleted": await enquirer_confirmation.purge(2)}
+
+
 async def _campaign_tick(budget: float) -> dict:
     """Kampagnen: e-mail steps that came due (only with the owner's switch
     on, only to a consented address, only with a mail provider). As the
@@ -224,6 +236,7 @@ JOBS: tuple[Job, ...] = (
     Job("build_expiry", _build_expiry, 30.0, "close website builds nobody polls"),
     Job("calculator_hits", _calculator_hits, 20.0, "delete old Anfragen-Rechner rate-limit rows"),
     Job("held_enquiries", _held_enquiries, 30.0, "delete held enquiries that are due"),
+    Job("speed_to_lead", _speed_to_lead, 20.0, "delete spent confirmation tokens and old enquirer-mail counters"),
 )
 
 BY_NAME: dict[str, Job] = {j.name: j for j in JOBS}

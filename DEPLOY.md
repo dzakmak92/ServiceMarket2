@@ -125,6 +125,7 @@ and its own 60 s instead of sharing one:
 | 03:40 | `build_expiry` | closes website builds nobody polls any more |
 | 03:45 | `calculator_hits` | deletes Anfragen-Rechner rate-limit rows older than two days (093) |
 | 03:50 | `held_enquiries` | deletes held website enquiries that are due (098, see "Plans, trial and paywalls") |
+| 03:55 | `speed_to_lead` | deletes spent e-mail confirmation tokens after a week and enquirer-mail counters after two days (100, see "Speed to lead") |
 
 Eleven entries, each daily at a fixed minute: this needs the Pro plan's cron
 limits (the Hobby plan runs crons at most once a day each and not at an exact
@@ -280,6 +281,62 @@ order came by phone"), or give it a date with the order confirmed.
   project of the same business (`jobs.project_id`); "Aus Auftrag ein
   Projekt machen" saves `mode = 'project'`. Both need a plan with Projekte
   (402 `plan_feature` on Solo); unlinking never does.
+
+## Speed to lead: e-mail confirmation, enquirer mail, widget approval
+
+Migration **100** (`100_speed_to_lead.sql`) adds two tables
+(`email_verification_tokens`, `enquiry_confirmations`, both RLS-closed) and
+`pro_profiles.rates_confirmed_at`. It changes no account: whoever is
+verified stays verified, whoever is not stays unverified. Apply it with the
+deploy. Code that is live before 100 has run keeps the settings page and the
+admin list working (prices count as not confirmed); the confirmation links
+and the enquirer mail are not sent (logged, sign-up and enquiries still
+work), and the three new routes (verify, resend, confirm prices) fail.
+
+- **Sign-up** mails a link to `{FRONTEND_URL}/verify?token=…` (48 hours,
+  single use, only its SHA-256 stored, bound to the address). "Bestätigungs-
+  Mail erneut senden" (`POST /api/auth/resend-verification`) allows 3 an
+  hour and 10 a day per account (429 above). Without a mailer the link is
+  not sent and nothing fails; an admin can set `users.is_email_verified`.
+  Parallel clicks cannot get past the limit (counted and stored under a
+  per-account lock).
+- **ADMIN_EMAILS**: an address on that list counts as admin once confirmed,
+  so its link is redeemed only from a signed-in session of that same
+  account (403 `needs_session` otherwise, nothing spent). Someone who
+  registered the address with their own password therefore cannot become
+  admin when the mailbox's owner clicks the link. Where an ADMIN_EMAILS
+  address has no account yet, create it before opening sign-up, or set
+  `is_email_verified` by hand for the real owner's account.
+- **Until confirmed**, mails to the business carry no personal data (the
+  in-app notice does): a website enquiry mails "new enquiry, details in the
+  app", a quote, Nachtrag or Abnahme mails its number and "details in the
+  app", anything else a neutral notice. No notice is dropped. Admins are
+  never asked. Existing unconfirmed accounts get no mail at deploy; the
+  banner in the app asks them to confirm.
+- **The enquirer** gets a short German confirmation for every enquiry that
+  becomes a lead (not for held enquiries, the honeypot or texts with links),
+  at most 3 per mailbox in 24 hours across businesses (`+tag` and Gmail
+  dots count as the same mailbox) and at most 30 a day per business; only
+  a keyed hash of the address is kept, and the nightly purge deletes it
+  after 2 days. It is sent after the answer to the visitor (5 s timeout),
+  and a send the provider refused gives the slot back. The visitor's name
+  is echoed only when it looks like a name; a business name with a link,
+  domain, address or phone number is not used (neutral subject). Reply-To
+  is the saved "Kontakt für Besucher" address, only when it is also the
+  confirmed login address; the login address is never shown to visitors
+  otherwise.
+- **Switching the widget on** needs a confirmed address and, for calculator
+  modes, a verified Gewerbeschein and "Preise bestätigt" (settings page).
+  The check and the save run in one transaction with the widget row
+  locked. "Preise bestätigt" needs an hourly rate, and is cleared by a
+  trigger when the hourly rate or a rate the business typed changes (rates
+  learnt from accepted quotes do not clear it). Widgets that already run
+  are not switched off: **Admin → Gewerke & Freigaben → Website-Widgets
+  ohne Freigabe** lists them (also those whose prices changed).
+- **Site builders**: the snippet carries `data-api`. A builder that frames
+  custom code on its own host needs that host listed under Websites; a
+  sandboxed frame (`Origin: null`) is refused with 403 `origin_opaque`
+  before anything is stored (see `routes/site_open_routes.py`).
 
 ## 2b · The custom domain
 

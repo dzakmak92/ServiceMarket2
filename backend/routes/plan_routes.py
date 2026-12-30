@@ -297,7 +297,8 @@ async def admin_activate(pro_id: str, body: ActivateIn, admin: dict = Depends(re
             text += (f" {released} wartende Anfrage steht jetzt in Anfragen." if released == 1
                      else f" {released} wartende Anfragen stehen jetzt in Anfragen.")
         await notify_pro(pro_id, kind="plan_active", title=f"Plan {names.get(body.plan, body.plan)} aktiv",
-                         body=text, link_to="/anfragen" if released else "/billing")
+                         body=text, link_to="/anfragen" if released else "/billing",
+                         personal_data=False)
     except Exception:  # noqa: BLE001 — the plan is active either way
         logger.exception("plan activation: notification failed")
     return {"ok": True, "plan": body.plan, "released": released,

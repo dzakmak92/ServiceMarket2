@@ -214,7 +214,7 @@ async def decide_trade_request(request_id: str, body: TradeDecisionIn,
         text = "Ihr Antrag auf die Gewerke " + names + " wurde abgelehnt." + (
             f" Begründung: {note}" if note else "")
     await notify_pro(str(row["pro_id"]), kind="trade_request", title=title, body=text,
-                     link_to="/settings?tab=services_areas")
+                     link_to="/settings?tab=services_areas", personal_data=False)
     d = dict(row)
     d["id"] = str(d["id"])
     d["pro_id"] = str(d["pro_id"])
@@ -298,6 +298,47 @@ async def verify_pro(pro_id: str, body: VerifyIn, _: dict = Depends(require_admi
          where id::text = $1
         """, pro_id)
     return dict(row)
+
+
+# ── Website widgets running without clearance (migration 100) ─────────
+# Switching the widget on needs a confirmed address, a verified licence and
+# confirmed rates (routes/calculator_routes.py). A widget that was already
+# running when that rule came in, or whose licence was later rejected, is
+# not switched off silently: it is listed here for the admin to follow up.
+
+@router.get("/widget-flags")
+async def widget_flags(_: dict = Depends(require_admin)):
+    """Enabled widgets whose business would not be allowed to switch them
+    on today, with what is missing (calculator_routes.clearance_missing)."""
+    from routes.calculator_routes import clearance_missing
+    from services import calculator_public as cp, email_verification
+    rates = "p.rates_confirmed_at" if await email_verification.ready() else "null::timestamptz"
+    rows = await pg.fetch(
+        f"""
+        select c.pro_id::text as pro_id, c.mode, c.updated_at as widget_updated_at,
+               p.business_name, coalesce(p.licence_status, 'missing') as licence_status,
+               {rates} as rates_confirmed_at, u.name as user_name, u.email::text as email,
+               u.role::text as role, coalesce(u.is_email_verified, false) as is_email_verified
+          from website_calculators c
+          join pro_profiles p on p.id = c.pro_id
+          join users u on u.id = p.user_id
+         where c.enabled and u.deleted_at is null
+         order by p.business_name nulls last, u.email
+        """)
+    flags = []
+    for r in rows:
+        r = dict(r)
+        missing = clearance_missing(r, cp.mode_of(r))
+        if not missing:
+            continue
+        flags.append({
+            "pro_id": r["pro_id"], "business_name": r["business_name"],
+            "user_name": r["user_name"], "email": r["email"], "mode": cp.mode_of(r),
+            "missing": missing, "licence_status": r["licence_status"],
+            "rates_confirmed_at": r["rates_confirmed_at"],
+            "widget_updated_at": r["widget_updated_at"],
+        })
+    return {"flags": flags, "total": len(flags)}
 
 
 # ── Overview ───────────────────────────────────────────────────────────

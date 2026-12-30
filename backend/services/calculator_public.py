@@ -567,6 +567,15 @@ def request_origin(headers) -> Optional[str]:
     return None
 
 
+def opaque_origin(headers) -> bool:
+    """True when the browser says the page has no origin of its own
+    (`Origin: null`): a sandboxed iframe, a srcdoc or data: frame, a file
+    opened from disk. Such a page can never be allowed (allowing "null"
+    would allow every sandboxed page on the web), and the Referer it may
+    still send is not its origin, so it must not be used instead."""
+    return (headers.get("origin") or "").strip().lower() == "null"
+
+
 def app_origin(frontend_url: Optional[str]) -> Optional[str]:
     if not frontend_url:
         return None

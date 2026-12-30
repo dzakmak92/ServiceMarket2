@@ -717,9 +717,33 @@
     });
   };
 
+  /* Where the widget runs, for the console warning. A site builder may put
+     custom HTML into a frame: on its own content host (a real origin, which
+     the Betrieb can add under Websites) or sandboxed (origin "null", which
+     can never be allowed: the server answers 403 origin_opaque). */
+  function frameKind() {
+    var opaque = false;
+    try { opaque = window.location.origin === 'null' || window.origin === 'null'; } catch (e) { opaque = true; }
+    if (opaque) return 'opaque';
+    var framed = false;
+    try { framed = window.top !== window.self; } catch (e) { framed = true; }
+    return framed ? 'frame' : 'page';
+  }
+
   Widget.prototype.warnOrigin = function () {
     if (this.warned) return;
     this.warned = true;
+    var kind = frameKind();
+    if (kind === 'opaque') {
+      if (window.console && console.warn) {
+        console.warn('[ServiceMarket Anfragen-Rechner] Der Rechner läuft hier in einem abgeschotteten Rahmen ' +
+          '(Origin "null", z. B. ein isolierter HTML-Block eines Baukastens) und kann so nicht antworten. ' +
+          'Fügen Sie das Code-Schnipsel direkt in die Seite oder in den Kopf-/Fußbereich der Website ein. / ' +
+          'The calculator runs in a sandboxed frame (origin "null") and cannot answer there: paste the snippet ' +
+          'into the page itself or the site-wide header/footer code.');
+      }
+      return;
+    }
     // As the settings page wants it: without www, with the port if there is
     // one (localhost:8080, 192.168.0.5:3000).
     var host = window.location.hostname.replace(/^www\./, '') + (window.location.port ? ':' + window.location.port : '');
@@ -729,7 +753,10 @@
         'Websites "' + host + '" hinzufügen. Prüfen Sie auch, ob der Rechner eingeschaltet ist und der Schlüssel im ' +
         'Code-Schnipsel noch stimmt (nach "Neuen Schlüssel erzeugen" gilt nur noch der neue). / The calculator does not ' +
         'answer this website: add the domain "' + host + '" under Settings → Anfragen-Rechner → Websites, and check that ' +
-        'the calculator is switched on and the key in the snippet is current.');
+        'the calculator is switched on and the key in the snippet is current.' +
+        (kind === 'frame' ? ' Hinweis / Note: der Rechner läuft in einem Rahmen (iframe) mit der Adresse "' + host +
+          '" – das ist die Adresse, die eingetragen werden muss, oder Sie fügen das Schnipsel direkt in die Seite ein. / ' +
+          'The widget runs inside a frame at "' + host + '": add that address, or paste the snippet into the page itself.' : ''));
     }
   };
 

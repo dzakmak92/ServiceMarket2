@@ -39,6 +39,8 @@ import { PlanProvider } from "./contexts/PlanContext";
 import TrialBanner from "./components/plan/TrialBanner";
 import PaywallDialog from "./components/plan/PaywallDialog";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import VerifyEmailPage from "./pages/VerifyEmailPage";
+import EmailVerifyBanner from "./components/EmailVerifyBanner";
 import OverduePage from "./pages/pro/OverduePage";
 import CustomersPage from "./pages/pro/CustomersPage";
 import QuotesPage from "./pages/pro/QuotesPage";
@@ -178,6 +180,7 @@ function AppShell() {
     location.pathname.startsWith("/folie/") ||
     location.pathname === "/forgot-password" ||
     location.pathname === "/reset-password" ||
+    location.pathname === "/verify" ||
     location.pathname === "/privacy" ||
     location.pathname === "/terms" ||
     location.pathname === "/imprint" ||
@@ -216,7 +219,11 @@ function AppShell() {
       {withSidebar && <TopBar />}
       {/* The trial's days left, or the read-only line after it (P5). */}
       {showChrome && user.role === "tradesperson" && (
-        <TrialBanner hidden={location.pathname === "/billing"} />
+        <>
+          <TrialBanner hidden={location.pathname === "/billing"} />
+          {/* Until the address is confirmed (migration 100). */}
+          <EmailVerifyBanner />
+        </>
       )}
       <div className={withSidebar ? "sms-content" : undefined}>
 
@@ -240,6 +247,7 @@ function AppShell() {
             the mail lands back on /reset-password?token=…. */}
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ForgotPasswordPage />} />
+        <Route path="/verify" element={<VerifyEmailPage />} />
         <Route path="/onboarding" element={<OnboardingRoute />} />
 
         {/* Legal & privacy pages — public, reachable by anyone */}
