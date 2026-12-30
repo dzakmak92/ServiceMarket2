@@ -145,7 +145,8 @@ export default function RecurringPage() {
           weekday: s.weekday ?? EMPTY.weekday,
           interval_months: s.interval_months || EMPTY.interval_months,
           price_per_visit: s.price_per_visit ?? '',
-          billing: s.billing || 'per_visit',
+          // A new contract is billed per visit (period billing is not drawn up).
+          billing: 'per_visit',
           starts_on: s.starts_on || EMPTY.starts_on,
           ends_on: s.ends_on || '',
         });

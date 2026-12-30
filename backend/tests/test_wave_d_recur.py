@@ -162,7 +162,8 @@ def test_suggestion_follows_the_quoted_frequency():
 def test_season_contract_is_the_sourced_example_only():
     s = recurring_offer.suggest(QUOTE, [{"job_key": "garten.rasenmaehen", "answers": {}}],
                                 today=date(2026, 12, 24))[0]
-    assert s["cadence"] == "fortnightly" and s["billing"] == "monthly"
+    # The season is billed per visit: monthly billing is not drawn up yet.
+    assert s["cadence"] == "fortnightly" and s["billing"] == "per_visit"
     assert s["starts_on"] == "2027-04-01" and s["ends_on"] == "2027-09-30"
     season = s["season"]
     assert season["visits"] == 14 and season["total"] == 3500.0

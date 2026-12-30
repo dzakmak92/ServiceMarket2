@@ -182,7 +182,9 @@ def suggest(quote: dict, positions: list[dict], *, today: date,
             "cadence": cadence, "interval_months": n,
             "weekday": starts_on.weekday() if cadence in DAYS else None,
             "price_per_visit": round(price, 2) if price else None,
-            "billing": rec.get("billing") or (rec.get("season") or {}).get("billing") or "per_visit",
+            # The catalogue's monthly season billing stays catalogue data:
+            # only per-visit billing is drawn up, so that is what is offered.
+            "billing": "per_visit",
             "starts_on": starts_on.isoformat(),
             "ends_on": ends_on.isoformat() if ends_on else None,
             "basis_de": (rec.get("basis_de") if svc else own.get("basis_de")) or "",
