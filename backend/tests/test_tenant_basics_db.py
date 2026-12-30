@@ -10,6 +10,9 @@
     network), and nothing breaks without one;
   * the Anfragen inbox: a captured enquiry is "neu", a Kalkulation the
     business starts itself is not;
+  * a kept demo can be shared and is flagged in the list; a logo an issued
+    invoice carries is not deleted on replace, and an invoice archived
+    without its logo is audited;
   * and a second business sees none of it.
 
     DATABASE_URL=postgresql://…/scratch python3 tests/test_tenant_basics_db.py
@@ -128,6 +131,43 @@ class FakeStorage:
         storage.is_configured, storage.download = self._saved
 
 
+class LogoStore:
+    """storage for the logo upload: upload, delete, signed URL and download,
+    all in memory. Records which files were deleted."""
+
+    def __init__(self):
+        self.files, self.deleted = {}, []
+
+    def __enter__(self):
+        self._saved = (storage.is_configured, storage.upload, storage.delete,
+                       storage.download, storage.signed_url_for)
+        storage.is_configured = lambda: True
+
+        async def upload(bucket, key, data, **kw):
+            self.files[f"{bucket}/{key}"] = data
+            return f"{bucket}/{key}"
+
+        async def delete(bucket, key):
+            self.deleted.append(f"{bucket}/{key}")
+            self.files.pop(f"{bucket}/{key}", None)
+            return True
+
+        async def download(bucket, key):
+            if f"{bucket}/{key}" not in self.files:
+                raise storage.StorageError("download failed (404)")
+            return self.files[f"{bucket}/{key}"]
+
+        async def signed_url_for(ref, *a, **kw):
+            return "signed-url"
+        storage.upload, storage.delete, storage.download = upload, delete, download
+        storage.signed_url_for = signed_url_for
+        return self
+
+    def __exit__(self, *exc):
+        (storage.is_configured, storage.upload, storage.delete,
+         storage.download, storage.signed_url_for) = self._saved
+
+
 with TestClient(entry.app) as c:
     def q1(query, *a):
         return c.portal.call(pg.fetchrow, query, *a)
@@ -221,6 +261,50 @@ with TestClient(entry.app) as c:
         r = c.get(f"/api/quotes/{quote_a['id']}/pdf")
         check(r.status_code == 200 and images(r.content) == 0, "an unreadable logo is skipped")
 
+    step("an issued invoice keeps the logo it was issued with")
+    r = c.patch("/api/profile/pro", json={"vat_id": "ATU12345678", "bank_iban": "AT611904300234573201"})
+    check(r.status_code < 400, f"profile ready to issue ({r.status_code})")
+    with FakeStorage(png()):
+        r = c.post(f"/api/invoices/{inv['id']}/issue", json={"service_date_start": "2026-12-01"})
+    check(r.status_code == 200 and r.json().get("invoice_number"),
+          f"the invoice is issued with the logo ({r.status_code} {str(detail(r))[:120]})")
+    snap = q1("select pro_snapshot->>'logo_file_id' as ref from invoices where id = $1::uuid", inv["id"])
+    check(snap and snap["ref"] == ref, f"its snapshot names the logo ({snap})")
+    with LogoStore() as ls:
+        ls.files[ref] = png()
+        r = c.post("/api/profile/pro/logo", files={"file": ("neu.png", png(), "image/png")})
+        check(r.status_code == 201, f"a new logo is uploaded ({r.status_code} {str(detail(r))[:120]})")
+        second = q1("select logo_file_id from pro_profiles where id = $1", pro_a)["logo_file_id"]
+        check(second != ref and ref not in ls.deleted,
+              "the replaced logo is not deleted while an issued invoice carries it")
+        r = c.post("/api/profile/pro/logo", files={"file": ("dritt.png", png(), "image/png")})
+        third = q1("select logo_file_id from pro_profiles where id = $1", pro_a)["logo_file_id"]
+        check(r.status_code == 201 and second in ls.deleted and third != second,
+              "a logo no invoice carries is deleted on replace, as before")
+        r = c.delete("/api/profile/pro/logo")
+        check(r.status_code == 200 and third in ls.deleted, "and on delete")
+    ex("update pro_profiles set logo_file_id = $2 where id = $1", pro_a, ref)
+    job2 = c.post("/api/jobs", json={"customer_id": cust_a["id"], "title": "Wartung Boiler"}).json()
+    inv2 = c.post(f"/api/jobs/{job2['id']}/draft-invoice").json()
+    c.put(f"/api/invoices/{inv2['id']}/lines", json={"lines": LINE})
+    with FakeStorage(None):
+        r = c.post(f"/api/invoices/{inv2['id']}/issue", json={"service_date_start": "2026-12-01"})
+    check(r.status_code == 200, f"an invoice issued while storage fails is still issued ({r.status_code})")
+    row = q1("select count(*)::int as n from audit_log where entity_id = $1::uuid "
+             "and action = 'archived_without_logo'", inv2["id"])
+    check(row and row["n"] == 1, "its archive without the logo is audited")
+    row = q1("select count(*)::int as n from audit_log where entity_id = $1::uuid "
+             "and action = 'archived_without_logo'", inv["id"])
+    check(row and row["n"] == 0, "the invoice archived with its logo is not")
+    # Both are served from their archived copies (storage is off here); the
+    # issued ones carry the payment QR, so they are compared with each other.
+    with_logo = c.get(f"/api/invoices/{inv['id']}/pdf")
+    without = c.get(f"/api/invoices/{inv2['id']}/pdf")
+    check(with_logo.status_code == 200 and without.status_code == 200
+          and images(with_logo.content) == images(without.content) + 1,
+          "the archived copy issued with the logo carries it, the other does not")
+    ex("update pro_profiles set logo_file_id = null where id = $1", pro_a)
+
     # ── the second business sees none of it ──────────────────────────────
     step("cross-tenant")
     email_b, cust_b = new_pro(c, "betriebb")
@@ -274,6 +358,33 @@ with TestClient(entry.app) as c:
     listed = c.get(f"/api/prospector/{plain}").json()["demos"]
     check([m["id"] for m in listed] == [d_plain_new] and listed[0]["kept"] is False,
           "the plain prospect's drawer lists only the live demo")
+
+    rows = {x["id"]: x for x in c.get(f"/api/prospector/list?q={TAG}&per_page=200").json()["rows"]}
+    check(rows.get(customer, {}).get("has_demo") is True and rows.get(linked, {}).get("has_demo") is True,
+          "the list flags the kept demos of the customer and the linked prospect")
+    r = c.post(f"/api/prospector/{customer}/demos/{d_customer}/share")
+    check(r.status_code == 200 and "/api/prospector-open/demo/" in r.json().get("url", ""),
+          f"a kept demo can be shared ({r.status_code} {str(detail(r))[:80]})")
+    days = q1("select extract(epoch from share_expires_at - now()) / 86400 as d from prospect_demos "
+              "where id = $1::uuid", d_customer)["d"]
+    check(29 < float(days) <= 30.01, f"and its link runs the full 30 days ({float(days):.1f})")
+    token = r.json()["url"].rsplit("/", 1)[-1]
+    c.cookies.clear()
+    r = c.get(f"/api/prospector-open/demo/{token}")
+    check(r.status_code == 200 and "demo" in r.text, f"the shared link opens it ({r.status_code})")
+    login(c, owner)
+    r = c.post(f"/api/prospector/{plain}/demos/{d_plain_old}/share")
+    check(r.status_code == 404, f"an expired demo of a plain prospect cannot be shared ({r.status_code})")
+    r = c.post(f"/api/prospector/{plain}/demos/{d_plain_new}/share")
+    exp = q1("select share_expires_at <= (delete_after + 1)::timestamptz as ok from prospect_demos "
+             "where id = $1::uuid", d_plain_new)
+    check(r.status_code == 200 and exp["ok"], "a live draft's link still ends with the draft")
+    login(c, email_a)
+    check(c.post(f"/api/prospector/{customer}/demos/{d_customer}/share").status_code in (401, 403),
+          "a business account cannot share a demo")
+    check(c.get(f"/api/prospector/list?q={TAG}").status_code in (401, 403),
+          "nor read the prospect list")
+    login(c, owner)
 
     c.cookies.clear()
     r = c.get("/api/me/purge-due", headers={"Authorization": f"Bearer {PURGE_SECRET}"})
