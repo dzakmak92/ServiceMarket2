@@ -360,14 +360,25 @@ else changes.
   Reply-To is the business's login address, only when it is confirmed.
 - **Refused** (409/503, with a code and a German sentence) when the business
   has not confirmed its address (`not_confirmed`), the customer has no
-  e-mail address (`no_customer_email`), no mailer is configured
-  (`mailer_off`), the document is a draft (`wrong_state`), or the reminder
-  is not due (`not_due`, `reminder_refused`). Per business: one send at a
+  e-mail address or was deleted (`no_customer_email`), no mailer is
+  configured (`mailer_off`), the document is a draft (`wrong_state`), the
+  invoice was cancelled by a Storno (`cancelled`: mail the Storno instead),
+  or the reminder is not due (`not_due`, `reminder_refused`). Per business: one send at a
   time per document (`in_flight`), `DOC_MAIL_MAX_PER_HOUR` per hour
   (`rate_limited`, 429).
 - **Double click**: each press of "Jetzt senden" carries a key; the same key
   sends once and answers the first log row. Sending again is a new press
-  and a new row.
+  and a new row. "Bearbeiten" in the dialog takes a new key, and a known key
+  that comes back with another subject or text is refused (`key_reused`),
+  so an edited message is never answered as a duplicate of the old one.
+- **Order of the checks**: refusals, then the in-flight and hourly checks,
+  then the PDF. A PDF that cannot be rendered is logged as `failed`
+  (`pdf: <error>`) and nothing is sent.
+- **Rows that stay 'sending'**: a row leaves `sending` in a finally block,
+  also when the request is cancelled (then `unclear`, error `interrupted`).
+  A row still `sending` after 2 minutes (the process died) reads `unclear`
+  in the log and on the dunning list, and the business's next send turns
+  it into `unclear` in the table.
 - **Delivery log**: who sent what to which address, when and with what
   result (`sent`, `failed` with a short reason, `unclear` when the provider
   did not answer in time, then `delivered`, `bounced`, `complained` from the
@@ -379,8 +390,12 @@ else changes.
   (`NEVER_LIMITED` in `services/plans.py`).
 - **Bounces (Resend)**: in Resend, add a webhook to
   `https://<your-domain>/api/webhook/resend` for `email.delivered`,
-  `email.bounced`, `email.complained` (and `email.delivery_delayed` if
-  wanted), and put its signing secret into `RESEND_WEBHOOK_SECRET`. The
+  `email.bounced`, `email.complained`, `email.failed` (and
+  `email.delivery_delayed` if wanted), and put its signing secret into
+  `RESEND_WEBHOOK_SECRET`. An event that matches no row while some
+  document mail is between Resend's answer and its stored id (a `sending`
+  row younger than a minute) is answered 409, so Resend retries it; other
+  unmatched events get 200. The
   signature (`svix-id`, `svix-timestamp`, `svix-signature`, 5 minutes
   tolerance) is checked before anything is read; a delivered event never
   overrides a bounce or complaint already recorded. Only the bounce type is
@@ -393,7 +408,12 @@ else changes.
 - **Message ids**: Resend's id is stored (`provider_message_id`) and matched
   by the webhook; with SMTP the `Message-ID` header the platform set is
   stored. No `List-Unsubscribe` header is set on documents (they are not
-  marketing).
+  marketing). Campaign e-mails carry `List-Unsubscribe: <objection link>`
+  (the recipient's `/v/<code>/stop` page, the link in their footer); no
+  `List-Unsubscribe-Post`, because that page asks before it erases.
+- **Reminder PDF**: a mailed payment reminder attaches the invoice's PDF
+  and carries the reminder text in the mail; there is no separate
+  Mahnung document.
 
 ## 2b · The custom domain
 
