@@ -36,6 +36,23 @@ os.environ["FRONTEND_URL"] = "https://app.kampagne.test"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+
+async def _search_path():
+    """A database made from a template loses the template's search path; the
+    Prospector's citext casts need the extensions schema on it, as on
+    Supabase. Set before the app opens its pool."""
+    import asyncpg
+    con = await asyncpg.connect(os.environ["DATABASE_URL"])
+    try:
+        if await con.fetchval("select to_regnamespace('extensions') is not null"):
+            await con.execute("do $$ begin execute format('alter database %I set search_path = public, extensions', "
+                              "current_database()); end $$")
+    finally:
+        await con.close()
+
+
+asyncio.run(_search_path())
+
 spec = importlib.util.spec_from_file_location("vercel_entry", ROOT.parent / "api" / "index.py")
 entry = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(entry)
@@ -108,28 +125,34 @@ def rec_of(d, pid):
 
 
 class FakeMail:
-    """Stands in for the mail provider: records what would have been sent."""
+    """Stands in for the mail provider: records what would have been sent.
+    `status` is what send_status() answers (sent, refused, unclear)."""
 
-    def __init__(self, ok=True, delay=0.0):
+    def __init__(self, ok=True, delay=0.0, status=None):
         self.ok, self.delay, self.sent = ok, delay, []
+        self.status = status or (mailer.SENT if ok else mailer.REFUSED)
 
     async def send(self, **kw):
+        return await self.send_status(**kw) == mailer.SENT
+
+    async def send_status(self, **kw):
         if self.delay:
             await asyncio.sleep(self.delay)
         self.sent.append(kw)
-        return self.ok
+        return self.status
 
 
-REAL_SEND, REAL_CONFIGURED = mailer.send, mailer.configured
+REAL = (mailer.send, mailer.send_status, mailer.configured, mailer.idempotent)
 
 
-def use_mail(fake):
-    mailer.send = fake.send
+def use_mail(fake, idempotent=False):
+    mailer.send, mailer.send_status = fake.send, fake.send_status
     mailer.configured = lambda: True
+    mailer.idempotent = lambda: idempotent
 
 
 def no_mail():
-    mailer.send, mailer.configured = REAL_SEND, REAL_CONFIGURED
+    mailer.send, mailer.send_status, mailer.configured, mailer.idempotent = REAL
 
 
 with TestClient(entry.app) as c:
@@ -195,6 +218,20 @@ with TestClient(entry.app) as c:
           f"the log names the basis and the reason ({ev and ev['body']})")
     act = qv("select count(*) from prospect_activities where prospect_id = $1::uuid and body like '%Mutmaßliche%'", pb)
     check(act >= 1, "the reason is in the business's own log too")
+    aid = qv("select id::text from prospect_activities where prospect_id = $1::uuid and kind = 'call' "
+             "and body like '%Mutmaßliche%'", pb)
+    r = c.delete(f"/api/prospector/{pb}/activities/{aid}")
+    check(r.status_code == 409, f"the logged reason cannot be deleted in the Prospector ({r.status_code})")
+    try:
+        c.portal.call(pg.execute, "delete from prospect_activities where id = $1::uuid", aid)
+        gone = True
+    except Exception:  # noqa: BLE001
+        gone = False
+    check(not gone and qv("select count(*) from prospect_activities where id = $1::uuid", aid) == 1,
+          "nor in the database (migration 096)")
+    n_audit = qv("select count(*) from audit_log where entity = 'campaign_settings' "
+                 "and action = 'setting_de_presumed_phone'")
+    check(n_audit >= 1, f"the switch is in the audit log, open campaign or not ({n_audit})")
     r = c.put(f"{API}/settings", json={"de_presumed_phone": False})
     check(r.json()["de_presumed_phone"] is False, "switched off again")
     r = c.post(f"{API}/{cid}/recipients/{rb['id']}/events",
@@ -271,6 +308,9 @@ with TestClient(entry.app) as c:
     check(nt is not None and cid in nt["link_to"], "the owner gets a notification linking to the file")
     check(any(m["to"] == owner for m in fake.sent) and all(m.get("reply_to") == form_mail for m in fake.sent),
           f"the owner is mailed, Reply-To the business's address ({[(m['to'], m.get('reply_to')) for m in fake.sent]})")
+    body = " ".join(m["text"] for m in fake.sent)
+    check("Malerei Alpha" in body and "0664" not in body and "vormittags" not in body and form_mail not in body,
+          "the mail names the business and links to the file; what it typed stays in the database")
     p = q1("select email::text as email, email_consent_address::text as ca, consent_email_at, consent_phone_at, emails "
            "from prospects where id = $1::uuid", pa)
     check(p["email"] == f"alpha-{PID}@alpha-local.example.com", "the stored address stays the business's address")
@@ -279,14 +319,40 @@ with TestClient(entry.app) as c:
     check(form_mail in (p["emails"] or []), "and the new address is known for blocking and erasure")
     ev = qv("select body from prospect_activities where prospect_id = $1::uuid and kind = 'consent'", pa)
     check(ev and form_mail in ev, "the consent evidence names the address")
-    for i in range(2):
-        r = c.post(f"{OPEN}/{ra['code']}/callback", json={"name": "Anna Alpha", "phone": "0664 1234567"})
+    fake = FakeMail()
+    use_mail(fake)
+    try:
+        for i in range(2):
+            r = c.post(f"{OPEN}/{ra['code']}/callback", json={"name": "Anna Alpha", "phone": "0664 1234567"})
+    finally:
+        no_mail()
     check(r.status_code == 200, f"third request of the day still ok ({r.status_code})")
+    check(not fake.sent, f"one admin mail per business and hour ({len(fake.sent)} more)")
     r = c.post(f"{OPEN}/{ra['code']}/callback", json={"name": "Anna Alpha", "phone": "0664 1234567"})
     check(r.status_code == 429, f"the fourth is rate limited ({r.status_code})")
     # Cross-check: one code never touches another business.
     check(qv("select callback_at is null from campaign_recipients where id = $1::uuid", rc["id"]),
           "the other businesses are untouched")
+
+    async def burst(code, n):
+        import httpx
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=entry.app), base_url="http://burst.test") as ac:
+            return await asyncio.gather(*[ac.post(f"{OPEN}/{code}/callback",
+                                                  json={"name": f"Gamma {i}", "phone": "0664 7654321"})
+                                          for i in range(n)])
+
+    fake = FakeMail()
+    use_mail(fake)
+    try:
+        res = c.portal.call(burst, rc["code"], 8)
+    finally:
+        no_mail()
+    codes = sorted(x.status_code for x in res)
+    n_cb = qv("select count(*) from campaign_events where recipient_id = $1::uuid and kind = 'callback'", rc["id"])
+    check(codes.count(200) == 3 and codes.count(429) == 5 and n_cb == 3,
+          f"8 requests at once against a limit of 3: exactly 3 accepted ({codes}, {n_cb} events)")
+    n_admins = qv("select count(*) from users where deleted_at is null and role = 'admin'")
+    check(len(fake.sent) <= n_admins, f"not one per request ({len(fake.sent)} mails, {n_admins} admins)")
 
     print("\n── e-mail: off by default, never from a GET, one send per step ──")
     login(c, owner)
@@ -364,10 +430,10 @@ with TestClient(entry.app) as c:
     pv = c.get(f"{API}/{cid}/preview", params={"rid": ra["id"], "template_id": tpl}).json()
     check(pv["to"] == form_mail, f"campaign mail still goes to the consented address ({pv['to']})")
     # Consent recorded in the Prospector is for the address stored then.
-    # (Set directly: the Prospector's own address edit casts to citext by name,
-    # which the scratch database keeps outside the search path.)
-    c.portal.call(pg.execute, "update prospects set email = $2 where id = $1::uuid", pc,
-                  f"gamma-{PID}@gamma-local.example.com")
+    r = c.patch(f"/api/prospector/{pc}", json={"consent_email": True})
+    check(r.status_code == 422, f"no address stored: no consent ({r.status_code})")
+    r = c.patch(f"/api/prospector/{pc}", json={"email": f"gamma-{PID}@gamma-local.example.com"})
+    check(r.status_code == 200, f"address stored in the Prospector ({r.status_code} {r.text[:120]})")
     r = c.patch(f"/api/prospector/{pc}", json={"consent_email": True})
     check(r.status_code == 200, f"consent ticked in the Prospector ({r.status_code} {r.text[:120]})")
     check(qv("select email_consent_address::text from prospects where id = $1::uuid", pc)
@@ -375,8 +441,31 @@ with TestClient(entry.app) as c:
     c.patch(f"/api/prospector/{pc}", json={"consent_email": False})
     check(qv("select email_consent_address from prospects where id = $1::uuid", pc) is None,
           "withdrawn: the address goes with it")
+    # A new address and the consent in one request: the consent is for the
+    # new address (a column reference in the same UPDATE would read the old).
+    new_mail = f"gamma-neu-{PID}@gamma-local.example.com"
+    r = c.patch(f"/api/prospector/{pc}", json={"email": new_mail, "consent_email": True})
+    p = q1("select email::text as email, email_consent_address::text as ca from prospects where id = $1::uuid", pc)
+    check(r.status_code == 200 and p["email"] == new_mail and p["ca"] == new_mail,
+          f"address and consent together: consent for the new address ({p})")
+    r = c.patch(f"/api/prospector/{pc}", json={"email": "", "consent_email": False})
+    r = c.patch(f"/api/prospector/{pc}", json={"email": "", "consent_email": True})
+    check(r.status_code == 422, f"clearing the address and consenting at once is refused ({r.status_code})")
+    c.patch(f"/api/prospector/{pc}", json={"email": f"gamma-{PID}@gamma-local.example.com"})
+
+    csv_text = c.get(f"{API}/{cid}/export.csv").text
+    line = next((x for x in csv_text.splitlines() if x.startswith("Malerei Alpha")), "")
+    check("E-Mail mit Einwilligung" in csv_text and line.endswith(f";ja;{form_mail}"),
+          f"the export names the consented address next to the consent ({line[-80:]})")
+    pcsv = c.get("/api/prospector/export.csv", params={"q": f"Malerei Alpha {PID}"}).text
+    check("email_consent_address" in pcsv.splitlines()[0] and form_mail in pcsv,
+          "so does the Prospector's export")
 
     print("\n── invite from the campaign file ──")
+    rc_state = qv("select state from campaign_recipients where id = $1::uuid", rb["id"])
+    r = c.post(f"{API}/{cid}/recipients/{rb['id']}/invite")
+    check(r.status_code == 409 and "Einladung" in r.text,
+          f"no invite for a business without interest ({rc_state}: {r.status_code} {r.text[:80]})")
     r = c.patch(f"{API}/{cid}/recipients/{ra['id']}", json={"state": "customer"})
     check(r.status_code == 200, f"outcome customer ({r.status_code})")
     r = c.post(f"{API}/{cid}/recipients/{ra['id']}/invite")
@@ -394,6 +483,135 @@ with TestClient(entry.app) as c:
           "preview through another campaign: 404")
     check(c.patch(f"{API}/{cid2}/recipients/{ra['id']}", json={"state": "no_interest"}).status_code == 404,
           "outcome through another campaign: 404")
+
+    print("\n── the consented address belongs to the business's identity ──")
+    from routes import prospector_routes as prr
+    pe = prospect(f"Malerei Epsilon {PID}", "AT", "+43 1 555 0505", f"info-{PID}@epsilon-local.example.com")
+    pf = prospect(f"Malerei Phi {PID}", "AT", "+43 1 555 0606", f"info-{PID}@phi-local.example.com")
+    pg_ = prospect(f"Malerei Gimel {PID}", "AT", "+43 1 555 0707", None)
+    r = c.post(API, json={"name": f"Dritte {PID}", "country": "AT", "prospect_ids": [pe, pf, pg_]})
+    cid3 = r.json()["campaign"]["id"]
+    tpl2 = qv("select id::text from campaign_templates where std_key = 'email_first'")
+    c.put(f"{API}/{cid3}/steps", json={"steps": [
+        {"day_offset": 0, "channel": "email", "template_id": tpl2, "audience": "all", "send_time": "00:00", "enabled": True},
+        {"day_offset": 0, "channel": "email", "template_id": tpl2, "audience": "all", "send_time": "00:00", "enabled": True},
+    ]})
+    r = c.post(f"{API}/{cid3}/start", json={})
+    check(r.status_code == 200, f"e-mail-only campaign started ({r.status_code} {r.text[:160]})")
+    d3 = r.json()
+    re_, rf, rg = rec_of(d3, pe), rec_of(d3, pf), rec_of(d3, pg_)
+    chef = f"chef-{PID}@privat-local.example.com"
+    c.cookies.clear()
+    r = c.post(f"{OPEN}/{re_['code']}/callback", json={"name": "Eva", "email": chef, "consent_email": True})
+    check(r.status_code == 200, f"Epsilon consents for its owner's private address ({r.status_code})")
+    login(c, owner)
+    # A website rescore replaces the addresses found (prospector _SCORE_SQL).
+    c.portal.call(pg.execute, prr._SCORE_SQL, pe, "good", 50, "{}", None, [f"info-{PID}@epsilon-local.example.com"])
+    p = q1("select emails, do_not_contact from prospects where id = $1::uuid", pe)
+    check(chef in (p["emails"] or []), f"after a rescore the consented address is still known ({p['emails']})")
+    c.portal.call(pg.execute, "insert into prospect_suppressions (kind, value, reason) values ('email', $1, 'Test')", chef)
+    check(qv("select do_not_contact from prospects where id = $1::uuid", pe),
+          "a block-list entry for the consented address blocks the business")
+    check(not c.portal.call(cr._sendable, pf, f"info-{PID}@phi-local.example.com"),
+          "an address without consent is never sendable")
+
+    # Phi: consent in the Prospector for X, the address later edited to Y.
+    x_mail, y_mail = f"info-{PID}@phi-local.example.com", f"neu-{PID}@phi-local.example.com"
+    c.patch(f"/api/prospector/{pf}", json={"consent_email": True})
+    c.patch(f"/api/prospector/{pf}", json={"email": y_mail})
+    p = q1("select email::text as email, email_consent_address::text as ca, emails from prospects where id = $1::uuid", pf)
+    check(p["email"] == y_mail and p["ca"] == x_mail and x_mail in (p["emails"] or []),
+          f"the consent stays with X, and X stays known ({p})")
+    # Gimel: consent for a new address in one request.
+    g_mail = f"gimel-{PID}@gimel-local.example.com"
+    c.patch(f"/api/prospector/{pg_}", json={"email": g_mail, "consent_email": True})
+
+    print("\n── e-mail: one per business and day, unclear sends, the backlog ──")
+    r = c.get(f"{API}/email-backlog")
+    b = r.json()
+    check(r.status_code == 200 and b["mails"] >= 4 and b["businesses"] >= 2,
+          f"before switching on, the owner sees what would go at once ({b})")
+    c.put(f"{API}/settings", json={"email_enabled": True})
+    unclear = FakeMail(status=mailer.UNCLEAR)
+    use_mail(unclear)
+    try:
+        res = c.portal.call(cr.tick, cid3)
+    finally:
+        no_mail()
+    to = sorted(m["to"] for m in unclear.sent)
+    check(to == sorted([x_mail, g_mail]), f"one e-mail each, to the consented addresses only ({to})")
+    rows = q("select recipient_id::text as rid, step_n, outcome, id::text as id from campaign_events "
+             "where campaign_id = $1::uuid and kind = 'email_sent' order by step_n", cid3)
+    check(len(rows) == 2 and all(x["outcome"] == "unclear" for x in rows) and res["unclear"] == 2,
+          f"a send that may have gone out keeps its claim as unclear ({[(x['step_n'], x['outcome']) for x in rows]})")
+    check(sorted(m.get("idempotency_key") or "" for m in unclear.sent) == sorted(x["id"] for x in rows),
+          "each send carries its claim as idempotency key")
+    check({x["rid"] for x in rows} == {rf["id"], rg["id"]} and {x["step_n"] for x in rows} == {1},
+          "the first step went to both, the second waits for another day")
+    d3 = c.get(f"{API}/{cid3}").json()
+    st = rec_of(d3, pf)["steps"]
+    check(any(v["state"] == "unclear" for v in st.values()), f"the file says so ({st})")
+    ok = FakeMail()
+    use_mail(ok)                      # SMTP-like: no idempotency, no blind retry
+    try:
+        res = c.portal.call(cr.tick, cid3)
+    finally:
+        no_mail()
+    check(not ok.sent, f"without an idempotency key nothing is sent again, and no second step the same day ({res})")
+    use_mail(ok, idempotent=True)     # Resend: a retry under the same key cannot deliver twice
+    try:
+        res = c.portal.call(cr.tick, cid3)
+    finally:
+        no_mail()
+    keys = sorted(m.get("idempotency_key") for m in ok.sent)
+    check(keys == sorted(x["id"] for x in rows) and res["sent"] == 2,
+          f"with one, the unclear sends are retried under their own keys ({keys})")
+    rows2 = q("select outcome from campaign_events where campaign_id = $1::uuid and kind = 'email_sent'", cid3)
+    check(sorted(x["outcome"] for x in rows2) == ["sent", "sent"], f"and marked sent, once each ({rows2})")
+
+    # A run stopped half way: the claim stays 'sending'. Later it reads as
+    # unclear; the owner releases it and the next run (the next day) sends.
+    stale_n = 2
+    c.portal.call(pg.execute, "update campaign_events set created_at = now() - interval '1 day' "
+                              "where campaign_id = $1::uuid and kind = 'email_sent'", cid3)
+    c.portal.call(pg.execute,
+                  "insert into campaign_events (campaign_id, recipient_id, step_n, kind, channel, outcome, body, created_at) "
+                  "values ($1::uuid, $2::uuid, $3, 'email_sent', 'email', 'sending', 'E-Mail wird gesendet: x', "
+                  "now() - interval '1 day')", cid3, rf["id"], stale_n)
+    ok = FakeMail()
+    use_mail(ok)
+    try:
+        c.portal.call(cr.tick, cid3)
+    finally:
+        no_mail()
+    st = qv("select outcome from campaign_events where campaign_id = $1::uuid and recipient_id = $2::uuid "
+            "and step_n = $3 and kind = 'email_sent'", cid3, rf["id"], stale_n)
+    check(st == "unclear" and [m["to"] for m in ok.sent] == [g_mail],
+          f"a claim left 'sending' becomes unclear and is not sent blindly again; the next day's step goes "
+          f"to the other business ({st}, {[m['to'] for m in ok.sent]})")
+    r = c.post(f"{API}/{cid3}/recipients/{rf['id']}/email/{stale_n}", json={"action": "release"})
+    check(r.status_code == 200, f"the owner releases it ({r.status_code} {r.text[:100]})")
+    use_mail(ok)
+    try:
+        c.portal.call(cr.tick, cid3)
+    finally:
+        no_mail()
+    check([m["to"] for m in ok.sent].count(x_mail) == 1, "and the next run sends it")
+    r = c.post(f"{API}/{cid3}/recipients/{rf['id']}/email/{stale_n}", json={"action": "release"})
+    check(r.status_code == 404, f"a sent e-mail cannot be released ({r.status_code})")
+    r = c.post(f"{API}/{cid}/recipients/{rf['id']}/email/{stale_n}", json={"action": "confirm"})
+    check(r.status_code == 404, f"nor reached through another campaign ({r.status_code})")
+    c.put(f"{API}/settings", json={"email_enabled": False})
+
+    print("\n── erasure hashes the consented address too ──")
+    r = c.request("DELETE", f"/api/prospector/{pf}", json={"reason": "Test: Löschung auf Wunsch"})
+    check(r.status_code == 200, f"Phi erased ({r.status_code} {r.text[:100]})")
+    from services import prospect_guard as pguard
+    check(qv("select count(*) from prospect_suppressions where kind = 'email' and value = $1",
+             pguard.hashed("email", x_mail)) == 1, "the consented address is on the block list as a hash")
+    again = qv("insert into prospects (source, name, category_key, city, country, email) "
+               "values ('manual', $1, 'painting', 'Wien', 'AT', $2) returning id::text", f"Phi neu {PID}", x_mail)
+    check(again is None, "re-adding a business with that address is refused")
 
     print("\n── objection: blocked, erased, never again ──")
     c.cookies.clear()
