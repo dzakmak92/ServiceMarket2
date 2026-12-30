@@ -254,9 +254,8 @@ async def contract_overview_pdf(contract_id: str, user: dict = Depends(get_curre
         "from pro_profiles where id = $1", pro_id) or {}
     from services import contract_pdf
     pdf = contract_pdf.render(contract, customer, business)
-    name = "".join(ch if ch.isalnum() else "-" for ch in (contract.get("title") or "vertrag"))[:60]
     return Response(content=pdf, media_type="application/pdf", headers={
-        "Content-Disposition": f'inline; filename="vertragsuebersicht-{name}.pdf"',
+        "Content-Disposition": f'inline; filename="{contract_pdf.filename(contract.get("title"))}"',
         "Cache-Control": "no-store"})
 
 

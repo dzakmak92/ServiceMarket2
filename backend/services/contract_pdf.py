@@ -15,7 +15,9 @@ from datetime import date, datetime, time
 from decimal import Decimal, InvalidOperation
 from html import escape
 from io import BytesIO
+import re
 import textwrap
+import unicodedata
 from typing import Any, Optional
 
 from reportlab.lib import colors
@@ -120,7 +122,9 @@ def rows(c: dict) -> list[tuple[str, str]]:
         ("Preis pro Termin", f"{price} netto" if price else NOT_GIVEN),
         ("Abrechnung", BILLING_DE.get(c.get("billing") or "", c.get("billing") or NOT_GIVEN)),
         ("Beginn", day(c.get("starts_on")) or NOT_GIVEN),
-        ("Ende", day(c.get("ends_on")) or "unbefristet (kein Enddatum erfasst)"),
+        # Without an end date nothing is said about the term: the real contract
+        # may have one that was never entered here.
+        ("Ende", day(c.get("ends_on")) or "kein Enddatum erfasst"),
         ("Kündigung", (c.get("notice_terms") or "").strip() or NOT_GIVEN),
         ("Status", "aktiv" if c.get("active", True) else "beendet / pausiert"),
     ]
@@ -197,3 +201,13 @@ def render(contract: dict, customer: dict, business: dict) -> bytes:
            Paragraph(_e(f"Erstellt am {date.today().strftime('%d.%m.%Y')}"), small)]
     doc.build(el, onFirstPage=footer, onLaterPages=footer)
     return buf.getvalue()
+
+
+def filename(title: Optional[str]) -> str:
+    """The download name: ASCII letters, digits and dashes only, because a
+    header cannot carry letters outside Latin-1 ("Kovačević", "bakımı").
+    Accents are folded (č -> c, ü -> u), anything else becomes a dash."""
+    t = (title or "").replace("ß", "ss").replace("ı", "i")
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode("ascii")
+    t = re.sub(r"[^A-Za-z0-9]+", "-", t).strip("-")[:60].strip("-")
+    return f"vertragsuebersicht-{t or 'vertrag'}.pdf"

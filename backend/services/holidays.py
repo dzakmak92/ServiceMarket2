@@ -15,9 +15,13 @@ What is listed, and what is left out on purpose:
 * DE, by Land: the days a Land's own Feiertagsgesetz adds for the whole
   Land. Days that hold only in some municipalities (Fronleichnam in parts
   of Sachsen and Thüringen, Mariä Himmelfahrt in Bavarian communities with
-  a Catholic majority, the Augsburger Friedensfest) are left out, because
-  a business's Land alone cannot say whether they apply. Easter Sunday and
-  Whit Sunday are left out everywhere: they are Sundays anyway.
+  a Catholic majority, München included, the Augsburger Friedensfest) are
+  left out, because a business's Land alone cannot say whether they apply;
+  the settings screen says so. Easter Sunday and Whit Sunday are left out
+  everywhere: they are Sundays anyway.
+* DE-BE one-off days: 8 May 2025 (80 years since the end of the war in
+  Europe) and 17 June 2028 (75 years since the uprising of 17 June 1953),
+  both named in Berlin's Feiertagsgesetz as single holidays.
 
 Region keys are ISO 3166-2: AT-1 … AT-9, DE-BW … DE-TH.
 """
@@ -134,6 +138,12 @@ _DE_EXTRA = {
     "buss_und_bettag": ("DE-SN",),
 }
 
+# Single holidays a Land's law names for one year only: (day, name, Länder).
+_DE_ONCE = (
+    (date(2025, 5, 8), "Tag der Befreiung (80. Jahrestag)", ("DE-BE",)),
+    (date(2028, 6, 17), "75. Jahrestag des Volksaufstandes in der DDR", ("DE-BE",)),
+)
+
 
 def _de(year: int, region: Optional[str]) -> list[Holiday]:
     e = easter_sunday(year)
@@ -163,6 +173,9 @@ def _de(year: int, region: Optional[str]) -> list[Holiday]:
     for key, lands in _DE_EXTRA.items():
         if region in lands:
             d, name = days[key]
+            out.append(Holiday(d, name, region=region))
+    for d, name, lands in _DE_ONCE:
+        if d.year == year and region in lands:
             out.append(Holiday(d, name, region=region))
     return out
 

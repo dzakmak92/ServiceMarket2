@@ -102,6 +102,39 @@ def test_feed_with_details():
     assert "Kunde: Maier Hausverwaltung GmbH\\nKontakt: Bernd Maier" in e1["DESCRIPTION"][1]
 
 
+def _lead(title, **kw):
+    return {**JOBS[0], "id": "44444444-4444-4444-4444-444444444444", "job_number": "A-2026-0009",
+            "title": title, "lead_captured_at": STAMP, "customer_name": "Maria Huber",
+            "customer_company": None, **kw}
+
+
+def test_website_enquiry_title_loses_the_name_without_details():
+    lead = _lead("Badsanierung – Maria Huber")
+    body = feed.build_ics(calendar_name="X", jobs=[lead], include_details=False, stamp=STAMP)
+    (e,) = validate(body)
+    assert e["SUMMARY"][1] == "Badsanierung (A-2026-0009)"
+    assert "Maria" not in body and "Huber" not in body
+    # With details on, the title stays as stored.
+    body = feed.build_ics(calendar_name="X", jobs=[lead], include_details=True, stamp=STAMP)
+    assert "SUMMARY:Badsanierung – Maria Huber (A-2026-0009)" in unfold(body)
+
+
+def test_public_title_cases():
+    # The customer was renamed after the enquiry: the tail goes anyway.
+    assert feed.public_title(_lead("Malerarbeiten – Maria Hubner", customer_name="Maria Huber-Berg")) \
+        == "Malerarbeiten"
+    # An enquiry title the pro changed to something without the dash.
+    assert feed.public_title(_lead("Bad fertig machen")) == "Termin"
+    # A title typed by the pro with the customer's name or company in it.
+    assert feed.public_title({"title": "Fassade bei maria huber", "customer_name": "Maria Huber"}) == "Termin"
+    assert feed.public_title({"title": "Dach Maier Hausverwaltung GmbH", "customer_name": "B",
+                              "customer_company": "Maier Hausverwaltung GmbH"}) == "Termin"
+    assert feed.public_title({"title": "Fassade streichen", "customer_name": "Anna Huber"}) \
+        == "Fassade streichen"
+    assert feed.public_title({"title": "", "customer_name": "X"}) == "Termin"
+    assert feed.public_title(_lead("Bad – Komplett – Maria Huber")) == "Bad – Komplett"
+
+
 def test_holidays_are_all_day_and_marked():
     days = hol.between(date(2026, 11, 1), date(2026, 12, 31), "AT", "AT-9")
     body = feed.build_ics(calendar_name="X", jobs=[], include_details=False, holidays=days, stamp=STAMP)
@@ -171,9 +204,23 @@ def test_contract_overview_pdf_with_empty_fields_invents_nothing():
                                "starts_on": "2026-04-01"}, {}, {})
     text = _text(pdf)
     assert "wöchentlich, Mittwoch" in text
-    assert "unbefristet (kein Enddatum erfasst)" in text
+    assert "kein Enddatum erfasst" in text and "unbefristet" not in text
     assert text.count("nicht angegeben") == 4    # Termin, Preis, Abrechnung, Kündigung
     assert "Kündigungsfrist" not in text and "§" not in text
+
+
+def test_contract_pdf_filename_is_ascii():
+    from services import contract_pdf
+    assert contract_pdf.filename("Thermenwartung Kovačević") == \
+        "vertragsuebersicht-Thermenwartung-Kovacevic.pdf"
+    assert contract_pdf.filename("Kombi bakımı") == "vertragsuebersicht-Kombi-bakimi.pdf"
+    assert contract_pdf.filename("Größe Ölwechsel") == "vertragsuebersicht-Grosse-Olwechsel.pdf"
+    assert contract_pdf.filename("ثلاجة") == "vertragsuebersicht-vertrag.pdf"
+    assert contract_pdf.filename(None) == "vertragsuebersicht-vertrag.pdf"
+    for t in ("Thermenwartung Kovačević", "Kombi bakımı", "Ąę 😀 \"; x", "a" * 200):
+        name = contract_pdf.filename(t)
+        name.encode("latin-1")                               # a header can carry it
+        assert '"' not in name and ";" not in name and len(name) <= 90
 
 
 def test_contract_rows():

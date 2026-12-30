@@ -86,10 +86,20 @@ def test_germany_national(year):
 ])
 def test_german_laender(region, extra):
     for year in (2026, 2027, 2028):
+        once = {"75. Jahrestag des Volksaufstandes in der DDR"} if (region, year) == ("DE-BE", 2028) else set()
         got = hol.for_year(year, "DE", region)
         names = {h.name for h in got if h.region == region}
-        assert names == extra, (region, year, names)
-        assert len(got) == 9 + len(extra)
+        assert names == extra | once, (region, year, names)
+        assert len(got) == 9 + len(extra | once)
+
+
+def test_berlin_one_off_days():
+    assert days(2025, "DE", "DE-BE")[date(2025, 5, 8)].name.startswith("Tag der Befreiung")
+    assert days(2028, "DE", "DE-BE")[date(2028, 6, 17)].region == "DE-BE"
+    assert date(2028, 6, 17) not in days(2028, "DE", "DE-BB")
+    assert date(2028, 6, 17) not in days(2028, "DE")
+    assert date(2026, 6, 17) not in days(2026, "DE", "DE-BE")
+    assert date(2029, 5, 8) not in days(2029, "DE", "DE-BE")
 
 
 def test_german_land_dates_2026_2028():

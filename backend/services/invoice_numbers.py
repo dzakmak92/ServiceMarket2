@@ -73,9 +73,16 @@ async def next_number(pro_id: str, prefix: Optional[str], yearly: bool, digits: 
 
 
 async def last_issued(pro_id: str) -> Optional[dict]:
+    """The invoice that most recently drew a number. A draft made earlier
+    and issued later has the higher number, so the draft's created_at says
+    nothing: the order is the issue date (the number's year comes from it),
+    then the counter value at the end of the number, then created_at."""
     row = await pg.fetchrow(
         "select invoice_number, issue_date from invoices where pro_id = $1 "
-        "and invoice_number is not null order by created_at desc, invoice_number desc limit 1",
+        "and invoice_number is not null "
+        "order by issue_date desc nulls last, "
+        "nullif(substring(invoice_number from '([0-9]+)$'), '')::numeric desc nulls last, "
+        "created_at desc limit 1",
         pro_id)
     if not row:
         return None
