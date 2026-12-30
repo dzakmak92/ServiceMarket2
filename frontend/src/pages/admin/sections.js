@@ -7,7 +7,7 @@
    section. `verifications` was a tab of its own and is now part of
    "Gewerke & Freigaben", so it opens that section. */
 
-export const SECTIONS = ['overview', 'trades', 'users', 'pakete', 'outreach', 'privacy', 'feedback'];
+export const SECTIONS = ['overview', 'trades', 'users', 'plans', 'pakete', 'outreach', 'privacy', 'feedback'];
 
 const ALIASES = { verifications: 'trades' };
 
@@ -19,13 +19,16 @@ export function sectionFromTab(tab) {
   return ALIASES[tab] || DEFAULT_SECTION;
 }
 
-/** Only the two notification kinds the admin panel answers. */
-export const ADMIN_NOTIF_KINDS = ['feedback_new', 'privacy_request'];
+/** The notification kinds the admin panel answers (plan requests: P5). */
+export const ADMIN_NOTIF_KINDS = ['feedback_new', 'privacy_request', 'plan_request'];
 
 /** Where an admin notification leads: data-rights requests to Datenschutz,
- *  everything else (new feedback) to Rückmeldungen. */
+ *  plan requests to Pläne, everything else (new feedback) to Rückmeldungen. */
 export function notifSection(n) {
-  return String(n?.link_to || '').includes('privacy') ? 'privacy' : 'feedback';
+  const to = String(n?.link_to || '');
+  if (to.includes('privacy')) return 'privacy';
+  if (to.includes('tab=plans')) return 'plans';
+  return 'feedback';
 }
 
 /** Whole euros as the design writes them: "€ 39", "€ 1.290". */

@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import api from '../../api/client';
 import {
   Activity, ShieldCheck, Building2, BookOpen, Send, EyeOff, MessageSquare,
-  Bell, Lock, Settings, Target, X,
+  Bell, Lock, Settings, Target, X, CreditCard,
 } from 'lucide-react';
 import { useWide } from '../pro/arbeit/ui';
 import { sectionFromTab, notifSection, ADMIN_NOTIF_KINDS, DEFAULT_SECTION } from './sections';
@@ -18,6 +18,7 @@ import AdminFeedback from './tabs/AdminFeedback';
 import AdminPrivacyRequests from './tabs/AdminPrivacyRequests';
 import AdminPakete from './tabs/AdminPakete';
 import AdminOutreach from './tabs/AdminOutreach';
+import AdminPlans from './tabs/AdminPlans';
 
 /* Admin-Einstellungen, in the "Baustelle mit Akte" design (screens 24–24d):
    inside the app shell, a section menu on the left and one section at a
@@ -48,6 +49,7 @@ const NAV = [
   { key: 'overview', icon: Activity, label: 'rsa_nav_overview' },
   { key: 'trades', icon: ShieldCheck, label: 'rsa_nav_trades', badge: 'approvals' },
   { key: 'users', icon: Building2, label: 'rsa_nav_users' },
+  { key: 'plans', icon: CreditCard, label: 'w1t_adm_nav', badge: 'plans' },
   { key: 'pakete', icon: BookOpen, label: 'rsa_nav_pakete' },
   { key: 'outreach', icon: Send, label: 'rsa_nav_outreach' },
   { key: 'privacy', icon: EyeOff, label: 'rsa_nav_privacy', badge: 'privacy' },
@@ -79,17 +81,19 @@ export default function AdminPage() {
 
   /* What waits for the owner, for the badges in the section menu. */
   const loadCounts = useCallback(async () => {
-    const [tr, ve, pr, st] = await Promise.all([
+    const [tr, ve, pr, st, pl] = await Promise.all([
       api.get('/api/admin/trade-requests?status=pending').catch(() => null),
       api.get('/api/admin/verifications').catch(() => null),
       api.get('/api/privacy/admin/requests', { params: { status: 'pending' } }).catch(() => null),
       api.get('/api/admin/stats').catch(() => null),
+      api.get('/api/admin/plan-requests', { params: { status: 'open' } }).catch(() => null),
     ]);
     setCounts({
       approvals: (tr ? Number(tr.data?.pending || 0) : 0) + (ve ? (ve.data?.pros || []).length : 0),
       privacy: pr ? Number(pr.data?.pending || 0) : 0,
       privacyOverdue: pr ? Number(pr.data?.overdue || 0) : 0,
       feedback: st ? Number(st.data?.open_feedback || 0) : 0,
+      plans: pl ? (pl.data?.requests || []).length : 0,
     });
   }, []);
 
@@ -213,6 +217,7 @@ export default function AdminPage() {
           {section === 'overview' && <AdminOverview flash={flash} go={go} />}
           {section === 'trades' && <AdminTrades flash={flash} focusDocs={params.get('tab') === 'verifications'} />}
           {section === 'users' && <AdminUsers flash={flash} />}
+          {section === 'plans' && <AdminPlans flash={flash} />}
           {section === 'pakete' && <AdminPakete />}
           {section === 'outreach' && <AdminOutreach go={go} />}
           {section === 'privacy' && <AdminPrivacyRequests flash={flash} />}
