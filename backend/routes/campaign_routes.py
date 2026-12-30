@@ -1371,11 +1371,11 @@ async def tick(cid: Optional[str] = None, site: Optional[str] = None, *, nightly
                     sent += 1
                 elif status == mailer.UNCLEAR:
                     unclear += 1
-                if progress is not None:
-                    progress.update(campaign_emails_sent=sent, campaign_emails_unclear=unclear)
                 else:
                     done[r["id"]].discard(st["n"])
                     lately[r["prospect_id"]].pop()
+                if progress is not None:
+                    progress.update(campaign_emails_sent=sent, campaign_emails_unclear=unclear)
             if more:
                 break
     return {"sent": sent, "unclear": unclear, "more": more, "email_enabled": True, "mailer": True}
