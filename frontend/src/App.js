@@ -96,6 +96,10 @@ const CustomerDetailPage = lazyPage(() => import("./pages/pro/CustomerDetailPage
 const AuftraegePage = lazyPage(() => import("./pages/pro/AuftraegePage"));
 const AnfragenPage = lazyPage(() => import("./pages/pro/anfragen/AnfragenPage"));
 const OwnerCatalogPage = lazyPage(() => import("./pages/owner/OwnerCatalogPage"), { preload: false });
+const KampagnenPage = lazyPage(() => import("./pages/owner/kampagnen/KampagnenPage"), { preload: false });
+const KampagneAktePage = lazyPage(() => import("./pages/owner/kampagnen/KampagneAktePage"), { preload: false });
+const VorlagenPage = lazyPage(() => import("./pages/owner/kampagnen/VorlagenPage"), { preload: false });
+const CampaignOpenPage = lazyPage(() => import("./pages/campaign/CampaignOpenPage"), { preload: false });
 
 const Loader = () => (
   <div className="min-h-screen bg-cream flex items-center justify-center" data-testid="app-loader">
@@ -165,6 +169,7 @@ function AppShell() {
        its own header and bottom bar. */
     (location.pathname.startsWith("/prospector") && !desktop) ||
     location.pathname.startsWith("/p/") ||
+    location.pathname.startsWith("/v/") ||
     location.pathname.startsWith("/sub/") ||
     location.pathname.startsWith("/accountant/") ||
     location.pathname.startsWith("/pay/") ||
@@ -502,6 +507,13 @@ function AppShell() {
             </ProtectedRoute>
           }
         />
+        {/* Kampagnen: letters, postcards and calls to Prospector businesses. Owner only. */}
+        <Route path="/owner/kampagnen" element={<ProtectedRoute roles={["admin"]}><KampagnenPage /></ProtectedRoute>} />
+        <Route path="/owner/kampagnen/vorlagen" element={<ProtectedRoute roles={["admin"]}><VorlagenPage /></ProtectedRoute>} />
+        <Route path="/owner/kampagnen/:id" element={<ProtectedRoute roles={["admin"]}><KampagneAktePage /></ProtectedRoute>} />
+        {/* The page a campaign letter opens: preview, call-back form, objection. Public. */}
+        <Route path="/v/:code" element={<CampaignOpenPage />} />
+        <Route path="/v/:code/stop" element={<CampaignOpenPage stop />} />
         {/* Admin */}
         <Route
           path="/admin"

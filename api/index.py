@@ -107,6 +107,8 @@ def _build_app():
         from routes.auth_routes import router as auth_router
         from routes.calc_routes import router as calc_router  # Wave E P01
         from routes.calculator_routes import router as calculator_router  # Anfragen-Rechner
+        from routes.campaign_routes import (public_router as campaign_public_router,
+                                            router as campaign_router)
         from routes.customer_routes import router as customer_router
         from routes.estimate_routes import router as estimate_router
         from routes.feedback_routes import (admin_router as feedback_admin_router,
@@ -155,7 +157,8 @@ def _build_app():
                   prospector_public_router,
                   feedback_router, feedback_admin_router, notification_router,
                   calc_router, owner_catalog_router,
-                  calculator_router, site_open_router):
+                  calculator_router, site_open_router,
+                  campaign_router, campaign_public_router):
             app.include_router(r, prefix="/api")
 
         from fastapi.responses import JSONResponse

@@ -550,6 +550,23 @@ async def purge_due(request: Request):
 
     await step("calculator_hits", calculator_hits_purge)
 
+    # Kampagnen: e-mail steps that came due (only to businesses with recorded
+    # consent, only with a mail provider). The owner's own visits to the
+    # campaign pages run the same, so this is the catch-up for quiet days.
+    async def campaign_tick():
+        from db import pg
+        if not await pg.fetchval("select to_regclass('campaigns') is not null"):
+            return {}
+        from routes import campaign_routes
+        res = await campaign_routes.tick()
+        # The salted address hash only serves the public form's hourly limit.
+        cleared = await pg.fetchval(
+            "with u as (update campaign_events set ip_hash = null where ip_hash is not null "
+            "and created_at < now() - interval '2 days' returning 1) select count(*) from u")
+        return {"campaign_emails_sent": res.get("sent", 0), "campaign_ip_hashes_cleared": cleared}
+
+    await step("campaign_tick", campaign_tick)
+
     # An account whose files could not be erased is retried tomorrow, but
     # today's run did not do its job for that person: that is a failure too.
     if out.get("postponed"):

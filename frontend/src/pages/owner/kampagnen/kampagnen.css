@@ -1,0 +1,830 @@
+/* Kampagnen (screens 26–29). The rules below the first block are the
+   prototype's own (v2 design, inhaber.css), scoped under .okamp; the
+   prototype's tokens are mapped onto the shell's --d-* tokens here. */
+.okamp {
+  --canvas: var(--d-canvas); --surface: var(--d-surface); --sunk: var(--d-sunk); --line: var(--d-line);
+  --line-strong: var(--d-line-strong); --ink: var(--d-ink); --ink-2: var(--d-ink-2);
+  --action: var(--d-action); --action-deep: var(--d-action-deep); --action-tint: var(--d-action-tint);
+  --now: var(--d-now); --on-amber: var(--d-on-amber); --warn: var(--d-warn); --warn-bg: var(--d-warn-bg);
+  --ok: var(--d-ok); --ok-bg: var(--d-ok-bg); --ok-fill: #4A8B3F; --bad: var(--d-bad); --bad-bg: var(--d-bad-bg);
+  --bad-fill: #C14655; --slate: #8A9BAA; --cream: #FDF3E3; --paper-2: #FFFBF3;
+  --r-s: var(--d-r-s); --r-m: var(--d-r-m); --r-l: var(--d-r-l);
+  --e2: 0 1px 2px rgba(26,58,82,.06), 0 12px 32px -12px rgba(26,58,82,.22);
+  --f-d: var(--d-f-d); --f-u: var(--d-f-u); --bw: 1px; --out: cubic-bezier(.2,.8,.2,1);
+  padding: 24px 32px 56px; color: var(--ink); font: 400 14px/20px var(--f-u);
+}
+@media (max-width: 1360px) { .okamp { padding: 22px 24px 48px; } }
+@media (max-width: 767px) { .okamp { padding: 16px 12px 96px; } }
+.okamp h1, .okamp h3, .okamp h4 { margin: 0; font-family: var(--f-d); }
+.okamp p { margin: 0; }
+.okamp button { font-family: inherit; }
+.okamp .num, .okamp .m {font-variant-numeric:tabular-nums lining-nums}
+.okamp .docno {font-weight:500;font-variant-numeric:tabular-nums slashed-zero}
+.okamp .meta {font-size:13px;line-height:18px;color:var(--ink-2)}
+.okamp .cap {font-size:12px;line-height:16px;color:var(--ink-2)}
+.okamp .num, .okamp .m {font-variant-numeric:tabular-nums lining-nums}
+.okamp .docno {font-weight:500;font-variant-numeric:tabular-nums slashed-zero}
+.okamp .meta {font-size:13px;line-height:18px;color:var(--ink-2)}
+.okamp .cap {font-size:12px;line-height:16px;color:var(--ink-2)}
+.okamp .hero {font:700 40px/44px var(--f-d);letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
+.okamp svg.i {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.okamp svg.s16 {width:16px;height:16px}
+.okamp .btn {display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:var(--r-m);font:600 14px/1 var(--f-u);border:var(--bw) solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform 120ms var(--out),background 220ms var(--out)}
+.okamp .btn:active {transform:scale(.98)}
+.okamp .btn:focus-visible, .okamp .iconbtn:focus-visible, .okamp a:focus-visible, .okamp input:focus-visible, .okamp select:focus-visible, .okamp textarea:focus-visible {outline:2px solid var(--action);outline-offset:2px}
+.okamp .btn.primary {background:var(--action);color:#fff}
+.okamp .btn.primary:hover {background:var(--action-deep)}
+.okamp .btn.secondary {background:var(--surface);border-color:var(--line-strong);color:var(--ink)}
+.okamp .btn.secondary:hover {background:var(--sunk)}
+.okamp .btn.quiet {background:transparent;color:var(--action);padding:0 8px}
+.okamp .btn.now {background:var(--now);color:var(--on-amber)}
+.okamp .btn.sm {height:32px;font-size:13px;padding:0 12px}
+.okamp .btn.block {width:100%}
+.okamp .btn[disabled] {background:var(--sunk);color:var(--ink-2);border-color:var(--line);cursor:not-allowed}
+.okamp .iconbtn {position:relative;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:var(--r-m);border:0;background:transparent;color:var(--ink);cursor:pointer}
+.okamp .iconbtn:hover {background:var(--sunk)}
+.okamp .tag {display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:var(--r-s);font:600 12px/16px var(--f-u);white-space:nowrap;vertical-align:middle}
+.okamp .tag svg.i {width:14px;height:14px;stroke-width:2}
+.okamp .t-neutral {background:var(--sunk);color:var(--ink)}
+.okamp .t-info {background:var(--action-tint);color:var(--action-deep)}
+.okamp .t-progress {background:var(--warn-bg);color:var(--warn)}
+.okamp .t-ok {background:var(--ok-bg);color:var(--ok)}
+.okamp .t-bad {background:var(--bad-bg);color:var(--bad)}
+.okamp .t-now {background:var(--now);color:var(--on-amber)}
+.okamp .ico-box {width:40px;height:40px;border-radius:var(--r-m);display:grid;place-items:center;background:var(--sunk);color:var(--ink);flex:none}
+.okamp .sec {display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:24px 0 8px}
+.okamp .sec:first-child {margin-top:0}
+.okamp .sec .sl {display:flex;align-items:center;gap:8px}
+.okamp .cnt {font:600 12px/16px var(--f-u);color:var(--ink-2);background:var(--sunk);border-radius:var(--r-s);padding:1px 6px}
+.okamp .input {height:40px;border:var(--bw) solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);padding:0 12px;font:500 14px/1 var(--f-u);color:var(--ink);display:flex;align-items:center;gap:8px}
+.okamp .input input {border:0;outline:0;background:transparent;font:inherit;color:inherit;width:100%;min-width:0}
+.okamp .input .unit {color:var(--ink-2);font-weight:500;flex:none}
+.okamp .hint {font-size:12px;line-height:16px;color:var(--ink-2)}
+.okamp .check {display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px;line-height:20px}
+.okamp .check input {appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid var(--line-strong);border-radius:var(--r-s);background:var(--surface);display:grid;place-items:center;cursor:pointer}
+.okamp .check input:checked {background:var(--action);border-color:var(--action)}
+.okamp .check input:checked::after {content:'';width:10px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.okamp .seg {display:inline-flex;background:var(--sunk);border-radius:var(--r-m);padding:3px;gap:2px}
+.okamp .seg button {border:0;background:transparent;height:34px;padding:0 12px;border-radius:8px;font:600 13px/1 var(--f-u);color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.okamp .seg button.on {background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(26,58,82,.12)}
+.okamp .seg button .cnt {background:transparent;padding:0}
+.okamp .chain {display:flex;list-style:none;margin:0;padding:0;counter-reset:s}
+.okamp .chain li {flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;font:500 12px/16px var(--f-u);color:var(--ink-2);text-align:center}
+.okamp .chain li::before {content:'';position:absolute;top:10px;right:50%;width:100%;height:2px;background:var(--line-strong)}
+.okamp .chain li:first-child::before {display:none}
+.okamp .chain .dot {width:22px;height:22px;border-radius:50%;background:var(--surface);border:2px solid var(--line-strong);position:relative;z-index:1;display:grid;place-items:center;color:#fff}
+.okamp .chain .dot svg {width:13px;height:13px;stroke-width:3}
+.okamp .chain li.done .dot {background:var(--ok-fill);border-color:var(--ok-fill)}
+.okamp .chain small {display:block;font-weight:500;color:var(--ink-2)}
+.okamp .chain a {color:inherit;text-decoration:none;display:contents}
+.okamp .rule {display:flex;gap:10px;padding:12px;border-radius:var(--r-m);background:var(--sunk);font-size:13px;line-height:18px}
+.okamp .rule.bad {background:var(--bad-bg);color:#6F2430}
+.okamp .rule.ok {background:var(--ok-bg);color:#284B22}
+.okamp .rule.info {background:var(--action-tint);color:var(--action-deep)}
+.okamp .rule.warn {background:var(--warn-bg);color:#5E3D0A}
+.okamp .rule svg.i {margin-top:-1px}
+.okamp .tbl {width:100%;border-collapse:separate;border-spacing:0;background:var(--surface)}
+.okamp .tbl th {position:sticky;top:0;background:var(--sunk);font:600 12px/16px var(--f-u);color:var(--ink-2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+.okamp .tbl td {padding:0 12px;height:44px;border-bottom:1px solid var(--line);font-size:14px;white-space:nowrap}
+.okamp .tbl tr:hover td {background:#FBF3E4}
+.okamp .tbl tr.sel td {background:var(--action-tint)}
+.okamp .tbl tr.sel td:first-child {box-shadow:inset 3px 0 0 var(--action)}
+.okamp .tbl td.wrap {white-space:normal;padding-top:8px;padding-bottom:8px;line-height:18px}
+.okamp .tbl .r {text-align:right;font-variant-numeric:tabular-nums lining-nums}
+.okamp .tbl-wrap {border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;overflow-x:auto;background:var(--surface)}
+.okamp .page-h {display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.okamp .page-h .meta {margin-bottom:4px}
+.okamp .ph-actions {display:flex;gap:8px;flex-wrap:wrap}
+.okamp .page-h {margin-bottom:16px}
+.okamp .page-h h1 {font-size:28px;line-height:34px}
+.okamp .box {border:1px solid var(--line);border-radius:var(--r-l);padding:16px 18px;background:var(--surface)}
+.okamp .box h4 {font:600 13px/18px var(--f-u);color:var(--ink-2);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.okamp .crumbline {display:flex;align-items:center;gap:6px;font:600 13px/18px var(--f-u);color:var(--action);text-decoration:none;margin-bottom:6px}
+.okamp .crumbline span {color:var(--ink-2);font-weight:500}
+.okamp .next .btn.p {background:#FDF3E3;color:var(--action-deep);border:0}
+.okamp .next .btn.p:hover {background:#fff}
+.okamp .chips {display:flex;flex-wrap:wrap;gap:6px}
+.okamp .smp-tag {display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:5px;background:var(--warn-bg);color:var(--warn);font:600 11px/18px var(--f-u);vertical-align:1px;white-space:nowrap}
+.okamp .vstrip {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:60px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.okamp .vs {display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 18px;border-left:1px solid var(--line);min-width:0}
+.okamp .vs:first-child {border-left:0}
+.okamp .vs .l {font:600 12px/16px var(--f-u);color:var(--ink-2);display:flex;gap:5px;align-items:center;white-space:nowrap}
+.okamp .vs .l svg.i {width:13px;height:13px;stroke-width:2}
+.okamp .vs .v {display:flex;align-items:baseline;gap:8px;white-space:nowrap;min-width:0}
+.okamp .vs .v b {font:600 20px/26px var(--f-d);letter-spacing:-.01em;font-variant-numeric:tabular-nums lining-nums;flex:none}
+.okamp .vs .v span {font-size:12px;line-height:16px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.okamp .vs.warn .v b {color:var(--warn)}
+.okamp .vs.bad .v b {color:var(--bad)}
+.okamp .vs.ok .v b {color:var(--ok)}
+.okamp .seg.sm {padding:2px}
+.okamp .seg.sm button {height:28px;padding:0 10px;font-size:12.5px}
+.okamp .seg.sm button .cnt {font-size:11.5px;color:var(--ink-2)}
+.okamp .seg.full {display:flex;width:100%}
+.okamp .seg.full button {flex:1;justify-content:center}
+.okamp .grp-h {display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px 6px;font:600 11px/16px var(--f-u);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);background:#FFFBF3;border-bottom:1px solid var(--line)}
+.okamp .grp-h span {text-transform:none;letter-spacing:0;font-weight:500;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.okamp .box {border:1px solid var(--line);border-radius:var(--r-l);padding:14px 16px;background:var(--surface)}
+.okamp .box h4 {font:600 13px/18px var(--f-u);color:var(--ink-2);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.okamp .vsteps {list-style:none;margin:0;padding:0}
+.okamp .vsteps li {display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 12px;position:relative;padding:0 0 10px;min-height:38px}
+.okamp .vsteps li::before {content:'';position:absolute;left:10px;top:22px;bottom:-2px;width:2px;background:var(--line)}
+.okamp .vsteps li.done::before {background:var(--ok-fill)}
+.okamp .vsteps li:last-child {padding-bottom:0;min-height:0}
+.okamp .vsteps li:last-child::before {display:none}
+.okamp .vsteps .d {width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line-strong);background:#fff;position:relative;z-index:1;color:#fff}
+.okamp .vsteps .d svg {width:12px;height:12px;stroke-width:3}
+.okamp .vsteps li.done .d {background:var(--ok-fill);border-color:var(--ok-fill)}
+.okamp .vsteps li.now .d {background:var(--now);border-color:var(--now)}
+.okamp .vsteps li.now .d::after {content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--now);opacity:.45}
+.okamp .vsteps .n {min-width:0}
+.okamp .vsteps .n b {display:block;font:600 13.5px/20px var(--f-u)}
+.okamp .vsteps .n small {display:block;font-size:12px;line-height:16px;color:var(--ink-2)}
+.okamp .vsteps li.now .n b {font-weight:700}
+.okamp .vsteps li.now .n small {color:var(--warn);font-weight:600}
+.okamp .vsteps .w {font-size:12px;line-height:20px;color:var(--ink-2);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.okamp .vsteps li.now .w {color:var(--ink);font-weight:600}
+.okamp .vsteps .sub {grid-column:2/4;margin-top:6px}
+.okamp .crumbline {margin-bottom:2px}
+.okamp .lockchip {display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:5px;background:var(--sunk);color:var(--ink-2);font:600 11.5px/16px var(--f-u);white-space:nowrap}
+.okamp .lockchip svg.i {width:12px;height:12px;stroke-width:2.2}
+.okamp .lockchip.ok {background:var(--ok-bg);color:var(--ok)}
+.okamp .lockchip.bad {background:var(--bad-bg);color:var(--bad)}
+.okamp .lockchip.warn {background:var(--warn-bg);color:var(--warn)}
+.okamp .lockchip.info {background:var(--action-tint);color:var(--action-deep)}
+.okamp code.var {display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:5px;background:#EAF1F3;color:var(--action-deep);font:600 11.5px/20px ui-monospace,'SF Mono',Menlo,Consolas,monospace;white-space:nowrap;border:1px solid #C9DCE2}
+.okamp code.var i {font-style:normal;color:var(--ink-2);font-weight:500}
+.okamp code.var.warn {background:var(--warn-bg);border-color:#EBCB8F;color:var(--warn)}
+.okamp .rec {display:inline-flex;align-items:center;gap:3px;font:600 11.5px/16px var(--f-u);color:var(--on-amber);background:#FCE3B3;padding:1px 6px;border-radius:5px}
+.okamp .rec svg.i {width:12px;height:12px;stroke-width:2.2}
+.okamp .f3 {display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.okamp .fld {display:flex;flex-direction:column;gap:4px;min-width:0}
+.okamp .fld>label, .okamp .fld>.lb {font:600 12px/16px var(--f-u);color:var(--ink-2)}
+.okamp .fld .input {height:36px;padding:0 10px}
+.okamp .fld .input b {font:700 16px/1 var(--f-d)}
+.okamp .fld .hint {font-size:11.5px;line-height:15px}
+.okamp .sel2 {height:36px;border:1px solid var(--line-strong);border-radius:var(--r-m);background:var(--surface);padding:0 10px;font:500 13.5px/1 var(--f-u);color:var(--ink);display:flex;align-items:center;gap:8px;justify-content:space-between;white-space:nowrap;overflow:hidden}
+.okamp .sel2 svg.i {width:15px;height:15px;color:var(--ink-2)}
+.okamp .txtbox {border:1px solid var(--line-strong);border-radius:var(--r-m);padding:9px 11px;font-size:13px;line-height:19px;background:#fff;min-height:84px;outline:none}
+.okamp .txtbox:focus {border-color:var(--action);box-shadow:0 0 0 3px var(--action-tint)}
+.okamp .costs {border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden}
+.okamp .costs .cr {display:flex;justify-content:space-between;gap:12px;padding:6px 10px;font-size:13px;line-height:18px;border-top:1px solid var(--line)}
+.okamp .costs .cr:first-child {border-top:0}
+.okamp .costs .cr span:last-child {white-space:nowrap;font-variant-numeric:tabular-nums}
+.okamp .costs .cr.sub {color:var(--ink-2);font-size:12.5px}
+.okamp .costs .cr.m {background:var(--ok-bg);color:#284B22;font-weight:700}
+.okamp .costs .cr.h {background:var(--sunk);font:600 12px/16px var(--f-u);color:var(--ink-2)}
+.okamp .scale {position:relative;height:40px;margin-top:8px}
+.okamp .scale .ax {position:absolute;left:0;right:0;top:14px;height:8px;border-radius:4px;background:var(--sunk)}
+.okamp .scale .bd {position:absolute;top:14px;height:8px;border-radius:4px}
+.okamp .scale .bd.lo {background:#C9DCE2}
+.okamp .scale .bd.ty {background:#9DC0CA}
+.okamp .scale .me {position:absolute;top:6px;width:3px;height:24px;margin-left:-1px;border-radius:2px;background:var(--now)}
+.okamp .scale .me b {position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font:700 11.5px/16px var(--f-u);color:var(--on-amber);background:#FCE3B3;border-radius:4px;padding:0 5px;white-space:nowrap}
+.okamp .scale .tk {position:absolute;top:26px;font-size:10.5px;line-height:14px;color:var(--ink-2);transform:translateX(-50%);white-space:nowrap}
+.okamp .mf {grid-column:1/3;display:flex;align-items:center;gap:2px;margin-top:5px;font:600 12px/16px var(--f-u);font-variant-numeric:tabular-nums;color:var(--ink)}
+.okamp .mf span {display:inline-flex;align-items:center;gap:2px}
+.okamp .mf span+span::before {content:'›';color:var(--line-strong);margin:0 4px;font-weight:500}
+.okamp .mf em {font-style:normal;color:var(--ink-2);font-weight:500;margin-left:2px}
+.okamp .dhead {display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.okamp .dhead h2 {font:700 23px/29px var(--f-d);letter-spacing:-.02em;margin-top:6px}
+.okamp .dhead .meta {margin-top:3px}
+.okamp .dhead .ph-actions {display:flex;gap:8px;flex:none}
+.okamp .ed {border:1px solid var(--line-strong);border-radius:var(--r-m);background:#fff;overflow:hidden}
+.okamp .ed .tb {display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line);background:#FFFCF6}
+.okamp .ed .tb code.var {cursor:pointer;height:20px;font-size:11px}
+.okamp .ed .tb code.var:hover {background:#D9E7EB}
+.okamp .ed .tx {padding:9px 11px;font-size:12.5px;line-height:19px;max-height:178px;overflow-y:auto;white-space:pre-wrap;scrollbar-width:thin;outline:none}
+.okamp .ed .tx .tk {display:inline;padding:1px 4px;border-radius:4px;background:#EAF1F3;color:var(--action-deep);font:600 11.5px/17px ui-monospace,'SF Mono',Menlo,Consolas,monospace;box-shadow:inset 0 0 0 1px #C9DCE2;white-space:nowrap}
+.okamp .ed .tx .tk i {font-style:normal;color:var(--ink-2);font-weight:500}
+.okamp .ed .tx .tk.w {background:var(--warn-bg);color:var(--warn);box-shadow:inset 0 0 0 1px #EBCB8F}
+.okamp .ed .ft {display:flex;justify-content:space-between;padding:5px 10px;border-top:1px solid var(--line);font-size:11.5px;line-height:16px;color:var(--ink-2);background:#FFFCF6}
+.okamp .vtab {width:100%;border-collapse:collapse;font-size:12px;line-height:16px;margin-top:8px}
+.okamp .vtab th {font:600 11px/14px var(--f-u);color:var(--ink-2);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line-strong);background:var(--sunk)}
+.okamp .vtab td {padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.okamp .vtab td.st {text-align:right}
+.okamp .vtab svg.i {width:14px;height:14px}
+.okamp .rsw {display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;height:30px;padding:0 2px;font:600 12px/1 var(--f-u)}
+.okamp .rsw button {border:0;background:none;width:24px;height:26px;border-radius:6px;cursor:pointer;display:grid;place-items:center;color:var(--ink-2)}
+.okamp .rsw button:hover {background:var(--sunk)}
+.okamp .rsw button svg.i {width:14px;height:14px}
+.okamp .rsw span {padding:0 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.okamp .rsw .flip {transform:scaleX(-1)}
+.okamp .a4 {background:#fff;border:1px solid var(--line);border-radius:4px;aspect-ratio:210/297;padding:6.5% 7.5% 5%;position:relative;box-shadow:0 1px 2px rgba(26,58,82,.06),0 10px 24px -14px rgba(26,58,82,.35);font-size:9.6px;line-height:13.4px;color:#1d2b36;overflow:hidden;display:flex;flex-direction:column}
+.okamp .a4 .lhd {display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:6px;border-bottom:1.5px solid var(--ink)}
+.okamp .a4 .lhd b {font:700 11.5px/14px var(--f-d);color:var(--ink)}
+.okamp .a4 .lhd small {display:block;font-size:7.6px;line-height:10px;color:var(--ink-2)}
+.okamp .a4 .win {display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 0 9px}
+.okamp .a4 .win .ret {font-size:6.8px;line-height:9px;color:var(--ink-2);border-bottom:.5px solid var(--line-strong);margin-bottom:3px;white-space:nowrap}
+.okamp .a4 .win .ad {font-size:9.6px;line-height:12.6px}
+.okamp .a4 .win .fx {text-align:right;font-size:8px;line-height:11px;color:var(--ink-2)}
+.okamp .a4 .win .fx b {color:#1d2b36;font-weight:600}
+.okamp .a4 .sub {font:700 10.6px/14px var(--f-u);margin-bottom:6px}
+.okamp .a4 p {margin:0 0 5.5px}
+.okamp .a4 .hv {background:#E1EEF1;border-radius:2px;padding:0 1.5px;box-shadow:0 0 0 .5px #B8D2D9}
+.okamp .a4 .hv.w {background:#FBE7BF;box-shadow:0 0 0 .5px #E3B967}
+.okamp .a4 .qrrow {display:flex;gap:9px;align-items:center;margin:3px 0 6px;padding:5px 7px;border:1px solid var(--line);border-radius:4px;background:#FCFAF6}
+.okamp .a4 .qrrow svg.qr {width:46px;height:46px;flex:none}
+.okamp .a4 .qrrow b {display:block;font-size:9.6px}
+.okamp .a4 .qrrow span {font-size:8.4px;line-height:11px;color:var(--ink-2)}
+.okamp .a4 .priv {margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:6.9px;line-height:9.2px;color:#33414c}
+.okamp .a4 .priv div {border:.8px solid var(--action);border-radius:3px;padding:4px 5px 4px;position:relative}
+.okamp .a4 .priv div.w21 {border-color:var(--ink)}
+.okamp .a4 .priv em {display:flex;align-items:center;gap:3px;font-style:normal;font-weight:700;font-size:7.2px;color:var(--action-deep);margin-bottom:2px}
+.okamp .a4 .priv div.w21 em {color:var(--ink)}
+.okamp .a4 .priv em svg {width:8px;height:8px;stroke-width:2.6}
+.okamp .a4 .foot {display:flex;justify-content:space-between;font-size:6.6px;line-height:9px;color:var(--ink-2);border-top:.5px solid var(--line);padding-top:3px;margin-top:6px}
+.okamp .site {width:600px;font:400 13px/19px var(--f-u);color:#22303a;background:#fff}
+.okamp .site .sn {display:flex;align-items:center;gap:10px;padding:14px 26px;border-bottom:1px solid #eee}
+.okamp .site .sl {width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;font:700 12px/1 var(--f-d)}
+.okamp .site .sn b {font:700 15px/18px var(--f-d)}
+.okamp .site .sn nav {margin-left:auto;display:flex;gap:16px;font-size:12px;color:#55626c}
+.okamp .site .sn .call {height:28px;padding:0 12px;border-radius:6px;color:#fff;font:600 12px/28px var(--f-u)}
+.okamp .site .hero {display:grid;grid-template-columns:1.15fr .85fr;gap:18px;padding:28px 26px 26px;position:relative;overflow:hidden}
+.okamp .site .hero h1 {font:800 30px/33px var(--f-d);letter-spacing:-.02em;color:#1c2a33}
+.okamp .site .hero p {margin-top:10px;font-size:13.5px;line-height:20px;color:#4b5963}
+.okamp .site .hero .bt {display:flex;gap:8px;margin-top:16px}
+.okamp .site .hero .bt span {height:36px;padding:0 14px;border-radius:7px;font:600 13px/36px var(--f-u)}
+.okamp .site .hero .bt .b2 {border:1.5px solid #c9ced3;color:#22303a}
+.okamp .site .rate {display:flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;color:#55626c}
+.okamp .site .rate i {color:#E6A019;font-style:normal;letter-spacing:1px}
+.okamp .site .art {position:relative;min-height:190px}
+.okamp .site .art .w1 {position:absolute;inset:8px 0 18px 20px;border-radius:10px}
+.okamp .site .art .w2 {position:absolute;left:0;top:40px;width:58%;bottom:0;border-radius:10px;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 10px,transparent 10px 22px)}
+.okamp .site .art .sw {position:absolute;right:12px;top:22px;display:flex;flex-direction:column;gap:5px}
+.okamp .site .art .sw i {display:block;width:46px;height:16px;border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.okamp .site .art .rl {position:absolute;left:42%;top:56%;width:76px;height:26px;border-radius:13px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.okamp .site .art .rl::after {content:'';position:absolute;left:34px;top:24px;width:6px;height:44px;border-radius:3px;background:#38434b}
+.okamp .site .sec {padding:18px 26px;border-top:1px solid #eee}
+.okamp .site .sec h2 {font:700 17px/22px var(--f-d);margin-bottom:10px}
+.okamp .site .svc {display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.okamp .site .svc div {border:1px solid #e6e8ea;border-radius:8px;padding:10px;font-size:12px;line-height:16px}
+.okamp .site .svc div b {display:block;font-size:12.5px;margin:6px 0 2px}
+.okamp .site .svc div span {display:block;width:22px;height:22px;border-radius:6px}
+.okamp .site .calc {display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;border-radius:10px;padding:14px}
+.okamp .site .calc .f {display:flex;flex-direction:column;gap:6px}
+.okamp .site .calc .f div {height:30px;border-radius:6px;background:#fff;border:1px solid #d9dde0;font-size:12px;line-height:30px;padding:0 10px;color:#33414b}
+.okamp .site .calc .res {text-align:center;background:#fff;border-radius:8px;padding:12px}
+.okamp .site .calc .res b {display:block;font:800 24px/28px var(--f-d)}
+.okamp .site .calc .res small {font-size:11px;color:#6b7780}
+.okamp .site .form {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.okamp .site .form div.in {height:30px;border-radius:6px;border:1px solid #d9dde0;font-size:12px;line-height:30px;padding:0 10px;color:#8a949c}
+.okamp .site .form .cons {grid-column:1/3;display:flex;gap:8px;font-size:11.5px;line-height:16px;color:#3f4c55;align-items:flex-start}
+.okamp .site .form .cons i {width:14px;height:14px;border:1.5px solid #9aa4ab;border-radius:3px;flex:none;margin-top:1px}
+.okamp .site .form .sbm {grid-column:1/3;height:34px;border-radius:7px;color:#fff;font:600 13px/34px var(--f-u);text-align:center}
+.okamp .site .sfoot {padding:12px 26px;font-size:11px;color:#7b868e;background:#f6f6f4;display:flex;justify-content:space-between}
+.okamp .site .demo-rib {position:absolute;top:10px;right:-34px;transform:rotate(35deg);background:#1A3A52;color:#fff;font:700 10px/18px var(--f-u);padding:0 40px;letter-spacing:.06em}
+.okamp .lockbox {border:1px solid var(--line);border-radius:var(--r-m);padding:10px 12px;background:#FBFDFE;font-size:12px;line-height:17px;position:relative}
+.okamp .lockbox+.lockbox {margin-top:8px}
+.okamp .lockbox .lt {display:flex;align-items:center;gap:6px;font:600 12.5px/18px var(--f-u);margin-bottom:4px;color:var(--action-deep)}
+.okamp .lockbox .lt svg.i {width:14px;height:14px}
+.okamp .lockbox .lt .lockchip {margin-left:auto}
+.okamp .quote {border-left:3px solid var(--ok-fill);background:var(--ok-bg);border-radius:0 8px 8px 0;padding:6px 9px;font-size:12px;line-height:16px;color:#284B22}
+.okamp .quote small {display:block;color:#4C6B45;margin-top:3px;font-size:11px}
+.okamp .g29 {display:grid;grid-template-columns:440px minmax(0,1fr);gap:16px;align-items:start}
+.okamp .vli {display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 12px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.okamp .vli:hover {background:#FCF6EA}
+.okamp .vli.sel {background:#EEF4F6}
+.okamp .vli.sel::before {content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--action)}
+.okamp .vli .ico-box {width:34px;height:34px;grid-row:1/4}
+.okamp .vli .ico-box svg.i {width:17px;height:17px}
+.okamp .vli .t1 {display:flex;align-items:center;gap:6px;min-width:0}
+.okamp .vli .t1 b {font:600 14px/19px var(--f-u);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.okamp .vli .t1 .tag {height:20px;font-size:11px;padding:0 6px;flex:none}
+.okamp .vli .pp {font-size:12.5px;line-height:17px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.okamp .vli .ab {display:flex;align-items:center;gap:6px;font-size:12px;line-height:16px;color:var(--ink);margin-top:2px;min-width:0}
+.okamp .vli .ab svg.i {width:13px;height:13px;color:var(--ink-2);flex:none}
+.okamp .vli .ab span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.okamp .vdet {background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:18px 22px}
+.okamp .abx {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.okamp .vdet .dhead h2 {font-size:22px;line-height:28px}
+.okamp .vdet .dhead .ph-actions .btn {height:34px;font-size:13px;padding:0 12px}
+.okamp .abv {border:1px solid var(--line);border-radius:var(--r-m);padding:10px 12px}
+.okamp .abv.win {border-color:#9DC0CA;background:#F3F8F9}
+.okamp .abv .h {display:flex;align-items:center;gap:6px;font:600 13px/18px var(--f-u);margin-bottom:6px}
+.okamp .abv .h .tag {height:20px;font-size:11px}
+.okamp .abr {display:grid;grid-template-columns:128px minmax(0,1fr) 112px;gap:8px;align-items:center;font-size:12px;line-height:16px;margin-top:5px}
+.okamp .abr .tr {height:10px;border-radius:5px;background:var(--sunk);overflow:hidden}
+.okamp .abr .tr i {display:block;height:100%;background:var(--action)}
+.okamp .abr .nm {text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.okamp .tplprev {border:1px solid var(--line);border-radius:var(--r-m);background:#fff;padding:12px 14px;font-size:12.5px;line-height:19px;white-space:pre-wrap;max-height:212px;overflow:auto;scrollbar-width:thin}
+.okamp .tplprev .tk {padding:1px 4px;border-radius:4px;background:#EAF1F3;color:var(--action-deep);font:600 11.5px/17px ui-monospace,'SF Mono',Menlo,Consolas,monospace;box-shadow:inset 0 0 0 1px #C9DCE2;white-space:nowrap}
+.okamp .tplprev .tk i {font-style:normal;color:var(--ink-2);font-weight:500}
+@media (max-width:1360px) {
+  .okamp .vs {padding:0 14px}
+  .okamp .vs .v b {font-size:18px}
+  .okamp .g29 {grid-template-columns:380px minmax(0,1fr)}
+}
+.okamp .vgrid {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.okamp .abwrap {margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.okamp .site .sec {display:block;margin:0;align-items:initial}
+.okamp .site .hero {font:400 13px/19px var(--f-u);letter-spacing:0;font-variant-numeric:normal}
+.okamp .site .hero .bt span {white-space:nowrap}
+.okamp .site .sn nav span {white-space:nowrap}
+.okamp .vdet .dhead {display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:0}
+.okamp .vdet .dhead>div:first-child {display:contents}
+.okamp .vdet .dhead>div:first-child>div {grid-column:1;grid-row:1;align-self:center}
+.okamp .vdet .dhead .ph-actions {grid-column:2;grid-row:1}
+.okamp .vdet .dhead h2, .okamp .vdet .dhead p {grid-column:1/-1}
+.okamp .page-h .meta .smp-tag {margin-left:2px}
+.okamp .vstrip.s5 {grid-template-columns:repeat(5,minmax(0,1fr))}
+.okamp .c26 {display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start}
+.okamp .c26t {display:flex;flex-direction:column}
+.okamp .tbar {display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.okamp .ctbl {table-layout:fixed}
+.okamp .ctbl col.w-st {width:112px}
+.okamp .ctbl col.w-dt {width:94px}
+.okamp .ctbl col.w-n {width:66px}
+.okamp .ctbl col.w-c {width:98px}
+.okamp .ctbl td {height:58px;font-size:13.5px}
+.okamp .ctbl td b {font-weight:600}
+.okamp .ctbl td .sub {display:block;font-size:12px;line-height:16px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.okamp .ctbl td:first-child {overflow:hidden;text-overflow:ellipsis}
+.okamp .ctbl td .tag {height:21px;font-size:11.5px;padding:0 7px}
+.okamp .ctbl .mut {color:var(--ink-2)}
+.okamp .ctbl tbody tr {cursor:pointer;outline:none}
+.okamp .ctbl tbody tr:focus-visible td {box-shadow:inset 0 2px 0 var(--action),inset 0 -2px 0 var(--action)}
+.okamp .ctbl tfoot td {background:#FFF8EC;font-weight:600;border-bottom:0;border-top:1px solid var(--line-strong);height:44px;font-variant-numeric:tabular-nums}
+.okamp .ctbl tfoot td b {font-weight:700}
+.okamp .tnote {padding:9px 14px;border-top:1px solid var(--line);background:#FFFCF6;margin:0}
+.okamp .cpan {position:sticky;top:80px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;display:flex;flex-direction:column;max-height:max(calc(100vh - 250px),520px)}
+.okamp .cp-h {padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+.okamp .cp-h .tg {display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.okamp .cp-h h3 {font:700 20px/26px var(--f-d);letter-spacing:-.015em;margin-top:8px}
+.okamp .cp-h .meta {margin:2px 0 0}
+.okamp .cp-b {padding:14px 18px;overflow-y:auto;flex:1;scrollbar-width:thin}
+.okamp .sl {display:flex;align-items:baseline;justify-content:space-between;gap:8px;white-space:nowrap;font:600 13px/18px var(--f-u);color:var(--ink);margin-bottom:8px}
+.okamp .sl .cap {margin:0;font-weight:500;white-space:normal;text-align:right}
+.okamp .cfun {display:flex;flex-direction:column;gap:7px}
+.okamp .cf {display:grid;grid-template-columns:96px minmax(0,1fr) 86px;gap:10px;align-items:center;font-size:13px;line-height:18px}
+.okamp .cf .lb {white-space:nowrap}
+.okamp .cf .tr {height:12px;border-radius:4px;background:var(--sunk);overflow:hidden}
+.okamp .cf .tr i {display:block;height:100%;border-radius:4px;background:var(--action)}
+.okamp .cf .nm {text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.okamp .cf .nm b {font:700 15px/18px var(--f-d)}
+.okamp .cf .nm small {font-size:11.5px;color:var(--ink-2);margin-left:5px}
+.okamp .cneg {display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:12px;line-height:16px;color:var(--ink-2)}
+.okamp .cnext li {min-height:42px}
+.okamp .cp-f {padding:12px 18px 12px;border-top:1px solid var(--line);background:#FFFCF6}
+.okamp .cp-f .btn {height:42px}
+@media (max-width:1360px) {
+  .okamp .c26 {grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+  .okamp .ctbl col.w-st {width:98px}
+  .okamp .ctbl col.w-dt {width:82px}
+  .okamp .ctbl col.w-n {width:58px}
+  .okamp .ctbl col.w-c {width:86px}
+  .okamp .ctbl th {font-size:11.5px;padding-left:5px;padding-right:5px}
+  .okamp .cf {grid-template-columns:84px minmax(0,1fr) 76px;gap:8px}
+  .okamp .ctbl td, .okamp .ctbl th {padding-left:8px;padding-right:8px}
+  .okamp .ctbl td {font-size:13px}
+  .okamp .cf {grid-template-columns:88px minmax(0,1fr) 78px}
+  .okamp .vstrip.s5 .vs {padding:0 14px}
+}
+.okamp .page-h .meta a {color:var(--action);font-weight:600;text-decoration:none}
+.okamp .rt2 {table-layout:fixed}
+.okamp .rt2 col.w-st {width:150px}
+.okamp .rt2 col.w-de {width:56px}
+.okamp .rt2 col.w-ls {width:33%}
+.okamp .rt2 td {height:50px;overflow:hidden;text-overflow:ellipsis}
+.okamp .rt2 td b {font-weight:600}
+.okamp .rt2 td .sub {display:block;font-size:12px;line-height:16px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.okamp .rt2 td .dt {font-weight:500;font-variant-numeric:tabular-nums}
+.okamp .rt2 td .tag {height:20px;font-size:11.5px;padding:0 7px}
+.okamp .rt2 tbody tr {cursor:pointer;outline:none}
+.okamp .rt2 .mut {color:var(--ink-2)}
+.okamp .rt2 .cons {display:inline-flex;gap:4px}
+.okamp .rt2 .cons svg.i {width:15px;height:15px}
+.okamp .rt2 .cons .ok {color:var(--ok)}
+.okamp .tnote svg.i {width:12px;height:12px;vertical-align:-1px}
+.okamp .tpad {padding:16px 18px 18px}
+.okamp .thumb {display:block;border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden;text-decoration:none;color:inherit;background:#fff;transition:box-shadow 160ms var(--out)}
+.okamp .thumb:hover {box-shadow:var(--e2)}
+.okamp .thumb .bb {display:flex;align-items:center;gap:4px;height:22px;padding:0 8px;background:#F1E7D6;border-bottom:1px solid var(--line)}
+.okamp .thumb .bb i {width:6px;height:6px;border-radius:50%;background:#D6C6A8}
+.okamp .thumb .bb .url {display:flex;align-items:center;gap:3px;margin-left:6px;font:600 10.5px/1 var(--f-u);color:var(--ink-2)}
+.okamp .thumb .bb .url svg.i {width:10px;height:10px}
+.okamp .thumb .vp {display:block;height:150px;overflow:hidden;pointer-events:none}
+.okamp .thumb .vp .site {width:600px}
+.okamp .tl2 li {min-height:34px;padding-bottom:6px}
+.okamp .tl2 .n b {font-size:13px;line-height:18px}
+.okamp .tl2 .n small {font-size:11.5px;line-height:15px}
+.okamp .tl2 .quote {margin-top:4px}
+.okamp .pkw {position:relative}
+.okamp .pkw .btn.primary {height:40px}
+@media (max-width:1360px) {
+  .okamp .rt2 col.w-st {width:136px}
+  .okamp .rt2 col.w-de {width:48px}
+  .okamp .rt2 col.w-ls {width:32%}
+  .okamp .rt2 td, .okamp .rt2 th {padding-left:8px;padding-right:8px}
+  .okamp .tbar .seg.sm button {padding:0 8px}
+}
+.okamp .vli .ico-box {grid-row:1/3}
+.okamp .tnum {font-variant-numeric:tabular-nums lining-nums}
+.okamp .wtx {color:var(--warn);font-weight:600}
+.okamp .mut {color:var(--ink-2)}
+.okamp .akh {display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:14px}
+.okamp .akh-t {min-width:0}
+.okamp .akh .tg {display:flex;gap:8px;align-items:center}
+.okamp .akh .tg .docno {font-size:12.5px;color:var(--ink-2)}
+.okamp .akh .ttl {display:flex;align-items:center;gap:4px;margin-top:6px}
+.okamp .akh h1 {font-size:28px;line-height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:6px;padding:0 2px;margin-left:-2px}
+.okamp .akh h1[contenteditable] {outline:none;box-shadow:inset 0 -2px 0 transparent;transition:box-shadow 160ms var(--out)}
+.okamp .akh h1[contenteditable]:hover {box-shadow:inset 0 -2px 0 var(--line-strong)}
+.okamp .akh h1[contenteditable]:focus {box-shadow:inset 0 -2px 0 var(--action);background:#fff}
+.okamp .akh .iconbtn.sm {width:32px;height:32px;color:var(--ink-2)}
+.okamp .akh .meta {font-size:13.5px;line-height:20px;margin-top:2px}
+.okamp .akh .ph-actions {flex:none}
+.okamp .iconbtn.sm {width:32px;height:32px}
+.okamp .aksum {display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.75fr);height:60px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:14px;overflow:hidden}
+.okamp .as {display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 16px;border-left:1px solid var(--line);min-width:0}
+.okamp .as:first-child {border-left:0}
+.okamp .as .l {font:600 12px/16px var(--f-u);color:var(--ink-2);display:flex;gap:5px;align-items:center;white-space:nowrap}
+.okamp .as .l svg.i {width:13px;height:13px;stroke-width:2}
+.okamp .as .v {display:flex;align-items:baseline;gap:8px;white-space:nowrap;min-width:0}
+.okamp .as .v b {font:600 20px/26px var(--f-d);letter-spacing:-.01em;font-variant-numeric:tabular-nums lining-nums;flex:none}
+.okamp .as .v span {font-size:12px;line-height:16px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.okamp .as.ok .v b {color:var(--ok)}
+.okamp .as.nx {background:#FFF6E3;box-shadow:inset 3px 0 0 var(--now)}
+.okamp .as.nx .v b {font-size:17px}
+.okamp .as.nx .l {color:var(--warn)}
+.okamp .akst {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);margin-bottom:16px;overflow:hidden}
+.okamp .akc {position:relative;border:0;border-left:1px solid var(--line);background:var(--surface);padding:12px 16px 10px;text-align:left;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:1px;font:inherit;color:inherit}
+.okamp .akc:first-child {border-left:0}
+.okamp .akc::before {content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--line)}
+.okamp .akc.done::before {background:var(--ok-fill)}
+.okamp .akc.now::before {background:var(--now)}
+.okamp .akc.info::before {background:#8FB3BF}
+.okamp .akc .st {font:600 11.5px/16px var(--f-u);color:var(--ink-2);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.okamp .akc .st svg.i {width:12px;height:12px;stroke-width:3;color:var(--ok)}
+.okamp .akc.now .st {color:var(--warn)}
+.okamp .akc b {font:600 15px/20px var(--f-u);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.okamp .akc b svg.i {color:var(--ink-2)}
+.okamp .akc span.s {font-size:12px;line-height:16px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.okamp .akc:hover {background:#FCF6EA}
+.okamp .akc.on {background:var(--action-tint)}
+.okamp .akc.on b, .okamp .akc.on b svg.i {color:var(--action-deep)}
+.okamp .akc.on::after {content:'';position:absolute;left:50%;bottom:-1px;width:12px;height:12px;background:var(--canvas);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:translate(-50%,50%) rotate(45deg)}
+.okamp .akc:focus-visible {outline:2px solid var(--action);outline-offset:-2px}
+.okamp .akg {display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:16px;align-items:start}
+.okamp .aksheet {background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;min-width:0;min-height:440px}
+.okamp .aksh {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px 12px;border-bottom:1px solid var(--line)}
+.okamp .aksh h3 {font:600 19px/24px var(--f-d);display:flex;align-items:center;gap:8px}
+.okamp .aksh .meta {margin:2px 0 0}
+.okamp .aksh .ph-actions {flex:none}
+.okamp .akr {display:flex;flex-direction:column;gap:12px;min-width:0}
+.okamp .akbox {background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:14px 16px}
+.okamp .rtab {table-layout:fixed}
+.okamp .rtab col.c-k {width:212px}
+.okamp .rtab col.c-n {width:70px}
+.okamp .rtab col.c-c {width:84px}
+.okamp .rtab col.c-e {width:104px}
+.okamp .rtab col.c-s {width:92px}
+.okamp .rtab td {height:58px;overflow:hidden;text-overflow:ellipsis}
+.okamp .rtab th {background:#FFFBF3}
+.okamp .rtab td b {font-weight:600;font-size:13.5px}
+.okamp .rtab td .sub {display:block;font-size:12px;line-height:16px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.okamp .rtab td .tag {height:21px;font-size:11.5px;padding:0 7px}
+.okamp .rtab tbody tr {cursor:pointer;outline:none}
+.okamp .rtab tbody tr:focus-visible td {box-shadow:inset 0 2px 0 var(--action),inset 0 -2px 0 var(--action)}
+.okamp .rtab tbody.blk tr {cursor:default}
+.okamp .rtab tbody.blk td {background:#FCF7F2;height:50px}
+.okamp .rtab tbody.blk b {text-decoration:line-through;color:var(--ink-2)}
+.okamp .rtab .bl {display:inline-flex;align-items:center;gap:6px;color:var(--bad);font-size:12.5px;font-weight:600}
+.okamp .note {display:inline-flex;align-items:center;height:21px;padding:0 7px;border-radius:5px;font:600 12px/1 var(--f-u);font-variant-numeric:tabular-nums;white-space:nowrap}
+.okamp .note.bad {background:var(--bad-bg);color:var(--bad)}
+.okamp .note.warn {background:var(--warn-bg);color:var(--warn)}
+.okamp .note.ok {background:var(--ok-bg);color:var(--ok)}
+.okamp .kch {display:inline-flex;gap:6px}
+.okamp .kch span {display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px}
+.okamp .kch svg.i {width:15px;height:15px}
+.okamp .kch .on {background:var(--action-tint);color:var(--action-deep)}
+.okamp .kch .off {color:#C9B998}
+.okamp .aknote {display:flex;justify-content:space-between;gap:16px;padding:10px 16px;border-top:1px solid var(--line);background:#FFFCF6;font-size:12px;line-height:16px;color:var(--ink-2)}
+.okamp .aknote svg.i {width:12px;height:12px;vertical-align:-1px}
+.okamp .aknote span:last-child {white-space:nowrap}
+.okamp .akhint {display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:var(--r-m);background:var(--warn-bg);color:var(--warn);font-size:12.5px;line-height:17px;font-weight:500}
+.okamp .akhint svg.i {flex:none;margin-top:1px}
+.okamp .akhint.inf {background:var(--action-tint);color:var(--action-deep);margin-bottom:14px}
+.okamp .akp {padding:0;overflow:hidden}
+.okamp .akp-h {padding:14px 16px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#FFF8EC,#fff)}
+.okamp .akp-h .tg {display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.okamp .akp-h .tg .tag {height:21px;font-size:11.5px}
+.okamp .akp-h .tg .rsw {margin-left:auto;height:28px}
+.okamp .akp-h h3 {font:700 20px/26px var(--f-d);letter-spacing:-.015em;margin-top:8px}
+.okamp .akp-h .meta {margin:1px 0 0}
+.okamp .akp-a {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.okamp .akp-a .btn {height:34px;font-size:13px;padding:0 8px;gap:6px}
+.okamp .akp-f {display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 10px;margin:0;padding:12px 16px 14px;font-size:13px;line-height:18px}
+.okamp .akp-f dt {color:var(--ink-2);font-size:12.5px}
+.okamp .akp-f dd {margin:0;min-width:0;overflow-wrap:anywhere}
+.okamp .akp-f dd small {display:block;font-size:11.5px;line-height:15px;color:var(--ink-2);margin-top:3px}
+.okamp .akp-f dd small.nm {margin-top:0;font-size:12px;line-height:16px}
+.okamp .akp-f dd svg.i.st {width:13px;height:13px;color:#C98A10;fill:#E9A23B;stroke:#C98A10;vertical-align:-2px}
+.okamp .akp-f .seg.ew button {height:26px;padding:0 9px;font-size:12px}
+.okamp .akp-k {display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--line);background:#FFFCF6}
+.okamp .akp-k .pkw {flex:1}
+.okamp .btn.danger-q {color:var(--bad)}
+.okamp .akd .sl a {font:600 12px/16px var(--f-u);color:var(--action);text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+.okamp .akd .sl a svg.i {width:12px;height:12px}
+.okamp .akd .thumb .vp {height:132px}
+.okamp .tpad {padding:16px 18px 18px}
+.okamp .akm-h {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.okamp .akm-h .seg button .cnt {font-weight:500;font-size:11.5px;color:var(--ink-2);margin-left:2px}
+.okamp .akm-h .seg button svg.i {width:15px;height:15px}
+.okamp .akm2 {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.okamp .ed2 {min-width:0}
+.okamp .fld2 {margin-bottom:10px}
+.okamp .fld2>label {display:block;font:600 12.5px/16px var(--f-u);color:var(--ink-2);margin-bottom:5px}
+.okamp .fld2 .input {height:36px;font-size:13.5px}
+.okamp .akm2 .ed .tx {max-height:none;font-size:13px;line-height:20px}
+.okamp .akm2 .ed .tb .cap {align-self:center;margin:0 2px 0 0}
+.okamp .pvh {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px;color:var(--ink-2)}
+.okamp .pvh b {font-weight:600}
+.okamp .pvh .rsw {height:30px;max-width:72%}
+.okamp .pvh .rsw>span {padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.okamp .mprev {border:1px solid var(--line);border-radius:var(--r-m);background:#fff;box-shadow:0 1px 2px rgba(26,58,82,.05)}
+.okamp .mprev .mh {padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;line-height:19px;background:#FDFBF7;border-radius:var(--r-m) var(--r-m) 0 0}
+.okamp .mprev .mh div {display:flex;gap:8px;min-width:0}
+.okamp .mprev .mh span {width:52px;flex:none;color:var(--ink-2)}
+.okamp .mprev .mh b {font-weight:600}
+.okamp .mprev .mb {padding:12px 14px 14px;font-size:13px;line-height:19.5px}
+.okamp .mprev .mb p {margin:0 0 10px}
+.okamp .mprev .mb p.mf {margin:12px 0 0;padding-top:9px;border-top:1px solid var(--line);font-size:11px;line-height:15px;color:var(--ink-2)}
+.okamp .mprev.empty {display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:36px 20px;border-style:dashed;background:#FFFCF6;color:var(--ink-2);font-size:13px;line-height:18px}
+.okamp .mprev.empty b {color:var(--ink);font-weight:600}
+.okamp .script {list-style:none;margin:0;padding:0;counter-reset:sc}
+.okamp .script li {display:grid;grid-template-columns:22px 92px minmax(0,1fr);gap:0 8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;line-height:18px;counter-increment:sc}
+.okamp .script li:first-child {border-top:0;padding-top:2px}
+.okamp .script li::before {content:counter(sc);width:20px;height:20px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;font:600 11px/1 var(--f-u);color:var(--ink-2)}
+.okamp .script li b {font-weight:600}
+.okamp .objx {margin-top:10px;padding:10px 12px;border-radius:var(--r-m);background:var(--sunk);font-size:12.5px;line-height:17px;display:flex;flex-direction:column;gap:4px}
+.okamp .objx div b {font-weight:600;margin-right:4px}
+.okamp .objx div b::after {content:' →'}
+.okamp .callc {border:1px solid var(--line);border-radius:var(--r-m);padding:12px 14px;background:#fff}
+.okamp .callc .ct {display:flex;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.okamp .callc .ct>div {flex:1;min-width:0}
+.okamp .callc .ct b {font:700 17px/22px var(--f-u);font-variant-numeric:tabular-nums}
+.okamp .callc .ct small {display:block;font-size:12px;line-height:16px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.okamp .chips {display:flex;flex-wrap:wrap;gap:5px}
+.okamp .chips button {border:1px solid var(--line-strong);background:#fff;border-radius:14px;height:28px;padding:0 10px;font:500 12.5px/1 var(--f-u);color:var(--ink);cursor:pointer}
+.okamp .chips button:hover {background:var(--sunk)}
+.okamp .chips button.bad {border-color:#E3A8B0;color:var(--bad)}
+.okamp .ewg {display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:6px 12px;font-size:12.5px}
+.okamp .ewg .seg.sm button {height:26px;padding:0 9px;font-size:12px}
+.okamp .callc textarea {width:100%;border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;font:400 13px/18px var(--f-u);color:var(--ink);resize:vertical;background:#fff}
+.okamp .briefoff {padding:10px 12px;border-radius:var(--r-m);background:var(--sunk);margin-bottom:14px}
+.okamp .briefoff .check {font-size:13px;line-height:18px}
+.okamp .briefoff .check small {display:block;color:var(--ink-2);font-size:12px;line-height:16px}
+.okamp .a4wrap {max-width:380px;margin:0 auto}
+.okamp .akab-h {display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.okamp .akab-h h3 {font:600 19px/24px var(--f-d)}
+.okamp .akab-h .meta {margin-top:2px}
+.okamp .akab-h .meta b {color:var(--ink);font-weight:600}
+.okamp .akchain {margin:18px 0 18px!important}
+.okamp .akchain li {font-size:12px!important;line-height:16px}
+.okamp .akchain li b {font-weight:600;color:var(--ink)}
+.okamp .stt {border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.okamp .stt-h, .okamp .str {display:grid;grid-template-columns:30px 80px minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr) 74px;gap:0 12px;align-items:center;padding:0 12px}
+.okamp .stt-h {height:34px;background:#FFFBF3;border-bottom:1px solid var(--line);font:600 12px/16px var(--f-u);color:var(--ink-2)}
+.okamp .stt-h span:first-child {grid-column:2}
+.okamp .str {min-height:62px;border-top:1px solid var(--line);padding-top:9px;padding-bottom:9px}
+.okamp .stt-h+.str {border-top:0}
+.okamp .str .sn b {display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--action);color:#fff;font:700 12px/1 var(--f-u)}
+.okamp .str b {font-weight:600;font-size:13.5px;line-height:18px;display:block}
+.okamp .str small {display:block;font-size:12px;line-height:16px;color:var(--ink-2)}
+.okamp .str .c-k {display:flex;align-items:center;gap:10px;min-width:0}
+.okamp .str .c-k>div {min-width:0}
+.okamp .chp {display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border-radius:6px;font:600 12px/1 var(--f-u);flex:none}
+.okamp .chp.mail {background:var(--action-tint);color:var(--action-deep)}
+.okamp .chp.call {background:#FBEBCB;color:var(--warn)}
+.okamp .chp.brief {background:var(--sunk);color:var(--ink-2)}
+.okamp .str .c-x {display:flex;justify-content:flex-end;gap:0}
+.okamp .str .c-x .iconbtn {width:32px;height:32px;color:var(--ink-2)}
+.okamp .str .c-x .tag {height:21px;font-size:11.5px}
+.okamp .str.off {background:repeating-linear-gradient(135deg,#FFFDF8 0 8px,#FBF4E6 8px 16px)}
+.okamp .str.off .sn b {background:transparent;border:2px dashed var(--line-strong)}
+.okamp .str.off b, .okamp .str.off .chp {opacity:.75}
+.okamp .str.off .c-x .btn {height:28px;font-size:12px;padding:0 8px}
+.okamp .addst {display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;border:0;border-top:1px dashed var(--line-strong);background:#FFFCF6;color:var(--action);font:600 13px/1 var(--f-u);cursor:pointer}
+.okamp .addst:hover {background:var(--sunk)}
+.okamp .akab-g {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.okamp .endl {display:grid;gap:7px}
+.okamp .endl .check {font-size:13px;line-height:20px}
+.okamp .endl .check input {width:20px;height:20px}
+.okamp .endl .check input:disabled {opacity:.6}
+.okamp .endl small {color:var(--ink-2);font-size:11.5px;margin-left:4px}
+.okamp .sperr {display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:var(--r-m);background:var(--sunk);color:var(--ink);font-size:12.5px;line-height:17px}
+.okamp .sperr svg.i {flex:none;margin-top:1px;color:var(--bad)}
+.okamp .sperr b {font-weight:700}
+.okamp .akfeed {display:flex;flex-direction:column}
+.okamp .akfeed .fi {display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:start}
+.okamp .akfeed .fi:first-child {border-top:0}
+.okamp .akfeed .ico-box {width:34px;height:34px}
+.okamp .akfeed .fi b {font-weight:600;font-size:13.5px;line-height:18px}
+.okamp .akfeed .fi .meta {margin:1px 0 0;font-size:12.5px}
+.okamp .akfeed .fi .w {font-size:12px;line-height:18px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.okamp .akfeed .fi.ok .ico-box {background:var(--ok-bg);color:var(--ok)}
+.okamp .akfeed .fi.bad .ico-box {background:var(--bad-bg);color:var(--bad)}
+.okamp .rt2 col.w-ew {width:104px}
+.okamp .rt2 col.w-ls {width:30%}
+.okamp .rt2 th {background:#FFFBF3}
+@media (max-width:1360px) {
+  .okamp .akg {grid-template-columns:minmax(0,1fr) 296px;gap:14px}
+  .okamp .aksum .as {padding:0 13px}
+  .okamp .as .v b {font-size:19px}
+  .okamp .akc {padding:12px 12px 10px}
+  .okamp .rtab col.c-k {width:196px}
+  .okamp .rtab col.c-n {width:60px}
+  .okamp .rtab col.c-c {width:76px}
+  .okamp .rtab col.c-e {width:94px}
+  .okamp .rtab col.c-s {width:80px}
+  .okamp .rtab td, .okamp .rtab th {padding-left:8px;padding-right:8px}
+  .okamp .akp-f {grid-template-columns:78px minmax(0,1fr)}
+  .okamp .akm2 {gap:12px}
+  .okamp .stt-h, .okamp .str {grid-template-columns:26px 70px minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr) 68px;gap:0 8px;padding:0 10px}
+  .okamp .str {padding-top:9px;padding-bottom:9px}
+  .okamp .chp {padding:0 6px}
+  .okamp .rt2 col.w-ew {width:96px}
+  .okamp .rt2 col.w-ls {width:28%}
+  .okamp .akh .meta {font-size:13px}
+}
+.okamp .btn.danger-i {width:40px;height:40px;padding:0;color:var(--bad);border-color:#E3A8B0;flex:none}
+.okamp .mprev .hv, .okamp .script .hv, .okamp .pv2 .hv {background:#E1EEF1;border-radius:3px;padding:0 2px;box-shadow:0 0 0 .5px #B8D2D9}
+.okamp .mprev .hv.w, .okamp .script .hv.w {background:#FBE7BF;box-shadow:0 0 0 .5px #E3B967}
+.okamp .rt2 col.w-de {width:58px}
+.okamp .rt2 col.w-ew {width:100px}
+.okamp .rt2 col.w-ls {width:36%}
+.okamp .rt2 .dt {display:inline-flex;align-items:center;gap:6px}
+.okamp .rtab col.c-k {width:232px}
+.okamp .rtab col.c-n {width:64px}
+.okamp .rtab col.c-c {width:84px}
+.okamp .rtab col.c-e {width:100px}
+.okamp .rtab col.c-s {width:86px}
+@media (max-width:1360px) {
+  .okamp .akg {grid-template-columns:minmax(0,1fr) 284px}
+  .okamp .rtab col.c-k {width:206px}
+  .okamp .rtab col.c-n {width:52px}
+  .okamp .rtab col.c-c {width:64px}
+  .okamp .rtab col.c-e {width:86px}
+  .okamp .rtab col.c-s {width:72px}
+  .okamp .rtab td .sub {font-size:11.5px}
+  .okamp .rtab .kch span:last-child {display:none}
+  .okamp .rtab td b {font-size:13px}
+  .okamp .rtab td .tag {font-size:11px;padding:0 6px}
+  .okamp .rt2 col.w-st {width:132px}
+  .okamp .rt2 col.w-de {width:50px}
+  .okamp .rt2 col.w-ew {width:92px}
+  .okamp .rt2 col.w-ls {width:34%}
+}
+.okamp .rtab td:nth-child(n+3), .okamp .rtab th:nth-child(n+3) {padding-left:6px;padding-right:6px}
+.okamp .kch {gap:3px}
+.okamp .kch span {width:20px;height:20px}
+.okamp .rtab col.c-k {width:232px}
+.okamp .rtab col.c-n {width:70px}
+.okamp .rtab col.c-c {width:80px}
+.okamp .rtab col.c-e {width:88px}
+.okamp .rtab col.c-s {width:80px}
+.okamp .rt2 col.w-ls {width:33%}
+@media (max-width:1360px) {
+  .okamp .rtab col.c-k {width:206px}
+  .okamp .rtab col.c-n {width:62px}
+  .okamp .rtab col.c-c {width:58px}
+  .okamp .rtab col.c-e {width:80px}
+  .okamp .rtab col.c-s {width:72px}
+  .okamp .rtab td:first-child, .okamp .rtab th:first-child {padding-left:10px;padding-right:6px}
+  .okamp .rtab td:nth-child(2), .okamp .rtab th:nth-child(2) {padding-left:6px}
+  .okamp .rtab td .note {font-size:11px;padding:0 6px}
+  .okamp .rt2 col.w-ls {width:31%}
+}
+@media (max-width:1360px) {
+  .okamp .rtab col.c-k {width:198px}
+  .okamp .rtab col.c-n {width:60px}
+  .okamp .rtab col.c-c {width:56px}
+  .okamp .rtab col.c-e {width:94px}
+  .okamp .rtab col.c-s {width:68px}
+  .okamp .rtab td:nth-child(2) .sub {font-size:11px}
+}
+@media (max-width:1360px) {
+  .okamp .rtab td .tag {padding:0 5px;font-size:11px}
+  .okamp .rtab col.c-e {width:92px}
+  .okamp .rtab col.c-s {width:70px}
+}
+.okamp .str .c-r {grid-column:3/-1;display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;line-height:16px;color:var(--ok);font-weight:500}
+.okamp .str .c-r svg.i {width:14px;height:14px}
+.okamp .tplprev .tk {white-space:normal;overflow-wrap:anywhere}
+.okamp .a4wrap .a4 {aspect-ratio:auto;display:flex;flex-direction:column}
+.okamp .kcard {background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;min-width:0}
+.okamp .kch {display:flex;align-items:center;gap:12px;padding:10px 14px 10px 16px;border-bottom:1px solid var(--line);background:#FFFBF3}
+.okamp .kch>div {min-width:0;flex:1}
+.okamp .kch>div>b {display:block;font:700 16px/20px var(--f-d);letter-spacing:-.01em}
+.okamp .kch>div>small {display:block;font-size:12px;line-height:16px;color:var(--ink-2)}
+.okamp .kch.sm {padding:9px 14px}
+.okamp .kch.sm>div>b {font:600 13.5px/18px var(--f-u)}
+.okamp .rqchip {display:inline-flex;align-items:center;gap:3px;margin-left:8px;height:18px;padding:0 6px;border-radius:5px;background:#FCE3B3;color:var(--on-amber);font:600 11px/18px var(--f-u);vertical-align:1px}
+.okamp .rqchip svg.i {width:11px;height:11px}
+.okamp .peq3 .cr span:first-child {display:flex;align-items:center;gap:6px}
+.okamp .peq3 .cr svg.i {width:14px;height:14px;color:var(--ink-2);flex:none}
+.okamp .peq3 .cr.sub {background:#FFFCF6}
+.okamp .peq3 .cr.rq {background:#FFF1D6;color:#5E3D0A;font-weight:600}
+.okamp .peq3 .cr.rq svg.i {color:var(--warn)}
+.okamp .peq3 .cr.tot {background:var(--ink);color:#fff;font-weight:700}
+/* ── Additions for the live screens (not in the prototype) ── */
+.okamp.okm { position: fixed; inset: 0; z-index: 80; padding: 24px; background: rgba(26,58,82,.38); display: grid; place-items: center; }
+.okamp .okm-box { width: min(520px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r-l); box-shadow: var(--e2); overflow: hidden; }
+.okamp .okm-box.wide { width: min(760px, 100%); }
+.okamp .okm-h { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+.okamp .okm-h > div { flex: 1; min-width: 0; }
+.okamp .okm-h h3 { font: 700 18px/24px var(--f-d); }
+.okamp .okm-b { padding: 14px 18px; overflow: auto; }
+.okamp .okm-f { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--paper-2); }
+.okamp .okform { display: flex; flex-direction: column; gap: 12px; }
+.okamp .okform .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.okamp .okf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.okamp .okf > label { font: 600 12.5px/16px var(--f-u); color: var(--ink-2); }
+.okamp .okf > small { font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.okamp .okf input, .okamp .okf select, .okamp .okf textarea, .okamp .okin {
+  width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-m);
+  background: var(--surface); color: var(--ink); font: 400 14px/20px var(--f-u); }
+.okamp .okf textarea { resize: vertical; }
+.okamp .okf textarea.mono { font: 400 13px/19px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.okamp .okrad { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-m); cursor: pointer; }
+.okamp .okrad:has(input:checked) { border-color: var(--action); background: var(--action-tint); }
+.okamp .okrad span { display: flex; flex-direction: column; }
+.okamp .okrad small { color: var(--ink-2); font-size: 12px; line-height: 16px; }
+.okamp .okempty { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 28px 20px; }
+.okamp .okempty b { font: 700 16px/20px var(--f-d); }
+.okamp .okwarn { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-m); background: var(--warn-bg); color: var(--warn); font-size: 13px; line-height: 18px; }
+.okamp .okbad { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-m); background: var(--bad-bg); color: var(--bad); font-size: 13px; line-height: 18px; }
+.okamp .okwarn ul, .okamp .okbad ul { margin: 0; padding-left: 18px; }
+.okamp .okpre { white-space: pre-wrap; font-size: 14px; line-height: 21px; }
+.okamp .okpre .miss { background: var(--bad-bg); color: var(--bad); border-radius: 4px; padding: 0 3px; }
+.okamp .okfoot { margin-top: 12px; padding-top: 8px; border-top: 1px dashed var(--line-strong); font-size: 12px; line-height: 17px; color: var(--ink-2); white-space: pre-wrap; }
+.okamp .okacts { display: flex; flex-wrap: wrap; gap: 6px; }
+.okamp .okmini { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2); }
+.okamp .okmini.on { color: var(--action-deep); }
+.okamp .okmini.off { color: var(--slate); opacity: .7; }
+.okamp .okdot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--slate); }
+.okamp .okdot.ok { background: var(--ok-fill); } .okamp .okdot.warn { background: var(--now); } .okamp .okdot.bad { background: var(--bad-fill); }
+.okamp .okstepcnt { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.okamp .okstepcnt b { color: var(--ink); font-weight: 600; }
+.okamp .tbl tr[data-off="1"] td { color: var(--ink-2); }
+.okamp .tbl td .sub { display: block; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.okamp .tbl td.wrap { white-space: normal; }
+.okamp a { color: var(--action); }
+/* fixes after the first browser walk */
+.okamp .str .c-r { grid-column: 3 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-top: 6px; }
+.okamp .okstepcnt b, .okamp .okstepcnt span { display: inline; }
+.okamp .rtab col.c-s2 { width: 132px; }
+.okamp .cf { grid-template-columns: 118px minmax(0,1fr) 86px; }
+.okamp .lgl { display: flex; gap: 6px; align-items: flex-start; }
+.okamp .lgl svg { margin-top: 2px; }
+.okamp .c29 .ctbl td { height: auto; padding-top: 10px; padding-bottom: 10px; }
+.okamp .c29 .ctbl td:first-child { white-space: normal; }
+.okamp .c29 .ctbl td:first-child b { margin-right: 6px; }
+.okamp .c29 .ctbl td .sub { white-space: normal; }
+.okamp .c29 .ctbl td .tag { margin-right: 4px; vertical-align: 1px; }
+.okamp .c29 .ctbl col.w-n { width: 96px; }
+.okamp .c29 .ctbl col.w-dt { width: 100px; }
+.okamp .ctbl tr.grp td { height: 36px; padding-top: 6px; padding-bottom: 6px; background: #FFFBF3; font: 600 12.5px/16px var(--f-u); color: var(--ink-2); }
+.okamp .ctbl tr.grp td svg { display: inline-block; vertical-align: -3px; margin-right: 4px; }
+.okamp .ctbl tr.grp td .cnt { margin-left: 4px; }
+.okamp .okdet summary { cursor: pointer; font-size: 13px; color: var(--action); }
+.okamp .okdet[open] summary { margin-bottom: 4px; }
+.okamp .rtab col.c-c { width: 104px; }
+
+/* Below the desk layout: one column. The full phone design is still open;
+   this keeps every screen usable meanwhile. */
+@media (max-width: 1100px) {
+  .okamp .c26, .okamp .akg { grid-template-columns: minmax(0, 1fr); }
+  .okamp .cpan { position: static; }
+}
+@media (max-width: 767px) {
+  .okamp .akh { flex-direction: column; align-items: stretch; gap: 10px; }
+  .okamp .akh .ph-actions, .okamp .page-h .ph-actions { flex-wrap: wrap; }
+  .okamp .akh-t .ttl h1 { font-size: 22px; line-height: 28px; white-space: normal; overflow: visible; }
+  .okamp .akh-t .meta { white-space: normal; }
+  .okamp .vstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
+  .okamp .vstrip .vs { padding: 10px 12px; border-top: 1px solid var(--line); }
+  .okamp .vstrip .vs .v { flex-wrap: wrap; }
+  .okamp .akst { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .okamp .akc { border-top: 1px solid var(--line); }
+  .okamp .aksh { flex-direction: column; align-items: stretch; }
+  .okamp .aksh .ph-actions { flex-wrap: wrap; }
+  .okamp .tbar, .okamp .akm-h { overflow-x: auto; }
+  .okamp .tbl-wrap, .okamp .aksheet { overflow-x: auto; }
+  .okamp .rtab, .okamp .ctbl { min-width: 620px; }
+  .okamp .akm2 { grid-template-columns: minmax(0, 1fr); }
+  .okamp .stt-h { display: none; }
+  .okamp .str { grid-template-columns: 30px minmax(0, 1fr); row-gap: 6px; }
+  .okamp .str > div { grid-column: 2; }
+  .okamp .str .c-r { grid-column: 2; }
+  .okamp .akab-g { grid-template-columns: minmax(0, 1fr); }
+  .okamp .akp-a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .okamp .okform .row2 { grid-template-columns: minmax(0, 1fr); }
+  .okamp.okm { padding: 8px; align-items: end; }
+  .okamp .okm-box { max-height: calc(100vh - 16px); }
+}
+@media (max-width: 767px) {
+  .okamp .vstrip.s5, .okamp .vstrip.aksum { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
+  .okamp .vstrip.s5 .vs:last-child { grid-column: 1 / -1; }
+  .okamp .aknote { grid-template-columns: minmax(0, 1fr); display: grid; }
+}
