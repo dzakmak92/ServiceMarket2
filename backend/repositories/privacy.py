@@ -879,6 +879,8 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                 if await con.fetchval("select to_regclass('website_calculators') is not null"):
                     await con.execute(
                         "delete from website_calculators where pro_id = $1", str(pro_id))
+                    from services import widget_cache
+                    widget_cache.invalidate_pro(pro_id)
                     await con.execute(
                         "update jobs set lead_payload = null, lead_decline_reason = null "
                         "where pro_id = $1", str(pro_id))
@@ -942,6 +944,11 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                     deleted_at = now(), updated_at = now()
                  where id = $1
                 """, user_id)
+        if pro_id:
+            # Again once committed: a widget read between the delete above
+            # and the commit could have cached the old settings.
+            from services import widget_cache
+            widget_cache.invalidate_pro(pro_id)
         done.append(user_id)
         logger.info("account %s deleted after its grace period", user_id)
         if progress is not None:

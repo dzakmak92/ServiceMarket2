@@ -24,7 +24,7 @@ from pydantic_core import PydanticCustomError
 
 from auth import get_current_user
 from db import pg
-from services import trades
+from services import trades, widget_cache
 from routes._pro import require_pro_id
 from services import storage
 from services import invoice_readiness as readiness
@@ -268,6 +268,8 @@ async def patch_pro_profile(body: ProfilePatch, user: dict = Depends(get_current
     await pg.execute(
         f"update pro_profiles set {sets}updated_at = now() where id = $1",
         pro_id, *data.values())
+    # Name, city, country and hourly rate show in the website widget.
+    widget_cache.invalidate_pro(pro_id)
     return await _payload(pro_id)
 
 
@@ -673,6 +675,7 @@ async def choose_trades(body: InitialTradesIn, user: dict = Depends(get_current_
                                      "Sie mit Ihrem Gewerbeschein.")
         if pending:
             await prospect_sales.request_invite_trades(con, pro_id, own, pending)
+    widget_cache.invalidate_pro(pro_id)
     if pending:
         await prospect_sales.notify_invite_trade(pg, user["id"], pending)
     return await my_trades(user)

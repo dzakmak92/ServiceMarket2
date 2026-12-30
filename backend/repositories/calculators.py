@@ -12,6 +12,7 @@ import secrets
 from typing import Any, Optional
 
 from db import pg
+from services import widget_cache
 
 # `mode` comes from migration 095: apply it before deploying this code.
 COLUMNS = ("id, pro_id, public_key, enabled, allowed_origins, job_keys, headline, "
@@ -54,14 +55,19 @@ async def update(pro_id: str, data: dict[str, Any]) -> dict:
     await for_pro(pro_id)
     sql, args = pg.build_update("website_calculators", data, "pro_id = $1", [pro_id],
                                 returning=COLUMNS)
-    return await pg.fetchrow(sql, *args)
+    row = await pg.fetchrow(sql, *args)
+    # Inside a transaction the caller clears it again after commit.
+    widget_cache.invalidate_pro(pro_id)
+    return row
 
 
 async def rotate(pro_id: str) -> dict:
     await for_pro(pro_id)
-    return await pg.fetchrow(
+    row = await pg.fetchrow(
         f"update website_calculators set public_key = $2 where pro_id = $1 returning {COLUMNS}",
         pro_id, new_key())
+    widget_cache.invalidate_pro(pro_id)  # the old key's entry too
+    return row
 
 
 # ── Rate limit ─────────────────────────────────────────────────────────
