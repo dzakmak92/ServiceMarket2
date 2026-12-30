@@ -13,23 +13,38 @@ Sent only when all of these hold (`should_send` says which failed):
     is stored;
   * the address has had fewer than MAX_PER_RECIPIENT of these mails in the
     last RECIPIENT_WINDOW, counted across all businesses, so the widget
-    cannot be used to flood one mailbox. Only a salted hash of the address
-    is kept for that (migration 100, `enquiry_confirmations`);
+    cannot be used to flood one mailbox. The address is normalised first
+    (`normalise_address`: a "+tag" and, for Gmail, dots do not make a new
+    mailbox). Only a salted hash is kept for that (migration 100,
+    `enquiry_confirmations`);
+  * the business has sent fewer than MAX_PER_BUSINESS_DAY of them in the
+    last day, well under the widget's own enquiry cap, so one widget cannot
+    be turned into a mailer for many addresses;
   * a mailer is configured (otherwise logged, and nothing else happens).
 
-What it says is built only from what the business and the catalogue
-control, plus the visitor's own name: the Leistung's catalogue label, the
-answers in catalogue words, the reference, and a price only if the visitor
-was shown one (the signed estimate_ref), with the same "unverbindlich" note
-the widget shows. The visitor's free-text message is never repeated, so the
-mail cannot be used to deliver someone else's text to a stranger.
+The mail goes to whatever address the visitor typed, so nothing in it is
+text a stranger chose. It is built only from what the business and the
+catalogue control: the Leistung's catalogue label, the answers in catalogue
+words, the reference, and a price only if the visitor was shown one (the
+signed estimate_ref), with the same "unverbindlich" note the widget shows.
+The visitor's free-text message is never repeated. Their name is echoed in
+the greeting only when it looks like a name (`greeting_name`: letters,
+spaces, hyphen, apostrophe, short); anything else ("Konto gesperrt! ...")
+gets "Guten Tag,". The business name is free text too, so a name that
+carries a link, domain, address or phone number (`safe_business_name`) is
+not used: the subject is then the neutral one and the body says "der
+Betrieb".
 
-Reply-To is the business's login address, only once that address is
-confirmed (services/email_verification); otherwise answers go to the
-platform's sender, and the body names the business's public contact.
+Reply-To: only the business's saved contact address for visitors ("Kontakt
+für Besucher", which the widget and the mail already show), and only when
+it is the account's confirmed login address. The login address is never
+shown to a visitor otherwise (routes/site_open_routes.public_contact), so a
+business with a separate public address gets no Reply-To; answers then go
+to the platform's sender, and the body names the public contact.
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import hmac
 import logging
@@ -44,7 +59,13 @@ logger = logging.getLogger(__name__)
 
 MAX_PER_RECIPIENT = 3
 RECIPIENT_WINDOW = timedelta(hours=24)
+# Per business and day; the widget takes up to 100 enquiries a day
+# (site_open_routes), most of which need no confirmation to stay useful.
+MAX_PER_BUSINESS_DAY = 30
 MAX_ANSWER_LINES = 12
+# The mail runs after the answer to the visitor (site_open_routes); a
+# provider that hangs still must not hold a serverless worker for long.
+SEND_TIMEOUT = 5.0
 
 # Links or markup in a name or message: the usual shape of form spam, and
 # never needed to ask a tradesperson for a price.
@@ -64,9 +85,54 @@ def looks_like_spam(contact: dict) -> bool:
     return False
 
 
+_GMAIL = {"gmail.com", "googlemail.com"}
+
+
+def normalise_address(email: str) -> str:
+    """The mailbox an address reaches, for the per-recipient limit: lower
+    case, without a "+tag", and for Gmail without dots in the local part
+    (name+1@, n.a.m.e@ and name@googlemail.com are all one mailbox)."""
+    e = str(email or "").strip().lower()
+    local, at, domain = e.rpartition("@")
+    if not at:
+        return e
+    local = local.split("+", 1)[0]
+    if domain in _GMAIL:
+        local, domain = local.replace(".", ""), "gmail.com"
+    return f"{local}@{domain}"
+
+
 def recipient_hash(secret: str, email: str) -> str:
     key = hmac.new(secret.encode("utf-8"), b"enquirer-confirmation-v1", hashlib.sha256).digest()
-    return hmac.new(key, email.strip().lower().encode("utf-8"), hashlib.sha256).hexdigest()
+    return hmac.new(key, normalise_address(email).encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+# A name as people write it: letters (any script), single spaces, hyphens,
+# apostrophes. No digits, dots, slashes, colons or "@".
+_NAME = re.compile(r"^[^\W\d_]+(?:[ '’-][^\W\d_]+){0,5}$")
+MAX_NAME = 60
+
+
+def greeting_name(name: object) -> str:
+    """The visitor's name for "Guten Tag <name>,", or "" when it does not
+    look like a name (the mail goes to an address the visitor chose, so it
+    must not carry their text)."""
+    n = " ".join(str(name or "").split())
+    return n if n and len(n) <= MAX_NAME and _NAME.match(n) else ""
+
+
+_LINKISH = re.compile(
+    r"(://|www\.|@|\b[a-z0-9][a-z0-9-]*\.[a-z]{2,}\b|\d[\d /()+-]{5,}\d)", re.I)
+
+
+def safe_business_name(business: object) -> str:
+    """The business name for the subject and body, or "" when it carries a
+    link, a domain, an address or a phone number (or is long): free text
+    that would otherwise reach any address a visitor types."""
+    b = " ".join(str(business or "").split())
+    if not b or len(b) > 80 or _LINKISH.search(b):
+        return ""
+    return b
 
 
 def _one_line(v: object, limit: int = 120) -> str:
@@ -82,7 +148,7 @@ def eur_whole(v) -> str:
 
 
 def subject(business: str) -> str:
-    biz = _one_line(business, 80)
+    biz = safe_business_name(business)
     return f"Ihre Anfrage bei {biz}" if biz else "Ihre Anfrage ist angekommen"
 
 
@@ -90,10 +156,18 @@ def body(*, visitor_name: str, business: str, reference: str, label: Optional[st
          via_contact: bool, answers: Optional[list[dict]] = None,
          shown: Optional[dict] = None, vat_note: Optional[str] = None,
          validity_note: Optional[str] = None, public_contact: Optional[dict] = None) -> str:
-    biz = _one_line(business, 120) or "der Betrieb"
-    name = _one_line(visitor_name, 80)
+    named = safe_business_name(business)
+    # Each phrase with the name, or its neutral form when the name is not used.
+    w = {
+        "bei": f" bei {named}" if named else "",
+        "subj": named or "Der Betrieb",
+        "acc": named or "den Betrieb",
+        "website": f"die Website von {named}" if named else "die Website eines Betriebs",
+        "für": named or "den Betrieb",
+    }
+    name = greeting_name(visitor_name)
     lines = [f"Guten Tag {name}," if name else "Guten Tag,", "",
-             f"vielen Dank für Ihre Anfrage bei {biz}. Sie ist angekommen.", ""]
+             f"vielen Dank für Ihre Anfrage{w['bei']}. Sie ist angekommen.", ""]
     if via_contact:
         lines.append("Ihre Anfrage: Nachricht über das Kontaktformular")
     else:
@@ -110,44 +184,63 @@ def body(*, visitor_name: str, business: str, reference: str, label: Optional[st
                   + (f" ({vat_note})" if vat_note else "") + "."]
         if validity_note:
             lines.append(validity_note)
-    lines += ["", f"{biz} meldet sich bei Ihnen, um die Details zu klären."]
+    lines += ["", f"{w['subj']} meldet sich bei Ihnen, um die Details zu klären."]
     pc = public_contact or {}
     reach = [x for x in (f"Telefon {_one_line(pc.get('phone'), 40)}" if pc.get("phone") else "",
                          f"E-Mail {_one_line(pc.get('email'), 120)}" if pc.get("email") else "") if x]
     if reach:
-        lines.append(f"So erreichen Sie {biz}: " + ", ".join(reach) + ".")
-    lines += ["", "Diese E-Mail wurde automatisch gesendet, weil über die Website von "
-              f"{biz} eine Anfrage mit dieser E-Mail-Adresse gestellt wurde. Wenn Sie das nicht "
+        lines.append(f"So erreichen Sie {w['acc']}: " + ", ".join(reach) + ".")
+    lines += ["", f"Diese E-Mail wurde automatisch gesendet, weil über {w['website']} eine "
+              "Anfrage mit dieser E-Mail-Adresse gestellt wurde. Wenn Sie das nicht "
               "waren, können Sie diese E-Mail ignorieren.",
-              f"Gesendet über ServiceMarket im Auftrag von {biz}."]
+              f"Gesendet über ServiceMarket im Auftrag von {w['für']}." if named
+              else "Gesendet über ServiceMarket im Auftrag des Betriebs."]
     return "\n".join(lines) + "\n"
 
 
-async def _reserve(pro_id: str, rhash: str) -> bool:
-    """Count and record one mail for this recipient, atomically. False when
-    the recipient is at the limit (nothing recorded then)."""
+async def _reserve(pro_id: str, rhash: str) -> tuple[Optional[str], str]:
+    """Count and record one mail for this recipient and business,
+    atomically. Returns (row id, "") or (None, reason) with reason
+    'rate_limited' (the recipient) or 'business_limited' (nothing recorded
+    then). The two locks are always taken in this order: business, then
+    recipient."""
     async with pg.transaction() as con:
+        await con.execute("select pg_advisory_xact_lock(hashtext($1))", f"enq-confirm-pro:{pro_id}")
         await con.execute("select pg_advisory_xact_lock(hashtext($1))", f"enq-confirm:{rhash}")
+        n = await con.fetchval(
+            "select count(*) from enquiry_confirmations "
+            "where pro_id = $1 and created_at > now() - interval '1 day'", pro_id)
+        if int(n or 0) >= MAX_PER_BUSINESS_DAY:
+            return None, "business_limited"
         n = await con.fetchval(
             "select count(*) from enquiry_confirmations "
             "where recipient_hash = $1 and created_at > now() - $2::interval",
             rhash, RECIPIENT_WINDOW)
         if int(n or 0) >= MAX_PER_RECIPIENT:
-            return False
-        await con.execute(
-            "insert into enquiry_confirmations (pro_id, recipient_hash) values ($1, $2)",
+            return None, "rate_limited"
+        rid = await con.fetchval(
+            "insert into enquiry_confirmations (pro_id, recipient_hash) values ($1, $2) returning id",
             pro_id, rhash)
-    return True
+    return str(rid), ""
 
 
-async def business_reply_to(pro_id: str) -> Optional[str]:
-    """The business's login address, if it is confirmed; else None."""
+async def _release(rid: str, pro_id: str) -> None:
+    """Give a slot back: the mail certainly did not go out."""
+    await pg.execute("delete from enquiry_confirmations where id = $1 and pro_id = $2", rid, pro_id)
+
+
+async def business_reply_to(pro_id: str, public_email: Optional[str]) -> Optional[str]:
+    """The Reply-To: the public contact address, only when it is the
+    account's confirmed login address; else None (module docstring)."""
+    pub = str(public_email or "").strip().lower()
+    if not pub:
+        return None
     row = await pg.fetchrow(
-        "select u.email::text as email, coalesce(u.is_email_verified, false) as verified "
+        "select lower(u.email::text) as email, coalesce(u.is_email_verified, false) as verified "
         "from pro_profiles p join users u on u.id = p.user_id "
         "where p.id = $1 and u.deleted_at is null", pro_id)
-    if row and row["verified"]:
-        return row["email"]
+    if row and row["verified"] and row["email"] == pub:
+        return pub
     return None
 
 
@@ -157,9 +250,10 @@ async def send(*, secret: str, pro_id: str, contact: dict, business: str, refere
                validity_note: Optional[str] = None,
                public_contact: Optional[dict] = None) -> str:
     """Send the confirmation if it may be sent. Returns what happened:
-    'sent', 'no_email', 'spam', 'rate_limited', 'off' (no mailer) or the
-    mailer's failure status. Never raises: the enquiry is stored either
-    way."""
+    'sent', 'no_email', 'spam', 'rate_limited', 'business_limited', 'off'
+    (no mailer) or the mailer's failure status. A send that certainly did
+    not go out (REFUSED) gives its slot back. Never raises: the enquiry is
+    stored either way."""
     try:
         email = str(contact.get("email") or "").strip().lower()
         if not email:
@@ -169,16 +263,23 @@ async def send(*, secret: str, pro_id: str, contact: dict, business: str, refere
         if not mailer.configured():
             logger.info("enquirer confirmation not sent: no mailer configured")
             return "off"
-        if not await _reserve(pro_id, recipient_hash(secret, email)):
-            logger.info("enquirer confirmation not sent: recipient limit reached (business %s)", pro_id)
-            return "rate_limited"
-        status = await mailer.send_status(
-            to=email, subject=subject(business),
-            text=body(visitor_name=contact.get("name") or "", business=business,
-                      reference=reference, label=label, via_contact=via_contact,
-                      answers=answers, shown=shown, vat_note=vat_note,
-                      validity_note=validity_note, public_contact=public_contact),
-            reply_to=await business_reply_to(pro_id))
+        rid, refused = await _reserve(pro_id, recipient_hash(secret, email))
+        if not rid:
+            logger.info("enquirer confirmation not sent: %s (business %s)", refused, pro_id)
+            return refused
+        text = body(visitor_name=contact.get("name") or "", business=business,
+                    reference=reference, label=label, via_contact=via_contact,
+                    answers=answers, shown=shown, vat_note=vat_note,
+                    validity_note=validity_note, public_contact=public_contact)
+        reply_to = await business_reply_to(pro_id, (public_contact or {}).get("email"))
+        try:
+            status = await asyncio.wait_for(
+                mailer.send_status(to=email, subject=subject(business), text=text, reply_to=reply_to),
+                timeout=SEND_TIMEOUT)
+        except asyncio.TimeoutError:
+            status = mailer.UNCLEAR  # it may have gone out: keep the slot
+        if status in (mailer.REFUSED, mailer.OFF):
+            await _release(rid, pro_id)
         return status
     except Exception:  # noqa: BLE001 — never undo or fail the enquiry
         logger.exception("enquirer confirmation failed (business %s)", pro_id)

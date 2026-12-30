@@ -65,7 +65,9 @@ record as the calculator's enquiry.
 
 **Contact shown to visitors** is only what the Betrieb saved as "Kontakt für
 Besucher" (website_calculators.contact_email / contact_phone); never the
-login e-mail or the user's phone.
+login e-mail or the user's phone. The enquirer's confirmation mail keeps to
+that: its Reply-To is the saved visitor address, and only when that is also
+the account's confirmed login address (services/enquirer_confirmation).
 """
 from __future__ import annotations
 
@@ -76,6 +78,7 @@ import os
 from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException, Request
+from starlette.background import BackgroundTasks
 from fastapi.responses import JSONResponse
 
 from auth import get_jwt_secret
@@ -118,6 +121,9 @@ class _Ctx:
         self.preview = preview
         self.mode = cp.mode_of(calc)
         self._profile: Optional[dict] = None
+        # Work to run after the answer has gone to the visitor (the
+        # enquirer's confirmation mail): _handle attaches it to the response.
+        self.after: list = []
 
     async def profile(self) -> dict:
         if self._profile is None:
@@ -187,8 +193,14 @@ async def _handle(public_key: str, request: Request, fn, *, need_enabled_always:
         if not (own or is_app):
             raise PublicError(403, "origin_forbidden",
                               "Der Rechner ist auf dieser Website nicht freigeschaltet.")
-        out = await fn(_Ctx(calc, origin, preview))
-        return JSONResponse(out, headers=headers)
+        ctx = _Ctx(calc, origin, preview)
+        out = await fn(ctx)
+        tasks = None
+        if ctx.after:
+            tasks = BackgroundTasks()
+            for job in ctx.after:
+                tasks.add_task(job)
+        return JSONResponse(out, headers=headers, background=tasks)
     except PublicError as e:
         return JSONResponse({"detail": e.detail, "code": e.code, **e.extra},
                             status_code=e.status, headers={**headers, **e.headers})
@@ -510,8 +522,7 @@ async def inquiry(public_key: str, request: Request, lang: str = "de"):
         # consent.at and received_at are stamped in web_leads.create, inside the transaction.
         await _notify(ctx.pro_id, created, label_de, contact, rng)
         await _confirm(ctx, created, contact, label=label_de, via_contact=False,
-                       answers=payload["answers_readable"], shown=shown,
-                       vat_note=cp.vat_note(priced["vat"], "de") if shown and priced["vat"] else None)
+                       answers=payload["answers_readable"], shown=shown, vat=priced["vat"])
         return {"ok": True, "reference": created["reference"]}
     return await _handle(public_key, request, run, need_enabled_always=True)
 
@@ -659,14 +670,30 @@ async def _notify(pro_id: str, created: dict, label: str, contact: dict, rng,
 
 async def _confirm(ctx: _Ctx, created: dict, contact: dict, *, label: Optional[str],
                    via_contact: bool, answers: Optional[list] = None,
-                   shown: Optional[dict] = None, vat_note: Optional[str] = None) -> None:
+                   shown: Optional[dict] = None, vat=None) -> None:
     """The visitor's confirmation mail (services/enquirer_confirmation):
     only for an enquiry that became a lead, never for a held one (the
-    callers return before this), never for spam, limited per recipient."""
+    callers return before this), never for spam, limited per recipient and
+    per business. Prepared here, sent after the answer has gone to the
+    visitor (ctx.after, run by _handle), so a slow mail provider never holds
+    the submit. Nothing here may fail the stored enquiry."""
     from services import enquirer_confirmation
-    await enquirer_confirmation.send(
-        secret=get_jwt_secret(), pro_id=ctx.pro_id, contact=contact,
-        business=await ctx.business_name(), reference=created["reference"],
-        label=label, via_contact=via_contact, answers=answers, shown=shown,
-        vat_note=vat_note, validity_note=cp.validity_note("de") if shown else None,
-        public_contact=public_contact(ctx.calc))
+    try:
+        kwargs = dict(
+            secret=get_jwt_secret(), pro_id=ctx.pro_id, contact=dict(contact),
+            business=await ctx.business_name(), reference=created["reference"],
+            label=label, via_contact=via_contact, answers=answers, shown=shown,
+            vat_note=cp.vat_note(vat, "de") if shown and vat else None,
+            validity_note=cp.validity_note("de") if shown else None,
+            public_contact=public_contact(ctx.calc))
+    except Exception:  # noqa: BLE001 — the lead is stored; the confirmation is a courtesy
+        logger.exception("site-open: confirmation not prepared")
+        return
+
+    async def run() -> None:
+        try:
+            await enquirer_confirmation.send(**kwargs)
+        except Exception:  # noqa: BLE001
+            logger.exception("site-open: confirmation failed")
+
+    ctx.after.append(run)
