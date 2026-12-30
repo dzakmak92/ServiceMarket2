@@ -280,8 +280,7 @@ def invite_mail(*, name: str, owner_name: Optional[str], url: str, until: date, 
     lines = [
         f"{salutation(owner_name)},",
         "",
-        f"wie besprochen finden Sie hier Ihren persönlichen Link zur Registrierung von {name} "
-        "bei ServiceMarket:",
+        f"hier finden Sie Ihren persönlichen Link zur Registrierung von {name} bei ServiceMarket:",
         url,
         "",
         "Die Angaben, die wir zu Ihrem Betrieb haben, sind im Formular vorausgefüllt. "
