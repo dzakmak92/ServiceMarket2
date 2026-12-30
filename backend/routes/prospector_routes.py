@@ -1164,9 +1164,13 @@ async def patch_prospect(pid: str, body: ProspectPatch, request: Request, admin:
         if "objection_erase_after" in cur:
             # A lifted block also ends a pending erasure and the owner's
             # review flag of an objection (migration 105).
-            sets.append("objection_erase_after = null, objection_review_at = null, objection_review_note = null")
+            sets.append("objection_erase_after = null, objection_review_at = null, objection_review_note = null, "
+                        "objection_kept_stage = null")
         if "status" not in data or data["status"] == "do_not_contact":
-            sets.append("status = 'not_interested'")
+            # A customer whose objection was kept for the owner is a
+            # customer again once the block is lifted.
+            sets.append("status = case when (to_jsonb(prospects) ->> 'objection_kept_stage') = 'customer' "
+                        "then 'customer' else 'not_interested' end")
     if not sets and not objecting:
         return await get_prospect(pid, admin)
     if log or lifting:

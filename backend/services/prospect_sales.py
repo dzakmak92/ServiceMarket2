@@ -27,9 +27,13 @@ BEFORE_TRIAL = ("new", "researched", "contacted", "replied", "demo")
 # stage: the site may have been built from that demo. The nightly purge, the
 # admin view, the drawer list, the list and map flags and the share link all
 # use these.
+# A customer that objected keeps 'customer' in objection_kept_stage
+# (migration 105): the block sets its stage to do_not_contact. Read through
+# to_jsonb so the clause works before that migration too.
 _KEPT_BY_ACCOUNT = (
     "exists (select 1 from prospects kp where kp.id = {demo}.prospect_id "
-    "and (kp.user_id is not null or kp.status = 'customer'))")
+    "and (kp.user_id is not null or kp.status = 'customer' "
+    "or to_jsonb(kp) ->> 'objection_kept_stage' = 'customer'))")
 _KEPT_BY_SITE = "exists (select 1 from customer_sites ks where ks.prospect_id = {demo}.prospect_id)"
 
 # Whether migration 103 is applied. Until it is, the registry clause is left
@@ -67,11 +71,12 @@ def demo_live_sql(demo: str) -> str:
 
 def demo_kept_reason(p: dict) -> Optional[str]:
     """Why a prospect's demos are exempt from the 60-day limit: "account"
-    (linked to an account), "customer" (stage), "site" (a site in the
+    (linked to an account), "customer" (stage, or the stage it had when an
+    objection was kept for the owner), "site" (a site in the
     registry; `has_site` is set by prospector_routes._load), or None."""
     if p.get("user_id"):
         return "account"
-    if p.get("status") == "customer":
+    if p.get("status") == "customer" or p.get("objection_kept_stage") == "customer":
         return "customer"
     if p.get("has_site"):
         return "site"

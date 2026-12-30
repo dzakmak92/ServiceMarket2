@@ -230,29 +230,45 @@ with TestClient(entry.app) as c:
           f"a switch on without the campaign sender sends nothing ({res})")
     ex("update campaign_settings set email_enabled = false where id = 1")
 
+    c.cookies.clear()
+    check(c.get(f"{OPEN}/{ra['code']}").json().get("email_consent") is False,
+          "while no confirmation mail can go out, the form offers no e-mail tick")
+
     print("\n── campaign sender set: double opt-in ──")
+    os.environ["MAIL_FROM"] = f"System <system@{CAMPAIGN_FROM.split('@')[1]}>"
     os.environ["CAMPAIGN_MAIL_FROM"] = f"Kampagne <{CAMPAIGN_FROM}>"
     login(c, owner)
+    r = c.put(f"{API}/settings", json={"email_enabled": True})
+    check(r.status_code == 409 and "Subdomain" in r.json()["detail"]["detail"],
+          f"the campaign sender on the system sender's domain is refused ({r.status_code})")
+    os.environ.pop("MAIL_FROM", None)
     r = c.put(f"{API}/settings", json={"email_enabled": True})
     check(r.status_code == 200 and r.json()["email_enabled"] is True, f"now it can be switched on ({r.status_code})")
     fake = FakeMail()
     use_mail(fake)
     try:
+        # The consent recorded while e-mail was off gets its link with the
+        # next hourly run, once; no campaign step goes to it unconfirmed.
         res = c.portal.call(cr.tick)
-        check(res["sent"] == 0 and not fake.sent, f"no campaign mail to an unconfirmed address ({res})")
+        check(res["sent"] == 0 and res.get("optin_links_sent") == 1 and len(fake.sent) == 1,
+              f"switched on: the waiting consent gets its link, no step mail goes out ({res})")
+        res = c.portal.call(cr.tick)
+        check(res["sent"] == 0 and not res.get("optin_links_sent") and len(fake.sent) == 1,
+              f"the link goes out once, not every hour ({res})")
         dd = c.get(f"{API}/{cid}").json()
         steps = rec_of(dd, pa)["steps"]
         check(any(v.get("reason") == "optin_pending" for v in steps.values()),
               "the file says the e-mail waits for the confirmation")
         check((rec_of(dd, pa).get("optin") or {}).get("source") == "campaign_form", "and shows the opt-in")
-        r = c.post(f"{OUT}/prospects/{pa}/optin-mail")
+        c.cookies.clear()
+        check(c.get(f"{OPEN}/{ra['code']}").json().get("email_consent") is True, "now the form offers the e-mail tick")
+        login(c, owner)
     finally:
         no_mail()
-    check(r.status_code == 200 and r.json()["ok"] is True and len(fake.sent) == 1,
-          f"the owner sends the confirmation link ({r.status_code} {r.text[:120]})")
     m = fake.sent[0] if fake.sent else {}
     check(m.get("to") == form_mail and m.get("sender") == CAMPAIGN_FROM and m.get("reply_to") == SENDER_MAIL,
           f"to that exact address, from the campaign sender, Reply-To the owner ({m.get('to')}, {m.get('sender')})")
+    check(m.get("from_name") == "Kampagne", "with the display name of CAMPAIGN_MAIL_FROM")
     check((m.get("headers") or {}).get("List-Unsubscribe", "").endswith("/stop>"),
           "with List-Unsubscribe pointing at the objection link")
     tok_a = token_of(m)
@@ -355,6 +371,76 @@ with TestClient(entry.app) as c:
     check(fake.sent and fake.sent[0].get("sender") == CAMPAIGN_FROM, "from the campaign sender")
     check(res2["sent"] == 0, "the next hour sends nothing more")
 
+    print("\n── the hourly run keeps the send time on later days too ──")
+    from datetime import datetime as _dt, time as _time, timezone as _tz
+    from services import local_time
+    pf = prospect(f"Malerei Zeit {PID}", "+43 1 555 1107", f"zeit-{PID}@zeit-local.example.com")
+    ex("update prospects set consent_email_at = now(), email_consent_address = email, "
+       "email_optin_confirmed_at = now() where id = $1::uuid", pf)
+    login(c, owner)
+    cid_f, _df = campaign("Zeit", [pf], email_step=False)
+    tpl = qv("select id::text from campaign_templates where std_key = 'email_first'")
+    ex("update campaign_steps set enabled = false where campaign_id = $1::uuid", cid_f)
+    ex("insert into campaign_steps (campaign_id, n, day_offset, channel, template_id, audience, send_time, enabled) "
+       "values ($1::uuid, 9, 0, 'email', $2::uuid, 'all', '10:00', true)", cid_f, tpl)
+    ex("update campaigns set start_at = now() - interval '3 days' where id = $1::uuid", cid_f)
+    zone = local_time.zone("AT")
+    today_local = _dt.now(zone).date()
+    real_now = cr._now
+    fake = FakeMail()
+    use_mail(fake)
+    try:
+        cr._now = lambda: _dt.combine(today_local, _time(3, 0), zone).astimezone(_tz.utc)
+        res = c.portal.call(lambda: cr.tick(cid_f, hourly=True))
+        check(res["sent"] == 0 and not fake.sent, f"an overdue step does not go out at 03:00 ({res})")
+        cr._now = lambda: _dt.combine(today_local, _time(10, 5), zone).astimezone(_tz.utc)
+        res = c.portal.call(lambda: cr.tick(cid_f, hourly=True))
+        check(res["sent"] == 1 and [m["to"] for m in fake.sent] == [f"zeit-{PID}@zeit-local.example.com"],
+              f"it goes from its send time on ({res})")
+    finally:
+        cr._now = real_now
+        no_mail()
+
+    print("\n── consents from before migration 105 ──")
+    def legacy(name, phone, outcome):
+        pid = prospect(name, phone, f"{name.split()[1].lower()}-{PID}@legacy-local.example.com", demo=False)
+        ex("update prospects set consent_email_at = now() - interval '30 days', email_consent_address = email "
+           "where id = $1::uuid", pid)
+        if outcome:
+            ex("insert into prospect_activities (prospect_id, kind, outcome, body) values ($1::uuid, 'consent', $2, $3)",
+               pid, outcome, "Einwilligung über das Rückruf-Formular" if outcome == "campaign_form"
+               else "Consent for e-mail to x recorded")
+        return pid
+    lf = legacy(f"Alt Formular {PID}", "+43 1 555 1111", "campaign_form")
+    lo = legacy(f"Alt Inhaber {PID}", "+43 1 555 1112", "granted")
+    ll = legacy(f"Alt Unbekannt {PID}", "+43 1 555 1113", None)
+    lm = legacy(f"Alt Manuell {PID}", "+43 1 555 1114", "campaign_form")
+    login(c, owner)
+    fake = FakeMail()
+    use_mail(fake)
+    try:
+        r = c.post(f"{OUT}/prospects/{lm}/optin-mail")
+        check(r.status_code == 200 and r.json()["ok"], f"the owner sends the link of an old form consent ({r.text[:80]})")
+        o = q1("select source, wording_version, wording from prospect_email_optins where prospect_id = $1::uuid", lm)
+        check(o and o["source"] == "campaign_form" and o["wording_version"] == "v1" and o["wording"],
+              f"recorded as the form's consent with the v1 words, not as the owner's ({o and dict(o)})")
+        res = c.portal.call(cr.tick)
+        res2 = c.portal.call(cr.tick)
+    finally:
+        no_mail()
+    rows = {r["prospect_id"]: r for r in q(
+        "select prospect_id::text as prospect_id, source, wording_version, mail_sent_at from prospect_email_optins "
+        "where prospect_id = any($1::uuid[])", [lf, lo, ll])}
+    check(res.get("optin_links_sent") == 3 and not res2.get("optin_links_sent"),
+          f"the hourly run sends the old consents their links, once ({res}, {res2})")
+    check((rows.get(lf) or {}).get("source") == "campaign_form" and rows[lf]["wording_version"] == "v1"
+          and (rows.get(lo) or {}).get("source") == "owner" and rows[lo]["wording_version"] == "owner_record"
+          and (rows.get(ll) or {}).get("source") == "legacy" and rows[ll]["wording_version"] == "legacy",
+          f"each with its way in from the log, or 'legacy' ({ {k: (v['source'], v['wording_version']) for k, v in rows.items()} })")
+    check(sorted(m["to"] for m in fake.sent if m["to"].endswith("@legacy-local.example.com")) == sorted(
+        f"{x}-{PID}@legacy-local.example.com" for x in ("formular", "inhaber", "unbekannt", "manuell")),
+          "one link to each consented address")
+
     print("\n── objection with a grace period ──")
     os.environ["OBJECTION_GRACE_DAYS"] = "14"
     ex("insert into prospect_build_queue (campaign_id, prospect_id) values ($1::uuid, $2::uuid)", cid, pb)
@@ -386,6 +472,8 @@ with TestClient(entry.app) as c:
     cid_d, dd = campaign("Kunde", [pd], email_step=False)
     rd = rec_of(dd, pd)
     ex("update prospects set status = 'customer' where id = $1::uuid", pd)
+    twin = qv("insert into prospects (source, name, category_key, city, country, duplicate_of) "
+              "values ('osm', $1, 'painting', 'Wien', 'AT', $2::uuid) returning id::text", f"Malerei Delta OSM {PID}", pd)
     c.cookies.clear()
     r = c.post(f"{OPEN}/{rd['code']}/objection", json={"confirm": True})
     check(r.status_code == 200 and r.json().get("kept") is True, f"accepted, kept for the owner ({r.text[:120]})")
@@ -393,8 +481,18 @@ with TestClient(entry.app) as c:
            "from prospects where id = $1::uuid", pd)
     check(p and p["do_not_contact"] and p["objection_review_at"] and "Kunde" in (p["objection_review_note"] or "")
           and p["objection_erase_after"] is None, f"blocked and flagged with a note ({p and p['objection_review_note']})")
+    check(qv("select objection_kept_stage from prospects where id = $1::uuid", pd) == "customer"
+          and qv("select status from prospects where id = $1::uuid", pd) == "do_not_contact",
+          "blocked, and the record keeps that it was a customer")
+    check(qv("select objection_review_at is not null from prospects where id = $1::uuid", twin),
+          "its duplicate is flagged too")
     check(c.portal.call(orr.erase_due_objections)["objections_erased"] == 0
           and qv("select count(*) from prospects where id = $1::uuid", pd) == 1, "the job does not erase it")
+    from services import cron_jobs
+    ex("update prospect_demos set delete_after = current_date - 70 where prospect_id = $1::uuid", pd)
+    c.portal.call(cron_jobs._prospect_purge, 30.0)
+    check(qv("select count(*) from prospect_demos where prospect_id = $1::uuid", pd) == 1,
+          "a customer's old demo survives the nightly purge after the objection")
     check(qv("select count(*) from notifications where kind = 'campaign_objection' and link_to like $1",
              f"%{pd}%") >= 1, "the owner is notified")
     login(c, owner)
@@ -405,7 +503,43 @@ with TestClient(entry.app) as c:
     r = c.post(f"{OUT}/prospects/{pd}/objection-review")
     check(r.status_code == 200 and qv("select objection_review_at is null and do_not_contact from prospects "
                                       "where id = $1::uuid", pd), "the owner clears the flag, the block stays")
+    check(qv("select objection_review_at is null from prospects where id = $1::uuid", twin),
+          "on the duplicate as well")
+    check(qv("select objection_kept_stage from prospects where id = $1::uuid", pd) == "customer",
+          "after the review the record still says it was a customer")
     check(c.post(f"{OUT}/prospects/{pd}/objection-review").status_code == 409, "nothing left to review")
+
+    print("\n── one failing erasure does not stop the others ──")
+    from routes import prospector_routes as prr
+    pg1 = prospect(f"Malerei Fehler {PID}", "+43 1 555 1121")
+    pg2 = prospect(f"Malerei Weiter {PID}", "+43 1 555 1122")
+    login(c, owner)
+    _, dg = campaign("Fehler", [pg1, pg2], email_step=False)
+    c.cookies.clear()
+    for x in (pg1, pg2):
+        assert c.post(f"{OPEN}/{rec_of(dg, x)['code']}/objection", json={"confirm": True}).status_code == 200
+    ex("update prospects set objection_erase_after = now() - interval '2 minutes' where id = $1::uuid", pg1)
+    ex("update prospects set objection_erase_after = now() - interval '1 minute' where id = $1::uuid", pg2)
+    real_erase = prr.erase_in
+
+    async def broken_erase(con, cur, *a, **k):
+        if cur["id"] == pg1:
+            raise RuntimeError("simulated")
+        return await real_erase(con, cur, *a, **k)
+    prr.erase_in = broken_erase
+    try:
+        res = c.portal.call(orr.erase_due_objections)
+    finally:
+        prr.erase_in = real_erase
+    check(res["objections_failed"] == 1 and res["objections_erased"] == 1
+          and qv("select count(*) from prospects where id = $1::uuid", pg2) == 0
+          and qv("select count(*) from prospects where id = $1::uuid", pg1) == 1,
+          f"the next business is still erased, the failure is counted ({res})")
+    check(cron_jobs._job_failure(cron_jobs.BY_NAME["objection_erasure"], res) is not None,
+          "and the cron log reports it")
+    check(c.portal.call(orr.erase_due_objections)["objections_erased"] == 1
+          and qv("select count(*) from prospects where id = $1::uuid", pg1) == 0, "the next run erases the one left")
+    login(c, owner)
 
     print("\n── objection without a grace period: erased at once ──")
     os.environ.pop("OBJECTION_GRACE_DAYS", None)
@@ -433,16 +567,56 @@ with TestClient(entry.app) as c:
     ex(f"update prospects set created_at = {old}, last_activity_at = {old} where id = $1::uuid", in_campaign)
     recent = qv("insert into prospects (source, name, category_key, city, country) "
                 "values ('manual', $1, 'painting', 'Wien', 'AT') returning id::text", f"Neu {PID}")
+
+    def old_prospect(tag, **cols):
+        pid = qv(f"insert into prospects (source, name, category_key, city, country, status, created_at, "
+                 f"last_activity_at) values ('manual', $1, 'painting', 'Wien', 'AT', 'contacted', {old}, {old}) "
+                 f"returning id::text", f"Alt {tag} {PID}")
+        for k, v in cols.items():
+            ex(f"update prospects set {k} = {v} where id = $1::uuid", pid)
+        return pid
+
+    def logged(tag, kind, outcome):
+        pid = old_prospect(tag)
+        ex(f"insert into prospect_activities (prospect_id, kind, outcome, body, created_at) "
+           f"values ($1::uuid, $2, $3, 'x', {old})", pid, kind, outcome)
+        return pid
+    kept = {
+        "follow_up": old_prospect("Wiedervorlage", next_follow_up="current_date + 30"),
+        "reached": logged("Erreicht", "call", "reached – interested"),
+        "call_back": logged("Rueckruf", "call", "reached – call back"),
+        "replied": logged("Antwort", "email", "replied"),
+        "meeting": logged("Termin", "meeting", "held"),
+        "callback_request": logged("Formular", "note", "callback_request"),
+    }
+    no_answer = logged("Mailbox", "call", "no answer")
+    # A stale business in a finished campaign: the campaign keeps a count.
+    login(c, owner)
+    in_done = prospect(f"Alt Fertig {PID}", "+43 1 555 1131", demo=False)
+    cid_done, _y = campaign("Fertig", [in_done], email_step=False)
+    assert c.post(f"{API}/{cid_done}/finish").status_code == 200
+    ex(f"update prospects set created_at = {old}, last_activity_at = {old} where id = $1::uuid", in_done)
     r = c.get(f"{OUT}/retention").json()
-    check(r["enabled"] is True and r["days"] == 365 and r["due"] == 1, f"the dry run counts only the one due ({r})")
+    due_ids = {x["id"] for x in r.get("items", [])}
+    check(r["enabled"] is True and r["days"] == 365 and r["due"] == 3 and due_ids == {stale, no_answer, in_done},
+          f"the dry run counts and lists only the three due ({r['due']}, {len(due_ids)})")
+    check(all(x.get("name") and x.get("ref_code") and "last_activity_at" in x for x in r["items"]),
+          "with name, reference number and last activity")
+    check(not (due_ids & set(kept.values())), "an answer in the log or a planned follow-up keeps a business")
     check(qv("select count(*) from prospects where id = $1::uuid", stale) == 1, "and deletes nothing")
     res = c.portal.call(orr.purge_retention)
     gone = {k: qv("select count(*) from prospects where id = $1::uuid", v)
-            for k, v in {"stale": stale, "consented": consented, "in_campaign": in_campaign, "recent": recent}.items()}
-    check(res["prospects_retention_deleted"] == 1 and gone == {"stale": 0, "consented": 1, "in_campaign": 1, "recent": 1},
-          f"the real run deletes exactly that one ({res}, {gone})")
-    check(qv("select count(*) from prospect_erasures where reason like 'Aufbewahrungsfrist%'") == 1,
-          "an erasure record without a name")
+            for k, v in {"stale": stale, "consented": consented, "in_campaign": in_campaign, "recent": recent,
+                         "no_answer": no_answer, "in_done": in_done, **kept}.items()}
+    check(res["prospects_retention_deleted"] == 3
+          and gone == {"stale": 0, "consented": 1, "in_campaign": 1, "recent": 1, "no_answer": 0, "in_done": 0,
+                       **{k: 1 for k in kept}},
+          f"the real run deletes exactly those ({res}, {gone})")
+    check(qv("select count(*) from prospect_erasures where reason like 'Aufbewahrungsfrist%'") == 3,
+          "an erasure record without a name for each")
+    lst = {x["id"]: x for x in c.get(API).json()["campaigns"]}
+    check(lst[cid_done]["retention_deleted"] == 1 and lst[cid_done]["n"] == 0,
+          f"the finished campaign keeps the count of what retention removed ({lst[cid_done].get('retention_deleted')})")
     check(c.get(f"{OUT}/retention").json()["due"] == 0, "nothing due afterwards")
     os.environ.pop("PROSPECT_RETENTION_DAYS", None)
 
@@ -503,6 +677,107 @@ with TestClient(entry.app) as c:
           and r.json()["queue"]["queued"] == 0 and r.json()["queue"]["started"] == 2,
           f"cancel: what waited is cancelled, what runs runs on ({r.json().get('queue')})")
     check(c.get(f"{OUT}/campaigns/00000000-0000-0000-0000-000000000000/builds").status_code == 404, "unknown campaign: 404")
+
+    print("\n── bulk preview builds: stale entries never start ──")
+    ex("update platform_settings set value = $1 where key = 'site_builder_limits'",
+       json.dumps({"monthly_usd": 1000, "max_concurrent": 50}))
+    # (1) a draft that is deleted takes its queue with it
+    dq = [prospect(f"Entwurf {i} {PID}", f"+43 1 555 13{i:02d}", demo=False) for i in range(2)]
+    r = c.post(API, json={"name": f"Entwurf {PID}", "country": "AT", "prospect_ids": dq})
+    cid_draft = r.json()["campaign"]["id"]
+    assert c.post(f"{OUT}/campaigns/{cid_draft}/builds", json={"expected": 2}).json()["added"] == 2
+    check(c.delete(f"{API}/{cid_draft}").status_code == 200
+          and qv("select count(*) from prospect_build_queue where prospect_id = any($1::uuid[]) and status = 'cancelled' "
+                 "and reason = 'campaign_deleted'", dq) == 2, "deleting a draft cancels its queued builds")
+    # (2) a removed recipient, (3) no interest in a finished campaign,
+    # (4) a recipient set to no interest while the campaign runs
+    rq = [prospect(f"Lauf {i} {PID}", f"+43 1 555 14{i:02d}", demo=False) for i in range(4)]
+    cid_r, dr = campaign("Lauf", rq, email_step=False)
+    assert c.post(f"{OUT}/campaigns/{cid_r}/builds", json={"expected": 4}).json()["added"] == 4
+    assert c.delete(f"{API}/{cid_r}/recipients/{rec_of(dr, rq[0])['id']}").status_code == 200
+    check(qv("select status || ':' || reason from prospect_build_queue where prospect_id = $1::uuid", rq[0])
+          == "cancelled:recipient_removed", "removing a recipient cancels its queued build")
+    ex("update campaign_recipients set state = 'no_interest' where campaign_id = $1::uuid and prospect_id = $2::uuid",
+       cid_r, rq[1])
+    # An entry whose campaign is gone (from before the cancel existed).
+    orphan = prospect(f"Waise {PID}", "+43 1 555 1499", demo=False)
+    ex("insert into prospect_build_queue (campaign_id, prospect_id) values (null, $1::uuid)", orphan)
+    started = []
+    orr.start_one, orr._advance_running = fake_start, no_poll
+    site_builder.missing_config = lambda: []
+    try:
+        res = c.portal.call(orr.process_build_queue, 120.0)
+    finally:
+        orr.start_one, orr._advance_running, site_builder.missing_config = real
+    st_of = {x["pid"]: (x["status"], x["reason"]) for x in q(
+        "select prospect_id::text as pid, status, reason from prospect_build_queue "
+        "where prospect_id = any($1::uuid[]) and status <> 'cancelled'", rq + [orphan])}
+    check(rq[1] not in started and st_of.get(rq[1]) == ("skipped", "recipient_gone"),
+          f"a recipient with no interest is skipped, nothing spent ({st_of.get(rq[1])})")
+    check(orphan not in started and st_of.get(orphan) == ("skipped", "campaign_gone"),
+          f"an entry without a campaign is skipped ({st_of.get(orphan)})")
+    check(set(started) == {rq[2], rq[3]}, f"only the live recipients start ({len(started)})")
+    # (3) finishing a campaign cancels what still waits
+    rf = [prospect(f"Ende {i} {PID}", f"+43 1 555 15{i:02d}", demo=False) for i in range(2)]
+    cid_e, de_ = campaign("Ende", rf, email_step=False)
+    assert c.post(f"{OUT}/campaigns/{cid_e}/builds", json={"expected": 2}).json()["added"] == 2
+    ex("update campaign_recipients set state = 'no_interest' where campaign_id = $1::uuid and prospect_id = $2::uuid",
+       cid_e, rf[0])
+    assert c.post(f"{API}/{cid_e}/finish").status_code == 200
+    check(qv("select count(*) from prospect_build_queue where campaign_id = $1::uuid and status = 'cancelled' "
+             "and reason = 'campaign_done'", cid_e) == 2, "finishing a campaign cancels its queued builds")
+
+    print("\n── bulk preview builds: a start cut off is recovered ──")
+    stuck = prospect(f"Haengt {PID}", "+43 1 555 1601", demo=False)
+    stuck2 = prospect(f"Haengt mit Build {PID}", "+43 1 555 1602", demo=False)
+    cid_s, _s = campaign("Haengt", [stuck, stuck2], email_step=False)
+    for x in (stuck, stuck2):
+        ex("insert into prospect_build_queue (campaign_id, prospect_id, status, started_at) "
+           "values ($1::uuid, $2::uuid, 'started', now() - interval '3 days')", cid_s, x)
+    bid = qv("insert into prospect_builds (prospect_id, status, started_at) values ($1::uuid, 'building', "
+             "now() - interval '3 days' + interval '5 seconds') returning id::text", stuck2)
+    check(c.post(f"{OUT}/campaigns/{cid_s}/builds", json={"expected": 0}).json()["added"] == 0,
+          "while stuck, the business cannot be queued again")
+    started = []
+    orr.start_one, orr._advance_running = fake_start, no_poll
+    site_builder.missing_config = lambda: []
+    try:
+        res = c.portal.call(orr.process_build_queue, 120.0)
+    finally:
+        orr.start_one, orr._advance_running, site_builder.missing_config = real
+    check(res.get("builds_attached") == 1 and res.get("builds_requeued") == 1,
+          f"the one with a build gets it attached, the other goes back to the queue ({res})")
+    check(qv("select build_id::text from prospect_build_queue where prospect_id = $1::uuid", stuck2) == bid,
+          "attached to the build begun before the cut")
+    check(stuck in started and qv("select status from prospect_build_queue where prospect_id = $1::uuid "
+                                  "and status in ('queued', 'started')", stuck) == "started",
+          "the other starts again: nothing stays stuck for good")
+
+    # An exception right after the claim puts the entry back.
+    boom = prospect(f"Abbruch {PID}", "+43 1 555 1603", demo=False)
+    cid_b, _b = campaign("Abbruch", [boom], email_step=False)
+    assert c.post(f"{OUT}/campaigns/{cid_b}/builds", json={"expected": 1}).json()["added"] == 1
+
+    class Cut(BaseException):
+        """Like the job's time limit: not an Exception, nothing catches it."""
+
+    async def cut_off(pid, by):
+        raise Cut()
+    orr.start_one, orr._advance_running = cut_off, no_poll
+    site_builder.missing_config = lambda: []
+
+    async def run_cut():
+        try:
+            await orr.process_build_queue(120.0)
+        except Cut:
+            return "cut"
+        return "not cut"
+    try:
+        check(c.portal.call(run_cut) == "cut", "the cut reaches the job's caller")
+    finally:
+        orr.start_one, orr._advance_running, site_builder.missing_config = real
+    check(qv("select status || ':' || coalesce(reason, '') from prospect_build_queue where prospect_id = $1::uuid",
+             boom) == "queued:interrupted", "a start cut off after the claim goes back to the queue")
     site_builder_chat.configured = real_chat
 
     print("\n── a business account: 403 on every owner route ──")

@@ -65,6 +65,7 @@ async def status(_: dict = Depends(require_admin)):
     """The owner's decisions that are still environment variables, and
     whether campaign e-mail can go out from its own sender."""
     return {"campaign_sender": mailer.campaign_sender(), "email_block_reason": outreach.email_block_reason(),
+            "campaign_sender_problem": mailer.campaign_sender_problem(),
             "mailer": mailer.configured(), "objection_grace_days": outreach.objection_grace_days(),
             "retention": await retention_info()}
 
@@ -73,17 +74,26 @@ async def status(_: dict = Depends(require_admin)):
 
 # A prospect is due when every one of these holds: no account, no consent
 # (e-mail or phone), not blocked (an objection has its own path), never
-# answered (stage, call-back, appointment, reply in any campaign), not in an
-# open campaign, no site in the customer-sites registry, no account
-# handover, no open invite, no build running or queued, not waiting for the
-# owner's review or an objection erasure, and its last contact (or, without
-# one, when it was added) lies more than PROSPECT_RETENTION_DAYS back.
-# "not_interested" is an answer, and the reason not to write again: kept.
+# answered (stage, call-back, appointment, reply in any campaign, or a log
+# entry that records an answer: a call that reached someone, an e-mail
+# marked replied, any meeting, a call-back request), no follow-up planned
+# for today or later, not in an open campaign, no site in the
+# customer-sites registry, no account handover, no open invite, no build
+# running or queued, not waiting for the owner's review or an objection
+# erasure, and its last activity (or, never contacted, its import) lies more
+# than PROSPECT_RETENTION_DAYS back. "not_interested" is an answer, and the
+# reason not to write again: kept. Whether never-contacted imports belong in
+# this is an owner decision (DEPLOY.md, "Owner decisions pending"); the
+# screen says that they do.
 _RETENTION_WHERE = """
 p.user_id is null and p.consent_email_at is null and p.consent_phone_at is null
 and not p.do_not_contact
 and p.status not in ('replied', 'demo', 'trial', 'customer', 'not_interested', 'do_not_contact')
 and coalesce(p.last_activity_at, p.created_at) < now() - make_interval(days => $1)
+and (p.next_follow_up is null or p.next_follow_up < current_date)
+and not exists (select 1 from prospect_activities a where a.prospect_id = p.id
+                and ((a.kind = 'call' and a.outcome like 'reached%') or (a.kind = 'email' and a.outcome = 'replied')
+                     or a.kind = 'meeting' or a.outcome = 'callback_request'))
 and (p.invite_expires_at is null or p.invite_expires_at < now())
 and p.objection_review_at is null and p.objection_erase_after is null
 and not exists (select 1 from campaign_recipients r where r.prospect_id = p.id
@@ -108,14 +118,25 @@ async def _retention_where() -> str:
     return _RETENTION_WHERE.replace("__SITES__", "\n".join(extra))
 
 
+# How many due businesses the dry run lists by name (the count is all).
+RETENTION_LIST = 100
+
+
 async def retention_info() -> dict:
-    """The dry run: how many prospects the retention job would delete now.
-    Off (PROSPECT_RETENTION_DAYS unset): nothing is counted or deleted."""
+    """The dry run: how many prospects the retention job would delete now,
+    and which (the oldest RETENTION_LIST by name, reference number and last
+    activity), so the owner sees them before the nightly job runs. Off
+    (PROSPECT_RETENTION_DAYS unset): nothing is counted or deleted."""
     days = outreach.retention_days()
     if not days or not await optin.ready():
         return {"enabled": False, "days": None, "due": None}
-    due = await pg.fetchval(f"select count(*) from prospects p where {await _retention_where()}", days)
-    return {"enabled": True, "days": days, "due": int(due or 0)}
+    where = await _retention_where()
+    due = await pg.fetchval(f"select count(*) from prospects p where {where}", days)
+    items = await pg.fetch(
+        f"select p.id::text as id, p.name, p.ref_code, p.city, p.last_activity_at, p.created_at "
+        f"from prospects p where {where} order by coalesce(p.last_activity_at, p.created_at) "
+        f"limit {RETENTION_LIST}", days)
+    return {"enabled": True, "days": days, "due": int(due or 0), "items": [dict(x) for x in items]}
 
 
 @router.get("/retention")
@@ -146,10 +167,16 @@ async def purge_retention(budget_s: float = 30.0, progress: Optional[dict] = Non
             more = True
             break
         async with pg.transaction() as con:
-            rows = await con.fetch(
-                f"delete from prospects p where p.id in (select p.id from prospects p where {where} "
-                f"order by p.created_at limit {RETENTION_BATCH} for update skip locked) "
-                "returning p.ref_code", days)
+            ids = [r["id"] for r in await con.fetch(
+                f"select p.id from prospects p where {where} "
+                f"order by p.created_at limit {RETENTION_BATCH} for update skip locked", days)]
+            # The campaigns keep a count: their figures are counted from the
+            # rows that go with the prospect.
+            await con.execute(
+                "update campaigns c set retention_deleted = c.retention_deleted + x.n from ("
+                "  select campaign_id, count(distinct prospect_id)::int as n from campaign_recipients "
+                "  where prospect_id = any($1::uuid[]) group by campaign_id) x where c.id = x.campaign_id", ids)
+            rows = await con.fetch("delete from prospects p where p.id = any($1::uuid[]) returning p.ref_code", ids)
             for r in rows:
                 await con.execute(
                     "insert into prospect_erasures (ref_code, reason, keys_hashed) values ($1, $2, 0)",
@@ -157,7 +184,7 @@ async def purge_retention(budget_s: float = 30.0, progress: Optional[dict] = Non
         deleted += len(rows)
         if progress is not None:
             progress["prospects_retention_deleted"] = deleted
-        if len(rows) < RETENTION_BATCH:
+        if len(ids) < RETENTION_BATCH:
             break
     return {"prospects_retention_deleted": deleted, "prospect_retention_left": more}
 
@@ -178,7 +205,7 @@ async def erase_due_objections(budget_s: float = 30.0, progress: Optional[dict] 
     rows = await pg.fetch(
         "select id::text as id from prospects where objection_erase_after <= now() and do_not_contact "
         "and objection_review_at is null order by objection_erase_after limit 200")
-    erased = flagged = 0
+    erased = flagged = failed = 0
     more = False
     for x in rows:
         if monotonic() - started > budget_s:
@@ -188,31 +215,51 @@ async def erase_due_objections(budget_s: float = 30.0, progress: Optional[dict] 
             cur = await pr._load(x["id"])
         except HTTPException:
             continue                      # erased with a duplicate a moment ago
-        async with pg.transaction() as con:
-            group = await pr._erasure_group(con, cur)
-            gids = [g["id"] for g in group]
-            keep = await cr.keep_note(con, gids)
-            cids = await con.fetch(
-                "select distinct campaign_id::text as cid from campaign_recipients "
-                "where prospect_id = any($1::uuid[])", gids)
-            if keep:
-                await con.execute(
-                    "update prospects set objection_review_at = now(), objection_review_note = $2, "
-                    "objection_erase_after = null where id = any($1::uuid[])", gids, keep)
-                flagged += 1
-            else:
-                for c in cids:
-                    await con.execute("update campaigns set objections_erased = objections_erased + 1 "
-                                      "where id = $1::uuid", c["cid"])
-                    await con.execute(
-                        "insert into campaign_events (campaign_id, kind, outcome, body) values ($1::uuid, 'state', "
-                        "'objection_erased', 'Ein Betrieb hatte über den Link widersprochen – nach der Frist "
-                        "gelöscht')", c["cid"])
-                await pr.erase_in(con, cur, "Widerspruch (Art. 21) über den Kampagnen-Link, nach der Frist", None)
-                erased += 1
+        try:
+            flag, gone = await _erase_one(cr, pr, cur)
+        except Exception:  # noqa: BLE001 — one business must not stop the rest
+            logger.exception("objection erasure failed for one business")
+            failed += 1
+            continue
+        flagged += flag
+        erased += gone
         if progress is not None:
-            progress.update(objections_erased=erased, objections_flagged=flagged)
-    return {"objections_erased": erased, "objections_flagged": flagged, "objections_left": more}
+            progress.update(objections_erased=erased, objections_flagged=flagged, objections_failed=failed)
+    return {"objections_erased": erased, "objections_flagged": flagged, "objections_failed": failed,
+            "objections_left": more}
+
+
+async def _erase_one(cr, pr, cur: dict) -> tuple[int, int]:
+    """One business whose grace period is over, in its own transaction:
+    (flagged, erased)."""
+    flagged = erased = 0
+    async with pg.transaction() as con:
+        group = await pr._erasure_group(con, cur)
+        gids = [g["id"] for g in group]
+        keep = await cr.keep_note(con, gids)
+        cids = await con.fetch(
+            "select distinct campaign_id::text as cid from campaign_recipients "
+            "where prospect_id = any($1::uuid[])", gids)
+        if keep:
+            await con.execute(
+                "update prospects set objection_review_at = now(), objection_review_note = $2, "
+                "objection_erase_after = null where id = any($1::uuid[])", gids, keep)
+            # Blocked since the objection: only a customer is known now
+            # (the campaign recipient's state), not the earlier stage.
+            await cr.keep_stages(con, {k: v for k, v in (await cr.kept_stages(con, gids)).items()
+                                       if v == "customer"})
+            flagged += 1
+        else:
+            for c in cids:
+                await con.execute("update campaigns set objections_erased = objections_erased + 1 "
+                                  "where id = $1::uuid", c["cid"])
+                await con.execute(
+                    "insert into campaign_events (campaign_id, kind, outcome, body) values ($1::uuid, 'state', "
+                    "'objection_erased', 'Ein Betrieb hatte über den Link widersprochen – nach der Frist "
+                    "gelöscht')", c["cid"])
+            await pr.erase_in(con, cur, "Widerspruch (Art. 21) über den Kampagnen-Link, nach der Frist", None)
+            erased += 1
+    return flagged, erased
 
 
 @router.post("/prospects/{pid}/objection-review")
@@ -230,14 +277,20 @@ async def objection_reviewed(pid: str, admin: dict = Depends(require_admin)):
         raise HTTPException(404, "Prospect not found")
     if not row["objection_review_at"]:
         raise HTTPException(409, "Für diesen Betrieb ist kein Widerspruch zu prüfen.")
+    from services import prospect_guard as guard
     async with pg.transaction() as con:
-        await con.execute("update prospects set objection_review_at = null, objection_review_note = null "
-                          "where id = $1::uuid", pid)
+        # The flag was set on every row of the business (its duplicates
+        # too): the review clears it on all of them.
+        gids = await guard.twin_group(con, [pid]) or [pid]
+        done = await con.fetch(
+            "update prospects set objection_review_at = null, objection_review_note = null "
+            "where id = any($1::uuid[]) and objection_review_at is not null returning id::text as id", gids)
         await con.execute(
             "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
-            "values ($1::uuid, 'objection', 'objection_reviewed', $2, $3::uuid)", pid,
+            "select unnest($1::uuid[]), 'objection', 'objection_reviewed', $2, $3::uuid",
+            [r["id"] for r in done] or [pid],
             "Widerspruch geprüft: Kundendaten bleiben, Werbung bleibt gesperrt", admin.get("id"))
-    return {"ok": True}
+    return {"ok": True, "cleared": len(done)}
 
 
 # ── Double opt-in: the owner's resend, the public link ─────────────────
@@ -266,18 +319,23 @@ async def optin_mail(pid: str, request: Request, admin: dict = Depends(require_a
     if why:
         raise HTTPException(409, {"code": why, "detail": {
             "email_off": "E-Mail-Versand für Kampagnen ist ausgeschaltet.",
-            "no_sender": outreach.NO_SENDER_REASON,
+            "no_sender": outreach.email_block_reason() or outreach.NO_SENDER_REASON,
             "no_mailer": outreach.NO_MAILER_REASON}[why]})
     last = await pg.fetchrow(
         "select source, wording_version, wording, recipient_id::text as rid, requested_ip_hash from "
         "prospect_email_optins where prospect_id = $1::uuid and lower(address::text) = lower($2) "
         "order by requested_at desc limit 1", pid, p["ca"])
     async with pg.transaction() as con:
+        if last:
+            src, version, words = last["source"], last["wording_version"], last["wording"]
+        else:
+            # A consent from before migration 105: its way in from the log
+            # (the form's v1 words, the owner's record, or 'legacy').
+            src, version, words = await optin.origin(con, pid)
         oid = await optin.record(
-            con, prospect_id=pid, address=p["ca"], source=(last or {}).get("source") or "owner",
-            wording_version=(last or {}).get("wording_version") or outreach.OWNER_WORDING,
-            wording=(last or {}).get("wording"), ip_hash=(last or {}).get("requested_ip_hash"),
-            by=admin.get("id"), recipient_id=(last or {}).get("rid"))
+            con, prospect_id=pid, address=p["ca"], source=src, wording_version=version, wording=words,
+            ip_hash=(last or {}).get("requested_ip_hash"), by=admin.get("id"),
+            recipient_id=(last or {}).get("rid"))
     if not oid:
         raise HTTPException(409, {"code": "optin_recent",
                                   "detail": f"Der Bestätigungslink ging erst vor Kurzem raus. Ein neuer ist frühestens "
@@ -326,6 +384,71 @@ select distinct p.id::text as id from campaign_recipients r join prospects p on 
    and not exists (select 1 from prospect_build_queue q where q.prospect_id = p.id
                    and q.status in ('queued', 'started'))
 """
+
+
+# Why a queue entry needs no build any more (the candidate rule above, read
+# again when the job gets to it), as a reason code, or null. The entry is
+# then skipped with that reason, before any money is spent: the business
+# objected, has an account or is a customer, the campaign was deleted or
+# finished, the recipient was removed, ended or said no, or it has a preview
+# by now.
+_STALE_REASON = """
+case
+  when p.do_not_contact or p.status = 'do_not_contact' then 'blocked'
+  when p.user_id is not null or p.status = 'customer' then 'customer'
+  when q.campaign_id is null then 'campaign_gone'
+  when c.status = 'done' then 'campaign_done'
+  when not exists (select 1 from campaign_recipients r where r.campaign_id = q.campaign_id
+                   and r.prospect_id = q.prospect_id and r.state not in ('removed', 'ended', 'no_interest'))
+    then 'recipient_gone'
+  when exists (select 1 from prospect_demos d where d.prospect_id = p.id and d.kind = 'site'
+               and d.delete_after >= current_date) then 'has_demo'
+end
+"""
+
+
+async def skip_stale(status: str = "queued", entry: Optional[str] = None) -> int:
+    """Mark queue entries (all with `status`, or the one `entry`) that need
+    no build any more as skipped, with the reason. Returns how many."""
+    rows = await pg.fetch(
+        f"with v as (select q.id, {_STALE_REASON} as why from prospect_build_queue q "
+        "join prospects p on p.id = q.prospect_id left join campaigns c on c.id = q.campaign_id "
+        "where q.status = $1 and ($2::uuid is null or q.id = $2::uuid)) "
+        "update prospect_build_queue q set status = 'skipped', finished_at = now(), reason = v.why "
+        "from v where v.id = q.id and v.why is not null and q.status = $1 returning q.id", status, entry)
+    return len(rows)
+
+
+# A claimed entry whose start was cut off (the job's time limit, the
+# platform's, a database error) is looked at again after this long.
+INTERRUPTED_AFTER_MIN = 10
+
+
+async def recover_interrupted() -> dict:
+    """Entries left 'started' without a build: the start was cut off between
+    the claim and writing the build's id, or the build row is gone. A build
+    of that business begun since the claim is attached; otherwise the entry
+    goes back to the queue once (the candidate rule is read again before it
+    starts), and a second interruption marks it failed."""
+    attached = await pg.fetchval(
+        "with u as (update prospect_build_queue q set build_id = ("
+        "  select b.id from prospect_builds b where b.prospect_id = q.prospect_id "
+        "  and b.started_at >= q.started_at - interval '1 minute' order by b.started_at desc limit 1) "
+        "where q.status = 'started' and q.build_id is null and q.started_at < now() - make_interval(mins => $1) "
+        "and exists (select 1 from prospect_builds b where b.prospect_id = q.prospect_id "
+        "            and b.started_at >= q.started_at - interval '1 minute') returning 1) "
+        "select count(*) from u", INTERRUPTED_AFTER_MIN)
+    failed = await pg.fetchval(
+        "with u as (update prospect_build_queue set status = 'failed', finished_at = now(), "
+        "reason = 'Start zweimal unterbrochen' where status = 'started' and build_id is null "
+        "and started_at < now() - make_interval(mins => $1) and reason = 'interrupted' returning 1) select count(*) from u",
+        INTERRUPTED_AFTER_MIN)
+    requeued = await pg.fetchval(
+        "with u as (update prospect_build_queue set status = 'queued', started_at = null, reason = 'interrupted' "
+        "where status = 'started' and build_id is null and started_at < now() - make_interval(mins => $1) returning 1) "
+        "select count(*) from u", INTERRUPTED_AFTER_MIN)
+    return {"builds_attached": int(attached or 0), "builds_requeued": int(requeued or 0),
+            "builds_interrupted_failed": int(failed or 0)}
 
 
 async def _campaign(cid: str) -> dict:
@@ -458,14 +581,17 @@ async def _advance_running(started: float, budget_s: float, res: dict) -> None:
 
 
 async def process_build_queue(budget_s: float = 50.0, progress: Optional[dict] = None) -> dict:
-    """The demo_build_queue job: poll the queue's running builds, close the
-    entries whose build ended, and start queued builds while the monthly
-    build budget and the concurrency limit allow (site_builder.capacity_error)
-    and the job's time lasts. What cannot start waits, with the reason."""
+    """The demo_build_queue job: recover entries whose start was cut off,
+    poll the queue's running builds, close the entries whose build ended,
+    skip entries that need no build any more (_STALE_REASON), and start
+    queued builds while the monthly build budget and the concurrency limit
+    allow (site_builder.capacity_error) and the job's time lasts. What
+    cannot start waits, with the reason."""
     if not await optin.ready():
         return {}
     started = monotonic()
     res: dict = {"builds_started": 0, "builds_skipped": 0}
+    res.update(await recover_interrupted())
     await _advance_running(started, budget_s, res)
     # Entries whose build ended.
     closed = await pg.fetchval(
@@ -474,15 +600,8 @@ async def process_build_queue(budget_s: float = 50.0, progress: Optional[dict] =
         "where q.build_id = b.id and q.status = 'started' and b.status in ('done', 'failed') returning 1) "
         "select count(*) from u")
     res["builds_closed"] = int(closed or 0)
-    # Entries that need no build any more: the business objected, or has a
-    # preview by now. Cleared whatever the capacity.
-    rows = await pg.fetch(
-        "update prospect_build_queue q set status = 'skipped', finished_at = now(), "
-        "reason = case when p.do_not_contact or p.status = 'do_not_contact' then 'blocked' else 'has_demo' end "
-        "from prospects p where p.id = q.prospect_id and q.status = 'queued' and ("
-        "  p.do_not_contact or p.status = 'do_not_contact' or exists (select 1 from prospect_demos d "
-        "  where d.prospect_id = p.id and d.kind = 'site' and d.delete_after >= current_date)) returning 1")
-    res["builds_skipped"] += len(rows)
+    # Entries that need no build any more, whatever the capacity.
+    res["builds_skipped"] += await skip_stale()
     paid = not site_builder_chat.configured()
     if paid and site_builder.missing_config():
         # Not set up: the queue waits, nothing is marked failed.
@@ -508,42 +627,64 @@ async def process_build_queue(budget_s: float = 50.0, progress: Optional[dict] =
                 "returning id::text as id, prospect_id::text as pid, queued_by::text as by")
         if not nxt:
             break
-        p = await pg.fetchrow(
-            "select do_not_contact, status, exists (select 1 from prospect_demos d where d.prospect_id = p.id "
-            "and d.kind = 'site' and d.delete_after >= current_date) as has_demo from prospects p "
-            "where p.id = $1::uuid", nxt["pid"])
-        if not p or p["do_not_contact"] or p["status"] == "do_not_contact" or p["has_demo"]:
-            await pg.execute("update prospect_build_queue set status = 'skipped', finished_at = now(), reason = $2 "
-                             "where id = $1::uuid", nxt["id"],
-                             "blocked" if p and (p["do_not_contact"] or p["status"] == "do_not_contact") else "has_demo")
-            res["builds_skipped"] += 1
-            continue
+        # From the claim on, the entry is settled on every path: started
+        # with its build, skipped, failed, or back in the queue. An
+        # exception or a cancellation (the job's time limit) puts it back.
+        settled = False
         try:
-            job = await start_one(nxt["pid"], nxt["by"])
-        except HTTPException as exc:
-            if exc.status_code == 429:
-                # A ceiling reached between the check and the start: back in
-                # the queue, it waits for the next run.
-                await pg.execute("update prospect_build_queue set status = 'queued', started_at = null "
-                                 "where id = $1::uuid", nxt["id"])
-                res["waiting_reason"] = str(exc.detail)
-                break
-            await pg.execute("update prospect_build_queue set status = 'failed', finished_at = now(), reason = $2 "
-                             "where id = $1::uuid", nxt["id"], str(exc.detail)[:300])
-            continue
-        except Exception as exc:  # noqa: BLE001
-            logger.exception("bulk build: start failed")
-            await pg.execute("update prospect_build_queue set status = 'failed', finished_at = now(), reason = $2 "
-                             "where id = $1::uuid", nxt["id"], type(exc).__name__)
-            continue
-        bid = (job or {}).get("id")
-        failed = (job or {}).get("status") == "failed"
-        await pg.execute(
-            "update prospect_build_queue set build_id = $2::uuid, status = $3, reason = $4, "
-            "finished_at = case when $3 = 'failed' then now() end where id = $1::uuid",
-            nxt["id"], bid, "failed" if failed else "started", ((job or {}).get("error") or None) if failed else None)
-        res["builds_started"] += 0 if failed else 1
-        if progress is not None:
-            progress.update(builds_started=res["builds_started"])
+            # The candidate rule once more, right before money is spent.
+            if await skip_stale("started", nxt["id"]):
+                res["builds_skipped"] += 1
+                settled = True
+                continue
+            try:
+                job = await start_one(nxt["pid"], nxt["by"])
+            except HTTPException as exc:
+                if exc.status_code == 429:
+                    # A ceiling reached between the check and the start: back
+                    # in the queue, it waits for the next run.
+                    await pg.execute("update prospect_build_queue set status = 'queued', started_at = null "
+                                     "where id = $1::uuid", nxt["id"])
+                    settled = True
+                    res["waiting_reason"] = str(exc.detail)
+                    break
+                await pg.execute("update prospect_build_queue set status = 'failed', finished_at = now(), "
+                                 "reason = $2 where id = $1::uuid", nxt["id"], str(exc.detail)[:300])
+                settled = True
+                continue
+            except Exception as exc:  # noqa: BLE001
+                logger.exception("bulk build: start failed")
+                await pg.execute("update prospect_build_queue set status = 'failed', finished_at = now(), "
+                                 "reason = $2 where id = $1::uuid", nxt["id"], type(exc).__name__)
+                settled = True
+                continue
+            bid = (job or {}).get("id")
+            failed = (job or {}).get("status") == "failed"
+            await pg.execute(
+                "update prospect_build_queue set build_id = $2::uuid, status = $3, reason = $4, "
+                "finished_at = case when $3 = 'failed' then now() end where id = $1::uuid",
+                nxt["id"], bid, "failed" if failed else "started",
+                ((job or {}).get("error") or None) if failed else None)
+            settled = True
+            res["builds_started"] += 0 if failed else 1
+            if progress is not None:
+                progress.update(builds_started=res["builds_started"])
+        finally:
+            if not settled:
+                # Cut off after the claim: a build begun meanwhile is found
+                # by recover_interrupted; without one the entry waits again.
+                try:
+                    await pg.execute(
+                        "update prospect_build_queue q set "
+                        "status = case when q.reason = 'interrupted' then 'failed' else 'queued' end, "
+                        "started_at = case when q.reason = 'interrupted' then q.started_at end, "
+                        "finished_at = case when q.reason = 'interrupted' then now() end, "
+                        "reason = case when q.reason = 'interrupted' then 'Start zweimal unterbrochen' "
+                        "  else 'interrupted' end "
+                        "where id = $1::uuid and status = 'started' and build_id is null "
+                        "and not exists (select 1 from prospect_builds b where b.prospect_id = q.prospect_id "
+                        "                and b.started_at >= q.started_at - interval '1 minute')", nxt["id"])
+                except Exception:  # noqa: BLE001 — recover_interrupted catches it next run
+                    logger.warning("bulk build: could not put an interrupted entry back")
     res["builds_queued"] = int(await pg.fetchval("select count(*) from prospect_build_queue where status = 'queued'") or 0)
     return res
