@@ -100,12 +100,12 @@ async def seed() -> None:
           invoice_country, vat_id, is_kleinunternehmer,
           business_address, business_postal_code, business_city, business_country,
           bank_account_holder, bank_iban, bank_bic, bank_name,
-          service_categories, licence_status, insurance_status,
+          service_categories, enabled_trades, licence_status, insurance_status,
           is_verified, is_licensed, is_insured, plan_tier, invoice_footer)
         values ($1, $2, 'Weber Malerei GmbH', 'Anna Weber', 'AT', 'ATU12345678', false,
           'Hauptstraße 12', '1010', 'Wien', 'AT',
           'Weber Malerei GmbH', 'AT611904300234573201', 'BKAUATWW', 'Bank Austria',
-          array['painting','tiling'], 'verified', 'verified', true, true, true,
+          array['painting','tiling'], array['maler','fliesen'], 'verified', 'verified', true, true, true,
           'explorer', 'Weber Malerei GmbH · FN 123456a · Gerichtsstand Wien')
         on conflict (id) do nothing
         """, PRO, USER)
