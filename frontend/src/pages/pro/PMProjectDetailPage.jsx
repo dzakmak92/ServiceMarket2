@@ -215,7 +215,7 @@ function ProjectLink({ job, reload, t }) {
           {under.map((j) => (
             <li key={j.id} className="flex items-baseline gap-2 text-[14px]">
               <Link to={`/projects/${j.id}`} className="text-teal font-semibold truncate min-w-0">{j.title || j.job_number}</Link>
-              <span className="ml-auto text-[12px] text-ink-muted shrink-0">{statusLabel(j.status, t)}</span>
+              <span className="ml-auto text-[12px] text-ink-muted shrink-0">{statusLabel(j.status, t, j)}</span>
             </li>
           ))}
         </ul>
@@ -343,7 +343,7 @@ function ProjectStatusSelect({ project, reload, t }) {
   if (!next.length) {
     return (
       <span className="text-xs text-ink-muted" data-testid="pm-status-final">
-        {statusLabel(project.status, t)}
+        {statusLabel(project.status, t, project)}
       </span>
     );
   }
@@ -359,7 +359,7 @@ function ProjectStatusSelect({ project, reload, t }) {
           data-testid="pm-status-select"
         >
           {/* Current first, so the control reads as "it is X, move it to…". */}
-          <option value={project.status}>{statusLabel(project.status, t)}</option>
+          <option value={project.status}>{statusLabel(project.status, t, project)}</option>
           {next.map((s) => (
             <option key={s} value={s}>{statusLabel(s, t)}</option>
           ))}
