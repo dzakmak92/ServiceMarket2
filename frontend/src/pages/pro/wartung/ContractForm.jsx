@@ -54,7 +54,7 @@ export default function ContractForm({
           )}
           {suggestion.season?.total != null && (
             <p data-testid="contract-season">
-              {t('recurring_season', {
+              {t('w1b_recurring_season', {
                 visits: suggestion.season.visits,
                 price: fmtEur(suggestion.price_per_visit),
                 total: fmtEur(suggestion.season.total),

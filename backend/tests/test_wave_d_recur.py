@@ -185,6 +185,32 @@ def test_winterdienst_runs_the_season_without_dates():
     assert (s["starts_on"], s["ends_on"]) == ("2026-12-24", "2027-03-31")
 
 
+def test_a_per_visit_contract_does_not_say_it_is_billed_monthly():
+    # The catalogue sells Winterdienst "monatlich verrechnet"; the contract
+    # drawn up from it is billed per visit, and the suggestion says so.
+    s = recurring_offer.suggest(QUOTE, [{"job_key": "garten.winterdienst", "answers": {}}],
+                                today=date(2026, 12, 24))[0]
+    assert s["billing"] == "per_visit"
+    assert "monatlich verrechnet" not in s["basis_de"]
+    assert "daibau.at" in s["basis_de"] and s["basis_de"].endswith("je Einsatz verrechnet.")
+    mow = recurring_offer.suggest(QUOTE, [{"job_key": "garten.rasenmaehen", "answers": {}}],
+                                  today=date(2026, 12, 24))[0]
+    assert mow["basis_de"].endswith("je Einsatz verrechnet.")   # season sold by the month
+    therme = recurring_offer.suggest(QUOTE, [{"job_key": "sanitaer.therme_wartung", "answers": {}}],
+                                     today=date(2026, 12, 24))[0]
+    assert "Einsatz" not in therme["basis_de"]                   # per visit already: unchanged
+
+
+def test_basis_text_for_per_visit_billing():
+    b = recurring_offer.basis_per_visit
+    assert b("", {"billing": "monthly"}) == ""
+    assert b("Jährlich (Quelle 2026)", {}) == "Jährlich (Quelle 2026)"
+    assert b("Saison, quartalsweise verrechnet (Quelle)", {}) == \
+        "Saison (Quelle). Dieser Vertrag wird je Einsatz verrechnet."
+    assert b("Monatliche Pauschale je Wohneinheit (Quelle)", {"billing": "monthly"}) == \
+        "Monatliche Pauschale je Wohneinheit (Quelle). Dieser Vertrag wird je Einsatz verrechnet."
+
+
 def test_rauchmelder_installation_offers_the_priced_yearly_check():
     # Wave E P10 (handwerker_klein-11): the check is its own job now, priced
     # from its quote; the installation starts it a year later.
