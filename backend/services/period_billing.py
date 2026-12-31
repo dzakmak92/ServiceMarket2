@@ -246,14 +246,17 @@ def minimum_end(starts_on: date, min_term_months: Optional[int]) -> Optional[dat
 def earliest_end(starts_on: date, min_term_months: Optional[int],
                  notice_months: Optional[int], cancelled_on: date) -> Optional[date]:
     """The earliest regular end for a cancellation given on `cancelled_on`:
-    the first end of a contract month that is not before the end of the
-    minimum term and leaves the whole notice period. None while the notice
-    period is open. No minimum term means just that."""
+    without a minimum term the end of a calendar month, as the terms of use
+    say; with one, the first end of a contract month that is not before the
+    end of the minimum term. Both leave the whole notice period. None while
+    the notice period is open."""
     if notice_months is None:
         return None
     free = add_months(max(cancelled_on, starts_on), notice_months)
     floor = minimum_end(starts_on, min_term_months)
-    if floor and floor > free:
+    if floor is None:
+        return month_end(free)
+    if floor > free:
         free = floor
     n = max(1, (free.year - starts_on.year) * 12 + free.month - starts_on.month)
     while contract_month_end(starts_on, n) < free:

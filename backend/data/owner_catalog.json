@@ -1,7 +1,7 @@
 {
  "title": "Katalog des Inhabers: was die Plattform an Handwerksbetriebe verkauft",
  "status": "Vorschlag – alle Preise netto, zzgl. USt, vom Inhaber freizugeben",
- "seen": "26.12.2026",
+ "seen": "31.12.2026",
  "gewerk": "Digitalservice für Handwerksbetriebe",
  "groups": [
   {
@@ -29,26 +29,26 @@
      "unit": "pro Monat und Betrieb",
      "term": "monatlich kündbar",
      "includes": [
-      "Kalkulation mit dem Katalog des eigenen Gewerks (Basis/Standard/Premium, Aufmaß, eigene Pakete)",
+      "Kalkulation mit dem Katalog des eigenen Gewerks (Aufmaß, eigene Sätze, eigene Pakete)",
       "Angebote mit Versionen, PDF und Annahme-Link für den Kunden",
-      "Aufträge mit Bautagebuch, Fotos, Zeiterfassung, Material",
+      "Aufträge mit Bautagebuch, Zeiterfassung und Material (mit Fotos zum Material)",
       "Rechnungen: Abschlag, Schluss, Storno, Zahlungseingänge, GiroCode",
       "Mahnstufen mit fertigen Texten",
       "Kundenportal ohne Login (Angebot annehmen, Rechnung abrufen)",
       "Kalender Tag/Woche/Monat",
-      "Wartungsverträge mit Besuchen und Abrechnung je Besuch",
-      "E-Rechnung (XRechnung, ZUGFeRD/CII, ebInterface) und DATEV-Export",
-      "Steuer-Übersicht: USt-Voranmeldung AT/DE, EÜR, Ausgaben mit Belegen, Steuerberater-Zugang zum Lesen",
+      "Wartungsverträge mit Besuchen, Rechnungsentwürfe je Besuch, Monat oder Quartal",
+      "E-Rechnung als XML (XRechnung, EN 16931 CII, ebInterface) und DATEV-Export der Erlöse",
+      "Steuer-Übersicht: Zahlen für die USt-Voranmeldung AT/DE, EÜR, Ausgaben mit Belegen, Steuerberater-Zugang zum Lesen",
       "Anfragen von Hand erfassen (Telefon, E-Mail)"
      ],
      "excludes": [
       "Projekte (Bauzeitplan, Nachträge, Abnahme, Subunternehmer)",
-      "mehrere Mitarbeiter-Logins",
+      "eigene Logins für Mitarbeiter (geplant)",
       "Anfragen-Rechner auf der Website (nur in Solo Plus / Team Plus)"
      ],
-     "anchor": "Branchen-Einstieg 39,90–74,90 € (Das Programm 39,90 €/Arbeitsplatz, plancraft Business 59,90–74,90 €, HERO Select 69 €)",
+     "anchor": "1 Person: Das Programm 39,90 €, plancraft Business 59,90–74,90 €, HERO Select 69 €, ToolTime 79 €; neue Anbieter in AT 29 € (WerkoApp, Handwerk+)",
      "status": "bereit",
-     "caveat": "E-Rechnungen bestehen die XSD-Prüfung, der KoSIT-Validator ist noch nicht durchlaufen – nicht als „zertifiziert“ bewerben."
+     "caveat": "XRechnung und CII bestehen XSD- und CEN-Prüfung; KoSIT-Validator und ebInterface-Schema sind noch nicht geprüft – nicht als „zertifiziert“ bewerben."
     },
     {
      "key": "team",
@@ -59,13 +59,14 @@
      "recommended": true,
      "includes": [
       "alles aus „Solo“",
-      "Projekte mit Bauzeitplan, Nachträgen, Abnahme mit Unterschrift, Subunternehmer-Link",
+      "Projekte mit Bauzeitplan, Nachträgen, Abnahme mit Bestätigung des Kunden per Link, Subunternehmer-Link",
       {"text": "Team: Mitarbeiter anlegen, im Kalender und auf Baustellen einplanen, Zeiten je Mitarbeiter", "status": "geplant – Mitarbeiter anlegen und eigene Logins je Mitarbeiter fehlen noch (heute ein Login pro Betrieb)"},
       {"text": "mehrere Logins mit Rollen (Inhaber, Büro, Monteur)", "status": "geplant – Mitarbeiter anlegen und eigene Logins je Mitarbeiter fehlen noch (heute ein Login pro Betrieb)"}
      ],
-     "anchor": "HERO Select 69 €, ToolTime SOLO 63–89 €, plancraft Pro 109,90 €",
+     "anchor": "3 Personen: plancraft 99,70 €, HERO 113 €, ToolTime 149 €; neue Anbieter in AT 49 € (WerkoApp) bis 98 € (Handwerk+)",
      "status": "teilweise – Projekte bereit; Mitarbeiter anlegen und eigene Logins je Mitarbeiter fehlen noch (heute ein Login pro Betrieb)",
      "excludes": [
+      "eigene Logins für Mitarbeiter (geplant)",
       "Anfragen-Rechner auf der Website (nur in Solo Plus / Team Plus)"
      ]
     }
@@ -79,19 +80,19 @@
     {
      "key": "website",
      "name": "Website",
-     "price": 49,
+     "price": 79,
      "unit": "pro Monat",
-     "term": "12 Monate Mindestlaufzeit, danach monatlich mit 1 Monat Kündigungsfrist; Preis 24 Monate fest",
+     "term": "monatlich kündbar, Preis 24 Monate fest",
      "setup": 0,
-     "setup_note": "Erstellung gratis bei 12 Monaten Laufzeit, sonst 490 € einmalig",
+     "setup_note": "Erstellung gratis, keine Mindestlaufzeit",
      "includes": [
       "Website aus der persönlichen Demo-Seite, bis 5 Unterseiten",
       "Hosting, SSL, eigene Domain (auf den Namen des Betriebs)",
       "Impressum und Datenschutzerklärung",
       "Kontaktformular, das an den Betrieb mailt",
-      "30 Minuten Änderungen pro Monat"
+      "60 Minuten Änderungen pro Monat"
      ],
-     "anchor": "Website-Abos 59–77 € (unten) bis 75–130 € (typisch), z. B. HEROLD AT ab 77 €; Einmalbau 490–1.000 € (unten)",
+     "anchor": "Website-Abos 25–40 € (unten) bis 80–150 € (typisch), z. B. HEROLD AT ab 77 €, website-abo.com 79 € mit 60 Minuten Änderungen; Einmalbau 490–1.000 € (unten)",
      "status": "teilweise – Livegang heute manuell (Hosting-Playbook), Impressum-Seite fehlt in VortexUnit",
      "excludes": [
       "Anfragen-Rechner (Sofort-Preis) – nur in Solo Plus / Team Plus"
@@ -113,16 +114,16 @@
     {
      "key": "lokal",
      "name": "Lokale Sichtbarkeit",
-     "price": 99,
+     "price": 149,
      "unit": "pro Monat",
-     "term": "monatlich kündbar nach 3 Monaten",
+     "term": "monatlich kündbar",
      "includes": [
       "Profilpflege Google",
       "monatliche Beiträge",
       "Bewertungen beantworten (Entwurf)",
       "Kurzbericht pro Monat"
      ],
-     "anchor": "Local SEO 129 € (unten) bis 249–349 € (typisch); HEROLD SEO AT 230–535 €",
+     "anchor": "Google-Profilpflege ab 50 € (unten) bis 150–200 € (typisch), z. B. Handwerk+ 199 €; oben 350–500 €",
      "status": "Dienstleistung"
     }
    ]
@@ -134,40 +135,40 @@
     {
      "key": "solo_plus",
      "name": "Solo Plus",
-     "price": 99,
+     "price": 129,
      "unit": "pro Monat",
-     "term": "12 Monate Mindestlaufzeit, danach monatlich mit 1 Monat Kündigungsfrist; Preis 24 Monate fest",
-     "saving": "Software Solo (39 €) + Website (49 €) = 88 € – der Anfragen-Rechner ist nur im Plus enthalten",
+     "term": "monatlich kündbar, Preis 24 Monate fest",
+     "saving": "Software Solo (39 €) + Website (79 €) = 118 € – der Anfragen-Rechner ist nur im Plus enthalten",
      "includes": [
       "Software „Solo“",
       "Website (wie „Website“)",
-      "Anfragen-Rechner auf der Website: Sofort-Preis auf der Website aus dem Katalog des eigenen Gewerks; Anfrageformular, das direkt in „Anfragen“ landet; Bewertungsanfrage nach jedem Auftrag",
+      "Anfragen-Rechner auf der Website: Sofort-Preis auf der Website aus dem Katalog des eigenen Gewerks; Anfrageformular, das direkt in „Anfragen“ landet",
       "Einrichtung gratis"
      ],
-     "anchor": "kein Mitbewerber bündelt Software und Website",
+     "anchor": "Website + Rechner + Software einzeln, mittlere Listenpreise: ca. 207 € (1 Person) bzw. 251 € (3 Personen) im Monat. Handwerk+ (Graz) bietet alle drei an: 990 € einmalig + 19 € im Monat, Software 29 € bzw. 69 € im Monat",
      "status": "bereit, sobald Website-Livegang automatisiert ist",
-     "caveat": "Anfragen-Rechner: Sofort-Preis deckt erst 5 Gewerke, Bewertungen ohne Google-Import"
+     "caveat": "Anfragen-Rechner: 19 Gewerke, aber je Gewerk unterschiedlich viele Arbeiten. Bewertungsanfrage und Google-Import gibt es noch nicht"
     },
     {
      "key": "team_plus",
      "name": "Team Plus",
-     "price": 129,
+     "price": 169,
      "unit": "pro Monat",
-     "term": "12 Monate Mindestlaufzeit, danach monatlich mit 1 Monat Kündigungsfrist; Preis 24 Monate fest",
+     "term": "monatlich kündbar, Preis 24 Monate fest",
      "recommended": true,
-     "saving": "Software Team (69 €) + Website (49 €) = 118 € – der Anfragen-Rechner ist nur im Plus enthalten",
+     "saving": "Software Team (69 €) + Website (79 €) = 148 € – der Anfragen-Rechner ist nur im Plus enthalten",
      "includes": [
       "Software „Team“",
       "Website (wie „Website“)",
-      "Anfragen-Rechner auf der Website: Sofort-Preis auf der Website aus dem Katalog des eigenen Gewerks; Anfrageformular, das direkt in „Anfragen“ landet; Bewertungsanfrage nach jedem Auftrag",
+      "Anfragen-Rechner auf der Website: Sofort-Preis auf der Website aus dem Katalog des eigenen Gewerks; Anfrageformular, das direkt in „Anfragen“ landet",
       "Einrichtung gratis"
      ],
-     "anchor": "kein Mitbewerber bündelt Software und Website",
+     "anchor": "Website + Rechner + Software einzeln, mittlere Listenpreise: ca. 207 € (1 Person) bzw. 251 € (3 Personen) im Monat. Handwerk+ (Graz) bietet alle drei an: 990 € einmalig + 19 € im Monat, Software 29 € bzw. 69 € im Monat",
      "status": "teilweise – wie Team: eigene Logins je Mitarbeiter fehlen noch",
-     "caveat": "Anfragen-Rechner: Sofort-Preis deckt erst 5 Gewerke, Bewertungen ohne Google-Import"
+     "caveat": "Anfragen-Rechner: 19 Gewerke, aber je Gewerk unterschiedlich viele Arbeiten. Bewertungsanfrage und Google-Import gibt es noch nicht"
     }
    ],
-   "note": "Plus = Software + Website + Anfragen-Rechner: Kunden rechnen auf der Website in einer Minute einen Sofort-Preis aus dem Katalog des eigenen Gewerks, die Anfrage landet fertig in „Anfragen“. 12 Monate Laufzeit wegen der Website; Erstellung gratis."
+   "note": "Plus = Software + Website + Anfragen-Rechner: Kunden rechnen auf der Website in einer Minute einen Sofort-Preis aus dem Katalog des eigenen Gewerks, die Anfrage landet fertig in „Anfragen“. Monatlich kündbar, Erstellung gratis."
   },
   {
    "key": "zusatz",
@@ -204,8 +205,7 @@
      "price": 190,
      "unit": "einmalig",
      "includes": [
-      "Kunden und Artikel aus Excel/CSV",
-      "offene Rechnungen als Liste"
+      "Kundenliste aus Excel oder CSV"
      ],
      "anchor": "kein veröffentlichter Mitbewerberpreis gefunden – Vorschlag",
      "status": "Dienstleistung"
@@ -236,12 +236,12 @@
     },
     {
      "key": "aenderung_stunde",
-     "name": "Website-Änderungen über 30 Minuten",
+     "name": "Website-Änderungen über 60 Minuten",
      "price": 70,
      "unit": "pro Stunde netto",
      "term": "abgerechnet in 15-Minuten-Schritten, nur nach Zustimmung des Kunden",
      "includes": [
-      "Änderungen an Website-Texten, Bildern und Seiten über die 30 Minuten im Monat hinaus"
+      "Änderungen an Website-Texten, Bildern und Seiten über die 60 Minuten im Monat hinaus"
      ],
      "anchor": "Vorschlag aus Marktrecherche 28.12.2026: Webdesign meist 60–80 € netto pro Stunde (DE), 60–100 € (AT)",
      "status": "Dienstleistung"

@@ -24,7 +24,7 @@ def test_terms_come_from_the_catalogue_file():
     t = sm.terms_from_catalog(CATALOG)
     hourly = _item(CATALOG, "aenderung_stunde")
     assert t["problems"] == []
-    assert t["allowance_minutes"] == 30
+    assert t["allowance_minutes"] == 60
     assert "Minuten Änderungen pro Monat" in t["allowance_text"]
     assert t["hourly_price"] == Decimal(str(hourly["price"])).quantize(Decimal("0.01"))
     assert t["unit"] == hourly["unit"] and t["term"] == hourly["term"]
@@ -35,7 +35,7 @@ def test_problems_instead_of_a_guess():
     _item(cat, "aenderung_stunde")["price"] = None
     t = sm.terms_from_catalog(cat)
     assert "no_price" in t["problems"] and t["hourly_price"] is None
-    s = sm.month_summary([{"work_date": date(2027, 1, 5), "minutes": 60, "approved": True}], t)
+    s = sm.month_summary([{"work_date": date(2027, 1, 5), "minutes": 90, "approved": True}], t)
     assert s["amount_net"] is None and s["billable_minutes"] == 30
 
     cat = copy.deepcopy(CATALOG)
@@ -48,7 +48,7 @@ def test_problems_instead_of_a_guess():
     w["includes"] = [x for x in w["includes"] if "Minuten" not in str(x)]
     t = sm.terms_from_catalog(cat)
     # The hourly item's own name still says how many minutes are included.
-    assert t["allowance_minutes"] == 30 and "no_allowance" not in t["problems"]
+    assert t["allowance_minutes"] == 60 and "no_allowance" not in t["problems"]
     _item(cat, "aenderung_stunde")["name"] = "Website-Änderungen"
     assert "no_allowance" in sm.terms_from_catalog(cat)["problems"]
 

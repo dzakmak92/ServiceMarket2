@@ -9,7 +9,7 @@ Runs against a scratch database with migrations through 103:
    account brings its business), filter by status, change, delete.
 3. The minutes log: 15-minute steps, no future dates, an entry is reached
    only through its own site.
-4. Month maths: the first 30 minutes included, the rest billable when
+4. Month maths: the first 60 minutes included, the rest billable when
    approved, rounded up to 15 minutes, priced from the catalogue with the
    Mein Katalog override; unapproved work flagged and not billed.
 5. "Abgerechnet": invoice number, snapshot, the month locked (API and
@@ -280,7 +280,7 @@ with TestClient(entry.app) as c:
     check(r.status_code == 422, "without what was changed: 422")
     e1 = c.post(f"{API}/{sid}/entries", json={"work_date": d(3), "minutes": 15, "what": "Öffnungszeiten",
                                               "requested_by": "Frau Inhaberin"})
-    e2 = c.post(f"{API}/{sid}/entries", json={"work_date": d(10), "minutes": 30, "what": "Neue Leistungsseite",
+    e2 = c.post(f"{API}/{sid}/entries", json={"work_date": d(10), "minutes": 60, "what": "Neue Leistungsseite",
                                               "requested_by": "Herr Inhaber", "approved": True})
     e3 = c.post(f"{API}/{sid}/entries", json={"work_date": d(20), "minutes": 45, "what": "Galerie",
                                               "requested_by": "Herr Inhaber"})
@@ -301,12 +301,12 @@ with TestClient(entry.app) as c:
 
     print("\n── the month ──")
     terms = det["terms"]
-    check(terms["allowance_minutes"] == 30 and terms["hourly_price"] == float(FILE_PRICE) and not terms["problems"],
+    check(terms["allowance_minutes"] == 60 and terms["hourly_price"] == float(FILE_PRICE) and not terms["problems"],
           f"allowance and price come from the catalogue ({terms['allowance_minutes']}, {terms['hourly_price']})")
-    check(mon["total_minutes"] == 90 and mon["included_minutes"] == 30, "90 minutes, 30 included")
+    check(mon["total_minutes"] == 120 and mon["included_minutes"] == 60, "120 minutes, 60 included")
     st = {x["what"]: (x["included_minutes"], x["billable_minutes"], x["unapproved_minutes"], x["state"])
           for x in mon["entries"]}
-    check(st["Öffnungszeiten"] == (15, 0, 0, "included") and st["Neue Leistungsseite"] == (15, 15, 0, "billable")
+    check(st["Öffnungszeiten"] == (15, 0, 0, "included") and st["Neue Leistungsseite"] == (45, 15, 0, "billable")
           and st["Galerie"] == (0, 0, 45, "needs_approval"), f"split in date order ({st})")
     check(mon["billable_minutes"] == 15 and mon["unapproved_minutes"] == 45 and mon["needs_approval"] == 1,
           "15 billable, 45 waiting for approval")
@@ -341,7 +341,7 @@ with TestClient(entry.app) as c:
     bl = mon["billed"]
     check(bl and bl["invoice_no"] == "SM-2026-007" and bl["billable_minutes"] == 15
           and bl["unapproved_minutes"] == 45 and bl["amount_net"] == 20.5 and bl["hourly_price"] == 82.0
-          and bl["allowance_minutes"] == 30, f"the snapshot ({bl})")
+          and bl["allowance_minutes"] == 60, f"the snapshot ({bl})")
     check(c.post(f"{API}/{sid}/months/{ym}/bill", json={"invoice_no": "SM-2026-008"}).status_code == 409,
           "billed twice: 409")
     c.put("/api/owner/catalog/items/aenderung_stunde", json={"price": 99})

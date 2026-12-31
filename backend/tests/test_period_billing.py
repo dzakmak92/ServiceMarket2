@@ -175,6 +175,12 @@ def test_no_minimum_and_open_notice():
     assert pb.minimum_end(D(2027, 1, 1), None) is None
     assert pb.earliest_end(D(2027, 1, 1), None, 1, D(2027, 1, 1)) == D(2027, 2, 28)
     assert pb.earliest_end(D(2027, 1, 1), None, 0, D(2027, 1, 10)) == D(2027, 1, 31)
+    # Cancelled monthly, begun on a 15th: the calendar month's end, not the 14th.
+    mid = D(2027, 1, 15)
+    assert pb.earliest_end(mid, None, 0, D(2027, 1, 20)) == D(2027, 1, 31)
+    assert pb.earliest_end(mid, None, 0, D(2027, 2, 28)) == D(2027, 2, 28), "on the last day still this month"
+    assert pb.earliest_end(mid, None, 0, D(2027, 3, 1)) == D(2027, 3, 31)
+    assert pb.earliest_end(mid, None, 0, D(2026, 12, 1)) == D(2027, 1, 31), "before it begins"
     assert pb.earliest_end(D(2027, 1, 1), 12, None, D(2027, 1, 10)) is None, "open notice: no date is made up"
     assert pb.earliest_end(D(2027, 6, 1), None, 1, D(2027, 1, 10)) == D(2027, 7, 31), "before it begins"
 

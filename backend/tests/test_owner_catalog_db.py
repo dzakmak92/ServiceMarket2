@@ -100,7 +100,7 @@ with TestClient(entry.app) as c:
           and tp["offer_text"] == "Website und Team in einem.",
           "the answer carries the saved values")
     check(sorted(tp["overridden"]) == ["offer_text", "price", "status", "term"], f"marked as changed ({tp['overridden']})")
-    check(tp["default"]["price"] == 129, "the file's price stays readable as the default")
+    check(tp["default"]["price"] == item(FILE, "team_plus")["price"], "the file's price stays readable as the default")
 
     tp = item(c.get("/api/owner/catalog").json(), "team_plus")
     check(tp["price"] == 135 and tp["term"] == "24 Monate", "a fresh read returns the edit")
@@ -113,7 +113,7 @@ with TestClient(entry.app) as c:
     check(tp["price"] == 139 and tp["term"] == "24 Monate", "a price-only edit keeps the term")
     r = c.put("/api/owner/catalog/items/team_plus", json={"price": None, "term": None})
     tp = r.json()["item"]
-    check(tp["price"] == 129 and tp["term"] == item(FILE, "team_plus")["term"] and tp["status"] == "bereit",
+    check(tp["price"] == item(FILE, "team_plus")["price"] and tp["term"] == item(FILE, "team_plus")["term"] and tp["status"] == "bereit",
           "null returns price and term to the file, status stays")
     r = c.put("/api/owner/catalog/items/team_plus", json={"status": None, "offer_text": None})
     check(r.json()["item"]["overridden"] == [], "all back to the file")
