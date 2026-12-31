@@ -26,7 +26,7 @@ function startDownload(url, name) {
   a.remove();
 }
 
-export default function AccountantExportCard({ year, t }) {
+export default function AccountantExportCard({ year, t, isDE }) {
   const [kind, setKind] = useState('quarter');
   const [number, setNumber] = useState('1');
   const [busy, setBusy] = useState(false);
@@ -67,7 +67,7 @@ export default function AccountantExportCard({ year, t }) {
       </div>
       <p className="text-xs text-ink-muted mb-1">{t('w3b_export_help')}</p>
       <p className="text-[11px] text-amber-deep mb-3" data-testid="accountant-export-generic">
-        {t('w3b_export_generic')}</p>
+        {t('w3b_export_generic')}{!isDE && ` ${t('b5bm_zip_hint')}`}</p>
 
       <div className="flex items-end gap-2 flex-wrap">
         <label className="block">
