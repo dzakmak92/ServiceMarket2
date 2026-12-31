@@ -220,8 +220,13 @@ async def _speed_to_lead(_budget: float) -> dict:
     if not await pg.fetchval("select to_regclass('enquiry_confirmations') is not null"):
         return {}
     from services import email_verification, enquirer_confirmation
-    return {"email_verification_tokens_deleted": await email_verification.purge(),
-            "enquiry_confirmations_deleted": await enquirer_confirmation.purge(2)}
+    out = {"email_verification_tokens_deleted": await email_verification.purge(),
+           "enquiry_confirmations_deleted": await enquirer_confirmation.purge(2)}
+    # Migration 113: links of employee invitations, a week after their end.
+    from repositories import staff
+    if await staff.ready():
+        out["staff_invitations_deleted"] = await staff.purge_invitations()
+    return out
 
 
 async def _declined_enquiries(_budget: float) -> dict:

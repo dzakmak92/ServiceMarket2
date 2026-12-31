@@ -12,7 +12,7 @@ from auth import get_current_user
 from db import pg
 from repositories import ownership
 from repositories import pm as repo
-from routes._pro import require_pro_id
+from routes._pro import require_owner_id, require_pro_id, staff_id, user_uuid
 
 router = APIRouter(prefix="/jobs", tags=["project"])
 
@@ -255,7 +255,8 @@ async def diary(job_id: str, user: dict = Depends(get_current_user)):
 async def add_diary(job_id: str, body: DiaryIn, user: dict = Depends(get_current_user)):
     try:
         return await repo.add_diary(await require_pro_id(user), job_id,
-                                    body.model_dump(exclude_none=True))
+                                    {**body.model_dump(exclude_none=True),
+                                     "created_by": await user_uuid(user)})
     except LookupError as e:
         raise _nf(e)
 
@@ -290,7 +291,7 @@ timer_router = APIRouter(prefix="/timer", tags=["project"])
 
 @timer_router.get("")
 async def current_timer(user: dict = Depends(get_current_user)):
-    return {"running": await repo.running_timer(await require_pro_id(user))}
+    return {"running": await repo.running_timer(await require_pro_id(user), staff_id(user))}
 
 
 @router.post("/{job_id}/timer/start", status_code=201)
@@ -299,7 +300,8 @@ async def start_timer(job_id: str, body: TimerIn = TimerIn(),
     """Starting a timer stops any other running one, so the tradesperson can
     tap start on the next job without remembering to stop the last."""
     try:
-        return await repo.start_timer(await require_pro_id(user), job_id, note=body.note)
+        return await repo.start_timer(await require_pro_id(user), job_id, note=body.note,
+                                      staff_id=staff_id(user))
     except LookupError as e:
         raise _nf(e)
 
@@ -307,7 +309,7 @@ async def start_timer(job_id: str, body: TimerIn = TimerIn(),
 @router.post("/{job_id}/timer/stop")
 async def stop_timer(job_id: str, user: dict = Depends(get_current_user)):
     try:
-        row = await repo.stop_timer(await require_pro_id(user), job_id)
+        row = await repo.stop_timer(await require_pro_id(user), job_id, staff_id(user))
     except LookupError as e:
         raise _nf(e)
     if not row:
@@ -323,9 +325,22 @@ async def add_time_log(job_id: str, body: TimeLogIn,
     if body.stopped_at <= body.started_at:
         raise HTTPException(400, "stopped_at must be after started_at")
     try:
-        return await repo.add_time_log(pro_id, job_id, body.model_dump())
+        return await repo.add_time_log(pro_id, job_id, {**body.model_dump(), "staff_id": staff_id(user)})
     except LookupError as e:
         raise _nf(e)
+
+
+@router.post("/{job_id}/time-logs/{log_id}/stop")
+async def stop_time_log(job_id: str, log_id: str, user: dict = Depends(get_current_user)):
+    """The owner stops a timer an employee forgot (services/staff_access
+    keeps this from the employees)."""
+    try:
+        row = await repo.stop_log(await require_owner_id(user), job_id, log_id)
+    except LookupError as e:
+        raise _nf(e)
+    if not row:
+        raise HTTPException(404, "No running timer")
+    return row
 
 
 @router.get("/{job_id}/time-logs")
@@ -349,7 +364,8 @@ async def documents(job_id: str, user: dict = Depends(get_current_user)):
 async def add_document(job_id: str, body: DocumentIn, user: dict = Depends(get_current_user)):
     try:
         return await repo.add_document(await require_pro_id(user), job_id,
-                                       body.model_dump(exclude_none=True))
+                                       {**body.model_dump(exclude_none=True),
+                                        "created_by": await user_uuid(user)})
     except LookupError as e:
         raise _nf(e)
 

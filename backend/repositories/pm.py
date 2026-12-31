@@ -6,11 +6,14 @@ caller cannot address another tradesperson's task by guessing an id.
 """
 from __future__ import annotations
 
+import uuid
+from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Optional
 
 from db import pg
 from repositories import ownership
+from repositories import staff as staff_repo
 
 
 async def _own_job(pro_id: str, job_id: str) -> bool:
@@ -204,6 +207,8 @@ async def add_diary(pro_id: str, job_id: str, data: dict) -> dict:
                         "customer_visible"}
                and v is not None}
     payload["job_id"] = job_id
+    if data.get("created_by") and await staff_repo.ready():
+        payload["created_by"] = data["created_by"]
 
     client_id = data.get("client_id")
     if not client_id:
@@ -240,46 +245,83 @@ async def delete_diary(pro_id: str, job_id: str, entry_id: str) -> bool:
 
 
 # ── Timer ──────────────────────────────────────────────────────────────
-async def running_timer(pro_id: str) -> Optional[dict]:
+# A time log belongs to a person: staff_id (migration 113), null for the
+# owner. Several people can have a timer running on one job, each person one
+# at a time. Before 113 there is only the owner and no such column.
+async def _whose(staff_id: Optional[str]) -> str:
+    """The condition for one person's rows of job_time_logs t; the id is
+    interpolated only after it parsed as a uuid."""
+    if not await staff_repo.ready():
+        return "true"
+    if staff_id is None:
+        return "t.staff_id is null"
+    return f"t.staff_id = '{uuid.UUID(str(staff_id))}'::uuid"
+
+
+async def running_timer(pro_id: str, staff_id: Optional[str] = None) -> Optional[dict]:
     return await pg.fetchrow(
-        """
+        f"""
         select t.*, j.title as job_title, j.job_number
           from job_time_logs t join jobs j on j.id = t.job_id
-         where j.pro_id = $1 and t.stopped_at is null
+         where j.pro_id = $1 and t.stopped_at is null and {await _whose(staff_id)}
          limit 1
         """, pro_id)
 
 
-async def start_timer(pro_id: str, job_id: str, *, note: Optional[str] = None) -> dict:
+async def start_timer(pro_id: str, job_id: str, *, note: Optional[str] = None,
+                      staff_id: Optional[str] = None) -> dict:
     await _guard(pro_id, job_id)
-    # A partial unique index enforces one running timer per job; stopping any
-    # other running timer first is what makes "start" idempotent from the
-    # tradesperson's point of view — they tap start on the next job without
-    # remembering to stop the last one.
+    # Partial unique indexes enforce one running timer per person; stopping
+    # the person's other running timer first is what makes "start" idempotent
+    # from the tradesperson's point of view — they tap start on the next job
+    # without remembering to stop the last one. The lock makes two taps at
+    # once one after the other.
+    whose = await _whose(staff_id)
     async with pg.transaction() as con:
+        await con.execute("select pg_advisory_xact_lock(hashtext($1))",
+                          f"timer:{staff_id or pro_id}")
         await con.execute(
-            """
+            f"""
             update job_time_logs t set stopped_at = now()
               from jobs j
-             where j.id = t.job_id and j.pro_id = $1 and t.stopped_at is null
+             where j.id = t.job_id and j.pro_id = $1 and t.stopped_at is null and {whose}
             """, pro_id)
-        row = await con.fetchrow(
-            "insert into job_time_logs (job_id, started_at, note) "
-            "values ($1, now(), $2) returning *", job_id, note)
+        data = {"job_id": job_id, "started_at": datetime.now(timezone.utc), "note": note}
+        if staff_id:
+            data["staff_id"] = staff_id
+        sql, args = pg.build_insert("job_time_logs", data)
+        row = await con.fetchrow(sql, *args)
     return dict(row)
 
 
-async def stop_timer(pro_id: str, job_id: str) -> Optional[dict]:
+async def stop_timer(pro_id: str, job_id: str, staff_id: Optional[str] = None) -> Optional[dict]:
+    """Stop the person's own timer on this job; nobody else's."""
     await _guard(pro_id, job_id)
     return await pg.fetchrow(
-        "update job_time_logs set stopped_at = now() "
-        "where job_id = $1 and stopped_at is null returning *", job_id)
+        "update job_time_logs t set stopped_at = greatest(now(), t.started_at) "
+        f"where t.job_id = $1 and t.stopped_at is null and {await _whose(staff_id)} returning *", job_id)
+
+
+async def stop_log(pro_id: str, job_id: str, log_id: str) -> Optional[dict]:
+    """Stop one running timer, whoever's it is: the owner ends the one an
+    employee forgot."""
+    await _guard(pro_id, job_id)
+    return await pg.fetchrow(
+        "update job_time_logs set stopped_at = greatest(now(), started_at) "
+        "where id = $1::uuid and job_id = $2 and stopped_at is null returning *",
+        staff_repo.as_uuid(log_id), job_id)
 
 
 async def list_time_logs(pro_id: str, job_id: str) -> dict:
     await _guard(pro_id, job_id)
-    rows = await pg.fetch(
-        "select * from job_time_logs where job_id = $1 order by started_at desc", job_id)
+    if await staff_repo.ready():
+        rows = await pg.fetch(
+            "select l.*, s.display_name as staff_name, s.color as staff_color "
+            "  from job_time_logs l left join staff_members s on s.id = l.staff_id "
+            " where l.job_id = $1 order by l.started_at desc", job_id)
+    else:
+        rows = await pg.fetch(
+            "select * from job_time_logs where job_id = $1 order by started_at desc", job_id)
     total = sum(int(r["seconds"] or 0) for r in rows)
     billable = sum(int(r["seconds"] or 0) for r in rows if r["billable"])
     return {"logs": rows, "total_seconds": total, "billable_seconds": billable,
@@ -310,6 +352,8 @@ async def add_document(pro_id: str, job_id: str, data: dict, *,
                         "size_bytes", "caption", "taken_at", "customer_visible"}
                and v is not None}
     payload["job_id"] = job_id
+    if data.get("created_by") and await staff_repo.ready():
+        payload["created_by"] = data["created_by"]
     sql, args = pg.build_insert("job_documents", payload)
     return await pg.fetchrow(sql, *args)
 
@@ -659,6 +703,8 @@ async def add_time_log(pro_id: str, job_id: str, data: dict) -> dict:
         "stopped_at": stopped,
         "note": data.get("note"),
         "billable": data.get("billable", True),
+        # Whose hours: migration 113. The owner's name nobody.
+        "staff_id": data.get("staff_id"),
     }
     cols = [k for k, v in payload.items() if v is not None]
     vals = [payload[k] for k in cols]

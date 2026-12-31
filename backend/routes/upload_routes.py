@@ -14,8 +14,8 @@ from auth import get_current_user
 from db import pg
 from repositories import ownership
 from repositories import pm as pm_repo
-from routes._pro import require_pro_id
-from services import storage
+from routes._pro import require_pro_id, user_uuid
+from services import staff_access, storage
 
 router = APIRouter(prefix="/uploads", tags=["uploads"])
 
@@ -52,44 +52,14 @@ async def _ensure_onboarding_profile(user: dict) -> bool:
     return True
 
 
-# Two paths, one handler. /uploads is canonical and what this app now calls;
-# /uploads/file is what every client called before the Postgres port, and a
-# browser still holding the old bundle would otherwise upload into a 404.
-#
-# This is not the same thing as accepting two names for a field. A route alias
-# is explicit and cannot be half-right: both paths run the same code. A
-# silently-dropped field, as on the Kanban board, looks like it worked and did
-# nothing. Aliases are safe; ambiguous payloads are not.
-@router.post("", status_code=201)
-@router.post("/file", status_code=201)
-async def upload_file(
-    file: UploadFile = File(...),
-    kind: str = Form(default="document"),
-    job_id: Optional[str] = Form(default=None),
-    caption: Optional[str] = Form(default=None),
-    customer_visible: bool = Form(default=False),
-    user: dict = Depends(get_current_user),
-):
-    """Upload and, when a job is named, attach it as a job document."""
+async def store(pro_id: str, file: UploadFile, *, kind: str, job_id: Optional[str],
+                caption: Optional[str] = None, customer_visible: bool = False,
+                created_by: Optional[str] = None) -> dict:
+    """Check, store and (with a job) attach one file. The caller has decided
+    that the person may put it there; /api/my-work uses it as well."""
     if not storage.is_configured():
         raise HTTPException(503, "Storage is not configured on this server.")
-    bucket = KIND_BUCKET.get(kind)
-    if not bucket:
-        raise HTTPException(400, f"kind must be one of: {', '.join(KIND_BUCKET)}")
-
-    try:
-        pro_id = await require_pro_id(user)
-    except HTTPException as e:
-        # A pro on the documents step of onboarding has no profile yet.
-        if e.status_code != 404 or kind != "document" \
-                or not await _ensure_onboarding_profile(user):
-            raise
-        pro_id = await require_pro_id(user)
-    if job_id and not await pg.fetchval(
-            "select 1 from jobs where id = $1 and pro_id = $2 and deleted_at is null",
-            job_id, pro_id):
-        raise HTTPException(404, "Job not found")
-
+    bucket = KIND_BUCKET[kind]
     body = await file.read()
     if not body:
         raise HTTPException(400, "Empty file")
@@ -128,8 +98,60 @@ async def upload_file(
             "kind": doc_kind, "storage_ref": ref, "filename": file.filename,
             "content_type": content_type, "size_bytes": len(body),
             "caption": caption, "customer_visible": customer_visible,
+            "created_by": created_by,
         }, just_uploaded=True)
     return out
+
+
+# Two paths, one handler. /uploads is canonical and what this app now calls;
+# /uploads/file is what every client called before the Postgres port, and a
+# browser still holding the old bundle would otherwise upload into a 404.
+#
+# This is not the same thing as accepting two names for a field. A route alias
+# is explicit and cannot be half-right: both paths run the same code. A
+# silently-dropped field, as on the Kanban board, looks like it worked and did
+# nothing. Aliases are safe; ambiguous payloads are not.
+@router.post("", status_code=201)
+@router.post("/file", status_code=201)
+async def upload_file(
+    file: UploadFile = File(...),
+    kind: str = Form(default="document"),
+    job_id: Optional[str] = Form(default=None),
+    caption: Optional[str] = Form(default=None),
+    customer_visible: bool = Form(default=False),
+    user: dict = Depends(get_current_user),
+):
+    """Upload and, when a job is named, attach it as a job document."""
+    if not storage.is_configured():
+        raise HTTPException(503, "Storage is not configured on this server.")
+    if kind not in KIND_BUCKET:
+        raise HTTPException(400, f"kind must be one of: {', '.join(KIND_BUCKET)}")
+
+    # Office staff add files to jobs. The logo is a company setting, and a
+    # document without a job lies with the licence and the export files.
+    if user.get("staff") and (kind == "logo" or (not job_id and kind != "job_photo")):
+        raise HTTPException(403, staff_access.NOT_ALLOWED)
+
+    try:
+        pro_id = await require_pro_id(user)
+    except HTTPException as e:
+        # A pro on the documents step of onboarding has no profile yet.
+        if e.status_code != 404 or kind != "document" \
+                or not await _ensure_onboarding_profile(user):
+            raise
+        pro_id = await require_pro_id(user)
+    if job_id and not await pg.fetchval(
+            "select 1 from jobs where id = $1 and pro_id = $2 and deleted_at is null",
+            job_id, pro_id):
+        raise HTTPException(404, "Job not found")
+
+    return await store(pro_id, file, kind=kind, job_id=job_id, caption=caption,
+                       customer_visible=customer_visible, created_by=await user_uuid(user))
+
+
+def _staff_may(user: dict, bucket: str, key: str, *, delete: bool = False) -> None:
+    if user.get("staff") and not staff_access.office_may_open(bucket, key, delete=delete):
+        raise HTTPException(403, staff_access.NOT_ALLOWED)
 
 
 @router.get("/signed")
@@ -148,6 +170,7 @@ async def get_signed_url(storage_ref: str, ttl: int = 3600,
         bucket, key = storage.normalize_ref(storage_ref, pro_id=pro_id)
     except storage.InvalidRef:
         raise HTTPException(403, "Not your file")
+    _staff_may(user, bucket, key)
     try:
         return {"url": await storage.signed_url(bucket, key, min(ttl, 86400))}
     except storage.StorageError as e:
@@ -161,6 +184,7 @@ async def delete_file(storage_ref: str, user: dict = Depends(get_current_user)):
         bucket, key = storage.normalize_ref(storage_ref, pro_id=pro_id)
     except storage.InvalidRef:
         raise HTTPException(403, "Not your file")
+    _staff_may(user, bucket, key, delete=True)
     # Scoped to this pro's jobs as well as the key: the key check above is the
     # same normalised one every other path uses, and the row delete must not
     # reach further than the file delete does.

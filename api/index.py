@@ -64,6 +64,7 @@ CORE_MODULES: tuple[str, ...] = (
     "services.admin_mfa",
     "repositories.ownership",
     "services.plan_guard",
+    "services.staff_access",
 )
 
 # Every router, as (module, attribute), in mount order. Order matters where
@@ -73,6 +74,10 @@ CORE_MODULES: tuple[str, ...] = (
 ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.admin_routes", "router"),
     ("routes.auth_routes", "router"),
+    ("routes.staff_routes", "public_router"),     # accepting an invitation
+    ("routes.staff_routes", "router"),            # Mitarbeiter (owner)
+    ("routes.staff_routes", "assignments_router"),  # who is on which job
+    ("routes.my_work_routes", "router"),          # an employee's own work
     ("routes.customer_io_routes", "router"),      # CSV import/export, before
     ("routes.mfa_routes", "router"),              # admin two-factor (core)
     ("routes.customer_routes", "router"),         # /customers/{customer_id}

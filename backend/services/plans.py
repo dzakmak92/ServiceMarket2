@@ -320,6 +320,10 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     "DELETE /api/profile/trade-requests/{request_id}",
     "PUT /api/tax/datev-settings",
     "PUT /api/profile/pro/invoice-number",
+    # Ending an employee's access, and taking back an invitation, must always
+    # work (migration 113).
+    "POST /api/staff/{staff_id}/deactivate",
+    "DELETE /api/staff/{staff_id}",
     # The calendar: holiday region and feed switches, making the secret feed
     # address (the feed only reads) and revoking it, which must always work.
     "PUT /api/calendar/settings",

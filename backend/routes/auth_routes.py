@@ -27,7 +27,7 @@ from auth import (JWT_ALGORITHM, clear_auth_cookies, get_current_user,
 from db import pg
 from repositories import customer_sites, ownership
 from routes.profile_routes import clean_vat_id, clean_website
-from services import email_verification, mailer, prospect_sales, trades
+from services import email_verification, mailer, prospect_sales, staff_access, trades
 from services.epc_qr import is_valid_iban, normalize_iban
 
 logger = logging.getLogger(__name__)
@@ -507,7 +507,7 @@ async def login(data: LoginIn, response: Response, request: Request):
         raise HTTPException(429, "Too many failed attempts. Try again in 15 minutes.")
 
     row = await pg.fetchrow(
-        "select id::text as id, email, password_hash, banned, token_version from users "
+        "select id::text as id, email, password_hash, banned, token_version, role::text as role from users "
         "where email = $1 and deleted_at is null", email)
 
     # verify_password runs a full bcrypt check even without a row, so an
@@ -533,6 +533,14 @@ async def login(data: LoginIn, response: Response, request: Request):
         from routes.mfa_routes import pending_ticket
         return {"mfa_required": True, "mfa_token": pending_ticket(row["id"], row["token_version"])}
 
+    # An employee whose access has ended (services/staff_access): said only
+    # now, after the right password.
+    member = None
+    if row["role"] == staff_access.STAFF_ROLE:
+        member = await staff_access.member_of(row["id"])
+        if not member:
+            raise HTTPException(403, staff_access.ENDED)
+
     # For the admin user list. Never allowed to stop a sign-in (migration 074
     # may not be applied yet).
     try:
@@ -547,6 +555,8 @@ async def login(data: LoginIn, response: Response, request: Request):
             "select plan_tier from pro_profiles where user_id = $1::uuid", row["id"]) or "standard"
     if user:
         user["is_admin"] = is_admin(user)
+        if member:
+            user["staff"] = member
     return user
 
 
@@ -670,7 +680,7 @@ async def reset_password(data: ResetPasswordIn, response: Response):
             "update users set password_hash = $2, token_version = token_version + 1, "
             "updated_at = now() "
             "where id = $1::uuid and deleted_at is null "
-            "returning id::text as id, email, token_version",
+            "returning id::text as id, email, token_version, role::text as role",
             row["user_id"], hash_password(data.new_password))
         if not user:
             raise HTTPException(400, "Dieses Konto besteht nicht mehr.")
@@ -689,6 +699,10 @@ async def reset_password(data: ResetPasswordIn, response: Response):
     from services import admin_mfa
     if await admin_mfa.enabled(user["id"]):
         return {"reset": True, "email": user["email"], "mfa_required": True}
+
+    # An employee whose access has ended gets a new password but no session.
+    if user["role"] == staff_access.STAFF_ROLE and not await staff_access.member_of(user["id"]):
+        return {"reset": True, "email": user["email"]}
 
     start_session(response, user["id"], user["email"], user["token_version"])
     return {"reset": True, "email": user["email"]}
@@ -773,6 +787,19 @@ async def me(user: dict = Depends(get_current_user)):
     return user
 
 
+class LanguageIn(BaseModel):
+    lang: str = Field(pattern="^(de|en|tr|es)$")
+
+
+@router.patch("/language")
+async def set_language(data: LanguageIn, user: dict = Depends(get_current_user)):
+    """The caller's own language, so another device shows it too. Of the own
+    account an employee can change this and the password, nothing else."""
+    await pg.execute("update users set lang = $2, updated_at = now() where id = $1::uuid",
+                     user["id"], data.lang)
+    return {"lang": data.lang}
+
+
 @router.post("/refresh")
 async def refresh(request: Request, response: Response):
     token = request.cookies.get("refresh_token")
@@ -794,6 +821,8 @@ async def refresh(request: Request, response: Response):
         raise HTTPException(401, "Session ended")
     if user.get("banned"):
         raise HTTPException(403, "This account has been suspended.")
+    if user.get("role") == staff_access.STAFF_ROLE and not await staff_access.member_of(user["id"]):
+        raise HTTPException(401, staff_access.ENDED)
     # A token from before auth_time existed starts its clock now: still
     # bounded, without signing everyone out on the day this ships.
     auth_time = payload.get("auth_time")

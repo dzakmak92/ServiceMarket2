@@ -252,9 +252,30 @@ async def _payload(pro_id: str) -> dict:
     return data
 
 
+# What an employee in the office reads of the business (migration 113): what
+# the calculation and the documents need. Named one by one, so a new column
+# stays with the owner; the bank data, the proofs, the DATEV settings and the
+# plan are not here on purpose.
+OFFICE_FIELDS = frozenset({
+    "id", "business_name", "contact_person", "tagline", "description", "hourly_rate",
+    "years_experience", "service_categories", "service_areas", "languages_spoken",
+    "invoice_country", "vat_id", "tax_number", "is_kleinunternehmer", "tax_status_confirmed_at",
+    "invoice_footer", "invoice_template", "business_address", "business_postal_code",
+    "business_city", "business_country", "website", "legal_form", "logo_url",
+    "service_center_lat", "service_center_lng", "service_radius_km", "enabled_trades",
+    "skonto_pct", "skonto_days", "rates_confirmed_at", "holiday_region", "created_at",
+    "completed_jobs_count", "portfolio_photos", "rating_avg", "reviews_count",
+    "has_invoice_toolkit", "has_tax_toolkit", "has_pm_toolkit",
+})
+
+
 @router.get("/pro")
 async def get_pro_profile(user: dict = Depends(get_current_user)):
-    return await _payload(await require_pro_id(user))
+    data = await _payload(await require_pro_id(user))
+    if user.get("staff"):
+        data = {k: v for k, v in data.items() if k in OFFICE_FIELDS}
+        data["has_tax_toolkit"] = False
+    return data
 
 
 @router.patch("/pro")

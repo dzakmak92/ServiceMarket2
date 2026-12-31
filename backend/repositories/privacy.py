@@ -160,6 +160,16 @@ EXPORT_BY_PRO = [
     ("job_documents", "select d.id, d.job_id, d.kind, d.filename, d.caption, d.created_at "
                       "from job_documents d join jobs j on j.id = d.job_id where j.pro_id = $1"),
     ("change_orders", "select c.* from change_orders c join jobs j on j.id = c.job_id where j.pro_id = $1"),
+    # Migration 113: the employees with a login, their invitations (never the
+    # link, only when), and who is on which job. Their hours are in
+    # job_time_logs (staff_id).
+    ("staff_members", "select id, user_id, display_name, email, phone, role, active, color, invited_at, "
+                      "accepted_at, deactivated_at from staff_members where pro_id = $1"),
+    ("staff_invitations", "select i.id, i.staff_id, i.created_at, i.expires_at, i.used_at, i.revoked_at "
+                          "from staff_invitations i join staff_members s on s.id = i.staff_id "
+                          "where s.pro_id = $1"),
+    ("job_assignments", "select id, job_id, task_id, staff_id, on_day, starts_at, ends_at, created_at "
+                        "from job_assignments where pro_id = $1"),
     ("customer_decisions", "select d.* from customer_decisions d join jobs j on j.id = d.job_id "
                            "where j.pro_id = $1"),
     ("recurring_contracts", "select * from recurring_contracts where pro_id = $1"),
@@ -320,7 +330,7 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                 "select id from pro_profiles where user_id = $1", user_id)
             if not pro_id:
                 return
-            # Migrations 045, 099, 101 and 110 may not be applied yet; every
+            # Migrations 045, 099, 101, 110 and 113 may not be applied yet; every
             # other table is.
             optional = {"customer_decisions": "customer_decisions",
                         "lead_events": "lead_events",
@@ -328,7 +338,10 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                         "calendar_feeds": "calendar_feeds",
                         "abo": "abo_subscriptions",
                         "billing_terms": "billing_terms",
-                        "billing_periods": "billing_periods"}
+                        "billing_periods": "billing_periods",
+                        "staff_members": "staff_members",
+                        "staff_invitations": "staff_invitations",
+                        "job_assignments": "job_assignments"}
             present = {name: await exists(t) for name, t in optional.items()}
             for name, sql in EXPORT_BY_PRO:
                 if name in present and not present[name]:
@@ -881,6 +894,39 @@ async def sweep_security_traces() -> dict:
             "removal_confirmations_lapsed": int(confirms or 0)}
 
 
+async def _erase_staff(con, pro_id: str) -> None:
+    """The employees of an account that is deleted (migration 113): they are
+    personal data of the business, and their logins exist for it alone. The
+    login accounts are anonymised like the owner's, since a kept record may
+    name them as the person who did it; the list, the invitations and the
+    assignments go. The hours went with PURGE_BY_PRO."""
+    if not await con.fetchval("select to_regclass('job_assignments') is not null"):
+        return
+    people = await con.fetch(
+        "select u.id, u.email::text as email from staff_members s join users u on u.id = s.user_id "
+        "where s.pro_id = $1 and u.role::text = 'staff'", pro_id)
+    for p in people:
+        for table in ("push_subscriptions", "notifications", "feedback", "password_reset_tokens",
+                      "email_verification_tokens"):
+            await con.execute(f"delete from {table} where user_id = $1", p["id"])
+        await con.execute("delete from platform_settings where key like $1",
+                          f"login_attempt:%:{p['email'].lower()}")
+        await con.execute("update consent_records set ip = null, user_agent = null where user_id = $1", p["id"])
+        await con.execute("update audit_log set ip = null where user_id = $1", p["id"])
+        await con.execute(
+            """
+            update users set
+                email = 'geloescht+' || id::text || '@invalid',
+                password_hash = '', name = 'Gelöschtes Konto',
+                given_name = null, family_name = null, phone = null,
+                address = null, postal_code = null, city = null,
+                token_version = token_version + 1, deleted_at = now(), updated_at = now()
+             where id = $1
+            """, p["id"])
+    # Invitations and assignments go with the person (on delete cascade).
+    await con.execute("delete from staff_members where pro_id = $1", pro_id)
+
+
 async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict:
     """Carry out every deletion whose grace period has expired.
 
@@ -943,6 +989,7 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                         "delete from calendar_feeds where pro_id = $1", str(pro_id))
                 for sql in PURGE_BY_PRO:
                     await con.execute(sql, str(pro_id))
+                await _erase_staff(con, str(pro_id))
                 # The Abo ends with the account: no draft invoice for any day
                 # after it (migration 110). The record itself (dates, price)
                 # stays with the kept profile row as the basis of invoices
