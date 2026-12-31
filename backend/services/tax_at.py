@@ -21,8 +21,8 @@ from typing import Optional
 
 # ── Per-year values, keyed by the year they apply to ──────────────────
 #
-# Every figure below was read from an official source on 2026-12-23, named
-# beside it. A year with no entry is computed with the nearest confirmed
+# Every figure below was read from an official source, named beside it (2025
+# and 2026 on 2026-12-23, 2027 on 2026-12-31). A year with no entry is computed with the nearest confirmed
 # year and the result says so (`values_year`, `values_note`); nothing is
 # extrapolated. This used to be one YEAR = 2026 with brackets mixing the 2024
 # and 2025 band limits, a 2021-era minimum basis, a 2024 maximum basis and no
@@ -30,8 +30,9 @@ from typing import Optional
 
 # SVS, GSVG Gewerbetreibende. Monthly figures as published; the yearly
 # amounts are twelve times those.
-#   pension_rate  § 27 Abs. 2 Z 1 GSVG, 18,5 % (RIS, Fassung 1.1.2020–31.12.2026)
-#   health_rate   § 27 Abs. 1a Z 1 GSVG, 6,8 % (same Fassung)
+#   pension_rate  § 27 Abs. 2 Z 1 GSVG, 18,5 % (RIS, Fassung 1.1.2020–31.12.2026;
+#                 the Fassung from 1.1.2027 has the same rate)
+#   health_rate   § 27 Abs. 1a Z 1 GSVG, 6,8 % (same Fassungen)
 #   vorsorge_rate § 52 Abs. 1 BMSVG, 1,53 % of the GSVG health-insurance basis
 #                 (§ 52 Abs. 3; RIS, Fassung ab 1.1.2020); SVS-Infoblatt
 #                 "Selbständigenvorsorge" (VS-027, 2026): Pflichtmodell for
@@ -54,12 +55,30 @@ SVS_BY_YEAR: dict[int, dict] = {
     2026: {"pension_rate": 0.185, "health_rate": 0.068, "vorsorge_rate": 0.0153,
            "min_basis_month": 551.10, "max_basis_month": 8085.00,
            "accident_month": 12.95},
+    # BGBl. II Nr. 386/2026 (Kundmachung Aufwertung und Anpassung 2027,
+    # 23.12.2026): § 3 "Höchstbeitragsgrundlage nach § 48 GSVG mit
+    # 8 645,00 €", § 2 Z 10 "im § 74 Abs. 1 Z 1 statt 12,95 € mit 13,55 €".
+    #   https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2026_II_386/BGBLA_2026_II_386.pdf
+    # The minimum stays at 551,10: § 824 Abs. 2a ASVG (BGBl. I Nr. 62/2026,
+    # Art. 55 Z 13), the amount in § 5 Abs. 2 is "für das Kalenderjahr 2027
+    # nicht zu vervielfachen"; ÖGK, "Veränderliche Werte 2027": 551,10 €.
+    #   https://www.ris.bka.gv.at/Dokumente/BgblAuth/BGBLA_2026_I_62/BGBLA_2026_I_62.html
+    # Rates 18,5 % and 6,8 %: § 27 GSVG, Fassung from 1.1.2027 (NOR40281004).
+    #   https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40281004/NOR40281004.pdf
+    # 1,53 %: § 52 BMSVG, Fassung on 1.1.2027.
+    2027: {"pension_rate": 0.185, "health_rate": 0.068, "vorsorge_rate": 0.0153,
+           "min_basis_month": 551.10, "max_basis_month": 8645.00,
+           "accident_month": 13.55},
 }
 
 # Einkommensteuer, § 33 Abs. 1 EStG 1988 as indexed each year: (upper bound
 # of the band, marginal rate). BMF, "Steuertarif und Steuerabsetzbeträge",
 # and USP, "Tarifstufen" — both list 2024, 2025 and 2026 with the same
 # figures. The 55 % band is limited to 2029 (BMF footnote).
+# 2027: Inflationsanpassungsverordnung 2027, BGBl. II Nr. 260/2026, and § 33
+# Abs. 1 EStG in the Fassung of 1.1.2027 (RIS), the same five limits.
+#   https://www.bmf.gv.at/dam/jcr:0be4f02c-121a-4dc8-a144-ac0d622e24e0/BGBLA_2026_II_260.pdf
+#   https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004570&Paragraf=33&FassungVom=2027-01-01
 EST_BY_YEAR: dict[int, list[tuple[float, float]]] = {
     2024: [(12816, 0.00), (20818, 0.20), (34513, 0.30), (66612, 0.40),
            (99266, 0.48), (1000000, 0.50), (float("inf"), 0.55)],
@@ -67,6 +86,8 @@ EST_BY_YEAR: dict[int, list[tuple[float, float]]] = {
            (103072, 0.48), (1000000, 0.50), (float("inf"), 0.55)],
     2026: [(13539, 0.00), (21992, 0.20), (36458, 0.30), (70365, 0.40),
            (104859, 0.48), (1000000, 0.50), (float("inf"), 0.55)],
+    2027: [(13846, 0.00), (22491, 0.20), (37285, 0.30), (71960, 0.40),
+           (107236, 0.48), (1000000, 0.50), (float("inf"), 0.55)],
 }
 
 SVS_KEYS = ("pension_rate", "health_rate", "vorsorge_rate",

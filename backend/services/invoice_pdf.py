@@ -477,6 +477,13 @@ def render_invoice_pdf(invoice: dict, logo: Optional[bytes] = None) -> bytes:
 
     if invoice.get("note"):
         el.append(Paragraph(f"Anmerkung: {_esc(invoice['note'])}", small))
+    # Company-register details as they stood at issue: read from the
+    # snapshot, so a later change in Settings leaves this invoice alone.
+    from services.company_register import register_line
+    reg = register_line(pro, pro.get("invoice_country") or country)
+    if reg:
+        el.append(Spacer(1, 3 * mm))
+        el.append(Paragraph(_esc(reg), small))
     if pro.get("invoice_footer"):
         el.append(Spacer(1, 3 * mm))
         el.append(Paragraph(f"<i>{_esc(pro['invoice_footer'])}</i>", small))

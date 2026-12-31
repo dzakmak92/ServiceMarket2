@@ -19,7 +19,7 @@ from typing import Any, Optional
 
 from db import pg
 from repositories import ownership
-from services import csv_safe, tax_rules, uva_deadlines, ustva_de
+from services import csv_safe, klein_limit, tax_rules, uva_deadlines, ustva_de
 
 # The five categories a tradesperson's expenses actually fall into, plus a
 # catch-all. Kept short on purpose: a long list means everything lands in
@@ -182,6 +182,30 @@ async def ust_va(pro_id: str, year: int, *, month: Optional[int] = None,
         out.update(ustva_de.kennzahlen(rows, input_vat=in_vat, payable=out_vat - in_vat))
         out["filing_required"] = not klein
     return out
+
+
+async def kleinunternehmer_watch(pro_id: str, year: int) -> dict:
+    """Turnover of `year` against the Kleinunternehmer limits.
+
+    Austria counts what was invoiced: the net sum ust_va() reports, by issue
+    date, with document discounts, Stornos and Abschläge already netted.
+    Germany counts what was received (Abschn. 19.2 Abs. 1 UStAE): the EÜR's
+    net income, by payment date. Read only: the flag is the business's own
+    answer and nothing here changes it.
+    """
+    pro = await pg.fetchrow(
+        "select is_kleinunternehmer, invoice_country from pro_profiles where id = $1",
+        pro_id) or {}
+    country = (pro.get("invoice_country") or "AT").upper()
+    if not pro.get("is_kleinunternehmer") or country not in klein_limit.LIMITS:
+        return {"applies": False, "country": country, "year": year}
+
+    async def turnover(y: int) -> Decimal:
+        if klein_limit.LIMITS[country]["basis"] == "received":
+            return (await _income(pro_id, *_period(y)))[1]
+        return Decimal(str((await ust_va(pro_id, y))["output_net"])).quantize(CENT)
+
+    return klein_limit.assess(country, year, await turnover(year), await turnover(year - 1))
 
 
 async def pro_country(pro_id: str) -> str:

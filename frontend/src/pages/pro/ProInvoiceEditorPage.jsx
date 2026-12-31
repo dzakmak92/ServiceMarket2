@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { formatError } from '../../api/client';
 import NumberField from '../../components/NumberField';
+import CashRegisterNotice from '../../components/pro/CashRegisterNotice';
 import { isValidIban, lookupBankFromIban } from '../../utils/ibanBicLookup';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur, fmtDate, fmtNum } from '../../utils/money';
@@ -1256,6 +1257,7 @@ export default function ProInvoiceEditorPage() {
                          onChange={(e) => setNoBankOk(e.target.checked)} data-testid="proinv-bank-skip" />
                   <span>{t('proinv_bank_skip')}</span>
                 </label>
+                {noBankOk && <CashRegisterNotice method="cash" t={t} />}
               </div>
             )}
             <div className="flex gap-2 mb-2">
