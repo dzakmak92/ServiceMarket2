@@ -104,6 +104,7 @@ WORK = {
     "held_enquiries": ("held_enquiries_deleted",),
     "speed_to_lead": ("email_verification_tokens_deleted", "enquiry_confirmations_deleted"),
     "declined_enquiries": ("declined_enquiries_deleted",),
+    "period_billing": ("period_drafts",),
     "error_digest": ("error_events_deleted",),
     "objection_erasure": ("objections_erased",),
     "prospect_retention": ("prospects_retention_deleted",),
@@ -248,6 +249,16 @@ with TestClient(entry.app) as c:
                  "insert into recurring_contracts (pro_id, customer_id, title, cadence, billing, starts_on) "
                  "values ($1::uuid, $2::uuid, 'Gartenpflege', 'monthly', 'per_visit', current_date) "
                  "returning id::text", b["pro_id"], cust["id"])
+
+    # period_billing: B's contract billed by month since last month, so one
+    # month is over and has no draft yet.
+    monthly = q(pg.fetchval,
+                "insert into recurring_contracts (pro_id, customer_id, title, cadence, billing, starts_on) "
+                "values ($1::uuid, $2::uuid, 'Objektbetreuung', 'on_demand', 'monthly', "
+                "(date_trunc('month', current_date) - interval '1 month')::date) returning id::text",
+                b["pro_id"], cust["id"])
+    q(pg.execute, "insert into billing_terms (recurring_contract_id, valid_from, billing, price_month) "
+      "select id, starts_on, 'monthly', 80 from recurring_contracts where id = $1::uuid", monthly)
 
     # overdue_marking: B's issued invoice past its due date; another not yet due.
     r = c.patch("/api/profile/pro", json={"vat_id": "ATU12345678", "bank_iban": "AT611904300234573201"})
@@ -434,6 +445,10 @@ with TestClient(entry.app) as c:
 
         # 3. Only what was due.
         print("\n── only what was due ──")
+        made = q(pg.fetch, "select i.status::text as status, i.invoice_number from billing_periods p "
+                 "join invoices i on i.id = p.invoice_id where p.recurring_contract_id = $1::uuid", monthly)
+        check([(x["status"], x["invoice_number"]) for x in made] == [("draft", None)],
+              f"period_billing: one draft for the month that is over, not issued ({[dict(x) for x in made]})")
         check(a["user_id"] in first["erasure"].get("user_ids", [])
               and b["user_id"] not in first["erasure"].get("user_ids", []), "erasure: A, not B")
         check(q(pg.fetchval, "select deleted_at is not null from users where id = $1::uuid", a["user_id"]),

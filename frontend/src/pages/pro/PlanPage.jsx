@@ -4,6 +4,9 @@ import { Check, X, Loader2, Send, Inbox, AlertTriangle, Star } from 'lucide-reac
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { usePlan } from '../../contexts/PlanContext';
+import { TermList } from '../../components/billing/PeriodList';
+import { fmtEur } from '../../utils/money';
+import { isoDe } from '../../utils/periodLogic';
 import { eur, paidPlans, SECTION_KEYS, trialBannerKey, usageFor } from '../../utils/planLogic';
 
 /* "Plan wählen" (go-live package P5). The four plans come from the owner
@@ -56,7 +59,47 @@ function StatusCard({ plan, t }) {
   );
 }
 
-function PlanCard({ item, current, requested, busy, onRequest, t }) {
+/* The agreed Abo, read-only (package B4-ABO): what the admin recorded for
+   this business. Open points are named as open, nothing is assumed. */
+export function AboCard({ abo, t }) {
+  const line = (k, v, id) => (
+    <div className="flex flex-wrap justify-between gap-x-4 py-1.5 text-sm border-t border-sm-border" data-testid={`abo-${id}`}>
+      <span className="text-ink-soft">{k}</span><span className="text-ink font-semibold text-right">{v}</span>
+    </div>
+  );
+  const cur = abo.current;
+  const over = abo.state === 'ended';
+  return (
+    <section className="card-lg" data-testid="plan-abo">
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{t('b4a_abo_title')}</p>
+      <p className="font-headings font-bold text-ink text-xl mt-1" data-testid="abo-state">
+        {t(`b4a_abo_${abo.state}`, { a: isoDe(abo.starts_on), b: isoDe(abo.ends_on) })}
+      </p>
+      <div className="mt-3">
+        {cur && line(t('b4a_abo_plan'), cur.plan_name, 'plan')}
+        {cur && line(t('b4a_price_month'), `${fmtEur(cur.price_month)} ${t(abo.small_business ? 'b4a_no_vat' : 'b4a_plus_vat')}`, 'price')}
+        {cur && line(t('rsw_f_billing'), t(`billing_${cur.billing}`), 'billing')}
+        {line(t('b4a_abo_start'), isoDe(abo.starts_on), 'start')}
+        {line(t('b4a_abo_min'), abo.min_term_end
+          ? t('b4a_abo_min_v', { n: abo.min_term_months, d: isoDe(abo.min_term_end) }) : t('b4a_abo_min_none'), 'min')}
+        {line(t('b4a_abo_notice'), abo.notice_months == null ? t('b4a_open_value')
+          : t('b4a_abo_notice_v', { n: abo.notice_months }), 'notice')}
+        {abo.cancelled_on && line(t('b4a_abo_cancelled_on'), isoDe(abo.cancelled_on), 'cancelled')}
+        {abo.ends_on ? line(t('b4a_abo_ends_on'), isoDe(abo.ends_on), 'ends')
+          : line(t('b4a_abo_earliest'), abo.earliest_end ? isoDe(abo.earliest_end) : t('b4a_open_value'), 'earliest')}
+      </div>
+      {abo.terms.length > 1 && (
+        <div className="mt-3">
+          <b className="block text-sm font-semibold text-ink mb-1">{t('b4a_history')}</b>
+          <TermList terms={abo.terms} t={t} testid="abo-terms" />
+        </div>
+      )}
+      <p className="text-xs text-ink-muted mt-3">{t(over ? 'b4a_abo_foot_ended' : 'b4a_abo_foot')}</p>
+    </section>
+  );
+}
+
+function PlanCard({ item, current, requested, busy, onRequest, smallBusiness, t }) {
   const price = eur(item.price);
   return (
     <article className={`card-lg flex flex-col ${current ? 'ring-2 ring-teal' : ''}`} data-testid={`plan-card-${item.key}`}>
@@ -75,7 +118,7 @@ function PlanCard({ item, current, requested, busy, onRequest, t }) {
         <p className="mt-2" data-testid={`plan-price-${item.key}`}>
           <span className="font-headings font-bold text-2xl text-ink">{price}</span>
           <span className="text-sm text-ink-soft"> {t('w1t_net')}{item.unit ? ` · ${item.unit}` : ''}</span>
-          <span className="block text-xs text-ink-muted">{t('w1t_plus_vat')}</span>
+          <span className="block text-xs text-ink-muted">{t(smallBusiness ? 'b4a_no_vat' : 'w1t_plus_vat')}</span>
         </p>
       )}
       {item.term && <p className="text-sm text-ink-soft mt-1">{item.term}</p>}
@@ -120,6 +163,8 @@ export default function PlanPage() {
   const { t } = useLang();
   const { plan, loading: planLoading, error: planError, refresh } = usePlan();
   const [items, setItems] = useState(null);
+  const [small, setSmall] = useState(false);
+  const [abo, setAbo] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(null);
   const [sendError, setSendError] = useState('');
@@ -129,6 +174,9 @@ export default function PlanPage() {
     try {
       const { data } = await api.get('/api/plan/catalog');
       setItems(paidPlans(data.plans));
+      setSmall(!!data.small_business);
+      const r = await api.get('/api/plan/abo');
+      setAbo(r.data.abo);
     } catch {
       setError(t('w1t_load_error'));
     }
@@ -169,6 +217,8 @@ export default function PlanPage() {
           <div className="mt-5 card-lg flex items-center gap-2 text-sm text-ink-muted"><Loader2 size={16} className="animate-spin" />{t('w1t_loading')}</div>
         )}
 
+        {abo && <div className="mt-4"><AboCard abo={abo} t={t} /></div>}
+
         {open && (
           <div className="mt-4 card-lg text-sm text-ink flex items-start gap-2" role="status" data-testid="plan-request-sent">
             <Send size={16} className="text-teal shrink-0 mt-0.5" aria-hidden="true" />
@@ -182,7 +232,7 @@ export default function PlanPage() {
         ) : items && items.length > 0 ? (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {items.map((item) => (
-              <PlanCard key={item.key} item={item} t={t}
+              <PlanCard key={item.key} item={item} t={t} smallBusiness={small}
                         current={currentKey === item.key}
                         requested={open?.plan === item.key}
                         busy={busy === item.key}

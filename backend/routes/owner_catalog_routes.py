@@ -76,7 +76,9 @@ async def _rows() -> list[dict]:
 
 @router.get("/catalog")
 async def get_catalog(_: dict = Depends(require_admin)):
-    return _merge(_base(), await _rows())
+    from services import abo
+    # Whether the invoicing business charges VAT decides the wording.
+    return {**_merge(_base(), await _rows()), "small_business": await abo.issuer_small_business()}
 
 
 @router.put("/catalog/items/{key}")

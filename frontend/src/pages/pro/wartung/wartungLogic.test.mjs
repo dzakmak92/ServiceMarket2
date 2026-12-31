@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   visitsPerYear, yearValue, billOf, visitState, summarize, chipOf, groupOf,
   groupContracts, chipCounts, figures, filterOf, matches, parseDay,
+  isPeriod, billingChanged, billingFromDefault, billsBackwards,
 } from './wartungLogic.js';
 
 let n = 0;
@@ -145,6 +146,56 @@ ok('figures: active, month visits, year value, to bill', () => {
   assert.equal(f.worthVisits, 64);
   assert.equal(f.toBillNet, 240);
   assert.equal(f.toBill.length, 1);
+});
+
+/* ── billing by month or quarter (package B4-ABO) ── */
+
+ok('a visit billed with its period is no visit to bill', () => {
+  const c = { id: 'p', active: true, cadence: 'monthly', billing: 'monthly', price_per_month: 60, price_per_visit: 90, starts_on: '2026-01-01' };
+  const at = new Date(2026, 11, 28);
+  const visits = [
+    { id: 'a', visit_date: '2026-11-01', status: 'completed', by_period: false },
+    { id: 'b', visit_date: '2026-12-01', status: 'completed', by_period: true },
+    { id: 'd', visit_date: '2027-01-01', status: 'accepted', by_period: true },
+  ];
+  const s = summarize(c, visits, [], at);
+  assert.deepEqual(s.toBill.map((v) => v.id), ['a']);
+  assert.equal(s.toBillNet, 90);
+  assert.equal(s.openNet, 0);
+  assert.equal(s.plannedNet, 90);
+  assert.equal(figures([c], { p: s }, at).month.open, 0);
+  // Extra work the pro began to bill by hand is still shown.
+  const own = summarize(c, visits, [{ id: 'i', job_id: 'b', status: 'draft' }], at);
+  assert.deepEqual(own.toBill.map((v) => v.id), ['a', 'b']);
+  assert.equal(own.toBillNet, 90);
+});
+
+ok('the year is twelve monthly prices, also without a calendar', () => {
+  assert.equal(yearValue({ billing: 'quarterly', price_per_month: 49.5, cadence: 'on_demand' }), 594);
+  assert.equal(yearValue({ billing: 'monthly', price_per_month: null, price_per_visit: 90, cadence: 'monthly' }), null);
+  assert.equal(isPeriod('per_visit'), false);
+});
+
+ok('a price is only sent when it changed', () => {
+  const c = { billing: 'monthly', price_per_month: 60 };
+  assert.equal(billingChanged({ billing: 'monthly', price_per_month: 60 }, c), false);
+  assert.equal(billingChanged({ billing: 'monthly', price_per_month: 61 }, c), true);
+  assert.equal(billingChanged({ billing: 'quarterly', price_per_month: 60 }, c), true);
+  assert.equal(billingChanged({ billing: 'per_visit', price_per_month: 60 }, c), true);
+  // Saved monthly without a price: may be saved again as it is.
+  assert.equal(billingChanged({ billing: 'monthly', price_per_month: '' }, { billing: 'monthly', price_per_month: null }), false);
+  assert.equal(billingChanged({ billing: 'monthly', price_per_month: 60 }, null), true);
+  assert.equal(billingChanged({ billing: 'per_visit' }, null), false);
+});
+
+ok('the proposed first day never bills old months by itself', () => {
+  const at = new Date(2026, 11, 31);
+  assert.equal(billingFromDefault({ starts_on: '2026-03-15' }, null, at), '2026-12-01');
+  assert.equal(billingFromDefault({ starts_on: '2027-02-10' }, null, at), '2027-02-10');
+  assert.equal(billingFromDefault({ starts_on: '2026-03-15' }, { billing: 'monthly', price_per_month: 60 }, at), '2027-01-01');
+  assert.equal(billingFromDefault({ starts_on: '2026-03-15' }, { billing: 'monthly', price_per_month: null }, at), '2026-12-01');
+  assert.equal(billsBackwards('2026-11-30', at), true);
+  assert.equal(billsBackwards('2026-12-01', at), false);
 });
 
 console.log(`${n} tests passed`);

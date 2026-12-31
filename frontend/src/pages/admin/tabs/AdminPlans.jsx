@@ -4,6 +4,8 @@ import api from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
 import { ACard, AdmHead, ATag, Loading } from '../ui';
 import { SECTION_KEYS, usageSummary } from '../../../utils/planLogic';
+import { fmtEur } from '../../../utils/money';
+import AboPanel from './AboPanel';
 
 /* Pläne (go-live package P5): every business with its plan, status, trial
    end, usage per section and held website enquiries; activate a plan,
@@ -15,7 +17,7 @@ const fmtDate = (v) => (v ? new Date(v).toLocaleDateString('de-AT') : '—');
 const TONE = { trial: 'info', active: 'ok', ended: 'warn' };
 const errText = (e, fallback) => (typeof e?.response?.data?.detail === 'string' ? e.response.data.detail : fallback);
 
-function BusinessRow({ b, plans, onAction, labels, t }) {
+function BusinessRow({ b, plans, onAction, onAbo, labels, t }) {
   // Preselect what the business asked for, else its active plan, else the first plan.
   const firstPick = () => {
     if (b.open_request && plans.some((p) => p.key === b.open_request)) return b.open_request;
@@ -40,6 +42,12 @@ function BusinessRow({ b, plans, onAction, labels, t }) {
         <ATag tone={b.unlimited ? 'muted' : TONE[b.status] || 'neutral'} testid={`plan-status-${b.pro_id}`}>
           {b.unlimited ? t('w1t_adm_admin') : t(`w1t_status_${b.status}_tag`)}
         </ATag>
+        {b.abo && (
+          <small className="block text-[12px] text-ink-soft mt-1" data-testid={`plan-abo-line-${b.pro_id}`}>
+            {t('b4a_adm_line', { v: fmtEur(b.abo.price_month) })}
+            {b.abo.ends_on ? ` · ${t('b4a_adm_line_end', { d: fmtDate(b.abo.ends_on) })}` : ''}
+          </small>
+        )}
         {b.repeat_of && (
           <small className="block text-[12px] text-amber-deep mt-1" data-testid={`plan-repeat-${b.pro_id}`}>
             {t('w1t_adm_repeat', { name: b.repeat_of })}</small>
@@ -81,7 +89,8 @@ function BusinessRow({ b, plans, onAction, labels, t }) {
             </button>
             <button type="button" className="admin-btn admin-btn-ghost admin-btn-sm" disabled={!!busy || b.status === 'ended'}
                     onClick={() => {
-                      if (window.confirm(t('w1t_adm_end_confirm', { name: b.business_name || b.email }))) {
+                      if (window.confirm([t('w1t_adm_end_confirm', { name: b.business_name || b.email }),
+                        b.abo && !b.abo.ended ? t('b4a_adm_end_confirm') : null].filter(Boolean).join(' '))) {
                         run('end', () => onAction(b, 'end'));
                       }
                     }}
@@ -89,6 +98,8 @@ function BusinessRow({ b, plans, onAction, labels, t }) {
               {t('w1t_adm_end')}
             </button>
           </div>
+          <button type="button" className="admin-btn admin-btn-ghost admin-btn-sm" onClick={() => onAbo(b)}
+                  data-testid={`plan-abo-${b.pro_id}`}>{t(b.abo ? 'b4a_adm_open' : 'b4a_adm_open_new')}</button>
         </div>
       </td>
     </tr>
@@ -101,6 +112,7 @@ export default function AdminPlans({ flash }) {
   const [plans, setPlans] = useState([]);
   const [requests, setRequests] = useState(null);
   const [q, setQ] = useState('');
+  const [aboOf, setAboOf] = useState(null);
   const [error, setError] = useState('');
 
   const labels = Object.fromEntries(SECTION_KEYS.map((s) => [s, t(`w1t_sec_${s}`)]));
@@ -150,6 +162,8 @@ export default function AdminPlans({ flash }) {
     }
   };
 
+  const aboRow = (rows || []).find((b) => b.pro_id === aboOf);
+
   return (
     <div className="contents" data-testid="admin-plans">
       <AdmHead title={t('w1t_adm_title')} sub={t('w1t_adm_sub')} />
@@ -178,6 +192,10 @@ export default function AdminPlans({ flash }) {
         )}
       </ACard>
 
+      {aboRow && (
+        <AboPanel key={aboRow.pro_id} business={aboRow} plans={plans} onClose={() => setAboOf(null)} onChanged={() => load(q)} />
+      )}
+
       <ACard title={t('w1t_adm_businesses')} testid="plan-businesses-card"
              right={(
                <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); load(q.trim()); }}>
@@ -203,7 +221,8 @@ export default function AdminPlans({ flash }) {
             </thead>
             <tbody>
               {rows.map((b) => (
-                <BusinessRow key={b.pro_id} b={b} plans={plans} onAction={onAction} labels={labels} t={t} />
+                <BusinessRow key={b.pro_id} b={b} plans={plans} onAction={onAction} labels={labels} t={t}
+                             onAbo={(x) => setAboOf(aboOf === x.pro_id ? null : x.pro_id)} />
               ))}
             </tbody>
           </table>

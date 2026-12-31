@@ -109,9 +109,16 @@ async def list_for_pro(pro_id: str, *, active: Optional[bool] = None) -> dict:
     if active is not None:
         args.append(active)
         where.append(f"c.active = ${len(args)}")
+    from repositories import period_billing
+    # Migration 110: the net monthly price agreed for today, or the first
+    # one still to come.
+    price = ("""(select t.price_month from billing_terms t where t.recurring_contract_id = c.id
+                 and t.billing <> 'per_visit' order by (t.valid_from <= current_date) desc,
+                 case when t.valid_from <= current_date then t.valid_from end desc, t.valid_from
+                 limit 1)""" if await period_billing.ready() else "null::numeric")
     rows = await pg.fetch(
         f"""
-        select c.*, cu.name as customer_name,
+        select c.*, cu.name as customer_name, {price} as price_per_month,
                (select count(*) from jobs j
                  where j.recurring_contract_id = c.id and j.deleted_at is null) as visits_total,
                -- The same visits /api/jobs/counts calls "wartung": a
@@ -351,9 +358,13 @@ async def top_up_all(days: int = HORIZON_DAYS) -> dict:
 
 async def visits(pro_id: str, contract_id: str, *, upcoming_only: bool = False) -> list[dict]:
     clause = "and j.visit_date >= current_date" if upcoming_only else ""
+    from repositories import period_billing
+    mode = period_billing.visit_billing_sql("j", await period_billing.ready())
     return await pg.fetch(
         f"""
-        select j.id::text, j.job_number, j.visit_date, j.status, j.completed_at
+        select j.id::text, j.job_number, j.visit_date, j.status, j.completed_at,
+               -- Billed with its month or quarter: not one to invoice alone.
+               {mode} <> 'per_visit' as by_period
           from jobs j
           join recurring_contracts c on c.id = j.recurring_contract_id
          where c.id = $1 and c.pro_id = $2 and j.deleted_at is null {clause}

@@ -597,7 +597,8 @@ def test_declined_retention_unset_does_nothing(monkeypatch):
 def test_new_jobs_are_scheduled():
     from services import cron_jobs
     names = [j.name for j in cron_jobs.JOBS]
-    assert names[-2:] == ["declined_enquiries", "error_digest"], "the digest last, after every other job"
+    assert names[-1] == "error_digest", "the digest last, after every other job"
+    assert "declined_enquiries" in names
     crons = [c["path"] for c in json.loads((ROOT / "vercel.json").read_text())["crons"]]
     assert "/api/cron/error_digest" in crons and "/api/cron/declined_enquiries" in crons
     deploy = (ROOT / "DEPLOY.md").read_text()

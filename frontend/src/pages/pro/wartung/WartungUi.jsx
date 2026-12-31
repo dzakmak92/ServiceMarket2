@@ -2,6 +2,7 @@ import React from 'react';
 import { Check } from 'lucide-react';
 import { LINE } from '../arbeit/ui';
 import { fmtEur } from '../../../utils/money';
+import { isPeriod } from './wartungLogic';
 
 /* Small pieces only Wartung draws: the four figures in one row, the state
    dot of a visit, the legend, the cells across the Akte and the contract
@@ -129,6 +130,15 @@ export function whenText(v, c, t, today, locale) {
   return `${wd} ${dm(v.day)}`;
 }
 
+/** The price a contract is billed at: per month or per visit, net. */
+export function priceText(c, t) {
+  if (isPeriod(c.billing)) {
+    return c.price_per_month == null ? t('b4a_price_missing') : t('b4a_per_month_net', { v: eur(c.price_per_month) });
+  }
+  return c.price_per_visit != null ? `${eur(c.price_per_visit)} ${t('rsw_net_word')}` : '—';
+}
+export const priceLabel = (c, t) => t(isPeriod(c.billing) ? 'b4a_price_month' : 'rsw_price');
+
 /** Where "abrechnen" leads for a visit: the open draft, or a new invoice. */
 export const billHref = (v) => (v.bill?.draft ? `/invoices/${v.bill.draft.id}/edit` : `/jobs/${v.id}/invoice`);
 export const invoiceHref = (inv) => (inv.status === 'draft'
@@ -149,6 +159,7 @@ export function billText(v, t) {
     const i = v.bill.issued;
     return { tone: 'muted', text: `${i.invoice_number || t('ar_draft')} · ${v.bill.paid ? t('ar_paid') : t('rsw_bill_open')}` };
   }
+  if (v.by_period && !v.bill.draft) return v.state === 'done' ? { tone: 'muted', text: t('b4a_with_period') } : null;
   if (v.state === 'done') return { tone: 'warn', text: v.bill.draft ? t('rsw_bill_draft') : t('rsw_bill_none') };
   return null;
 }

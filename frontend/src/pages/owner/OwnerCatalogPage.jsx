@@ -294,7 +294,7 @@ const parsePrice = (s) => {
   return Number.isFinite(n) ? n : NaN;
 };
 
-function Editor({ item, byKey, own, seen, draft, setDraft, onSave, onReset, saving }) {
+function Editor({ item, vat, byKey, own, seen, draft, setDraft, onSave, onReset, saving }) {
   const st = kStatus(draft.status);
   const priceN = parsePrice(draft.price);
   const live = { ...item, price: Number.isNaN(priceN) ? item.price : priceN };
@@ -345,7 +345,7 @@ function Editor({ item, byKey, own, seen, draft, setDraft, onSave, onReset, savi
                      data-testid="katalog-term" />
             </div>
             <datalist id="okat-terms">{TERMS.map((x) => <option key={x} value={x} />)}</datalist>
-            <span className="hint">{item.setup_note || 'zzgl. USt'}</span>
+            <span className="hint">{item.setup_note || vat}</span>
           </div>
         </div>
 
@@ -443,6 +443,8 @@ function Editor({ item, byKey, own, seen, draft, setDraft, onSave, onReset, savi
 
 export default function OwnerCatalogPage() {
   const [cat, setCat] = useState(null);
+  // A Kleinunternehmer charges no VAT; the flag is the business profile's.
+  const vat = cat?.small_business ? 'ohne USt (Kleinunternehmer)' : 'netto zzgl. USt';
   const [error, setError] = useState('');
   const [cur, setCur] = useState('team_plus');
   const [drafts, setDrafts] = useState({});
@@ -501,7 +503,7 @@ export default function OwnerCatalogPage() {
     <div className="okat" data-testid="owner-catalog">
       <div className="page-h">
         <div>
-          <p className="meta">Was Sie an Handwerksbetriebe verkaufen · netto zzgl. USt · <span className="smp-tag">Vorschlag – von Ihnen freizugeben</span></p>
+          <p className="meta">Was Sie an Handwerksbetriebe verkaufen · {vat} · <span className="smp-tag">Vorschlag – von Ihnen freizugeben</span></p>
           <h1>Mein Katalog</h1>
         </div>
       </div>
@@ -539,7 +541,7 @@ export default function OwnerCatalogPage() {
               </section>
             </div>
           </div>
-          <Editor key={cur} item={item} byKey={byKey} own={cat.own_costs || {}} seen={cat.seen}
+          <Editor key={cur} item={item} vat={vat} byKey={byKey} own={cat.own_costs || {}} seen={cat.seen}
                   draft={draft} setDraft={setDraft} onSave={save} onReset={reset} saving={saving} />
         </div>
       )}
