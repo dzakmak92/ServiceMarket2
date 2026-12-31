@@ -5,6 +5,9 @@ import {
 } from 'lucide-react';
 import api from '../../../api/client';
 import StoredImage from '../../../components/StoredImage';
+import JobPhotos from '../../../components/photos/JobPhotos';
+import { isPhoto } from '../../../components/photos/photoLogic';
+import ReviewRequestCard from '../../../components/pro/ReviewRequestCard';
 import useJobAction from '../../../hooks/useJobAction';
 import JobPeople from '../../../components/staff/JobPeople';
 import JobHours from '../../../components/staff/JobHours';
@@ -45,6 +48,8 @@ export default function JobAkte({ jobId, t, onChanged }) {
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState('overview');
   const [busy, setBusy] = useState(false);
+  /* The gallery's own count, once its tab was opened. */
+  const [photoN, setPhotoN] = useState(null);
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -60,7 +65,7 @@ export default function JobAkte({ jobId, t, onChanged }) {
     }
   }, [jobId]);
 
-  useEffect(() => { setJob(null); setOv(null); setTab('overview'); load(); }, [load]);
+  useEffect(() => { setJob(null); setOv(null); setTab('overview'); setPhotoN(null); load(); }, [load]);
 
   const act = useJobAction({ t, onChanged: () => { load(); onChanged?.(); } });
   const run = async (action) => {
@@ -98,10 +103,12 @@ export default function JobAkte({ jobId, t, onChanged }) {
         ? { key: 'start', label: t('ar_start_work'), icon: Play }
         : null;
 
+  const photoCount = photoN ?? (job.documents || []).filter(isPhoto).length;
   const tabs = [
     { key: 'overview', label: t('ar_tab_overview') },
     { key: 'lines', label: t('ar_tab_lines'), count: (job.quotes || []).length + cos.length || null },
     { key: 'diary', label: t('ar_tab_diary'), count: ov?.diary_entries || null },
+    { key: 'photos', label: t('b5jo_photos'), count: photoCount || null },
     { key: 'bills', label: t('ar_tab_bills'), count: invoices.length || null },
   ];
 
@@ -134,10 +141,18 @@ export default function JobAkte({ jobId, t, onChanged }) {
       <Chips options={tabs} value={tab} onChange={setTab} testid="akte-tab" />
 
       {tab === 'overview' && (
-        <Overview job={job} ov={ov} span={span} t={t} primary={primary} busy={busy} run={run} reload={load} />
+        <>
+          <Overview job={job} ov={ov} span={span} t={t} primary={primary} busy={busy} run={run} reload={load} />
+          <ReviewRequestCard job={job} t={t} onChanged={load} />
+        </>
       )}
       {tab === 'lines' && <Lines job={job} ov={ov} t={t} />}
       {tab === 'diary' && <Diary job={job} t={t} />}
+      {tab === 'photos' && (
+        <Box title={t('b5jo_photos')} testid="akte-photos">
+          <JobPhotos jobId={job.id} status={job.status} t={t} onChange={(l) => setPhotoN(l.length)} />
+        </Box>
+      )}
       {tab === 'bills' && <Bills job={job} t={t} primary={primary} run={run} />}
     </div>
   );
@@ -340,7 +355,7 @@ function Diary({ job, t }) {
       .catch(() => { if (live) setRows([]); });
     return () => { live = false; };
   }, [job.id]);
-  const docs = job.documents || [];
+  const docs = (job.documents || []).filter((d) => !isPhoto(d));
   return (
     <div className="grid gap-4">
       <Box title={t('ar_diary')} right={<Link to={`/projects/${job.id}`} className="text-teal font-semibold">{t('ar_write_diary')}</Link>}

@@ -364,8 +364,57 @@ async def list_documents(pro_id: str, job_id: str) -> list[dict]:
         "select * from job_documents where job_id = $1 order by created_at", job_id)
 
 
-async def delete_document(pro_id: str, job_id: str, doc_id: str) -> bool:
+# Before, during and after the work: what the photo screen shows.
+PHOTO_KINDS = ("photo_before", "photo", "photo_after")
+
+
+async def update_document(pro_id: str, job_id: str, doc_id: str, data: dict) -> Optional[dict]:
+    """Caption (null clears it), whether the customer sees it, and for a
+    photo the phase it belongs to. A photo stays a photo and any other
+    document keeps its kind (ValueError)."""
     await _guard(pro_id, job_id)
+    cur = await pg.fetchrow(
+        "select kind from job_documents where id = $1 and job_id = $2", doc_id, job_id)
+    if not cur:
+        return None
+    if data.get("kind") and cur["kind"] not in PHOTO_KINDS:
+        raise ValueError("Nur Fotos können als vorher, während oder nachher eingeordnet werden.")
+    payload = {k: v for k, v in data.items() if k in {"kind", "caption", "customer_visible"}}
+    if not payload:
+        return await pg.fetchrow(
+            "select * from job_documents where id = $1 and job_id = $2", doc_id, job_id)
+    sql, args = pg.build_update("job_documents", payload,
+                                "id = $1 and job_id = $2", [doc_id, job_id])
+    return await pg.fetchrow(sql, *args)
+
+
+async def delete_document(pro_id: str, job_id: str, doc_id: str) -> bool:
+    """Remove a document from the job. A photo's file goes with it, unless
+    another row still shows the same file; the file first, so a store that
+    refuses leaves the photo listed instead of a file nothing points at
+    (raises storage.StorageError). Receipts and signatures keep their file."""
+    from services import storage
+    await _guard(pro_id, job_id)
+    row = await pg.fetchrow(
+        "select kind, storage_ref from job_documents where id = $1 and job_id = $2",
+        doc_id, job_id)
+    if not row:
+        return False
+    ref = row["storage_ref"]
+    if row["kind"] in PHOTO_KINDS and storage.is_configured() \
+            and ownership.storage_ref_owned(pro_id, ref):
+        shared = await pg.fetchval(
+            """
+            select exists (select 1 from job_documents d join jobs j on j.id = d.job_id
+                            where j.pro_id = $1 and d.storage_ref = $2 and d.id <> $3)
+                or exists (select 1 from job_diary d join jobs j on j.id = d.job_id
+                            where j.pro_id = $1 and $2 = any(d.photos))
+                or exists (select 1 from job_materials m join jobs j on j.id = m.job_id
+                            where j.pro_id = $1 and $2 = any(m.photos))
+            """, pro_id, ref, doc_id)
+        if not shared:
+            bucket, key = storage.parse_ref(ref)
+            await storage.delete_keys(bucket, [key])
     return bool(await pg.fetchrow(
         "delete from job_documents where id = $1 and job_id = $2 returning id", doc_id, job_id))
 

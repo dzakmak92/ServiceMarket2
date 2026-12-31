@@ -21,6 +21,8 @@ router = APIRouter(prefix="/uploads", tags=["uploads"])
 
 KIND_BUCKET = {
     "job_photo": storage.BUCKET_JOB_PHOTOS,
+    "photo_before": storage.BUCKET_JOB_PHOTOS,
+    "photo_after": storage.BUCKET_JOB_PHOTOS,
     "document": storage.BUCKET_DOCUMENTS,
     "receipt": storage.BUCKET_RECEIPTS,
     "logo": storage.BUCKET_LOGOS,
@@ -92,7 +94,9 @@ async def store(pro_id: str, file: UploadFile, *, kind: str, job_id: Optional[st
         out["url"] = None
 
     if job_id:
-        doc_kind = {"job_photo": "photo", "receipt": "receipt",
+        # job_photo is a photo taken during the work.
+        doc_kind = {"job_photo": "photo", "photo_before": "photo_before",
+                    "photo_after": "photo_after", "receipt": "receipt",
                     "signature": "signature"}.get(kind, "other")
         out["document"] = await pm_repo.add_document(pro_id, job_id, {
             "kind": doc_kind, "storage_ref": ref, "filename": file.filename,

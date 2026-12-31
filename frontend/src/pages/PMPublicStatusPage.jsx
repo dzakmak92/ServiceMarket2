@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import { PHASE_LABEL } from '../components/photos/photoLogic';
 import { useParams } from 'react-router-dom';
 import api, { apiBase, errorText } from '../api/client';
 import { useLang } from '../contexts/LangContext';
@@ -856,7 +857,11 @@ function PortalDocuments({ docs, t }) {
                 <img src={d.url} alt={d.caption || d.filename || ''} loading="lazy"
                      className="w-full aspect-square object-cover rounded-[8px] bg-cream-deep" />
               </a>
-              {d.caption && <p className="text-[10px] text-ink-muted mt-0.5 truncate">{d.caption}</p>}
+              {(PHASE_LABEL[d.kind] || d.caption) && (
+                <p className="text-[12px] text-ink-muted mt-0.5 truncate">
+                  {[PHASE_LABEL[d.kind] ? t(PHASE_LABEL[d.kind]) : null, d.caption].filter(Boolean).join(' · ')}
+                </p>
+              )}
             </li>
           ))}
         </ul>

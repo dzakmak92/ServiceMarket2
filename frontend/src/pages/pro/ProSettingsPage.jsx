@@ -35,6 +35,7 @@ import CompanyRegisterBox from './einstellungen/CompanyRegisterBox';
 import { registerValues } from './einstellungen/registerFields';
 import PortfolioTab from './einstellungen/PortfolioTab';
 import { ChangePassword, LogoutEverywhere } from './einstellungen/AccountSecurity';
+import { reviewUrlOk } from '../../components/pro/followupLogic';
 import { SetBox, Field, FormGrid, Switch, SetRow, ChipToggle } from './einstellungen/ui';
 import './einstellungen/einstellungen.css';
 
@@ -81,6 +82,8 @@ function buildProPayload(form, cats, langs) {
     /* Migration 102: pre-filled from an invite and confirmed at onboarding;
        editable and removable here ("" removes it). */
     website: form.website.trim(),
+    /* Migration 114; absent until it ran, and then not sent. */
+    ...(form.review_url === undefined ? {} : { review_url: form.review_url.trim() }),
     description: form.description,
     hourly_rate: form.hourly_rate ? Number(form.hourly_rate) : 0,
     years_experience: form.years_experience ? parseInt(form.years_experience) : 0,
@@ -196,6 +199,7 @@ export default function ProSettingsPage() {
         business_name: p.business_name || '',
         tagline: p.tagline || '',
         website: p.website || '',
+        review_url: 'review_url' in p ? p.review_url || '' : undefined,
         description: p.description || '',
         hourly_rate: p.hourly_rate || '',
         years_experience: p.years_experience || '',
@@ -497,6 +501,19 @@ export default function ProSettingsPage() {
                 {kleinunternehmer('kleinunternehmer-row', 'kleinunternehmer-toggle')}
               </div>
             </SetBox>
+
+            {proForm.review_url !== undefined && (
+              <SetBox title={t('b5jo_rev_card')} testid="settings-review">
+                <Field label={t('b5jo_url_label')} htmlFor="rse-review-url">
+                  <input id="rse-review-url" type="url" value={proForm.review_url} onChange={setPro('review_url')} inputMode="url" maxLength={500}
+                         className="sm-input" placeholder="https://" data-testid="settings-review-url" />
+                  {!reviewUrlOk(proForm.review_url) && (
+                    <p className="text-[11.5px] text-red-warn mt-1" data-testid="settings-review-url-bad">{t('b5jo_url_bad')}</p>
+                  )}
+                </Field>
+                <p className="text-[12.5px] leading-[17px] text-ink-muted mt-2">{t('b5jo_url_hint')}</p>
+              </SetBox>
+            )}
 
             <SetBox title={t('settings_languages_spoken')} testid="languages-spoken-section">
               <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3">{t('settings_languages_spoken_help')}</p>

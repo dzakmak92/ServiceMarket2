@@ -55,6 +55,7 @@ LABELS: dict[str, dict[str, str]] = {
         "sec_materials": "Materials", "sec_diary": "Work diary",
         "sec_change_orders": "Change orders (Nachträge)", "sec_payments": "Milestone payments",
         "sec_financials": "Financials", "sec_photos": "Photos",
+        "photo_before": "Before", "photo": "During the work", "photo_after": "After",
         "col_todo": "To do", "col_doing": "In progress", "col_done": "Done",
         "th_task": "Task", "th_assignee": "Assignee", "th_due": "Due",
         "th_name": "Name", "th_qty": "Qty", "th_planned": "Planned", "th_actual": "Actual",
@@ -82,6 +83,7 @@ LABELS: dict[str, dict[str, str]] = {
         "sec_materials": "Material", "sec_diary": "Bautagebuch",
         "sec_change_orders": "Nachträge", "sec_payments": "Zahlungsmeilensteine",
         "sec_financials": "Finanzen", "sec_photos": "Fotos",
+        "photo_before": "Vorher", "photo": "Während der Arbeit", "photo_after": "Nachher",
         "col_todo": "Zu erledigen", "col_doing": "In Arbeit", "col_done": "Erledigt",
         "th_task": "Aufgabe", "th_assignee": "Zuständig", "th_due": "Fällig",
         "th_name": "Bezeichnung", "th_qty": "Menge", "th_planned": "Geplant", "th_actual": "Tatsächlich",
@@ -109,6 +111,7 @@ LABELS: dict[str, dict[str, str]] = {
         "sec_materials": "Malzemeler", "sec_diary": "İş günlüğü",
         "sec_change_orders": "Değişiklik talepleri", "sec_payments": "Ödeme kilometre taşları",
         "sec_financials": "Finans", "sec_photos": "Fotoğraflar",
+        "photo_before": "Önce", "photo": "Çalışma sırasında", "photo_after": "Sonra",
         "col_todo": "Yapılacak", "col_doing": "Devam ediyor", "col_done": "Bitti",
         "th_task": "Görev", "th_assignee": "Atanan", "th_due": "Bitiş",
         "th_name": "Ad", "th_qty": "Adet", "th_planned": "Planlanan", "th_actual": "Gerçek",
@@ -136,6 +139,7 @@ LABELS: dict[str, dict[str, str]] = {
         "sec_materials": "Materiales", "sec_diary": "Diario de obra",
         "sec_change_orders": "Órdenes de cambio", "sec_payments": "Hitos de pago",
         "sec_financials": "Finanzas", "sec_photos": "Fotos",
+        "photo_before": "Antes", "photo": "Durante el trabajo", "photo_after": "Después",
         "col_todo": "Por hacer", "col_doing": "En curso", "col_done": "Hecho",
         "th_task": "Tarea", "th_assignee": "Asignado", "th_due": "Vence",
         "th_name": "Nombre", "th_qty": "Cant.", "th_planned": "Previsto", "th_actual": "Real",
@@ -221,7 +225,7 @@ def _img_flowable(raw: bytes, box_w_mm: float, box_h_mm: float):
 def render(*, lang, L, proj, pro_snap, cust, tasks_by_col, materials, diary,
             total_hours, change_orders, payments, hourly_rate, quote_total,
             approved_extras, new_total, materials_actual, labour_cost, profit,
-            margin, photo_flowables, logo_bytes) -> bytes:
+            margin, photo_flowables, logo_bytes, photo_groups=None) -> bytes:
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.units import mm
     from reportlab.lib import colors
@@ -429,22 +433,29 @@ def render(*, lang, L, proj, pro_snap, cust, tasks_by_col, materials, diary,
     el.append(fin_tbl)
 
     # ── Photos ───────────────────────────────────────────────────────────
-    if photo_flowables:
+    # photo_groups: (heading, [(picture, caption), …]) for before, during and
+    # after the work; a plain list of pictures has neither.
+    groups = photo_groups or [(None, [(fl, None) for fl in photo_flowables])]
+    if any(items for _, items in groups):
         section(L["sec_photos"])
         per_row = 3
-        grid_rows = []
-        for i in range(0, len(photo_flowables), per_row):
-            chunk = photo_flowables[i:i + per_row]
-            while len(chunk) < per_row:
-                chunk.append("")
-            grid_rows.append(chunk)
-        photo_tbl = Table(grid_rows, colWidths=[58 * mm] * per_row)
-        photo_tbl.setStyle(TableStyle([
-            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ]))
-        el.append(photo_tbl)
+        for heading, items in groups:
+            if not items:
+                continue
+            if heading:
+                el.append(Paragraph(f"<b>{_esc(heading)}</b>", s_body))
+            cells = [[fl, Paragraph(_esc(cap), s_small)] if cap else fl for fl, cap in items]
+            grid_rows = []
+            for i in range(0, len(cells), per_row):
+                chunk = cells[i:i + per_row]
+                grid_rows.append(chunk + [""] * (per_row - len(chunk)))
+            photo_tbl = Table(grid_rows, colWidths=[58 * mm] * per_row)
+            photo_tbl.setStyle(TableStyle([
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+                ("TOPPADDING", (0, 0), (-1, -1), 4), ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ]))
+            el.append(photo_tbl)
 
     # ── Footer note ──────────────────────────────────────────────────────
     el.append(Spacer(1, 6 * mm))

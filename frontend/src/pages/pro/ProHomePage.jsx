@@ -12,6 +12,7 @@ import { WeekStrip, DayPanel, DayCard, EmptyDay } from '../../components/pro/Hom
 import useMinWidth from '../../hooks/useMinWidth';
 import HeuteDesk from './heute/HeuteDesk';
 import ReadyToInvoiceCard from './heute/ReadyToInvoiceCard';
+import FollowupsCard from '../../components/pro/FollowupsCard';
 import { Inbox, ChevronRight } from 'lucide-react';
 
 /**
@@ -156,6 +157,7 @@ export default function ProHomePage() {
 
         {/* ── ready to invoice: only what is still missing ──────── */}
         <ReadyToInvoiceCard t={t} />
+        <FollowupsCard t={t} />
 
         {/* ── the week, the chosen day opening into its schedule ─ */}
         <section className="grid" data-testid="home-weekday">

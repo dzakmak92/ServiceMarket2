@@ -206,7 +206,7 @@ async def update(pro_id: str, job_id: str, data: dict) -> Optional[dict]:
     if not payload:
         return await get(pro_id, job_id)
     cur = await pg.fetchrow(
-        "select customer_id, recurring_contract_id from jobs "
+        "select customer_id, recurring_contract_id, scheduled_start from jobs "
         "where id = $1 and pro_id = $2 and deleted_at is null", job_id, pro_id)
     if not cur:
         return None
@@ -219,6 +219,15 @@ async def update(pro_id: str, job_id: str, data: dict) -> Optional[dict]:
     sql, args = pg.build_update(
         "jobs", payload, "id = $1 and pro_id = $2 and deleted_at is null", [job_id, pro_id])
     job = await pg.fetchrow(sql, *args)
+    if job and cur["recurring_contract_id"] and job["scheduled_start"] \
+            and job["scheduled_start"] != cur["scheduled_start"]:
+        # A maintenance visit moved by hand is scheduled, no longer the
+        # contract's forecast (migration 114).
+        from services import visit_reminders
+        if await visit_reminders.ready():
+            job = await pg.fetchrow(
+                "update jobs set visit_confirmed_at = now() where id = $1 and pro_id = $2 "
+                "returning *", job_id, pro_id)
     if job and "mode" in payload and await chain_ready():
         # A job made a project belongs to no project itself; a project made
         # a plain job again has no Aufträge under it (migration 099).

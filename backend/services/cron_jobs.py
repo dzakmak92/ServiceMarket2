@@ -315,6 +315,15 @@ async def _period_billing(_budget: float) -> dict:
     return dict(p)
 
 
+async def _maintenance_reminders(budget: float) -> dict:
+    """Migration 114: one notice in the app per maintenance visit that is
+    due soon and not scheduled yet; and, only for contracts with the switch
+    on, one e-mail to the customer about a scheduled visit. After
+    recurring_top_up, so tonight's new visits are seen."""
+    from services import visit_reminders
+    return dict(await visit_reminders.run(progress(), max(1.0, budget - 5.0)))
+
+
 JOBS: tuple[Job, ...] = (
     Job("erasure", _erasure, 45.0, "Art. 17 deletions whose grace period expired"),
     Job("objection_erasure", _objection_erasure, 40.0, "erase prospects whose objection grace period is over"),
@@ -336,6 +345,8 @@ JOBS: tuple[Job, ...] = (
         "delete declined enquiries after DECLINED_ENQUIRY_RETENTION_DAYS (unset: keep)"),
     Job("period_billing", _period_billing, 50.0,
         "apply Abo starts and ends, draft the invoices of due periods (drafts only)"),
+    Job("maintenance_reminders", _maintenance_reminders, 50.0,
+        "notices for maintenance visits not scheduled yet; reminders to customers where switched on"),
     Job("error_digest", _error_digest, 20.0, "mail new or reopened errors, delete errors unseen for 90 days"),
 )
 
@@ -361,6 +372,10 @@ def _job_failure(job: Job, result: dict) -> Optional[str]:
     if job.name == "period_billing" and (result.get("period_failed") or result.get("abo_failed")):
         return (f"{result.get('period_failed', 0)} contract(s) could not be billed and "
                 f"{result.get('abo_failed', 0)} Abo(s) not updated; the others went through")
+    if job.name == "maintenance_reminders" and result.get("visit_failed"):
+        return f"{result['visit_failed']} visit(s) failed; the others went through"
+    if job.name == "maintenance_reminders" and result.get("visits_left"):
+        return "maintenance visits left when the time ran out; they wait for the next run"
     return None
 
 

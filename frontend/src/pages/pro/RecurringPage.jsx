@@ -15,6 +15,7 @@ import {
 } from './wartung/wartungLogic';
 import { FigRow, dm, rhythmText, whenText } from './wartung/WartungUi';
 import ContractForm from './wartung/ContractForm';
+import { remindBody } from '../../components/pro/followupLogic';
 import WartungDetail from './wartung/WartungDetail';
 import WartungAkte, { aktTab } from './wartung/WartungAkte';
 
@@ -49,6 +50,7 @@ const EMPTY = {
   price_per_visit: '', price_per_month: '', billing: 'per_visit', billing_from: '',
   starts_on: dayKey(new Date()), ends_on: '',
   visit_time: '08:00', visit_minutes: 60, interval_months: 6, notice_terms: '',
+  remind_days: 14, remind_customer: false, remind_customer_days: 3,
 };
 
 /* The form's fields from a stored contract, for "Vertrag ändern". */
@@ -67,6 +69,9 @@ const formOf = (c) => ({
   visit_time: c.visit_time ? String(c.visit_time).slice(0, 5) : EMPTY.visit_time,
   visit_minutes: c.visit_minutes || EMPTY.visit_minutes,
   notice_terms: c.notice_terms || '',
+  remind_days: c.remind_days ?? EMPTY.remind_days,
+  remind_customer: !!c.remind_customer,
+  remind_customer_days: c.remind_customer_days ?? EMPTY.remind_customer_days,
 });
 
 export default function RecurringPage() {
@@ -193,6 +198,7 @@ export default function RecurringPage() {
       /* The monthly price goes with the day it counts from; unchanged, it
          is not sent, so saving the form never rewrites the history. */
       const held = formMode === 'edit' ? editing : null;
+      if (held) Object.assign(body, remindBody(form, 'remind_days' in held));
       if (billingChanged(form, held)) {
         if (isPeriod(form.billing)) body.price_per_month = Number(form.price_per_month);
         body.billing_from = form.billing_from || billingFromDefault(form, held, new Date());
@@ -361,7 +367,7 @@ export default function RecurringPage() {
                      weekdays={WEEKDAYS} backHref={listHref} tab={tab}
                      onTab={(k) => setParam({ tab: k === 'besuche' ? null : k }, true)}
                      busy={busyId === sel.id} onGenerate={() => generate(sel.id)}
-                     onEdit={() => startEdit(sel)} onActive={(v) => setActive(sel.id, v)}
+                     onEdit={() => startEdit(sel)} onActive={(v) => setActive(sel.id, v)} onChanged={load}
                      form={formMode === 'edit' ? formEl : null} />
       </>,
     );

@@ -335,6 +335,9 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     "POST /api/uploads",
     "POST /api/uploads/file",
     "DELETE /api/uploads",
+    # Hiding a photo from the customer, its caption, and removing a file.
+    "PATCH /api/jobs/{job_id}/documents/{doc_id}",
+    "DELETE /api/jobs/{job_id}/documents/{doc_id}",
     "PATCH /api/notifications/read-all",
     "PATCH /api/notifications/{notification_id}/read",
     "DELETE /api/notifications",

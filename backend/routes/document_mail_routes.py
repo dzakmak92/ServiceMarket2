@@ -9,7 +9,8 @@
          text, idempotency_key, level?}); answers the log row
     GET  /api/documents/{kind}/{doc_id}/deliveries     the log
 
-`kind` is quote, invoice or reminder; a reminder's doc_id is its invoice and
+`kind` is quote, invoice, reminder or visit (the appointment of a maintenance
+visit: its job, no PDF; migration 114); a reminder's doc_id is its invoice and
 `level` (reminder | first | second) defaults to the level the ladder offers
 now. Another business's document is a 404. Sending an existing document is
 never limited by the plan (services/plans.NEVER_LIMITED); the hourly limit
@@ -69,7 +70,7 @@ async def _doc(user: dict, kind: str, doc_id: str, level: Optional[str], request
         uuid.UUID(str(doc_id))
     except ValueError:
         raise HTTPException(404, "Not found") from None
-    if not await dm.ready():
+    if not await (dm.jobs_ready() if kind in dm.JOB_KINDS else dm.ready()):
         raise HTTPException(503, {"code": "not_ready",
                                   "message": "Der E-Mail-Versand ist noch nicht freigeschaltet."})
     try:
@@ -91,6 +92,9 @@ def _draft(doc: dm.Doc, log: list[dict]) -> dict:
         "can_send": doc.refusal is None,
         "refusal": doc.refusal.body() if doc.refusal else None,
         "status": doc.refusal.status if doc.refusal else None,
+        # For a mail about a job: the same text by WhatsApp.
+        "phone": doc.row.get("customer_phone") if doc.kind in dm.JOB_KINDS else None,
+        "country": doc.row.get("customer_country") if doc.kind in dm.JOB_KINDS else None,
         "deliveries": log,
         "max_per_hour": dm.max_per_hour(),
     }
@@ -140,11 +144,11 @@ async def email_log(kind: str, doc_id: str, user: dict = Depends(get_current_use
         uuid.UUID(str(doc_id))
     except ValueError:
         raise HTTPException(404, "Not found") from None
-    if not await dm.ready():
+    if not await (dm.jobs_ready() if kind in dm.JOB_KINDS else dm.ready()):
         return {"deliveries": []}
     from db import pg
-    table, col = ("quotes", "id") if kind == "quote" else ("invoices", "id")
-    if not await pg.fetchval(f"select 1 from {table} where {col} = $1 and pro_id = $2",
+    table = {"quote": "quotes", "visit": "jobs"}.get(kind, "invoices")
+    if not await pg.fetchval(f"select 1 from {table} where id = $1 and pro_id = $2",
                              str(doc_id), pro_id):
         raise HTTPException(404, "Not found")
     return {"deliveries": await dm.deliveries(pro_id, kind, str(doc_id))}

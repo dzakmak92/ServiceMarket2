@@ -24,7 +24,7 @@ from auth import get_current_user
 from db import pg
 from repositories import period_billing
 from repositories import recurring as repo
-from services import plan_guard
+from services import plan_guard, visit_reminders
 from routes._pro import require_pro_id, user_uuid
 from services import estimator, local_time
 
@@ -72,6 +72,12 @@ class ContractIn(BaseModel):
     # Notice / termination terms as the business words them (107); printed
     # as entered in the Vertragsübersicht.
     notice_terms: Optional[str] = Field(default=None, max_length=1000)
+    # Migration 114: a notice in the app this many days before a visit that
+    # is not scheduled yet (0: none), and the customer's e-mail about a
+    # scheduled one, off unless switched on.
+    remind_days: Optional[int] = Field(default=None, ge=0, le=60)
+    remind_customer: Optional[bool] = None
+    remind_customer_days: Optional[int] = Field(default=None, ge=1, le=30)
 
 
 class ContractPatch(BaseModel):
@@ -90,6 +96,12 @@ class ContractPatch(BaseModel):
     visit_minutes: Optional[int] = Field(default=None, ge=15, le=720)
     interval_months: Optional[int] = Field(default=None, ge=1, le=60)
     notice_terms: Optional[str] = Field(default=None, max_length=1000)
+    # Migration 114: a notice in the app this many days before a visit that
+    # is not scheduled yet (0: none), and the customer's e-mail about a
+    # scheduled one, off unless switched on.
+    remind_days: Optional[int] = Field(default=None, ge=0, le=60)
+    remind_customer: Optional[bool] = None
+    remind_customer_days: Optional[int] = Field(default=None, ge=1, le=30)
 
 
 # Kept in billing_terms, not on the contract row.
@@ -107,6 +119,15 @@ async def _billing_answers():
         raise HTTPException(409, str(e))
     except ValueError as e:
         raise HTTPException(422, str(e))
+
+
+REMIND_FIELDS = {"remind_days", "remind_customer", "remind_customer_days"}
+
+
+async def _check_reminders(fields: dict) -> None:
+    if REMIND_FIELDS & set(fields) and not await visit_reminders.ready():
+        raise HTTPException(422, "Erinnerungen an Wartungstermine sind noch nicht verfügbar "
+                                 "(Migration 114 fehlt).")
 
 
 def _check_interval(cadence: Optional[str], interval: Optional[int]) -> None:
@@ -136,6 +157,7 @@ async def create_contract(body: ContractIn, user: dict = Depends(get_current_use
     _check_interval(body.cadence, body.interval_months)
     if body.billing in PERIOD_BILLING and not await period_billing.ready():
         raise HTTPException(422, PERIOD_BILLING_NOT_READY)
+    await _check_reminders(body.model_dump(exclude_none=True))
     async with _billing_answers(), plan_guard.creating(user, pro_id, "wartung"), \
             pg.bound_transaction():
         row = await repo.create(pro_id, body.model_dump(exclude_none=True, exclude=TERM_FIELDS))
@@ -234,6 +256,7 @@ async def patch_contract(contract_id: str, body: ContractPatch,
                          user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     patch = body.model_dump(exclude_none=True, exclude=TERM_FIELDS)
+    await _check_reminders(patch)
     # ends_on / price_per_visit sent as null clear the field (the contract
     # runs on, or has no fixed price); other nulls change nothing.
     clear = tuple(f for f in ("ends_on", "price_per_visit", "notice_terms")
@@ -366,6 +389,19 @@ async def contract_visits(contract_id: str, upcoming: bool = False,
     if not await repo.get(pro_id, contract_id):
         raise HTTPException(404, "Contract not found")
     return {"visits": await repo.visits(pro_id, contract_id, upcoming_only=upcoming)}
+
+
+@router.post("/{contract_id}/visits/{job_id}/confirm")
+async def confirm_visit(contract_id: str, job_id: str, user: dict = Depends(get_current_user)):
+    """"Termin steht": the date of this visit is agreed with the customer.
+    The visit then counts as scheduled (services/visit_reminders)."""
+    pro_id = await require_pro_id(user)
+    if not await visit_reminders.ready():
+        raise HTTPException(503, "Migration 114 fehlt.")
+    row = await visit_reminders.confirm(pro_id, contract_id, job_id)
+    if not row:
+        raise HTTPException(404, "Visit not found")
+    return row
 
 
 @router.post("/{contract_id}/generate")
