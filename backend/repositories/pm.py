@@ -354,8 +354,18 @@ async def add_document(pro_id: str, job_id: str, data: dict, *,
     payload["job_id"] = job_id
     if data.get("created_by") and await staff_repo.ready():
         payload["created_by"] = data["created_by"]
-    sql, args = pg.build_insert("job_documents", payload)
-    return await pg.fetchrow(sql, *args)
+    client_id = data.get("client_id")
+    if not client_id:
+        sql, args = pg.build_insert("job_documents", payload)
+        return await pg.fetchrow(sql, *args)
+    # As add_diary: a photo sent twice after a dead spot is one row.
+    payload["id"] = client_id
+    cols = list(payload)
+    row = await pg.fetchrow(
+        f"insert into job_documents ({', '.join(cols)}) values ({pg.placeholders(len(cols))}) "
+        f"on conflict (id) do nothing returning *", *payload.values())
+    return row or await pg.fetchrow(
+        "select * from job_documents where id = $1 and job_id = $2", client_id, job_id)
 
 
 async def list_documents(pro_id: str, job_id: str) -> list[dict]:

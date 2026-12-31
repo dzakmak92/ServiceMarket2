@@ -6,6 +6,7 @@ key alone is never a credential.
 """
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -56,9 +57,12 @@ async def _ensure_onboarding_profile(user: dict) -> bool:
 
 async def store(pro_id: str, file: UploadFile, *, kind: str, job_id: Optional[str],
                 caption: Optional[str] = None, customer_visible: bool = False,
-                created_by: Optional[str] = None) -> dict:
+                created_by: Optional[str] = None, client_id: Optional[str] = None,
+                taken_at: Optional[datetime] = None) -> dict:
     """Check, store and (with a job) attach one file. The caller has decided
-    that the person may put it there; /api/my-work uses it as well."""
+    that the person may put it there; /api/my-work uses it as well.
+    `client_id`: the row's id, chosen on the phone; when it was sent twice at
+    once, the second file is deleted again and the first row is answered."""
     if not storage.is_configured():
         raise HTTPException(503, "Storage is not configured on this server.")
     bucket = KIND_BUCKET[kind]
@@ -102,8 +106,10 @@ async def store(pro_id: str, file: UploadFile, *, kind: str, job_id: Optional[st
             "kind": doc_kind, "storage_ref": ref, "filename": file.filename,
             "content_type": content_type, "size_bytes": len(body),
             "caption": caption, "customer_visible": customer_visible,
-            "created_by": created_by,
+            "created_by": created_by, "client_id": client_id, "taken_at": taken_at,
         }, just_uploaded=True)
+        if client_id and (not out["document"] or out["document"]["storage_ref"] != ref):
+            await storage.delete(bucket, key)
     return out
 
 

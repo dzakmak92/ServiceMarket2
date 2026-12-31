@@ -115,6 +115,7 @@ OFFICE_ROUTES: frozenset[str] = WORKER_ROUTES | frozenset({
     "GET /api/jobs/{job_id}/time-logs",
     "GET /api/jobs/{job_id}/documents",
     "POST /api/jobs/{job_id}/documents",
+    "PATCH /api/jobs/{job_id}/documents/{doc_id}",
     "DELETE /api/jobs/{job_id}/documents/{doc_id}",
     "GET /api/jobs/{job_id}/change-orders",
     "POST /api/jobs/{job_id}/change-orders",
@@ -245,6 +246,11 @@ OFFICE_ROUTES: frozenset[str] = WORKER_ROUTES | frozenset({
     "GET /api/recurring/{contract_id}/overview.pdf",
     "GET /api/recurring/{contract_id}/visits",
     "POST /api/recurring/{contract_id}/generate",
+    # Following up: visits to agree on, review requests (migration 114)
+    "POST /api/recurring/{contract_id}/visits/{job_id}/confirm",
+    "GET /api/followups",
+    "GET /api/jobs/{job_id}/review-request",
+    "POST /api/jobs/{job_id}/review-request",
     # The own bell
     "GET /api/notifications",
     "PATCH /api/notifications/read-all",
@@ -256,6 +262,8 @@ ROUTES: dict[str, frozenset[str]] = {OFFICE: OFFICE_ROUTES, WORKER: WORKER_ROUTE
 
 NOT_ALLOWED = "Dafür hat Ihr Zugang keine Berechtigung. Bitte wenden Sie sich an Ihren Betrieb."
 ENDED = "Ihr Zugang ist nicht mehr aktiv. Bitte wenden Sie sich an Ihren Betrieb."
+
+OTHER_ACCOUNT = "Diese Einträge gehören zu einem anderen Zugang."
 
 
 def allowed(role: Optional[str], method: str, path: Optional[str]) -> bool:
@@ -289,6 +297,12 @@ async def admit(request: Request, user: dict) -> None:
     user["staff"], which routes/_pro.require_pro_id and /api/my-work read."""
     if user.get("role") != STAFF_ROLE:
         raise HTTPException(403, NOT_ALLOWED)
+    # What a phone kept while offline names the account that recorded it.
+    # Another person may have signed in on the same phone since; the entry
+    # then waits for its own (403 keeps it, offline/queue.js).
+    recorded_by = request.headers.get("x-account")
+    if recorded_by and recorded_by != str(user["id"]):
+        raise HTTPException(403, OTHER_ACCOUNT)
     member = await member_of(user["id"])
     if not member:
         raise HTTPException(401, ENDED)

@@ -78,7 +78,7 @@ def _admit(role, method, route):
     A.member_of = member
     try:
         user = {"id": "u", "role": "staff"}
-        asyncio.run(A.admit(SimpleNamespace(scope={"route": route}, method=method), user))
+        asyncio.run(A.admit(SimpleNamespace(scope={"route": route}, method=method, headers={}), user))
         return user
     finally:
         A.member_of = real

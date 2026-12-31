@@ -23,6 +23,10 @@ from services import local_time
 EDIT_DAYS = 7           # own entries can be added and changed this far back
 MAX_ENTRY = timedelta(hours=24)
 AHEAD_DAYS = 60
+# Phones and server never agree to the second: a new start this little before
+# the end of the last entry begins there instead of being an overlap.
+SLACK = timedelta(minutes=2)
+OVERLAP = "In dieser Zeit haben Sie schon einen Eintrag."
 
 _MINE = """exists (select 1 from job_assignments a
                     where a.job_id = j.id and a.staff_id = $2::uuid and a.pro_id = $1)"""
@@ -128,14 +132,37 @@ async def job(pro_id: str, staff_id: str, job_id: str) -> Optional[dict]:
     return out
 
 
+async def tick(pro_id: str, job_id: str, task_id: Optional[str], done: bool,
+               at: Optional[datetime] = None) -> Optional[dict]:
+    """Tick a task off or open it again. `at`: when it was ticked on a phone
+    without a connection; a task that was already done keeps its time."""
+    was = await pg.fetchval("select column_key from job_tasks where id = $1::uuid and job_id = $2::uuid",
+                            task_id, job_id) if task_id else None
+    if was is None:
+        return None
+    row = await pm.update_task(pro_id, job_id, task_id, {"column_key": "done" if done else "todo"})
+    if row and done and at and was != "done":
+        row = await pg.fetchrow("update job_tasks set done_at = least($3, now()) "
+                                "where id = $1::uuid and job_id = $2::uuid returning *", task_id, job_id, at)
+    return row
+
+
+async def photo(pro_id: str, user_id: str, job_id: str, doc_id: str) -> Optional[dict]:
+    """The person's own photo by the id their phone chose, on this job."""
+    return await pg.fetchrow(
+        "select d.* from job_documents d join jobs j on j.id = d.job_id "
+        " where j.pro_id = $1 and d.created_by = $2::uuid and d.job_id = $3::uuid and d.id = $4::uuid "
+        "   and d.kind in ('photo_before', 'photo', 'photo_after')", pro_id, user_id, job_id, doc_id)
+
+
 async def photos(pro_id: str, staff_id: str, job_id: str) -> Optional[list[dict]]:
     if not await has_job(pro_id, staff_id, job_id):
         return None
     return await pg.fetch(
-        "select d.id::text as id, d.storage_ref, d.filename, d.caption, d.created_at, "
+        "select d.id::text as id, d.kind, d.storage_ref, d.filename, d.caption, d.taken_at, d.created_at, "
         "       s.display_name as by_name, coalesce(s.id = $2::uuid, false) as mine "
         "  from job_documents d left join staff_members s on s.user_id = d.created_by and s.pro_id = $3 "
-        " where d.job_id = $1::uuid and d.kind = 'photo' order by d.created_at desc limit 200",
+        " where d.job_id = $1::uuid and d.kind in ('photo_before', 'photo', 'photo_after') order by d.created_at desc limit 200",
         as_uuid(job_id), staff_id, pro_id)
 
 
@@ -173,6 +200,74 @@ async def entries(pro_id: str, staff_id: str, first: date, last: date, country: 
             "total_seconds": sum(int(r["seconds"] or 0) for r in rows)}
 
 
+async def _stop(con, log_id: str, at: datetime) -> None:
+    await con.execute("update job_time_logs set stopped_at = greatest($2, started_at) "
+                      "where id = $1::uuid and stopped_at is null", log_id, at)
+
+
+async def start_clock(pro_id: str, staff_id: str, job_id: str, *, client_id: Optional[str] = None,
+                      started: Optional[datetime] = None, note: Optional[str] = None) -> Optional[dict]:
+    """Start the person's clock, now or (tapped without a connection) at
+    `started`. The same client_id twice is one entry. A clock that runs on
+    another job ends at that moment; one on this job goes on."""
+    async with pg.bound_transaction() as con:
+        await _locked(con, staff_id)
+        if client_id and await con.fetchval("select 1 from job_time_logs where id = $1::uuid", client_id):
+            return await entry(pro_id, staff_id, client_id)
+        if not await has_job(pro_id, staff_id, job_id):
+            return None
+        now = datetime.now(timezone.utc)
+        check_moment(started, now)
+        at = min(started or now, now)
+        cur = await running(pro_id, staff_id)
+        if cur and cur["started_at"] > at + SLACK:
+            raise Overlap(OVERLAP)
+        if cur and cur["job_id"] == as_uuid(job_id):
+            return cur
+        if cur:
+            await _stop(con, cur["id"], at)
+        last = await con.fetchval(
+            "select max(stopped_at) from job_time_logs where staff_id = $1::uuid and stopped_at > $2", staff_id, at)
+        if last and last > at + SLACK:
+            raise Overlap(OVERLAP)
+        row = await con.fetchrow(
+            "insert into job_time_logs (id, job_id, staff_id, started_at, note) "
+            "values (coalesce($1::uuid, gen_random_uuid()), $2::uuid, $3::uuid, $4, $5) returning id::text as id",
+            client_id, job_id, staff_id, min(last or at, now), note)
+        return await entry(pro_id, staff_id, row["id"])
+
+
+async def stop_clock(pro_id: str, staff_id: str, *, log_id: Optional[str] = None,
+                     job_id: Optional[str] = None, stopped: Optional[datetime] = None) -> Optional[dict]:
+    """Stop the person's clock, now or at `stopped`. With `log_id` only that
+    entry: sent twice, the first stop counts, and a clock started since is
+    left alone. When that entry never came to be because the clock on the
+    same job was already running (start_clock), that one is meant."""
+    async with pg.bound_transaction() as con:
+        await _locked(con, staff_id)
+        cur = await entry(pro_id, staff_id, log_id) if log_id else None
+        if not cur:
+            cur = await running(pro_id, staff_id)
+            if cur and log_id and cur["job_id"] != as_uuid(job_id or ""):
+                cur = None
+        if not cur or cur["stopped_at"]:
+            return cur
+        now = datetime.now(timezone.utc)
+        check_moment(stopped, now)
+        at = min(stopped or now, now)
+        if at < cur["started_at"] - SLACK:
+            raise EntryError("Das Ende muss nach dem Beginn liegen.")
+        await _stop(con, cur["id"], at)
+        return await entry(pro_id, staff_id, cur["id"])
+
+
+def check_moment(at: Optional[datetime], now: datetime) -> None:
+    if at and at > now + timedelta(minutes=5):
+        raise EntryError("Die Zeit darf nicht in der Zukunft liegen.")
+    if at and at < now - timedelta(days=EDIT_DAYS):
+        raise EntryError(f"Zeiten können nur für die letzten {EDIT_DAYS} Tage eingetragen oder geändert werden.")
+
+
 def check_interval(started: datetime, stopped: datetime, now: Optional[datetime] = None) -> None:
     now = now or datetime.now(timezone.utc)
     if stopped <= started:
@@ -196,7 +291,7 @@ async def _no_overlap(con, staff_id: str, started: datetime, stopped: datetime, 
             "select 1 from job_time_logs where staff_id = $1::uuid and started_at < $3 "
             "and coalesce(stopped_at, now()) > $2 and ($4::uuid is null or id <> $4::uuid) limit 1",
             staff_id, started, stopped, but):
-        raise Overlap("In dieser Zeit haben Sie schon einen Eintrag.")
+        raise Overlap(OVERLAP)
 
 
 async def add_entry(pro_id: str, staff_id: str, job_id: str, *, client_id: str,

@@ -5,13 +5,18 @@ Appointments and jobs assigned to the caller, with address, customer name
 and phone, notes and tasks; the own hours; a diary note; photos. No prices,
 quotes or invoices (repositories/my_work). A job that is not assigned to
 the caller is a 404, like one that does not exist.
+
+Everything a person records can arrive late: the phone keeps it while there
+is no connection (frontend/src/offline/queue.js) and sends it in order
+afterwards, perhaps twice. So every write names its row (client_id) or sets
+a state, and carries its own time.
 """
 from __future__ import annotations
 
-from datetime import date, timedelta
-from typing import Optional
+from datetime import date, datetime, timedelta, timezone
+from typing import Annotated, Literal, Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, UploadFile
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from auth import get_current_user
@@ -36,6 +41,17 @@ def me(user: dict = Depends(get_current_user)) -> dict:
     if not member:
         raise HTTPException(403, STAFF_ONLY)
     return {**member, "user_id": user["id"]}
+
+
+SentAt = Annotated[Optional[AwareDatetime], Header(alias="X-Sent-At")]
+
+
+def _when(moment: Optional[datetime], sent_at: Optional[datetime]) -> Optional[datetime]:
+    """When something the phone recorded really happened. Its clock may be
+    wrong, so what counts is how long before sending it was."""
+    if not moment or not sent_at or sent_at < moment:
+        return moment
+    return datetime.now(timezone.utc) - (sent_at - moment)
 
 
 async def _job_or_404(m: dict, job_id: str) -> None:
@@ -65,14 +81,14 @@ async def my_job(job_id: str, m: dict = Depends(me)):
 class TaskTick(BaseModel):
     model_config = ConfigDict(extra="forbid")
     done: bool
+    at: Optional[AwareDatetime] = None
 
 
 @router.patch("/jobs/{job_id}/tasks/{task_id}")
-async def tick_task(job_id: str, task_id: str, body: TaskTick, m: dict = Depends(me)):
+async def tick_task(job_id: str, task_id: str, body: TaskTick, sent_at: SentAt = None, m: dict = Depends(me)):
     """Tick a task off, or open it again."""
     await _job_or_404(m, job_id)
-    row = await pm.update_task(m["pro_id"], job_id, staff_repo.as_uuid(task_id),
-                               {"column_key": "done" if body.done else "todo"})
+    row = await repo.tick(m["pro_id"], job_id, staff_repo.as_uuid(task_id), body.done, _when(body.at, sent_at))
     if not row:
         raise HTTPException(404, "Diese Aufgabe gibt es nicht.")
     return {"id": str(row["id"]), "title": row["title"], "done": row["column_key"] == "done",
@@ -126,43 +142,77 @@ async def my_photos(job_id: str, m: dict = Depends(me)):
 
 @router.post("/jobs/{job_id}/photos", status_code=201)
 async def add_photo(job_id: str, file: UploadFile = File(...),
+                    kind: Literal["photo_before", "job_photo", "photo_after"] = Form(default="job_photo"),
                     caption: Optional[str] = Form(default=None, max_length=500),
-                    m: dict = Depends(me)):
+                    client_id: Optional[str] = Form(default=None, pattern=UUID_RE),
+                    taken_at: Optional[AwareDatetime] = Form(default=None),
+                    sent_at: SentAt = None, m: dict = Depends(me)):
+    """A photo before, during or after the work. The same client_id twice is
+    one photo and one stored file."""
     await _job_or_404(m, job_id)
-    out = await upload_routes.store(m["pro_id"], file, kind="job_photo", job_id=staff_repo.as_uuid(job_id),
-                                    caption=(caption or "").strip() or None, created_by=m["user_id"])
-    doc = out["document"]
-    return {"id": str(doc["id"]), "filename": doc["filename"], "caption": doc["caption"],
-            "created_at": doc["created_at"], "by_name": m["name"], "mine": True, "url": out["url"]}
+    jid = staff_repo.as_uuid(job_id)
+    doc = await repo.photo(m["pro_id"], m["user_id"], jid, client_id) if client_id else None
+    if doc:
+        url = None
+        try:
+            url = await storage.signed_url_for(doc["storage_ref"])
+        except storage.StorageError:
+            pass
+    else:
+        taken = _when(taken_at, sent_at)
+        out = await upload_routes.store(
+            m["pro_id"], file, kind=kind, job_id=jid, caption=(caption or "").strip() or None,
+            created_by=m["user_id"], client_id=client_id,
+            taken_at=min(taken, datetime.now(timezone.utc)) if taken else None)
+        doc, url = out["document"], out["url"]
+        if not doc or str(doc["created_by"]) != str(m["user_id"]):
+            raise HTTPException(409, "Dieses Foto konnte nicht gespeichert werden.")
+    return {**{k: doc[k] for k in ("kind", "filename", "caption", "taken_at", "created_at")},
+            "id": str(doc["id"]), "by_name": m["name"], "mine": True, "url": url}
 
 
 # ── hours ──────────────────────────────────────────────────────────────
 
 class TimerIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    client_id: Optional[str] = Field(default=None, pattern=UUID_RE)
+    started_at: Optional[AwareDatetime] = None
     note: Optional[str] = Field(default=None, max_length=1000)
 
 
 @router.post("/jobs/{job_id}/timer/start", status_code=201)
-async def start(job_id: str, body: TimerIn = TimerIn(), m: dict = Depends(me)):
+async def start(job_id: str, body: TimerIn = TimerIn(), sent_at: SentAt = None, m: dict = Depends(me)):
     """Starting stops the person's own timer on another job; a second tap on
-    the same job keeps the one that runs."""
-    await _job_or_404(m, job_id)
-    cur = await repo.running(m["pro_id"], m["id"])
-    if cur and cur["job_id"] == staff_repo.as_uuid(job_id):
-        return cur
-    await pm.start_timer(m["pro_id"], job_id, note=body.note, staff_id=m["id"])
-    return await repo.running(m["pro_id"], m["id"])
+    the same job keeps the one that runs. `started_at`: when it was tapped,
+    for a start that waited for a connection."""
+    try:
+        row = await repo.start_clock(m["pro_id"], m["id"], job_id, client_id=body.client_id,
+                                     started=_when(body.started_at, sent_at), note=body.note)
+    except repo.EntryError as e:
+        raise _refused(e) from None
+    if not row:
+        raise HTTPException(404, NO_JOB)
+    return row
+
+
+class StopIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    log_id: Optional[str] = Field(default=None, pattern=UUID_RE)
+    job_id: Optional[str] = Field(default=None, pattern=UUID_RE)
+    stopped_at: Optional[AwareDatetime] = None
 
 
 @router.post("/timer/stop")
-async def stop(m: dict = Depends(me)):
+async def stop(body: StopIn = StopIn(), sent_at: SentAt = None, m: dict = Depends(me)):
     """Works also when the person was taken off the job meanwhile."""
-    cur = await repo.running(m["pro_id"], m["id"])
-    if not cur:
+    try:
+        row = await repo.stop_clock(m["pro_id"], m["id"], log_id=body.log_id, job_id=body.job_id,
+                                    stopped=_when(body.stopped_at, sent_at))
+    except repo.EntryError as e:
+        raise _refused(e) from None
+    if not row:
         raise HTTPException(404, "Es läuft gerade keine Zeit.")
-    await pm.stop_timer(m["pro_id"], cur["job_id"], m["id"])
-    return await repo.entry(m["pro_id"], m["id"], cur["id"])
+    return row
 
 
 @router.get("/time")
