@@ -84,6 +84,14 @@ def test_only_the_own_trade_and_no_price_in_the_request():
     ("Gartenweg 12 m lang, Parkplatz 3 m²", [], ["Gartenweg 12 m lang", "Parkplatz 3 m²"]),
     ("1200 Fliesen, 5,20 x 4,10 x 2,60, 03 Türen", [], ["1200 Fliesen, 5,20 x 4,10 x 2,60, 03 Türen"]),
     ("IBAN AT61 1904 3002 3457 3201 für Anzahlung", ["1904", "3201"], ["Anzahlung"]),
+    ("Pro Arbeitsplatz 3 Steckdosen, Spielplatz 40 Sträucher, Gehweg 40 Laufmeter", [],
+     ["Pro Arbeitsplatz 3 Steckdosen, Spielplatz 40 Sträucher, Gehweg 40 Laufmeter"]),
+    ("Zaun am Lindenweg 40 Laufmeter", [], ["40 Laufmeter"]),
+    ("Bei Huber, Am Graben 7, 1010 Wien, Wände 40 m2", ["Graben", "1010", "Wien"], ["Wände 40 m2"]),
+    ("Wohnung Stiege Rosenhügel 12/4, 4020 Linz: Küche", ["12/4", "4020", "Linz"], ["Küche"]),
+    ("Wir sind Auf der Schmelz 9.", ["Schmelz"], []),
+    ("Am Balkon 3 Steckdosen, Fliesen 40, 2500 Stück, Wand 30 1500 Euro", [],
+     ["Am Balkon 3 Steckdosen, Fliesen 40, 2500 Stück, Wand 30 1500 Euro"]),
     ("Ayşe Yılmaz Hanım mutfak 20 m2", ["Yılmaz", "Ayşe"], ["mutfak 20 m2"]),
 ])
 def test_scrub(text, gone, stays):

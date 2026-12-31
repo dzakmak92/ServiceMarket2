@@ -144,10 +144,25 @@ _RX_PERSON = re.compile(
     rf"\b(?i:herrn?|frau|familie|fam\.|firma|fa\.|hr\.|fr\.|mr\.?|mrs\.?|ms\.?|señora?|sra?\.)\s+"
     rf"(?:(?:Dr|Mag|Ing|DI|Dipl\.-Ing|Prof)\.?\s+)*([{_UP}][\w\-']+)(?:(\s+)([{_UP}][\w\-']+))?")
 _RX_PERSON_TR = re.compile(rf"\b[{_UP}]\w+(?:\s+[{_UP}]\w+)?\s+(?:Bey|Hanım)\b")
-_UNITS = r"(?:m²|m2|m³|m3|m|qm|lfm|cm|mm|km|kg|h|stk|stück|stufen|x|×|%|std|meter|quadratmeter)"
+_UNITS = r"(?:m²|m2|m³|m3|m|qm|lfm|cm|mm|km|kg|h|stk|stück|stufen|x|×|%|std|meter|laufmeter|quadratmeter)"
 _RX_STREET = re.compile(
     r"\b[\wäöüß.\-]*(?:straße|strasse|str\.|gasse|weg|platz|allee|promenade)\s*"
     r"\d{1,4}[a-h]?\b(?:\s?/\s?\d{1,4}){0,3}(?!\s*" + _UNITS + r"(?![\w]))(?![.,]\d)", re.I)
+# Words of the trade that end like a street: "Pro Arbeitsplatz 3 Steckdosen".
+_NOT_STREETS = frozenset(
+    "arbeitsplatz parkplatz stellplatz abstellplatz sitzplatz spielplatz sportplatz lagerplatz vorplatz "
+    "bauplatz waschplatz essplatz kochplatz schlafplatz stehplatz gehweg radweg fußweg fussweg gartenweg "
+    "zufahrtsweg kiesweg plattenweg rettungsweg fluchtweg umweg platz weg".split())
+# "Am Graben 7," or "..., 1010 Wien": a street whose name says nothing by itself.
+# With a word behind the number it is as likely a room ("Auf der Terrasse 3
+# Lampen"), so only where the number ends the phrase.
+_RX_AT_STREET = re.compile(
+    rf"\b[Aa](?:m|n der|n den|uf der)\s+([{_UP}][\w\-]+)\s+\d{{1,4}}[a-h]?(?:\s?/\s?\d{{1,4}}){{0,3}}"
+    r"(?=\s*(?:[,.;)]|\n|$|\d{4,5}\s))(?![.,]\d)")
+# Any name, a number, a postcode and a town.
+_RX_FULL = re.compile(
+    rf"(?:\b(?:Am|An der|An den|Im|In der|Auf der)\s+)?\b[{_UP}][\w\-]+(?:\s+[{_UP}][\w\-]+){{0,2}}\s+\d{{1,4}}[a-h]?"
+    rf"(?:\s?/\s?\d{{1,4}}){{0,3}}\s*,?\s+(?:(?:A|D|AT|DE)-)?\d{{4,5}}\s+(?!(?i:{_UNITS}|euro|eur|stück)\b)[{_UP}][\w\-]+")
 _RX_PLACE = re.compile(
     rf"(?:(?<=\[Adresse\])[,\s]*|\b(?:A|D|AT|DE)-|(?<=\bin\s))\d{{4,5}}\s+[{_UP}][\w\-äöüß]+")
 
@@ -176,7 +191,14 @@ def scrub(text: str, known: Optional[list[tuple[str, str]]] = None,
         return _NAME
     out = _RX_PERSON.sub(person, out)
     out = _RX_PERSON_TR.sub(_NAME, out)
-    out = _RX_STREET.sub(_ADDR, out)
+    out = _RX_FULL.sub(_ADDR, out)
+
+    def street(m: re.Match) -> str:
+        word = re.match(r"[^\W\d_][\w\-]*", m.group())
+        return m.group() if word and word.group().lower() in _NOT_STREETS else _ADDR
+    out = _RX_STREET.sub(street, out)
+    out = _RX_AT_STREET.sub(
+        lambda m: m.group() if m.group(1).lower() in (keep or set()) else _ADDR, out)
     return _RX_PLACE.sub(lambda m: (" " if m.group()[0] in ", " else "") + _ADDR, out)
 
 
