@@ -20,6 +20,7 @@ import JobTimer from '../../components/pro/JobTimer';
 import { DiaryVisibilityToggle, DiaryVisibilityCheckbox } from '../../components/pro/DiaryVisibility';
 import KanbanTab from './pm/KanbanTab';
 import GanttTab from './pm/GanttTab';
+import ArticlePicker from './kataloge/ArticlePicker';
 import BillingTab from './pm/BillingTab';
 import BarcodeScannerModal from '../../components/BarcodeScannerModal';
 import ExportJobFileModal from '../../components/ExportJobFileModal';
@@ -383,6 +384,7 @@ function MaterialsTab({ projectId, t }) {
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState({ name: '', qty: 1, unit: 'Stk', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
   const [scanOpen, setScanOpen] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [lookingUp, setLookingUp] = useState(false);
   const [uploadingId, setUploadingId] = useState(null);
   const [lightbox, setLightbox] = useState(null);
@@ -437,6 +439,14 @@ function MaterialsTab({ projectId, t }) {
     await load();
   };
 
+  const addArticle = async (body) => {
+    setPicking(false);
+    try {
+      await api.post(`/api/jobs/${projectId}/materials`, body);
+      await load();
+    } catch (e) { toast.error(formatError(e)); }
+  };
+
   const updateField = async (id, field, val) => {
     await api.patch(`/api/jobs/${projectId}/materials/${id}`, { [field]: val });
     await load();
@@ -479,6 +489,7 @@ function MaterialsTab({ projectId, t }) {
 
   return (
     <div className="space-y-4" data-testid="pm-materials">
+      {picking && <ArticlePicker t={t} mode="cost" onPick={addArticle} onClose={() => setPicking(false)} />}
       <div className="grid grid-cols-3 gap-3">
         <div className="card-lg p-4"><p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_material_planned')}</p><p className="text-xl font-headings font-bold text-ink">{fmtEur(totals.planned)}</p></div>
         <div className="card-lg p-4"><p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_material_actual')}</p><p className="text-xl font-headings font-bold text-ink">{fmtEur(totals.actual)}</p></div>
@@ -491,9 +502,14 @@ function MaterialsTab({ projectId, t }) {
       <div className="card-lg">
         <div className="flex items-center justify-between mb-2 gap-2">
           <p className="text-xs uppercase font-bold text-ink-muted tracking-wider flex items-center gap-2"><Plus size={12} /> {t('pm_material_add')}</p>
-          <button onClick={() => setScanOpen(true)} className="btn-ghost text-xs flex-shrink-0" data-testid="pm-material-scan-btn">
-            {lookingUp ? <Loader2 size={12} className="animate-spin" /> : <ScanBarcode size={12} />} {t('pm_scan_barcode')}
-          </button>
+          <span className="flex flex-wrap justify-end gap-2">
+            <button onClick={() => setPicking(true)} className="btn-ghost text-xs flex-shrink-0" data-testid="pm-material-catalog">
+              <BookOpen size={12} /> {t('b5da_from_catalog')}
+            </button>
+            <button onClick={() => setScanOpen(true)} className="btn-ghost text-xs flex-shrink-0" data-testid="pm-material-scan-btn">
+              {lookingUp ? <Loader2 size={12} className="animate-spin" /> : <ScanBarcode size={12} />} {t('pm_scan_barcode')}
+            </button>
+          </span>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
           <input className="sm-input text-xs col-span-2" placeholder={t('pm_material_name')} value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} data-testid="pm-material-name" />

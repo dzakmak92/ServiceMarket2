@@ -55,6 +55,7 @@ const RecurringPage = lazyPage(() => import("./pages/pro/RecurringPage"));
 const MySchedulePage = lazyPage(() => import("./pages/pro/MySchedulePage"));
 const ProSettingsPage = lazyPage(() => import("./pages/pro/ProSettingsPage"));
 const AnfragenRechnerPage = lazyPage(() => import("./pages/pro/AnfragenRechnerPage"));
+const CatalogsPage = lazyPage(() => import("./pages/pro/kataloge/CatalogsPage"));
 const CustomerDetailPage = lazyPage(() => import("./pages/pro/CustomerDetailPage"));
 const AuftraegePage = lazyPage(() => import("./pages/pro/AuftraegePage"));
 const AnfragenPage = lazyPage(() => import("./pages/pro/anfragen/AnfragenPage"));
@@ -501,6 +502,15 @@ function AppShell() {
           element={
             <ProtectedRoute roles={["tradesperson"]}>
               <AnfragenRechnerPage />
+            </ProtectedRoute>
+          }
+        />
+        {/* Artikelkataloge of wholesalers (DATANORM, CSV). */}
+        <Route
+          path="/settings/artikelkataloge"
+          element={
+            <ProtectedRoute roles={["tradesperson"]}>
+              <CatalogsPage />
             </ProtectedRoute>
           }
         />

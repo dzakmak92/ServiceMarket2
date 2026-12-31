@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AppWindow, Bell, Building2, ChevronRight, CreditCard, KeyRound, Paintbrush, Receipt, Shield,
+  AppWindow, Bell, BookOpen, Building2, ChevronRight, CreditCard, KeyRound, Paintbrush, Receipt, Shield,
 } from 'lucide-react';
 import { Tag } from '../arbeit/ui';
 
@@ -55,6 +55,11 @@ export default function SettingsNav({ t, sections, active, hrefFor, tradePending
           <Link to="/settings/anfragen-rechner" data-testid="rse-nav-rechner">
             <AppWindow size={18} aria-hidden="true" />
             <span className="min-w-0">{t('rch_settings_card_title')}</span>
+            <ChevronRight size={16} className="ml-auto" aria-hidden="true" />
+          </Link>
+          <Link to="/settings/artikelkataloge" data-testid="rse-nav-kataloge">
+            <BookOpen size={18} aria-hidden="true" />
+            <span className="min-w-0">{t('b5da_title')}</span>
             <ChevronRight size={16} className="ml-auto" aria-hidden="true" />
           </Link>
         </>
