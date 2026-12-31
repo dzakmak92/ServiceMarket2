@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { CloudOff, Loader2, Trash2 } from 'lucide-react';
-import api from '../api/client';
-import { listFor, flush, discard, QUEUE_EVENT } from '../offline/queue';
+import { CloudOff, TriangleAlert } from 'lucide-react';
+import { listFor, QUEUE_EVENT } from '../offline/queue';
+import QueueList from './QueueList';
 
 /**
  * "N nicht gesendet" in the header while this pro has offline entries waiting.
@@ -9,15 +9,20 @@ import { listFor, flush, discard, QUEUE_EVENT } from '../offline/queue';
  * The queue used to be invisible: an entry saved without signal showed one
  * notice on the diary screen and was then on its own, and when it was
  * dropped nobody knew. The badge stays until every entry has gone out, and
- * the panel lets the pro send now or throw a single entry away (a write the
- * API keeps refusing would otherwise wait forever).
+ * the panel (QueueList) lets the pro send now, see what the API refused and
+ * why, or throw a single entry away.
  */
 export function useOfflineQueue(userId) {
   const [entries, setEntries] = useState([]);
+  const latest = useRef(0);
   const refresh = useCallback(async () => {
-    setEntries(await listFor(userId));
+    latest.current += 1;
+    const mine = latest.current;
+    const list = await listFor(userId);
+    if (mine === latest.current) setEntries(list);     // an older read may finish later
   }, [userId]);
   useEffect(() => {
+    setEntries([]);          // never the last person's, not even for a moment
     refresh();
     window.addEventListener(QUEUE_EVENT, refresh);
     return () => window.removeEventListener(QUEUE_EVENT, refresh);
@@ -28,8 +33,6 @@ export function useOfflineQueue(userId) {
 export default function OfflineQueueBadge({ userId, t }) {
   const { entries, refresh } = useOfflineQueue(userId);
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState('');
   const ref = useRef(null);
 
   useEffect(() => {
@@ -41,23 +44,8 @@ export default function OfflineQueueBadge({ userId, t }) {
 
   if (!entries.length) return null;
 
-  const sendNow = async () => {
-    setBusy(true);
-    setNote('');
-    try {
-      const r = await flush(api, userId);
-      if (r.waiting) setNote(t('offline_wait_signin'));
-      else if (r.remaining) setNote(t('offline_still_offline'));
-    } finally {
-      setBusy(false);
-      refresh();
-    }
-  };
-
-  const drop = async (seq) => {
-    if (!window.confirm(t('offline_discard_confirm'))) return;
-    await discard(seq);
-  };
+  const refused = entries.some((e) => e.rejected);
+  const Icon = refused ? TriangleAlert : CloudOff;
 
   return (
     <div className="relative flex-none" ref={ref}>
@@ -69,7 +57,7 @@ export default function OfflineQueueBadge({ userId, t }) {
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        <CloudOff size={14} />
+        <Icon size={14} />
         {/* The count alone on a phone: the header row has no room to spare. */}
         <span className="sm:hidden" aria-hidden="true">{entries.length}</span>
         <span className="hidden sm:inline">{t('offline_unsent_n', { n: entries.length })}</span>
@@ -78,40 +66,10 @@ export default function OfflineQueueBadge({ userId, t }) {
       {open && (
         <div
           role="dialog"
-          className="fixed top-[4.5rem] left-2 right-2 sm:absolute sm:top-full sm:mt-2 sm:left-auto sm:right-0 sm:w-80 bg-paper border border-sm-border rounded-[18px] shadow-xl p-4 z-50"
+          className="fixed top-[4.5rem] left-2 right-2 sm:absolute sm:top-full sm:mt-2 sm:left-auto sm:right-0 sm:w-80 bg-paper border border-sm-border rounded-[18px] shadow-xl p-4 z-50 max-h-[75vh] overflow-y-auto"
           data-testid="offline-queue-panel"
         >
-          <p className="font-headings font-bold text-ink text-sm">{t('offline_unsent_title')}</p>
-          <p className="text-xs text-ink-muted mt-1">{t('offline_unsent_help')}</p>
-          <ul className="mt-3 space-y-2 max-h-60 overflow-y-auto">
-            {entries.map((e) => (
-              <li key={e.seq} className="flex items-center gap-2 text-sm" data-testid="offline-queue-entry">
-                <span className="flex-1 min-w-0 truncate text-ink">{e.label}</span>
-                <span className="text-[11px] text-ink-muted whitespace-nowrap">
-                  {new Date(e.queued_at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => drop(e.seq)}
-                  className="p-1 text-ink-muted hover:text-red-warn"
-                  aria-label={t('offline_discard')}
-                  data-testid="offline-queue-discard"
-                >
-                  <Trash2 size={14} />
-                </button>
-              </li>
-            ))}
-          </ul>
-          {note && <p className="text-xs text-amber-text mt-2" role="status">{note}</p>}
-          <button
-            type="button"
-            onClick={sendNow}
-            disabled={busy}
-            className="btn-primary w-full mt-3"
-            data-testid="offline-queue-send"
-          >
-            {busy ? <Loader2 size={14} className="animate-spin inline" /> : t('offline_send_now')}
-          </button>
+          <QueueList entries={entries} userId={userId} t={t} onDone={refresh} />
         </div>
       )}
     </div>

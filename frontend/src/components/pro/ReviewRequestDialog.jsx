@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { Loader2, Send, X } from 'lucide-react';
 import api from '../../api/client';
+import useIsBoss from '../../hooks/useIsBoss';
 import useSheetModal from '../../hooks/useSheetModal';
 import { fmtDateTime } from '../../utils/money';
 import MessageShare from './MessageShare';
@@ -19,6 +20,7 @@ import {
  */
 export default function ReviewRequestDialog({ jobId, t, onClose, onAsked }) {
   const { panel, dialogProps } = useSheetModal(true, onClose, { label: t('b5jo_rev_title') });
+  const boss = useIsBoss();
   const [draft, setDraft] = useState(null);
   const [failed, setFailed] = useState(null);
   const [error, setError] = useState(null);
@@ -80,8 +82,8 @@ export default function ReviewRequestDialog({ jobId, t, onClose, onAsked }) {
 
         {draft && !writing && step !== 'asked' && (
           <p className="text-[13.5px] text-ink" data-testid="review-refusal">
-            {reasonText(draft.refusal, t)}{' '}
-            {step === 'link' && <Link to="/settings?tab=about_me" className="font-semibold text-teal">{t('b5jo_to_settings')}</Link>}
+            {step === 'link' && !boss ? t('b5wo_review_link_owner') : reasonText(draft.refusal, t)}{' '}
+            {step === 'link' && boss && <Link to="/settings?tab=about_me" className="font-semibold text-teal">{t('b5jo_to_settings')}</Link>}
           </p>
         )}
 

@@ -102,25 +102,21 @@ export async function prepareForUpload(file) {
 /**
  * POST /api/uploads with the photo shrunk first and the size checked before
  * anything is sent. Resolves to the API's response ({ storage_ref, ... }).
- * `myWork`: an employee's photo of an assigned job goes to their own route.
  * `onProgress` gets axios' { loaded, total } while it is sent.
  */
-export async function uploadFile(file, { kind, jobId, caption, myWork = false, onProgress } = {}) {
+export async function uploadFile(file, { kind, jobId, caption, onProgress } = {}) {
   const ready = await prepareForUpload(file);
   if (ready.size > MAX_UPLOAD_BYTES) throw new UploadTooLargeError(file);
   const fd = new FormData();
   fd.append('file', ready);
   if (kind) fd.append('kind', kind);
-  if (jobId && !myWork) fd.append('job_id', jobId);
+  if (jobId) fd.append('job_id', jobId);
   if (caption) fd.append('caption', caption);
   try {
-    const config = {
+    const { data } = await api.post('/api/uploads', fd, {
       headers: { 'Content-Type': 'multipart/form-data' },
       ...(onProgress ? { onUploadProgress: onProgress } : {}),
-    };
-    const { data } = myWork
-      ? await api.post(`/api/my-work/jobs/${jobId}/photos`, fd, config)
-      : await api.post('/api/uploads', fd, config);
+    });
     return data;
   } catch (err) {
     // The platform's own 413 carries no JSON detail; say what it means.
@@ -136,5 +132,6 @@ export function uploadErrorMessage(err, t, fallback) {
       // In the app's locale: "6,2 MB" in German, not "6.2 MB".
       .replace('{mb}', err.sizeMb == null ? '?' : fmtNum(err.sizeMb, 1));
   }
+  if (err?.name === 'NotKeptError') return t('b5wo_not_kept');
   return (err?.response && formatError(err)) || fallback || t('ops_upload_failed');
 }

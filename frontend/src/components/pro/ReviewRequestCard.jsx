@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, Star } from 'lucide-react';
 import api from '../../api/client';
+import useIsBoss from '../../hooks/useIsBoss';
 import ReviewRequestDialog, { ReviewLog } from './ReviewRequestDialog';
 import { failureOf, reasonText, reviewStep, showsReview } from './followupLogic';
 
@@ -14,6 +15,7 @@ export default function ReviewRequestCard({ job, t, onChanged, className = '' })
   const [draft, setDraft] = useState(null);
   const [failed, setFailed] = useState(null);
   const [open, setOpen] = useState(false);
+  const boss = useIsBoss();
   const show = showsReview(job);
   const id = job?.id;
 
@@ -42,8 +44,13 @@ export default function ReviewRequestCard({ job, t, onChanged, className = '' })
       {draft && step === 'accept' && <Accept jobId={id} t={t} onDone={() => { load(); onChanged?.(); }} />}
       {draft && step === 'link' && (
         <p className="text-[13px] text-ink-muted">
-          {t('b5jo_ref_no_link')}{' '}
-          <Link to="/settings?tab=about_me" className="font-semibold text-teal" data-testid="review-to-settings">{t('b5jo_to_settings')}</Link>
+          {/* The settings are the owner's; office staff is told who does it. */}
+          {boss ? (
+            <>
+              {t('b5jo_ref_no_link')}{' '}
+              <Link to="/settings?tab=about_me" className="font-semibold text-teal" data-testid="review-to-settings">{t('b5jo_to_settings')}</Link>
+            </>
+          ) : t('b5wo_review_link_owner')}
         </p>
       )}
       {draft && step === 'wait' && <p className="text-[13px] text-ink-muted">{reasonText(draft.refusal, t)}</p>}

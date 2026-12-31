@@ -78,7 +78,7 @@ test('a visit is mailed through the document mail with its own words', () => {
   assert.equal(l.what, 'b5jo_doc_visit');
 });
 
-test('every b5jo_ text exists in all four languages, in one block at the end', () => {
+test('every b5jo_ text exists in all four languages, in one block', () => {
   const src = readFileSync(new URL('../../translations/index.js', import.meta.url), 'utf8');
   const parts = src.split(/^ {2}(?=(?:en|de|tr|es): \{)/m).slice(1);
   assert.equal(parts.length, 4);
@@ -86,7 +86,7 @@ test('every b5jo_ text exists in all four languages, in one block at the end', (
     const lines = p.slice(0, p.indexOf('\n  },')).split('\n').filter((l) => l.trim());
     const own = lines.map((l) => /^\s+b5jo_/.test(l));
     const first = own.indexOf(true);
-    assert.ok(first > 0 && own.slice(first).every(Boolean), 'one block, last in the language');
+    assert.ok(first > 0 && own.slice(first, own.lastIndexOf(true) + 1).every(Boolean), 'one block');
     return [...p.matchAll(/\bb5jo_\w+(?=: ")/g)].map((m) => m[0]).sort();
   });
   for (const k of keys) assert.deepEqual(k, keys[0]);

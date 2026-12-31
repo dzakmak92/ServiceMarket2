@@ -164,6 +164,16 @@ const SERVER_MESSAGES = {
   'Dieser Link ist abgelaufen oder wurde bereits verwendet. Bitte lassen Sie sich von Ihrem Betrieb einen neuen Link schicken.': 'b5st_inv_invalid',
   'Diese E-Mail-Adresse kann nicht verwendet werden. Bitte verwenden Sie eine andere Adresse oder wenden Sie sich an Ihren Betrieb.': 'b5st_inv_email_taken',
   'Diese E-Mail-Adresse kann nicht eingeladen werden. Bitte verwenden Sie eine andere Adresse.': 'b5st_err_email',
+  /* repositories/my_work.py and routes/my_work_routes.py: what an employee records. */
+  'In dieser Zeit haben Sie schon einen Eintrag.': 'b5wo_err_overlap',
+  'Das Ende muss nach dem Beginn liegen.': 'b5st_err_order',
+  'Die Zeit darf nicht in der Zukunft liegen.': 'b5wo_err_future',
+  'Ein Eintrag kann höchstens 24 Stunden lang sein.': 'b5wo_err_24h',
+  'Zeiten können nur für die letzten 7 Tage eingetragen oder geändert werden.': 'b5wo_err_7days',
+  'Einträge können nur 7 Tage lang geändert werden.': 'b5wo_err_7days',
+  'Es läuft gerade keine Zeit.': 'b5wo_err_no_clock',
+  'Diesen Auftrag gibt es nicht, oder er ist Ihnen nicht zugeteilt.': 'b5st_job_gone',
+  'Diesen Eintrag gibt es nicht.': 'b5wo_err_no_entry',
   'Invalid email or password': 'pa_err_login',
   'Email already registered': 'pa_err_email_taken',
   'Too many failed attempts. Try again in 15 minutes.': 'pa_err_too_many',
@@ -230,6 +240,7 @@ export function formatError(e) {
   const detail = body?.detail;
   if (!detail) {
     if (e?.response) return tr('pa_err_generic');
+    if (e?.name === 'NotKeptError') return tr('b5wo_not_kept');
     return e?.message === 'Network Error' ? tr('pa_err_network') : (e?.message || tr('pa_err_generic'));
   }
   if (typeof detail === 'string') {
