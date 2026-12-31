@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import NumberField from '../../components/NumberField';
 import { parseDecimal } from '../../utils/number';
 import { Link, useParams, useNavigate } from 'react-router-dom';
@@ -16,6 +16,8 @@ import {
 import { statusLabel } from '../../utils/jobStatus';
 import ErrorBoundary from '../../components/ErrorBoundary';
 import JobChain from './JobChain';
+import JobPhotos from '../../components/photos/JobPhotos';
+import ReviewRequestCard from '../../components/pro/ReviewRequestCard';
 import JobTimer from '../../components/pro/JobTimer';
 import { DiaryVisibilityToggle, DiaryVisibilityCheckbox } from '../../components/pro/DiaryVisibility';
 import KanbanTab from './pm/KanbanTab';
@@ -36,6 +38,7 @@ const TABS = [
   { key: 'gantt', icon: CalendarDays, labelKey: 'pm_tab_gantt' },
   { key: 'materials', icon: Boxes, labelKey: 'pm_tab_materials' },
   { key: 'diary', icon: BookOpen, labelKey: 'pm_tab_diary' },
+  { key: 'photos', icon: Camera, labelKey: 'b5jo_photos' },
   { key: 'billing', icon: Receipt, labelKey: 'pm_tab_billing' },
   { key: 'share', icon: Share2, labelKey: 'pm_tab_share' },
 ];
@@ -71,6 +74,11 @@ export default function PMProjectDetailPage() {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  /* `?tab=photos` on a job without tabs goes to its photo section. */
+  const photosRef = useRef(null);
+  const wantsPhotos = tab === 'photos' && !loading && !!project && project.mode !== 'project';
+  useEffect(() => { if (wantsPhotos) photosRef.current?.scrollIntoView(); }, [wantsPhotos]);
 
   if (loading) return <div className="min-h-screen bg-cream flex items-center justify-center"><Loader2 size={28} className="text-teal animate-spin" /></div>;
   if (!project) return null;
@@ -116,10 +124,25 @@ export default function PMProjectDetailPage() {
             {showTabs && tab === 'gantt' && <GanttTab projectId={id} t={t} />}
             {showTabs && tab === 'materials' && <MaterialsTab projectId={id} t={t} />}
             {showTabs && tab === 'diary' && <DiaryTab projectId={id} t={t} />}
+            {showTabs && tab === 'photos' && <JobPhotos jobId={id} status={project.status} t={t} />}
             {showTabs && tab === 'billing' && <BillingTab projectId={id} t={t} />}
             {showTabs && tab === 'share' && <ShareTab project={project} reload={load} t={t} />}
           </ErrorBoundary>
         </SwipeableTabPanel>
+
+        {/* Photos of a job without tabs: always one scroll away, on site
+            nobody turns project tools on first. */}
+        {!showTabs && (
+          <section ref={photosRef} className="mt-6 scroll-mt-4 rounded-2xl border border-sm-border bg-paper px-3.5 py-3.5"
+                   data-testid="job-photos">
+            <h2 className="mb-3 text-[14px] font-semibold text-ink">{t('b5jo_photos')}</h2>
+            <JobPhotos jobId={id} status={project.status} t={t} />
+          </section>
+        )}
+
+        {(!showTabs || tab === 'overview') && (
+          <ReviewRequestCard job={project} t={t} onChanged={load} className="mt-6" />
+        )}
 
         {/* The status control, at the foot of the chain rather than in the
             head. The chain only ever moves forward; this is the one way to put
@@ -292,7 +315,7 @@ function ProjectHead({ project, t, onExport }) {
   const num = project.job_number && (
     <span className="text-[11.5px] tabular-nums text-teal-tint shrink-0">{project.job_number}</span>
   );
-  const exportBtn = project.status === 'done' && (
+  const exportBtn = ['completed', 'invoiced', 'closed'].includes(project.status) && (
     <button onClick={onExport} data-testid="pm-export-jobfile-btn"
             className="text-[11.5px] font-bold text-teal-tint underline underline-offset-2">
       {t('pm_export_jobfile')}

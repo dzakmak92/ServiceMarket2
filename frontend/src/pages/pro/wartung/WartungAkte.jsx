@@ -8,7 +8,9 @@ import api from '../../../api/client';
 import ContractPdfButton from './ContractPdfButton';
 import PeriodBilling from './PeriodBilling';
 import StoredImage from '../../../components/StoredImage';
-import { fmtNum } from '../../../utils/money';
+import { fmtNum, fmtDateTime } from '../../../utils/money';
+import VisitActions from '../../../components/pro/VisitActions';
+import { visitOpen } from '../../../components/pro/followupLogic';
 import { Box, KV, Tag, Btn, LINE } from '../arbeit/ui';
 import { NO_SCHEDULE, isPeriod, yearValue, parseDay } from './wartungLogic';
 import {
@@ -30,7 +32,7 @@ export const aktTab = (v) => (TABS.includes(v) ? v : 'besuche');
  * always did (the visit's page, the invoice editor).
  */
 export default function WartungAkte({
-  c, s, cust, t, today, locale, weekdays, backHref, tab, onTab, busy, onGenerate, onEdit, onActive, form,
+  c, s, cust, t, today, locale, weekdays, backHref, tab, onTab, busy, onGenerate, onEdit, onActive, onChanged, form,
 }) {
   const tag = headTag(c, s, t, today, locale);
   const where = [cust?.address, [cust?.postal_code, cust?.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
@@ -96,7 +98,7 @@ export default function WartungAkte({
         <div className="min-w-0 grid gap-4">
           {form || (
             <>
-              {tab === 'besuche' && <Besuche c={c} s={s} t={t} today={today} locale={locale} />}
+              {tab === 'besuche' && <Besuche c={c} s={s} t={t} today={today} locale={locale} onChanged={onChanged} />}
               {tab === 'vertrag' && (
                 <Vertrag c={c} s={s} t={t} weekdays={weekdays} busy={busy} onEdit={onEdit} onActive={onActive} />
               )}
@@ -127,7 +129,7 @@ export default function WartungAkte({
 /* ── Besuche: one card per visit, the finished ones open to their
       Bautagebuch and their invoice ───────────────────────────────── */
 
-function Besuche({ c, s, t, today, locale }) {
+function Besuche({ c, s, t, today, locale, onChanged }) {
   const auto = !NO_SCHEDULE.has(c.cadence);
   const [open, setOpen] = useState(() => (s.toBill[0] || s.done[s.done.length - 1] || {}).id || null);
   return (
@@ -141,14 +143,14 @@ function Besuche({ c, s, t, today, locale }) {
       <div className="grid gap-2">
         {s.list.map((v) => (
           <VisitCard key={v.id} v={v} c={c} t={t} today={today} locale={locale}
-                     open={open === v.id} onToggle={() => setOpen(open === v.id ? null : v.id)} />
+                     open={open === v.id} onToggle={() => setOpen(open === v.id ? null : v.id)} onChanged={onChanged} />
         ))}
       </div>
     </Box>
   );
 }
 
-function VisitCard({ v, c, t, today, locale, open, onToggle }) {
+function VisitCard({ v, c, t, today, locale, open, onToggle, onChanged }) {
   const bill = billText(v, t);
   const inv = v.bill.issued;
   const right = v.state === 'now' ? { text: t('ar_today'), sub: null }
@@ -185,6 +187,16 @@ function VisitCard({ v, c, t, today, locale, open, onToggle }) {
         </span>
         <span className="text-ink-muted">{canOpen && (open ? <ChevronUp size={16} /> : <ChevronDown size={16} />)}</span>
       </button>
+      {/* Before migration 114 the visits carry no such field. */}
+      {visitOpen(v) && 'visit_confirmed_at' in v && (
+        <div className="px-4 pb-3 sm:pl-[50px] grid gap-2" data-testid="contract-visit-agree">
+          <p className="flex flex-wrap items-center gap-2 text-[12.5px] text-ink-muted">
+            <Tag tone={v.visit_confirmed_at ? 'ok' : 'warn'}>{t(v.visit_confirmed_at ? 'b5jo_visit_fixed' : 'b5jo_visit_open')}</Tag>
+            {v.customer_mailed_at && t('b5jo_visit_mailed', { d: fmtDateTime(v.customer_mailed_at) })}
+          </p>
+          <VisitActions contractId={c.id} jobId={v.id} confirmed={!!v.visit_confirmed_at} t={t} onChanged={onChanged} />
+        </div>
+      )}
       {open && <VisitBody v={v} c={c} t={t} />}
     </div>
   );
@@ -282,6 +294,12 @@ function Vertrag({ c, s, t, weekdays, busy, onEdit, onActive }) {
       {yv != null && <KV k={t('rsw_year_value')} v={`${eur(yv)} ${t('rsw_net_word')}`} />}
       <KV k={t('rsw_billing')} v={t(`billing_${c.billing}`)} />
       <KV k={t('w3d_notice_terms')} v={c.notice_terms || '—'} />
+      {auto && 'remind_days' in c && (
+        <>
+          <KV k={t('b5jo_rem_title')} v={c.remind_days > 0 ? t('b5jo_rem_days_v', { n: c.remind_days }) : t('b5jo_off')} />
+          <KV k={t('b5jo_rem_customer')} v={c.remind_customer ? t('b5jo_rem_days_v', { n: c.remind_customer_days }) : t('b5jo_off')} />
+        </>
+      )}
       <KV k={t('rsw_state')} v={c.active ? (s.ended ? t('rsw_state_ended', { d: dmy(ends) }) : t('rsw_state_active')) : t('rsw_state_paused')} />
       <KV k={t('rsw_visits')} v={t('rsw_visits_counts', { a: s.upcoming.length + (s.current ? 1 : 0), b: s.total })} />
       <div className="flex flex-wrap gap-2 mt-3 pt-3" style={{ borderTop: `1px solid ${LINE}` }}>
