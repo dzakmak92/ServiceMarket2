@@ -319,6 +319,7 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     "POST /api/profile/trade-requests",
     "DELETE /api/profile/trade-requests/{request_id}",
     "PUT /api/tax/datev-settings",
+    "PUT /api/tax/fibu-settings",
     "PUT /api/profile/pro/invoice-number",
     # Ending an employee's access, and taking back an invitation, must always
     # work (migration 113).

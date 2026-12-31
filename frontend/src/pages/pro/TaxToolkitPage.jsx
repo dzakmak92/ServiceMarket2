@@ -14,6 +14,7 @@ import { fmtEur, fmtDate, fmtNum } from '../../utils/money';
 import { uploadFile, uploadErrorMessage } from '../../utils/upload';
 import KleinLimitCard from '../../components/tax/KleinLimitCard';
 import DatevExportCard from '../../components/tax/DatevExportCard';
+import FibuAtCard from '../../components/tax/FibuAtCard';
 import PeriodLocksCard, { usePeriodLocks } from '../../components/tax/PeriodLocksCard';
 import AccountantExportCard from '../../components/tax/AccountantExportCard';
 import { ExpenseHistoryPanel, DeletedExpensesCard, HistoryToggle } from '../../components/tax/ExpenseHistory';
@@ -1045,9 +1046,11 @@ function ReportsTab({ year, t, isDE }) {
 
       <PeriodLocksCard year={year} t={t} />
 
-      <AccountantExportCard year={year} t={t} />
+      <AccountantExportCard year={year} t={t} isDE={isDE} />
 
       <DatevExportCard year={year} t={t} />
+
+      {!isDE && <FibuAtCard year={year} t={t} />}
 
       {/* Accountant share */}
       <div className="card-lg" data-testid="tax-accountant-card">

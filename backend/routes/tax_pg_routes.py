@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 
 from auth import get_current_user
 from db import pg
+from repositories import fibu_at as fibu
 from repositories import tax as repo
 from services import plan_guard
 from routes._pro import require_pro_id
@@ -178,6 +179,80 @@ async def put_datev_settings(body: DatevSettingsIn, user: dict = Depends(get_cur
                  "als Sachkonten).")
     return {"settings": await repo.save_datev_settings(
         await require_pro_id(user), body.model_dump())}
+
+
+# ── BMD and RZL (Austria) ───────────────────────────────────────────────
+class FibuSettingsIn(BaseModel):
+    """Checked in services/fibu_at.problems, which names the entry."""
+    system: str = Field(default="bmd", pattern="^(bmd|rzl)$")
+    layout: str = Field(default="ntcs", pattern="^(ntcs|pr08)$")
+    customer_start: str = Field(default="20000", max_length=9)
+    collective: str = Field(default="", max_length=9)
+    bank: str = Field(default="", max_length=9)
+    cash: str = Field(default="", max_length=9)
+    revenue: dict[str, str] = Field(default={}, max_length=20)
+    expense: dict[str, str] = Field(default={}, max_length=200)
+    bmd_codes: dict[str, str] = Field(default={}, max_length=20)
+    rzl_keys: dict[str, str] = Field(default={}, max_length=20)
+    rzl_special: dict[str, str] = Field(default={}, max_length=20)
+    symbols: dict[str, str] = Field(default={}, max_length=3)
+    # Give every customer a new number from customer_start on. Only sensible
+    # before the adviser imported anything.
+    renumber: bool = False
+
+
+async def _require_fibu(pro_id: str) -> None:
+    if await repo.pro_country(pro_id) != "AT":
+        raise HTTPException(409, fibu.AT_ONLY)
+    if not await fibu.ready():
+        raise HTTPException(503, fibu.NOT_READY)
+
+
+async def _fibu_response(pro_id: str, kind: str, year: int, quarter: Optional[int]) -> Response:
+    """One import file, Windows-1252. What is missing comes back as a 422
+    naming it, as in the DATEV export."""
+    from services import fibu_at
+    if kind not in fibu_at.KINDS:
+        raise HTTPException(404, "Unknown export")
+    await _require_fibu(pro_id)
+    s, _ = await fibu.settings(pro_id)
+    start, end = repo._period(year, quarter=quarter)
+    try:
+        body = await fibu.build(pro_id, kind, start, end, s=s)
+    except (fibu_at.SettingsMissing, fibu_at.NotExportable, fibu.RangeFull) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    name = fibu_at.file_name(s, kind, f"{year}" + (f"-Q{quarter}" if quarter else ""))
+    return Response(content=body, media_type="text/csv; charset=windows-1252",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@router.get("/fibu-settings")
+async def get_fibu_settings(year: int = Query(default=None, ge=2000, le=2100),
+                            user: dict = Depends(get_current_user)):
+    pro_id = await require_pro_id(user)
+    await _require_fibu(pro_id)
+    return await fibu.form(pro_id, year or date.today().year)
+
+
+@router.put("/fibu-settings")
+async def put_fibu_settings(body: FibuSettingsIn, user: dict = Depends(get_current_user)):
+    pro_id = await require_pro_id(user)
+    await _require_fibu(pro_id)
+    data = body.model_dump()
+    renumber = data.pop("renumber")
+    try:
+        return {"settings": await fibu.save_settings(pro_id, data, renumber=renumber)}
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@router.get("/exports/fibu/{kind}.csv")
+async def export_fibu(kind: str, year: int = Query(default=None, ge=2000, le=2100),
+                      quarter: Optional[int] = Query(default=None, ge=1, le=4),
+                      user: dict = Depends(get_current_user)):
+    """BMD or RZL import file: customers, invoices, payments or expenses."""
+    pro_id = await require_pro_id(user)
+    return await _fibu_response(pro_id, kind, year or date.today().year, quarter)
 
 
 @router.get("/expenses")
@@ -517,12 +592,29 @@ def _share_year(share: dict, year: Optional[int]) -> int:
     return fixed
 
 
+async def _share_fibu(token: str, pro_id: str, country: str) -> list[dict]:
+    """The BMD or RZL files, once an Austrian business has set them up. They
+    are import files: `test_first` makes the page say that a trial comes
+    before the first real import."""
+    if country.upper() != "AT" or not await fibu.ready():
+        return []
+    s, saved = await fibu.settings(pro_id)
+    if not saved:
+        return []
+    from services import fibu_at
+    return [{"label": f"{fibu_at.SYSTEM_NAMES[s['system']]} {fibu_at.FILE_NAMES[k]}",
+             "href": f"/api/tax/public/accountant/{token}/fibu-{k}.csv", "test_first": True}
+            for k in fibu_at.KINDS]
+
+
 @public_router.get("/accountant/{token}")
 async def accountant_view(token: str, year: Optional[int] = None):
     """The year, as an accountant needs it: EÜR, four USt-VA buckets, mileage.
 
     No auth, and deliberately no customer names — an accountant needs the
-    numbers and the paperwork, not the client list.
+    numbers and the paperwork, not the client list. The booking files behind
+    the downloads do name the customers of the year's bookings: they are what
+    the adviser's system posts to.
     """
     share = await _share(token)
     pro_id = str(share["pro_id"])
@@ -549,6 +641,7 @@ async def accountant_view(token: str, year: Optional[int] = None):
             {"label": "DATEV", "href": f"/api/tax/public/accountant/{token}/datev.csv"},
             {"label": "Erlöse", "href": f"/api/tax/public/accountant/{token}/revenue.csv"},
             {"label": "Ausgaben", "href": f"/api/tax/public/accountant/{token}/expenses.csv"},
+            *await _share_fibu(token, pro_id, pro.get("invoice_country") or "AT"),
         ],
     }
 
@@ -560,6 +653,8 @@ async def accountant_csv(token: str, kind: str, year: Optional[int] = None):
     y = _share_year(share, year)
     if kind == "datev":
         return await _datev_response(pro_id, y, None)
+    if kind.startswith("fibu-"):
+        return await _fibu_response(pro_id, kind.removeprefix("fibu-"), y, None)
     builder = {"revenue": repo.revenue_csv,
                "expenses": repo.expenses_csv}.get(kind)
     if not builder:

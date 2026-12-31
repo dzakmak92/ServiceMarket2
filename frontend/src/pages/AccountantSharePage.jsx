@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import api, { apiBase, errorText } from '../api/client';
 import { useLang } from '../contexts/LangContext';
 import { fmtEur } from '../utils/money';
+import { downloadFile } from '../utils/downloadFile';
 import {
   Loader2, AlertCircle, FileSpreadsheet, FileText, ShieldCheck, Briefcase, TrendingUp, ArrowDownToLine,
 } from 'lucide-react';
@@ -14,6 +15,8 @@ export default function AccountantSharePage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [fibuBusy, setFibuBusy] = useState('');
+  const [fibuError, setFibuError] = useState('');
   /* A link is minted for one year and the server answers only that one, so
      the page asks for the link's year instead of choosing one itself — a
      calendar-year default turned a 2025 link opened in 2026 into an error. */
@@ -31,6 +34,16 @@ export default function AccountantSharePage() {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
+
+  /* BMD/RZL files can be refused with a reason (an account still missing);
+     fetched here so the reason shows on the page, not as raw JSON. */
+  const fibuDownload = async (d) => {
+    setFibuBusy(d.href);
+    setFibuError('');
+    setFibuError(await downloadFile(d.href, `${d.label}.csv`) || '');
+    setFibuBusy('');
+  };
+  const fibu = (data?.downloads || []).filter((d) => d.test_first);
 
   if (loading) return <div className="min-h-screen bg-cream flex items-center justify-center"><Loader2 size={28} className="text-teal animate-spin" /></div>;
   if (error) return (
@@ -129,13 +142,31 @@ export default function AccountantSharePage() {
           <div className="flex items-center gap-2 flex-wrap">
             {/* `downloads` is a list of {label, href}, not an object of named
                 keys — all three hrefs were "undefined". */}
-            {(data.downloads || []).map((d) => (
+            {(data.downloads || []).filter((d) => !d.test_first).map((d) => (
               <a key={d.href} href={`${apiBase}${d.href}`} className="btn-ghost text-xs"
                  data-testid={`accountant-dl-${d.href.split('/').pop().split('.')[0]}`}>
                 <FileSpreadsheet size={12} /> {d.label}
               </a>
             ))}
           </div>
+          {fibu.length > 0 && (
+            <div className="mt-3 pt-3 border-t border-sm-border" data-testid="accountant-fibu">
+              <p className="text-xs text-ink-soft mb-2">{t('b5bm_share_test_first')}</p>
+              <div className="flex items-center gap-2 flex-wrap">
+                {fibu.map((d) => (
+                  <button key={d.href} type="button" onClick={() => fibuDownload(d)} disabled={!!fibuBusy}
+                          className="btn-ghost text-xs" data-testid={`accountant-dl-${d.href.split('/').pop().split('.')[0]}`}>
+                    {fibuBusy === d.href ? <Loader2 size={12} className="animate-spin" /> : <FileSpreadsheet size={12} />} {d.label}
+                  </button>
+                ))}
+              </div>
+              {fibuError && (
+                <p className="mt-2 text-xs text-red-700 flex items-start gap-1" role="alert" data-testid="accountant-fibu-error">
+                  <AlertCircle size={12} className="mt-0.5 shrink-0" /> <span className="min-w-0 break-words">{fibuError}</span>
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <p className="text-[11px] text-center text-ink-muted">{t('accountant_footer')} <Link to="/" className="text-teal hover:underline">ServiceMarket</Link></p>

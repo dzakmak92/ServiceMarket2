@@ -210,6 +210,11 @@ EXPORT_BY_PRO = [
     ("calendar_feeds", "select pro_id, include_details, include_holidays, created_at, "
                        "rotated_at, last_fetched_at, token_hash is not null as active "
                        "from calendar_feeds where pro_id = $1"),
+    # Migration 115 (B5-BMD): the BMD/RZL export's account numbers and tax
+    # codes, and the person account each customer was given.
+    ("fibu_settings", "select settings, updated_at from fibu_settings where pro_id = $1"),
+    ("fibu_customer_accounts", "select customer_id, account, created_at "
+                               "from fibu_customer_accounts where pro_id = $1 order by account"),
     # job_id (visit and review mails) exists from migration 114 on: read off
     # the row as JSON, so the export works before it too.
     ("document_deliveries", "select id, doc_type, quote_id, invoice_id, "
@@ -337,13 +342,15 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                 "select id from pro_profiles where user_id = $1", user_id)
             if not pro_id:
                 return
-            # Migrations 045, 099, 101, 110, 113 and 114 may not be applied yet; every
+            # Migrations 045, 099, 101, 110 and 113 to 117 may not be applied yet; every
             # other table is.
             optional = {"customer_decisions": "customer_decisions",
                         "lead_events": "lead_events",
                         "document_deliveries": "document_deliveries",
                         "calendar_feeds": "calendar_feeds",
                         "review_requests": "review_requests",
+                        "fibu_settings": "fibu_settings",
+                        "fibu_customer_accounts": "fibu_customer_accounts",
                         "abo": "abo_subscriptions",
                         "billing_terms": "billing_terms",
                         "billing_periods": "billing_periods",
@@ -1000,6 +1007,13 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                 if await con.fetchval("select to_regclass('calendar_feeds') is not null"):
                     await con.execute(
                         "delete from calendar_feeds where pro_id = $1", str(pro_id))
+                # Migration 115: the export settings are of no use without the
+                # account. A customer's account number goes with the customer
+                # (foreign key); where an invoice keeps the customer, the
+                # number stays: it ties that invoice to the adviser's books.
+                if await con.fetchval("select to_regclass('fibu_settings') is not null"):
+                    await con.execute(
+                        "delete from fibu_settings where pro_id = $1", str(pro_id))
                 for sql in PURGE_BY_PRO:
                     await con.execute(sql, str(pro_id))
                 await _erase_staff(con, str(pro_id))
