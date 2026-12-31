@@ -1,21 +1,24 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Loader2 } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Download, Loader2 } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
 import { downloadFile } from '../../../utils/downloadFile';
 import { moneyLocale } from '../../../utils/money';
 import { addDays, dayOf, hoursLabel, mondayOf, parseDay } from '../../../utils/staff';
+import HoursEntries from '../../../components/staff/HoursEntries';
 import Person from '../../../components/staff/Person';
 import { Tag } from '../arbeit/ui';
 import { LINE, SetBox } from './ui';
 
 /* Hours per person for one week, with the total and a CSV of the same week.
-   Only finished entries count; a clock that runs is marked as such. */
+   Only finished entries count; a clock that runs is marked as such. A
+   person opens to the single entries, to correct or delete them. */
 export default function StaffHours({ t }) {
   const thisWeek = mondayOf(dayOf(new Date()));
   const [start, setStart] = useState(thisWeek);
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
   const [saving, setSaving] = useState(false);
+  const [shown, setShown] = useState(null);
   const end = addDays(start, 6);
 
   const load = useCallback((alive = () => true) => {
@@ -75,6 +78,11 @@ export default function StaffHours({ t }) {
             <Person name={p.name} color={p.color} muted={!p.active} className="font-semibold" />
             {p.running && <Tag tone="now">{t('b5st_running')}</Tag>}
             <b className="ml-auto tabular-nums whitespace-nowrap">{hoursLabel(p.total_seconds)} h</b>
+            <button type="button" onClick={() => setShown(shown === p.id ? null : p.id)} aria-expanded={shown === p.id}
+                    aria-label={t('b5wo_entries_of', { name: p.name })} data-testid={`staff-hours-open-${p.id}`}
+                    className="w-10 h-10 -my-1.5 flex-none grid place-items-center text-ink-soft">
+              <ChevronDown size={18} className={shown === p.id ? 'rotate-180' : ''} aria-hidden="true" />
+            </button>
           </p>
           <div className="grid grid-cols-7 gap-1 mt-1.5">
             {days.map((d) => (
@@ -88,6 +96,7 @@ export default function StaffHours({ t }) {
               </span>
             ))}
           </div>
+          {shown === p.id && <HoursEntries t={t} entries={p.entries} onChanged={() => load()} />}
         </div>
       ))}
     </SetBox>

@@ -11,6 +11,11 @@ import { Field, FormGrid, LINE, SetBox } from './ui';
 
 const ROLES = ['worker', 'office'];
 const STATUS_TONE = { active: 'ok', invited: 'info', expired: 'warn', deactivated: 'muted' };
+/* What became of the invitation mail → its sentence. */
+const MAIL_TEXT = {
+  sent: 'b5st_mail_sent', failed: 'b5st_mail_failed', not_configured: 'b5st_mail_not_configured', no_address: 'b5st_mail_no_address',
+  not_confirmed: 'b5wo_mail_not_confirmed', limited: 'b5wo_mail_limited',
+};
 const EMPTY = { name: '', role: 'worker', email: '', phone: '' };
 
 /* Mitarbeiter (migration 113): who has an own login, as what, and their
@@ -186,7 +191,7 @@ function Handed({ t, handed, days, onClose }) {
     <div className="mb-3 rounded-xl p-3 bg-[#eef5f7]" style={{ border: '1px solid #9fc0cb' }} role="status" data-testid="staff-link">
       <p className="text-[14px] font-semibold text-ink">{t('b5st_link_title', { name: handed.name || '' })}</p>
       <p className="text-[12.5px] leading-[17px] text-ink-soft mt-0.5" data-testid={`staff-link-mail-${handed.mail}`}>
-        {t(`b5st_mail_${handed.mail}`)} {t('b5st_link_once', { n: days })}
+        {t(MAIL_TEXT[handed.mail] || 'b5st_mail_failed')} {t('b5st_link_once', { n: days })}
       </p>
       <div className="flex flex-col sm:flex-row gap-2 mt-2">
         <input ref={field} readOnly value={handed.link} onFocus={(e) => e.target.select()} aria-label={t('b5st_link')}
@@ -203,7 +208,8 @@ function Handed({ t, handed, days, onClose }) {
 
 function Member({ s, t, colors, available, onChanged, onLink }) {
   const [editing, setEditing] = useState(false);
-  const [asking, setAsking] = useState(null);       // 'deactivate' | 'withdraw'
+  const [asking, setAsking] = useState(null);       // 'deactivate' | 'withdraw' | 'remove'
+  const [keepName, setKeepName] = useState(true);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -219,6 +225,11 @@ function Member({ s, t, colors, available, onChanged, onLink }) {
   const since = s.status === 'active' ? (s.last_login_at ? t('b5st_last_login', { d: fmtDate(s.last_login_at) }) : null)
     : s.status === 'invited' ? t('b5st_link_until', { d: fmtDate(s.link_expires_at) })
       : s.status === 'deactivated' && s.deactivated_at ? t('b5st_ended_at', { d: fmtDate(s.deactivated_at) }) : null;
+  const askText = { deactivate: 'b5st_ask_deactivate', withdraw: 'b5st_ask_withdraw', remove: 'b5wo_ask_remove' };
+  const doText = { deactivate: 'b5st_deactivate', withdraw: 'b5st_withdraw', remove: 'b5wo_remove_person' };
+  const act = () => (asking === 'withdraw' ? api.delete(`/api/staff/${s.id}`)
+    : asking === 'remove' ? api.post(`/api/staff/${s.id}/remove`, { keep_name: keepName })
+      : api.post(`/api/staff/${s.id}/deactivate`));
   const small = 'btn-ghost !min-h-[40px] text-[13px]';
 
   return (
@@ -249,12 +260,20 @@ function Member({ s, t, colors, available, onChanged, onLink }) {
 
       {asking ? (
         <div className="mt-2 rounded-xl p-3 bg-[#fbf0ee]" style={{ border: '1px solid #e8b9bf' }} data-testid={`staff-ask-${s.id}`}>
-          <p className="text-[13px] leading-[18px] text-ink">{t(`b5st_ask_${asking}`, { name: s.name })}</p>
+          <p className="text-[13px] leading-[18px] text-ink">{t(askText[asking], { name: s.name })}</p>
+          {asking !== 'withdraw' && s.clock_since && (
+            <p className="text-[13px] leading-[18px] text-ink mt-1" data-testid={`staff-ask-clock-${s.id}`}>{t('b5wo_clock_ends')}</p>
+          )}
+          {asking === 'remove' && s.accepted_at && (
+            <label className="flex items-start gap-2 mt-2 text-[13px] leading-[18px] text-ink min-h-[32px]">
+              <input type="checkbox" className="mt-0.5 w-4 h-4 flex-none" checked={keepName} onChange={(e) => setKeepName(e.target.checked)} data-testid={`staff-keep-name-${s.id}`} />
+              {t('b5wo_keep_name')}
+            </label>
+          )}
           <div className="flex flex-wrap gap-2 mt-2">
             <button type="button" className="btn-primary !bg-red-warn" disabled={busy} data-testid={`staff-confirm-${s.id}`}
-                    onClick={() => run(() => (asking === 'withdraw'
-                      ? api.delete(`/api/staff/${s.id}`) : api.post(`/api/staff/${s.id}/deactivate`)))}>
-              {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}{t(`b5st_${asking}`)}
+                    onClick={() => run(act)}>
+              {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}{t(doText[asking])}
             </button>
             <button type="button" className="btn-ghost" disabled={busy} onClick={() => setAsking(null)}>{t('cancel')}</button>
           </div>
@@ -276,6 +295,10 @@ function Member({ s, t, colors, available, onChanged, onLink }) {
           {s.status === 'deactivated' && (
             <button type="button" className={small} disabled={busy || !available} data-testid={`staff-reactivate-${s.id}`}
                     onClick={() => run(() => api.post(`/api/staff/${s.id}/reactivate`))}>{t('b5st_reactivate')}</button>
+          )}
+          {!open && (
+            <button type="button" className={`${small} !text-red-warn`} disabled={busy} data-testid={`staff-remove-${s.id}`}
+                    onClick={() => setAsking('remove')}>{t('b5wo_remove_person')}</button>
           )}
         </div>
       )}

@@ -166,6 +166,8 @@ const SERVER_MESSAGES = {
   'Diese E-Mail-Adresse kann nicht eingeladen werden. Bitte verwenden Sie eine andere Adresse.': 'b5st_err_email',
   /* repositories/my_work.py and routes/my_work_routes.py: what an employee records. */
   'In dieser Zeit haben Sie schon einen Eintrag.': 'b5wo_err_overlap',
+  'In dieser Zeit gibt es schon einen Eintrag dieser Person.': 'b5wo_err_overlap_of',
+  'Ihr Betrieb hat das Ende dieser Zeit schon eingetragen.': 'b5wo_err_ended_by_owner',
   'Das Ende muss nach dem Beginn liegen.': 'b5st_err_order',
   'Die Zeit darf nicht in der Zukunft liegen.': 'b5wo_err_future',
   'Ein Eintrag kann höchstens 24 Stunden lang sein.': 'b5wo_err_24h',
