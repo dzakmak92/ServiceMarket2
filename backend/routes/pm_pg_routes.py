@@ -94,6 +94,15 @@ class DocumentIn(BaseModel):
     customer_visible: bool = False
 
 
+class DocumentPatch(BaseModel):
+    # An unknown field is an error, not a save that did nothing.
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Optional[str] = Field(default=None, pattern="^(photo_before|photo|photo_after)$")
+    caption: Optional[str] = Field(default=None, max_length=300)   # null or "" clears it
+    customer_visible: Optional[bool] = None
+
+
 class ChangeOrderItemIn(BaseModel):
     description: str = Field(min_length=1, max_length=300)
     qty: float = 1
@@ -354,13 +363,36 @@ async def add_document(job_id: str, body: DocumentIn, user: dict = Depends(get_c
         raise _nf(e)
 
 
+@router.patch("/{job_id}/documents/{doc_id}")
+async def edit_document(job_id: str, doc_id: str, body: DocumentPatch,
+                        user: dict = Depends(get_current_user)):
+    """A photo's caption, its phase (before, during, after) and whether the
+    customer sees it on their page."""
+    data = body.model_dump(exclude_none=True)
+    if "caption" in body.model_fields_set:
+        data["caption"] = " ".join((body.caption or "").split()) or None
+    try:
+        row = await repo.update_document(await require_pro_id(user), job_id, doc_id, data)
+    except LookupError as e:
+        raise _nf(e)
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    if not row:
+        raise HTTPException(404, "Document not found")
+    return row
+
+
 @router.delete("/{job_id}/documents/{doc_id}")
 async def remove_document(job_id: str, doc_id: str, user: dict = Depends(get_current_user)):
+    from services import storage
     try:
         if not await repo.delete_document(await require_pro_id(user), job_id, doc_id):
             raise HTTPException(404, "Document not found")
     except LookupError as e:
         raise _nf(e)
+    except storage.StorageError:
+        raise HTTPException(502, "Das Foto konnte gerade nicht gelöscht werden. "
+                                 "Bitte später erneut versuchen.") from None
     return {"deleted": True}
 
 
