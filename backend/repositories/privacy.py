@@ -200,6 +200,16 @@ EXPORT_BY_PRO = [
     ("calendar_feeds", "select pro_id, include_details, include_holidays, created_at, "
                        "rotated_at, last_fetched_at, token_hash is not null as active "
                        "from calendar_feeds where pro_id = $1"),
+    # Migration 116 (B5-DATANORM): the wholesalers' catalogues, the business's
+    # own discounts and every import. The articles themselves are not here:
+    # they are the supplier's goods, not data about the account, and the
+    # business has the files they came from.
+    ("article_catalogs", "select id, supplier, markup_pct, price_date, article_count, imported_at, "
+                         "created_at, updated_at from article_catalogs where pro_id = $1"),
+    ("catalog_discounts", "select catalog_id, code, label, file_factor, own_pct, updated_at "
+                          "from catalog_discounts where pro_id = $1"),
+    ("catalog_imports", "select id, catalog_id, mode, status, files, price_date, added, changed, removed, "
+                        "not_found, report, started_at, finished_at from catalog_imports where pro_id = $1"),
     ("document_deliveries", "select id, doc_type, quote_id, invoice_id, reminder_level, "
                             "doc_number, recipient, reply_to, subject, body, attachment_name, "
                             "sent_by, status, error, provider, provider_message_id, message_id, "
@@ -320,7 +330,7 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                 "select id from pro_profiles where user_id = $1", user_id)
             if not pro_id:
                 return
-            # Migrations 045, 099, 101 and 110 may not be applied yet; every
+            # Migrations 045, 099, 101, 110 and 116 may not be applied yet; every
             # other table is.
             optional = {"customer_decisions": "customer_decisions",
                         "lead_events": "lead_events",
@@ -328,7 +338,10 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                         "calendar_feeds": "calendar_feeds",
                         "abo": "abo_subscriptions",
                         "billing_terms": "billing_terms",
-                        "billing_periods": "billing_periods"}
+                        "billing_periods": "billing_periods",
+                        "article_catalogs": "article_catalogs",
+                        "catalog_discounts": "catalog_discounts",
+                        "catalog_imports": "catalog_imports"}
             present = {name: await exists(t) for name, t in optional.items()}
             for name, sql in EXPORT_BY_PRO:
                 if name in present and not present[name]:
@@ -941,6 +954,11 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                 if await con.fetchval("select to_regclass('calendar_feeds') is not null"):
                     await con.execute(
                         "delete from calendar_feeds where pro_id = $1", str(pro_id))
+                # Migration 116: the articles, discounts and imports go with
+                # their catalogue (on delete cascade).
+                if await con.fetchval("select to_regclass('article_catalogs') is not null"):
+                    await con.execute(
+                        "delete from article_catalogs where pro_id = $1", str(pro_id))
                 for sql in PURGE_BY_PRO:
                     await con.execute(sql, str(pro_id))
                 # The Abo ends with the account: no draft invoice for any day
