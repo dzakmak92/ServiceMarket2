@@ -10,6 +10,12 @@ export function isFault(item) {
   return FAULTS.includes(item?.state);
 }
 
+/** The translation key of an item ('i'), a group ('g') or its fix line ('f').
+ *  The KI-Entwurf's words are with its other texts (b5ai_). */
+export function wordKey(kind, key) {
+  return `${String(key).startsWith('ai_quote') ? 'b5ai_setup' : 'b4s'}_${kind}_${key}`;
+}
+
 /** The tag tone of a setting: red only for a required one that is wrong. */
 export function settingTone(item) {
   if (item?.state === 'ok') return 'ok';

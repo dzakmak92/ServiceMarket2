@@ -237,6 +237,12 @@ EXPORT_BY_PRO = [
     ("review_requests", "select id, job_id, channel, is_repeat, consent_at, consent_by, "
                         "requested_by, delivery_id, failed, created_at "
                         "from review_requests where pro_id = $1 order by created_at"),
+    # Migration 117: who agreed to the AI quote draft and when, and each
+    # request (its text and photos are not stored).
+    ("ai_quote_consents", "select id, user_id, version, agreed_at, withdrawn_at "
+                          "from ai_quote_consents where pro_id = $1 order by agreed_at"),
+    ("ai_quote_uses", "select id, user_id, created_at, finished_at, status, photos "
+                      "from ai_quote_uses where pro_id = $1 order by created_at"),
 ]
 
 # Never exported, whatever the table holds.
@@ -369,7 +375,9 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                         "job_assignments": "job_assignments",
                         "article_catalogs": "article_catalogs",
                         "catalog_discounts": "catalog_discounts",
-                        "catalog_imports": "catalog_imports"}
+                        "catalog_imports": "catalog_imports",
+                        "ai_quote_consents": "ai_quote_consents",
+                        "ai_quote_uses": "ai_quote_uses"}
             present = {name: await exists(t) for name, t in optional.items()}
             for name, sql in EXPORT_BY_PRO:
                 if name in present and not present[name]:
@@ -1032,6 +1040,13 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                 if await con.fetchval("select to_regclass('article_catalogs') is not null"):
                     await con.execute(
                         "delete from article_catalogs where pro_id = $1", str(pro_id))
+                # Migration 117: the consent goes; a use stays as a bare cost
+                # without account or person, because the platform's monthly
+                # budget still has to count it.
+                if await con.fetchval("select to_regclass('ai_quote_uses') is not null"):
+                    await con.execute("delete from ai_quote_consents where pro_id = $1", str(pro_id))
+                    await con.execute("update ai_quote_uses set pro_id = null, user_id = null "
+                                      "where pro_id = $1", str(pro_id))
                 for sql in PURGE_BY_PRO:
                     await con.execute(sql, str(pro_id))
                 await _erase_staff(con, str(pro_id))

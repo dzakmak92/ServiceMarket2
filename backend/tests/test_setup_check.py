@@ -93,6 +93,8 @@ def test_everything_set(monkeypatch):
     monkeypatch.setenv("CRON_SECRET", VALUES["PURGE_SECRET"])
     monkeypatch.setenv("ENVIRONMENT", "production")
     monkeypatch.setenv("ADMIN_MFA_REQUIRED", "1")
+    monkeypatch.setenv("AI_QUOTE_ENABLED", "1")
+    monkeypatch.setenv("AI_QUOTE_TOKEN_PRICES", "1,5")
     out = setup_check.settings(True)
     assert {i["state"] for i in _items(out).values()} == {"ok"}
     assert out["missing_required"] == out["missing_recommended"] == out["open_owner"] == 0
@@ -128,6 +130,30 @@ def test_pairs_and_white_space(monkeypatch):
     monkeypatch.setenv("CLOUDE_ROUTINE_URL", "u")
     monkeypatch.setenv("CLAUDE_ROUTINE_TOKEN", "t")
     assert _items(setup_check.settings(False))["site_chat"]["state"] == "ok", "the accepted misspelling"
+
+
+def test_the_ai_quote_says_what_is_missing(monkeypatch):
+    def look():
+        it = _items(setup_check.settings(False))
+        return it["ai_quote"], it.get("ai_quote_model")
+    it, m = look()
+    assert (it["state"], it["level"]) == ("open", "owner") and m is None, "off is a choice, not a fault"
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    assert look()[0]["state"] == "open", "the key alone is for the site builder"
+    monkeypatch.setenv("AI_QUOTE_ENABLED", "1")
+    assert look()[0]["state"] == "ok"
+    monkeypatch.setenv("AI_QUOTE_ENABLED", "true")
+    it = look()[0]
+    assert it["state"] == "half" and it["level"] == "required" and it["vars"][0]["set"] is False
+    monkeypatch.setenv("AI_QUOTE_ENABLED", "1")
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    it = look()[0]
+    assert it["state"] == "half" and [v["set"] for v in it["vars"]] == [True, False]
+    monkeypatch.setenv("AI_QUOTE_MODEL", "another")
+    for prices, state in ((None, "half"), ("cheap", "half"), ("1,5", "ok")):
+        if prices:
+            monkeypatch.setenv("AI_QUOTE_TOKEN_PRICES", prices)
+        assert look()[1]["state"] == state, prices
 
 
 # ── no secret in any answer ────────────────────────────────────────────

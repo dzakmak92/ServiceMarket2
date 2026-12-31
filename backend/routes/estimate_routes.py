@@ -255,6 +255,9 @@ class PositionIn(BaseModel):
     note: Optional[str] = Field(default=None, max_length=500)
     # Wave E P01 (calc_tool-03): the rooms the quantity was measured from.
     aufmass: Optional[AufmassIn] = None
+    # A position the AI quote draft proposed and nobody confirmed yet
+    # (services/ai_quote.py). `_price_positions` refuses it.
+    ai_unconfirmed: bool = False
 
 
 def apply_position_text(lines: list[dict], label: Optional[str],
@@ -1048,6 +1051,10 @@ async def _price_positions(pro_id: str, body) -> tuple[list, list, list]:
     applied: (results, localised, parts). `parts` is what estimate_merge
     takes. Shared by the multi quote, "Aus Kalkulation hinzufügen" and the
     priced Nachtrag (Wave E P02), so all three price exactly alike."""
+    if any(p.ai_unconfirmed for p in body.positions):
+        # Before anything is written, on every way into a document.
+        raise HTTPException(409, {"code": "ai_unconfirmed", "message":
+                                  "Bitte prüfen und bestätigen Sie zuerst die Vorschläge der KI."})
     country = body.country or await _country_for(pro_id)
     rates = await _rates_for(pro_id) if body.use_own_rates else {}
     region = await _region_for(pro_id, country, body.region)

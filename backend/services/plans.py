@@ -353,6 +353,9 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     "POST /api/privacy/removal-request",
     "POST /api/privacy/removal-confirm/{token}",
     "POST /api/me/consent",
+    # Withdrawing the consent to the AI quote draft always works; giving it
+    # and asking for a draft need a plan (they are refused by the gate).
+    "DELETE /api/ai-quote/consent",
     "PUT /api/me/marketing-prefs",
     "DELETE /api/me",
     "POST /api/me/cancel-deletion",

@@ -64,6 +64,11 @@ export default function KalkPrice({ b, t }) {
               {b.chosen > 0 ? ' · ' : ''}{t('est_missing_qty', { n: b.pending })}
             </span>
           )}
+          {b.aiOpen > 0 && (
+            <span className="font-semibold text-amber-text" data-testid="estimate-bar-ai">
+              {b.chosen > 0 || b.pending > 0 ? ' · ' : ''}{t('b5ai_bar', { n: b.aiOpen })}
+            </span>
+          )}
         </p>
         {b.stale && (
           <p className={`mt-1 flex items-center gap-1.5 text-[12px] font-semibold ${b.failed ? 'text-red-warn' : 'text-ink-muted'}`}
@@ -176,8 +181,8 @@ export default function KalkPrice({ b, t }) {
         )}
       </div>
 
-      <button type="button" disabled={b.quoting || b.pending > 0 || !b.chosen || b.stale}
-              title={b.stale ? t('est_quote_wait') : undefined}
+      <button type="button" disabled={b.quoting || b.pending > 0 || !b.chosen || b.stale || b.aiOpen > 0}
+              title={b.aiOpen ? t('b5ai_confirm_first') : b.stale ? t('est_quote_wait') : undefined}
               onClick={b.onQuote} data-testid="estimate-multi-quote"
               className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-[10px] bg-teal text-paper text-[14.5px] font-semibold hover:bg-teal-deep disabled:bg-[#f7ead2] disabled:text-ink-muted disabled:cursor-not-allowed">
         {b.quoting ? <Loader2 size={15} className="animate-spin" /> : (b.quoteLabel || t('rsk_take_quote'))}
