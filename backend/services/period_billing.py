@@ -27,6 +27,11 @@ from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Iterable, Optional
 
+# No agreement starts later than this (the repository refuses it). Nothing
+# beyond is looked at either, so a stray date in a row cannot overflow the
+# calendar or keep the loop busy.
+MAX_AHEAD_MONTHS = 24
+
 PERIODIC = ("monthly", "quarterly")
 CENT = Decimal("0.01")
 DAY = timedelta(days=1)
@@ -183,7 +188,8 @@ def periods(terms: Iterable[Term], *, today: date, first: Optional[date] = None,
         return []
     done = {m for a, b in recorded for m in _months(a, b)}
     m = month_start(max(ts[0].valid_from, first) if first else ts[0].valid_from)
-    stop = month_end(add_months(max(today, ts[-1].valid_from), 3))
+    stop = month_end(add_months(
+        max(today, min(ts[-1].valid_from, add_months(today, MAX_AHEAD_MONTHS))), 3))
     if last:
         stop = min(stop, last)
     out: list[Period] = []

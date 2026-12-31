@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { fmtEur } from '../../utils/money';
-import { canRedraft, isoDe, noteKeys, periodHref, spanDe, stateTone } from '../../utils/periodLogic';
+import { canRedraft, isoDe, noteKeys, periodHref, redraftNote, redraftReady, spanDe, stateTone } from '../../utils/periodLogic';
 
 /* The billed and due periods of one contract (package B4-ABO): used for a
    Wartungsvertrag and for the owner's Abo. `billing` is the server's answer;
@@ -50,13 +50,14 @@ export default function PeriodList({ billing, t, busy, onDrafts, onRedraft, link
             {t(`b4a_state_${p.state}`)}{p.invoice_number ? ` · ${p.invoice_number}` : ''}
           </span>
           {canRedraft(p) ? (
-            <button type="button" className={btnClass} disabled={!!busy || !!blocked} onClick={() => onRedraft(p)}
+            <button type="button" className={btnClass} disabled={!!busy || !!blocked || !redraftReady(p)} onClick={() => onRedraft(p)}
                     data-testid={`${testid}-redraft`}>
               {busy === p.id && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}{t('b4a_redraft')}
             </button>
           ) : links && (
             <Link to={periodHref(p)} className="text-[13px] font-semibold text-teal">{t('b4a_open')}</Link>
           )}
+          <RedraftNote p={p} t={t} testid={testid} />
         </div>
       ))}
       {periods.some((p) => p.state === 'deleted') && (
@@ -69,6 +70,20 @@ export default function PeriodList({ billing, t, busy, onDrafts, onRedraft, link
         <p key={k} className="text-[12.5px] text-ink-muted mt-1" data-testid={`${testid}-${k}`}>{t(k)}</p>
       ))}
     </div>
+  );
+}
+
+/* What a new draft for this period would bill now, when that is not what the
+   row says: the contract went on, was cut, or the period is not over. */
+function RedraftNote({ p, t, testid }) {
+  const note = redraftNote(p);
+  if (!note) return null;
+  const r = p.redraft;
+  return (
+    <span className={`basis-full text-[12.5px] ${note.tone === 'warn' ? 'text-[#7a4a10] font-semibold' : 'text-ink-muted'}`}
+          data-testid={`${testid}-redraft-note`}>
+      {t(note.key, { d: note.d, span: spanDe(r.service_start, r.service_end), v: fmtEur(r.amount) })}
+    </span>
   );
 }
 

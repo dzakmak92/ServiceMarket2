@@ -37,17 +37,21 @@ log = logging.getLogger(__name__)
 
 # ── who invoices ───────────────────────────────────────────────────────
 
+# The operator's account counts only with a confirmed address, as for the
+# admin rights (auth.py): registration does not check the mailbox, so anybody
+# could otherwise register it and receive every business's data.
+ISSUER_FROM = ("from pro_profiles p join users u on u.id = p.user_id "
+               "where lower(u.email::text) = $1 and u.deleted_at is null and u.is_email_verified")
+
+
 async def issuer_id() -> Optional[str]:
-    return await pg.fetchval(
-        "select p.id::text from pro_profiles p join users u on u.id = p.user_id "
-        "where lower(u.email::text) = $1 and u.deleted_at is null", auth.OWNER_ADMIN_EMAIL.lower())
+    return await pg.fetchval(f"select p.id::text {ISSUER_FROM}", auth.OWNER_ADMIN_EMAIL.lower())
 
 
 async def issuer_small_business() -> bool:
     try:
         return bool(await pg.fetchval(
-            "select p.is_kleinunternehmer from pro_profiles p join users u on u.id = p.user_id "
-            "where lower(u.email::text) = $1 and u.deleted_at is null",
+            f"select p.is_kleinunternehmer {ISSUER_FROM}",
             auth.OWNER_ADMIN_EMAIL.lower()))
     except Exception:  # noqa: BLE001 — a wording, never a reason to fail the page
         log.exception("abo: issuer lookup failed")
@@ -70,12 +74,12 @@ async def issuer() -> dict:
     (the account has no business profile) or the invoice fields of
     tax_rules.MISSING_LABELS plus `supplier_bank`."""
     p = await pg.fetchrow(
-        "select p.*, p.id::text as pid, u.name from pro_profiles p join users u on u.id = p.user_id "
-        "where lower(u.email::text) = $1 and u.deleted_at is null", auth.OWNER_ADMIN_EMAIL.lower())
+        f"select p.*, p.id::text as pid, u.name {ISSUER_FROM}", auth.OWNER_ADMIN_EMAIL.lower())
     if not p:
         return {"ready": False, "missing": [{
-            "code": "profile", "de": "ein Betriebsprofil im Konto des Betreibers",
-            "en": "a business profile in the operator's account"}],
+            "code": "profile",
+            "de": "ein Betriebsprofil im Konto des Betreibers, mit bestätigter E-Mail-Adresse",
+            "en": "a business profile in the operator's account, with a confirmed e-mail address"}],
             "name": None, "small_business": False}
     codes = [c for c in tax_rules.missing_for_issue(
         country=p["invoice_country"] or "AT", is_kleinunternehmer=bool(p["is_kleinunternehmer"]),
@@ -97,7 +101,10 @@ async def today() -> date:
 
 async def ensure_customer(abo_id: str, issuer_pro: str, tenant_id: str) -> str:
     """The business as a customer of the issuing one: the stored link, else
-    a business customer with the same UID, else a new one from its profile.
+    a business customer with the same UID and the business's own confirmed
+    login address, else a new one from its profile. The UID alone is what the
+    business typed itself: it could name another company, and the invoice
+    would go there. A second customer entry does no harm.
     Runs in the transaction that locks the Abo."""
     have = await pg.fetchval(
         "select c.id::text from abo_subscriptions a join customers c on c.id = a.customer_id "
@@ -107,15 +114,16 @@ async def ensure_customer(abo_id: str, issuer_pro: str, tenant_id: str) -> str:
     t = await pg.fetchrow(
         "select p.business_name, p.business_address, p.business_postal_code, p.business_city, "
         "coalesce(nullif(p.business_country, ''), nullif(p.invoice_country, ''), 'AT') as country, "
-        "p.vat_id, p.contact_person, u.name, u.email::text as email, u.phone "
+        "p.vat_id, p.contact_person, u.name, u.email::text as email, u.phone, u.is_email_verified "
         "from pro_profiles p join users u on u.id = p.user_id where p.id = $1", tenant_id)
     if not t:
         raise LookupError("Betrieb nicht gefunden")
     uid = "".join((t["vat_id"] or "").split()).upper()
     found = await pg.fetchval(
         "select id::text from customers where pro_id = $1 and deleted_at is null and type = 'business' "
-        "and upper(replace(coalesce(vat_id, ''), ' ', '')) = $2 order by created_at limit 1",
-        issuer_pro, uid) if uid else None
+        "and upper(replace(coalesce(vat_id, ''), ' ', '')) = $2 "
+        "and lower(trim(coalesce(email::text, ''))) = lower($3) order by created_at limit 1",
+        issuer_pro, uid, t["email"]) if uid and t["email"] and t["is_email_verified"] else None
     if not found:
         name = t["contact_person"] or t["name"] or t["business_name"] or "—"
         found = await pg.fetchval(
@@ -217,8 +225,16 @@ def _running(a: dict) -> dict:
 
 
 def _billing_from(value: Optional[date], day: date) -> None:
+    billing.check_ahead(value, day, "Verrechnen ab")
     if value and value < rules.add_months(day, -billing.MAX_BACK_MONTHS):
         raise ValueError(f"„Verrechnen ab“ liegt mehr als {billing.MAX_BACK_MONTHS} Monate zurück.")
+
+
+async def _is_operator(pro_id: str) -> bool:
+    """Also before the address is confirmed: it will be the invoicing one."""
+    return bool(await pg.fetchval(
+        "select 1 from pro_profiles p join users u on u.id = p.user_id where p.id::text = $1 "
+        "and lower(u.email::text) = $2", str(pro_id), auth.OWNER_ADMIN_EMAIL.lower()))
 
 
 async def create(pro_id: str, admin: dict, *, plan: str, price: Decimal, rhythm: str, starts_on: date,
@@ -228,7 +244,7 @@ async def create(pro_id: str, admin: dict, *, plan: str, price: Decimal, rhythm:
         prof = await plan_desk.locked_profile(con, pro_id)
         if not prof:
             raise LookupError("Betrieb nicht gefunden")
-        if await issuer_id() == prof["pro_id"]:
+        if await _is_operator(prof["pro_id"]):
             raise billing.Conflict("Das ist der eigene Betrieb: ServiceMarket kann sich selbst kein Abo "
                                    "verrechnen.")
         old = await _latest(pro_id, lock=True)
@@ -239,6 +255,7 @@ async def create(pro_id: str, admin: dict, *, plan: str, price: Decimal, rhythm:
                                    "späteren Beginn wählen.")
         day = await today()
         _billing_from(billing_from, day)
+        billing.check_ahead(starts_on, day, "Beginn")
         abo_id = await con.fetchval(
             "insert into abo_subscriptions (pro_id, starts_on, billing_from, min_term_months, "
             "notice_months, created_by) values ($1, $2, $3, $4, $5, $6) returning id::text",
@@ -311,6 +328,7 @@ async def cancel(pro_id: str, admin: dict, *, cancelled_on: date, ends_on: date,
     async with pg.bound_transaction() as con:
         await plan_desk.locked_profile(con, pro_id)
         a = _running(await _held(pro_id))
+        billing.check_ahead(cancelled_on, await today(), "Gekündigt am")
         if ends_on < a["starts_on"] - rules.DAY:
             raise ValueError("Das Ende liegt vor dem Beginn des Abos.")
         regular = rules.earliest_end(a["starts_on"], a["min_term_months"], a["notice_months"], cancelled_on)

@@ -260,18 +260,20 @@ async def patch_contract(contract_id: str, body: ContractPatch,
         # The rhythm and the monthly price go to the history first, which
         # may refuse; the contract and its billing change together or not.
         billing = patch.pop("billing", None)
-        async with _billing_answers(), pg.bound_transaction():
-            await pg.execute("select 1 from recurring_contracts where id = $1 for update", contract_id)
+        async with _billing_answers(), period_billing.guarded(contract_id) as held:
             await period_billing.check_dates("recurring", contract_id, start=starts, end=ends,
-                                             old_end=previous["ends_on"])
+                                             old_end=held["ends_on"])
             row = await repo.update(pro_id, contract_id, patch, clear=clear)
             by = await user_uuid(user)
+            if starts:
+                await period_billing.move_start(contract_id, starts)
             if billing or body.price_per_month is not None:
                 await period_billing.set_contract_billing(
                     contract_id, billing=billing or previous["billing"], price=body.price_per_month,
                     valid_from=body.billing_from, user_id=by)
-            if "active" in patch and patch["active"] != previous["active"]:
-                await period_billing.set_contract_paused(contract_id, not patch["active"], by)
+            if "active" in patch and patch["active"] != held["active"]:
+                await period_billing.set_contract_paused(contract_id, not patch["active"], by,
+                                                         ended_on=held["ends_on"])
             row = await repo.get(pro_id, contract_id)
     if not row:
         raise HTTPException(404, "Contract not found")

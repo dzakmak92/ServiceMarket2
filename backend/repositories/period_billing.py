@@ -19,9 +19,10 @@ someone asks for it (`redraft`).
 from __future__ import annotations
 
 import logging
+from contextlib import asynccontextmanager
 from datetime import date
 from decimal import Decimal
-from typing import Any, Optional
+from typing import Any, AsyncIterator, Awaitable, Callable, Optional
 
 from db import pg
 from repositories import books, invoices
@@ -32,6 +33,8 @@ log = logging.getLogger(__name__)
 COLUMN = {"recurring": "recurring_contract_id", "abo": "abo_id"}
 # A typing slip in the year must not draft hundreds of invoices.
 MAX_BACK_MONTHS = 24
+# Nor may one put a price into the year 9999.
+MAX_AHEAD_MONTHS = rules.MAX_AHEAD_MONTHS
 
 
 class Conflict(ValueError):
@@ -121,6 +124,11 @@ async def load(kind: str, source_id: str, *, lock: bool = False) -> Optional[dic
             "blocked": ("not_billed" if not a["billing_from"] else None if issuer else "issuer")}
 
 
+def check_ahead(value: Optional[date], today: date, label: str) -> None:
+    if value and value > rules.add_months(today, MAX_AHEAD_MONTHS):
+        raise ValueError(f"„{label}“ liegt mehr als {MAX_AHEAD_MONTHS} Monate in der Zukunft.")
+
+
 async def country_of(pro_id: Optional[str]) -> str:
     if not pro_id:
         return "AT"
@@ -151,6 +159,33 @@ async def _own_visits(contract_id: str, start: date, end: date) -> int:
         contract_id, start, end) or 0)
 
 
+def _now(src: dict, terms: list[rules.Term], row: dict) -> tuple:
+    """What a recorded period comes to by today's contract: first day, last
+    day, amount; (None, None, 0) when nothing in it is billable."""
+    segs = rules.segments(terms, row["period_start"], row["period_end"],
+                          first=src["first"], last=src["last"])
+    p = rules.Period(row["period_start"], row["period_end"], tuple(segs))
+    return (p.service_start, p.service_end, p.amount) if segs and p.amount > 0 else (None, None, Decimal("0.00"))
+
+
+def _over_on(src: dict, row: dict) -> date:
+    """The last day a period can still gain: its end, or the contract's."""
+    return min(row["period_end"], src["last"]) if src["last"] else row["period_end"]
+
+
+def _redraft_now(src: dict, terms: list[rules.Term], row: dict, today: date) -> Optional[dict]:
+    """What "Neuer Entwurf" would bill now for a period without a live
+    invoice. The contract may have gone on, or been cut, since the first
+    draft: `changed`. `ready_on` is set while the period is not over."""
+    if row["state"] in ("draft", "issued") or src["blocked"] == "not_billed":
+        return None
+    a, b, amount = _now(src, terms, row)
+    over = _over_on(src, row)
+    return {"service_start": a, "service_end": b, "amount": amount,
+            "changed": (a, b, amount) != (row["service_start"], row["service_end"], row["amount_net"]),
+            "ready_on": over + rules.DAY if a and over >= today else None}
+
+
 async def overview(kind: str, source_id: str) -> Optional[dict]:
     """Everything a billing screen shows for one contract."""
     src = await load(kind, source_id)
@@ -160,6 +195,7 @@ async def overview(kind: str, source_id: str) -> Optional[dict]:
     terms = await term_rows(kind, source_id)
     rows = await period_rows(kind, source_id)
     ahead = await open_periods(src, due_only=False, recorded=rows, today=today)
+    ts = [_term(t) for t in terms]
 
     def is_due(p: rules.Period) -> bool:
         return (min(p.end, src["last"]) if src["last"] else p.end) < today
@@ -175,7 +211,8 @@ async def overview(kind: str, source_id: str) -> Optional[dict]:
 
     out_rows = [await shape(r["period_start"], r["period_end"], r["service_start"],
                             r["service_end"], r["amount_net"], id=r["id"], state=r["state"],
-                            invoice_id=r["invoice_id"], invoice_number=r["invoice_number"])
+                            invoice_id=r["invoice_id"], invoice_number=r["invoice_number"],
+                            redraft=_redraft_now(src, ts, r, today))
                 for r in rows]
     due = [await shape(p.start, p.end, p.service_start, p.service_end, p.amount)
            for p in ahead if is_due(p)]
@@ -222,10 +259,11 @@ async def _draft(src: dict, period: rules.Period) -> dict:
 
 
 async def create_next(kind: str, source_id: str, user: Optional[dict] = None,
-                      today: Optional[date] = None) -> Optional[dict]:
+                      today: Optional[date] = None,
+                      on_made: Optional[Callable[[str], Awaitable[None]]] = None) -> Optional[dict]:
     """The oldest due period's draft, or None when nothing is due. One
-    transaction: the period row and its invoice exist together or not at
-    all. Raises plan_guard.PlanRefused when the plan allows no new Rechnung;
+    transaction: the period row, its invoice and what `on_made` writes for
+    the invoicing business exist together or not at all. Raises plan_guard.PlanRefused when the plan allows no new Rechnung;
     the period then stays due."""
     src = await load(kind, source_id)
     if not src or src["blocked"]:
@@ -252,6 +290,8 @@ async def create_next(kind: str, source_id: str, user: Optional[dict] = None,
                 return None
             inv = await _draft(src, p)
             await pg.execute("update billing_periods set invoice_id = $2 where id = $1", row, inv["id"])
+            if on_made:
+                await on_made(src["pro_id"])
     return {"period_id": str(row), "invoice_id": str(inv["id"]), "pro_id": src["pro_id"],
             "start": p.start, "end": p.end, "amount": p.amount}
 
@@ -291,6 +331,10 @@ async def redraft(kind: str, source_id: str, period_id: str, user: Optional[dict
             segs = rules.segments(await terms_of(kind, source_id), row["period_start"],
                                   row["period_end"], first=src["first"], last=src["last"])
             p = rules.Period(row["period_start"], row["period_end"], tuple(segs))
+            over = _over_on(src, row)
+            if segs and over >= local_time.today(await country_of(src["pro_id"])):
+                raise Conflict(f"Der Zeitraum läuft noch bis {rules.day_de(over)}. Ein neuer Entwurf ist "
+                               f"ab {rules.day_de(over + rules.DAY)} möglich.")
             if not segs or p.amount <= 0:
                 raise Conflict("In diesem Zeitraum ist nach dem heutigen Stand des Vertrags "
                                "nichts zu verrechnen.")
@@ -314,44 +358,121 @@ async def run_due(progress: Optional[dict] = None) -> dict:
         "where recurring_contract_id is not null and billing <> 'per_visit' and not paused "
         "union all select 'abo', id::text from abo_subscriptions where billing_from is not null "
         "order by 1, 2")
-    per_pro: dict[str, int] = {}
+    # Each business's one message of this run: how many drafts, and its id.
+    # Written with every draft, so a run cut off has told what it made.
+    told: dict[str, tuple[int, Optional[str]]] = {}
     for r in rows:
         try:
-            while one := await create_next(r["kind"], r["id"]):
+            while True:
+                new: dict = {}
+
+                async def tell(pro_id: str, new: dict = new) -> None:
+                    n, note = told.get(pro_id, (0, None))
+                    new[pro_id] = (n + 1, await _tell(pro_id, n + 1, note))
+
+                if not await create_next(r["kind"], r["id"], on_made=tell):
+                    break
                 out["period_drafts"] += 1
-                per_pro[one["pro_id"]] = per_pro.get(one["pro_id"], 0) + 1
+                told.update(new)
         except plan_guard.PlanRefused:
             out["period_blocked"] += 1          # stays due; the screen says so
         except Exception:  # noqa: BLE001 — one bad contract must not stop the run
             out["period_failed"] += 1
             log.exception("period billing failed for %s %s", r["kind"], r["id"])
-    for pro_id, n in per_pro.items():
-        await _tell(pro_id, n)
     return out
 
 
-async def _tell(pro_id: str, n: int) -> None:
-    """In the app only: the drafts wait there."""
+async def _tell(pro_id: str, n: int, note: Optional[str]) -> Optional[str]:
+    """In the app only: the drafts wait there. The first draft of a run
+    makes the message, the next ones raise its count."""
     title = "1 neuer Rechnungsentwurf" if n == 1 else f"{n} neue Rechnungsentwürfe"
     try:
-        await pg.execute(
-            "insert into notifications (user_id, kind, title, body, link_to) "
-            "select user_id, 'period_drafts', $2, $3, '/my-invoices' from pro_profiles where id = $1",
-            pro_id, title, "Aus Ihren Verträgen mit monatlicher oder quartalsweiser Abrechnung. "
-                           "Bitte prüfen und selbst ausstellen; gesendet wurde nichts.")
+        # A savepoint: a message that fails must not undo the draft.
+        async with pg.bound_transaction():
+            if note:
+                await pg.execute("update notifications set title = $2 where id = $1", note, title)
+                return note
+            return await pg.fetchval(
+                "insert into notifications (user_id, kind, title, body, link_to) "
+                "select user_id, 'period_drafts', $2, $3, '/my-invoices' from pro_profiles where id = $1 "
+                "returning id::text", pro_id, title,
+                "Aus Ihren Verträgen mit monatlicher oder quartalsweiser Abrechnung. "
+                "Bitte prüfen und selbst ausstellen; gesendet wurde nichts.")
     except Exception:  # noqa: BLE001
         log.exception("period billing: notification failed")
+        return note
 
 
 # ── changing terms and dates ───────────────────────────────────────────
+
+def _fix(row: dict) -> str:
+    return ("Bitte zuerst den Entwurf löschen." if row["state"] == "draft"
+            else "Bitte zuerst die Rechnung stornieren.")
+
+
+@asynccontextmanager
+async def guarded(contract_id: str) -> AsyncIterator[dict]:
+    """Wrap every change to a Wartungsvertrag's dates, prices or pause. Holds
+    the contract's lock, and afterwards refuses the change when
+
+    * a period with a live invoice would now come to other days or another
+      amount, or
+    * a visit that already has its own invoice, or could have had one, would
+      now be billed with its period as well.
+
+    Yields the contract as it was."""
+    async with pg.bound_transaction():
+        old = await load("recurring", contract_id, lock=True)
+        if not old:
+            raise LookupError("Vertrag nicht gefunden")
+        was = await terms_of("recurring", contract_id)
+        yield old
+        new = await load("recurring", contract_id)
+        now = await terms_of("recurring", contract_id)
+        for r in live(await period_rows("recurring", contract_id)):
+            if _now(old, was, r) != _now(new, now, r):
+                span = rules.span_de(r["service_start"], r["service_end"])
+                raise Conflict(f"Der Zeitraum {span} ist bereits verrechnet und würde sich dadurch "
+                               f"ändern. {_fix(r)}")
+
+        def with_period(ts: list[rules.Term], day: date) -> bool:
+            # A paused day counts: its visits had no invoice of their own.
+            t = rules.term_at(ts, day) or (ts[0] if ts else None)
+            return bool(t and t.billing in rules.PERIODIC and t.price is not None)
+
+        if now == was:
+            return
+        for v in await pg.fetch(
+                "select j.visit_date as day from jobs j where j.recurring_contract_id = $1 "
+                "and j.deleted_at is null and j.visit_date is not null and exists (select 1 from invoices i "
+                "where i.job_id = j.id and i.cancelled_at is null and i.type <> 'storno') "
+                "order by j.visit_date desc", contract_id):
+            t = rules.term_at(now, v["day"])
+            if t and t.billable and not with_period(was, v["day"]):
+                raise Conflict(f"Der Termin vom {rules.day_de(v['day'])} hat bereits eine eigene Rechnung. "
+                               "Die Abrechnung nach Zeitraum ist erst ab dem Tag danach möglich, sonst würde "
+                               "dieselbe Leistung zweimal verrechnet.")
+
+
+async def move_start(contract_id: str, start: date) -> None:
+    """The contract now begins earlier: what was agreed first counts from
+    there, or the added months would never be billed. Inside `guarded`."""
+    rows = await term_rows("recurring", contract_id)
+    if not rows or rows[0]["valid_from"] <= start:
+        return
+    today = local_time.today(await country_of((await load("recurring", contract_id))["pro_id"]))
+    if _term(rows[0]).billable and start < rules.add_months(today, -MAX_BACK_MONTHS):
+        raise ValueError(f"Der Beginn liegt mehr als {MAX_BACK_MONTHS} Monate zurück. So weit wird nicht "
+                         "nach Zeitraum verrechnet.")
+    await pg.execute("update billing_terms set valid_from = $2 where id = $1", rows[0]["id"], start)
+
 
 async def check_dates(kind: str, source_id: str, *, start: date, end: Optional[date],
                       old_end: Optional[date]) -> None:
     """Refuse a start or end that contradicts a period that has an invoice."""
     for r in live(await period_rows(kind, source_id)):
         span = rules.span_de(r["service_start"], r["service_end"])
-        fix = ("Bitte zuerst den Entwurf löschen." if r["state"] == "draft"
-               else "Bitte zuerst die Rechnung stornieren.")
+        fix = _fix(r)
         if start > r["service_start"] or (end and end < r["service_end"]):
             raise Conflict(f"Der Zeitraum {span} ist bereits verrechnet. {fix}")
         # The old end cut this period short: moving it would leave days of
@@ -367,6 +488,7 @@ async def add_term(kind: str, source_id: str, term: rules.Term, *, user_id: Opti
     v = term.valid_from
     if v < rules.add_months(today, -MAX_BACK_MONTHS):
         raise ValueError(f"„Gilt ab“ liegt mehr als {MAX_BACK_MONTHS} Monate zurück.")
+    check_ahead(v, today, "Gilt ab")
     if end and v > end:
         raise ValueError("„Gilt ab“ liegt nach dem Ende des Vertrags.")
     rows = await term_rows(kind, source_id)
@@ -415,10 +537,12 @@ async def set_contract_billing(contract_id: str, *, billing: str, price: Optiona
                                valid_from: Optional[date], user_id: Optional[str],
                                new: bool = False) -> bool:
     """Agree a rhythm and price from a day on. False when nothing changes
-    (the edit form sends every field). Runs in the caller's transaction."""
+    (the edit form sends every field). Runs in the caller's transaction, for
+    an existing contract inside `guarded`."""
     async with pg.bound_transaction():
         c = await load("recurring", contract_id, lock=True)
         rows = await term_rows("recurring", contract_id)
+        today = local_time.today(await country_of(c["pro_id"]))
         periodic = billing in rules.PERIODIC
         latest = rows[-1] if rows else None
         if latest:
@@ -428,7 +552,23 @@ async def set_contract_billing(contract_id: str, *, billing: str, price: Optiona
             # A contract from before migration 110 without a monthly price
             # may be saved unchanged; it stays unbilled and the screen says so.
             same = billing == c["billing"] and not (periodic and price is not None) and not new
-        if same or (not rows and not periodic and new):
+        if valid_from is not None:
+            valid_from = max(valid_from, c["starts_on"])
+        moved = None
+        if same and latest and valid_from and valid_from != latest["valid_from"]:
+            # The same agreement, asked for from another day.
+            if len(rows) > 1 and latest["valid_from"] > today:
+                moved = latest           # noted only: it moves
+                price = latest["price_month"]
+            else:
+                # In force from that day anyway: nothing to do. Else
+                # add_term says why the past cannot be changed.
+                known = [_term(r) for r in rows]
+                first = rules.term_at(known, valid_from)
+                same = all(t.billing == billing and t.price == latest["price_month"]
+                           for t in known if first is None or t.valid_from >= first.valid_from)
+                price = latest["price_month"]
+        if (same and not moved) or (not rows and not periodic and new):
             return False
         if periodic and price is None:
             raise ValueError("Bitte den Preis pro Monat eintragen.")
@@ -436,18 +576,8 @@ async def set_contract_billing(contract_id: str, *, billing: str, price: Optiona
             if not new:
                 raise ValueError("Bitte angeben, ab wann die neue Abrechnung gilt.")
             valid_from = c["starts_on"]
-        valid_from = max(valid_from, c["starts_on"])
-        today = local_time.today(await country_of(c["pro_id"]))
-        if periodic:
-            billed = await pg.fetchval(
-                "select max(j.visit_date) from jobs j where j.recurring_contract_id = $1 "
-                "and j.deleted_at is null and j.visit_date >= $2 and exists (select 1 from invoices i "
-                "where i.job_id = j.id and i.cancelled_at is null and i.type <> 'storno')",
-                contract_id, valid_from)
-            if billed and (not latest or latest["billing"] == "per_visit"):
-                raise Conflict(f"Der Termin vom {rules.day_de(billed)} hat bereits eine eigene Rechnung. "
-                               "Die Abrechnung nach Zeitraum ist ab dem Tag danach möglich, sonst würde "
-                               "dieselbe Leistung zweimal verrechnet.")
+        if moved:
+            await pg.execute("delete from billing_terms where id = $1", moved["id"])
         if not rows and valid_from > c["starts_on"]:
             # What counted until now is history too. Periodic without a price
             # was never billed here, and stays that way.
@@ -462,31 +592,37 @@ async def set_contract_billing(contract_id: str, *, billing: str, price: Optiona
         return True
 
 
-async def set_contract_paused(contract_id: str, paused: bool, user_id: Optional[str]) -> None:
+async def set_contract_paused(contract_id: str, paused: bool, user_id: Optional[str],
+                              ended_on: Optional[date] = None) -> None:
     """Pausing a contract stops its period billing from today; resuming
-    starts it again today. The days between cost nothing."""
+    starts it again today. The days between cost nothing. One that was over
+    already (`ended_on`, its end before this change) is paused from the day
+    after its end, so clearing the end later bills none of the days since.
+    Inside `guarded`."""
     async with pg.bound_transaction():
         c = await load("recurring", contract_id, lock=True)
         rows = await term_rows("recurring", contract_id)
         today = local_time.today(await country_of(c["pro_id"]))
-        if not rows or (c["ends_on"] and c["ends_on"] < today):
+        if not rows:
             return
-        now = [r for r in rows if r["valid_from"] <= today]
+        day = today
+        if paused and ended_on and ended_on < today:
+            day = ended_on + rules.DAY
+        now = [r for r in rows if r["valid_from"] <= day]
         if now and now[-1]["paused"] != paused and (now[-1]["price_month"] is not None
                                                     or now[-1]["billing"] == "per_visit"):
             await pg.execute(
                 "insert into billing_terms (recurring_contract_id, valid_from, billing, price_month, "
                 "paused, created_by) values ($1, $2, $3, $4, $5, $6) "
                 "on conflict (recurring_contract_id, valid_from) do update set paused = excluded.paused",
-                contract_id, today, now[-1]["billing"], now[-1]["price_month"], paused, user_id)
+                contract_id, day, now[-1]["billing"], now[-1]["price_month"], paused, user_id)
         await pg.execute(
             "update billing_terms set paused = $3 where recurring_contract_id = $1 and valid_from > $2 "
-            "and (price_month is not null or billing = 'per_visit')", contract_id, today, paused)
+            "and (price_month is not null or billing = 'per_visit')", contract_id, day, paused)
 
 
 async def remove_contract_term(contract_id: str, term_id: str) -> None:
-    async with pg.bound_transaction():
-        c = await load("recurring", contract_id, lock=True)
+    async with guarded(contract_id) as c:
         await remove_term("recurring", contract_id, term_id,
                           today=local_time.today(await country_of(c["pro_id"])))
         await _store_billing(contract_id)
