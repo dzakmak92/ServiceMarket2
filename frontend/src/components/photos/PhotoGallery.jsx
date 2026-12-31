@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Camera, ChevronLeft, ChevronRight, Eye, Images, Loader2, RotateCcw, Trash2, X,
+  Camera, ChevronLeft, ChevronRight, CloudOff, Eye, Images, Loader2, RotateCcw, Trash2, X,
 } from 'lucide-react';
 import StoredImage from '../StoredImage';
 import useSheetModal from '../../hooks/useSheetModal';
@@ -30,9 +30,15 @@ const LINE = '#e6d6b8';
  * `url`. `showVisible={false}` hides everything about the customer's page.
  * `defaultPhase` is where new photos go first; `onChange(photos)` reports
  * every change of the list.
+ *
+ * For a phone on a construction site (components/staff/MyPhotos): `big` makes
+ * the controls larger; a photo with `waiting: true` is on the phone but not
+ * sent yet and is marked with `waitingLabel`; a changed `version` loads the
+ * list again.
  */
 export default function PhotoGallery({
   t, load, upload, update, remove, defaultPhase = 'photo_before', showVisible = true, onChange,
+  big = false, waitingLabel = '', version = 0,
 }) {
   const [photos, setPhotos] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -56,7 +62,7 @@ export default function PhotoGallery({
       if (alive.current) setFailed(true);
     }
   }, []);
-  useEffect(() => { reload(); }, [reload]);
+  useEffect(() => { reload(); }, [reload, version]);
   useEffect(() => { if (photos) fns.current.onChange?.(photos); }, [photos]);
 
   /* Sends the queue one file after the other. */
@@ -95,13 +101,13 @@ export default function PhotoGallery({
 
   const groups = byPhase(photos);
   const open = (photos || []).find((p) => p.id === openId) || null;
-  const pickCls = 'h-11 px-2 rounded-[10px] text-[14px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer focus-within:ring-2 focus-within:ring-teal';
+  const pickCls = `${big ? 'min-h-[60px] text-[16px]' : 'h-11 text-[14px]'} px-2 rounded-[10px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer focus-within:ring-2 focus-within:ring-teal`;
 
   return (
     <div className="grid gap-4 min-w-0" data-testid="photo-gallery">
       {upload && (
         <div className="grid gap-2.5">
-          <PhaseChips value={phase} onChange={setPhase} t={t} label={t('b5jo_new_as')} testid="photo-phase" />
+          <PhaseChips value={phase} onChange={setPhase} t={t} label={t('b5jo_new_as')} testid="photo-phase" big={big} />
           <div className="grid grid-cols-2 gap-2">
             <label className={`${pickCls} bg-teal text-paper`}>
               <Camera size={17} aria-hidden="true" />{t('b5jo_take')}
@@ -180,6 +186,11 @@ export default function PhotoGallery({
                           title={t('b5jo_visible')} data-testid="photo-visible-mark"><Eye size={14} aria-hidden="true" /></span>
                   )}
                 </button>
+                {p.waiting && (
+                  <span className="flex items-center gap-1 mt-0.5 text-[12px] font-semibold text-amber-text" data-testid="photo-waiting">
+                    <CloudOff size={12} className="flex-none" aria-hidden="true" />{waitingLabel}
+                  </span>
+                )}
                 {p.caption && <span className="block mt-0.5 text-[12px] text-ink-muted truncate">{p.caption}</span>}
               </li>
             ))}
@@ -203,15 +214,15 @@ function Pic({ p, className }) {
                       fallbackClassName={`${className} grid place-items-center`} />;
 }
 
-function PhaseChips({ value, onChange, t, label, testid, disabled }) {
+function PhaseChips({ value, onChange, t, label, testid, disabled, big }) {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
       <span className="text-[13px] text-ink-muted">{label}</span>
-      <span className="flex gap-1.5" role="group" aria-label={label}>
+      <span className={`flex gap-1.5 ${big ? 'w-full' : ''}`} role="group" aria-label={label}>
         {PHASES.map((k) => (
           <button key={k} type="button" aria-pressed={value === k} disabled={disabled} onClick={() => onChange(k)}
                   data-testid={`${testid}-${k}`}
-                  className={`h-9 px-3 rounded-[8px] text-[13px] font-semibold ${value === k ? 'bg-[#d9e7eb] text-teal-deep' : 'bg-paper text-ink-soft'}`}
+                  className={`${big ? 'flex-1 min-h-[52px] px-1.5 text-[14px] leading-tight' : 'h-9 px-3 text-[13px]'} rounded-[8px] font-semibold ${value === k ? 'bg-[#d9e7eb] text-teal-deep' : 'bg-paper text-ink-soft'}`}
                   style={{ border: `1px solid ${value === k ? '#9fc0cb' : LINE}` }}>
             {t(PHASE_LABEL[k])}
           </button>

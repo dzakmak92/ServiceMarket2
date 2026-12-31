@@ -35,19 +35,19 @@ export default function TimeForm({ entry, t, onSave, onClose, idPrefix = 'time' 
     } catch (x) { setErr(formatError(x)); setBusy(false); }
   };
 
-  const label = 'block text-[12px] font-semibold text-ink-muted mb-1';
+  const label = 'block text-[13.5px] font-semibold text-ink-soft mb-1';
   return (
-    <form onSubmit={save} className="grid gap-2" data-testid={`${idPrefix}-form`}>
+    <form onSubmit={save} className="grid gap-3" data-testid={`${idPrefix}-form`}>
       <label className="min-w-0"><span className={label}>{t('b5st_day')}</span>
-        <input type="date" required value={f.day} max={dayOf(new Date())} onChange={set('day')} className="sm-input w-full" data-testid={`${idPrefix}-day`} /></label>
+        <input type="date" required value={f.day} max={dayOf(new Date())} onChange={set('day')} className="sm-input w-full !h-14 !text-[16px]" data-testid={`${idPrefix}-day`} /></label>
       <div className="grid grid-cols-2 gap-2">
         <label className="min-w-0"><span className={label}>{t('b5st_from')}</span>
-          <input type="time" required value={f.from} onChange={set('from')} className="sm-input w-full" data-testid={`${idPrefix}-from`} /></label>
+          <input type="time" required value={f.from} onChange={set('from')} className="sm-input w-full !h-14 !text-[16px]" data-testid={`${idPrefix}-from`} /></label>
         <label className="min-w-0"><span className={label}>{t('b5st_to')}</span>
-          <input type="time" required value={f.to} onChange={set('to')} className="sm-input w-full" data-testid={`${idPrefix}-to`} /></label>
+          <input type="time" required value={f.to} onChange={set('to')} className="sm-input w-full !h-14 !text-[16px]" data-testid={`${idPrefix}-to`} /></label>
       </div>
       <label className="min-w-0"><span className={label}>{t('b5st_note_optional')}</span>
-        <input value={f.note} maxLength={1000} onChange={set('note')} className="sm-input w-full" data-testid={`${idPrefix}-note`} /></label>
+        <input value={f.note} maxLength={1000} onChange={set('note')} className="sm-input w-full !h-14 !text-[16px]" data-testid={`${idPrefix}-note`} /></label>
       {span && (
         <p className="text-[13px] text-ink-soft" data-testid={`${idPrefix}-sum`}>
           <b className="tabular-nums">{hoursLabel(span.seconds)} h</b>{span.overnight && ` · ${t('b5st_next_day')}`}
@@ -55,10 +55,10 @@ export default function TimeForm({ entry, t, onSave, onClose, idPrefix = 'time' 
       )}
       {err && <p className="text-[13px] text-red-warn" role="alert" data-testid={`${idPrefix}-error`}>{err}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className="btn-primary" disabled={!span || busy} data-testid={`${idPrefix}-save`}>
+        <button type="submit" className="btn-primary flex-1 !min-h-[56px] !text-[16px]" disabled={!span || busy} data-testid={`${idPrefix}-save`}>
           {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}{t('btn_save')}
         </button>
-        <button type="button" className="btn-ghost" onClick={onClose}>{t('cancel')}</button>
+        <button type="button" className="btn-ghost !min-h-[56px] !text-[15px]" onClick={onClose}>{t('cancel')}</button>
       </div>
     </form>
   );

@@ -27,7 +27,7 @@ import PaywallDialog from "./components/plan/PaywallDialog";
 import EmailVerifyBanner from "./components/EmailVerifyBanner";
 
 import { nextFrom } from "./utils/authNext";
-import { afterSignIn, areaOf, homeFor, isStaff, mayOpen } from "./utils/staff";
+import { afterSignIn, areaOf, homeFor, isOwnWork, isStaff, mayOpen } from "./utils/staff";
 import { createLazyPages } from "./utils/lazyPage";
 import { Toaster } from "sonner";
 
@@ -97,7 +97,9 @@ const OptinConfirmPage = lazyPage(() => import("./pages/campaign/OptinConfirmPag
 const StaffInvitePage = lazyPage(() => import("./pages/staff/StaffInvitePage"), { preload: false });
 const MeineArbeitPage = lazyPage(() => import("./pages/staff/MeineArbeitPage"), { preload: false });
 const MeinAuftragPage = lazyPage(() => import("./pages/staff/MeinAuftragPage"), { preload: false });
+const MeineZeitenPage = lazyPage(() => import("./pages/staff/MeineZeitenPage"), { preload: false });
 const MeinKontoPage = lazyPage(() => import("./pages/staff/MeinKontoPage"), { preload: false });
+const MyWorkShell = lazyPage(() => import("./components/staff/MyWorkShell"), { preload: false });
 const NotYoursPage = lazyPage(() => import("./pages/staff/NotYoursPage"), { preload: false });
 
 /* Which accounts open a page (utils/staff.js mayOpen). A page without roles
@@ -211,6 +213,8 @@ function AppShell() {
     location.pathname === "/avv";
   const showChrome = !!user && !hideChrome;
   const withSidebar = showChrome && desktop;
+  /* The own work of an employee has its clock and tabs at the bottom. */
+  const ownWork = showChrome && !desktop && isOwnWork(location.pathname);
   /* Replay what was captured offline as soon as the connection returns —
      only for the signed-in pro whose entries they are, and only on app
      pages. It ran for every visitor, and a 401 on a public page (imprint,
@@ -314,9 +318,12 @@ function AppShell() {
 
         {/* Employees: the own work and the own account. Office staff has both
             beside the office pages. */}
-        <Route path="/meine-arbeit" element={<ProtectedRoute roles={STAFF}><MeineArbeitPage /></ProtectedRoute>} />
-        <Route path="/meine-arbeit/:jobId" element={<ProtectedRoute roles={STAFF}><MeinAuftragPage /></ProtectedRoute>} />
-        <Route path="/mein-konto" element={<ProtectedRoute roles={STAFF}><MeinKontoPage /></ProtectedRoute>} />
+        <Route element={<ProtectedRoute roles={STAFF}><MyWorkShell /></ProtectedRoute>}>
+          <Route path="/meine-arbeit" element={<MeineArbeitPage />} />
+          <Route path="/meine-arbeit/zeiten" element={<MeineZeitenPage />} />
+          <Route path="/meine-arbeit/:jobId" element={<MeinAuftragPage />} />
+          <Route path="/mein-konto" element={<MeinKontoPage />} />
+        </Route>
 
         {/* The business; OFFICE pages also for office staff */}
         <Route
@@ -575,13 +582,13 @@ function AppShell() {
       </ErrorBoundary>
       </div>
 
-      {showFooter && <Footer className={showChrome ? "pb-24 md:pb-6" : ""} />}
+      {showFooter && <Footer className={ownWork ? "pb-48" : showChrome ? "pb-24 md:pb-6" : ""} />}
       </div>
       </div>
 
       {showChrome && <MobileNav />}
 
-      {showChrome && <BottomPrompts />}
+      {showChrome && <BottomPrompts raised={ownWork} />}
     </div>
   );
 }
@@ -601,12 +608,12 @@ function AppShell() {
  * column keeps the gap between the cards from swallowing taps meant for the
  * page underneath; each card turns them back on for itself.
  */
-function BottomPrompts() {
+function BottomPrompts({ raised }) {
   const { bannerVisible } = useCookieConsent();
   if (bannerVisible) return null;
   return (
-    <div className="fixed bottom-20 left-3 right-3 md:left-auto md:right-6 md:max-w-sm
-                    z-[300] flex flex-col gap-2 pointer-events-none">
+    <div className={`fixed ${raised ? "bottom-[10.5rem]" : "bottom-20"} left-3 right-3 md:left-auto md:right-6 md:max-w-sm
+                    z-[300] flex flex-col gap-2 pointer-events-none`}>
       <InstallPrompt />
       <UpdatePrompt />
     </div>

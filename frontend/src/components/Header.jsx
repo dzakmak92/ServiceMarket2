@@ -5,7 +5,7 @@ import { useLang } from '../contexts/LangContext';
 import OfflineQueueBadge from './OfflineQueueBadge';
 import NotificationBell from './NotificationBell';
 import { count as queuedCount } from '../offline/queue';
-import { areaOf, isBusinessOwner, isOfficeWork, isStaff } from '../utils/staff';
+import { areaOf, isBusinessOwner, isOfficeWork, isOwnWork, isStaff } from '../utils/staff';
 import {
   ChevronDown, Hammer, HardHat, LogOut, Settings, LayoutDashboard, MessageSquare, Globe, Check,
 } from 'lucide-react';
@@ -190,7 +190,8 @@ export default function Header() {
           <div className="flex items-center gap-1.5 flex-none">
             {user && (
               <>
-                <OfflineQueueBadge userId={user.id} t={t} />
+                {/* "Meine Arbeit" shows them itself, larger (MyWorkShell). */}
+                {!isOwnWork(location.pathname) && <OfflineQueueBadge userId={user.id} t={t} />}
                 {area !== 'worker' && <NotificationBell user={user} />}
 
                 {/* User menu (avatar) — language now lives inside this dropdown */}

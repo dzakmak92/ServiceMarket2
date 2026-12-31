@@ -35,12 +35,15 @@ export function mayOpen(user, roles) {
 /** Where an account starts. */
 export const homeFor = (user) => (areaOf(user) === WORKER ? '/meine-arbeit' : '/');
 
+/** The pages of an employee's own work and account (MyWorkShell). */
+export const isOwnWork = (path) => path === '/meine-arbeit' || path.startsWith('/meine-arbeit/') || path === '/mein-konto';
+
 /** The page to open after signing in: where the person was going, when it
  *  is a page of theirs. */
 export function afterSignIn(user, next) {
   if (areaOf(user) !== WORKER) return next || '/';
   const path = String(next || '').split(/[?#]/)[0];
-  return path === '/meine-arbeit' || path.startsWith('/meine-arbeit/') || path === '/mein-konto' ? next : homeFor(user);
+  return isOwnWork(path) ? next : homeFor(user);
 }
 
 /* ── days and times ─────────────────────────────────────────────────── */

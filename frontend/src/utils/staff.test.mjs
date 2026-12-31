@@ -44,22 +44,26 @@ test('App.js opens exactly these pages to employees', () => {
     .map((m) => [m[1], [...m[2].matchAll(/"([^"]+)"/g)].map((x) => x[1])]));
   const open = { office: [], worker: [] };
   let guarded = 0;
+  let around = null;            // the guard of a route without a path, for those inside it
   for (const chunk of src.split(/<Route\b/).slice(1)) {
     const path = /path="([^"]+)"/.exec(chunk)?.[1];
-    if (!chunk.includes('<ProtectedRoute')) continue;
+    if (!path && chunk.includes('<ProtectedRoute')) { around = chunk; continue; }
+    const inside = around;
+    if (chunk.includes('</Route>')) around = null;
+    if (!inside && !chunk.includes('<ProtectedRoute')) continue;
     guarded += 1;
-    const r = /<ProtectedRoute roles=\{(?:(\w+)|\[([^\]]*)\])\}/.exec(chunk);
+    const r = /<ProtectedRoute roles=\{(?:(\w+)|\[([^\]]*)\])\}/.exec(chunk.includes('<ProtectedRoute') ? chunk : inside);
     const roles = r ? (r[1] ? lists[r[1]] : r[2].split(',').map((x) => x.trim().replace(/"/g, ''))) : undefined;
     assert.ok(!r || roles, `roles of ${path}`);
     if (mayOpen(office, roles)) open.office.push(path);
     if (mayOpen(worker, roles)) open.worker.push(path);
   }
   assert.ok(guarded > 30, `${guarded} guarded routes read`);
-  assert.deepEqual(open.worker.sort(), ['/', '/mein-konto', '/meine-arbeit', '/meine-arbeit/:jobId']);
+  assert.deepEqual(open.worker.sort(), ['/', '/mein-konto', '/meine-arbeit', '/meine-arbeit/:jobId', '/meine-arbeit/zeiten']);
   assert.deepEqual(open.office.sort(), ['/', '/anfragen', '/anfragen/:id', '/auftraege', '/customers',
     '/customers/:customerId', '/estimate', '/estimate/:trade', '/invoice-from-project/:id',
     '/invoices/:invoiceId/edit', '/jobs/:jobId/invoice', '/leads/new', '/mein-konto', '/meine-arbeit',
-    '/meine-arbeit/:jobId', '/my-invoices', '/overdue', '/projects', '/projects/:id', '/quotes',
+    '/meine-arbeit/:jobId', '/meine-arbeit/zeiten', '/my-invoices', '/overdue', '/projects', '/projects/:id', '/quotes',
     '/quotes/:quoteId', '/recurring', '/schedule']);
 });
 

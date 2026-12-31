@@ -1,6 +1,6 @@
 import {
   Sun, Inbox, Calculator, FileText, ClipboardList, Layers, Repeat, Receipt, Users,
-  CalendarDays, Target, BookOpen, ShieldCheck, Megaphone, Globe, HardHat,
+  CalendarDays, Clock, Target, BookOpen, ShieldCheck, Megaphone, Globe, HardHat,
 } from 'lucide-react';
 
 /* The sidebar's menu, in the design's order, mapped onto the app's routes.
@@ -34,9 +34,11 @@ export const MAIN = [
   { key: 'kalender', to: '/schedule', icon: CalendarDays, label: 'side_calendar', match: (p) => p.startsWith('/schedule') },
 ];
 
-/* An employee's own work: the only entry of a worker, one more for the office. */
+/* An employee's own work: all there is for a worker, two more for the office. */
 export const STAFF_NAV = [
-  { key: 'meine-arbeit', to: '/meine-arbeit', icon: HardHat, label: 'b5st_my_work', match: (p) => p.startsWith('/meine-arbeit') },
+  { key: 'meine-arbeit', to: '/meine-arbeit', icon: HardHat, label: 'b5st_my_work',
+    match: (p) => p.startsWith('/meine-arbeit') && p !== '/meine-arbeit/zeiten' },
+  { key: 'meine-zeiten', to: '/meine-arbeit/zeiten', icon: Clock, label: 'b5wo_times', match: (p) => p === '/meine-arbeit/zeiten' },
 ];
 
 export const OWNER = [
@@ -49,6 +51,7 @@ export const OWNER = [
 
 /* Page titles for the top bar, for the pages that are not in the menu. */
 export const EXTRA_TITLES = [
+  { match: (p) => p === '/meine-arbeit/zeiten', label: 'b5wo_times' },
   { match: (p) => p.startsWith('/meine-arbeit'), to: '/meine-arbeit', label: 'b5st_my_work' },
   { match: (p) => p.startsWith('/mein-konto'), label: 'b5st_account' },
   { match: (p) => p.startsWith('/settings'), label: 'side_settings' },
