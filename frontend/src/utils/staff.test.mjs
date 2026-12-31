@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   addDays, afterSignIn, areaOf, assignmentTimes, crewOf, dayCrew, homeFor, hoursByPerson, hoursLabel,
-  intervalOf, isBusinessOwner, isOfficeWork, matchesPerson, mayOpen, momentOf, mondayOf, onDay,
+  intervalOf, isBusinessOwner, isOfficeWork, matchesPerson, mayOpen, momentOf, mondayOf, onDay, placeOf,
 } from './staff.js';
 
 const owner = { role: 'tradesperson' };
@@ -152,8 +152,8 @@ test('hours', () => {
 
 test("an employee's job has an address and a route", async () => {
   const { jobAddress, routeHref } = await import('./maps.js');
-  const place = S.placeOf({ address: 'Musterweg 1', postal_code: '1010', city: 'Wien', lat: null, lng: null });
+  const place = placeOf({ address: 'Musterweg 1', postal_code: '1010', city: 'Wien', lat: null, lng: null });
   assert.equal(jobAddress(place), 'Musterweg 1, 1010 Wien');
   assert.ok(routeHref(place).includes('Musterweg'));
-  assert.equal(routeHref(S.placeOf({})), null);
+  assert.equal(routeHref(placeOf({})), null);
 });
