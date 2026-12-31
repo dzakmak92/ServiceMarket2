@@ -121,6 +121,36 @@ async def customer_accounts(pro_id: str, customer_ids: list[str], s: dict) -> di
     return known
 
 
+async def receipt_numbers(pro_id: str, expenses: list[dict]) -> dict[str, int]:
+    """expense id -> its document number, one series per business and year.
+    A receipt gets the next free number the first time an export books it and
+    keeps it: two quarters never share a number, and a receipt entered late
+    moves nobody else's. Nothing before migration 119 (the files then number
+    their own lines)."""
+    if not expenses or not await pg.fetchval("select to_regclass('fibu_receipt_numbers') is not null"):
+        return {}
+    ids = sorted({str(e["id"]) for e in expenses})
+    out: dict[str, int] = {}
+    async with pg.transaction() as con:
+        await _lock(con, pro_id)
+        known = {(str(r["expense_id"]), r["year"]): r["number"] for r in await con.fetch(
+            "select expense_id, year, number from fibu_receipt_numbers "
+            "where pro_id = $1 and expense_id = any($2::uuid[])", pro_id, ids)}
+        top = {r["year"]: r["n"] for r in await con.fetch(
+            "select year, max(number) as n from fibu_receipt_numbers where pro_id = $1 group by year", pro_id)}
+        new = []
+        for e in expenses:                      # by receipt date, as in the file
+            key = (str(e["id"]), e["expense_date"].year)
+            if key not in known:
+                known[key] = top[key[1]] = top.get(key[1], 0) + 1
+                new.append((pro_id, key[0], key[1], known[key]))
+            out[key[0]] = known[key]
+        if new:
+            await con.executemany(
+                "insert into fibu_receipt_numbers (pro_id, expense_id, year, number) values ($1, $2, $3, $4)", new)
+    return out
+
+
 async def _customers_of(pro_id: str, invoice_ids: list[str]) -> dict[str, dict]:
     """invoice id -> what the export needs beside the shared records."""
     rows = await pg.fetch(
@@ -154,8 +184,11 @@ async def build(pro_id: str, kind: str, start: date, end: date, *,
     fmt = bmd if s["system"] == "bmd" else rzl
     records = records or await books.export_records(pro_id, start, end)
     if kind == "expenses":
-        return fmt.expenses(f.expense_bookings(records["expenses"], s,
-                                               input_tax=await _input_tax(pro_id)), s)
+        rows, input_tax = records["expenses"], await _input_tax(pro_id)
+        fmt.expenses(f.expense_bookings(rows, s, input_tax=input_tax), s)
+        numbers = await receipt_numbers(pro_id, rows)
+        return fmt.expenses(f.expense_bookings(
+            [{**e, "doc_no": numbers.get(str(e["id"]))} for e in rows], s, input_tax=input_tax), s)
 
     invoices = records["invoices"] if kind in ("invoices", "customers") else []
     payments = records["payments"] if kind in ("payments", "customers") else []

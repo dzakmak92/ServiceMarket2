@@ -305,7 +305,10 @@ def expense_bookings(expenses: Iterable[dict], s: dict, *, input_tax: bool) -> l
     """Expenses as paid on their receipt date, the way the EÜR counts them.
     VAT is booked only where it can be reclaimed; otherwise the gross amount
     is the expense. The supplier has no account of its own: the app keeps
-    only a name on the receipt."""
+    only a name on the receipt.
+
+    `doc_no` is the receipt's own number (repositories/fibu_at.receipt_numbers),
+    the same in every file; without it the place in this one."""
     out, missing = [], []
     for n, e in enumerate(expenses, 1):
         money, sym = money_account(s, e.get("payment_method"), missing)
@@ -316,7 +319,7 @@ def expense_bookings(expenses: Iterable[dict], s: dict, *, input_tax: bool) -> l
         vat = _d(e["vat_amount"]) if input_tax and e.get("vat_deductible") else Decimal(0)
         if not gross:
             continue
-        out.append({**e, "n": n, "money": money, "symbol": sym,
+        out.append({**e, "n": e.get("doc_no") or n, "money": money, "symbol": sym,
                     "account": s["expense"].get(category, ""),
                     "gross": gross, "vat": vat, "net": gross - vat,
                     "rate": _d(e["vat_rate"]) if vat else Decimal(0)})

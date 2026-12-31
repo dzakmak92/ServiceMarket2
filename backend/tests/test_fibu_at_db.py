@@ -333,6 +333,23 @@ with TestClient(entry.app) as c:
     except fibu.RangeFull as exc:
         check("voll" in str(exc), "a full range is refused")
 
+    step("3b. receipt numbers")
+    c.put("/api/tax/fibu-settings", json=BASE)
+    first = {x["text"]: x["belegnr"] for x in rows(fetch(c, "expenses").content)}
+    r = c.post("/api/tax/expenses", json={"expense_date": f"{YEAR}-01-01", "gross_amount": 12, "vendor": "Nachtrag",
+                                          "category": "Material"})
+    later = {x["text"]: x["belegnr"] for x in rows(fetch(c, "expenses").content)}
+    check(len(first) == 2 and {k: later[k] for k in first} == first and len(set(later.values())) == 3,
+          f"a receipt entered late moves nobody else's number ({first} {later})")
+    c.portal.call(pg.execute, "delete from expenses where vendor = 'Nachtrag'")
+    c.post("/api/tax/expenses", json={"expense_date": f"{YEAR}-01-01", "gross_amount": 13, "vendor": "Ersatz",
+                                      "category": "Material"})
+    again = {x["text"]: x["belegnr"] for x in rows(fetch(c, "expenses").content)}
+    check(len(set(again.values()) | set(later.values())) == 4, "a deleted receipt's number is not given out again")
+    check(all(x["belegnr"] in again.values() for x in rows(fetch(c, "expenses", quarter=QUARTER).content)),
+          "the quarter's file has the numbers of the year's")
+    c.portal.call(pg.execute, "delete from expenses where vendor = 'Ersatz'")
+
     step("4. ZIP and accountant link")
     raw = c.get(f"/api/tax/exports/accountant.zip?year={YEAR}&quarter={QUARTER}").content
     z = zipfile.ZipFile(io.BytesIO(raw))
