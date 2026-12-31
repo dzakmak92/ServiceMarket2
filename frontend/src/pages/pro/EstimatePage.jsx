@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import useIsBoss from '../../hooks/useIsBoss';
 import PlanUsage from '../../components/plan/PlanUsage';
 import NumberField from '../../components/NumberField';
 import EstimateCards from './EstimateCards';
@@ -1726,6 +1727,7 @@ function CustomerBar({ customer, t, onPick }) {
 
 
 function AccuracyCard({ data, open, onToggle, onRecalibrate, calibrating }) {
+  const boss = useIsBoss();
   // Its own translator, for the same reason as its siblings above: `t` lives
   // in the default export's scope and this is not a child of it.
   const { t } = useLang();
@@ -1767,13 +1769,13 @@ function AccuracyCard({ data, open, onToggle, onRecalibrate, calibrating }) {
               entry actually fixes the figure. The endpoint existed and had no
               caller, which left the loop closed on the server and open on the
               screen. */}
-          <button type="button" onClick={onRecalibrate} disabled={calibrating}
+          {boss && <button type="button" onClick={onRecalibrate} disabled={calibrating}
                   className="btn-ghost text-xs mb-2" data-testid="estimate-recalibrate">
             {calibrating
               ? <Loader2 size={12} className="animate-spin" />
               : <RefreshCw size={12} />}
             {t('est_recalculate')}
-          </button>
+          </button>}
           {data.jobs.map((j) => (
             <div key={j.estimate_id}
                  className={`flex items-baseline justify-between gap-2 text-xs py-1

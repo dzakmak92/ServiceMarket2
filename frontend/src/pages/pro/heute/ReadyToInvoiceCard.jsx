@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Clock, Receipt } from 'lucide-react';
 import api from '../../../api/client';
+import useIsBoss from '../../../hooks/useIsBoss';
 import { cardRows } from './readiness';
 
 /**
@@ -11,18 +12,21 @@ import { cardRows } from './readiness';
  * complete invoice, each row a link to where it is fixed. The server
  * decides what is missing (GET /api/profile/pro/readiness); the card is
  * gone once nothing required is missing. A failed load draws nothing:
- * the checklist is a hint, not a gate.
+ * the checklist is a hint, not a gate. Only for the owner: office staff
+ * cannot fill in what is missing.
  */
 export default function ReadyToInvoiceCard({ t, className = '' }) {
   const [data, setData] = useState(null);
+  const boss = useIsBoss();
 
   useEffect(() => {
+    if (!boss) return undefined;
     let alive = true;
     api.get('/api/profile/pro/readiness')
       .then((r) => { if (alive) setData(r.data); })
       .catch(() => {});
     return () => { alive = false; };
-  }, []);
+  }, [boss]);
 
   const rows = cardRows(data);
   if (!rows.length) return null;

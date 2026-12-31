@@ -5,6 +5,7 @@ import NumberField from '../../components/NumberField';
 import CashRegisterNotice from '../../components/pro/CashRegisterNotice';
 import { isValidIban, lookupBankFromIban } from '../../utils/ibanBicLookup';
 import { useLang } from '../../contexts/LangContext';
+import useIsBoss from '../../hooks/useIsBoss';
 import { fmtEur, fmtDate, fmtNum } from '../../utils/money';
 import { toast } from 'sonner';
 import './rechnungen/rechnungen.css';
@@ -146,6 +147,7 @@ const editable = (l, i) => ({
 });
 
 export default function ProInvoiceEditorPage() {
+  const boss = useIsBoss();
   const { t, lang } = useLang();
   const navigate = useNavigate();
   /* One of the two: a job's invoice, or a draft that has no job. */
@@ -1227,7 +1229,8 @@ export default function ProInvoiceEditorPage() {
                   {t('proinv_bank_missing_title')}
                 </p>
                 <p className="text-xs text-ink-muted mt-1">{t('proinv_bank_missing_help')}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
+                {!boss && <p className="text-xs text-ink mt-2" data-testid="proinv-bank-ask-owner">{t('b5st_bank_owner')}</p>}
+                {boss && <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
                   <label className="text-[11px] text-ink-muted">
                     {t('proinv_bank_holder')}
                     <input className="input w-full mt-0.5" value={bankForm.holder}
@@ -1242,16 +1245,16 @@ export default function ProInvoiceEditorPage() {
                            onChange={(e) => setBankForm((f) => ({ ...f, iban: e.target.value.toUpperCase() }))}
                            data-testid="proinv-bank-iban" />
                   </label>
-                </div>
+                </div>}
                 {bankMsg && <p className="text-xs text-red-warn mt-1" role="alert">{bankMsg}</p>}
-                <div className="flex flex-wrap items-center gap-3 mt-3">
+                {boss && <div className="flex flex-wrap items-center gap-3 mt-3">
                   <button type="button" onClick={saveBank} disabled={bankBusy || !bankForm.iban.trim()}
                           className="btn-secondary text-sm" data-testid="proinv-bank-save">
                     {bankBusy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                     {t('proinv_bank_save')}
                   </button>
                   <Link to={settingsLink} className="text-xs underline text-teal">{t('proinv_bank_settings')}</Link>
-                </div>
+                </div>}
                 <label className="flex items-start gap-2 mt-3 text-xs text-ink cursor-pointer">
                   <input type="checkbox" className="mt-0.5" checked={noBankOk}
                          onChange={(e) => setNoBankOk(e.target.checked)} data-testid="proinv-bank-skip" />

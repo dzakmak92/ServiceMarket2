@@ -8,6 +8,7 @@ import { Plus, Search, X, AlertCircle, User, Download, Upload } from 'lucide-rea
 import { useWide, Btn } from './arbeit/ui';
 import { downloadFile } from '../../utils/downloadFile';
 import CustomerImport from './kunden/CustomerImport';
+import useIsBoss from '../../hooks/useIsBoss';
 import { Dialog } from './kunden/ui';
 import CustomerForm from './kunden/CustomerForm';
 import PhoneList from './kunden/PhoneList';
@@ -41,6 +42,7 @@ const MAX_PAGES = 25;
  * customer comes from GET /api/customers/figures.
  */
 export default function CustomersPage() {
+  const boss = useIsBoss();
   const { t, lang } = useLang();
   const proCountry = useProCountry();
   const wide = useWide();
@@ -190,7 +192,8 @@ export default function CustomersPage() {
     const err = await downloadFile('/api/customers/export.csv', 'kunden.csv');
     if (err) setError(err);
   };
-  const ioButtons = (
+  /* The whole customer list as a file is the owner's to take along. */
+  const ioButtons = boss && (
     <>
       <Btn type="button" onClick={exportCsv} data-testid="customer-export-btn">
         <Download size={16} aria-hidden="true" />{t('w3d_exp_btn')}
@@ -257,6 +260,7 @@ export default function CustomersPage() {
             </p>
           </div>
           <div className="flex items-center gap-2 flex-wrap justify-end">
+          {boss && <>
           <button type="button" onClick={exportCsv} className="btn-ghost text-sm" data-testid="customer-export-btn"
                   aria-label={t('w3d_exp_btn')}>
             <Download size={16} aria-hidden="true" />
@@ -265,6 +269,7 @@ export default function CustomersPage() {
                   data-testid="customer-import-btn" aria-label={t('w3d_imp_btn')}>
             <Upload size={16} aria-hidden="true" />
           </button>
+          </>}
           <button
             type="button"
             onClick={() => { setShowForm((s) => !s); setNotice(''); }}

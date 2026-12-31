@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { isStaff } from '../../utils/staff';
 import { useLang } from '../../contexts/LangContext';
 import api from '../../api/client';
 import { moneyLocale } from '../../utils/money';
@@ -119,7 +120,7 @@ export default function ProHomePage() {
             No greeting: the date is what a pro looks for first thing,
             and the profile is one tap away from here. */}
         <header className="flex items-center gap-3">
-          <Link to="/settings" data-testid="home-profile" aria-label={name || t('nav_settings')}
+          <Link to={isStaff(user) ? '/mein-konto' : '/settings'} data-testid="home-profile" aria-label={name || t('nav_settings')}
                 className="w-11 h-11 rounded-[15px] grid place-items-center text-paper font-headings font-bold text-[18px] shrink-0"
                 style={{ background: SKINS.jobs.grad, boxShadow: '0 6px 14px rgba(30,84,144,.3)' }}>
             {(name || '?').trim().charAt(0).toUpperCase()}

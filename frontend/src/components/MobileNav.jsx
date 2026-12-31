@@ -4,8 +4,9 @@ import useEscapeKey from '../hooks/useEscapeKey';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
 import { STAGES } from '../utils/workflow';
-import { BarChart3, CalendarDays, CreditCard, Home, Inbox, LayoutGrid,
-  MoreHorizontal, Plus, Settings as SettingsIcon, X } from 'lucide-react';
+import { isBusinessOwner, isOfficeWork } from '../utils/staff';
+import { BarChart3, Calculator, CalendarDays, ClipboardList, CreditCard, FileText, HardHat, Home, Inbox, Layers,
+  LayoutGrid, MoreHorizontal, Plus, Receipt, Repeat, Settings as SettingsIcon, Users, X } from 'lucide-react';
 import AppVersion from './AppVersion';
 
 /**
@@ -77,8 +78,31 @@ export default function MobileNav() {
     { to: '/billing', icon: CreditCard, label: t('nav_billing') },
   ].filter(notAStage);
 
-  const primary = user.role === 'tradesperson' ? primaryPro.filter(notAStage) : [];
-  const more = user.role === 'tradesperson' ? morePro : [];
+  /* Office staff has no Werkzeuge and no Auswertung (both are the owner's
+     figures): the calendar and the own work take their places, and the
+     sheet lists what the owner reaches through Werkzeuge. */
+  const primaryOffice = [
+    primaryPro[0],
+    { to: '/schedule', icon: CalendarDays, label: t('nav_schedule') },
+    primaryPro[2],
+    { to: '/meine-arbeit', icon: HardHat, label: t('b5st_my_work') },
+  ];
+  const moreOffice = [
+    { to: '/anfragen', icon: Inbox, label: t('side_requests') },
+    { to: '/customers', icon: Users, label: t('nav_customers') },
+    { to: '/estimate', icon: Calculator, label: t('side_calc') },
+    { to: '/quotes', icon: FileText, label: t('side_quotes') },
+    { to: '/projects?mode=simple', icon: ClipboardList, label: t('side_jobs') },
+    { to: '/projects?mode=project', icon: Layers, label: t('side_projects') },
+    { to: '/recurring', icon: Repeat, label: t('side_maintenance') },
+    { to: '/my-invoices', icon: Receipt, label: t('side_invoices') },
+    { to: '/mein-konto', icon: SettingsIcon, label: t('b5st_account') },
+  ];
+
+  const boss = isBusinessOwner(user);
+  const office = isOfficeWork(user);
+  const primary = boss ? primaryPro.filter(notAStage) : office ? primaryOffice : [];
+  const more = boss ? morePro : office ? moreOffice : [];
   /* An admin on a phone (the admin pages now keep the app chrome) has
      neither: no bar with a lone, empty "More" sheet. */
   if (!primary.length && !more.length) return null;
@@ -156,7 +180,7 @@ export default function MobileNav() {
                     key={link.to}
                     to={link.to}
                     className="flex flex-col items-center gap-1.5 p-3 rounded-[12px] bg-cream-soft hover:bg-cream-deep transition-colors"
-                    data-testid={`mobile-more-${link.to.replace(/\//g, '')}`}
+                    data-testid={`mobile-more-${link.to.replace(/[/?=]/g, '')}`}
                   >
                     <Icon size={20} className="text-teal" />
                     <span className="text-[11px] font-medium text-ink text-center leading-tight">{link.label}</span>

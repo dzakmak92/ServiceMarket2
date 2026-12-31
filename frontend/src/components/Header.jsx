@@ -5,8 +5,9 @@ import { useLang } from '../contexts/LangContext';
 import OfflineQueueBadge from './OfflineQueueBadge';
 import NotificationBell from './NotificationBell';
 import { count as queuedCount } from '../offline/queue';
+import { areaOf, isBusinessOwner, isOfficeWork, isStaff } from '../utils/staff';
 import {
-  ChevronDown, Hammer, LogOut, Settings, LayoutDashboard, MessageSquare, Globe, Check,
+  ChevronDown, Hammer, HardHat, LogOut, Settings, LayoutDashboard, MessageSquare, Globe, Check,
 } from 'lucide-react';
 
 export const LANGUAGES = [
@@ -30,10 +31,14 @@ export default function Header() {
   const [hasToolkit, setHasToolkit] = useState(false);
   const [hasTaxToolkit, setHasTaxToolkit] = useState(false);
   const [hasPmToolkit, setHasPmToolkit] = useState(false);
+  const area = areaOf(user);
+  const office = isOfficeWork(user);
+  const boss = isBusinessOwner(user);
+  const staff = isStaff(user);
 
   // Fetch pro_profile when a tradesperson signs in so we can show toolkit pages in nav.
   useEffect(() => {
-    if (user?.role !== 'tradesperson') {
+    if (!office) {
       setHasToolkit(false); setHasTaxToolkit(false); setHasPmToolkit(false); return;
     }
     let cancelled = false;
@@ -48,7 +53,7 @@ export default function Header() {
         .catch(() => { /* noop */ });
     });
     return () => { cancelled = true; };
-  }, [user?.id, user?.role]);
+  }, [user?.id, office]);
 
   // Close pop-overs on outside click
   useEffect(() => {
@@ -77,21 +82,21 @@ export default function Header() {
   // Desktop-only horizontal nav. Less-used pro links (My Quotes, My Invoices,
   // Billing) are collapsed under a "More" dropdown in DesktopHeaderMore.jsx so
   // the bar doesn't keep growing as we ship more toolkits.
-  const navLinks = user?.role === 'tradesperson'
+  const navLinks = office
     ? [
         { to: '/', label: t('nav_home') },
-        { to: '/tools', label: t('nav_tools') },
-        { to: '/dashboard', label: t('nav_dashboard') },
+        ...(boss ? [{ to: '/tools', label: t('nav_tools') }, { to: '/dashboard', label: t('nav_dashboard') }] : []),
         ...(hasPmToolkit ? [{ to: '/projects', label: t('nav_projects') }] : []),
+        ...(staff ? [{ to: '/meine-arbeit', label: t('b5st_my_work') }] : []),
       ]
-    : [];
+    : (staff ? [{ to: '/meine-arbeit', label: t('b5st_my_work') }] : []);
 
   // Customers, Quotes, lead capture, Recurring, the Estimator and the
   // Schedule are routed, working pages that appeared only in MobileNav —
   // which is `md:hidden`. On a laptop they were reachable only by typing the
   // URL, which for six of the product's core screens is the same as not
   // shipping them.
-  const moreLinks = user?.role === 'tradesperson'
+  const moreLinks = office
     ? [
         { to: '/anfragen', label: t('side_requests') },
         { to: '/leads/new', label: t('nav_capture_lead') },
@@ -100,7 +105,7 @@ export default function Header() {
         { to: '/estimate', label: t('nav_estimate') },
         ...(hasToolkit ? [{ to: '/my-invoices', label: t('nav_my_invoices') }] : []),
         ...(hasToolkit ? [{ to: '/overdue', label: t('nav_overdue') }] : []),
-        ...(hasTaxToolkit ? [{ to: '/tax', label: t('nav_tax') }] : []),
+        ...(boss && hasTaxToolkit ? [{ to: '/tax', label: t('nav_tax') }] : []),
         { to: '/recurring', label: t('nav_recurring') },
         { to: '/schedule', label: t('nav_schedule') },
         // /pro-calendar is the marketplace booking calendar. Every endpoint
@@ -108,7 +113,7 @@ export default function Header() {
         // that is not mounted, so the page loads and does nothing. Unlinked
         // rather than deleted: the route still exists, and the scheduling it
         // was meant to do is now /schedule.
-        { to: '/billing', label: t('nav_billing') },
+        ...(boss ? [{ to: '/billing', label: t('nav_billing') }] : []),
       ]
     : [];
 
@@ -186,7 +191,7 @@ export default function Header() {
             {user && (
               <>
                 <OfflineQueueBadge userId={user.id} t={t} />
-                <NotificationBell user={user} />
+                {area !== 'worker' && <NotificationBell user={user} />}
 
                 {/* User menu (avatar) — language now lives inside this dropdown */}
                 <div className="relative flex-none" ref={userMenuRef}>
@@ -208,7 +213,7 @@ export default function Header() {
                         <p className="text-sm font-bold text-ink truncate">{user.name}</p>
                         <p className="text-[11px] text-ink-muted truncate">{user.email}</p>
                         <span className="inline-block mt-1 text-[10px] font-semibold uppercase tracking-wider bg-cream-deep text-ink-soft px-2 py-0.5 rounded-full">
-                          {user.role}
+                          {staff ? t(`b5st_role_${area}`) : user.role}
                         </span>
                       </div>
 
@@ -217,12 +222,17 @@ export default function Header() {
                           <LayoutDashboard size={14} /> {t('header_admin_panel')}
                         </Link>
                       )}
-                      <Link to="/settings" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-cream-soft" data-testid="user-menu-settings">
-                        <Settings size={14} /> {t('nav_settings')}
+                      {staff && (
+                        <Link to="/meine-arbeit" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-cream-soft" data-testid="user-menu-my-work">
+                          <HardHat size={14} /> {t('b5st_my_work')}
+                        </Link>
+                      )}
+                      <Link to={staff ? '/mein-konto' : '/settings'} onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-cream-soft" data-testid="user-menu-settings">
+                        <Settings size={14} /> {t(staff ? 'b5st_account' : 'nav_settings')}
                       </Link>
-                      <Link to="/feedback" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-cream-soft" data-testid="user-menu-feedback">
+                      {!staff && <Link to="/feedback" onClick={() => setUserMenuOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-sm text-ink hover:bg-cream-soft" data-testid="user-menu-feedback">
                         <MessageSquare size={14} /> {t('nav_feedback') || 'Feedback & support'}
-                      </Link>
+                      </Link>}
 
                       {/* Language submenu */}
                       <button

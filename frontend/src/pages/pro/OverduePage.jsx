@@ -148,7 +148,7 @@ export default function OverduePage() {
 
         {/* Without an account the reminders ask for money and do not say
             where to send it. */}
-        {rows.length > 0 && pro && !pro.bank_iban && (
+        {rows.length > 0 && pro && !pro.bank_iban && !pro.has_bank_account && (
           <div className="rounded-xl mb-4 p-3.5 flex items-start gap-3" style={{ background: '#fbebcb' }}
                data-testid="overdue-no-bank">
             <AlertTriangle size={16} className="text-[#8a5a10] mt-0.5 flex-shrink-0" />

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import AdminPagination from '../../../components/admin/AdminPagination';
 import { apiBase } from '../../../api/client';
+import useIsBoss from '../../../hooks/useIsBoss';
 import { fmtEur } from '../../../utils/money';
 import { Tag, LINE, SUNK, useWide } from '../arbeit/ui';
 import { ValueStrip, Seg, LevelDots, SBtn, STRONG } from './ui';
@@ -38,6 +39,7 @@ export const nInv = (t, n) => t(n === 1 ? 'rsr_one_invoice' : 'myinv_count', { n
  * dialogs and every action; this file only lays them out.
  */
 export default function RechnungenDesk(p) {
+  const boss = useIsBoss();
   const {
     t, rows, loading, total, page, perPage, setPage, setPerPage,
     statusFilter, setStatusFilter, sourceFilter, setSourceFilter, search, setSearch,
@@ -106,14 +108,14 @@ export default function RechnungenDesk(p) {
             <h1 className="font-headings font-bold text-[28px] leading-[34px] text-ink" data-testid="rsr-title">{t('side_invoices')}</h1>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <SBtn onClick={act.exportZip} disabled={exporting} data-testid="myinv-export-all-pdf" title={t('myinv_export_all_pdf')}>
+            {boss && <SBtn onClick={act.exportZip} disabled={exporting} data-testid="myinv-export-all-pdf" title={t('myinv_export_all_pdf')}>
               {exporting ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
               {t('rsr_export_zip')}
-            </SBtn>
-            <SBtn as="a" href={`${apiBase}/api/tax/exports/revenue.csv?year=${yr}`} data-testid="rsr-revenue-csv"
+            </SBtn>}
+            {boss && <SBtn as="a" href={`${apiBase}/api/tax/exports/revenue.csv?year=${yr}`} data-testid="rsr-revenue-csv"
                   title={t('rsr_revenue_csv_hint')}>
               <FileSpreadsheet size={17} aria-hidden="true" />{t('rsr_revenue_csv', { y: yr })}
-            </SBtn>
+            </SBtn>}
             <SBtn onClick={act.newExternal} data-testid="myinv-new-external-btn" title={t('myinv_new_external')}>
               <Plus size={17} aria-hidden="true" />{t('rsr_new')}
             </SBtn>

@@ -11,7 +11,8 @@ import useEscapeKey from '../../hooks/useEscapeKey';
 import { count as queuedCount } from '../../offline/queue';
 import { APP_VERSION } from '../../utils/build';
 import { LANGUAGES } from '../Header';
-import { MAIN, OWNER, isOwner } from './navItems';
+import { MAIN, OWNER, STAFF_NAV, isOwner } from './navItems';
+import { isBusinessOwner, isOfficeWork, isStaff } from '../../utils/staff';
 import { LEADS_EVENT } from '../../pages/pro/anfragen/anfragenLogic';
 
 /* Counts come from /api/jobs/counts (one query for every tile on the home
@@ -29,7 +30,11 @@ export default function AppSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
   const owner = isOwner(user);
-  const pro = user?.role === 'tradesperson';
+  /* `pro`: whoever does the office work, the owner or office staff. The
+     settings, plan and evaluations are the owner's alone. */
+  const pro = isOfficeWork(user);
+  const boss = isBusinessOwner(user);
+  const staff = isStaff(user);
 
   const [profile, setProfile] = useState(null);
   const [counts, setCounts] = useState({});
@@ -99,8 +104,8 @@ export default function AppSidebar() {
   };
 
   const { pathname, search } = location;
-  const bizName = profile?.business_name || user?.name || '';
-  const person = profile?.contact_person || user?.name || '';
+  const bizName = profile?.business_name || user?.staff?.business_name || user?.name || '';
+  const person = (staff ? '' : profile?.contact_person) || user?.name || '';
 
   const link = (item) => {
     const Icon = item.icon;
@@ -131,7 +136,7 @@ export default function AppSidebar() {
         </span>
       </Link>
 
-      {pro && (
+      {(pro || staff) && (
         <div className="sms-biz" data-testid="side-business">
           <div className="bz">
             <span className="bav" aria-hidden="true">{initials(bizName)}</span>
@@ -140,9 +145,10 @@ export default function AppSidebar() {
               {person && person !== bizName && <small>{person}</small>}
             </span>
           </div>
-          <Link to="/settings" className={`bset ${pathname.startsWith('/settings') ? 'on' : ''}`}
-                data-testid="side-settings">
-            <Settings size={16} strokeWidth={1.75} />{t('side_settings')}
+          <Link to={staff ? '/mein-konto' : '/settings'}
+                className={`bset ${pathname.startsWith(staff ? '/mein-konto' : '/settings') ? 'on' : ''}`}
+                data-testid={staff ? 'side-account' : 'side-settings'}>
+            <Settings size={16} strokeWidth={1.75} />{t(staff ? 'b5st_account' : 'side_settings')}
             <ChevronRight size={14} className="chv" />
           </Link>
         </div>
@@ -156,6 +162,7 @@ export default function AppSidebar() {
       )}
 
       {pro && <nav className="sms-nav" aria-label={t('side_menu')}>{MAIN.map(link)}</nav>}
+      {staff && <nav className="sms-nav" aria-label={t('b5st_my_work')}>{STAFF_NAV.map(link)}</nav>}
 
       {owner && (
         <>
@@ -169,7 +176,7 @@ export default function AppSidebar() {
       <div className="sms-foot" ref={footRef}>
         {moreOpen && (
           <div className="sms-pop" role="menu" data-testid="side-more-menu">
-            {pro && (
+            {boss && (
               <>
                 <Link to="/tools" role="menuitem"><LayoutGrid size={16} />{t('side_tools')}</Link>
                 <Link to="/dashboard" role="menuitem"><BarChart3 size={16} />{t('side_reports')}</Link>
@@ -178,9 +185,9 @@ export default function AppSidebar() {
                 <Link to="/settings/anfragen-rechner" role="menuitem" data-testid="side-rechner"><AppWindow size={16} />{t('side_rechner')}</Link>
               </>
             )}
-            <Link to="/feedback" role="menuitem"><MessageSquare size={16} />{t('side_feedback')}</Link>
-            {!pro && <Link to="/settings" role="menuitem"><Settings size={16} />{t('side_settings')}</Link>}
-            <hr />
+            {!staff && <Link to="/feedback" role="menuitem"><MessageSquare size={16} />{t('side_feedback')}</Link>}
+            {!pro && !staff && <Link to="/settings" role="menuitem"><Settings size={16} />{t('side_settings')}</Link>}
+            {!staff && <hr />}
             <div className="flex items-center gap-[10px] px-[10px] h-[28px] text-[13.5px] text-[color:var(--d-ink)]">
               <Globe size={16} className="text-[color:var(--d-ink-2)]" />{t('side_language')}
             </div>

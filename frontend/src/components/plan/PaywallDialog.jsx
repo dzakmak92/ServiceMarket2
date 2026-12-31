@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Lock, X, ArrowRight } from 'lucide-react';
 import { useLang } from '../../contexts/LangContext';
 import { usePlan } from '../../contexts/PlanContext';
+import useIsBoss from '../../hooks/useIsBoss';
 import { joinNames, paywallKey, planNamesFor, requiredTitleKey, shouldShowPaywall } from '../../utils/planLogic';
 
 /* The dialog for a 402 from the plan gate (api/client.js fires
@@ -13,6 +14,7 @@ import { joinNames, paywallKey, planNamesFor, requiredTitleKey, shouldShowPaywal
 export default function PaywallDialog() {
   const { t } = useLang();
   const { plan } = usePlan();
+  const boss = useIsBoss();
   const [refusal, setRefusal] = useState(null);
   const dismissed = useRef({});
   const closeRef = useRef(null);
@@ -70,6 +72,7 @@ export default function PaywallDialog() {
           <div className="flex-1 min-w-0">
             <h2 id="paywall-title" className="font-headings font-semibold text-[18px] leading-6 text-ink">{title}</h2>
             <p className="text-[14px] leading-5 text-ink-soft mt-1.5" data-testid="paywall-text">{text}</p>
+            {!boss && <p className="text-[14px] leading-5 text-ink-soft mt-1.5">{t('b5st_plan_owner')}</p>}
           </div>
           <button type="button" ref={closeRef} onClick={close} className="p-1 rounded-lg text-ink-muted hover:text-ink"
                   aria-label={t('btn_close')} data-testid="paywall-close">
@@ -78,9 +81,11 @@ export default function PaywallDialog() {
         </div>
         <div className="mt-5 flex flex-wrap gap-2 justify-end">
           <button type="button" onClick={close} className="btn-ghost">{t('w1t_pw_later')}</button>
-          <Link to="/billing" onClick={close} className="btn-primary" data-testid="paywall-plan-link">
-            {t('w1t_choose_plan')} <ArrowRight size={15} aria-hidden="true" />
-          </Link>
+          {boss && (
+            <Link to="/billing" onClick={close} className="btn-primary" data-testid="paywall-plan-link">
+              {t('w1t_choose_plan')} <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </div>
     </div>
