@@ -49,7 +49,7 @@ async def price_index_recompute(_: dict = Depends(require_admin)):
 
 
 @router.get("/users")
-async def list_users(role: Optional[str] = Query(default=None, pattern="^(tradesperson|customer|admin)$"),
+async def list_users(role: Optional[str] = Query(default=None, pattern="^(tradesperson|customer|staff|admin)$"),
                      q: Optional[str] = None,
                      year: Optional[int] = None,
                      page: int = Query(default=1, ge=1),

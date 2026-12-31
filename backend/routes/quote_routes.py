@@ -628,7 +628,7 @@ async def _is_own_preview(request: Request, job: dict) -> bool:
     """
     from auth import get_current_user_optional
     user = await get_current_user_optional(request)
-    if not user or user.get("role") != "tradesperson":
+    if not user:
         return False
     try:
         pro_id = await require_pro_id(user)

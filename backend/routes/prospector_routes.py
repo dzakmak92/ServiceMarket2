@@ -1621,7 +1621,8 @@ async def link_account(pid: str, body: AccountIn, admin: dict = Depends(require_
     """Link an account that already exists (signed up without the invite)."""
     cur = await _load(pid)
     user = await pg.fetchrow("select id::text as id, email::text as email from users "
-                             "where email = $1 and deleted_at is null", body.email.strip().lower())
+                             "where email = $1 and deleted_at is null and role::text <> 'staff'",
+                             body.email.strip().lower())
     if not user:
         raise HTTPException(404, "No account with that e-mail")
     other = await pg.fetchval("select ref_code from prospects where user_id = $1::uuid and id <> $2::uuid",

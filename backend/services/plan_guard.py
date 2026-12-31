@@ -127,6 +127,12 @@ async def owner_is_admin(pro_id: str) -> bool:
     return is_admin(dict(u)) if u else False
 
 
+async def _unlimited(user: dict, pro_id: str) -> bool:
+    """Whether the plan limits nothing for this caller: an admin's business,
+    also when an employee of it is the one working in it."""
+    return await owner_is_admin(pro_id) if user.get("staff") else is_admin(user)
+
+
 async def count(pro_id: str, section: str) -> int:
     sql, _ = await section_sql()
     return int(await pg.fetchval(sql[section], pro_id) or 0)
@@ -161,7 +167,7 @@ async def creating(user: dict, pro_id: str, *sections: str) -> AsyncIterator[Non
     if not wanted or not await ready():
         yield
         return
-    eff = await effective_for(pro_id, is_admin(user))
+    eff = await effective_for(pro_id, await _unlimited(user, pro_id))
     counted = sorted(s for s in wanted if eff.limit(s) is not None)
     if eff.unlimited or not counted:
         for section in wanted:
@@ -207,7 +213,7 @@ async def job_section(pro_id: str, job_id: str, new_mode: Optional[str]) -> Opti
 async def require_feature(user: dict, pro_id: str, feature: str) -> None:
     if not await ready():
         return
-    eff = await effective_for(pro_id, is_admin(user))
+    eff = await effective_for(pro_id, await _unlimited(user, pro_id))
     refusal = plans.can_use(eff, feature)
     if refusal:
         raise PlanRefused(refusal)
@@ -249,8 +255,12 @@ async def enquiry_route(pro_id: str) -> tuple[str, Optional[str]]:
 # ── the central gate ───────────────────────────────────────────────────
 
 async def _caller(request: Request) -> Optional[tuple[dict, str, dict]]:
-    """(user, pro_id, plan row) of a signed-in tradesperson, else None."""
+    """(user, pro_id, plan row) of a signed-in tradesperson, or of an
+    employee with the business they work for, else None."""
     user = await get_current_user_optional(request)
+    if user and user.get("staff"):
+        row = await row_for(user["staff"]["pro_id"])
+        return (user, row["pro_id"], row) if row else None
     if not user or user.get("role") != "tradesperson":
         return None
     row = await pg.fetchrow(
@@ -276,7 +286,7 @@ async def gate(request: Request) -> None:
     if not caller:
         return          # not a business session: the route's own guard answers
     user, pro_id, row = caller
-    eff = plans.effective(state_of(row, is_admin(user)), now())
+    eff = plans.effective(state_of(row, await _unlimited(user, pro_id)), now())
     refusal = plans.can_mutate(eff, method, path)
     if refusal:
         raise PlanRefused(refusal)
