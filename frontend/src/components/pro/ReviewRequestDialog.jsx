@@ -90,7 +90,7 @@ export default function ReviewRequestDialog({ jobId, t, onClose, onAsked }) {
             <p className="text-[12.5px] text-ink-muted">{t('b5jo_rev_fair')}</p>
             <label className="grid gap-1 text-[13px] font-semibold text-ink">
               {t('b5jo_message')}
-              <textarea className="input text-[14px] leading-[20px]" rows={9} maxLength={8000} value={text}
+              <textarea className="input font-normal text-[14px] leading-[20px]" rows={9} maxLength={8000} value={text}
                         onChange={(e) => setText(e.target.value)} data-testid="review-text" />
             </label>
             <MessageShare text={text} phone={draft.phone} country={draft.country} t={t} disabled={busy}
@@ -103,7 +103,7 @@ export default function ReviewRequestDialog({ jobId, t, onClose, onAsked }) {
                   <>
                     <label className="grid gap-1 text-[13px] font-semibold text-ink">
                       {t('w2d_subject')}
-                      <input className="input text-[14px]" maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)} data-testid="review-subject" />
+                      <input className="input font-normal text-[14px]" maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)} data-testid="review-subject" />
                     </label>
                     {draft.footer && <p className="text-[12px] text-ink-muted">{t('w2d_footer_note')}</p>}
                     <label className="flex items-start gap-3 cursor-pointer text-[13px] text-ink">

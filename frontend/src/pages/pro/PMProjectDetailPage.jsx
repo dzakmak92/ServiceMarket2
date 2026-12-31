@@ -78,7 +78,13 @@ export default function PMProjectDetailPage() {
   /* `?tab=photos` on a job without tabs goes to its photo section. */
   const photosRef = useRef(null);
   const wantsPhotos = tab === 'photos' && !loading && !!project && project.mode !== 'project';
-  useEffect(() => { if (wantsPhotos) photosRef.current?.scrollIntoView(); }, [wantsPhotos]);
+  const scrolled = useRef(false);
+  /* Once the photos are there: what is above them has mostly loaded too. */
+  const toPhotos = () => {
+    if (!wantsPhotos || scrolled.current) return;
+    scrolled.current = true;
+    setTimeout(() => photosRef.current?.scrollIntoView(), 300);
+  };
 
   if (loading) return <div className="min-h-screen bg-cream flex items-center justify-center"><Loader2 size={28} className="text-teal animate-spin" /></div>;
   if (!project) return null;
@@ -136,7 +142,7 @@ export default function PMProjectDetailPage() {
           <section ref={photosRef} className="mt-6 scroll-mt-4 rounded-2xl border border-sm-border bg-paper px-3.5 py-3.5"
                    data-testid="job-photos">
             <h2 className="mb-3 text-[14px] font-semibold text-ink">{t('b5jo_photos')}</h2>
-            <JobPhotos jobId={id} status={project.status} t={t} />
+            <JobPhotos jobId={id} status={project.status} t={t} onChange={toPhotos} />
           </section>
         )}
 

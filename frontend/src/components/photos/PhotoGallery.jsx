@@ -95,7 +95,7 @@ export default function PhotoGallery({
 
   const groups = byPhase(photos);
   const open = (photos || []).find((p) => p.id === openId) || null;
-  const pickCls = 'h-11 px-4 rounded-[10px] text-[14px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer focus-within:ring-2 focus-within:ring-teal';
+  const pickCls = 'h-11 px-2 rounded-[10px] text-[14px] font-semibold inline-flex items-center justify-center gap-2 cursor-pointer focus-within:ring-2 focus-within:ring-teal';
 
   return (
     <div className="grid gap-4 min-w-0" data-testid="photo-gallery">
@@ -232,10 +232,12 @@ function LargePhoto({ p, t, showVisible, update, remove, prev, next, onGo, onCha
   const save = async (patch) => {
     if (busy) return;
     setBusy(true); setError('');
+    onChanged({ ...p, ...patch });      // shown at once, taken back on failure
     try {
       const row = await update(p, patch);
       onChanged({ ...p, ...patch, ...(row || {}) });
     } catch (e) {
+      onChanged(p);
       setError(formatError(e) || t('b5jo_save_failed'));
     } finally { setBusy(false); }
   };
@@ -272,7 +274,7 @@ function LargePhoto({ p, t, showVisible, update, remove, prev, next, onGo, onCha
               <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); if (captionChanged) save({ caption: caption.trim() || null }); }}>
                 <label className="grid gap-1 min-w-0 flex-1 text-[13px] font-semibold text-ink-muted">
                   {t('b5jo_caption')}
-                  <input className="input text-[15px]" value={caption} maxLength={300} onChange={(e) => setCaption(e.target.value)} data-testid="photo-caption" />
+                  <input className="input text-[15px] font-normal" value={caption} maxLength={300} onChange={(e) => setCaption(e.target.value)} data-testid="photo-caption" />
                 </label>
                 <button type="submit" className="btn-secondary h-11 px-4 text-[14px]" disabled={busy || !captionChanged} data-testid="photo-caption-save">{t('b5jo_save')}</button>
               </form>

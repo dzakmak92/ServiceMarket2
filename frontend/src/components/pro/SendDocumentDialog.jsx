@@ -29,7 +29,8 @@ const TONE = {
  * level (a reminder's Mahnstufe, optional), onClose, onSent(answer).
  */
 export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent }) {
-  const { panel, dialogProps } = useSheetModal(true, onClose, { label: t('w2d_title') });
+  const title = t(kind === 'visit' ? 'b5jo_visit_write' : 'w2d_title');
+  const { panel, dialogProps } = useSheetModal(true, onClose, { label: title });
   const [draft, setDraft] = useState(null);
   const [state, setState] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -90,7 +91,7 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
       <div ref={panel} className="w-full max-w-[560px] max-h-[92vh] overflow-y-auto rounded-[14px] bg-paper border border-sm-border shadow-xl p-4">
         <div className="flex items-start gap-2 mb-3">
           <div className="min-w-0 flex-1">
-            <h2 className="font-headings font-bold text-[17px] leading-snug text-ink">{t('w2d_title')}</h2>
+            <h2 className="font-headings font-bold text-[17px] leading-snug text-ink">{title}</h2>
             <p className="text-[12.5px] text-ink-muted mt-0.5 truncate">{label}</p>
           </div>
           <button type="button" onClick={onClose} aria-label={t('ui_close')}

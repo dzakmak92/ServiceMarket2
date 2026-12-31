@@ -84,7 +84,7 @@ function Accept({ jobId, t, onDone }) {
       <div className="flex items-end gap-2">
         <label className="grid gap-1 min-w-0 flex-1 text-[13px] font-semibold text-ink-muted">
           {t('b5jo_acc_name')}
-          <input className="input text-[15px]" value={name} maxLength={200} onChange={(e) => setName(e.target.value)} data-testid="review-accept-name" />
+          <input className="input font-normal text-[15px]" value={name} maxLength={200} onChange={(e) => setName(e.target.value)} data-testid="review-accept-name" />
         </label>
         <button type="submit" className="btn-secondary h-11 px-4 text-[14px]" disabled={busy || name.trim().length < 2} data-testid="review-accept-save">
           {busy ? <Loader2 size={15} className="animate-spin" /> : t('b5jo_acc_save')}
