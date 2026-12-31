@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isoDe, spanDe, stateTone, canRedraft, periodHref, noteKeys, isEarly } from './periodLogic.js';
+import { isoDe, spanDe, stateTone, canRedraft, periodHref, noteKeys, isEarly, redraftNote, redraftReady } from './periodLogic.js';
 
 test('dates and spans', () => {
   assert.equal(isoDe('2026-12-31'), '31.12.2026');
@@ -37,4 +37,20 @@ test('an early end', () => {
   assert.equal(isEarly('2027-12-31', '2027-12-31'), false);
   // Without an agreed notice there is no regular end to compare with.
   assert.equal(isEarly('2027-01-31', null), false);
+});
+
+test('a row without a live invoice says what a new draft would bill now', () => {
+  const p = (redraft, state = 'deleted') => ({ state, redraft });
+  const same = { service_start: '2026-10-01', service_end: '2026-10-10', amount: 100, changed: false, ready_on: null };
+  assert.equal(redraftNote(p(same)), null);
+  assert.equal(redraftReady(p(same)), true);
+  assert.equal(redraftNote(p({ ...same, service_end: '2026-12-31', changed: true })).key, 'b4a_redraft_now');
+  const running = { ...same, changed: true, ready_on: '2027-02-01' };
+  assert.deepEqual(redraftNote(p(running)), { key: 'b4a_redraft_later', tone: 'warn', d: '01.02.2027' });
+  assert.equal(redraftReady(p(running)), false);
+  const none = { service_start: null, service_end: null, amount: 0, changed: true, ready_on: null };
+  assert.equal(redraftNote(p(none, 'cancelled')).key, 'b4a_redraft_none');
+  assert.equal(redraftReady(p(none)), false);
+  assert.equal(redraftNote(p(null, 'issued')), null);
+  assert.equal(redraftReady(p(null, 'draft')), false);
 });

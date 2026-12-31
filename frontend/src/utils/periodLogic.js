@@ -23,6 +23,23 @@ export const stateTone = (state) => TONES[state] || 'muted';
 /** A period without a live invoice: only the user can ask for a new draft. */
 export const canRedraft = (p) => p.state === 'deleted' || p.state === 'cancelled';
 
+/**
+ * The line under a period without a live invoice: what "Neuer Entwurf" would
+ * bill now. null when it is just what the row says. `tone` warn: the contract
+ * went on or was cut since, so the row alone would mislead.
+ */
+export function redraftNote(p) {
+  const r = canRedraft(p) ? p.redraft : null;
+  if (!r) return null;
+  if (!r.service_start) return { key: 'b4a_redraft_none', tone: 'muted' };
+  if (r.ready_on) return { key: 'b4a_redraft_later', tone: 'warn', d: isoDe(r.ready_on) };
+  if (r.changed) return { key: 'b4a_redraft_now', tone: 'warn' };
+  return null;
+}
+
+/** Whether the button can do anything: something to bill, and all of it over. */
+export const redraftReady = (p) => canRedraft(p) && (!p.redraft || (!!p.redraft.service_start && !p.redraft.ready_on));
+
 /** Where a period's invoice opens. */
 export const periodHref = (p) => (p.state === 'draft' ? `/invoices/${p.invoice_id}/edit`
   : `/my-invoices?q=${encodeURIComponent(p.invoice_number || '')}`);

@@ -169,6 +169,11 @@ export default function ContractForm({
           )}
         </div>
       )}
+      {/* An earlier start takes the first agreed price along. */}
+      {edit && period && !unpriced && !changed && form.starts_on < String(contract?.starts_on || '').slice(0, 10)
+        && billsBackwards(form.starts_on, today) && (
+        <p className="text-[12.5px] text-[#7a4a10]" data-testid="contract-start-backwards">{t('b4a_backwards')}</p>
+      )}
       {period && <p className="text-[12.5px] text-ink-muted" data-testid="contract-billing-hint">{t('b4a_form_hint')}</p>}
 
       {!NO_SCHEDULE.has(form.cadence) && (

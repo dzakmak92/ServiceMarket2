@@ -8,7 +8,9 @@ draft that does not come back by itself; Storno and drafting again; no visit
 billed twice; a closed bookkeeping month; Kleinunternehmer; the plan's limit;
 the Abo's record, history, earliest end, start and end against the stored
 plan; the owner's account without a business profile; isolation between
-businesses; the export and the erasure; the nightly job. Needs a scratch
+businesses; the export and the erasure; the nightly job; and, on a fixed
+date, the ten defects an independent review found (their numbers are in the
+section titles). Needs a scratch
 database with migrations through 110:
 
     DATABASE_URL=postgresql://…/scratch python3 tests/test_period_billing_db.py
@@ -536,6 +538,263 @@ with TestClient(entry.app) as c:
           "its Abo is closed, its contracts are gone")
     r = c.portal.call(cron_jobs.run_job, "period_billing")
     check(r["ok"] and r["result"]["period_failed"] == 0, f"the next night runs clean ({r['result']})")
+
+    # ── the review's findings, on a fixed day ──────────────────────────
+    real_today, now = local_time.today, [date(2027, 1, 20)]
+    local_time.today = lambda *_a, **_k: now[0]
+    g_mail, d_mail, e_mail = register(c, "gamma"), register(c, "delta"), register(c, "epsilon")
+    G, D = As(c, g_mail), As(c, d_mail)
+    g_pro, d_pro, e_pro = pro_of(g_mail), pro_of(d_mail), pro_of(e_mail)
+    for x in (g_pro, d_pro, e_pro):
+        ex("update pro_profiles set plan = 'team', plan_status = 'active', vat_id = 'ATU12345678', "
+           "bank_iban = 'AT611904300234573201' where id = $1", x)
+    g_cust, d_cust = customer(G, "Hausverwaltung"), customer(D, "Kanzlei")
+
+    def made(**over):
+        r = contract(G, g_cust, **{"price_per_month": 310, **over})
+        assert r.status_code == 201, detail(r)
+        return r.json()["id"]
+
+    def patch(k, **b):
+        return G.patch(f"/api/recurring/{k}", json=b)
+
+    def night():
+        return c.portal.call(billing.run_due)
+
+    def spans(k, key="periods"):
+        return [(p["service_start"], p["service_end"], p["amount"], *([p["state"]] if key == "periods" else []))
+                for p in bill(G, k)[key]]
+
+    def terms(k):
+        return [(t["valid_from"], t["billing"], t["price_month"], t["paused"]) for t in bill(G, k)["terms"]]
+
+    def drop(k, i=0):
+        G.delete(f"/api/invoices/{bill(G, k)['periods'][i]['invoice_id']}")
+        return bill(G, k)["periods"][i]
+
+    print("\n── 1 · an earlier start takes the first price along ──")
+    k = made(title="R1", starts_on="2027-02-01")
+    r = patch(k, starts_on="2026-12-01")
+    check(r.status_code == 200 and terms(k) == [("2026-12-01", "monthly", 310, False)]
+          and spans(k, "due") == [("2026-12-01", "2026-12-31", 310)], f"December is due now ({detail(r)[:80]})")
+    check(patch(k, starts_on="2027-02-01").status_code == 200 and not spans(k, "due"), "and back again")
+    check(patch(k, starts_on="2001-01-01").status_code == 422, "a slip in the year is refused, nothing moves")
+    k = made(title="R1b", starts_on="2026-12-15")
+    night()
+    r = patch(k, starts_on="2026-12-01")
+    check(r.status_code == 409 and "Entwurf löschen" in detail(r)
+          and terms(k)[0][0] == "2026-12-15", f"not before a first month already billed in part ({detail(r)})")
+    check(patch(k, starts_on="2026-11-30").status_code == 409, "nor over it")
+    drop(k)
+    r = patch(k, starts_on="2026-12-01")
+    note = bill(G, k)["periods"][0]["redraft"]
+    check(r.status_code == 200 and note["changed"] and note["amount"] == 310,
+          "with its draft deleted it can, and the row says what a new one bills")
+    k = made(title="R1c", starts_on="2026-12-01")
+    night()
+    r = patch(k, starts_on="2026-11-10")
+    check(r.status_code == 200 and spans(k, "due") == [("2026-11-10", "2026-11-30", 217)],
+          "before a month billed in full it can: only the added days are due")
+    k = made(title="R1d", starts_on="2026-10-01", billing_from="2027-01-01")
+    check(patch(k, starts_on="2026-09-01").status_code == 200 and not spans(k, "due"),
+          "months agreed as not billed stay so")
+
+    print("\n── 2 · a noted price from another day ──")
+    k = made(title="R2", starts_on="2027-01-01")
+    patch(k, price_per_month=400, billing_from="2027-04-01")
+    r = patch(k, price_per_month=400, billing_from="2027-02-01")
+    check(r.status_code == 200 and [t[0] for t in terms(k)] == ["2027-01-01", "2027-02-01"]
+          and terms(k)[1][2] == 400, f"brought forward ({terms(k)})")
+    r = patch(k, price_per_month=400, billing_from="2027-05-01")
+    check(r.status_code == 200 and [t[0] for t in terms(k)] == ["2027-01-01", "2027-05-01"], "or put off")
+    r = patch(k, billing="monthly", price_per_month=400)
+    check(r.status_code == 200 and len(terms(k)) == 2, "the form saved without a day changes nothing")
+    now[0] = date(2027, 6, 10)
+    r = patch(k, price_per_month=400, billing_from="2027-04-01")
+    check(r.status_code == 409 and "01.05.2027" in detail(r), f"once in force it cannot move back ({detail(r)})")
+    check(patch(k, price_per_month=400, billing_from="2027-08-01").status_code == 200 and len(terms(k)) == 2,
+          "and what holds already needs no new entry")
+    now[0] = date(2027, 1, 20)
+
+    print("\n── 3 · inactive days are never billed ──")
+    k = made(title="R3", starts_on="2026-10-01", ends_on="2026-11-30")
+    night()
+    check(patch(k, active=False).status_code == 200, "set inactive after its end")
+    now[0] = date(2027, 2, 3)
+    r = patch(k, ends_on=None)
+    night()
+    check(r.status_code == 200 and len(spans(k)) == 2 and not spans(k, "due") and bill(G, k)["next"] is None,
+          f"the end cleared: still nothing for the days since ({detail(r)[:60]}, {spans(k)})")
+    now[0] = date(2027, 2, 15)
+    patch(k, active=True)
+    now[0] = date(2027, 3, 1)
+    check(spans(k, "due") == [("2027-02-15", "2027-02-28", 155)], "running again: from that day")
+    now[0] = date(2027, 1, 20)
+    k = made(title="R3b", starts_on="2026-10-01", ends_on="2026-11-30")
+    night()
+    patch(k, active=False, ends_on=None)
+    check(not spans(k, "due") and bill(G, k)["next"] is None, "both in one step: the same")
+    k = made(title="R3c", starts_on="2026-10-01", ends_on="2026-11-30")
+    night()
+    patch(k, active=False)
+    patch(k, active=True)
+    patch(k, ends_on=None)
+    check(spans(k, "due") == [] and bill(G, k)["next"]["service_start"] == "2027-01-20",
+          "resumed before it was reopened: from the day it was resumed")
+
+    print("\n── 4 · no draft for days that are not over ──")
+    k = made(title="R4", starts_on="2027-01-01", ends_on="2027-01-10")
+    night()
+    pid = drop(k)["id"]
+    patch(k, ends_on=None)
+    again = f"/api/recurring/{k}/billing/periods/{pid}/redraft"
+    r = G.post(again)
+    check(r.status_code == 409 and "01.02.2027" in detail(r), f"refused, with the day it can ({detail(r)})")
+    check(bill(G, k)["periods"][0]["redraft"]["ready_on"] == "2027-02-01", "the row says so too")
+    check(patch(k, active=False).status_code == 200, "a pause meanwhile")
+    now[0] = date(2027, 2, 1)
+    r = G.post(again)
+    check(r.status_code == 201 and spans(k)[0][:3] == ("2027-01-01", "2027-01-19", 190),
+          f"the draft leaves the paused days out ({spans(k)})")
+    now[0] = date(2027, 1, 20)
+    k = made(title="R4b", starts_on="2027-01-01")
+    iid = c.portal.call(billing.invoices.create_draft, g_pro)["id"]
+    ex("insert into billing_periods (pro_id, recurring_contract_id, period_start, period_end, service_start, "
+       "service_end, amount_net, invoice_id) values ($1, $2, '2027-01-01', '2027-01-31', '2027-01-01', "
+       "'2027-01-31', 310, $3)", g_pro, k, iid)
+    r = patch(k, active=False)
+    check(r.status_code == 409 and "Entwurf löschen" in detail(r)
+          and G.get(f"/api/recurring/{k}").json()["active"], f"a pause under a live draft is not silent ({detail(r)})")
+
+    print("\n── 5 · taking a noted change back bills no visit twice ──")
+    k = made(title="R5", starts_on="2027-01-22", price_per_visit=90)
+    patch(k, billing="per_visit", billing_from="2027-02-01")
+    job = next(x for x in G.get(f"/api/recurring/{k}/visits").json()["visits"] if x["visit_date"] == "2027-02-22")
+    G.patch(f"/api/jobs/{job['id']}/status", json={"status": "in_progress"})
+    check(G.post(f"/api/jobs/{job['id']}/complete").json()["invoice"] is not None, "a February visit has its invoice")
+    tid = bill(G, k)["terms"][1]["id"]
+    r = G.delete(f"/api/recurring/{k}/billing/terms/{tid}")
+    check(r.status_code == 409 and "22.02.2027" in detail(r) and "zweimal" in detail(r) and len(terms(k)) == 2,
+          f"back to monthly over it: refused ({detail(r)})")
+    r = patch(k, billing="monthly", price_per_month=310, billing_from="2027-02-01")
+    check(r.status_code == 409 and "22.02.2027" in detail(r), "nor by a new agreement")
+
+    print("\n── 6 · a cut period whose contract went on ──")
+    k = made(title="R6", billing="quarterly", starts_on="2026-10-01", ends_on="2026-10-10")
+    night()
+    row = drop(k)
+    check(row["redraft"]["changed"] is False and row["redraft"]["amount"] == 100, "unchanged: nothing to add")
+    patch(k, ends_on=None)
+    row = bill(G, k)["periods"][0]
+    check(row["amount"] == 100 and row["redraft"] == {
+        "service_start": "2026-10-01", "service_end": "2026-12-31", "amount": 930.0, "changed": True,
+        "ready_on": None}, f"the row shows what a new draft bills now ({row['redraft']})")
+    r = G.post(f"/api/recurring/{k}/billing/periods/{row['id']}/redraft")
+    check(r.status_code == 201 and r.json()["amount"] == 930 and spans(k)[0][:3] == ("2026-10-01", "2026-12-31", 930)
+          and bill(G, k)["periods"][0]["redraft"] is None, "and it bills just that")
+    G.post(f"/api/invoices/{r.json()['invoice_id']}/issue", json={})
+    G.post(f"/api/invoices/{r.json()['invoice_id']}/storno", json={"reason": "falsch"})
+    row = bill(G, k)["periods"][0]
+    check(row["state"] == "cancelled" and row["redraft"]["amount"] == 930, "after a Storno as well")
+
+    print("\n── 7 · no agreement in the year 9999 ──")
+    k = made(title="R7", starts_on="2026-12-01")
+    r = patch(k, price_per_month=400, billing_from="9999-12-01")
+    check(r.status_code == 422 and "24 Monate" in detail(r) and len(terms(k)) == 1, f"refused ({detail(r)})")
+    check(contract(G, g_cust, starts_on="9999-12-01").status_code == 422, "nor a contract that starts there")
+    aurl = f"/api/admin/plans/{d_pro}/abo"
+    abody = {"plan": "team", "price_month": 50, "billing": "monthly", "starts_on": "2026-12-01",
+             "billing_from": "2026-12-01", "notice_months": 1}
+    check(ADM.post(aurl, json={**abody, "starts_on": "9999-12-01"}).status_code == 422
+          and ADM.post(aurl, json={**abody, "billing_from": "9999-12-01"}).status_code == 422,
+          "an Abo neither")
+    check(ADM.post(aurl, json=abody).status_code == 201, "a normal one is recorded")
+    check(ADM.post(aurl + "/terms", json={"plan": "solo", "price_month": 1, "billing": "monthly",
+                                          "valid_from": "9999-12-01"}).status_code == 422
+          and ADM.patch(aurl, json={"billing_from": "9999-12-01"}).status_code == 422
+          and ADM.post(aurl + "/cancel", json={"cancelled_on": "9999-12-01",
+                                               "ends_on": "9999-12-31"}).status_code == 422,
+          "nor a change or cancellation of it")
+    ex("insert into billing_terms (recurring_contract_id, valid_from, billing, price_month) "
+       "values ($1, '9999-12-01', 'monthly', 1)", k)
+    r = G.get(f"/api/recurring/{k}/billing")
+    check(r.status_code == 200 and len(r.json()["due"]) == 1, "a stray row in the table does not break the page")
+    rep = night()
+    check(rep["period_failed"] == 0 and spans(k)[0][:3] == ("2026-12-01", "2026-12-31", 310), f"nor the night ({rep})")
+
+    print("\n── 8 · the invoicing account needs a confirmed address ──")
+    ex("update users set is_email_verified = false where email = $1", o_mail)
+    r = ADM.get(aurl).json()
+    check(c.portal.call(abo.issuer_id) is None and not c.portal.call(abo.issuer_small_business)
+          and r["issuer"]["missing"][0]["code"] == "profile" and "bestätigt" in r["issuer"]["missing"][0]["de"]
+          and r["issuer"]["name"] is None and ADM.post(aurl + "/drafts").status_code == 409,
+          f"unconfirmed: it invoices nothing, and the screen says why ({r['issuer']})")
+    check(ADM.post(f"/api/admin/plans/{o_pro}/abo", json=abody).status_code == 409, "still no Abo with oneself")
+    ex("update users set is_email_verified = true where email = $1", o_mail)
+    check(c.portal.call(abo.issuer_id) == o_pro, "confirmed: it does")
+
+    print("\n── 9 · a typed UID alone finds no customer ──")
+    O.post("/api/customers", json={"type": "business", "name": "Fremd", "company_name": "Fremde GmbH",
+                                   "vat_id": "ATU99999999", "email": "office@fremd.example.com",
+                                   "address": "Gasse 9", "postal_code": "1010", "city": "Wien"})
+    own_mail = O.post("/api/customers", json={
+        "type": "business", "name": "Epsilon", "company_name": "Epsilon alt", "vat_id": "ATU 88888888",
+        "email": e_mail.upper(), "address": "Gasse 8", "postal_code": "1010", "city": "Wien"}).json()
+    own_mail = (own_mail.get("customer") or own_mail)["id"]
+    ex("update pro_profiles set vat_id = 'ATU 99999999' where id = $1", d_pro)
+    ex("update users set is_email_verified = true where email = any($1::text[])", [d_mail, e_mail])
+
+    def abo_customer(pro):
+        return q1("select c.id::text as id, c.company_name from abo_subscriptions a "
+                  "join customers c on c.id = a.customer_id where a.pro_id = $1", pro)
+    # The night above drafted December: without its customer link, a month on.
+    ex("update abo_subscriptions set customer_id = null where pro_id = $1", d_pro)
+    now[0] = date(2027, 2, 1)
+    r = ADM.post(aurl + "/drafts")
+    check(r.json()["created"] == 1 and abo_customer(d_pro)["company_name"] == "Betrieb delta",
+          f"another company's UID: a new customer from the profile ({dict(abo_customer(d_pro))})")
+    ex("update pro_profiles set vat_id = 'ATU88888888' where id = $1", e_pro)
+    eurl = f"/api/admin/plans/{e_pro}/abo"
+    ADM.post(eurl, json=abody)
+    ADM.post(eurl + "/drafts")
+    check(abo_customer(e_pro)["id"] == own_mail, "UID and the confirmed login address: the stored customer")
+    now[0] = date(2027, 1, 20)
+
+    print("\n── 10 · a run cut off has told what it made ──")
+    k = made(title="R10", starts_on="2026-10-01")
+    r = contract(D, d_cust, title="R10", starts_on="2026-10-01")
+    ex("delete from notifications where kind = 'period_drafts'")
+    whole, left = billing.create_next, [4]
+
+    async def cut(*a, **kw):
+        one = await whole(*a, **kw)
+        left[0] -= bool(one)
+        if left[0] == 0:
+            raise asyncio.CancelledError
+        return one
+
+    async def cut_run():
+        try:
+            await billing.run_due()
+        except asyncio.CancelledError:
+            return "cut"
+
+    def notes():
+        return sorted(x["title"] for x in q(
+            "select n.title from notifications n join pro_profiles p on p.user_id = n.user_id "
+            "where n.kind = 'period_drafts' and p.id = any($1::uuid[])", [g_pro, d_pro]))
+    billing.create_next = cut
+    try:
+        check(c.portal.call(cut_run) == "cut", "the time runs out after four drafts")
+    finally:
+        billing.create_next = whole
+    check(notes() == ["1 neuer Rechnungsentwurf", "3 neue Rechnungsentwürfe"],
+          f"each business has one message with its count ({notes()})")
+    rep = night()
+    check(rep["period_drafts"] == 2 and len(notes()) == 3, f"the next night goes on ({rep}, {notes()})")
+    night()
+    check(len(notes()) == 3, "and with nothing new says nothing")
+    local_time.today = real_today
 
 print("\nALL PASS" if not fails else f"\n{len(fails)} FAILED:\n  " + "\n  ".join(fails))
 sys.exit(1 if fails else 0)

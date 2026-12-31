@@ -610,7 +610,8 @@ billing and answers 503 on the Abo routes.
   (ended). An unpaid invoice changes nothing; that rule is not decided.
   "Beenden" ends a running Abo the same day.
 - **Who invoices.** The business profile of the owner's admin account
-  (`OWNER_ADMIN_EMAIL`). VAT, the exemption note and the bank account come
+  (`OWNER_ADMIN_EMAIL`), and only once its e-mail address is confirmed
+  (`users.is_email_verified`), as for the admin rights. VAT, the exemption note and the bank account come
   from that profile. While it is missing or incomplete the Abo screen lists
   what is missing and no draft is made without a profile.
 - **Period billing.** Wartungsverträge can be billed monthly or quarterly
@@ -618,7 +619,8 @@ billing and answers 503 on the Abo routes.
   part of a month by the day. A unique key per contract and period
   (`billing_periods`) makes a second draft impossible, also in parallel. A
   deleted draft is not made again by itself: the contract's screen shows the
-  gap and offers "Neu erstellen". Contracts saved as monthly or quarterly
+  gap, what a new draft would bill now, and offers "Neu erstellen" once the
+  period is over. A price or start more than 24 months ahead is refused. Contracts saved as monthly or quarterly
   before 110 are not billed until a monthly price is entered.
 - **After downtime** the next run drafts everything that is due, oldest
   first. "Entwürfe jetzt erstellen" does the same for one contract.

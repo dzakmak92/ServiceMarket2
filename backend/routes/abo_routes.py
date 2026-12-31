@@ -165,7 +165,8 @@ async def _latest_id(pro_id: str) -> str:
     if not a:
         raise LookupError("Für diesen Betrieb ist kein Abo erfasst.")
     if a["invoices"]["blocked"] == "issuer":
-        raise billing.Conflict("Dem Konto des Betreibers fehlt ein Betriebsprofil. Ohne das Profil kann "
+        raise billing.Conflict("Dem Konto des Betreibers fehlt ein Betriebsprofil oder die bestätigte "
+                               "E-Mail-Adresse. Ohne beides kann "
                                "keine Abo-Rechnung erstellt werden.")
     return a["id"]
 
