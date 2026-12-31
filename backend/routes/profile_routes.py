@@ -273,8 +273,12 @@ OFFICE_FIELDS = frozenset({
 async def get_pro_profile(user: dict = Depends(get_current_user)):
     data = await _payload(await require_pro_id(user))
     if user.get("staff"):
+        bank = bool(data.get("bank_iban"))
         data = {k: v for k, v in data.items() if k in OFFICE_FIELDS}
         data["has_tax_toolkit"] = False
+        # Whether there is an account, not which: the invoice screens warn
+        # when an invoice would go out without one.
+        data["has_bank_account"] = bank
     return data
 
 

@@ -412,6 +412,7 @@ with TestClient(entry.app) as c:
     check(p["business_name"] == "Betrieb alpha" and "AT6119" not in json.dumps(p)
           and not {k for k in p if k.startswith(("bank_", "licence_", "insurance_", "datev", "plan", "stripe"))},
           "reads the business without its bank data, proofs and plan")
+    check(p["has_bank_account"] is True and "AT61" not in str(p), "is told that there is an account, not which")
     check(A("GET", "/api/profile/pro").json()["bank_iban"] == "AT611904300234573201", "the owner reads all of it")
     oj = job(O, "Vom Büro angelegt")
     check(str(val("select pro_id from jobs where id = $1::uuid", oj)) == a_pro, "creates jobs for the business")
