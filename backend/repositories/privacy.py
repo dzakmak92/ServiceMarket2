@@ -205,6 +205,12 @@ EXPORT_BY_PRO = [
                             "sent_by, status, error, provider, provider_message_id, message_id, "
                             "event_at, created_at, finished_at "
                             "from document_deliveries where pro_id = $1 order by created_at"),
+    # Migration 117: who agreed to the AI quote draft and when, and each
+    # request (its text and photos are not stored).
+    ("ai_quote_consents", "select id, user_id, version, agreed_at, withdrawn_at "
+                          "from ai_quote_consents where pro_id = $1 order by agreed_at"),
+    ("ai_quote_uses", "select id, user_id, created_at, finished_at, status, photos "
+                      "from ai_quote_uses where pro_id = $1 order by created_at"),
 ]
 
 # Never exported, whatever the table holds.
@@ -320,7 +326,7 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                 "select id from pro_profiles where user_id = $1", user_id)
             if not pro_id:
                 return
-            # Migrations 045, 099, 101 and 110 may not be applied yet; every
+            # Migrations 045, 099, 101, 110 and 117 may not be applied yet; every
             # other table is.
             optional = {"customer_decisions": "customer_decisions",
                         "lead_events": "lead_events",
@@ -328,7 +334,9 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                         "calendar_feeds": "calendar_feeds",
                         "abo": "abo_subscriptions",
                         "billing_terms": "billing_terms",
-                        "billing_periods": "billing_periods"}
+                        "billing_periods": "billing_periods",
+                        "ai_quote_consents": "ai_quote_consents",
+                        "ai_quote_uses": "ai_quote_uses"}
             present = {name: await exists(t) for name, t in optional.items()}
             for name, sql in EXPORT_BY_PRO:
                 if name in present and not present[name]:
@@ -941,6 +949,13 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                 if await con.fetchval("select to_regclass('calendar_feeds') is not null"):
                     await con.execute(
                         "delete from calendar_feeds where pro_id = $1", str(pro_id))
+                # Migration 117: the consent goes; a use stays as a bare cost
+                # without account or person, because the platform's monthly
+                # budget still has to count it.
+                if await con.fetchval("select to_regclass('ai_quote_uses') is not null"):
+                    await con.execute("delete from ai_quote_consents where pro_id = $1", str(pro_id))
+                    await con.execute("update ai_quote_uses set pro_id = null, user_id = null "
+                                      "where pro_id = $1", str(pro_id))
                 for sql in PURGE_BY_PRO:
                     await con.execute(sql, str(pro_id))
                 # The Abo ends with the account: no draft invoice for any day

@@ -107,6 +107,7 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.feedback_routes", "admin_router"),
     ("routes.notification_routes", "router"),
     ("routes.calc_routes", "router"),             # Wave E P01
+    ("routes.ai_quote_routes", "router"),         # quote draft from text and photos
     ("routes.owner_catalog_routes", "router"),
     ("routes.customer_site_routes", "router"),    # Websites (owner)
     ("routes.calculator_routes", "router"),       # Anfragen-Rechner
