@@ -23,12 +23,12 @@ Admin (require_admin; anyone else 403):
     POST /api/admin/plan-requests/{request_id}/done
 
 Every admin action and every request is written to plan_events with the
-actor's id and address. What a plan allows is services/plans.py; this
-module only reads and writes the stored plan.
+actor's id and address. What a plan allows is services/plans.py; the stored
+plan is written by services/plan_desk.py. What was agreed about it (price,
+term, end) is the Abo: routes/abo_routes.py.
 """
 from __future__ import annotations
 
-import json
 import logging
 from typing import Optional
 
@@ -39,7 +39,7 @@ from pydantic import BaseModel, Field
 from auth import ADMIN_EMAILS, get_current_user, is_admin, require_admin
 from db import pg
 from routes._pro import require_pro_id
-from services import mailer, plan_catalog, plan_guard, plans, web_leads
+from services import abo, mailer, plan_catalog, plan_desk, plan_guard, plans, web_leads
 
 logger = logging.getLogger(__name__)
 
@@ -53,13 +53,7 @@ def _iso(v):
     return v.isoformat() if v is not None else None
 
 
-async def _event(pro_id: str, actor: Optional[dict], action: str, detail: dict, con=None) -> None:
-    run = con.execute if con is not None else pg.execute
-    await run(
-        "insert into plan_events (pro_id, actor_id, actor_email, action, detail) "
-        "values ($1, $2, $3, $4, $5::jsonb)",
-        pro_id, (actor or {}).get("id"), (actor or {}).get("email"), action,
-        json.dumps(detail, default=str))
+_event = plan_desk.event
 
 
 def _state_out(row: dict, eff: plans.Effective, names: dict) -> dict:
@@ -113,7 +107,10 @@ async def my_plan(user: dict = Depends(get_current_user)):
 
 @router.get("/catalog")
 async def plan_catalogue(_: dict = Depends(get_current_user)):
-    return {"plans": await plan_catalog.items()}
+    # Whether ServiceMarket's own invoices carry VAT: a Kleinunternehmer's do
+    # not, so the page must not write "zzgl. USt" beside a price.
+    return {"plans": await plan_catalog.items(),
+            "small_business": await abo.issuer_small_business()}
 
 
 class PlanRequestIn(BaseModel):
@@ -226,6 +223,7 @@ async def admin_plans(q: Optional[str] = None,
     rows = await pg.fetch(list_sql + where + f" order by p.created_at desc limit ${len(args)}", *args)
     names = plan_catalog.names(await plan_catalog.items())
     t = plan_guard.now()
+    abos = await abo.short_states([r["pro_id"] for r in rows])
     out = []
     for r in rows:
         eff = plans.effective(plan_guard.state_of(r, is_admin(dict(r))), t)
@@ -238,22 +236,19 @@ async def admin_plans(q: Optional[str] = None,
             "open_request": r["open_request"],
             "open_request_name": names.get(r["open_request"]) if r["open_request"] else None,
             "repeat_of": r["repeat_of"],
+            "abo": abos.get(r["pro_id"]),
         })
     return {"businesses": out, "plans": [{"key": k, "name": names.get(k, k)} for k in plans.PAID_PLANS]}
 
 
 async def _locked_profile(con, pro_id: str) -> dict:
-    row = await con.fetchrow(
-        "select id::text as pro_id, plan, plan_status, trial_ends_at, plan_ended_at "
-        "from pro_profiles where id::text = $1 for update", pro_id)
+    row = await plan_desk.locked_profile(con, pro_id)
     if not row:
         raise HTTPException(404, "Betrieb nicht gefunden")
-    return dict(row)
+    return row
 
 
-def _before(row: dict) -> dict:
-    return {"plan": row["plan"], "status": row["plan_status"],
-            "trial_ends_at": _iso(row["trial_ends_at"])}
+_before = plan_desk.before
 
 
 class ActivateIn(BaseModel):
@@ -262,48 +257,17 @@ class ActivateIn(BaseModel):
 
 @admin_router.post("/plans/{pro_id}/activate")
 async def admin_activate(pro_id: str, body: ActivateIn, admin: dict = Depends(require_admin)):
-    async with pg.transaction() as con:
+    async with pg.bound_transaction() as con:
         before = await _locked_profile(con, pro_id)
-        await con.execute(
-            "update pro_profiles set plan = $2, plan_status = 'active', plan_activated_at = now(), "
-            "plan_activated_by = $3, plan_ended_at = null where id::text = $1",
-            pro_id, body.plan, admin["id"])
-        await _event(pro_id, admin, "activate", {"plan": body.plan, "before": _before(before)}, con=con)
-        # The business's open "Plan anfragen" is answered by this: closed,
-        # and recorded like a request marked done by hand.
-        req = await con.fetchrow(
-            "update plan_requests set done_at = now(), done_by = $2 "
-            "where pro_id::text = $1 and done_at is null returning id::text as id, plan",
-            pro_id, admin["id"])
-        if req:
-            await _event(pro_id, admin, "request_done",
-                         {"plan": req["plan"], "request_id": req["id"], "by": "activate"}, con=con)
-    # Activating a plan releases every held enquiry at once. The plan is
-    # active either way; one that could not be written stays held, is
-    # reported, and goes with the next activation.
-    release_failed = False
-    try:
-        released = await web_leads.release(pro_id)
-    except Exception:  # noqa: BLE001
-        logger.exception("plan activation: releasing held enquiries failed")
-        released, release_failed = 0, True
-    if released:
-        await _event(pro_id, admin, "release", {"count": released})
-    names = plan_catalog.names(await plan_catalog.items())
-    try:
-        from services.notify import notify_pro
-        text = f"Ihr Plan {names.get(body.plan, body.plan)} ist aktiv."
-        if released:
-            text += (f" {released} wartende Anfrage steht jetzt in Anfragen." if released == 1
-                     else f" {released} wartende Anfragen stehen jetzt in Anfragen.")
-        await notify_pro(pro_id, kind="plan_active", title=f"Plan {names.get(body.plan, body.plan)} aktiv",
-                         body=text, link_to="/anfragen" if released else "/billing",
-                         personal_data=False)
-    except Exception:  # noqa: BLE001 — the plan is active either way
-        logger.exception("plan activation: notification failed")
-    return {"ok": True, "plan": body.plan, "released": released,
-            "release_failed": release_failed,
-            "still_held": await web_leads.held_count(pro_id) if release_failed else 0}
+        # While an Abo runs, its plan is the plan: changing it here would be
+        # undone by the next nightly run and leave the wrong price billed.
+        agreed = await abo.current_plan(pro_id)
+        if agreed and agreed != body.plan:
+            raise HTTPException(409, "Für diesen Betrieb läuft ein Abo mit einem anderen Plan. "
+                                     "Bitte den Plan im Abo ändern.")
+        await plan_desk.activate(con, before, body.plan, admin)
+    return {"ok": True, "plan": body.plan,
+            **await plan_desk.after_activation(pro_id, body.plan, admin)}
 
 
 class ExtendIn(BaseModel):
@@ -329,13 +293,13 @@ async def admin_extend(pro_id: str, body: ExtendIn, admin: dict = Depends(requir
 
 @admin_router.post("/plans/{pro_id}/end")
 async def admin_end(pro_id: str, admin: dict = Depends(require_admin)):
-    async with pg.transaction() as con:
+    """Ends access at once. A running Abo ends today with it, so nothing is
+    invoiced for a plan that is switched off."""
+    async with pg.bound_transaction() as con:
         before = await _locked_profile(con, pro_id)
-        await con.execute(
-            "update pro_profiles set plan_status = 'ended', plan_ended_at = now() where id::text = $1",
-            pro_id)
-        await _event(pro_id, admin, "end", {"before": _before(before)}, con=con)
-    return {"ok": True}
+        ended = await abo.end_today(pro_id)
+        await plan_desk.end(con, before, admin, **({"abo_ended": ended} if ended else {}))
+    return {"ok": True, "abo_ended": bool(ended)}
 
 
 @admin_router.get("/plans/{pro_id}/events")

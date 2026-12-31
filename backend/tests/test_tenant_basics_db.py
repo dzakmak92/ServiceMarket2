@@ -3,7 +3,7 @@
   * a demo of a business that bought (linked account or stage customer) is
     not purged after its 60 days, and the owner can still open it; a plain
     prospect's expired demo is purged as before;
-  * Wartungsverträge: new monthly or quarterly billing is refused with a
+  * Wartungsverträge: monthly or quarterly billing without a price is a
     German 422, per visit works, a contract saved with monthly billing still
     reads and saves;
   * the business's logo on the quote and invoice PDFs (storage mocked: no
@@ -206,18 +206,20 @@ with TestClient(entry.app) as c:
     check(counts["new"] == 1 and counts["open"] >= 2, f"the badge counts the enquiry only ({counts})")
 
     # ── B: Wartung billing ───────────────────────────────────────────────
-    step("Wartungsverträge: monthly and quarterly billing are not offered any more")
+    step("Wartungsverträge: monthly and quarterly billing need a monthly price")
     base = {"customer_id": cust_a["id"], "title": "Gartenpflege", "cadence": "monthly",
             "starts_on": "2027-03-01"}
     for billing in ("monthly", "quarterly"):
         r = c.post("/api/recurring", json={**base, "billing": billing})
-        check(r.status_code == 422 and isinstance(detail(r), str) and "pro Termin" in detail(r),
-              f"new {billing} billing refused with a German 422 ({r.status_code} {str(detail(r))[:80]})")
+        check(r.status_code == 422 and isinstance(detail(r), str) and "Preis pro Monat" in detail(r),
+              f"new {billing} billing without a price: a German 422 ({r.status_code} {str(detail(r))[:80]})")
+        r = c.post("/api/recurring", json={**base, "billing": billing, "price_per_month": 45})
+        check(r.status_code == 201 and r.json()["billing"] == billing, f"with one it works ({r.status_code})")
     r = c.post("/api/recurring", json={**base, "billing": "per_visit"})
     check(r.status_code == 201 and r.json()["billing"] == "per_visit", f"per visit works ({r.status_code})")
     per_visit = str(r.json()["id"])
     r = c.patch(f"/api/recurring/{per_visit}", json={"billing": "quarterly"})
-    check(r.status_code == 422, f"switching to quarterly is refused ({r.status_code})")
+    check(r.status_code == 422, f"switching to quarterly without a price is refused ({r.status_code})")
     legacy = q1("insert into recurring_contracts (pro_id, customer_id, title, cadence, billing, starts_on) "
                 "values ($1, $2, 'Hausbetreuung alt', 'monthly', 'monthly', '2026-01-01') "
                 "returning id::text as id", pro_a, cust_a["id"])["id"]
@@ -229,8 +231,9 @@ with TestClient(entry.app) as c:
     r = c.patch(f"/api/recurring/{legacy}", json={"title": "Hausbetreuung", "billing": "monthly"})
     check(r.status_code == 200 and r.json()["billing"] == "monthly",
           f"and saves unchanged from the edit form ({r.status_code} {str(detail(r))[:80]})")
-    r = c.patch(f"/api/recurring/{legacy}", json={"billing": "per_visit"})
-    check(r.status_code == 200 and r.json()["billing"] == "per_visit", "and may move to per visit")
+    r = c.patch(f"/api/recurring/{legacy}", json={"billing": "per_visit", "billing_from": "2027-01-01"})
+    check(r.status_code == 200 and r.json()["billing"] == "per_visit",
+          f"and may move to per visit ({r.status_code} {str(detail(r))[:80]})")
 
     # ── D: the logo on the documents ─────────────────────────────────────
     step("logo on the quote and invoice PDFs")

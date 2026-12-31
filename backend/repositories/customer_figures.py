@@ -216,7 +216,7 @@ async def activity(pro_id: str, customer_id: str) -> dict:
             group by 1 order by 1""", pro_id, customer_id)
     contracts = await pg.fetch(
         """select c.id, c.title, c.cadence, c.active, c.starts_on, c.ends_on, c.price_per_visit,
-                  c.created_at,
+                  c.billing, c.created_at,
                   (select min(j.visit_date) from jobs j
                     where j.recurring_contract_id = c.id and j.deleted_at is null
                       and j.visit_date >= current_date

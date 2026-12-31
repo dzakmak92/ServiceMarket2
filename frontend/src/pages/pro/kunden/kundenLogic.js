@@ -240,7 +240,7 @@ export function buildFile({ jobs = [], invoices = [], quotes = [], payments = []
   }
   for (const c of contracts) {
     ev.push({ id: `c-${c.id}`, kind: 'war', contract: true, date: at(c.starts_on, c.created_at), title: c.title,
-      cadence: c.cadence, amount: num(c.price_per_visit) || null,
+      cadence: c.cadence, amount: (c.billing && c.billing !== 'per_visit') ? null : num(c.price_per_visit) || null,
       tag: c.active ? ['ok', 'active'] : ['muted', 'ended'], tagKind: 'rsc', href: '/recurring' });
   }
   return ev.filter((e) => e.date).sort((a, b) => b.date - a.date);

@@ -3,10 +3,9 @@ import { Loader2, X } from 'lucide-react';
 import NumberField from '../../../components/NumberField';
 import { fmtEur } from '../../../utils/money';
 import { LINE } from '../arbeit/ui';
-import { CADENCES, EVERY_N, NEEDS_WEEKDAY, NO_SCHEDULE } from './wartungLogic';
-
-// Billing a contract may still carry from before, but cannot newly take.
-const PERIOD_BILLING = new Set(['monthly', 'quarterly']);
+import {
+  CADENCES, EVERY_N, NEEDS_WEEKDAY, NO_SCHEDULE, billingChanged, billingFromDefault, billsBackwards, isPeriod,
+} from './wartungLogic';
 
 // Visit lengths offered in the form; the calendar snaps to quarter hours.
 export const DURATIONS = [30, 45, 60, 90, 120, 180, 240];
@@ -20,9 +19,15 @@ const input = 'sm-input w-full text-[14px] h-10';
  * customer is fixed (the API does not move a contract to another customer).
  */
 export default function ContractForm({
-  t, mode = 'new', form, set, customers, suggestion, saving, onSubmit, onCancel, weekdays,
+  t, mode = 'new', form, set, customers, suggestion, saving, onSubmit, onCancel, weekdays, contract = null,
 }) {
   const edit = mode === 'edit';
+  const today = new Date();
+  const period = isPeriod(form.billing);
+  // Saved by month or quarter before a monthly price existed.
+  const unpriced = edit && isPeriod(contract?.billing) && contract?.price_per_month == null;
+  const changed = billingChanged(form, edit ? contract : null);
+  const from = form.billing_from || billingFromDefault(form, edit ? contract : null, today);
   return (
     <form onSubmit={onSubmit} className="bg-paper rounded-xl p-4 sm:p-5 grid gap-3.5 min-w-0"
           style={{ border: `1px solid ${LINE}` }} data-testid="contract-form">
@@ -123,30 +128,48 @@ export default function ContractForm({
       )}
 
       <div className="grid grid-cols-2 gap-3">
-        {/* A text field, not type="number": Chromium refuses the comma
-            keystroke, so a pro typing "82,50" produced 8250. */}
-        <label className={label}>
-          {t('price_per_visit_net')}
-          <NumberField className={input} min={0} value={form.price_per_visit === '' ? null : Number(form.price_per_visit)}
-                       onChange={(n) => set('price_per_visit', n == null ? '' : n)}
-                       placeholder="€ 0,00" data-testid="contract-price" />
-        </label>
         <label className={label}>
           {t('rsw_f_billing')}
           <select className={input} value={form.billing} onChange={(e) => set('billing', e.target.value)}
                   data-testid="contract-billing">
-            <option value="per_visit">{t('billing_per_visit') || 'pro Termin'}</option>
-            {/* Monthly and quarterly are not offered: nothing draws up a
-                period invoice yet. A contract saved with one keeps showing it. */}
-            {PERIOD_BILLING.has(form.billing) && (
-              <option value={form.billing}>{t(`billing_${form.billing}`)}</option>
-            )}
+            {['per_visit', 'monthly', 'quarterly'].map((b) => <option key={b} value={b}>{t(`billing_${b}`)}</option>)}
           </select>
         </label>
+        {/* A text field, not type="number": Chromium refuses the comma
+            keystroke, so a pro typing "82,50" produced 8250. */}
+        {period ? (
+          <label className={label}>
+            {t('b4a_price_month_net')} {!unpriced && '*'}
+            <NumberField className={input} min={0} required={!unpriced}
+                         value={form.price_per_month === '' ? null : Number(form.price_per_month)}
+                         onChange={(n) => set('price_per_month', n == null ? '' : n)}
+                         placeholder="€ 0,00" data-testid="contract-price-month" />
+          </label>
+        ) : (
+          <label className={label}>
+            {t('price_per_visit_net')}
+            <NumberField className={input} min={0} value={form.price_per_visit === '' ? null : Number(form.price_per_visit)}
+                         onChange={(n) => set('price_per_visit', n == null ? '' : n)}
+                         placeholder="€ 0,00" data-testid="contract-price" />
+          </label>
+        )}
       </div>
-      {PERIOD_BILLING.has(form.billing) && (
-        <p className="text-[12.5px] text-ink-muted" data-testid="contract-billing-legacy">{t('w1b_billing_legacy')}</p>
+      {period && unpriced && form.price_per_month === '' && (
+        <p className="text-[12.5px] text-[#7a4a10]" data-testid="contract-billing-unpriced">{t('b4a_unpriced')}</p>
       )}
+      {changed && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label className={label}>
+            {t('b4a_billing_from')} *
+            <input className={input} type="date" required min={form.starts_on || undefined} value={from}
+                   onChange={(e) => set('billing_from', e.target.value)} data-testid="contract-billing-from" />
+          </label>
+          {period && billsBackwards(from, today) && (
+            <p className="text-[12.5px] text-[#7a4a10] self-end" data-testid="contract-billing-backwards">{t('b4a_backwards')}</p>
+          )}
+        </div>
+      )}
+      {period && <p className="text-[12.5px] text-ink-muted" data-testid="contract-billing-hint">{t('b4a_form_hint')}</p>}
 
       {!NO_SCHEDULE.has(form.cadence) && (
         <div className="grid grid-cols-2 gap-3">
@@ -201,7 +224,8 @@ export default function ContractForm({
           {t('cancel') || 'Abbrechen'}
         </button>
         <button type="submit" className="h-10 px-4 rounded-[10px] text-[14px] font-semibold bg-teal text-paper hover:bg-teal-deep disabled:opacity-60 inline-flex items-center gap-2"
-                disabled={saving || !form.customer_id || !form.title.trim()}
+                disabled={saving || !form.customer_id || !form.title.trim()
+                  || (period && !unpriced && form.price_per_month === '')}
                 data-testid="contract-save">
           {saving && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
           {edit ? t('rsw_save_changes') : (t('create_contract') || 'Vertrag anlegen')}

@@ -11,7 +11,9 @@ import hmac
 import json
 import logging
 import os
+from contextlib import asynccontextmanager
 from datetime import date, time, timedelta
+from decimal import Decimal
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -20,9 +22,10 @@ from pydantic import BaseModel, Field
 
 from auth import get_current_user
 from db import pg
+from repositories import period_billing
 from repositories import recurring as repo
 from services import plan_guard
-from routes._pro import require_pro_id
+from routes._pro import require_pro_id, user_uuid
 from services import estimator, local_time
 
 router = APIRouter(prefix="/recurring", tags=["recurring"])
@@ -32,14 +35,13 @@ router = APIRouter(prefix="/recurring", tags=["recurring"])
 CADENCE = ("^(weekly|fortnightly|monthly|quarterly|seasonal|on_demand"
            "|yearly|every_n_months)$")
 BILLING = "^(per_visit|monthly|quarterly)$"
-# Monthly and quarterly billing are still read (contracts saved with them keep
-# showing and their visits are not billed one by one), but nothing draws up a
-# period invoice yet, so a contract cannot newly take them: it would silently
-# never be billed.
+# Monthly and quarterly need a price per month and a day from which it counts;
+# repositories/period_billing.py drafts their invoices (migration 110). A
+# contract saved with them before that has no monthly price: it is still read,
+# and nothing is billed for it until a price is entered.
 PERIOD_BILLING = ("monthly", "quarterly")
-PERIOD_BILLING_REFUSED = ("Monatliche oder quartalsweise Abrechnung ist für Wartungsverträge "
-                          "derzeit nicht verfügbar, weil ServiceMarket diese Rechnungen nicht "
-                          "automatisch erstellt. Bitte „pro Termin“ wählen.")
+PERIOD_BILLING_NOT_READY = ("Monatliche oder quartalsweise Abrechnung ist noch nicht verfügbar "
+                            "(Migration 110 fehlt). Bitte „pro Termin“ wählen.")
 
 # Twelve months is the furthest a visit is worth materialising. Beyond that
 # the contract has usually changed, and a planner full of speculative visits
@@ -55,6 +57,10 @@ class ContractIn(BaseModel):
     weekday: Optional[int] = Field(default=None, ge=0, le=6)
     price_per_visit: Optional[float] = Field(default=None, ge=0)
     billing: str = Field(default="per_visit", pattern=BILLING)
+    # Monthly / quarterly billing: the net price per month (also for a
+    # quarter) and the day it counts from (default: the contract's start).
+    price_per_month: Optional[Decimal] = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+    billing_from: Optional[date] = None
     checklist: Optional[list] = None
     starts_on: date
     ends_on: Optional[date] = None
@@ -74,6 +80,8 @@ class ContractPatch(BaseModel):
     weekday: Optional[int] = Field(default=None, ge=0, le=6)
     price_per_visit: Optional[float] = Field(default=None, ge=0)
     billing: Optional[str] = Field(default=None, pattern=BILLING)
+    price_per_month: Optional[Decimal] = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+    billing_from: Optional[date] = None
     checklist: Optional[list] = None
     starts_on: Optional[date] = None
     ends_on: Optional[date] = None
@@ -82,6 +90,23 @@ class ContractPatch(BaseModel):
     visit_minutes: Optional[int] = Field(default=None, ge=15, le=720)
     interval_months: Optional[int] = Field(default=None, ge=1, le=60)
     notice_terms: Optional[str] = Field(default=None, max_length=1000)
+
+
+# Kept in billing_terms, not on the contract row.
+TERM_FIELDS = {"price_per_month", "billing_from"}
+
+
+@asynccontextmanager
+async def _billing_answers():
+    """What period billing refuses, in words the form can show."""
+    try:
+        yield
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    except period_billing.Conflict as e:
+        raise HTTPException(409, str(e))
+    except ValueError as e:
+        raise HTTPException(422, str(e))
 
 
 def _check_interval(cadence: Optional[str], interval: Optional[int]) -> None:
@@ -109,10 +134,16 @@ async def create_contract(body: ContractIn, user: dict = Depends(get_current_use
         # fall on, which is rarely what was agreed.
         raise HTTPException(400, "weekly and fortnightly contracts need a weekday")
     _check_interval(body.cadence, body.interval_months)
-    if body.billing in PERIOD_BILLING:
-        raise HTTPException(422, PERIOD_BILLING_REFUSED)
-    async with plan_guard.creating(user, pro_id, "wartung"):
-        row = await repo.create(pro_id, body.model_dump(exclude_none=True))
+    if body.billing in PERIOD_BILLING and not await period_billing.ready():
+        raise HTTPException(422, PERIOD_BILLING_NOT_READY)
+    async with _billing_answers(), plan_guard.creating(user, pro_id, "wartung"), \
+            pg.bound_transaction():
+        row = await repo.create(pro_id, body.model_dump(exclude_none=True, exclude=TERM_FIELDS))
+        if body.billing in PERIOD_BILLING:
+            await period_billing.set_contract_billing(
+                str(row["id"]), billing=body.billing, price=body.price_per_month,
+                valid_from=body.billing_from, user_id=await user_uuid(user), new=True)
+            row["price_per_month"] = body.price_per_month
     # The visits exist the moment the contract does. Before, nothing appeared
     # until the pro found and pressed "generate", although the page promised
     # the appointments would arrive by themselves.
@@ -202,7 +233,7 @@ async def get_contract(contract_id: str, user: dict = Depends(get_current_user))
 async def patch_contract(contract_id: str, body: ContractPatch,
                          user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
-    patch = body.model_dump(exclude_none=True)
+    patch = body.model_dump(exclude_none=True, exclude=TERM_FIELDS)
     # ends_on / price_per_visit sent as null clear the field (the contract
     # runs on, or has no fixed price); other nulls change nothing.
     clear = tuple(f for f in ("ends_on", "price_per_visit", "notice_terms")
@@ -217,15 +248,31 @@ async def patch_contract(contract_id: str, body: ContractPatch,
     if patch.get("cadence", previous["cadence"]) in ("weekly", "fortnightly") \
             and patch.get("weekday", previous["weekday"]) is None:
         raise HTTPException(400, "weekly and fortnightly contracts need a weekday")
-    # A contract already on period billing may be saved with it unchanged
-    # (the edit form sends every field); switching to it is refused.
-    if patch.get("billing") in PERIOD_BILLING and patch["billing"] != previous.get("billing"):
-        raise HTTPException(422, PERIOD_BILLING_REFUSED)
     # A new cadence brings its own n (or none); otherwise the stored one stands.
     _check_interval(patch.get("cadence", previous["cadence"]),
                     patch.get("interval_months",
                               None if "cadence" in patch else previous.get("interval_months")))
-    row = await repo.update(pro_id, contract_id, patch, clear=clear)
+    if not await period_billing.ready():
+        if patch.get("billing") in PERIOD_BILLING and patch["billing"] != previous.get("billing"):
+            raise HTTPException(422, PERIOD_BILLING_NOT_READY)
+        row = await repo.update(pro_id, contract_id, patch, clear=clear)
+    else:
+        # The rhythm and the monthly price go to the history first, which
+        # may refuse; the contract and its billing change together or not.
+        billing = patch.pop("billing", None)
+        async with _billing_answers(), pg.bound_transaction():
+            await pg.execute("select 1 from recurring_contracts where id = $1 for update", contract_id)
+            await period_billing.check_dates("recurring", contract_id, start=starts, end=ends,
+                                             old_end=previous["ends_on"])
+            row = await repo.update(pro_id, contract_id, patch, clear=clear)
+            by = await user_uuid(user)
+            if billing or body.price_per_month is not None:
+                await period_billing.set_contract_billing(
+                    contract_id, billing=billing or previous["billing"], price=body.price_per_month,
+                    valid_from=body.billing_from, user_id=by)
+            if "active" in patch and patch["active"] != previous["active"]:
+                await period_billing.set_contract_paused(contract_id, not patch["active"], by)
+            row = await repo.get(pro_id, contract_id)
     if not row:
         raise HTTPException(404, "Contract not found")
     # A changed weekday, cadence, end date or time moves the planned visits
@@ -236,6 +283,55 @@ async def patch_contract(contract_id: str, body: ContractPatch,
         except Exception:  # noqa: BLE001 — the contract change itself is saved
             logging.getLogger(__name__).exception("visit sync failed for %s", contract_id)
     return row
+
+
+@router.get("/{contract_id}/billing")
+async def contract_billing(contract_id: str, user: dict = Depends(get_current_user)):
+    """Billing by period: the agreed rhythm and price with their history,
+    every drafted period and where its invoice stands, and what is due."""
+    pro_id = await require_pro_id(user)
+    contract = await repo.get(pro_id, contract_id)
+    if not contract:
+        raise HTTPException(404, "Contract not found")
+    if not await period_billing.ready():
+        return {"billing": contract["billing"], "terms": [], "periods": [], "due": [], "next": None}
+    return period_billing.as_json({"billing": contract["billing"],
+                                   **await period_billing.overview("recurring", contract_id)})
+
+
+async def _own(pro_id: str, contract_id: str) -> None:
+    if not await repo.get(pro_id, contract_id):
+        raise HTTPException(404, "Contract not found")
+    if not await period_billing.ready():
+        raise HTTPException(422, PERIOD_BILLING_NOT_READY)
+
+
+@router.post("/{contract_id}/billing/drafts")
+async def create_period_drafts(contract_id: str, user: dict = Depends(get_current_user)):
+    """Draft every due period now instead of waiting for the night. Pressed
+    twice it makes nothing twice."""
+    await _own(await require_pro_id(user), contract_id)
+    async with _billing_answers():
+        made = await period_billing.create_due("recurring", contract_id, user)
+    return period_billing.as_json({"created": len(made), "drafts": made})
+
+
+@router.post("/{contract_id}/billing/periods/{period_id}/redraft", status_code=201)
+async def redraft_period(contract_id: str, period_id: str, user: dict = Depends(get_current_user)):
+    """A period whose draft was deleted or whose invoice was cancelled."""
+    await _own(await require_pro_id(user), contract_id)
+    async with _billing_answers():
+        return period_billing.as_json(
+            await period_billing.redraft("recurring", contract_id, period_id, user))
+
+
+@router.delete("/{contract_id}/billing/terms/{term_id}")
+async def remove_billing_term(contract_id: str, term_id: str, user: dict = Depends(get_current_user)):
+    """Take back a price or rhythm that is not in force yet."""
+    await _own(await require_pro_id(user), contract_id)
+    async with _billing_answers():
+        await period_billing.remove_contract_term(contract_id, term_id)
+    return {"ok": True}
 
 
 @router.get("/{contract_id}/overview.pdf")
@@ -252,6 +348,8 @@ async def contract_overview_pdf(contract_id: str, user: dict = Depends(get_curre
     business = await pg.fetchrow(
         "select business_name, business_address, business_postal_code, business_city, vat_id "
         "from pro_profiles where id = $1", pro_id) or {}
+    if await period_billing.ready():
+        contract = {**contract, "price_per_month": await period_billing.price_today(contract_id)}
     from services import contract_pdf
     pdf = contract_pdf.render(contract, customer, business)
     return Response(content=pdf, media_type="application/pdf", headers={

@@ -68,8 +68,12 @@
       "schedule": "5 4 * * *"
     },
     {
-      "path": "/api/cron/error_digest",
+      "path": "/api/cron/period_billing",
       "schedule": "10 4 * * *"
+    },
+    {
+      "path": "/api/cron/error_digest",
+      "schedule": "15 4 * * *"
     }
   ],
   "rewrites": [

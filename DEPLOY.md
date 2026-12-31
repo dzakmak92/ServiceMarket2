@@ -18,7 +18,7 @@ Leave the build settings alone — `vercel.json` already declares them:
 | Build | copies `.claude/skills/hosting-manager` into `backend/skills/`, then `cd frontend && npm install && GENERATE_SOURCEMAP=false npm run build` (the CI job in `.github/workflows/build.yml` runs the same build with `CI=true`) |
 | Output | `frontend/build` |
 | Function | `api/index.py`, Python runtime, `maxDuration` 60 s, bundles `backend/**` minus `.vercelignore` |
-| Cron | one entry per job, `GET /api/cron/<job>`: daily from 03:00 UTC five minutes apart (15 entries; `campaign_tick` and `demo_build_queue` are not scheduled) — see "The nightly jobs" below |
+| Cron | one entry per job, `GET /api/cron/<job>`: daily from 03:00 UTC five minutes apart (16 entries; `campaign_tick` and `demo_build_queue` are not scheduled) — see "The nightly jobs" below |
 | Headers | security headers on every path; a Content-Security-Policy on every non-`/api` path — see "Security headers" below |
 | Region | `fra1` (Frankfurt) — EU residency, and closest to the Supabase project in `eu-west-1` |
 
@@ -115,7 +115,7 @@ sender, recipient, link in the body) is covered by
 
 ### The nightly jobs
 
-The scheduled work is seventeen jobs (`backend/services/cron_jobs.py`, `JOBS`),
+The scheduled work is eighteen jobs (`backend/services/cron_jobs.py`, `JOBS`),
 each callable on its own at `GET` or `POST /api/cron/<job>` with the same
 secret. `vercel.json` schedules each one as its own cron entry, in this
 order, so every job gets its own function call and its own 60 s instead of
@@ -143,9 +143,10 @@ few minutes, which the Hobby plan does not allow:
 | 04:00 | `prospect_retention` | deletes prospects past `PROSPECT_RETENTION_DAYS` without an answer (105); off while unset |
 | not scheduled | `demo_build_queue` | starts preview builds queued from a campaign file within the monthly build budget and the concurrency limit, and polls the running ones (105) |
 | 04:05 | `declined_enquiries` | deletes declined enquiries `DECLINED_ENQUIRY_RETENTION_DAYS` after the decline; unset, it keeps them and does nothing (104, see "Owner decisions pending") |
-| 04:10 | `error_digest` | mails errors that are new or came back since the last digest to `ERROR_ALERT_EMAIL` (each once), deletes errors not seen for 90 days (104, see "Error tracking"); last, so a job that failed tonight is in it |
+| 04:10 | `period_billing` | writes Abo starts, plan changes and agreed ends into the plans, then drafts the invoice of every due period of a Wartungsvertrag or Abo, once each; drafts only (110, see "Abo and billing by period") |
+| 04:15 | `error_digest` | mails errors that are new or came back since the last digest to `ERROR_ALERT_EMAIL` (each once), deletes errors not seen for 90 days (104, see "Error tracking"); last, so a job that failed tonight is in it |
 
-Fifteen entries, each once a day: within the Hobby plan's cron limits (at
+Sixteen entries, each once a day: within the Hobby plan's cron limits (at
 most once a day each, and not at an exact minute). The bulk preview queue
 ("Vorschauen bauen" in a campaign file) is hidden while `demo_build_queue`
 is not scheduled: on the Pro plan, add it back to `vercel.json` with
@@ -552,6 +553,37 @@ row) and the campaign file opens without the new columns.
 - **GDPR**: `account_handovers` is in the Art. 15 export; account erasure
   deletes the row and clears `pro_profiles.website`; an Art. 17 erasure of
   the prospect clears the pre-fill copied from it.
+
+## Abo and billing by period
+
+Migration **110** (`110_abo_period_billing.sql`) adds `abo_subscriptions`,
+`billing_terms` and `billing_periods` (all RLS-closed) and widens the check
+on `plan_events.action`. It changes no existing row. Code that is live
+before 110 has run bills contracts per visit as before, refuses period
+billing and answers 503 on the Abo routes.
+
+- **Abo.** Admin → Pläne → "Abo" on a business: plan, net price per month as
+  agreed (typed, never taken from the catalogue), rhythm, start, minimum
+  term (empty: none), notice (empty: open, no earliest end is shown),
+  cancellation and end. A new price or plan is a new entry; the old ones
+  stay. The business sees the same on "Plan wählen", read-only.
+- **Access stays with `pro_profiles.plan_status`.** The Abo writes into it:
+  on its start and plan changes (activated) and after its agreed end
+  (ended). An unpaid invoice changes nothing; that rule is not decided.
+  "Beenden" ends a running Abo the same day.
+- **Who invoices.** The business profile of the owner's admin account
+  (`OWNER_ADMIN_EMAIL`). VAT, the exemption note and the bank account come
+  from that profile. While it is missing or incomplete the Abo screen lists
+  what is missing and no draft is made without a profile.
+- **Period billing.** Wartungsverträge can be billed monthly or quarterly
+  again, at a net price per month. A period is drafted after it is over, a
+  part of a month by the day. A unique key per contract and period
+  (`billing_periods`) makes a second draft impossible, also in parallel. A
+  deleted draft is not made again by itself: the contract's screen shows the
+  gap and offers "Neu erstellen". Contracts saved as monthly or quarterly
+  before 110 are not billed until a monthly price is entered.
+- **After downtime** the next run drafts everything that is due, oldest
+  first. "Entwürfe jetzt erstellen" does the same for one contract.
 
 ## Outreach hardening: double opt-in, campaign sender, objection, retention
 

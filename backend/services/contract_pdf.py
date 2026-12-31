@@ -2,7 +2,8 @@
 
 Built only from what the business entered on the contract: the service
 (title and checklist), the interval, the visit time, the price per visit as
-entered (the app treats it as net, like every price it stores), billing,
+entered (the app treats it as net, like every price it stores; the price per
+month when the contract is billed by month or quarter), billing,
 start, end and the notice terms as typed. No legal text is added: where a
 field is empty the overview says "nicht angegeben". The footer says that
 this is an overview and not the contract terms.
@@ -114,12 +115,13 @@ def checklist(c: dict) -> list[str]:
 
 def rows(c: dict) -> list[tuple[str, str]]:
     """The facts, in the order they are printed: (label, value)."""
-    price = eur(c.get("price_per_visit"))
+    by_period = c.get("billing") in ("monthly", "quarterly")
+    price = eur(c.get("price_per_month" if by_period else "price_per_visit"))
     return [
         ("Leistung", c.get("title") or NOT_GIVEN),
         ("Intervall", interval(c)),
         ("Termin", visit_slot(c) or NOT_GIVEN),
-        ("Preis pro Termin", f"{price} netto" if price else NOT_GIVEN),
+        ("Preis pro Monat" if by_period else "Preis pro Termin", f"{price} netto" if price else NOT_GIVEN),
         ("Abrechnung", BILLING_DE.get(c.get("billing") or "", c.get("billing") or NOT_GIVEN)),
         ("Beginn", day(c.get("starts_on")) or NOT_GIVEN),
         # Without an end date nothing is said about the term: the real contract

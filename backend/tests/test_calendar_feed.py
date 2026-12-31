@@ -226,9 +226,9 @@ def test_contract_pdf_filename_is_ascii():
 def test_contract_rows():
     from services import contract_pdf
     r = dict(contract_pdf.rows({"title": "T", "cadence": "on_demand", "billing": "monthly",
-                                "price_per_visit": 0, "active": False}))
+                                "price_per_visit": 0, "price_per_month": 0, "active": False}))
     assert r["Intervall"] == "nach Bedarf" and r["Abrechnung"] == "monatlich"
-    assert r["Preis pro Termin"] == "0,00 € netto" and r["Status"] == "beendet / pausiert"
+    assert r["Preis pro Monat"] == "0,00 € netto" and r["Status"] == "beendet / pausiert"
 
 
 # ── invoice number format ──────────────────────────────────────────────

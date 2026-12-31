@@ -1392,14 +1392,18 @@ async def recurring_visit_line(pro_id: str, job: dict) -> Optional[dict]:
     """The invoice position for one visit of a per-visit contract, or None.
 
     price_per_visit is taken as the net price, like every other price in the
-    editor. Monthly and quarterly contracts get no line here: they are billed
-    per period, and a line per visit would bill them twice.
+    editor. A visit that falls under monthly or quarterly billing gets no line
+    here: it is billed with its period, and a line per visit would bill it
+    twice.
     """
     contract = await recurring_contract_of(pro_id, job)
-    if not contract or contract["billing"] != "per_visit" \
-            or contract["price_per_visit"] is None:
+    if not contract or contract["price_per_visit"] is None:
         return None
     visit = job.get("visit_date")
+    # What counted on the day of the visit, not what the contract says now.
+    from repositories import period_billing
+    if await period_billing.visit_mode(contract, visit) != "per_visit":
+        return None
     label = contract["title"]
     if visit:
         label = f"{label} – Termin vom {visit.strftime('%d.%m.%Y')}"

@@ -85,6 +85,15 @@ ACTIONS: dict[str, tuple] = {
     "POST /api/admin/plans/{pro_id}/extend": ("plan.extend", "pro"),
     "POST /api/admin/plans/{pro_id}/end": ("plan.end", "pro"),
     "POST /api/admin/plan-requests/{request_id}/done": ("plan_request.done", "plan_request"),
+    # The Abo of a business (B4-ABO)
+    "POST /api/admin/plans/{pro_id}/abo": ("abo.create", "pro"),
+    "PATCH /api/admin/plans/{pro_id}/abo": ("abo.change", "pro"),
+    "POST /api/admin/plans/{pro_id}/abo/terms": ("abo.term_add", "pro"),
+    "DELETE /api/admin/plans/{pro_id}/abo/terms/{term_id}": ("abo.term_remove", "abo_term"),
+    "POST /api/admin/plans/{pro_id}/abo/cancel": ("abo.cancel", "pro"),
+    "DELETE /api/admin/plans/{pro_id}/abo/cancel": ("abo.uncancel", "pro"),
+    "POST /api/admin/plans/{pro_id}/abo/drafts": ("abo.drafts_create", "pro"),
+    "POST /api/admin/plans/{pro_id}/abo/periods/{period_id}/redraft": ("abo.draft_again", "abo_period"),
     # Owner: catalogue and customer sites
     "PUT /api/owner/catalog/items/{key}": ("catalog.item_save", "catalog_item"),
     "POST /api/owner/sites": ("site.create", "site"),

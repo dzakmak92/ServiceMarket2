@@ -493,20 +493,23 @@ async def complete_job(job_id: str,
         raise HTTPException(404, str(e))
     except ValueError as e:
         raise HTTPException(409, str(e))
-    # A visit of a monthly or quarterly Wartungsvertrag is billed with its
-    # period, not on its own; a draft per visit would bill it twice. New
-    # contracts cannot take period billing any more (nothing draws up the
-    # period invoice), but contracts saved with it are still read here, and
-    # the pro is told the period invoice is theirs to write.
+    # A visit under monthly or quarterly billing is billed with its period,
+    # not on its own; a draft per visit would bill it twice. A contract from
+    # before migration 110 has no monthly price yet, and the pro is told.
     contract = await repo.recurring_contract_of(pro_id, job)
-    if contract and contract["billing"] in ("monthly", "quarterly"):
+    from repositories import period_billing
+    mode = await period_billing.visit_mode(contract, job.get("visit_date")) if contract else None
+    if mode in ("monthly", "quarterly"):
+        priced = await period_billing.ready() and \
+            await period_billing.price_today(str(contract["id"])) is not None
         return {"job": job, "invoice": None,
-                "invoice_error": "Termin erledigt. Dieser Vertrag ist auf "
-                                 + ("monatliche" if contract["billing"] == "monthly"
-                                    else "quartalsweise")
-                                 + " Abrechnung gestellt, nicht pro Termin. Die Rechnung "
-                                   "für den Zeitraum erstellt ServiceMarket nicht automatisch; "
-                                   "bitte selbst anlegen."}
+                "invoice_error": "Termin erledigt. Dieser Vertrag wird "
+                                 + ("monatlich" if mode == "monthly" else "quartalsweise")
+                                 + " verrechnet, nicht pro Termin. "
+                                 + ("Den Rechnungsentwurf finden Sie nach Ende des Zeitraums "
+                                    "unter Rechnungen." if priced else
+                                    "Es ist noch kein Preis pro Monat eingetragen, deshalb wird "
+                                    "keine Rechnung erstellt. Bitte im Wartungsvertrag ergänzen.")}
     # The work is finished whatever the plan says; only a new draft invoice
     # is a new Rechnung. At the trial's limit the job is completed and the
     # refusal comes back in place of the invoice (plan_refusal: the 402 body).

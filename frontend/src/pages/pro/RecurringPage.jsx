@@ -11,7 +11,7 @@ import {
 import { Chips, GroupHead, Tag, Btn, LINE, useWide } from './arbeit/ui';
 import {
   EVERY_N, NEEDS_WEEKDAY, NO_SCHEDULE, summarize, chipOf, groupContracts, chipCounts, figures,
-  filterOf, yearValue,
+  filterOf, yearValue, billingChanged, billingFromDefault, isPeriod,
 } from './wartung/wartungLogic';
 import { FigRow, dm, rhythmText, whenText } from './wartung/WartungUi';
 import ContractForm from './wartung/ContractForm';
@@ -46,7 +46,7 @@ const weekdayNames = (locale) => {
 
 const EMPTY = {
   customer_id: '', title: '', cadence: 'fortnightly', weekday: 2,
-  price_per_visit: '', billing: 'per_visit',
+  price_per_visit: '', price_per_month: '', billing: 'per_visit', billing_from: '',
   starts_on: dayKey(new Date()), ends_on: '',
   visit_time: '08:00', visit_minutes: 60, interval_months: 6, notice_terms: '',
 };
@@ -60,6 +60,7 @@ const formOf = (c) => ({
   weekday: c.weekday ?? EMPTY.weekday,
   interval_months: c.interval_months || EMPTY.interval_months,
   price_per_visit: c.price_per_visit ?? '',
+  price_per_month: c.price_per_month ?? '',
   billing: c.billing || 'per_visit',
   starts_on: String(c.starts_on || '').slice(0, 10) || EMPTY.starts_on,
   ends_on: c.ends_on ? String(c.ends_on).slice(0, 10) : '',
@@ -147,7 +148,7 @@ export default function RecurringPage() {
           weekday: s.weekday ?? EMPTY.weekday,
           interval_months: s.interval_months || EMPTY.interval_months,
           price_per_visit: s.price_per_visit ?? '',
-          // A new contract is billed per visit (period billing is not drawn up).
+          // The suggestion is priced per visit; month or quarter is the pro's choice.
           billing: 'per_visit',
           starts_on: s.starts_on || EMPTY.starts_on,
           ends_on: s.ends_on || '',
@@ -189,6 +190,13 @@ export default function RecurringPage() {
         visit_time: form.visit_time || '08:00',
         visit_minutes: Number(form.visit_minutes) || 60,
       };
+      /* The monthly price goes with the day it counts from; unchanged, it
+         is not sent, so saving the form never rewrites the history. */
+      const held = formMode === 'edit' ? editing : null;
+      if (billingChanged(form, held)) {
+        if (isPeriod(form.billing)) body.price_per_month = Number(form.price_per_month);
+        body.billing_from = form.billing_from || billingFromDefault(form, held, new Date());
+      }
       if (NEEDS_WEEKDAY.has(form.cadence)) body.weekday = Number(form.weekday);
       if (form.cadence === EVERY_N) body.interval_months = Number(form.interval_months) || 1;
       if (form.price_per_visit !== '') body.price_per_visit = Number(form.price_per_visit);
@@ -330,7 +338,8 @@ export default function RecurringPage() {
 
   const formEl = formMode && (
     <ContractForm t={t} mode={formMode} form={form} set={set} customers={customers} suggestion={suggestion}
-                  saving={saving} onSubmit={submit} onCancel={closeForm} weekdays={WEEKDAYS} />
+                  saving={saving} onSubmit={submit} onCancel={closeForm} weekdays={WEEKDAYS}
+                  contract={editing} />
   );
 
   const shell = (children) => (
@@ -469,7 +478,7 @@ function Row({ c, s, t, today, locale, weekdays, sel, to, onClick }) {
   const chip = chipOf(c, s);
   const yv = yearValue(c);
   const amount = yv != null ? fmtEur(yv)
-    : c.price_per_visit != null ? t('rsw_per_call', { v: fmtEur(c.price_per_visit) }) : '—';
+    : c.price_per_visit != null && !isPeriod(c.billing) ? t('rsw_per_call', { v: fmtEur(c.price_per_visit) }) : '—';
   const v = s.next;
   const right = !c.active ? t('rsw_state_paused')
     : NO_SCHEDULE.has(c.cadence) ? t(`cadence_${c.cadence}`)

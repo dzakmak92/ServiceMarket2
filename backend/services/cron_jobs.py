@@ -283,6 +283,21 @@ async def _demo_build_queue(budget: float) -> dict:
 # In dispatcher order. vercel.json schedules each under /api/cron/<name> in
 # the same order, except the UNSCHEDULED ones; test_cron_jobs checks the two
 # agree.
+async def _period_billing(_budget: float) -> dict:
+    """The Abos that start, change plan or end today are written into the
+    plans, then every due period of a Wartungsvertrag or an Abo gets its
+    draft invoice (migration 110). Nothing is issued or sent. Each period
+    commits on its own, so a run cut off goes on the next night."""
+    from repositories import period_billing
+    from services import abo
+    p = progress()
+    if not await period_billing.ready():
+        return {}
+    await abo.sync_all(p)
+    await period_billing.run_due(p)
+    return dict(p)
+
+
 JOBS: tuple[Job, ...] = (
     Job("erasure", _erasure, 45.0, "Art. 17 deletions whose grace period expired"),
     Job("objection_erasure", _objection_erasure, 40.0, "erase prospects whose objection grace period is over"),
@@ -302,6 +317,8 @@ JOBS: tuple[Job, ...] = (
     Job("demo_build_queue", _demo_build_queue, 55.0, "start and poll queued preview builds (not scheduled: needs Vercel Pro)"),
     Job("declined_enquiries", _declined_enquiries, 20.0,
         "delete declined enquiries after DECLINED_ENQUIRY_RETENTION_DAYS (unset: keep)"),
+    Job("period_billing", _period_billing, 50.0,
+        "apply Abo starts and ends, draft the invoices of due periods (drafts only)"),
     Job("error_digest", _error_digest, 20.0, "mail new or reopened errors, delete errors unseen for 90 days"),
 )
 
@@ -324,6 +341,9 @@ def _job_failure(job: Job, result: dict) -> Optional[str]:
                 "the failed ones are tried again next run")
     if job.name == "objection_erasure" and result.get("objections_left"):
         return "objections due for erasure left when the time ran out; they wait for the next run"
+    if job.name == "period_billing" and (result.get("period_failed") or result.get("abo_failed")):
+        return (f"{result.get('period_failed', 0)} contract(s) could not be billed and "
+                f"{result.get('abo_failed', 0)} Abo(s) not updated; the others went through")
     return None
 
 
