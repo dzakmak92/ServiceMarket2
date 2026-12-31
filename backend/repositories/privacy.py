@@ -412,12 +412,13 @@ async def plan_deletion(user_id: str) -> dict:
         # in the language the pro actually reads, which for an erasure notice
         # under Art. 17 is not a nicety.
         "delete_keys": [
-            "credentials", "profile", "work", "learned", "customers",
+            "credentials", "profile", "work", "team", "learned", "customers",
         ],
         "deletes": [
             "Zugangsdaten und Anmeldung",
             "Profil, Einstellungen und Benachrichtigungen",
             "Angebote, Aufträge, Fotos, Bautagebuch und Zeiterfassung",
+            "Zugänge und Daten Ihrer Mitarbeiter",
             "Gelernte Sätze, Schätzungen und Kalibrierung",
             "Kundendaten ohne Rechnungsbezug",
         ],

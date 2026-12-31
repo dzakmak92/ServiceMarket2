@@ -768,6 +768,23 @@ custom domain starts clean — that, not an appeal, is the durable fix. Appeals
 go to `safebrowsing.google.com/safebrowsing/report_error/` and typically clear
 in 24–72 hours, but on a `vercel.app` host they tend to recur.
 
+## Employees with their own login (migration 113)
+
+Migration **113** (`113_staff.sql`) adds `staff_members`, `staff_invitations`
+and `job_assignments` (all RLS-closed) and `staff_id` on `job_time_logs`.
+Run it **before** the code goes live: the hours of a job read the new column.
+
+- One decision says what an employee's login reaches:
+  `backend/services/staff_access.py`. A route that is not on its list is
+  refused. A new route for office staff is added there on purpose, and
+  `tests/test_staff_access.py` holds the full list.
+- A worker reaches `/api/my-work/*` only, an office login the daily work. Plan,
+  settings, bank data, tax, exports, employees and admin stay with the owner.
+- Invitations: the owner always gets the link. It is also mailed when mail is
+  configured. Only the hash is stored; it works once, for 7 days.
+- Locking an employee, or a plan without "team", ends their sessions at once.
+  Hours, notes and photos stay.
+
 ## 3 · Deploy and verify
 
 ```
