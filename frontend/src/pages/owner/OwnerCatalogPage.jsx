@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import {
-  AlertTriangle, Ban, Calculator, CalendarDays, Check, ClipboardList, Clock, Copy, FileText, GanttChart,
+  AlertTriangle, Ban, BookOpen, Calculator, CalendarDays, Check, ClipboardList, Clock, Copy, FileSpreadsheet, FileText, GanttChart,
   Globe, Inbox, Link2, Lock, Monitor, PenLine, Percent, Receipt, Repeat, RotateCcw, Ruler, Save, Send,
   ShieldCheck, Star, Tag, Timer, Truck, Users, Wrench, X,
 } from 'lucide-react';
@@ -31,43 +31,45 @@ const KSHORT = { google_profil: 'Google-Profil einrichten', erreichbar: 'Telefon
 const GSHORT = { software: 'Software', sichtbar: 'Website', pakete: 'Plus', zusatz: 'Zusatzleistung', geplant: 'In Vorbereitung' };
 const KONE = {
   explorer: 'Alles aus „Team“ zum Ausprobieren', website: 'Bessere Website aus der Demo-Seite',
-  solo: 'Büro-Software für Ihren Betrieb', team: 'Solo + Projekte',
+  solo: 'Büro-Software für Ihren Betrieb', team: 'Solo + Projekte + Mitarbeiter',
   solo_plus: 'Solo + Website + Anfragen-Rechner', team_plus: 'Team + Website + Anfragen-Rechner',
   google_profil: 'Profil anlegen, Leistungen, Fotos, Link', lokal: 'Google-Profil pflegen, Beiträge, Bericht',
 };
-const KLO = { website: 'nur Website, ohne Rechner', solo: 'Büro-Software', team: 'Solo + Projekte + Team' };
+const KLO = { website: 'nur Website, ohne Rechner', solo: 'Büro-Software', team: 'Solo + Projekte + Mitarbeiter' };
 const KSETUP = { website: 'Erstellung gratis', solo: '–', team: '–', solo_plus: 'Einrichtung gratis', team_plus: 'Einrichtung gratis' };
 
 /* One feature per row. Values per ladder column: 1 yes, 0 no, 'w' missing today. */
 const KFEAT = [
   { i: Ruler, t: 'Kalkulation mit eigenem Gewerk', s: 'Aufmaß, eigene Sätze und Pakete', v: [0, 1, 1, 1, 1] },
   { i: FileText, t: 'Angebote', s: 'mit Annahme-Link für den Kunden', v: [0, 1, 1, 1, 1] },
-  { i: ClipboardList, t: 'Aufträge', s: 'Arbeitsauftrag, Tagebuch, Zeiten', v: [0, 1, 1, 1, 1] },
+  { i: ClipboardList, t: 'Aufträge', s: 'Arbeitsauftrag, Tagebuch, Zeiten, Fotos', v: [0, 1, 1, 1, 1] },
   { i: Receipt, t: 'Rechnungen', s: 'Teil- und Schlussrechnung, Mahnstufen', v: [0, 1, 1, 1, 1] },
   { i: Send, t: 'E-Rechnung', s: 'XRechnung und ebInterface', v: [0, 1, 1, 1, 1] },
   { i: CalendarDays, t: 'Kalender', s: 'Termine, Besichtigungen, Abnahmen', v: [0, 1, 1, 1, 1] },
-  { i: Repeat, t: 'Wartung', s: 'Verträge, Besuche, Rechnungsentwürfe', v: [0, 1, 1, 1, 1] },
+  { i: Repeat, t: 'Wartung', s: 'Verträge, Besuche, Erinnerung an den Kunden', v: [0, 1, 1, 1, 1] },
   { i: Percent, t: 'Steuer-Übersicht', s: 'USt-Zahlen, DATEV-Export der Erlöse', v: [0, 1, 1, 1, 1] },
+  { i: FileSpreadsheet, t: 'Dateien für BMD und RZL', s: 'Österreich · noch ohne echten Import getestet', v: [0, 1, 1, 1, 1] },
+  { i: BookOpen, t: 'Artikelkataloge vom Großhandel', s: 'DATANORM 4/5 oder CSV, Artikel suchen', v: [0, 1, 1, 1, 1] },
+  { i: Star, t: 'Bewertungsanfrage nach Auftrag', s: 'per Klick, nie von selbst', v: [0, 1, 1, 1, 1] },
   { i: Users, t: 'Kunden', s: 'Kartei mit ganzem Verlauf', v: [0, 1, 1, 1, 1] },
   { i: GanttChart, t: 'Projekte', s: 'Bauzeitplan, Nachträge, Abnahme', v: [0, 0, 1, 0, 1] },
-  { i: Truck, t: 'Mitarbeiter planen', s: 'Baustellen und Zeiten je Person · geplant', v: [0, 0, 'w', 0, 'w'] },
-  { i: Lock, t: 'Eigene Logins je Mitarbeiter', s: 'heute 1 Login pro Betrieb', v: [0, 0, 'w', 0, 'w'] },
+  { i: Truck, t: 'Mitarbeiter planen', s: 'Aufträge zuteilen, Stunden je Person', v: [0, 0, 1, 0, 1] },
+  { i: Lock, t: 'Eigene Logins je Mitarbeiter', s: 'Büro und Monteur, bis 25 Personen', v: [0, 0, 1, 0, 1] },
   { i: Globe, t: 'Website aus der Demo-Seite', s: 'bis 5 Unterseiten', v: [1, 0, 0, 1, 1] },
   { i: Link2, t: 'Domain und Hosting', s: 'auf den Namen des Betriebs, SSL', v: [1, 0, 0, 1, 1] },
   { i: ShieldCheck, t: 'Impressum und Datenschutz', s: 'fertig eingerichtet', v: [1, 0, 0, 1, 1] },
   { i: PenLine, t: 'Änderungen', s: '60 Minuten pro Monat', v: [1, 0, 0, 1, 1] },
   { i: Calculator, t: 'Sofort-Preis auf der Website', s: 'aus dem Katalog des eigenen Gewerks', v: [0, 0, 0, 1, 1], calc: true },
   { i: Inbox, t: 'Anfrage landet in „Anfragen“', s: 'fertig mit Maßen und Kontakt', v: [0, 0, 0, 1, 1], calc: true },
-  { i: Star, t: 'Bewertungsanfrage nach Auftrag', s: 'geplant', v: [0, 0, 0, 'w', 'w'], calc: true },
 ];
 
 /* Default offer texts (the design's); anything saved replaces them. */
 const KTXT = {
   website: 'Ihre neue Website entsteht aus der Vorschau, die Sie schon kennen: bis 5 Unterseiten, Hosting mit SSL, eine eigene Domain auf Ihren Namen, Impressum und Datenschutzerklärung, dazu 60 Minuten Änderungen pro Monat. {{preis_website}} € im Monat, monatlich kündbar – die Erstellung übernehmen wir. Den Sofort-Preis für Ihre Kunden gibt es mit Solo Plus oder Team Plus.',
   solo: 'Die Büro-Software für Ihren Betrieb: Kalkulation mit Ihrem Gewerk, Angebote mit Annahme-Link, Aufträge, Rechnungen mit Mahnstufen, Kalender und Steuer-Übersicht. 39 € im Monat, monatlich kündbar.',
-  team: 'Alles aus „Solo“ und dazu Projekte mit Bauzeitplan, Nachträgen und Abnahme. 69 € im Monat, monatlich kündbar.',
+  team: 'Alles aus „Solo“ und dazu Projekte mit Bauzeitplan, Nachträgen und Abnahme sowie eigene Logins für Ihre Mitarbeiter mit Stunden je Person. 69 € im Monat, monatlich kündbar.',
   solo_plus: 'Ihre neue Website und die Büro-Software „Solo“ in einem: Ihre Kunden rechnen auf der Website in einer Minute einen Sofort-Preis aus, die Anfrage landet fertig in Ihrem Büro – mit Maßen, Wunsch und Kontakt. Daraus machen Sie mit einem Klick das Angebot. {{preis_solo_plus}} € im Monat, monatlich kündbar, Einrichtung gratis.',
-  team_plus: 'Ihre neue Website und die Büro-Software „Team“ in einem: Ihre Kunden rechnen auf der Website einen Sofort-Preis aus, die Anfrage landet fertig in Ihrem Büro. Dazu Projekte mit Bauzeitplan, Nachträgen und Abnahme. 169 € im Monat, monatlich kündbar, Einrichtung gratis.',
+  team_plus: 'Ihre neue Website und die Büro-Software „Team“ in einem: Ihre Kunden rechnen auf der Website einen Sofort-Preis aus, die Anfrage landet fertig in Ihrem Büro. Dazu Projekte mit Bauzeitplan, Nachträgen und Abnahme sowie eigene Logins für Ihre Mitarbeiter. 169 € im Monat, monatlich kündbar, Einrichtung gratis.',
 };
 
 /* Market ranges for the anchor scale (the catalogue's market research). */

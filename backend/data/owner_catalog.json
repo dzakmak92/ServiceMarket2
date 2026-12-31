@@ -31,24 +31,26 @@
      "includes": [
       "Kalkulation mit dem Katalog des eigenen Gewerks (Aufmaß, eigene Sätze, eigene Pakete)",
       "Angebote mit Versionen, PDF und Annahme-Link für den Kunden",
-      "Aufträge mit Bautagebuch, Zeiterfassung und Material (mit Fotos zum Material)",
+      "Aufträge mit Bautagebuch, Zeiterfassung, Fotos (vorher, während, nachher) und Material",
+      "Artikelkataloge vom Großhandel: DATANORM 4/5 oder CSV einlesen, Artikel suchen und mit Preis ins Angebot übernehmen",
       "Rechnungen: Abschlag, Schluss, Storno, Zahlungseingänge, GiroCode",
       "Mahnstufen mit fertigen Texten",
       "Kundenportal ohne Login (Angebot annehmen, Rechnung abrufen)",
       "Kalender Tag/Woche/Monat",
-      "Wartungsverträge mit Besuchen, Rechnungsentwürfe je Besuch, Monat oder Quartal",
-      "E-Rechnung als XML (XRechnung, EN 16931 CII, ebInterface) und DATEV-Export der Erlöse",
+      "Wartungsverträge mit Besuchen, Rechnungsentwürfe je Besuch, Monat oder Quartal; Hinweis auf fällige Wartungen, auf Wunsch Erinnerung per E-Mail an den Kunden",
+      "Bewertungsanfrage an den Kunden nach dem Auftrag, per Klick (nichts geht von selbst hinaus)",
+      "E-Rechnung als XML (XRechnung, EN 16931 CII, ebInterface) und DATEV-Export der Erlöse; für Österreich Dateien für BMD und RZL (noch nicht mit einem echten Import getestet)",
       "Steuer-Übersicht: Zahlen für die USt-Voranmeldung AT/DE, EÜR, Ausgaben mit Belegen, Steuerberater-Zugang zum Lesen",
       "Anfragen von Hand erfassen (Telefon, E-Mail)"
      ],
      "excludes": [
       "Projekte (Bauzeitplan, Nachträge, Abnahme, Subunternehmer)",
-      "eigene Logins für Mitarbeiter (geplant)",
+      "eigene Logins für Mitarbeiter (nur in Team / Team Plus)",
       "Anfragen-Rechner auf der Website (nur in Solo Plus / Team Plus)"
      ],
      "anchor": "1 Person: Das Programm 39,90 €, plancraft Business 59,90–74,90 €, HERO Select 69 €, ToolTime 79 €; neue Anbieter in AT 29 € (WerkoApp, Handwerk+)",
      "status": "bereit",
-     "caveat": "XRechnung und CII bestehen XSD- und CEN-Prüfung; KoSIT-Validator und ebInterface-Schema sind noch nicht geprüft – nicht als „zertifiziert“ bewerben."
+     "caveat": "XRechnung und CII bestehen XSD- und CEN-Prüfung; KoSIT-Validator und ebInterface-Schema sind noch nicht geprüft – nicht als „zertifiziert“ bewerben. BMD- und RZL-Dateien sind noch mit keinem echten Import getestet: vor dem ersten Einsatz mit der Steuerberatung prüfen. DATANORM ist mit nachgebauten Dateien getestet, nicht mit denen eines Großhändlers."
     },
     {
      "key": "team",
@@ -60,13 +62,13 @@
      "includes": [
       "alles aus „Solo“",
       "Projekte mit Bauzeitplan, Nachträgen, Abnahme mit Bestätigung des Kunden per Link, Subunternehmer-Link",
-      {"text": "Team: Mitarbeiter anlegen, im Kalender und auf Baustellen einplanen, Zeiten je Mitarbeiter", "status": "geplant – Mitarbeiter anlegen und eigene Logins je Mitarbeiter fehlen noch (heute ein Login pro Betrieb)"},
-      {"text": "mehrere Logins mit Rollen (Inhaber, Büro, Monteur)", "status": "geplant – Mitarbeiter anlegen und eigene Logins je Mitarbeiter fehlen noch (heute ein Login pro Betrieb)"}
+      "Mitarbeiter: eigene Logins per Einladung, Rollen Büro und Monteur, bis 25 Personen",
+      "Monteure sehen am Handy nur die eigenen Aufträge und erfassen Zeiten, Fotos und Notizen, auch ohne Empfang",
+      "Aufträge und Baustellen Personen zuteilen, Stunden je Person mit CSV-Datei"
      ],
      "anchor": "3 Personen: plancraft 99,70 €, HERO 113 €, ToolTime 149 €; neue Anbieter in AT 49 € (WerkoApp) bis 98 € (Handwerk+)",
-     "status": "teilweise – Projekte bereit; Mitarbeiter anlegen und eigene Logins je Mitarbeiter fehlen noch (heute ein Login pro Betrieb)",
+     "status": "bereit",
      "excludes": [
-      "eigene Logins für Mitarbeiter (geplant)",
       "Anfragen-Rechner auf der Website (nur in Solo Plus / Team Plus)"
      ]
     }
@@ -147,7 +149,7 @@
      ],
      "anchor": "Website + Rechner + Software einzeln, mittlere Listenpreise: ca. 207 € (1 Person) bzw. 251 € (3 Personen) im Monat. Handwerk+ (Graz) bietet alle drei an: 990 € einmalig + 19 € im Monat, Software 29 € bzw. 69 € im Monat",
      "status": "bereit, sobald Website-Livegang automatisiert ist",
-     "caveat": "Anfragen-Rechner: 19 Gewerke, aber je Gewerk unterschiedlich viele Arbeiten. Bewertungsanfrage und Google-Import gibt es noch nicht"
+     "caveat": "Anfragen-Rechner: 19 Gewerke, aber je Gewerk unterschiedlich viele Arbeiten. Die Bewertungsanfrage geht nur per Klick hinaus, einen Google-Import gibt es noch nicht"
     },
     {
      "key": "team_plus",
@@ -164,8 +166,8 @@
       "Einrichtung gratis"
      ],
      "anchor": "Website + Rechner + Software einzeln, mittlere Listenpreise: ca. 207 € (1 Person) bzw. 251 € (3 Personen) im Monat. Handwerk+ (Graz) bietet alle drei an: 990 € einmalig + 19 € im Monat, Software 29 € bzw. 69 € im Monat",
-     "status": "teilweise – wie Team: eigene Logins je Mitarbeiter fehlen noch",
-     "caveat": "Anfragen-Rechner: 19 Gewerke, aber je Gewerk unterschiedlich viele Arbeiten. Bewertungsanfrage und Google-Import gibt es noch nicht"
+     "status": "bereit, sobald Website-Livegang automatisiert ist",
+     "caveat": "Anfragen-Rechner: 19 Gewerke, aber je Gewerk unterschiedlich viele Arbeiten. Die Bewertungsanfrage geht nur per Klick hinaus, einen Google-Import gibt es noch nicht"
     }
    ],
    "note": "Plus = Software + Website + Anfragen-Rechner: Kunden rechnen auf der Website in einer Minute einen Sofort-Preis aus dem Katalog des eigenen Gewerks, die Anfrage landet fertig in „Anfragen“. Monatlich kündbar, Erstellung gratis."

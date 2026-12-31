@@ -809,7 +809,14 @@ custom domain starts clean — that, not an appeal, is the durable fix. Appeals
 go to `safebrowsing.google.com/safebrowsing/report_error/` and typically clear
 in 24–72 hours, but on a `vercel.app` host they tend to recur.
 
-## Employees with their own login (migration 113)
+## Migrations 113 to 119 together
+
+Run them **before** the code goes live, in this order: `113_staff.sql`,
+`114_job_followups.sql`, 115 (BMD and RZL), `116_article_catalogs.sql`,
+117 (KI-Entwurf), `119_staff_fixes.sql`. There is no 118. All add only;
+the code before them keeps running on the changed tables.
+
+## Employees with their own login (migrations 113 and 119)
 
 Migration **113** (`113_staff.sql`) adds `staff_members`, `staff_invitations`
 and `job_assignments` (all RLS-closed) and `staff_id` on `job_time_logs`.
@@ -823,8 +830,18 @@ Run it **before** the code goes live: the hours of a job read the new column.
   settings, bank data, tax, exports, employees and admin stay with the owner.
 - Invitations: the owner always gets the link. It is also mailed when mail is
   configured. Only the hash is stored; it works once, for 7 days.
-- Locking an employee, or a plan without "team", ends their sessions at once.
-  Hours, notes and photos stay.
+- The invitation is mailed only for an owner who confirmed the own address,
+  and at most five times a day to one address (all businesses together).
+- Locking an employee, or a plan without "team", ends their sessions at once
+  and stops a running clock at that moment. Hours, notes and photos stay; the
+  owner corrects or deletes hours of any age (Einstellungen → Mitarbeiter, and
+  the job). A trial that ends by its date has its clocks stopped by the
+  nightly `speed_to_lead` job.
+- "Person entfernen" anonymises the login and frees the e-mail address. The
+  hours stay, with the name or as "Ehemalige Person".
+- A worker sees a job, with the customer's address and phone, until 14 days
+  after it is completed, invoiced, closed or cancelled
+  (`my_work.AFTER_DAYS`).
 
 ## 3 · Deploy and verify
 
@@ -1253,10 +1270,11 @@ their adviser, **before** the variable is set:
   Not the text, not the photos (unless the user puts them on the job), not
   the answer beyond the calculation draft.
 - **What is taken out before sending is a filter, not a guarantee:**
-  e-mail addresses, phone numbers, IBANs, streets with a house number,
+  e-mail addresses, phone numbers, IBANs, addresses it recognises (a street
+  with a house number, a postcode with a town),
   "Herr/Frau/Familie/Firma …", everything about the linked customer, and
-  names and addresses of the business's other customers. A bare first name
-  or a name on a letterbox in a photo is not recognised; the screen asks
+  names and addresses of the business's other customers. A bare first name,
+  an unusual street without a postcode or a name on a letterbox in a photo is not recognised; the screen asks
   the user to leave them out.
 - **Money.** Each business gets 30 requests per calendar month
   (`USES_PER_MONTH`). The whole platform stops at 50 USD per calendar month
@@ -1305,6 +1323,10 @@ material list of a job.
   `frontend/src/datanorm/datanorm.js`; the official specification is a paid
   book and was not consulted, so compare some prices with the wholesaler's
   shop after the first real import.
+- **Discount multipliers** (kind 2 in a RAB record): public descriptions
+  disagree on the implied decimals. Only an unmistakable value is used (0850
+  is 0.85, or a written decimal point); 0085 is reported as unclear and the
+  owner enters the discount by hand. Percentages (kind 1) are not affected.
 - **Prices are copies:** a quote line or job material keeps the price it was
   picked with. Deleting or replacing a catalogue changes no document.
 - **Purchase prices are confidential.** `/api/catalogs` answers only the
