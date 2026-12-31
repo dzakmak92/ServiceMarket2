@@ -129,7 +129,7 @@ export default function AboPanel({ business, plans, onClose, onChanged }) {
       plan: (live && cur?.plan) || business.open_request || (business.status === 'active' ? business.plan : plans[0]?.key) || 'solo',
       price: null, billing: (live && cur?.billing) || 'monthly',
       starts: '', own: true, from: abo?.billing_from || '', validFrom: '',
-      min: live ? abo.min_term_months ?? '' : '', notice: live ? abo.notice_months ?? '' : '',
+      min: live ? abo.min_term_months ?? '' : '', notice: live ? abo.notice_months ?? '' : '0',
       cancelledOn: today, endsOn: abo?.earliest_end || '', early: false,
     });
     setOpen(what);
@@ -159,7 +159,8 @@ export default function AboPanel({ business, plans, onClose, onChanged }) {
                 {abo.min_term_end ? t('b4a_abo_min_v', { n: abo.min_term_months, d: isoDe(abo.min_term_end) }) : t('b4a_abo_min_none')}
               </FRow>
               <FRow label={t('b4a_abo_notice')}>
-                {abo.notice_months == null ? t('b4a_open_value') : t('b4a_abo_notice_v', { n: abo.notice_months })}
+                {abo.notice_months == null ? t('b4a_open_value')
+                  : t(abo.notice_months === 0 ? 'b4a_abo_monthly' : 'b4a_abo_notice_v', { n: abo.notice_months })}
               </FRow>
               {abo.cancelled_on && <FRow label={t('b4a_abo_cancelled_on')}>{isoDe(abo.cancelled_on)}</FRow>}
               {abo.ends_on ? <FRow label={t('b4a_abo_ends_on')}>{isoDe(abo.ends_on)}</FRow> : (

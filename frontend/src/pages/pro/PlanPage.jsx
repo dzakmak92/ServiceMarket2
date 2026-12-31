@@ -83,7 +83,7 @@ export function AboCard({ abo, t }) {
         {line(t('b4a_abo_min'), abo.min_term_end
           ? t('b4a_abo_min_v', { n: abo.min_term_months, d: isoDe(abo.min_term_end) }) : t('b4a_abo_min_none'), 'min')}
         {line(t('b4a_abo_notice'), abo.notice_months == null ? t('b4a_open_value')
-          : t('b4a_abo_notice_v', { n: abo.notice_months }), 'notice')}
+          : t(abo.notice_months === 0 ? 'b4a_abo_monthly' : 'b4a_abo_notice_v', { n: abo.notice_months }), 'notice')}
         {abo.cancelled_on && line(t('b4a_abo_cancelled_on'), isoDe(abo.cancelled_on), 'cancelled')}
         {abo.ends_on ? line(t('b4a_abo_ends_on'), isoDe(abo.ends_on), 'ends')
           : line(t('b4a_abo_earliest'), abo.earliest_end ? isoDe(abo.earliest_end) : t('b4a_open_value'), 'earliest')}
