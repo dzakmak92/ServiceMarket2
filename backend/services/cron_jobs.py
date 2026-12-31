@@ -78,6 +78,18 @@ def check_secret(headers) -> Optional[tuple[int, str]]:
     return None
 
 
+def refusal_reason(headers) -> str:
+    """Why check_secret refused, for the admin's Einrichtung page:
+    'not_configured' (no PURGE_SECRET here), 'no_secret' (the call carried
+    none, which is what Vercel sends while CRON_SECRET is unset) or
+    'wrong_secret'."""
+    if not os.environ.get("PURGE_SECRET"):
+        return "not_configured"
+    supplied = (headers.get("x-purge-secret")
+                or (headers.get("authorization") or "").removeprefix("Bearer ").strip())
+    return "wrong_secret" if supplied else "no_secret"
+
+
 _PROGRESS: contextvars.ContextVar[Optional[dict]] = contextvars.ContextVar(
     "cron_job_progress", default=None)
 
@@ -364,7 +376,7 @@ async def run_job(name: str, budget_s: Optional[float] = None) -> dict:
     else:
         if report.get("timed_out"):
             report["seconds"] = round(monotonic() - started, 3)
-            await _record_failure(report)
+            await _record(report)
             return report
         result = result if isinstance(result, dict) else {}
         report["result"] = result
@@ -375,8 +387,19 @@ async def run_job(name: str, budget_s: Optional[float] = None) -> dict:
     finally:
         _PROGRESS.reset(token)
     report["seconds"] = round(monotonic() - started, 3)
-    await _record_failure(report)
+    await _record(report)
     return report
+
+
+async def _record(report: dict) -> None:
+    """Every run, good or bad, is the job's last run (services/cron_runs,
+    migration 112); a failed one also goes to the error log. Never raises."""
+    try:
+        from services import cron_runs
+        await cron_runs.record(report)
+    except Exception:  # noqa: BLE001 — the report is what matters here
+        log.warning("cron: could not record the run of %s", report.get("job"))
+    await _record_failure(report)
 
 
 async def _record_failure(report: dict) -> None:
@@ -413,7 +436,7 @@ async def run_all(budget_s: Optional[float] = None) -> dict:
             log.error("purge-due: no time left for job %s", job.name)
             report = {"job": job.name, "ok": False, "seconds": 0.0, "budget_s": 0.0, "result": {},
                       "error": "not started: the run's time budget was used up"}
-            await _record_failure(report)
+            await _record(report)
         else:
             report = await run_job(job.name, budget_s=left)
         reports.append(report)

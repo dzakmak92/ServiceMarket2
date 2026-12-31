@@ -74,6 +74,9 @@ ACTIONS: dict[str, tuple] = {
     "PATCH /api/admin/errors/{event_id}": ("error_event.update", "error_event"),
     "DELETE /api/admin/errors/{event_id}": ("error_event.delete", "error_event"),
     "POST /api/admin/errors/delete": ("error_event.delete_many", "error_event"),
+    # Admin: the checks under Einrichtung (B4-SETUP)
+    "POST /api/admin/setup/test-mail": ("setup.test_mail", "setup"),
+    "POST /api/admin/setup/test-storage": ("setup.test_storage", "setup"),
     # Outreach hardening (W2-OUTREACH): objections, opt-in mails, preview builds
     "POST /api/outreach/prospects/{pid}/objection-review": ("prospect.objection_review", "prospect"),
     "POST /api/outreach/prospects/{pid}/optin-mail": ("prospect.optin_mail", "prospect"),

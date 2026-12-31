@@ -4,7 +4,7 @@ import { useLang } from '../../../contexts/LangContext';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
-import { Users, AlertTriangle, MessageSquare, RefreshCw, ShieldCheck, ChevronRight, EyeOff } from 'lucide-react';
+import { Users, AlertTriangle, MessageSquare, RefreshCw, ShieldCheck, ChevronRight, EyeOff, Wrench } from 'lucide-react';
 import { ACard, ATag, Loading } from '../ui';
 import {
   waitingCount, waitingNames, planGroups, planPrice, businessState,
@@ -44,6 +44,7 @@ export default function AdminOverview({ go }) {
   const [newest, setNewest] = useState(null);
   const [catalog, setCatalog] = useState(null);
   const [privacy, setPrivacy] = useState(null);
+  const [setup, setSetup] = useState(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -67,6 +68,7 @@ export default function AdminOverview({ go }) {
     api.get('/api/privacy/admin/requests', { params: { status: 'pending' } })
       .then((r) => setPrivacy({ pending: r.data.pending || 0, overdue: r.data.overdue || 0 }))
       .catch(() => setPrivacy(null));
+    api.get('/api/admin/setup').then((r) => setSetup(r.data)).catch(() => setSetup(null));
   }, []);
 
   useEffect(() => { load(); }, [load]);
@@ -124,6 +126,17 @@ export default function AdminOverview({ go }) {
         })}
       </div>
 
+      {setup && (setup.missing_required > 0 || setup.jobs?.problems > 0) && (
+        <button type="button" className="adm-todo bad" onClick={() => go?.('setup')} data-testid="overview-setup">
+          <Wrench size={16} />
+          <span className="grow">
+            {setup.missing_required > 0 && <b>{t('b4s_ov_missing', { n: setup.missing_required })}</b>}
+            {setup.missing_required > 0 && setup.jobs?.problems > 0 && ' · '}
+            {setup.jobs?.problems > 0 && <b>{t('b4s_ov_jobs', { n: setup.jobs.problems })}</b>}
+          </span>
+          <span className="go">{t('rsa_open')}<ChevronRight size={16} /></span>
+        </button>
+      )}
       {waiting > 0 && (
         <button type="button" className="adm-todo" onClick={() => go?.('trades')} data-testid="overview-approvals">
           <ShieldCheck size={16} />
