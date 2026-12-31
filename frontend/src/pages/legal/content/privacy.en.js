@@ -6,16 +6,16 @@
  * GDPR article references and Austrian statute citations stay as written:
  * they identify a provision, and a translated identifier cannot be looked up.
  */
+import { ADDRESS_EN, BUSINESS, OWNER } from './operator';
+
 export const MAIL = 'contact@servicemarket.at';
 export const DSB = 'https://www.dsb.gv.at';
-export const OPERATOR =
-  'Dienstleistungen in der automatischen Datenverarbeitung und Informationstechnik';
 
 export const EN = {
   title: 'Privacy Policy',
   intro: [
     { lead: [
-      'This Privacy Policy explains how ', { b: OPERATOR },
+      'This Privacy Policy explains how ', { b: BUSINESS },
       ' ("ServiceMarket", "we") processes personal data in connection with the ServiceMarket software at ',
       { a: 'servicemarket.at', href: 'https://servicemarket.at' },
       '. It follows the General Data Protection Regulation (GDPR) and the Austrian Data Protection Act (DSG).',
@@ -24,9 +24,9 @@ export const EN = {
   ],
   sections: [
     { id: 'controller', heading: '1. Controller', blocks: [{ p: [
-      { b: OPERATOR }, { br: 1 },
-      'Owner: ', { todo: 'Inhaber-Name — to be filled' }, { br: 1 },
-      'Business address: ', { todo: 'Geschäftsadresse — to be filled' }, { br: 1 },
+      { b: BUSINESS }, { br: 1 },
+      'Owner: ', OWNER, { br: 1 },
+      'Business address: ', ADDRESS_EN, { br: 1 },
       'Email: ', { a: MAIL, href: `mailto:${MAIL}` },
     ] }] },
     { id: 'roles', heading: '2. Who is responsible for what', blocks: [
@@ -44,8 +44,8 @@ export const EN = {
     { id: 'recipients', heading: '4. Service providers and recipients', blocks: [
       { p: ['We use the following service providers as processors:'] },
       { ul: [
-        [{ b: 'Supabase' }, ' – database and file storage. Server location: ', { todo: 'Region — to be confirmed' }, '.'],
-        [{ b: 'Vercel' }, ' – application hosting. Server location: ', { todo: 'Region — to be confirmed' }, '.'],
+        [{ b: 'Supabase' }, ' – database and file storage. Server location: ', 'Ireland (EU)', '.'],
+        [{ b: 'Vercel' }, ' – application hosting. Server location: ', 'Frankfurt, Germany (EU)', '.'],
         [{ b: 'Resend' }, ' – sending system emails (e.g. password reset).'],
         [{ b: 'Cloudflare (Turnstile)' }, ' – protecting registration against automated sign-ups.'],
       ] },

@@ -6,13 +6,14 @@
  * Betriebe", "Abrechnung von Kontaktentgelten", Stripe) und war als Entwurf
  * markiert. Status: weiterhin ENTWURF, anwaltliche Prüfung ausständig.
  */
-import { MAIL, DSB, OPERATOR } from './privacy.en.js';
+import { ADDRESS, BUSINESS, OWNER } from './operator';
+import { MAIL, DSB } from './privacy.en.js';
 
 export const DE = {
   title: 'Datenschutzerklärung',
   intro: [
     { lead: [
-      'Diese Datenschutzerklärung erläutert, wie ', { b: OPERATOR },
+      'Diese Datenschutzerklärung erläutert, wie ', { b: BUSINESS },
       ' ("ServiceMarket", "wir") personenbezogene Daten im Zusammenhang mit der Software ServiceMarket unter ',
       { a: 'servicemarket.at', href: 'https://servicemarket.at' },
       ' verarbeitet. Sie richtet sich nach der Datenschutz-Grundverordnung (DSGVO) und dem österreichischen Datenschutzgesetz (DSG).',
@@ -21,9 +22,9 @@ export const DE = {
   ],
   sections: [
     { id: 'controller', heading: '1. Verantwortlicher', blocks: [{ p: [
-      { b: OPERATOR }, { br: 1 },
-      'Inhaber: ', { todo: 'Inhaber-Name — to be filled' }, { br: 1 },
-      'Geschäftsanschrift: ', { todo: 'Geschäftsadresse — to be filled' }, { br: 1 },
+      { b: BUSINESS }, { br: 1 },
+      'Inhaber: ', OWNER, { br: 1 },
+      'Geschäftsanschrift: ', ADDRESS, { br: 1 },
       'E-Mail: ', { a: MAIL, href: `mailto:${MAIL}` },
     ] }] },
     { id: 'roles', heading: '2. Wer wofür verantwortlich ist', blocks: [
@@ -41,8 +42,8 @@ export const DE = {
     { id: 'recipients', heading: '4. Dienstleister und Empfänger', blocks: [
       { p: ['Wir setzen folgende Dienstleister als Auftragsverarbeiter ein:'] },
       { ul: [
-        [{ b: 'Supabase' }, ' – Datenbank und Dateispeicher. Serverstandort: ', { todo: 'Region — to be confirmed' }, '.'],
-        [{ b: 'Vercel' }, ' – Hosting der Anwendung. Serverstandort: ', { todo: 'Region — to be confirmed' }, '.'],
+        [{ b: 'Supabase' }, ' – Datenbank und Dateispeicher. Serverstandort: ', 'Irland (EU)', '.'],
+        [{ b: 'Vercel' }, ' – Hosting der Anwendung. Serverstandort: ', 'Frankfurt, Deutschland (EU)', '.'],
         [{ b: 'Resend' }, ' – Versand von System-E-Mails (z. B. Passwort zurücksetzen).'],
         [{ b: 'Cloudflare (Turnstile)' }, ' – Schutz der Registrierung vor automatisierten Anmeldungen.'],
       ] },
