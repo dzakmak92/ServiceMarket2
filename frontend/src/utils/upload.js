@@ -102,8 +102,9 @@ export async function prepareForUpload(file) {
 /**
  * POST /api/uploads with the photo shrunk first and the size checked before
  * anything is sent. Resolves to the API's response ({ storage_ref, ... }).
+ * `onProgress` gets axios' { loaded, total } while it is sent.
  */
-export async function uploadFile(file, { kind, jobId, caption } = {}) {
+export async function uploadFile(file, { kind, jobId, caption, onProgress } = {}) {
   const ready = await prepareForUpload(file);
   if (ready.size > MAX_UPLOAD_BYTES) throw new UploadTooLargeError(file);
   const fd = new FormData();
@@ -114,6 +115,7 @@ export async function uploadFile(file, { kind, jobId, caption } = {}) {
   try {
     const { data } = await api.post('/api/uploads', fd, {
       headers: { 'Content-Type': 'multipart/form-data' },
+      ...(onProgress ? { onUploadProgress: onProgress } : {}),
     });
     return data;
   } catch (err) {
