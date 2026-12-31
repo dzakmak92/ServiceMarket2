@@ -100,6 +100,23 @@ export async function prepareForUpload(file) {
 }
 
 /**
+ * A photo to be looked at, not kept (the AI quote draft): always drawn anew,
+ * at most 1568 px, so nothing but the picture leaves the device and four of
+ * them fit into one request. Throws for a picture this browser cannot open.
+ */
+export async function shrinkPhoto(file) {
+  const source = await decode(file);
+  try {
+    let blob = await encode(source, 1568, 0.8);
+    if (blob && blob.size > MAX_UPLOAD_BYTES / 4) blob = await encode(source, 1280, 0.6);
+    if (!blob) throw new Error('encode');
+    return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
+  } finally {
+    if (typeof source.close === 'function') source.close();
+  }
+}
+
+/**
  * POST /api/uploads with the photo shrunk first and the size checked before
  * anything is sent. Resolves to the API's response ({ storage_ref, ... }).
  */

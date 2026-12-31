@@ -10,6 +10,8 @@ import { listDrafts, removeDraft, restoreDraft, DRAFTS_EVENT, connectDraftServer
 import { calculate } from '../../folierung/pricing';
 import { loadSettings } from '../../folierung/store';
 import { createFolierungQuote } from '../../folierung/quote';
+import { useLang } from '../../contexts/LangContext';
+import { aiOpen } from './aiquote/aiQuoteLogic';
 
 /**
  * Angebote › Entwürfe: angefangene Kalkulationen aller Gewerke.
@@ -41,6 +43,7 @@ export function useCalcDrafts() {
 
 export default function CalcDraftList({ drafts, lang, onQuoted }) {
   const navigate = useNavigate();
+  const { t } = useLang();
   const [menu, setMenu] = useState(null);
   const [busy, setBusy] = useState(null);
 
@@ -59,6 +62,7 @@ export default function CalcDraftList({ drafts, lang, onQuoted }) {
         const result = calculate(d.payload.input, settings);
         quote = await createFolierungQuote(d.payload.input, result, settings, { jobId: d.jobId });
       } else {
+        if (aiOpen(d.payload?.picked).length) { toast.error(t('b5ai_confirm_first_open')); return; }
         const positions = d.payload?.positions || [];
         if (!positions.length) { toast.error('Noch keine Position mit Menge. Öffne den Entwurf und trag die Mengen ein.'); return; }
         const { data } = await api.post('/api/estimate/quote/multi', { positions, lang, job_id: d.jobId || null });

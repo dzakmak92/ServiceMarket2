@@ -5,7 +5,7 @@ import api, { formatError } from '../../../api/client';
 import { ACard, AdmHead, ATag, FRow, Loading } from '../ui';
 import { fmtSeen } from '../errorsView';
 import {
-  settingTone, needsFix, sortGroups, jobTone, isFault, mailResult, storageResult,
+  settingTone, needsFix, sortGroups, jobTone, isFault, mailResult, storageResult, wordKey,
 } from '../setupView';
 
 /* Admin → Einrichtung (B4-SETUP): which settings the server is missing and
@@ -23,7 +23,7 @@ function Setting({ item, go }) {
   const absent = item.state === 'half' ? item.vars.filter((v) => !v.set).map((v) => v.name).join(', ') : '';
   return (
     <FRow label={label} testid={`setup-item-${item.key}`}
-          hint={item.state === 'ok' ? null : <>{t(`b4s_i_${item.key}`)}{absent && ` ${absent}: ${t('b4s_s_missing')}.`}</>}>
+          hint={item.state === 'ok' ? null : <>{t(wordKey('i', item.key))}{absent && ` ${absent}: ${t('b4s_s_missing')}.`}</>}>
       {item.key === 'mfa_self' && item.state !== 'ok' && (
         <button type="button" className="btn secondary sm" onClick={() => go('security')}>{t('b4s_mfa_go')}</button>
       )}
@@ -140,11 +140,11 @@ export default function AdminSetup({ go }) {
           </ACard>
 
           {sortGroups(data.groups).map((g) => (
-            <ACard key={g.key} title={t(`b4s_g_${g.key}`)} testid={`setup-group-${g.key}`}>
+            <ACard key={g.key} title={t(wordKey('g', g.key))} testid={`setup-group-${g.key}`}>
               {g.items.map((i) => <Setting key={i.key} item={i} go={go} />)}
               {needsFix(g) && (
                 <p className={`acard-note ${g.items.some(isFault) ? '' : 'info'}`}>
-                  <Wrench size={16} /><span>{t(`b4s_f_${g.key}`)}</span>
+                  <Wrench size={16} /><span>{t(wordKey('f', g.key))}</span>
                 </p>
               )}
             </ACard>

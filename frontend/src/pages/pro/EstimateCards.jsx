@@ -4,6 +4,8 @@ import { ChevronDown, Loader2, MapPin, Info, Repeat2, CopyPlus, Ruler, MessageSq
 import AufmassSheet from './AufmassSheet';
 import KalkCatalog from './kalk/KalkCatalog';
 import KalkPrice from './kalk/KalkPrice';
+import AiQuotePanel from '../../components/pro/aiquote/AiQuotePanel';
+import { aiOpen, aiFlag, confirmAi } from '../../components/pro/aiquote/aiQuoteLogic';
 import { LINE } from './arbeit/ui';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
@@ -1129,6 +1131,12 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                 <span className="shrink-0 rounded bg-teal/10 px-1 text-[10.5px] font-semibold text-teal-deep"
                       data-testid={`estimate-trade-tag-${tid}`}>{tradeTag}</span>
               )}
+              {checked && state?.ai && !state.ai.ok && (
+                <span data-testid={`estimate-ai-${tid}`}
+                      className="shrink-0 rounded bg-amber/20 px-1 text-[10.5px] font-semibold text-amber-text">
+                  {t('b5ai_mark')}
+                </span>
+              )}
               {needsCheck(job) && (
                 <span data-testid={`estimate-richtwert-${tid}`}
                       className="shrink-0 rounded bg-amber/20 px-1 text-[10.5px] font-semibold text-amber-text">
@@ -1224,6 +1232,13 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               ticks it there. */}
           {/* eng-16: no page with a figure backs this band in the pro's
               country, so the band is a guide to check, not a reference. */}
+          {checked && state?.ai && !state.ai.ok && (
+            <span data-testid={`estimate-ai-${tid}`}
+                  className="mt-1 mr-1 inline-flex items-center rounded-full bg-amber/20
+                             px-1.5 py-[1px] text-[9px] font-extrabold text-amber-text">
+              {t('b5ai_mark')}
+            </span>
+          )}
           {needsCheck(job) && (
             <span data-testid={`estimate-richtwert-${tid}`}
                   className="mt-1 mr-1 inline-flex items-center rounded-full bg-amber/20
@@ -1768,6 +1783,9 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      they carry out every position themselves (Elektro and Sanitär need their
      own licensed business). */
   const [oneVisit, setOneVisit] = useState(false);
+  /* KI-Entwurf: its questions and open notes, kept with the draft until they
+     are closed. The proposed positions themselves carry `ai`. */
+  const [aiInfo, setAiInfo] = useState(() => initialMeta?.ai || null);
   /* Ausführungszeit (Wave E P03, calc_tool-10): null is normal working
      hours; else `{ slot, pct }` with the % as typed. */
   const [workTime, setWorkTime] = useState(null);
@@ -1948,7 +1966,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
       const rest = { ...c.aufmass, rows: rows.filter((_, j) => j !== i) };
       const mine = { basis: c.aufmass.basis, threshold: c.aufmass.threshold, rows: [room] };
       const base = { checked: true, open: false, openIn: c.openIn, form: c.form, ops: c.ops,
-                     answers: { ...(c.answers || {}) }, label: cleanLabel(room.name) };
+                     answers: { ...(c.answers || {}) }, label: cleanLabel(room.name),
+                     ...(c.ai ? { ai: c.ai } : {}) };
       const a = { ...c, ...measuredState({ ...c, inst: key }, rest) };
       const b = { ...base, ...measuredState({ ...base, inst: id }, mine) };
       return { ...cur, [key]: { ...a, loading: !!a.form && hasQty(a) },
@@ -2302,6 +2321,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
   const unsure = ticked.map(([, p]) => statusOf(p)).filter((s) => s === 'pending' || s === 'error');
   const stale = unsure.length > 0;
   const failed = unsure.includes('error');
+  /* Proposed by the AI and not confirmed: they hold the button too. */
+  const unconfirmed = aiOpen(picked);
 
   /* Tell the page above what is on the table, so leaving the screen can offer
      to keep it. The page owns the back button and this component owns the
@@ -2329,6 +2350,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
       ...(label ? { label } : {}),
       ...(note ? { note } : {}),
       ...(aufmass ? { aufmass } : {}),
+      ...aiFlag(p),
     };
   };
   const positions = chosen.map(([key, p]) => toPosition(key, p));
@@ -2356,12 +2378,12 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                     perUnitTarget: v.perUnitTarget, qtyDraft: v.qtyDraft,
                     // Wave E P01
                     label: v.label, note: v.note, aufmass: v.aufmass, ops: v.ops,
-                    edgeKeys: v.edgeKeys };
+                    edgeKeys: v.edgeKeys, ai: v.ai };
       }
     });
-    onPickedChange(keep, { binding, ownRate });
+    onPickedChange(keep, { binding, ownRate, ...(aiInfo ? { ai: aiInfo } : {}) });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [picked, binding, ownRate]);
+  }, [picked, binding, ownRate, aiInfo]);
   useEffect(() => {
     const [pos, , unpriced, nTicked] = JSON.parse(signature);
     onSelection?.(pos, total, unpriced, nTicked);
@@ -2576,6 +2598,20 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     </>
   );
 
+  const aiPanel = (
+    <AiQuotePanel t={t} info={aiInfo} onClose={() => setAiInfo(null)}
+                  rows={unconfirmed.map(([id, p]) => {
+                    const job = byKey.get(jobOfInst(id));
+                    const qq = qtyQuestion(p.form || []);
+                    return { id, label: job ? lbl(job) : jobOfInst(id), unit: unit(job?.unit || ''),
+                             reason: p.ai.reason, needsQty: !!qq,
+                             qty: qq ? String(p.answers?.[qq.key] ?? '') : '',
+                             ready: !!p.form && hasQty(p) };
+                  })}
+                  onQty={(id, v) => answer(id, qtyQuestion(picked[id].form).key, v)}
+                  onConfirm={(id) => setPicked((cur) => confirmAi(cur, id))} onRemove={drop} />
+  );
+
   /* The quote button's call, shared by the phone bar and the desktop
      price column. */
   const sendQuote = () => onQuote(chosen.map(([key, p]) => ({
@@ -2622,7 +2658,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     const catGroups = groups.map((g) => ({ key: g.key, label: g.label, rows: g.rows }));
     const bar = {
       show: chosen.length > 0 || pending.length > 0 || stale,
-      chosen: chosen.length, pending: pending.length, stale, failed, online, nTrades,
+      chosen: chosen.length, pending: pending.length, aiOpen: unconfirmed.length, stale, failed, online, nTrades,
       withVat, vatRate, pct: fmtPct, total, totalShown, grossShown, given,
       taxedNet: taxed(netOf),
       tax35a: tax35a && tax35a.credit > 0 ? tax35a.credit : null,
@@ -2646,6 +2682,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                      ticked={(k) => instancesOf(picked, k).some((id) => picked[id]?.checked)}
                      tradeTag={(j) => (trade && j.trade !== trade ? (tradeLabels?.[j.trade] || j.trade) : '')}
                      onPick={pick} />
+        <div className="min-w-0">
+        {aiPanel}
         <section className="bg-paper rounded-xl overflow-hidden min-w-0" style={{ border: `1px solid ${LINE}` }}
                  data-testid="rsk-positions">
           <div className="flex items-center gap-2 px-4 py-3" style={{ borderBottom: `1px solid ${LINE}` }}>
@@ -2690,6 +2728,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
             </div>
           )}
         </section>
+        </div>
         <div className="grid gap-4 min-w-0 col-start-2 xl:col-start-3 xl:row-start-1 xl:sticky xl:top-[80px]">
           <KalkPrice b={bar} t={t} />
           <div className="[&>div]:!mb-0">{ownRateEl}</div>
@@ -2703,6 +2742,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
 
   return (
     <>
+      {aiPanel}
       {ownRateEl}
 
       {/* With the dial on, the rows follow it with nothing in between: the
@@ -2901,6 +2941,11 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                   {t('est_missing_qty', { n: pending.length })}
                 </span>
               )}
+              {unconfirmed.length > 0 && (
+                <span className="font-bold text-amber-text" data-testid="estimate-bar-ai">
+                  {chosen.length > 0 || pending.length > 0 ? ' · ' : ''}{t('b5ai_bar', { n: unconfirmed.length })}
+                </span>
+              )}
             </p>
             {/* No amount while nothing is priced. A 0,00 € under two ticked
                 positions reads as a total, and it is not one. */}
@@ -2981,8 +3026,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
             </button>
           )}
 
-          <button type="button" disabled={quoting || pending.length > 0 || !chosen.length || stale}
-                  title={stale ? t('est_quote_wait') : undefined}
+          <button type="button" disabled={quoting || pending.length > 0 || !chosen.length || stale || unconfirmed.length > 0}
+                  title={unconfirmed.length ? t('b5ai_confirm_first') : stale ? t('est_quote_wait') : undefined}
                   onClick={sendQuote}
                   data-testid="estimate-multi-quote"
                   className="btn-amber !px-4 !py-2.5 !text-[13px]
