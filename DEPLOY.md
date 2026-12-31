@@ -63,6 +63,9 @@ a supported state.
 | `TREG_TOKEN` | Treg token | — | Prospector sourcing and the site builder's research (place, reviews, web mentions). Without it sourcing is off |
 | `SITE_BUILDER_BUDGET_USD` | number | `8` | Spending cap per website build |
 | `SITE_BUILDER_MAX_MINUTES` | minutes | `120` (at least 15) | Time cap per website build |
+| `AI_QUOTE_ENABLED` | `1` | — | Switches on "KI-Entwurf" in the calculator (`services/ai_quote.py`): a first quote draft from a description and photos. Needs `ANTHROPIC_API_KEY` and migration 117 too. **Unset or anything but `1`: off**, no business sees the button. An owner decision, see "Owner decisions pending" |
+| `AI_QUOTE_MODEL` | a model id of the AI provider | the site builder's model (`MODEL` in `services/site_builder.py`) | The model that reads the description. A model of its own needs `AI_QUOTE_TOKEN_PRICES`, or the feature stays off |
+| `AI_QUOTE_TOKEN_PRICES` | `input,output` in USD per million tokens, e.g. `1.5,7.5` | the prices of the site builder's model (`TOKEN_USD_PER_MTOK` beside it) | What the monthly budget is counted with. Take both figures from the provider's price page |
 | `CLAUDE_ROUTINE_URL` / `CLAUDE_ROUTINE_TOKEN` | routine fire URL and token | — | Prospector website chat (`services/site_builder_chat.py`). The misspelling `CLOUDE_…` is accepted too |
 | `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | a Cloudflare Turnstile key pair | — | Anfragen-Rechner (`routes/site_open_routes.py`): with **both** set, a website enquiry needs a Turnstile token. The widget runs on the businesses' own domains, so the site key must allow those hostnames (or any hostname). Unset, enquiries are still protected by the honeypot and the rate limit |
 | `VERCEL_ENV`, `VERCEL_REGION`, `VERCEL_GIT_COMMIT_SHA` | *(set by Vercel)* | — | Production detection; the region `/api/health` reports to an admin; the commit (first 12 characters) recorded as the release of every error (see "Error tracking") |
@@ -1154,6 +1157,7 @@ environment variable; unset means off.
 | Variable | Decision | Unset |
 |---|---|---|
 | `ERROR_ALERT_EMAIL` | Who is told about new errors (go-live plan, owner decision 23: "name who gets the alerts") | No alert mail; errors only in Admin → Fehler |
+| `AI_QUOTE_ENABLED` | Whether businesses get the "KI-Entwurf" (see below: contract and privacy page first) | Off: the button is not shown, nothing goes to the AI provider |
 | `DECLINED_ENQUIRY_RETENTION_DAYS` | How long a declined enquiry (with what the enquirer typed and their consent record) is kept after the decline. A retention period is a legal question for the owner and their adviser; the code assumes none | Declined enquiries are kept; the `declined_enquiries` job does nothing |
 
 What `declined_enquiries` deletes once a period is set: the enquiry (an
@@ -1166,6 +1170,51 @@ result (`declined_enquiries_kept_with_records`). The
 calculator's estimate stays for the price learning, without the link; a
 customer record the business keeps is not touched (a website enquiry's own
 record was already deleted at the decline when nothing else used it).
+
+### Before switching on the KI-Entwurf (`AI_QUOTE_ENABLED=1`)
+
+The code does not change the legal pages. To be settled by the owner, with
+their adviser, **before** the variable is set:
+
+- **Data-processing agreement with the businesses (AVV).** Add the AI
+  provider (Anthropic) as a further processor: name and address of the
+  contracting entity, where it processes the data and on which basis if
+  that is outside the EU/EEA, and the purpose (reading a work description
+  and photos to propose positions of a calculation). Kinds of data: the
+  text the business writes, up to 4 photos per request, the job names of
+  its catalogue, country and language. Affected persons: the business's
+  staff who write the text, and its customers as far as the text or a
+  photo shows something about them. Check whether the businesses have to be
+  told about a new processor in advance.
+- **Agreement with the AI provider.** Whether its data-processing terms are
+  accepted for this account, how long it keeps requests and answers, and
+  whether it may use them for its own purposes. None of this is checked by
+  the code, and the consent screen therefore says nothing about it.
+- **Privacy page.** The same facts for the reader: which provider, which
+  data, what for, the legal basis, how long, the transfer abroad if any,
+  and that a business can withdraw its consent (in the KI-Entwurf window).
+  What ServiceMarket itself keeps: who agreed and when; per request the
+  time, the user, the number of photos, tokens, cost and how it ended.
+  Not the text, not the photos (unless the user puts them on the job), not
+  the answer beyond the calculation draft.
+- **What is taken out before sending is a filter, not a guarantee:**
+  e-mail addresses, phone numbers, IBANs, streets with a house number,
+  "Herr/Frau/Familie/Firma …", everything about the linked customer, and
+  names and addresses of the business's other customers. A bare first name
+  or a name on a letterbox in a photo is not recognised; the screen asks
+  the user to leave them out.
+- **Money.** Each business gets 30 requests per calendar month
+  (`USES_PER_MONTH`). The whole platform stops at 50 USD per calendar month
+  (`DEFAULT_MONTHLY_USD`, a starting figure, not a decision); another one is
+  set without a deploy with
+  `insert into platform_settings (key, value) values ('ai_quote_limits', '{"monthly_usd": 80}') on conflict (key) do update set value = excluded.value;`
+- **How long the list of uses is kept.** It is kept while the account
+  exists; no period is assumed. With the account's deletion the consent
+  goes and the uses lose their link to business and person.
+
+If the text of the consent changes (`b5ai_consent_*` in the translations),
+raise `CONSENT_VERSION` in `services/ai_quote.py`: every business is then
+asked again.
 
 Also open for the owner (no switch in the code yet):
 

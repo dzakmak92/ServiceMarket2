@@ -13,7 +13,8 @@ text that comes from somewhere else (a job's error, a provider's code).
 ITEMS lists the variables of DEPLOY.md that matter; NOT_CHECKED names the
 rest with the reason (tests/test_setup_check.py fails when DEPLOY.md lists a
 variable that is in neither). The words for each item and group are in the
-frontend's translations (b4s_i_<item>, b4s_g_<group>, b4s_f_<group>).
+frontend's translations (b4s_i_<item>, b4s_g_<group>, b4s_f_<group>; which
+key is used: `wordKey` in frontend/src/pages/admin/setupView.js).
 
 Levels: `required` (something customers or the law rely on does not work),
 `recommended`, and `owner` (a decision nobody else can take; unset is a
@@ -47,7 +48,7 @@ class Item:
 
 
 GROUPS: tuple[str, ...] = ("jobs", "mail", "storage", "links", "base", "access", "spam",
-                           "campaign", "alerts", "retention", "prospector")
+                           "campaign", "alerts", "retention", "prospector", "ai_quote")
 
 ITEMS: tuple[Item, ...] = (
     Item("purge_secret", "jobs", REQUIRED, ("PURGE_SECRET",)),
@@ -78,6 +79,8 @@ ITEMS: tuple[Item, ...] = (
     Item("site_builder", "prospector", OWNER, ("ANTHROPIC_API_KEY",)),
     Item("sourcing", "prospector", OWNER, ("TREG_TOKEN",)),
     Item("site_chat", "prospector", OWNER, ("CLAUDE_ROUTINE_URL", "CLAUDE_ROUTINE_TOKEN"), "pair"),
+    Item("ai_quote", "ai_quote", OWNER, ("AI_QUOTE_ENABLED", "ANTHROPIC_API_KEY")),
+    Item("ai_quote_model", "ai_quote", OWNER, ("AI_QUOTE_MODEL", "AI_QUOTE_TOKEN_PRICES")),
 )
 
 _TUNING = "a limit with a working default"
@@ -149,11 +152,25 @@ def _evaluate(item: Item, mfa_on: bool) -> Optional[dict]:
     level = item.level
     if item.key == "smtp_login" and (is_set("RESEND_API_KEY") or not is_set("SMTP_HOST")):
         return None                         # only SMTP needs a login
+    if item.key == "ai_quote_model" and not any(have):
+        return None                         # the site builder's model, whose prices are known
     if item.kind == "mfa":
         state = "ok" if mfa_on else "missing"
     elif item.key == "mfa_required":
         from services import admin_mfa
         state = "ok" if admin_mfa.required() else "open"
+    elif item.key == "ai_quote":
+        # The key alone is the site builder's business. Switched on without
+        # it (or with anything but "1") the button stays hidden: a fault.
+        from services import ai_quote
+        state = "open" if not have[0] else ("ok" if ai_quote.switched_on() and have[1] else "half")
+        level = REQUIRED if state == "half" else level
+        have[0] = ai_quote.switched_on()
+    elif item.key == "ai_quote_model":
+        from services import ai_quote
+        have[1] = ai_quote.token_prices() is not None and have[1]
+        state = "ok" if have[1] else "half"
+        level = REQUIRED if state == "half" else level
     elif item.key == "production":
         state = "ok" if (os.environ.get("VERCEL_ENV") == "production" or
                          (os.environ.get("ENVIRONMENT") or "").lower() in ("production", "prod")) else "missing"
