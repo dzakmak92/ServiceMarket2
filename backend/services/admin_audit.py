@@ -74,6 +74,9 @@ ACTIONS: dict[str, tuple] = {
     "PATCH /api/admin/errors/{event_id}": ("error_event.update", "error_event"),
     "DELETE /api/admin/errors/{event_id}": ("error_event.delete", "error_event"),
     "POST /api/admin/errors/delete": ("error_event.delete_many", "error_event"),
+    # Admin: the checks under Einrichtung (B4-SETUP)
+    "POST /api/admin/setup/test-mail": ("setup.test_mail", "setup"),
+    "POST /api/admin/setup/test-storage": ("setup.test_storage", "setup"),
     # Outreach hardening (W2-OUTREACH): objections, opt-in mails, preview builds
     "POST /api/outreach/prospects/{pid}/objection-review": ("prospect.objection_review", "prospect"),
     "POST /api/outreach/prospects/{pid}/optin-mail": ("prospect.optin_mail", "prospect"),
@@ -85,6 +88,15 @@ ACTIONS: dict[str, tuple] = {
     "POST /api/admin/plans/{pro_id}/extend": ("plan.extend", "pro"),
     "POST /api/admin/plans/{pro_id}/end": ("plan.end", "pro"),
     "POST /api/admin/plan-requests/{request_id}/done": ("plan_request.done", "plan_request"),
+    # The Abo of a business (B4-ABO)
+    "POST /api/admin/plans/{pro_id}/abo": ("abo.create", "pro"),
+    "PATCH /api/admin/plans/{pro_id}/abo": ("abo.change", "pro"),
+    "POST /api/admin/plans/{pro_id}/abo/terms": ("abo.term_add", "pro"),
+    "DELETE /api/admin/plans/{pro_id}/abo/terms/{term_id}": ("abo.term_remove", "abo_term"),
+    "POST /api/admin/plans/{pro_id}/abo/cancel": ("abo.cancel", "pro"),
+    "DELETE /api/admin/plans/{pro_id}/abo/cancel": ("abo.uncancel", "pro"),
+    "POST /api/admin/plans/{pro_id}/abo/drafts": ("abo.drafts_create", "pro"),
+    "POST /api/admin/plans/{pro_id}/abo/periods/{period_id}/redraft": ("abo.draft_again", "abo_period"),
     # Owner: catalogue and customer sites
     "PUT /api/owner/catalog/items/{key}": ("catalog.item_save", "catalog_item"),
     "POST /api/owner/sites": ("site.create", "site"),

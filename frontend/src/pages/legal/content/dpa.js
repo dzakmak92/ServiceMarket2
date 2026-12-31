@@ -50,8 +50,8 @@ export const DPA = {
       { id: 'subprocessors', heading: '6. Unterauftragsverarbeiter', blocks: [
         { p: ['Der Verantwortliche genehmigt allgemein den Einsatz folgender Unterauftragsverarbeiter:'] },
         { ul: [
-          [{ b: 'Supabase' }, ' – Datenbank und Dateispeicher; Standort: ', { todo: 'Region — to be confirmed' }, '.'],
-          [{ b: 'Vercel' }, ' – Hosting der Anwendung; Standort: ', { todo: 'Region — to be confirmed' }, '.'],
+          [{ b: 'Supabase' }, ' – Datenbank und Dateispeicher; Standort: ', 'Irland (EU)', '.'],
+          [{ b: 'Vercel' }, ' – Hosting der Anwendung; Standort: ', 'Frankfurt, Deutschland (EU)', '.'],
           [{ b: 'Resend' }, ' – Versand von E-Mails, soweit der Verantwortliche E-Mails über ServiceMarket versendet.'],
         ] },
         { p: ['Über beabsichtigte Änderungen informiert der Auftragsverarbeiter den Verantwortlichen mindestens vier Wochen vorher in Textform. Der Verantwortliche kann aus wichtigem datenschutzrechtlichem Grund widersprechen und, wenn keine Einigung zustande kommt, den Vertrag kündigen. Der Auftragsverarbeiter verpflichtet Unterauftragsverarbeiter vertraglich auf ein gleichwertiges Schutzniveau.'] },
@@ -110,8 +110,8 @@ export const DPA = {
       { id: 'subprocessors', heading: '6. Sub-processors', blocks: [
         { p: ['The Controller gives general authorisation for the following sub-processors:'] },
         { ul: [
-          [{ b: 'Supabase' }, ' – database and file storage; location: ', { todo: 'Region — to be confirmed' }, '.'],
-          [{ b: 'Vercel' }, ' – application hosting; location: ', { todo: 'Region — to be confirmed' }, '.'],
+          [{ b: 'Supabase' }, ' – database and file storage; location: ', 'Ireland (EU)', '.'],
+          [{ b: 'Vercel' }, ' – application hosting; location: ', 'Frankfurt, Germany (EU)', '.'],
           [{ b: 'Resend' }, ' – sending email, where the Controller sends email through ServiceMarket.'],
         ] },
         { p: ['The Processor informs the Controller in writing at least four weeks before an intended change. The Controller may object on reasonable data-protection grounds and, failing agreement, terminate the contract. The Processor binds sub-processors contractually to an equivalent level of protection.'] },

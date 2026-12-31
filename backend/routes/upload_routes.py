@@ -100,9 +100,10 @@ async def upload_file(
                                  f"{storage.UPLOAD_BODY_LIMIT // 1048576} MB. Photos are shrunk "
                                  f"automatically in the app; a larger PDF needs compressing first.")
 
-    content_type = file.content_type or storage.guess_type(file.filename or "")
-    key = storage.build_key(pro_id, file.filename or "upload", job_id=job_id)
     try:
+        # What the file is, not what the client calls it.
+        content_type = storage.check_upload(bucket, body)
+        key = storage.build_key(pro_id, storage.upload_name(content_type), job_id=job_id)
         ref = await storage.upload(bucket, key, body, content_type=content_type)
     except storage.StorageError as e:
         raise HTTPException(400, str(e))

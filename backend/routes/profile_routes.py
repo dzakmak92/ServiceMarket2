@@ -28,6 +28,7 @@ from services import trades, widget_cache
 from routes._pro import require_pro_id
 from services import storage
 from services import invoice_readiness as readiness
+from services.company_register import FIELDS as REGISTER_FIELDS
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
@@ -55,6 +56,8 @@ EDITABLE = {
     "business_country", "bank_account_holder", "bank_iban", "bank_bic",
     "bank_name", "service_center_lat", "service_center_lng",
     "service_radius_km", "website",
+    # Company-register details (migration 111), all optional.
+    *REGISTER_FIELDS,
 }
 
 LOGO_BUCKET = storage.BUCKET_LOGOS
@@ -133,6 +136,12 @@ class ProfilePatch(BaseModel):
     # The website pre-filled from an invite and confirmed at onboarding
     # (migration 102); editable and removable here. "" removes it.
     website: Optional[str] = Field(default=None, max_length=500)
+    # Company-register details (migration 111). Optional; "" removes one.
+    legal_form: Optional[str] = Field(default=None, max_length=80)
+    register_seat: Optional[str] = Field(default=None, max_length=120)
+    register_court: Optional[str] = Field(default=None, max_length=120)
+    register_number: Optional[str] = Field(default=None, max_length=40)
+    managing_directors: Optional[str] = Field(default=None, max_length=300)
 
     # Not a column. True when the pro confirmed the Kleinunternehmer answer
     # as it stands (Settings' "Steuerstatus bestätigen"); sending
@@ -149,6 +158,12 @@ class ProfilePatch(BaseModel):
     @classmethod
     def _tax_number(cls, v: Optional[str]) -> Optional[str]:
         return v.strip()[:40] if v is not None else v
+
+    @field_validator(*REGISTER_FIELDS)
+    @classmethod
+    def _register(cls, v: Optional[str]) -> Optional[str]:
+        # One printed line: line breaks and runs of spaces become one space.
+        return " ".join(v.split()) if v is not None else v
 
     @field_validator("website")
     @classmethod
@@ -248,6 +263,9 @@ async def patch_pro_profile(body: ProfilePatch, user: dict = Depends(get_current
     data = {k: v for k, v in body.model_dump(exclude_none=True).items() if k in EDITABLE}
     if "website" in data:
         data["website"] = data["website"] or None
+    for k in REGISTER_FIELDS:
+        if k in data:
+            data[k] = data[k] or None
     # Answering the Kleinunternehmer question, by changing the switch or by
     # confirming it as it is, records when (migration 097). Settings sends
     # only changed fields, hence the separate confirm flag.
@@ -362,10 +380,10 @@ async def upload_logo(file: UploadFile = File(...), user: dict = Depends(get_cur
         raise HTTPException(503, "File storage is not configured")
 
     data = await file.read()
-    content_type = storage.guess_type(file.filename or "logo", file.content_type or "image/png")
     try:
-        storage.validate(LOGO_BUCKET, content_type, len(data))
-        key = storage.build_key(pro_id, file.filename or "logo.png")
+        # What the file is, not what the client calls it.
+        content_type = storage.check_upload(LOGO_BUCKET, data)
+        key = storage.build_key(pro_id, storage.upload_name(content_type))
         ref = await storage.upload(LOGO_BUCKET, key, data, content_type=content_type)
     except storage.StorageError as exc:
         # "2 MB limit" is something the caller can act on; a 500 is not.

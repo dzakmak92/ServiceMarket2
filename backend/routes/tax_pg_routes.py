@@ -88,6 +88,14 @@ async def ust_va(year: int, month: Optional[int] = Query(default=None, ge=1, le=
     return await repo.ust_va(pro_id, year, month=month, quarter=quarter)
 
 
+@router.get("/kleinunternehmer")
+async def kleinunternehmer(year: int = Query(default=None, ge=2000, le=2100),
+                           user: dict = Depends(get_current_user)):
+    """Turnover against the Kleinunternehmer limits. Information only."""
+    pro_id = await require_pro_id(user)
+    return await repo.kleinunternehmer_watch(pro_id, year or date.today().year)
+
+
 @router.get("/deadlines")
 async def deadlines(year: int = Query(default=None), user: dict = Depends(get_current_user)):
     """The year's UVA/UStVA due dates for the pro's country, quarterly and

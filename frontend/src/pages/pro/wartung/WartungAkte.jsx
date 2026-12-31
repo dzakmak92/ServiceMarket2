@@ -6,12 +6,13 @@ import {
 } from 'lucide-react';
 import api from '../../../api/client';
 import ContractPdfButton from './ContractPdfButton';
+import PeriodBilling from './PeriodBilling';
 import StoredImage from '../../../components/StoredImage';
 import { fmtNum } from '../../../utils/money';
 import { Box, KV, Tag, Btn, LINE } from '../arbeit/ui';
-import { NO_SCHEDULE, yearValue, parseDay } from './wartungLogic';
+import { NO_SCHEDULE, isPeriod, yearValue, parseDay } from './wartungLogic';
 import {
-  Cells, Dot, Legend, KontoRow, dm, dmy, hm, eur, rhythmText, whenText, billHref, invoiceHref, headTag, billText,
+  Cells, Dot, Legend, KontoRow, dm, dmy, hm, eur, rhythmText, whenText, billHref, invoiceHref, headTag, billText, priceText, priceLabel,
 } from './WartungUi';
 import { Next } from './WartungDetail';
 
@@ -99,7 +100,7 @@ export default function WartungAkte({
               {tab === 'vertrag' && (
                 <Vertrag c={c} s={s} t={t} weekdays={weekdays} busy={busy} onEdit={onEdit} onActive={onActive} />
               )}
-              {tab === 'rechnungen' && <Rechnungen s={s} c={c} t={t} />}
+              {tab === 'rechnungen' && <><PeriodBilling c={c} t={t} /><Rechnungen s={s} c={c} t={t} /></>}
             </>
           )}
         </div>
@@ -154,7 +155,7 @@ function VisitCard({ v, c, t, today, locale, open, onToggle }) {
     : inv ? { text: inv.invoice_number || t('ar_draft'),
       sub: v.bill.paid ? `${t('ar_paid')} · ${eur(inv.gross_total)}` : t('ar_open_amount', { v: eur(inv.outstanding) }) }
       : bill ? { text: bill.text, warn: bill.tone === 'warn',
-        sub: c.price_per_visit != null ? `${eur(c.price_per_visit)} ${t('rsw_net_word')}` : null }
+        sub: c.price_per_visit != null && !v.by_period ? `${eur(c.price_per_visit)} ${t('rsw_net_word')}` : null }
         : null;
   const canOpen = v.state !== 'off';
   return (
@@ -244,6 +245,8 @@ function VisitBody({ v, c, t }) {
               <Receipt size={16} aria-hidden="true" />{t('rsw_show_invoice')}
             </Link>
           </>
+        ) : v.by_period && !v.bill.draft ? (
+          <p className="text-[13px] text-ink-muted" data-testid="contract-visit-period">{t('b4a_with_period_long')}</p>
         ) : (
           <>
             <KV k={t('rsw_contract_price')} v={c.price_per_visit != null ? eur(c.price_per_visit) : '—'} />
@@ -275,7 +278,7 @@ function Vertrag({ c, s, t, weekdays, busy, onEdit, onActive }) {
       <KV k={t('rsw_customer')} v={c.customer_name} />
       <KV k={t('rsw_rhythm')} v={rhythmText(c, t, weekdays, { time: false })} />
       {auto && <KV k={t('rsw_slot')} v={`${hm(c.visit_time || '08:00')} · ${t('recurring_minutes_n', { n: c.visit_minutes || 60 })}`} />}
-      <KV k={t('rsw_price')} v={c.price_per_visit != null ? `${eur(c.price_per_visit)} ${t('rsw_net_word')}` : '—'} />
+      <KV k={priceLabel(c, t)} v={priceText(c, t)} />
       {yv != null && <KV k={t('rsw_year_value')} v={`${eur(yv)} ${t('rsw_net_word')}`} />}
       <KV k={t('rsw_billing')} v={t(`billing_${c.billing}`)} />
       <KV k={t('w3d_notice_terms')} v={c.notice_terms || '—'} />
@@ -297,7 +300,9 @@ function Vertrag({ c, s, t, weekdays, busy, onEdit, onActive }) {
 /* ── Rechnungen: every visit invoice, and what is still to issue ───── */
 
 function Rechnungen({ s, c, t }) {
-  const rows = s.list.filter((v) => v.bill.issued || v.bill.draft || v.state === 'done');
+  const rows = s.list.filter((v) => v.bill.issued || v.bill.draft || (v.state === 'done' && !v.by_period));
+  // Only periods so far: the box above says it all.
+  if (!rows.length && isPeriod(c.billing)) return null;
   return (
     <Box title={<span className="font-headings text-[20px] font-semibold">{t('rsw_bills_of')}</span>} right={t('rsw_gross_word')}
          testid="contract-bills" className="p-5">
@@ -338,6 +343,8 @@ function nums(list, t) {
 }
 
 function Konto({ c, s, t }) {
+  // By month or quarter the money is in the period list, not in the visits.
+  if (isPeriod(c.billing) && !s.live.some((v) => !v.by_period)) return null;
   if (c.price_per_visit == null) {
     return (
       <Box title={t('rsw_konto')} testid="contract-konto">

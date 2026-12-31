@@ -181,8 +181,9 @@ export default function ToolsPage() {
     /* What the planned visits are worth: the contract's price per visit, net,
        times the visits still to come — what /recurring lists per contract.
        The visits themselves carry no amount, so this read € 0 beside
-       contracts priced at € 120 a visit. */
-    const visitsNet = contracts.reduce((a, c) => a + (c.active === false ? 0
+       contracts priced at € 120 a visit. A contract billed by month or
+       quarter has no price per visit to count. */
+    const visitsNet = contracts.reduce((a, c) => a + (c.active === false || (c.billing && c.billing !== 'per_visit') ? 0
       : Number(c.price_per_visit || 0) * Number(c.visits_upcoming || 0)), 0);
     return {
       calc: sum(drafts, (d) => d.net),

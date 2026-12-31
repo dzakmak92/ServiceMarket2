@@ -7,6 +7,7 @@ import EInvoiceActions from '../../../components/pro/EInvoiceActions';
 import { dayKey } from '../../../utils/schedule';
 import { fmtEur, fmtDate as fmtDateShort, moneyLocale } from '../../../utils/money';
 import { waLink } from '../../../utils/phone';
+import CashRegisterNotice from '../../../components/pro/CashRegisterNotice';
 import { useProCountry } from '../../../components/pro/CustomerTaxFields';
 import {
   Loader2, Download, Share2, CheckCircle2, X, Banknote, Plus, Ban, Trash2, FileX, Globe, Trash, PlusCircle,
@@ -487,6 +488,7 @@ export function PaymentsModal({ invoice, onClose, reload, t }) {
                   </select>
                 </label>
               </div>
+              <CashRegisterNotice method={method} t={t} />
               <label className="block">
                 <span className="text-[11px] text-ink-muted">{t('myinv_payment_date')}</span>
                 <input type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} className="sm-input text-sm w-full" />
@@ -613,6 +615,7 @@ export function RefundModal({ invoice, onClose, reload, t }) {
                   </select>
                 </label>
               </div>
+              <CashRegisterNotice method={method} t={t} />
               <label className="block">
                 <span className="text-[11px] text-ink-muted">{t('myinv_payment_date')}</span>
                 <input type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} className="sm-input text-sm w-full" />

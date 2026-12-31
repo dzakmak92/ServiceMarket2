@@ -9,7 +9,9 @@
 
 export const SECTIONS = ['overview', 'trades', 'users', 'plans', 'pakete', 'outreach', 'privacy', 'feedback', 'errors',
   /* W3-ADMINSEC: the admin's two-factor login and the audit trail. */
-  'security', 'protokoll'];
+  'security', 'protokoll',
+  /* B4-SETUP: what the server is missing and whether the nightly jobs run. */
+  'setup'];
 
 const ALIASES = { verifications: 'trades' };
 

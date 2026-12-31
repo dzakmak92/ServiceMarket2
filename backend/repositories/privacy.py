@@ -163,6 +163,21 @@ EXPORT_BY_PRO = [
     ("customer_decisions", "select d.* from customer_decisions d join jobs j on j.id = d.job_id "
                            "where j.pro_id = $1"),
     ("recurring_contracts", "select * from recurring_contracts where pro_id = $1"),
+    # Migration 110. The Abo without ServiceMarket's own customer link; the
+    # history of rhythm and price of the Abo and of the Wartungsverträge;
+    # the periods this business billed.
+    ("abo", """select id, starts_on, billing_from, min_term_months, notice_months, cancelled_on,
+                      ends_on, created_at
+                 from abo_subscriptions where pro_id = $1"""),
+    ("billing_terms", """select t.id, t.recurring_contract_id, t.abo_id, t.valid_from, t.billing,
+                                t.price_month, t.paused, t.plan, t.created_at
+                           from billing_terms t
+                           left join recurring_contracts c on c.id = t.recurring_contract_id
+                           left join abo_subscriptions a on a.id = t.abo_id
+                          where coalesce(c.pro_id, a.pro_id) = $1"""),
+    ("billing_periods", """select id, recurring_contract_id, abo_id, period_start, period_end,
+                                  service_start, service_end, amount_net, invoice_id, created_at
+                             from billing_periods where pro_id = $1"""),
     ("quote_templates", "select * from quote_templates where pro_id = $1"),
     ("project_templates", "select * from project_templates where pro_id = $1"),
     ("rates", "select * from pro_rates where pro_id = $1"),
@@ -305,12 +320,15 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                 "select id from pro_profiles where user_id = $1", user_id)
             if not pro_id:
                 return
-            # Migrations 045, 099 and 101 may not be applied yet; every
+            # Migrations 045, 099, 101 and 110 may not be applied yet; every
             # other table is.
             optional = {"customer_decisions": "customer_decisions",
                         "lead_events": "lead_events",
                         "document_deliveries": "document_deliveries",
-                        "calendar_feeds": "calendar_feeds"}
+                        "calendar_feeds": "calendar_feeds",
+                        "abo": "abo_subscriptions",
+                        "billing_terms": "billing_terms",
+                        "billing_periods": "billing_periods"}
             present = {name: await exists(t) for name, t in optional.items()}
             for name, sql in EXPORT_BY_PRO:
                 if name in present and not present[name]:
@@ -925,6 +943,16 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                         "delete from calendar_feeds where pro_id = $1", str(pro_id))
                 for sql in PURGE_BY_PRO:
                     await con.execute(sql, str(pro_id))
+                # The Abo ends with the account: no draft invoice for any day
+                # after it (migration 110). The record itself (dates, price)
+                # stays with the kept profile row as the basis of invoices
+                # ServiceMarket already issued.
+                if await con.fetchval("select to_regclass('abo_subscriptions') is not null"):
+                    await con.execute(
+                        "update abo_subscriptions set ends_on = greatest(least(coalesce(ends_on, "
+                        "current_date), current_date), starts_on - 1), "
+                        "cancelled_on = coalesce(cancelled_on, current_date), end_applied_at = now() "
+                        "where pro_id = $1 and end_applied_at is null", str(pro_id))
                 # The business profile keeps only what an invoice must show:
                 # who issued it, from where, under which tax number.
                 await con.execute(
@@ -942,6 +970,15 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                         stripe_customer_id = null, updated_at = now()
                      where id = $1
                     """, str(pro_id))
+                # Migration 111: names of people. An issued invoice keeps the
+                # copy in its own snapshot; the profile does not need them.
+                if await con.fetchval(
+                        "select exists (select 1 from information_schema.columns "
+                        "where table_schema = 'public' and table_name = 'pro_profiles' "
+                        "and column_name = 'managing_directors')"):
+                    await con.execute(
+                        "update pro_profiles set managing_directors = null where id = $1",
+                        str(pro_id))
                 # Kept for an invoice, so only the invoice's fields stay. The
                 # invoice carries its own snapshot; these are what links it.
                 await con.execute(

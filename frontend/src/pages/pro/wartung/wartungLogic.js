@@ -45,8 +45,13 @@ export function visitsPerYear(c) {
   return PER_YEAR[c.cadence] ?? null;
 }
 
-/** Net value a year: price × visits a year, or null (no price, no rhythm). */
+/** Billed with its month or quarter instead of per visit. */
+export const isPeriod = (billing) => billing === 'monthly' || billing === 'quarterly';
+
+/** Net value a year: price × visits a year, or null (no price, no rhythm).
+ *  Billed by month or quarter: twelve times the monthly price. */
 export function yearValue(c) {
+  if (isPeriod(c?.billing)) return c.price_per_month == null ? null : round2(num(c.price_per_month) * 12);
   const per = visitsPerYear(c);
   if (per == null || c?.price_per_visit == null) return null;
   return round2(num(c.price_per_visit) * per);
@@ -86,7 +91,10 @@ export function summarize(contract, visits, invoices, today) {
     });
   const live = list.filter((v) => v.state !== 'off');
   const done = live.filter((v) => v.state === 'done');
-  const toBill = done.filter((v) => !v.bill.issued);
+  // A visit billed with its period is no visit to bill, unless the pro has
+  // begun an invoice of its own for it (extra work).
+  const own = live.filter((v) => !v.by_period);
+  const toBill = done.filter((v) => !v.bill.issued && (!v.by_period || v.bill.draft));
   const billed = done.filter((v) => v.bill.issued);
   const current = live.find((v) => v.state === 'now') || null;
   const upcoming = live.filter((v) => v.state === 'next' && v.day && v.day >= startOfDay(today));
@@ -98,9 +106,9 @@ export function summarize(contract, visits, invoices, today) {
     total: live.length,
     billedNet: round2(billed.reduce((s, v) => s + num(v.bill.issued.net_total), 0)),
     paidGross: round2(billed.reduce((s, v) => s + num(v.bill.issued.paid_total), 0)),
-    toBillNet: price == null ? null : round2(toBill.length * price),
-    openNet: price == null ? null : round2((upcoming.length + (current ? 1 : 0)) * price),
-    plannedNet: price == null ? null : round2(live.length * price),
+    toBillNet: price == null ? null : round2(toBill.filter((v) => !v.by_period).length * price),
+    openNet: price == null ? null : round2((upcoming.filter((v) => !v.by_period).length + (current && !current.by_period ? 1 : 0)) * price),
+    plannedNet: price == null ? null : round2(own.length * price),
     ended: left != null && left < 0,
     endsSoon: left != null && left >= 0 && left <= 60,
   };
@@ -189,7 +197,7 @@ export function figures(contracts, sums, today) {
       if (!v.day || v.day.getMonth() !== t0.getMonth() || v.day.getFullYear() !== t0.getFullYear()) return;
       month.n += 1;
       if (v.bill.issued) month.billed += 1;
-      else if (v.state === 'done') month.open += 1;
+      else if (v.state === 'done' && !v.by_period) month.open += 1;
       if (daysBetween(t0, v.day) === 0) month.today += 1;
     });
     if (s.toBillNet) toBillNet += s.toBillNet;
@@ -199,7 +207,7 @@ export function figures(contracts, sums, today) {
   let visits = 0;
   running.forEach((c) => {
     const y = yearValue(c);
-    if (y != null) { worth += y; visits += visitsPerYear(c); }
+    if (y != null) { worth += y; visits += visitsPerYear(c) || 0; }
   });
   return {
     active: running.length, paused, ending: ending.length, endingFirst: ending[0] || null,
@@ -207,3 +215,31 @@ export function figures(contracts, sums, today) {
     toBillNet: round2(toBillNet), toBill,
   };
 }
+
+/* ── the form's billing fields ─────────────────────────────────────── */
+
+const monthFirst = (today, n = 0) => { const d = startOfDay(today); return dayKey(new Date(d.getFullYear(), d.getMonth() + n, 1)); };
+
+/** Whether the form agrees a new rhythm or monthly price on a contract. */
+export function billingChanged(form, contract) {
+  if (!contract) return isPeriod(form.billing);
+  if (form.billing !== contract.billing) return true;
+  if (!isPeriod(form.billing) || form.price_per_month === '' || form.price_per_month == null) return false;
+  return contract.price_per_month == null || num(form.price_per_month) !== num(contract.price_per_month);
+}
+
+/**
+ * The day a new rhythm or price is proposed to count from. A new contract:
+ * its start, but never a month already over (that would draft old invoices
+ * at once). A contract that never had its monthly price: this month. Every
+ * other change: next month, so no month is split without being asked.
+ */
+export function billingFromDefault(form, contract, today) {
+  if (!contract) return form.starts_on > monthFirst(today) ? form.starts_on : monthFirst(today);
+  const day = isPeriod(contract.billing) && contract.price_per_month == null
+    ? monthFirst(today) : monthFirst(today, 1);
+  return form.starts_on > day ? form.starts_on : day;
+}
+
+/** Whether drafts for months already over will be due at once. */
+export const billsBackwards = (from, today) => !!from && from < monthFirst(today);

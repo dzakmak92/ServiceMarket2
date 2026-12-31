@@ -117,6 +117,8 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.outreach_routes", "public_router"), # e-mail consent confirmation link
     ("routes.plan_routes", "router"),
     ("routes.plan_routes", "admin_router"),
+    ("routes.abo_routes", "router"),
+    ("routes.abo_routes", "admin_router"),
     ("routes.cron_routes", "router"),             # scheduled jobs, one each
     ("routes.document_mail_routes", "router"),    # documents sent by the platform
     ("routes.document_mail_routes", "webhook_router"),  # provider events (signed)
@@ -126,6 +128,7 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.error_routes", "public_router"),     # POST /client-errors (public)
     ("routes.error_routes", "admin_router"),      # admin "Fehler" section
     ("routes.audit_routes", "router"),            # admin Protokoll (audit trail)
+    ("routes.setup_routes", "router"),            # admin Einrichtung (settings, job runs)
 )
 
 

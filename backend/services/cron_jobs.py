@@ -78,6 +78,18 @@ def check_secret(headers) -> Optional[tuple[int, str]]:
     return None
 
 
+def refusal_reason(headers) -> str:
+    """Why check_secret refused, for the admin's Einrichtung page:
+    'not_configured' (no PURGE_SECRET here), 'no_secret' (the call carried
+    none, which is what Vercel sends while CRON_SECRET is unset) or
+    'wrong_secret'."""
+    if not os.environ.get("PURGE_SECRET"):
+        return "not_configured"
+    supplied = (headers.get("x-purge-secret")
+                or (headers.get("authorization") or "").removeprefix("Bearer ").strip())
+    return "wrong_secret" if supplied else "no_secret"
+
+
 _PROGRESS: contextvars.ContextVar[Optional[dict]] = contextvars.ContextVar(
     "cron_job_progress", default=None)
 
@@ -283,6 +295,21 @@ async def _demo_build_queue(budget: float) -> dict:
 # In dispatcher order. vercel.json schedules each under /api/cron/<name> in
 # the same order, except the UNSCHEDULED ones; test_cron_jobs checks the two
 # agree.
+async def _period_billing(_budget: float) -> dict:
+    """The Abos that start, change plan or end today are written into the
+    plans, then every due period of a Wartungsvertrag or an Abo gets its
+    draft invoice (migration 110). Nothing is issued or sent. Each period
+    commits on its own, so a run cut off goes on the next night."""
+    from repositories import period_billing
+    from services import abo
+    p = progress()
+    if not await period_billing.ready():
+        return {}
+    await abo.sync_all(p)
+    await period_billing.run_due(p)
+    return dict(p)
+
+
 JOBS: tuple[Job, ...] = (
     Job("erasure", _erasure, 45.0, "Art. 17 deletions whose grace period expired"),
     Job("objection_erasure", _objection_erasure, 40.0, "erase prospects whose objection grace period is over"),
@@ -302,6 +329,8 @@ JOBS: tuple[Job, ...] = (
     Job("demo_build_queue", _demo_build_queue, 55.0, "start and poll queued preview builds (not scheduled: needs Vercel Pro)"),
     Job("declined_enquiries", _declined_enquiries, 20.0,
         "delete declined enquiries after DECLINED_ENQUIRY_RETENTION_DAYS (unset: keep)"),
+    Job("period_billing", _period_billing, 50.0,
+        "apply Abo starts and ends, draft the invoices of due periods (drafts only)"),
     Job("error_digest", _error_digest, 20.0, "mail new or reopened errors, delete errors unseen for 90 days"),
 )
 
@@ -324,6 +353,9 @@ def _job_failure(job: Job, result: dict) -> Optional[str]:
                 "the failed ones are tried again next run")
     if job.name == "objection_erasure" and result.get("objections_left"):
         return "objections due for erasure left when the time ran out; they wait for the next run"
+    if job.name == "period_billing" and (result.get("period_failed") or result.get("abo_failed")):
+        return (f"{result.get('period_failed', 0)} contract(s) could not be billed and "
+                f"{result.get('abo_failed', 0)} Abo(s) not updated; the others went through")
     return None
 
 
@@ -364,7 +396,7 @@ async def run_job(name: str, budget_s: Optional[float] = None) -> dict:
     else:
         if report.get("timed_out"):
             report["seconds"] = round(monotonic() - started, 3)
-            await _record_failure(report)
+            await _record(report)
             return report
         result = result if isinstance(result, dict) else {}
         report["result"] = result
@@ -375,8 +407,19 @@ async def run_job(name: str, budget_s: Optional[float] = None) -> dict:
     finally:
         _PROGRESS.reset(token)
     report["seconds"] = round(monotonic() - started, 3)
-    await _record_failure(report)
+    await _record(report)
     return report
+
+
+async def _record(report: dict) -> None:
+    """Every run, good or bad, is the job's last run (services/cron_runs,
+    migration 112); a failed one also goes to the error log. Never raises."""
+    try:
+        from services import cron_runs
+        await cron_runs.record(report)
+    except Exception:  # noqa: BLE001 — the report is what matters here
+        log.warning("cron: could not record the run of %s", report.get("job"))
+    await _record_failure(report)
 
 
 async def _record_failure(report: dict) -> None:
@@ -413,7 +456,7 @@ async def run_all(budget_s: Optional[float] = None) -> dict:
             log.error("purge-due: no time left for job %s", job.name)
             report = {"job": job.name, "ok": False, "seconds": 0.0, "budget_s": 0.0, "result": {},
                       "error": "not started: the run's time budget was used up"}
-            await _record_failure(report)
+            await _record(report)
         else:
             report = await run_job(job.name, budget_s=left)
         reports.append(report)

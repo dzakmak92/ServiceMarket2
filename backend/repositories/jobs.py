@@ -635,14 +635,20 @@ async def dashboard_counts(pro_id: str) -> dict:
     warranty feature, and a zero would read as "nothing under warranty"
     rather than "not built". The screen shows the tile as unavailable.
     """
+    from repositories import period_billing
+    mode = period_billing.visit_billing_sql("jobs", await period_billing.ready())
     row = await pg.fetchrow(
-        """
+        f"""
         select
           count(*) filter (where status = 'lead')        as leads,
           count(*) filter (where status = 'quoted')      as quoted,
           count(*) filter (where status in ('accepted','scheduled')) as booked,
           count(*) filter (where status = 'in_progress') as active,
-          count(*) filter (where status = 'completed')   as awaiting_invoice,
+          -- A visit billed with its month or quarter waits for no invoice of
+          -- its own (migration 110).
+          count(*) filter (where status = 'completed'
+                             and coalesce({mode}, 'per_visit') = 'per_visit')
+                                                         as awaiting_invoice,
           count(*) filter (where urgency = 'emergency'
                              and status not in ('closed','cancelled')) as emergencies,
 

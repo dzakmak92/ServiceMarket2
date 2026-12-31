@@ -9,6 +9,7 @@ import { tradeOf } from '../../utils/trade';
 import TradeMark from '../../components/TradeMark';
 import SkeletonList from '../../components/motion/SkeletonList';
 import { SKINS } from '../../components/pro/JobOverview';
+import KleinLimitCard from '../../components/tax/KleinLimitCard';
 
 /**
  * Dashboard, design D1 "Monatsbericht".
@@ -165,6 +166,9 @@ export default function ProDashboard() {
             ))}
           </div>
         </div>
+
+        {/* Only when a Kleinunternehmer is near or over the limit. */}
+        {profile?.is_kleinunternehmer && <KleinLimitCard year={new Date().getFullYear()} t={t} onlyWarnings />}
 
         {/* ── the month (or year) ─────────────────────────────── */}
         <div className="rounded-[22px] p-4 text-paper grid gap-2.5"

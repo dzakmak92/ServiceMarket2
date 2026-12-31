@@ -12,6 +12,7 @@ import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSn
 import { dayKey } from '../../utils/schedule';
 import { fmtEur, fmtDate, fmtNum } from '../../utils/money';
 import { uploadFile, uploadErrorMessage } from '../../utils/upload';
+import KleinLimitCard from '../../components/tax/KleinLimitCard';
 import DatevExportCard from '../../components/tax/DatevExportCard';
 import PeriodLocksCard, { usePeriodLocks } from '../../components/tax/PeriodLocksCard';
 import AccountantExportCard from '../../components/tax/AccountantExportCard';
@@ -158,6 +159,7 @@ function DashboardTab({ year, t }) {
         </p>
         <p className="text-xs text-ink-muted mt-1" data-testid="tax-dashboard-basis">{t('w1b_uva_soll')}</p>
       </div>
+      {data.is_kleinunternehmer && <KleinLimitCard year={year} t={t} />}
       <div className="card-lg text-sm text-ink-soft">
         <p>{t('tax_disclaimer')}</p>
       </div>

@@ -18,7 +18,7 @@ Leave the build settings alone — `vercel.json` already declares them:
 | Build | copies `.claude/skills/hosting-manager` into `backend/skills/`, then `cd frontend && npm install && GENERATE_SOURCEMAP=false npm run build` (the CI job in `.github/workflows/build.yml` runs the same build with `CI=true`) |
 | Output | `frontend/build` |
 | Function | `api/index.py`, Python runtime, `maxDuration` 60 s, bundles `backend/**` minus `.vercelignore` |
-| Cron | one entry per job, `GET /api/cron/<job>`: daily from 03:00 UTC five minutes apart (15 entries; `campaign_tick` and `demo_build_queue` are not scheduled) — see "The nightly jobs" below |
+| Cron | one entry per job, `GET /api/cron/<job>`: daily from 03:00 UTC five minutes apart (16 entries; `campaign_tick` and `demo_build_queue` are not scheduled) — see "The nightly jobs" below |
 | Headers | security headers on every path; a Content-Security-Policy on every non-`/api` path — see "Security headers" below |
 | Region | `fra1` (Frankfurt) — EU residency, and closest to the Supabase project in `eu-west-1` |
 
@@ -44,7 +44,7 @@ a supported state.
 | `AUDIT_RETENTION_DAYS` | integer, e.g. `730` | — (keep) | How long the admin audit trail (`admin_audit`, migration 106) is kept. The nightly `security_traces` job deletes older rows. Unset, `0` or not a number: kept |
 | `REGISTRATION_MODE` | `open` or `invite` | `open` | Who may create an account (`routes/auth_routes.py`). `open` (also when unset or empty, the default since go-live package P5): anyone may sign up and starts the 30-day trial (Explorer, see "Plans, trial and paywalls" below). An invite token (`/auth?invite=…`) is optional: a valid one links the prospect exactly as in invite mode; an invalid, used or expired one does not stop the sign-up, the account is opened without the link and the answer carries `invite_status: "invalid"`, so the page shows a short note. `invite` (also any other, misspelt value): `/api/auth/register` needs a valid, unused, unexpired Prospector invite token (created in the prospect file); without one it answers 403 before anything is written, and the sign-up spends the token and links the prospect. There is no exemption in invite mode, the admin addresses included. Before setting `is_email_verified` for an admin address (see `ADMIN_EMAILS`), check that the account is the one you opened yourself (`select id, created_at from users where email = …`). Sign-in, password reset and existing accounts are unaffected by the mode. The sign-in page reads it from `GET /api/auth/registration` (public, `{mode}`, no secrets) |
 | `PURGE_SECRET` | a long random string | — | `openssl rand -base64 32`. Authenticates the nightly jobs (the erasure among them). **Without it every job refuses and no account is ever deleted** — see below |
-| `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Not read by the code: Vercel sends it as `Authorization: Bearer` on every cron invocation, and the job endpoints (`/api/cron/<job>`, `/api/me/purge-due`) compare that with `PURGE_SECRET` |
+| `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Read by the code only to say whether it is set and equal (Admin → Einrichtung), and by the manual `/api/recurring/top-up`. Vercel sends it as `Authorization: Bearer` on every cron invocation, and the job endpoints (`/api/cron/<job>`, `/api/me/purge-due`) compare that with `PURGE_SECRET` |
 | `RESEND_API_KEY` | Resend API key | — | **Required for password reset.** Without a mailer no reset mail is sent and a locked-out user cannot get back in — see below |
 | `MAIL_FROM` | `no-reply@your-domain.at` | `no-reply@servicemarket.at` | Must be a domain verified with your mail provider |
 | `CAMPAIGN_MAIL_FROM` | `Name <kampagne@mail.your-domain.at>` | — | **Owner decision pending.** The sender of every campaign e-mail (steps, the opt-in confirmation, the invite from a campaign file), on its own subdomain so complaints about campaign mail cannot hurt password resets and documents; the display name is shown in front of the address. Must be verified with the mail provider. Unset, not one plain address, or on the domain of `MAIL_FROM`: campaign e-mail cannot be switched on, a switch left on sends nothing, and nothing falls back to `MAIL_FROM`. See "Outreach hardening" below |
@@ -96,6 +96,44 @@ above), and every `LLM_*` variable (nothing reads them).
 If the password contains `@ / # ? : % & +`, percent-encode it — it sits
 between `:` and `@` in a URL and an unencoded `@` truncates the hostname.
 
+### Admin → Einrichtung: what is missing
+
+After setting variables, open **Admin → Einrichtung** (`/admin?tab=setup`,
+admin only). It lists the variables above that matter, grouped by what does
+not work without them (`backend/services/setup_check.py`, `ITEMS`), each as
+required, recommended or an owner decision. It says only **whether** a
+variable is set, never its value, its length or a part of it;
+`PURGE_SECRET` and `CRON_SECRET` are compared and answered as equal or not
+(a line break at the end of `PURGE_SECRET` counts as not equal, because
+Vercel's call would be refused). One of a pair without the other (Turnstile)
+is a fault. The number of missing required settings is on the admin
+overview and in the menu. "Gesetzt" is not "funktioniert", so two checks can
+be started there, at most five of each in a row, both in the audit trail:
+
+- **Test-Mail**: one mail to the signed-in admin's own address.
+- **Dateispeicher**: writes, reads and deletes a 1 × 1 pixel PNG under
+  `setup-check/` in the `documents` bucket and names the step that failed.
+
+A variable added to the table above also goes into `ITEMS` (or, with the
+reason, into `NOT_CHECKED`); `backend/tests/test_setup_check.py` fails
+otherwise.
+
+**Last run of every job** (migration **112**, `cron_job_runs`, one row per
+job): the same page shows the last successful run and warns when a scheduled
+job has had none for more than 26 hours, or when its latest run failed. The
+unscheduled jobs are listed and never warned about. A call refused for its
+secret shows there too, with the reason (`PURGE_SECRET` missing here, no
+secret sent, wrong secret). Anyone can cause such a refusal, so it is
+written at most once a minute per job and never adds a row for an unknown
+name. Before 112 has run the page says that the runs are not known; the jobs
+run either way.
+
+**Uploads** are checked by content, not by name or declared type
+(`storage.check_upload`): JPG, PNG, WebP, HEIC (job photos) and PDF as each
+bucket allows. SVG is no longer accepted anywhere; files stored earlier keep
+working, and the buckets still allow the type so that a backup holding one
+can be restored.
+
 ### Password reset needs a mailer
 
 `POST /api/auth/forgot-password` issues a single-use token and emails a link.
@@ -115,7 +153,7 @@ sender, recipient, link in the body) is covered by
 
 ### The nightly jobs
 
-The scheduled work is seventeen jobs (`backend/services/cron_jobs.py`, `JOBS`),
+The scheduled work is eighteen jobs (`backend/services/cron_jobs.py`, `JOBS`),
 each callable on its own at `GET` or `POST /api/cron/<job>` with the same
 secret. `vercel.json` schedules each one as its own cron entry, in this
 order, so every job gets its own function call and its own 60 s instead of
@@ -143,9 +181,10 @@ few minutes, which the Hobby plan does not allow:
 | 04:00 | `prospect_retention` | deletes prospects past `PROSPECT_RETENTION_DAYS` without an answer (105); off while unset |
 | not scheduled | `demo_build_queue` | starts preview builds queued from a campaign file within the monthly build budget and the concurrency limit, and polls the running ones (105) |
 | 04:05 | `declined_enquiries` | deletes declined enquiries `DECLINED_ENQUIRY_RETENTION_DAYS` after the decline; unset, it keeps them and does nothing (104, see "Owner decisions pending") |
-| 04:10 | `error_digest` | mails errors that are new or came back since the last digest to `ERROR_ALERT_EMAIL` (each once), deletes errors not seen for 90 days (104, see "Error tracking"); last, so a job that failed tonight is in it |
+| 04:10 | `period_billing` | writes Abo starts, plan changes and agreed ends into the plans, then drafts the invoice of every due period of a Wartungsvertrag or Abo, once each; drafts only (110, see "Abo and billing by period") |
+| 04:15 | `error_digest` | mails errors that are new or came back since the last digest to `ERROR_ALERT_EMAIL` (each once), deletes errors not seen for 90 days (104, see "Error tracking"); last, so a job that failed tonight is in it |
 
-Fifteen entries, each once a day: within the Hobby plan's cron limits (at
+Sixteen entries, each once a day: within the Hobby plan's cron limits (at
 most once a day each, and not at an exact minute). The bulk preview queue
 ("Vorschauen bauen" in a campaign file) is hidden while `demo_build_queue`
 is not scheduled: on the Pro plan, add it back to `vercel.json` with
@@ -171,8 +210,8 @@ grace period has expired — until it runs, a user who asked to be deleted is
 only *scheduled* for deletion. Every job fails closed: with no
 `PURGE_SECRET` it returns 503 rather than running unauthenticated, because
 an endpoint that erases accounts must never be reachable by accident. Set
-both variables, then confirm after the first night that every entry is in
-the Vercel cron log.
+both variables, then confirm after the first night under Admin → Einrichtung
+that every job shows a successful run.
 
 `GET /api/me/purge-due`, the old single endpoint, still works and is no
 longer scheduled: it is the dispatcher for a manual run (or anything still
@@ -552,6 +591,39 @@ row) and the campaign file opens without the new columns.
 - **GDPR**: `account_handovers` is in the Art. 15 export; account erasure
   deletes the row and clears `pro_profiles.website`; an Art. 17 erasure of
   the prospect clears the pre-fill copied from it.
+
+## Abo and billing by period
+
+Migration **110** (`110_abo_period_billing.sql`) adds `abo_subscriptions`,
+`billing_terms` and `billing_periods` (all RLS-closed) and widens the check
+on `plan_events.action`. It changes no existing row. Code that is live
+before 110 has run bills contracts per visit as before, refuses period
+billing and answers 503 on the Abo routes.
+
+- **Abo.** Admin → Pläne → "Abo" on a business: plan, net price per month as
+  agreed (typed, never taken from the catalogue), rhythm, start, minimum
+  term (empty: none), notice (empty: open, no earliest end is shown),
+  cancellation and end. A new price or plan is a new entry; the old ones
+  stay. The business sees the same on "Plan wählen", read-only.
+- **Access stays with `pro_profiles.plan_status`.** The Abo writes into it:
+  on its start and plan changes (activated) and after its agreed end
+  (ended). An unpaid invoice changes nothing; that rule is not decided.
+  "Beenden" ends a running Abo the same day.
+- **Who invoices.** The business profile of the owner's admin account
+  (`OWNER_ADMIN_EMAIL`), and only once its e-mail address is confirmed
+  (`users.is_email_verified`), as for the admin rights. VAT, the exemption note and the bank account come
+  from that profile. While it is missing or incomplete the Abo screen lists
+  what is missing and no draft is made without a profile.
+- **Period billing.** Wartungsverträge can be billed monthly or quarterly
+  again, at a net price per month. A period is drafted after it is over, a
+  part of a month by the day. A unique key per contract and period
+  (`billing_periods`) makes a second draft impossible, also in parallel. A
+  deleted draft is not made again by itself: the contract's screen shows the
+  gap, what a new draft would bill now, and offers "Neu erstellen" once the
+  period is over. A price or start more than 24 months ahead is refused. Contracts saved as monthly or quarterly
+  before 110 are not billed until a monthly price is entered.
+- **After downtime** the next run drafts everything that is due, oldest
+  first. "Entwürfe jetzt erstellen" does the same for one contract.
 
 ## Outreach hardening: double opt-in, campaign sender, objection, retention
 

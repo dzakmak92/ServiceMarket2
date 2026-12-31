@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { FolderOpen, Receipt, CalendarPlus, Loader2, Pencil, Pause, Play } from 'lucide-react';
 import { Box, KV, StepRail, Tag, NextStep, Btn, LINE } from '../arbeit/ui';
 import ContractPdfButton from './ContractPdfButton';
-import { NO_SCHEDULE, yearValue } from './wartungLogic';
+import PeriodBilling from './PeriodBilling';
+import { NO_SCHEDULE, isPeriod, yearValue } from './wartungLogic';
 import {
-  Legend, dm, dmy, hm, eur, rhythmText, whenText, billHref, headTag, billText,
+  Legend, dm, dmy, hm, eur, rhythmText, whenText, billHref, headTag, billText, priceText, priceLabel,
 } from './WartungUi';
 
 /**
@@ -96,13 +97,15 @@ export default function WartungDetail({
               <p className="text-[12.5px] text-ink-muted mt-2">{t('rsw_bill_vat_hint')}</p>
             </Box>
           )}
+          <PeriodBilling c={c} t={t} />
           <Box title={t('rsw_contract')} testid="contract-facts">
             <KV k={t('rsw_rhythm')} v={rhythmText(c, t, weekdays, { time: false })} />
             {auto && <KV k={t('rsw_slot')} v={`${hm(c.visit_time || '08:00')} · ${t('recurring_minutes_n', { n: c.visit_minutes || 60 })}`} />}
-            <KV k={t('rsw_price')} v={c.price_per_visit != null ? `${eur(c.price_per_visit)} ${t('rsw_net_word')}` : '—'} />
+            <KV k={priceLabel(c, t)} v={priceText(c, t)} />
             {yv != null && <KV k={t('rsw_year_value')} v={`${eur(yv)} ${t('rsw_net_word')}`} />}
             <KV k={t('rsw_billing')} v={t(`billing_${c.billing}`)} />
-            <KV k={t('rsw_billed')} v={t('rsw_billed_v', { a: s.billed.length, b: s.total, v: eur(s.billedNet) })} />
+            {/* By month or quarter the box above says what is billed. */}
+            {(!isPeriod(c.billing) || s.billed.length > 0) && <KV k={t('rsw_billed')} v={t('rsw_billed_v', { a: s.billed.length, b: s.total, v: eur(s.billedNet) })} />}
             <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 pt-3 text-[13px] font-semibold text-teal" style={{ borderTop: `1px solid ${LINE}` }}>
               <button type="button" onClick={onEdit} className="inline-flex items-center gap-1.5" data-testid="contract-edit">
                 <Pencil size={14} aria-hidden="true" />{t('rsw_edit')}

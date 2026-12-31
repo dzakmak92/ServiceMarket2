@@ -10,7 +10,7 @@ export default function ImprintPage() {
   // No table of contents: five short sections read faster as a page than as a
   // page with a sidebar pointing at it.
   return (
-    <LegalPageLayout title={doc.title} version="1.0" lastUpdated="2026-02-28">
+    <LegalPageLayout title={doc.title} version="1.1" lastUpdated="2026-12-31">
       <LegalDoc doc={doc} />
     </LegalPageLayout>
   );
