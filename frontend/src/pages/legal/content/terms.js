@@ -16,8 +16,9 @@
  *
  * Status: DRAFT. Must be reviewed by an Austrian lawyer before it is used.
  */
+import { ADDRESS, ADDRESS_EN, BUSINESS, OWNER } from './operator';
+
 const MAIL = 'contact@servicemarket.at';
-const OPERATOR = 'Dienstleistungen in der automatischen Datenverarbeitung und Informationstechnik';
 
 export const TERMS = {
   de: {
@@ -25,8 +26,7 @@ export const TERMS = {
     intro: [
       { lead: [
         'Diese Allgemeinen Geschäftsbedingungen ("AGB") regeln die Nutzung der Software ',
-        { b: 'ServiceMarket' }, ' unter servicemarket.at. Anbieter ist ', { b: OPERATOR }, ', ',
-        { todo: 'Inhaber-Name / Firma — to be filled' }, ', ', { todo: 'Geschäftsadresse — to be filled' },
+        { b: 'ServiceMarket' }, ' unter servicemarket.at. Anbieter ist ', { b: BUSINESS }, ', Inhaber ', OWNER, ', ', ADDRESS,
         ' ("ServiceMarket", "wir").',
       ] },
       { note: ['Status: Entwurf, anwaltliche Prüfung ausständig. Verbindlich ist ausschließlich die deutsche Fassung.'] },
@@ -92,7 +92,7 @@ export const TERMS = {
       ] }] },
       { id: 'final', heading: '13. Schlussbestimmungen', blocks: [{ ul: [
         ['Es gilt österreichisches Recht unter Ausschluss des UN-Kaufrechts und der Verweisungsnormen des internationalen Privatrechts.'],
-        ['Gerichtsstand ist das sachlich zuständige Gericht am Sitz von ServiceMarket: ', { todo: 'Gericht — to be filled' }, '.'],
+        ['Gerichtsstand ist das sachlich zuständige Gericht am Sitz von ServiceMarket: ', 'Wien', '.'],
         ['Sollte eine Bestimmung unwirksam sein, bleibt der Vertrag im Übrigen wirksam.'],
         ['Kontakt: ', { a: MAIL, href: `mailto:${MAIL}` }],
       ] }] },
@@ -104,8 +104,7 @@ export const TERMS = {
     intro: [
       { lead: [
         'These Terms of Service ("Terms") govern the use of the software ', { b: 'ServiceMarket' },
-        ' at servicemarket.at, provided by ', { b: OPERATOR }, ', ',
-        { todo: 'Inhaber-Name / Firma — to be filled' }, ', ', { todo: 'Geschäftsadresse — to be filled' },
+        ' at servicemarket.at, provided by ', { b: BUSINESS }, ', owner ', OWNER, ', ', ADDRESS_EN,
         ' ("ServiceMarket", "we").',
       ] },
       { note: ['Status: draft, pending review by counsel. This English text is a convenience translation; only the German version is binding.'] },
@@ -171,7 +170,7 @@ export const TERMS = {
       ] }] },
       { id: 'final', heading: '13. Final provisions', blocks: [{ ul: [
         ['Austrian law applies, excluding the UN Convention on Contracts for the International Sale of Goods and the conflict-of-law rules.'],
-        ['Place of jurisdiction is the competent court at ServiceMarket\'s seat: ', { todo: 'Gericht — to be filled' }, '.'],
+        ['Place of jurisdiction is the competent court at ServiceMarket\'s seat: ', 'Vienna', '.'],
         ['If a provision is invalid, the rest of the contract remains in force.'],
         ['Contact: ', { a: MAIL, href: `mailto:${MAIL}` }],
       ] }] },

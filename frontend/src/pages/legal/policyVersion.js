@@ -6,5 +6,5 @@
  *
  * Bump it whenever any of the three texts changes in substance.
  */
-export const POLICY_VERSION = '2.0-draft-2026-12-22';
-export const POLICY_DATE = '2026-12-22';
+export const POLICY_VERSION = '2.1-draft-2026-12-31';
+export const POLICY_DATE = '2026-12-31';
