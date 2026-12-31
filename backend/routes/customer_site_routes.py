@@ -26,7 +26,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from auth import require_admin
 from db import pg
-from services import csv_safe, local_time
+from services import admin_audit, csv_safe, local_time
 from services import site_minutes as sm
 
 router = APIRouter(prefix="/owner/sites", tags=["owner"])
@@ -393,6 +393,7 @@ async def create_site(body: SiteIn, user: dict = Depends(require_admin)):
             f"values ({', '.join(ph)}, case when ${len(cols) + 1}::text is null then null else now() end, "
             f"${len(cols) + 2}::uuid, ${len(cols) + 2}::uuid) returning id::text",
             *[vals.get(c) for c in cols], vals.get("dns_snapshot"), user["id"])
+    admin_audit.note(target_id=sid)
     return await _detail(sid)
 
 

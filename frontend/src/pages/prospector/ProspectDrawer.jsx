@@ -75,7 +75,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   const { t } = useLang();
   // The server names each contact rule with a code; show it in the user's language.
   const known = (k) => (t(k) !== k ? t(k) : null);
-  const whyOf = (c) => (c?.code && (known(`rsp_why_${c.code}`) || known(`w1k_why_${c.code}`))) || c?.why;
+  const whyOf = (c) => (c?.code && (known(`rsp_why_${c.code}`) || known(`w1k_why_${c.code}`) || known(`w2o_why_${c.code}`))) || c?.why;
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notes, setNotes] = useState('');
@@ -143,6 +143,9 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     try {
       const { data } = await api.patch(`/api/prospector/${id}`, body);
       take(data); onChanged(); if (okMsg) toast.success(okMsg);
+      // A consent recorded here waits for its confirmation link (migration 105).
+      if (data.optin_mail === 'sent') toast.success(t('w2o_optin_sent', { a: data.prospect.email_consent_address }));
+      else if (body.consent_email && data.optin_mail) toast.message(t('w2o_optin_not_sent'));
       return true;
     } catch (e) { toast.error(formatError(e)); return false; } finally { setBusy(false); }
   };
@@ -290,6 +293,23 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     if (window.confirm(t('rsp_block_confirm', { name: d.prospect.name }))) patch({ do_not_contact: true }, t('rsp_block_done'));
   };
   const unblock = () => { if (window.confirm(t('pr_lift_confirm'))) patch({ do_not_contact: false }, t('rsp_unblock_done')); };
+  // Double opt-in: send the confirmation link (again) to the consented address.
+  const sendOptin = async () => {
+    if (!window.confirm(t('w2o_optin_send_confirm', { a: d.prospect.email_consent_address }))) return;
+    setBusy(true);
+    try {
+      const { data } = await api.post(`/api/outreach/prospects/${id}/optin-mail`);
+      if (data.ok) toast.success(t('w2o_optin_sent', { a: data.to })); else toast.warning(t('w2o_optin_unclear'));
+      reload();
+    } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
+  };
+  // An objection from a customer or account holder is flagged, not erased.
+  const reviewed = async () => {
+    if (!window.confirm(t('w2o_review_confirm'))) return;
+    setBusy(true);
+    try { await api.post(`/api/outreach/prospects/${id}/objection-review`); toast.success(t('w2o_review_done')); reload(); onChanged(); }
+    catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
+  };
 
   const frame = inline
     ? 'rsp-det'
@@ -687,6 +707,17 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                     ? <span className="text-ink-muted"> · {t('w1k_consent_for', { a: p.email_consent_address })}</span>
                     : <span className="text-[#8a5a10]"> · {t('w1k_consent_no_address')}</span>)}
                   {!p.consent_email_at && !p.email && <span className="text-ink-muted"> · {t('w1k_consent_needs_email')}</span>}</>} />
+                {p.consent_email_at && p.email_consent_address && (
+                  <div className="pl-6 text-[11.5px]" data-testid="drawer-optin">
+                    {p.email_optin_confirmed_at
+                      ? <span className="text-[#3b6f32]">{t('w2o_optin_confirmed', { date: fmtDate(p.email_optin_confirmed_at) })}</span>
+                      : <span className="text-[#8a5a10]">{d.optin?.mail_sent_at && !d.optin?.superseded_at && !d.optin?.confirmed_at
+                        ? t('w2o_optin_pending', { date: fmtDate(d.optin.mail_sent_at), until: fmtDateTime(d.optin.expires_at) })
+                        : t('w2o_optin_unsent')}
+                        {!p.do_not_contact && <>{' · '}<button type="button" className="underline" onClick={sendOptin} disabled={busy}
+                          data-testid="drawer-optin-send">{t('w2o_optin_send')}</button></>}</span>}
+                  </div>
+                )}
                 <Check2 checked={!!p.art14_notified_at} disabled={busy} onChange={(v) => patch({ art14_notified: v })}
                   label={t('rsp_art14_told')} date={p.art14_notified_at} testid="art14-told" />
               </div>
@@ -723,6 +754,19 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
             </Sec>
 
             <Sec title={t('rsp_objection')}>
+              {p.objection_review_at && (
+                <div className="mb-2 rounded-lg bg-[#fbebcb] text-[#8a5a10] px-3 py-2 text-[12px]" data-testid="drawer-objection-review">
+                  <b>{t('w2o_review_title')}</b> · {fmtDateTime(p.objection_review_at)}<br />{p.objection_review_note}
+                  <div className="mt-1.5"><button type="button" className="rsp-mini" onClick={reviewed} disabled={busy} data-testid="drawer-objection-reviewed">
+                    {t('w2o_review_btn')}</button></div>
+                </div>
+              )}
+              {p.do_not_contact && p.objection_kept_stage === 'customer' && (
+                <p className="text-[12px] text-ink-soft mb-2" data-testid="drawer-objection-kept">{t('w2o_kept_customer')}</p>
+              )}
+              {p.do_not_contact && p.objection_erase_after && (
+                <p className="text-[12px] text-ink-soft mb-2" data-testid="drawer-objection-erase">{t('w2o_erase_on', { date: fmtDate(p.objection_erase_after) })}</p>
+              )}
               {!p.do_not_contact ? (
                 <>
                   <p className="text-[12px] text-ink-soft mb-2">{t('rsp_objection_hint')}</p>

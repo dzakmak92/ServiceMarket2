@@ -15,6 +15,7 @@ from datetime import date, time, timedelta
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from auth import get_current_user
@@ -62,6 +63,9 @@ class ContractIn(BaseModel):
     visit_minutes: Optional[int] = Field(default=None, ge=15, le=720)
     # Months between visits, for cadence every_n_months only (084).
     interval_months: Optional[int] = Field(default=None, ge=1, le=60)
+    # Notice / termination terms as the business words them (107); printed
+    # as entered in the Vertragsübersicht.
+    notice_terms: Optional[str] = Field(default=None, max_length=1000)
 
 
 class ContractPatch(BaseModel):
@@ -77,6 +81,7 @@ class ContractPatch(BaseModel):
     visit_time: Optional[time] = None
     visit_minutes: Optional[int] = Field(default=None, ge=15, le=720)
     interval_months: Optional[int] = Field(default=None, ge=1, le=60)
+    notice_terms: Optional[str] = Field(default=None, max_length=1000)
 
 
 def _check_interval(cadence: Optional[str], interval: Optional[int]) -> None:
@@ -200,7 +205,7 @@ async def patch_contract(contract_id: str, body: ContractPatch,
     patch = body.model_dump(exclude_none=True)
     # ends_on / price_per_visit sent as null clear the field (the contract
     # runs on, or has no fixed price); other nulls change nothing.
-    clear = tuple(f for f in ("ends_on", "price_per_visit")
+    clear = tuple(f for f in ("ends_on", "price_per_visit", "notice_terms")
                   if f in body.model_fields_set and getattr(body, f) is None)
     previous = await repo.get(pro_id, contract_id)
     if not previous:
@@ -231,6 +236,27 @@ async def patch_contract(contract_id: str, body: ContractPatch,
         except Exception:  # noqa: BLE001 — the contract change itself is saved
             logging.getLogger(__name__).exception("visit sync failed for %s", contract_id)
     return row
+
+
+@router.get("/{contract_id}/overview.pdf")
+async def contract_overview_pdf(contract_id: str, user: dict = Depends(get_current_user)):
+    """Vertragsübersicht (W3-DATA): the contract's own fields on one page,
+    nothing added. Customer and business are read by the same pro_id."""
+    pro_id = await require_pro_id(user)
+    contract = await repo.get(pro_id, contract_id)
+    if not contract:
+        raise HTTPException(404, "Contract not found")
+    customer = await pg.fetchrow(
+        "select name, company_name, address, postal_code, city from customers "
+        "where id = $1 and pro_id = $2", contract["customer_id"], pro_id) or {}
+    business = await pg.fetchrow(
+        "select business_name, business_address, business_postal_code, business_city, vat_id "
+        "from pro_profiles where id = $1", pro_id) or {}
+    from services import contract_pdf
+    pdf = contract_pdf.render(contract, customer, business)
+    return Response(content=pdf, media_type="application/pdf", headers={
+        "Content-Disposition": f'inline; filename="{contract_pdf.filename(contract.get("title"))}"',
+        "Cache-Control": "no-store"})
 
 
 @router.get("/{contract_id}/visits")

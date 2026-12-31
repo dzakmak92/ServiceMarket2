@@ -52,6 +52,13 @@ let webpackConfig = {
       },
     },
   },
+  // `craco test`: the ?only= query is a webpack feature (see above); the
+  // test runner gets the whole file.
+  jest: {
+    configure: {
+      moduleNameMapper: { '^(.*translations/index\\.js)\\?only=.*$': '$1' },
+    },
+  },
   webpack: {
     alias: {
       '@': path.resolve(__dirname, 'src'),
@@ -79,6 +86,16 @@ let webpackConfig = {
       webpackConfig.plugins.push(new webpack.DefinePlugin({
         'process.env.REACT_APP_VERSION': JSON.stringify(appVersion()),
       }));
+
+      // Turkish and Spanish out of the main bundle: LangContext imports
+      // translations/index.js?only=de,en and loads ?only=tr / ?only=es on
+      // demand. See plugins/lang-split/loader.js.
+      webpackConfig.module.rules.unshift({
+        test: /[\\/]src[\\/]translations[\\/]index\.js$/,
+        resourceQuery: /only=/,
+        enforce: 'pre',
+        use: [{ loader: path.resolve(__dirname, 'plugins/lang-split/loader.js') }],
+      });
 
       // CRA inlines the webpack runtime into index.html. Its content, and so
       // its hash, changes with every build, which a static Content-Security-

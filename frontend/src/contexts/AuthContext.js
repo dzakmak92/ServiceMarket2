@@ -51,8 +51,19 @@ export function AuthProvider({ children }) {
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
   }, [signedIn]);
 
+  /* An admin with two-factor (W3-ADMINSEC) gets `{mfa_required, mfa_token}`
+     instead of an account: no session yet, the sign-in page asks for the
+     code and finishes with loginMfa. */
   const login = async (email, password) => {
     const { data } = await api.post('/api/auth/login', { email, password });
+    if (data?.mfa_required) return data;
+    setScopeUser(data?.id);
+    setUser(data);
+    return data;
+  };
+
+  const loginMfa = async (mfaToken, code) => {
+    const { data } = await api.post('/api/auth/mfa/login', { mfa_token: mfaToken, code });
     setScopeUser(data?.id);
     setUser(data);
     return data;
@@ -95,7 +106,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, completeOnboarding, refreshUser, formatError }}>
+    <AuthContext.Provider value={{ user, loading, login, loginMfa, register, logout, completeOnboarding, refreshUser, formatError }}>
       {children}
     </AuthContext.Provider>
   );

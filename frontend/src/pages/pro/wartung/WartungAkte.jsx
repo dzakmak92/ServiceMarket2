@@ -5,6 +5,7 @@ import {
   Pause, Play, ExternalLink,
 } from 'lucide-react';
 import api from '../../../api/client';
+import ContractPdfButton from './ContractPdfButton';
 import StoredImage from '../../../components/StoredImage';
 import { fmtNum } from '../../../utils/money';
 import { Box, KV, Tag, Btn, LINE } from '../arbeit/ui';
@@ -77,6 +78,8 @@ export default function WartungAkte({
             <button type="button" onClick={onEdit} className={btnSec} style={{ border: '1px solid #9c8866' }} data-testid="contract-edit">
               <Pencil size={17} aria-hidden="true" />{t('rsw_edit_long')}
             </button>
+            <ContractPdfButton id={c.id} t={t} label={t('w3d_contract_pdf')} className={btnSec}
+                               style={{ border: '1px solid #9c8866' }} />
             {first && (
               <Btn as={Link} primary to={billHref(first)} data-testid="contract-bill">
                 <Receipt size={17} aria-hidden="true" />{t('rsw_bill_visit', { n: first.n })}
@@ -275,6 +278,7 @@ function Vertrag({ c, s, t, weekdays, busy, onEdit, onActive }) {
       <KV k={t('rsw_price')} v={c.price_per_visit != null ? `${eur(c.price_per_visit)} ${t('rsw_net_word')}` : '—'} />
       {yv != null && <KV k={t('rsw_year_value')} v={`${eur(yv)} ${t('rsw_net_word')}`} />}
       <KV k={t('rsw_billing')} v={t(`billing_${c.billing}`)} />
+      <KV k={t('w3d_notice_terms')} v={c.notice_terms || '—'} />
       <KV k={t('rsw_state')} v={c.active ? (s.ended ? t('rsw_state_ended', { d: dmy(ends) }) : t('rsw_state_active')) : t('rsw_state_paused')} />
       <KV k={t('rsw_visits')} v={t('rsw_visits_counts', { a: s.upcoming.length + (s.current ? 1 : 0), b: s.total })} />
       <div className="flex flex-wrap gap-2 mt-3 pt-3" style={{ borderTop: `1px solid ${LINE}` }}>

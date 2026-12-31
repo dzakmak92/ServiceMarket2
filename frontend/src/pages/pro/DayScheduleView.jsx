@@ -17,6 +17,7 @@ import LoadFailed from '../../components/pro/LoadFailed';
 import useWeather from '../../hooks/useWeather';
 import useJobAction from '../../hooks/useJobAction';
 import useAppointments from '../../hooks/useAppointments';
+import useHolidays from '../../hooks/useHolidays';
 import useSheetModal from '../../hooks/useSheetModal';
 import {
   AlertTriangle, Car, Check, CheckCircle2, ChevronDown, ChevronUp, Copy, FileText,
@@ -307,6 +308,9 @@ export default function DayScheduleView({ date, onDateChange, proName }) {
   const [openJob, setOpenJob] = useState(null);  // the job sheet
   const [hasInvoiceToolkit, setHasInvoiceToolkit] = useState(null);
   const { weather, status: wxStatus } = useWeather(7);
+  /* A public holiday on this day (W3-DATA), named above the weather. */
+  const dateKey = dayKey(date);
+  const holidaysToday = useHolidays(dateKey, dateKey).get(dateKey) || [];
   const isToday = sameDay(date, new Date());
   const dragRef = useRef(null);
   /* The window listeners are bound once per gesture and would otherwise see
@@ -573,6 +577,11 @@ export default function DayScheduleView({ date, onDateChange, proName }) {
       {/* Every day, not only today. The card was gated on `isToday`, so
           stepping to tomorrow made the weather vanish rather than follow —
           which is the one direction a pro looks when planning outdoor work. */}
+      {holidaysToday.length > 0 && (
+        <p className="mb-2 text-[13px] font-semibold text-amber-text" data-testid="day-holiday">
+          {holidaysToday.map((h) => (h.statutory ? h.name : `${h.name} (${t('w3d_hol_not_statutory')})`)).join(', ')}
+        </p>
+      )}
       <WeatherCard weather={weather} status={wxStatus} t={t}
                    lang={dateLocale(lang)} hours date={date} />
       {/* Before the rail, not after: a failed load draws a single empty

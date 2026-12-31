@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FolderOpen, Receipt, CalendarPlus, Loader2, Pencil, Pause, Play } from 'lucide-react';
 import { Box, KV, StepRail, Tag, NextStep, Btn, LINE } from '../arbeit/ui';
+import ContractPdfButton from './ContractPdfButton';
 import { NO_SCHEDULE, yearValue } from './wartungLogic';
 import {
   Legend, dm, dmy, hm, eur, rhythmText, whenText, billHref, headTag, billText,
@@ -106,6 +107,8 @@ export default function WartungDetail({
               <button type="button" onClick={onEdit} className="inline-flex items-center gap-1.5" data-testid="contract-edit">
                 <Pencil size={14} aria-hidden="true" />{t('rsw_edit')}
               </button>
+              <ContractPdfButton id={c.id} t={t} label={t('w3d_contract_pdf_short')} iconSize={14}
+                                 className="inline-flex items-center gap-1.5" />
               {c.active ? (
                 <button type="button" onClick={() => onActive(false)} disabled={busy} className="inline-flex items-center gap-1.5" data-testid="contract-pause">
                   <Pause size={14} aria-hidden="true" />{t('rsw_pause')}

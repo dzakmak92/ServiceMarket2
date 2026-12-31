@@ -319,6 +319,12 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     "POST /api/profile/trade-requests",
     "DELETE /api/profile/trade-requests/{request_id}",
     "PUT /api/tax/datev-settings",
+    "PUT /api/profile/pro/invoice-number",
+    # The calendar: holiday region and feed switches, making the secret feed
+    # address (the feed only reads) and revoking it, which must always work.
+    "PUT /api/calendar/settings",
+    "POST /api/calendar/feed",
+    "DELETE /api/calendar/feed",
     "PUT /api/calculator",
     "POST /api/calculator/rotate-key",
     "POST /api/calculator/confirm-rates",
@@ -331,6 +337,10 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     # Data export and the GDPR routes
     "POST /api/tax/accountant-share",
     "DELETE /api/tax/accountant-share",
+    # Closing a bookkeeping period only protects what exists (W3-BOOKS).
+    # Opening one again stays refused: it serves an edit, and a business
+    # without a plan cannot edit.
+    "POST /api/tax/period-locks",
     "POST /api/privacy/data-rights-request",
     "POST /api/privacy/removal-request",
     "POST /api/privacy/removal-confirm/{token}",
@@ -346,14 +356,17 @@ NEVER_LIMITED: frozenset[str] = frozenset({
 
 # Not tenant routes at all: sign-in and logout, the customer portal and the
 # other public links (no business session), and the admin/owner screens
-# (require_admin; an admin is never limited anyway), and the scheduled jobs
-# (/api/cron/, shared secret, no session).
+# (require_admin; an admin is never limited anyway), the scheduled jobs
+# (/api/cron/, shared secret, no session), and the app's error reports
+# (/api/client-errors, public: a business whose plan ended still reports a
+# crash).
 NOT_TENANT_PREFIXES: tuple[str, ...] = (
     "/api/auth/",
     "/api/portal/", "/api/pm/public/", "/api/site-open/", "/api/campaign-open/",
     "/api/prospector-open/", "/api/webhook/",
     "/api/admin/", "/api/owner/", "/api/privacy/admin/", "/api/cron/",
-    "/api/prospector", "/api/campaigns",
+    "/api/client-errors",
+    "/api/prospector", "/api/campaigns", "/api/outreach/",
 )
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})

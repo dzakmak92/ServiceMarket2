@@ -16,7 +16,7 @@
       "schedule": "0 3 * * *"
     },
     {
-      "path": "/api/cron/campaign_tick",
+      "path": "/api/cron/objection_erasure",
       "schedule": "5 3 * * *"
     },
     {
@@ -58,6 +58,18 @@
     {
       "path": "/api/cron/speed_to_lead",
       "schedule": "55 3 * * *"
+    },
+    {
+      "path": "/api/cron/prospect_retention",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/cron/declined_enquiries",
+      "schedule": "5 4 * * *"
+    },
+    {
+      "path": "/api/cron/error_digest",
+      "schedule": "10 4 * * *"
     }
   ],
   "rewrites": [

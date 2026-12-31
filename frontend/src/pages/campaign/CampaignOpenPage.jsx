@@ -9,10 +9,17 @@ import './campaign-open.css';
  *  - lets it ask for a call back (that lands in the campaign file and
  *    notifies the owner),
  *  - and /v/<code>/stop is the objection the letter promises: one click
- *    blocks the business for good and deletes its data.
+ *    blocks the business for good; its data is deleted at once, after the
+ *    grace period the server names, or (a customer, an account) kept for
+ *    the owner to check.
+ * An e-mail consent ticked here counts only once confirmed through the
+ * link sent to that address (/einwilligung/<token>, OptinConfirmPage).
  * Not indexed; the owner's own visit is not counted.
  */
 const OPEN = '/api/campaign-open';
+// The words next to the e-mail tick of pages served before the server named
+// its version (consent wording v1); the server's own text wins.
+const CONSENT_EMAIL_V1 = 'Sie dürfen mir dazu E-Mails schicken.';
 const DEMO_SANDBOX = 'allow-scripts allow-forms allow-popups';
 
 function useNoindex() {
@@ -132,6 +139,7 @@ function Callback({ code, info }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [done, setDone] = useState(info.callback_requested ? 'again' : null);
+  const [optinMail, setOptinMail] = useState(false);
   const box = useRef(null);
   const [token, resetToken] = useTurnstile(done === 'sent' ? null : info.turnstile_site_key, box);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
@@ -143,7 +151,11 @@ function Callback({ code, info }) {
     if (info.turnstile_site_key && !token) { setErr('Bitte bestätigen Sie zuerst die Sicherheitsprüfung.'); return; }
     setBusy(true);
     try {
-      await api.post(`${OPEN}/${encodeURIComponent(code)}/callback`, { ...f, turnstile_token: token || null });
+      const { data } = await api.post(`${OPEN}/${encodeURIComponent(code)}/callback`, {
+        ...f, turnstile_token: token || null,
+        consent_wording_version: f.consent_email ? (info.consent_wording_version || null) : null,
+      });
+      setOptinMail(!!data?.optin_mail);
       setDone('sent');
     } catch (x) { setErr(errOf(x)); resetToken(); } finally { setBusy(false); }
   };
@@ -152,6 +164,11 @@ function Callback({ code, info }) {
       <div className="vcard vok" role="status" data-testid="callback-done">
         <h2>Danke, {f.name.trim().split(' ')[0]}!</h2>
         <p>Wir melden uns {f.when.trim() ? `wie gewünscht (${f.when.trim()})` : 'in den nächsten Werktagen'}{f.phone.trim() ? ` unter ${f.phone.trim()}` : ` per E-Mail an ${f.email.trim()}`}.</p>
+        {f.consent_email && (
+          <p data-testid="callback-optin">{optinMail
+            ? `Bitte bestätigen Sie noch Ihre Einwilligung zu E-Mails: Wir haben Ihnen dazu einen Link an ${f.email.trim()} geschickt. Erst danach schicken wir Ihnen E-Mails.`
+            : `Ihre Einwilligung zu E-Mails ist vermerkt. Sie gilt erst, wenn Sie sie über einen Link bestätigen; den schicken wir an ${f.email.trim()}, sobald unser E-Mail-Versand läuft. Bis dahin schicken wir Ihnen dazu keine E-Mails.`}</p>
+        )}
       </div>
     );
   }
@@ -172,8 +189,12 @@ function Callback({ code, info }) {
       <div className="vhp" aria-hidden="true"><label htmlFor="cb-web">Website</label><input id="cb-web" tabIndex={-1} autoComplete="off" value={f.website} onChange={set('website')} /></div>
       <label className="vcheck"><input type="checkbox" checked={f.consent_phone} onChange={set('consent_phone')} disabled={!f.phone.trim()} />
         <span>Sie dürfen mich zu diesem Angebot auch später telefonisch kontaktieren.</span></label>
-      <label className="vcheck"><input type="checkbox" checked={f.consent_email} onChange={set('consent_email')} disabled={!f.email.trim()} />
-        <span>Sie dürfen mir dazu E-Mails schicken.</span></label>
+      {/* Offered only while the confirmation mail its words promise can go
+          out (the server's email_consent; an older server sends none). */}
+      {info.email_consent !== false && (
+        <label className="vcheck"><input type="checkbox" checked={f.consent_email} onChange={set('consent_email')} disabled={!f.email.trim()} />
+          <span>{info.consent_email_text || CONSENT_EMAIL_V1}</span></label>
+      )}
       <p className="vfine">Freiwillig und jederzeit widerrufbar. Ohne Häkchen rufen wir nur dieses eine Mal zurück.</p>
       {info.turnstile_site_key && <div ref={box} className="vts" />}
       {err && <p className="verr" role="alert">{err}</p>}
@@ -185,18 +206,30 @@ function Callback({ code, info }) {
 
 function Objection({ code, info }) {
   const [state, setState] = useState('ask');
+  const [res, setRes] = useState(null);
   const [err, setErr] = useState('');
+  const grace = info.objection_grace_days;
   const go = async () => {
     setErr('');
     setState('busy');
-    try { await api.post(`${OPEN}/${encodeURIComponent(code)}/objection`, { confirm: true }); setState('done'); }
-    catch (x) { setErr(errOf(x)); setState('ask'); }
+    try {
+      const { data } = await api.post(`${OPEN}/${encodeURIComponent(code)}/objection`, { confirm: true });
+      setRes(data);
+      setState('done');
+    } catch (x) { setErr(errOf(x)); setState('ask'); }
   };
   if (state === 'done') {
+    const day = res?.erase_on ? new Date(`${res.erase_on}T12:00:00`).toLocaleDateString('de-AT') : null;
     return (
       <main className="vopen vgone" data-testid="objection-done">
         <h1>Erledigt</h1>
-        <p>{info.business} wird nicht mehr kontaktiert. Wir haben die Daten zu Ihrem Betrieb gelöscht; nur ein Sperrvermerk bleibt, damit Sie auch künftig nicht angeschrieben werden.</p>
+        {res?.kept ? (
+          <p>{info.business} bekommt ab sofort keine Werbung mehr von uns. Weil Ihr Betrieb bei uns Kunde ist oder ein Konto hat, bleiben die Kundendaten (zum Beispiel Vertrag und Rechnungen) bestehen.</p>
+        ) : day ? (
+          <p>{info.business} wird ab sofort nicht mehr kontaktiert. Die Daten zu Ihrem Betrieb werden am {day} gelöscht; danach bleibt nur ein Sperrvermerk, damit Sie auch künftig nicht angeschrieben werden.</p>
+        ) : (
+          <p>{info.business} wird nicht mehr kontaktiert. Wir haben die Daten zu Ihrem Betrieb gelöscht; nur ein Sperrvermerk bleibt, damit Sie auch künftig nicht angeschrieben werden.</p>
+        )}
       </main>
     );
   }
@@ -206,7 +239,7 @@ function Objection({ code, info }) {
       <p>Wir haben {info.business}{info.city ? ` in ${info.city}` : ''} angeschrieben, weil die Angaben zu Ihrem Betrieb öffentlich verfügbar sind. Mit einem Klick widersprechen Sie (Art. 21 DSGVO):</p>
       <ul>
         <li>Sie werden nicht mehr kontaktiert – weder per Brief noch telefonisch oder per E-Mail.</li>
-        <li>Wir löschen die gespeicherten Angaben zu Ihrem Betrieb und die Vorschau-Seite.</li>
+        <li>Wir löschen die gespeicherten Angaben zu Ihrem Betrieb und die Vorschau-Seite{grace ? ` – nach ${grace} Tagen` : ''}.</li>
         <li>Es bleibt nur ein Sperrvermerk ohne Klardaten, damit Sie nicht erneut angeschrieben werden.</li>
       </ul>
       {err && <p className="verr" role="alert">{err}</p>}

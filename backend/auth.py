@@ -11,6 +11,7 @@ off a café network.
 from __future__ import annotations
 
 import os
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
@@ -90,25 +91,38 @@ def verify_password(plain: str, hashed: str) -> bool:
 # column, and every token minted before that stops being accepted — the only
 # way a stateless JWT can be ended early. A token without `tv` predates the
 # column and counts as version 0.
-def create_access_token(user_id: str, email: str, tv: int = 0) -> str:
-    return jwt.encode(
-        {"sub": str(user_id), "email": email, "tv": int(tv or 0),
-         "exp": datetime.now(timezone.utc) + ACCESS_TTL, "type": "access"},
-        get_jwt_secret(), algorithm=JWT_ALGORITHM)
+#
+# `mfa: 1` marks a session whose sign-in was confirmed with a second factor
+# (services/admin_mfa). It is carried through every refresh like auth_time,
+# and only a session that has it passes require_admin for an admin with
+# two-factor switched on.
+def create_access_token(user_id: str, email: str, tv: int = 0, mfa: bool = False,
+                        auth_time: Optional[int] = None) -> str:
+    claims = {"sub": str(user_id), "email": email, "tv": int(tv or 0),
+              "exp": datetime.now(timezone.utc) + ACCESS_TTL, "type": "access"}
+    if mfa:
+        claims["mfa"] = 1
+    # When the password was typed, as in the refresh token: a route that
+    # starts a new session (the two-factor confirmation) carries it over
+    # instead of restarting the SESSION_MAX_AGE clock.
+    if auth_time is not None:
+        claims["auth_time"] = int(auth_time)
+    return jwt.encode(claims, get_jwt_secret(), algorithm=JWT_ALGORITHM)
 
 
 def create_refresh_token(user_id: str, tv: int = 0,
-                         auth_time: Optional[int] = None) -> str:
+                         auth_time: Optional[int] = None, mfa: bool = False) -> str:
     """`auth_time` is when the password was typed, carried unchanged through
     every refresh so SESSION_MAX_AGE can be enforced against it."""
     now = datetime.now(timezone.utc)
     at = int(auth_time if auth_time is not None else now.timestamp())
     exp = min(now + REFRESH_TTL,
               datetime.fromtimestamp(at, timezone.utc) + SESSION_MAX_AGE)
-    return jwt.encode(
-        {"sub": str(user_id), "exp": exp, "type": "refresh",
-         "tv": int(tv or 0), "auth_time": at},
-        get_jwt_secret(), algorithm=JWT_ALGORITHM)
+    claims = {"sub": str(user_id), "exp": exp, "type": "refresh",
+              "tv": int(tv or 0), "auth_time": at}
+    if mfa:
+        claims["mfa"] = 1
+    return jwt.encode(claims, get_jwt_secret(), algorithm=JWT_ALGORITHM)
 
 
 def session_expired(auth_time: Optional[int]) -> bool:
@@ -119,9 +133,10 @@ def session_expired(auth_time: Optional[int]) -> bool:
 
 
 def start_session(response, user_id: str, email: str, tv: int = 0,
-                  auth_time: Optional[int] = None) -> None:
-    set_auth_cookies(response, create_access_token(user_id, email, tv),
-                     create_refresh_token(user_id, tv, auth_time))
+                  auth_time: Optional[int] = None, mfa: bool = False) -> None:
+    at = int(auth_time if auth_time is not None else datetime.now(timezone.utc).timestamp())
+    set_auth_cookies(response, create_access_token(user_id, email, tv, mfa, at),
+                     create_refresh_token(user_id, tv, at, mfa))
 
 
 def set_auth_cookies(response, access_token: str, refresh_token: str) -> None:
@@ -145,6 +160,21 @@ def _token_from(request: Request) -> Optional[str]:
     return header[7:] if header.startswith("Bearer ") else None
 
 
+def id_or_legacy(user_id) -> tuple[Optional[uuid.UUID], str]:
+    """Arguments for `where id = $1 or legacy_id = $2`: the uuid (None when
+    the value is not one, a legacy Mongo id) and the text.
+
+    The lookup by `id::text = $1` that this replaces could use no index, so
+    every authenticated request read the whole users table, twice (here and
+    in routes/_pro.require_pro_id). By uuid it is a primary-key lookup; the
+    legacy column has its own unique index (W3 performance)."""
+    text = str(user_id or "")
+    try:
+        return uuid.UUID(text), text
+    except ValueError:
+        return None, text
+
+
 async def load_user_and_version(user_id: str) -> tuple[Optional[dict], int]:
     """Fetch by uuid, falling back to legacy_id, plus the token version.
 
@@ -157,8 +187,8 @@ async def load_user_and_version(user_id: str) -> tuple[Optional[dict], int]:
     """
     row = await pg.fetchrow(
         f"select {USER_COLUMNS}, token_version from users "
-        f"where (id::text = $1 or legacy_id = $1) and deleted_at is null",
-        str(user_id))
+        f"where (id = $1 or legacy_id = $2) and deleted_at is null",
+        *id_or_legacy(user_id))
     if not row:
         return None, 0
     tv = int(row.pop("token_version", 0) or 0)
@@ -194,6 +224,9 @@ async def get_current_user(request: Request) -> dict:
         raise HTTPException(401, "Session ended")
     if user.get("banned"):
         raise HTTPException(403, "This account has been suspended.")
+    # For require_admin: was this session's sign-in confirmed with a code?
+    request.state.session_mfa = bool(payload.get("mfa"))
+    request.state.auth_time = payload.get("auth_time")
     return user
 
 
@@ -237,11 +270,44 @@ def is_admin(user: Optional[dict]) -> bool:
             and bool(user.get("is_email_verified")))
 
 
-async def require_admin(request: Request) -> dict:
+async def admin_mfa_gate(request: Request, user: dict) -> None:
+    """Two-factor for the admin routes (services/admin_mfa, migration 106).
+
+    An admin with two-factor switched on needs a session confirmed with a
+    code (403 mfa_step_up otherwise). With ADMIN_MFA_REQUIRED=1 an admin
+    without it is sent to set it up (403 mfa_setup_required, "Zwei-Faktor
+    einrichten"); the set-up routes (/api/auth/mfa) do not pass through
+    here, so they stay reachable."""
+    from services import admin_mfa
+    if await admin_mfa.enabled(str(user["id"])):
+        if not getattr(request.state, "session_mfa", False):
+            raise HTTPException(403, {"code": "mfa_step_up", "message": admin_mfa.MFA_STEP_UP})
+    elif admin_mfa.required():
+        raise HTTPException(403, {"code": "mfa_setup_required",
+                                  "message": admin_mfa.MFA_SETUP_REQUIRED})
+
+
+async def require_admin(request: Request):
+    """The guard of every admin and owner route, and where their audit trail
+    is written (services/admin_audit, migration 106).
+
+    A dependency with `yield`: the route runs at the yield; when it returns
+    without an error and its method changes something, one admin_audit row
+    is written before the answer is sent. A route that raises writes none.
+    Tests that replace this dependency replace the audit with it."""
     user = await get_current_user(request)
     if not is_admin(user):
         raise HTTPException(403, "Admin access required")
-    return user
+    await admin_mfa_gate(request, user)
+    from services import admin_audit
+    token = admin_audit.begin()
+    try:
+        yield user
+    except BaseException:
+        admin_audit.end(token)
+        raise
+    await admin_audit.write_for_request(request, user)
+    admin_audit.end(token)
 
 
 async def require_pro(request: Request) -> dict:

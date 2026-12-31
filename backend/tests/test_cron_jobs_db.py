@@ -42,8 +42,18 @@ os.environ.setdefault("JWT_SECRET", "cron-local-only-not-a-secret")
 os.environ.setdefault("REGISTRATION_MODE", "open")
 os.environ["PURGE_SECRET"] = SECRET
 os.environ["FRONTEND_URL"] = "https://app.cron-local.test"
+# Declined enquiries are deleted after 30 days in this test (production:
+# unset, kept). No error-alert mail: the campaign tick's mail count below
+# must stay the only one.
+os.environ["DECLINED_ENQUIRY_RETENTION_DAYS"] = "30"
+# Migration 105: campaign mail only from its own sender; objections erased
+# after a grace period; prospects without an answer deleted after a while.
+# The values are test values, not the owner's decisions (DEPLOY.md).
+os.environ["CAMPAIGN_MAIL_FROM"] = "Kampagne <versand@cron-sender.example.com>"
+os.environ["OBJECTION_GRACE_DAYS"] = "14"
+os.environ["PROSPECT_RETENTION_DAYS"] = "365"
 for k in ("REGISTER_MAX_PER_IP", "VERCEL", "TURNSTILE_SITE_KEY", "SUPABASE_URL",
-          "SUPABASE_SERVICE_KEY", "RESEND_API_KEY", "SMTP_HOST", "MAIL_FROM"):
+          "SUPABASE_SERVICE_KEY", "RESEND_API_KEY", "SMTP_HOST", "MAIL_FROM", "ERROR_ALERT_EMAIL"):
     os.environ.pop(k, None)
 
 
@@ -93,6 +103,11 @@ WORK = {
     "calculator_hits": ("calculator_hits_deleted",),
     "held_enquiries": ("held_enquiries_deleted",),
     "speed_to_lead": ("email_verification_tokens_deleted", "enquiry_confirmations_deleted"),
+    "declined_enquiries": ("declined_enquiries_deleted",),
+    "error_digest": ("error_events_deleted",),
+    "objection_erasure": ("objections_erased",),
+    "prospect_retention": ("prospects_retention_deleted",),
+    "demo_build_queue": ("builds_skipped",),
 }
 GAUGES = {"recurring.contracts"}
 
@@ -181,7 +196,7 @@ with TestClient(entry.app) as c:
           "every job has seeded work and a work counter in this test")
 
     # 6. Every router module imported.
-    h = c.get("/api/health").json()
+    h = c.get("/api/health", headers=AUTH).json()
     check(h.get("failed_routers") == [] and "import_error" not in h,
           f"/api/health: no router module left out ({h.get('failed_routers')}, {h.get('import_error', 'ok')})")
 
@@ -304,17 +319,63 @@ with TestClient(entry.app) as c:
       "($1::uuid, $2, now() - interval '5 days'), ($1::uuid, $3, now())",
       b["pro_id"], f"cronrcpold{PID}", f"cronrcpnew{PID}")
 
+    # declined_enquiries: B declined a phone enquiry 40 days ago (due) and
+    # another five days ago (kept).
+    login(c, b["email"])
+    declined = []
+    for title, days in (("Anfrage alt", 40), ("Anfrage neu", 5)):
+        r = c.post("/api/jobs/from-lead", json={"title": title, "source": "phone",
+                                                 "customer": {"name": f"Frau {title}"}})
+        assert r.status_code == 201, r.text[:200]
+        jid = str(r.json()["job"]["id"])
+        r = c.post(f"/api/jobs/{jid}/decline", json={"reason": "kein Interesse"})
+        assert r.status_code == 200, r.text[:200]
+        q(pg.execute, "update jobs set lead_declined_at = now() - make_interval(days => $2) "
+          "where id = $1::uuid", jid, days)
+        declined.append(jid)
+    old_declined, new_declined = declined
+
+    # error_digest: an error not seen for 100 days (due) and a fresh one.
+    q(pg.execute, "insert into error_events (fingerprint, source, exc_type, route, last_seen, first_seen) "
+      "values ($1, 'backend', 'OldError', '/api/x', now() - interval '100 days', now() - interval '100 days'), "
+      "($2, 'backend', 'NewError', '/api/y', now(), now())", f"cronold{PID}", f"cronnew{PID}")
+
     # campaign_tick: a running campaign with an e-mail step due today to a
     # business that consented, e-mail switched on, a fake mail provider.
     login(c, owner["email"])
     form_mail = f"chef-{PID}@cron-prospect.example.com"
     p_mail = q(pg.fetchval,
                "insert into prospects (source, name, category_key, street, postal_code, city, country, email, "
-               "consent_email_at, email_consent_address, emails) values ('manual', $1, 'painting', "
-               "'Hauptstraße 1', '1100', 'Wien', 'AT', $2::text, now(), $2::text, array[$2::text]) returning id::text",
+               "consent_email_at, email_consent_address, emails, email_optin_confirmed_at) values ('manual', $1, "
+               "'painting', 'Hauptstraße 1', '1100', 'Wien', 'AT', $2::text, now(), $2::text, array[$2::text], now()) "
+               "returning id::text",
                f"Malerei Kampagne {PID}", form_mail)
     q(pg.execute, "insert into prospect_demos (prospect_id, kind, title, html) values ($1::uuid, 'site', 'Demo', $2)",
       p_mail, "<!DOCTYPE html><html><body><h1>Demo</h1></body></html>")
+    # demo_build_queue: a queued preview for a business that has one by now
+    # is closed as skipped (no builder is set up here, so none starts).
+    q(pg.execute, "insert into prospect_build_queue (prospect_id) values ($1::uuid)", p_mail)
+    # objection_erasure: a business that objected and whose grace period
+    # is over; one whose period runs on stays.
+    p_obj = q(pg.fetchval,
+              "insert into prospects (source, name, category_key, city, country, do_not_contact, status, "
+              "objection_erase_after) values ('manual', $1, 'painting', 'Wien', 'AT', true, 'do_not_contact', "
+              "now() - interval '1 hour') returning id::text", f"Widerspruch Alt {PID}")
+    p_obj_wait = q(pg.fetchval,
+                   "insert into prospects (source, name, category_key, city, country, do_not_contact, status, "
+                   "objection_erase_after) values ('manual', $1, 'painting', 'Wien', 'AT', true, 'do_not_contact', "
+                   "now() + interval '3 days') returning id::text", f"Widerspruch Neu {PID}")
+    # prospect_retention: never answered, no consent, last touched long ago;
+    # one with a call-back on record stays however old.
+    p_stale = q(pg.fetchval,
+                "insert into prospects (source, name, category_key, city, country, created_at, last_activity_at) "
+                "values ('manual', $1, 'painting', 'Wien', 'AT', now() - interval '400 days', "
+                "now() - interval '400 days') returning id::text", f"Alt ohne Antwort {PID}")
+    p_replied = q(pg.fetchval,
+                  "insert into prospects (source, name, category_key, city, country, status, created_at, "
+                  "last_activity_at) values ('manual', $1, 'painting', 'Wien', 'AT', 'replied', "
+                  "now() - interval '400 days', now() - interval '400 days') returning id::text",
+                  f"Alt mit Antwort {PID}")
     r = c.put("/api/campaigns/settings", json={
         "sender_name": "Max Muster", "sender_company": "Muster Web", "sender_address": "Musterweg 1\n1010 Wien",
         "sender_email": f"absender-{PID}@cron-sender.example.com", "sender_phone": "+43 1 000"})
@@ -400,8 +461,23 @@ with TestClient(entry.app) as c:
                                                          "where pro_id = any($1::uuid[]) group by 1",
                                                [b["pro_id"], cc["pro_id"]])}
         check(held == {b["pro_id"]: 1}, f"held_enquiries: C's goes, B's (in its trial) stays ({held})")
+        left = {x["id"] for x in q(pg.fetch, "select id::text from jobs where id = any($1::uuid[])",
+                                   [old_declined, new_declined])}
+        check(left == {new_declined}, f"declined_enquiries: the one declined 40 days ago goes ({left})")
+        errs = {x["exc_type"] for x in q(pg.fetch, "select exc_type from error_events "
+                                                  "where fingerprint = any($1::text[])",
+                                         [f"cronold{PID}", f"cronnew{PID}"])}
+        check(errs == {"NewError"}, f"error_digest: the error unseen for 100 days goes ({errs})")
+        check(first["error_digest"].get("error_alerts") == "off",
+              "error_digest: no ERROR_ALERT_EMAIL, no mail")
         check(emails_sent() == 1 and len(fake.sent) == 1 and fake.sent[0].get("to") == form_mail,
               f"campaign_tick: one e-mail to the consented address ({emails_sent()} rows, {len(fake.sent)} sends)")
+        gone = {x: q(pg.fetchval, "select count(*) from prospects where id = $1::uuid", x)
+                for x in (p_obj, p_obj_wait, p_stale, p_replied)}
+        check(gone == {p_obj: 0, p_obj_wait: 1, p_stale: 0, p_replied: 1},
+              f"objection_erasure and prospect_retention: only what was due ({gone})")
+        check(q(pg.fetchval, "select status from prospect_build_queue where prospect_id = $1::uuid", p_mail)
+              == "skipped", "demo_build_queue: the entry that needs no build is closed")
 
         # 2. A second run of each finds nothing left to do.
         print("\n── second run: nothing left to do ──")

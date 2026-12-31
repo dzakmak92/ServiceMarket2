@@ -6,6 +6,7 @@ import {
 import api from '../../../api/client';
 import useAppointments from '../../../hooks/useAppointments';
 import useEscapeKey from '../../../hooks/useEscapeKey';
+import useHolidays from '../../../hooks/useHolidays';
 import LoadFailed from '../../../components/pro/LoadFailed';
 import { routeHref, jobAddress } from '../../../utils/maps';
 import { telHref } from '../../../utils/sms';
@@ -30,7 +31,10 @@ import './kalender.css';
  *   · Mitarbeiter and crew avatars — the app has no staff records;
  *   · Abnahmen as appointments — an Abnahme is recorded when it happened,
  *     it is never planned with a date;
- *   · Betriebsurlaub and public holidays — nothing stores them;
+ *   · Betriebsurlaub — nothing stores it. Public holidays are computed on
+ *     the server (Austria or Germany, plus the Bundesland when set) and
+ *     marked in the day row; a regional day that is not statutory
+ *     everywhere says so in its title;
  *   · Auslastung against a team's capacity — replaced by the hours that are
  *     really booked per day, which needs no capacity to be true.
  */
@@ -69,6 +73,7 @@ export default function ThreeWeekView({
   const days = useMemo(() => buildDays(weekStart, DAYS), [weekStart]);
   const firstKey = days[0].key;
   const lastKey = days[DAYS - 1].key;
+  const holidays = useHolidays(firstKey, lastKey);
 
   /* Only what touches the window. `span` brings back everything still
      running, which for a long project can start months earlier. */
@@ -304,16 +309,23 @@ export default function ThreeWeekView({
                 ))}
                 {/* day row */}
                 <div className="k3-head0" style={{ gridRow: 2, gridColumn: 1 }} />
-                {days.map((d) => (
-                  <button key={d.key} type="button"
-                          className={`k3-dh ${d.we ? 'we' : ''} ${d.today ? 'today' : ''} ${d.mo ? 'mo' : ''}`}
-                          style={{ gridRow: 2, gridColumn: col(d.i) }}
-                          onClick={() => onOpenDay(d.date)} data-testid={`k3-day-${d.key}`}
-                          aria-label={t('k3_open_day', { d: d.date.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }) })}>
-                    <span>{d.date.toLocaleDateString(lang, { weekday: d.we ? 'narrow' : 'short' }).replace('.', '')}</span>
-                    <b>{d.date.getDate()}</b>
-                  </button>
-                ))}
+                {days.map((d) => {
+                  const hol = holidays.get(d.key);
+                  const holText = hol ? hol.map((h) => (h.statutory ? h.name : `${h.name} (${t('w3d_hol_not_statutory')})`)).join(' · ') : '';
+                  const label = t('k3_open_day', { d: d.date.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }) });
+                  return (
+                    <button key={d.key} type="button"
+                            className={`k3-dh ${d.we ? 'we' : ''} ${d.today ? 'today' : ''} ${d.mo ? 'mo' : ''} ${hol ? 'hol' : ''}`}
+                            style={{ gridRow: 2, gridColumn: col(d.i) }}
+                            onClick={() => onOpenDay(d.date)} data-testid={`k3-day-${d.key}`}
+                            title={holText || undefined}
+                            aria-label={holText ? `${label} · ${holText}` : label}>
+                      <span>{d.date.toLocaleDateString(lang, { weekday: d.we ? 'narrow' : 'short' }).replace('.', '')}</span>
+                      <b>{d.date.getDate()}</b>
+                      {hol && <i data-testid={`k3-holiday-${d.key}`}>{hol[0].name}</i>}
+                    </button>
+                  );
+                })}
 
                 {/* Baustellen */}
                 <div className="k3-sec" style={{ gridRow: sitesHead, gridColumn: '1 / -1' }}>

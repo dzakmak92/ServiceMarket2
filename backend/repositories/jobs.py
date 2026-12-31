@@ -349,20 +349,35 @@ async def lead_quoted(con, job_id) -> bool:
 # keeps its status. A job with no quote that ever went out stays as it is.
 # A still-valid quote keeps its job 'quoted', so the customer's link can
 # accept it (the portal refuses a cancelled job).
+# One pass over each candidate job's quotes (a lateral aggregate) instead of
+# four EXISTS probes, and the candidate set materialised once (W3
+# performance). The EXISTS form had its probes copied into both the CTE and
+# the UPDATE; for a business with 10 000 jobs the planner's estimate passed
+# jit_above_cost, and as every call is planned afresh behind the
+# transaction pooler (no statement cache, db/pg.py) the statement spent
+# ~80 of its ~90 ms compiling, every time (PERFORMANCE.md). It runs
+# before every Aufträge list, tile count and quote list. Same rule, same
+# result: bool_or over no quotes is null, which coalesce reads as false, as
+# EXISTS did (tests/test_w3_perf_db.py compares the two).
 QUOTE_OUTCOME_SQL = """
-with s as (
+with s as materialized (
   select j.id, j.status::text as status, j.quote_outcome,
-         exists (select 1 from quotes q where q.job_id = j.id and q.status = 'accepted') as won,
-         exists (select 1 from quotes q where q.job_id = j.id
-                   and q.status in ('sent', 'viewed', 'negotiating')
-                   and (q.valid_until is null or q.valid_until >= current_date)) as live,
-         exists (select 1 from quotes q where q.job_id = j.id and q.status = 'rejected') as lost,
-         exists (select 1 from quotes q where q.job_id = j.id
-                   and (q.status = 'expired'
-                        or (q.status in ('sent', 'viewed', 'negotiating')
-                            and q.valid_until < current_date))) as expired,
+         coalesce(q.won, false) as won,
+         coalesce(q.live, false) as live,
+         coalesce(q.lost, false) as lost,
+         coalesce(q.expired, false) as expired,
          coalesce(j.scheduled_end, j.scheduled_start) > now() as dated
     from jobs j
+    left join lateral (
+      select bool_or(q.status = 'accepted') as won,
+             bool_or(q.status in ('sent', 'viewed', 'negotiating')
+                     and (q.valid_until is null or q.valid_until >= current_date)) as live,
+             bool_or(q.status = 'rejected') as lost,
+             bool_or(q.status = 'expired'
+                     or (q.status in ('sent', 'viewed', 'negotiating')
+                         and q.valid_until < current_date)) as expired
+        from quotes q where q.job_id = j.id
+    ) q on true
    where {scope} and j.deleted_at is null
      and (j.status = 'quoted' or (j.status = 'cancelled' and j.quote_outcome is not null))
 ), t as (
@@ -482,24 +497,37 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
         where.append(f"(j.title ilike ${i} or j.job_number ilike ${i} or c.name ilike ${i})")
 
     clause = " and ".join(where)
-    total = await pg.fetchval(
-        f"select count(*) from jobs j left join customers c on c.id = j.customer_id "
-        f"and c.pro_id = j.pro_id where {clause}", *args)
-
-    args.extend([limit, offset])
+    order = ("case j.urgency when 'emergency' then 0 when 'urgent' then 1 else 2 end, "
+             "coalesce(j.scheduled_start, j.created_at) desc")
+    # The customer is joined only where the search needs it (W3
+    # performance): without a search the count needs no join at all, and
+    # the page is cut from the jobs first and only its rows are joined, by
+    # primary key. Joining every job of the business before sorting made the
+    # planner hash the whole customers table (a sequential scan across all
+    # businesses) for a page of 200. A left join on a unique key changes
+    # neither the count nor the rows.
+    if q:
+        total = await pg.fetchval(
+            f"select count(*) from jobs j left join customers c on c.id = j.customer_id "
+            f"and c.pro_id = j.pro_id where {clause}", *args)
+        args.extend([limit, offset])
+        page = (f"select j.* from jobs j left join customers c on c.id = j.customer_id "
+                f"and c.pro_id = j.pro_id where {clause} order by {order} "
+                f"limit ${len(args)-1} offset ${len(args)}")
+    else:
+        total = await pg.fetchval(f"select count(*) from jobs j where {clause}", *args)
+        args.extend([limit, offset])
+        page = (f"select j.* from jobs j where {clause} order by {order} "
+                f"limit ${len(args)-1} offset ${len(args)}")
     rows = await pg.fetch(
         f"""
         select j.*,
                c.name  as customer_name,
                c.phone as customer_phone,
                c.city  as customer_city
-          from jobs j
+          from ({page}) j
           left join customers c on c.id = j.customer_id and c.pro_id = j.pro_id
-         where {clause}
-         order by
-           case j.urgency when 'emergency' then 0 when 'urgent' then 1 else 2 end,
-           coalesce(j.scheduled_start, j.created_at) desc
-         limit ${len(args)-1} offset ${len(args)}
+         order by {order}
         """,
         *args,
     )

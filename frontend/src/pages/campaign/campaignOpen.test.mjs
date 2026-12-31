@@ -19,3 +19,8 @@ test('the demo frame never gets the app origin', () => {
   assert.ok(!/sandbox="[^"]*allow-same-origin/.test(src), 'no inline sandbox with allow-same-origin');
   assert.ok(/sandbox=\{DEMO_SANDBOX\}/.test(src), 'the iframe uses DEMO_SANDBOX');
 });
+
+test('the e-mail tick is offered only while its confirmation mail can go out', () => {
+  assert.ok(/info\.email_consent !== false && \(/.test(src), 'the tick depends on the server’s email_consent');
+  assert.ok(src.includes('sobald unser E-Mail-Versand läuft'), 'the done text does not promise a mail that is not going out');
+});

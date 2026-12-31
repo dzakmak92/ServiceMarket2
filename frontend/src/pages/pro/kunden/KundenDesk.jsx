@@ -70,7 +70,7 @@ function NextCell({ fig, t }) {
  */
 export default function KundenDesk({
   t, year, rows, figs, head, counts, tab, setTab, q, setQ, plz, setPlz, plzOpts, letters,
-  selected, setSelected, loading, failed, onRetry, onNew, onEstimate, notice, error, total,
+  selected, setSelected, loading, failed, onRetry, onNew, onEstimate, notice, error, total, actions,
 }) {
   const foot = useMemo(() => sums(rows, figs), [rows, figs]);
   const sel = rows.find((c) => c.id === selected) || null;
@@ -95,9 +95,12 @@ export default function KundenDesk({
             {t('customers') || 'Kunden'}
           </h1>
         </div>
-        <Btn type="button" onClick={onNew} data-testid="customer-new-btn">
-          <Plus size={17} aria-hidden="true" />{t('new_customer') || 'Neuer Kunde'}
-        </Btn>
+        <div className="flex items-center gap-2 flex-wrap">
+          {actions}
+          <Btn type="button" onClick={onNew} data-testid="customer-new-btn">
+            <Plus size={17} aria-hidden="true" />{t('new_customer') || 'Neuer Kunde'}
+          </Btn>
+        </div>
       </div>
 
       <VStrip items={strip} testid="kunden-strip" />

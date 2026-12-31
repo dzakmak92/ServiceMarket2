@@ -26,6 +26,7 @@ decision somebody wrote down rather than a surprise a user finds.
 **The mounted set does not shrink silently.** A route removed from the API
 while the UI still calls it fails here rather than in production.
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -61,7 +62,10 @@ print("── every router module imports with the function's own requirements �
 # names every module that was left out, and the core's own failure.
 from fastapi.testclient import TestClient  # noqa: E402
 
-_health = TestClient(entry.app).get("/api/health").json()
+# The module names are in the full answer, for an admin or the cron secret.
+os.environ["PURGE_SECRET"] = os.environ.get("PURGE_SECRET") or "api-seam-local-secret"
+_health = TestClient(entry.app).get(
+    "/api/health", headers={"Authorization": "Bearer " + os.environ["PURGE_SECRET"]}).json()
 check(_health.get("failed_routers") == [],
       f"no router module was left out ({_health.get('failed_routers')})")
 check("import_error" not in _health, f"the core imported ({_health.get('import_error', 'ok')})")

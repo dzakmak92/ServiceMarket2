@@ -17,73 +17,31 @@ import TopBar from "./components/shell/TopBar";
 import "./components/shell/shell.css";
 import useIsDesktop from "./hooks/useIsDesktop";
 import Footer from "./components/Footer";
-import DpaPage from "./pages/legal/DpaPage";
 import InstallPrompt from "./components/InstallPrompt";
 import UpdatePrompt from "./components/UpdatePrompt";
 import AuthPage from "./pages/AuthPage";
-import OnboardingPage from "./pages/OnboardingPage";
-
-// Legal / privacy pages (public)
-import PrivacyPolicyPage from "./pages/legal/PrivacyPolicyPage";
-import TermsPage from "./pages/legal/TermsPage";
-import ImprintPage from "./pages/legal/ImprintPage";
-import DataRightsPage from "./pages/legal/DataRightsPage";
-import RemovalPage from "./pages/legal/RemovalPage";
-
-// Pro pages
 import ProHomePage from "./pages/pro/ProHomePage";
-import ProDashboard from "./pages/pro/ProDashboardPage";
-import ToolsPage from "./pages/pro/ToolsPage";
-import PlanPage from "./pages/pro/PlanPage";
 import { PlanProvider } from "./contexts/PlanContext";
 import TrialBanner from "./components/plan/TrialBanner";
 import PaywallDialog from "./components/plan/PaywallDialog";
-import ForgotPasswordPage from "./pages/ForgotPasswordPage";
-import VerifyEmailPage from "./pages/VerifyEmailPage";
 import EmailVerifyBanner from "./components/EmailVerifyBanner";
-import OverduePage from "./pages/pro/OverduePage";
-import CustomersPage from "./pages/pro/CustomersPage";
-import QuotesPage from "./pages/pro/QuotesPage";
-import LeadCapturePage from "./pages/pro/LeadCapturePage";
-import InvoiceFromProjectRedirect from "./pages/pro/InvoiceFromProjectRedirect";
 
-// PM public status page (read-only, no auth)
-import PMPublicStatusPage from "./pages/PMPublicStatusPage";
-import SubContractorPage from "./pages/SubContractorPage";
-import AccountantSharePage from "./pages/AccountantSharePage";
-import FeedbackPage from "./pages/FeedbackPage";
-import NotFoundPage from "./pages/NotFoundPage";
 import { nextFrom } from "./utils/authNext";
+import { createLazyPages } from "./utils/lazyPage";
 import { Toaster } from "sonner";
 
-/* Route-level code splitting. Everything was one ~900 KB (gzip) bundle, so
-   the sign-in form waited for the admin panel, the Prospector map, the tax
-   toolkit, the calculator and the project pages. These load when their route
-   is opened.
+/* Route-level code splitting (utils/lazyPage.js). Only the two first
+   screens are in the main bundle: the sign-in form and the pro's Heute.
+   Everything else loads when its route is opened. A failed chunk after a
+   deploy reloads the page once; see the module for the guard.
 
-   After a deploy, a tab still holding the old index asks for chunk names
-   that no longer exist; reload once to pick up the new build instead of
-   showing the error screen. The session flag stops a reload loop.
-
-   Offline, a reload only swaps the app for the browser's error page, so a
-   failed chunk is then left to the error boundary. The pro pages are also
-   fetched in the background once a pro is signed in: the job screen and its
-   offline diary must still open in a cellar after the dashboard loaded. */
-const PRELOAD = [];
-const lazyPage = (load, { preload = true } = {}) => {
-  if (preload) PRELOAD.push(load);
-  return React.lazy(() => load()
-    .then((m) => { try { sessionStorage.removeItem("sm_chunk_reload"); } catch { /* private mode */ } return m; })
-    .catch((err) => {
-      let first = false;
-      try {
-        first = !sessionStorage.getItem("sm_chunk_reload");
-        if (first) sessionStorage.setItem("sm_chunk_reload", "1");
-      } catch { /* private mode: no reload guard, so no reload */ }
-      if (first && navigator.onLine !== false) { window.location.reload(); return new Promise(() => {}); }
-      throw err;
-    }));
-};
+   Pages without `preload: false` are also fetched in the background once a
+   pro is signed in: the job screen and its offline diary must still open in
+   a cellar after the dashboard loaded, and the footer's legal pages too. The
+   owner's screens and the public pages reached by a link (customer status,
+   sub-contractor, accountant, password reset) are not preloaded: a pro
+   never needs them. */
+const { lazyPage, preloadAll } = createLazyPages(React.lazy);
 const ProspectorPage = lazyPage(() => import("./pages/prospector/ProspectorPage"), { preload: false });
 const AdminPage = lazyPage(() => import("./pages/admin/AdminPage"), { preload: false });
 const TaxToolkitPage = lazyPage(() => import("./pages/pro/TaxToolkitPage"));
@@ -107,12 +65,55 @@ const VorlagenPage = lazyPage(() => import("./pages/owner/kampagnen/VorlagenPage
 const WebsitesPage = lazyPage(() => import("./pages/owner/websites/WebsitesPage"), { preload: false });
 const WebsiteAktePage = lazyPage(() => import("./pages/owner/websites/WebsiteAktePage"), { preload: false });
 const CampaignOpenPage = lazyPage(() => import("./pages/campaign/CampaignOpenPage"), { preload: false });
+// Pro pages that were in the main bundle until W3.
+const OnboardingPage = lazyPage(() => import("./pages/OnboardingPage"));
+const ProDashboard = lazyPage(() => import("./pages/pro/ProDashboardPage"));
+const ToolsPage = lazyPage(() => import("./pages/pro/ToolsPage"));
+const PlanPage = lazyPage(() => import("./pages/pro/PlanPage"));
+const OverduePage = lazyPage(() => import("./pages/pro/OverduePage"));
+const CustomersPage = lazyPage(() => import("./pages/pro/CustomersPage"));
+const QuotesPage = lazyPage(() => import("./pages/pro/QuotesPage"));
+const LeadCapturePage = lazyPage(() => import("./pages/pro/LeadCapturePage"));
+const InvoiceFromProjectRedirect = lazyPage(() => import("./pages/pro/InvoiceFromProjectRedirect"));
+const FeedbackPage = lazyPage(() => import("./pages/FeedbackPage"));
+const NotFoundPage = lazyPage(() => import("./pages/NotFoundPage"));
+// Legal pages: linked from every footer.
+const PrivacyPolicyPage = lazyPage(() => import("./pages/legal/PrivacyPolicyPage"));
+const TermsPage = lazyPage(() => import("./pages/legal/TermsPage"));
+const ImprintPage = lazyPage(() => import("./pages/legal/ImprintPage"));
+const DataRightsPage = lazyPage(() => import("./pages/legal/DataRightsPage"));
+const RemovalPage = lazyPage(() => import("./pages/legal/RemovalPage"));
+const DpaPage = lazyPage(() => import("./pages/legal/DpaPage"));
+// Public pages a customer, sub-contractor or accountant opens from a link.
+const PMPublicStatusPage = lazyPage(() => import("./pages/PMPublicStatusPage"), { preload: false });
+const SubContractorPage = lazyPage(() => import("./pages/SubContractorPage"), { preload: false });
+const AccountantSharePage = lazyPage(() => import("./pages/AccountantSharePage"), { preload: false });
+const ForgotPasswordPage = lazyPage(() => import("./pages/ForgotPasswordPage"), { preload: false });
+const VerifyEmailPage = lazyPage(() => import("./pages/VerifyEmailPage"), { preload: false });
+const OptinConfirmPage = lazyPage(() => import("./pages/campaign/OptinConfirmPage"), { preload: false });
 
 const Loader = () => (
   <div className="min-h-screen bg-cream flex items-center justify-center" data-testid="app-loader">
     <div className="w-10 h-10 border-2 border-teal/30 border-t-teal rounded-full animate-spin" />
   </div>
 );
+
+/* While a page's chunk loads. Inside the app shell only the content area
+   waits, so this is a block rather than a full screen, and the spinner
+   appears after a short delay: a chunk already in the browser cache arrives
+   before it and nothing flashes. */
+function PageLoader() {
+  const [show, setShow] = React.useState(false);
+  React.useEffect(() => {
+    const id = setTimeout(() => setShow(true), 200);
+    return () => clearTimeout(id);
+  }, []);
+  return (
+    <div className="min-h-[50vh] flex items-center justify-center" data-testid="page-loader" aria-busy="true">
+      {show && <div className="w-8 h-8 border-2 border-teal/30 border-t-teal rounded-full animate-spin" />}
+    </div>
+  );
+}
 
 function ProtectedRoute({ children, roles }) {
   const { user, loading } = useAuth();
@@ -159,7 +160,7 @@ function AppShell() {
   const signedIn = !!user;
   React.useEffect(() => {
     if (!signedIn) return undefined;
-    const id = setTimeout(() => PRELOAD.forEach((load) => load().catch(() => {})), 3000);
+    const id = setTimeout(preloadAll, 3000);
     return () => clearTimeout(id);
   }, [signedIn]);
   const location = useLocation();
@@ -177,6 +178,7 @@ function AppShell() {
     (location.pathname.startsWith("/prospector") && !desktop) ||
     location.pathname.startsWith("/p/") ||
     location.pathname.startsWith("/v/") ||
+    location.pathname.startsWith("/einwilligung/") ||
     location.pathname.startsWith("/sub/") ||
     location.pathname.startsWith("/accountant/") ||
     location.pathname.startsWith("/folie/") ||
@@ -241,7 +243,7 @@ function AppShell() {
           rebuild it. The boundary clears itself on the path changing instead;
           see the note in ErrorBoundary.jsx. */}
       <ErrorBoundary t={t} resetKey={location.pathname}>
-      <Suspense fallback={<Loader />}>
+      <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/auth" element={<AuthRoute />} />
         {/* Public by necessity: the person using these is locked out. Both
@@ -530,6 +532,7 @@ function AppShell() {
         {/* The page a campaign letter opens: preview, call-back form, objection. Public. */}
         <Route path="/v/:code" element={<CampaignOpenPage />} />
         <Route path="/v/:code/stop" element={<CampaignOpenPage stop />} />
+        <Route path="/einwilligung/:token" element={<OptinConfirmPage />} />
         {/* Admin */}
         <Route
           path="/admin"

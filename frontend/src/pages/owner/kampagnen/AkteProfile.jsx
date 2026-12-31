@@ -8,7 +8,7 @@ import {
 import api from '../../../api/client';
 import {
   API, CHANNEL, HINT, REASON, STATE, canInvite, consentTxt, errText, fmtDate, fmtDateTime, fromLocalInput, inviteOpen, inviteSendBlock,
-  openInviteUntil, presumedCall, replaceQuestion, returned, toLocalInput,
+  openInviteUntil, optinState, presumedCall, replaceQuestion, returned, toLocalInput,
 } from './lib';
 import { Field, Modal, Seg, Tag } from './parts';
 
@@ -41,6 +41,30 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
     } catch (e) { toast.error(errText(e)); } finally { setUndoing(false); }
   };
   const closed = c.status === 'done';
+  /* Double opt-in (migration 105): send the confirmation link (again) to
+     the consented address; only while campaign e-mail may go out. */
+  const optin = optinState(r, r.optin);
+  const [sendingOptin, setSendingOptin] = useState(false);
+  const sendOptin = async () => {
+    if (!window.confirm(`Bestätigungslink an ${r.email_consent_address} senden? Ein früherer Link funktioniert danach nicht mehr.`)) return;
+    setSendingOptin(true);
+    try {
+      const { data } = await api.post(`/api/outreach/prospects/${r.prospect_id}/optin-mail`);
+      if (data.ok) toast.success(`Bestätigungslink an ${data.to} gesendet`);
+      else toast.warning('Versand des Bestätigungslinks unklar oder fehlgeschlagen – bitte später erneut versuchen');
+      onChanged();
+    } catch (e) { toast.error(errText(e)); } finally { setSendingOptin(false); }
+  };
+  const [reviewing, setReviewing] = useState(false);
+  const reviewed = async () => {
+    if (!window.confirm('Als geprüft markieren? Die Sperre für Werbung bleibt, die Kundendaten bleiben.')) return;
+    setReviewing(true);
+    try {
+      await api.post(`/api/outreach/prospects/${r.prospect_id}/objection-review`);
+      toast.success('Als geprüft markiert');
+      onChanged();
+    } catch (e) { toast.error(errText(e)); } finally { setReviewing(false); }
+  };
   const [act, setAct] = useState(null);
   const [owner, setOwner] = useState(null);
   const idx = list.findIndex((x) => x.id === r.id);
@@ -105,7 +129,15 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
             </div>
           )}
         </div>
-        {r.do_not_contact && <div className="okbad" style={{ margin: '0 16px 12px' }}><AlertTriangle className="i s16" /><span>{HINT.objected}</span></div>}
+        {r.do_not_contact && <div className="okbad" style={{ margin: '0 16px 12px' }}><AlertTriangle className="i s16" /><span>{HINT.objected}
+          {r.objection_erase_after && <><br />Die Daten werden am {fmtDate(r.objection_erase_after)} gelöscht.</>}</span></div>}
+        {r.objection_review_at && (
+          <div className="okwarn" style={{ margin: '0 16px 12px' }} data-testid="akte-objection-review"><AlertTriangle className="i s16" />
+            <span><b>Widerspruch prüfen</b> · {fmtDateTime(r.objection_review_at)}<br />{r.objection_review_note}<br />
+              <Link to={`/prospector?p=${r.prospect_id}`}>Im Prospector öffnen</Link>
+              {' · '}<button type="button" className="btn quiet sm" style={{ height: 22, padding: '0 6px' }} onClick={reviewed} disabled={reviewing}
+                data-testid="act-objection-reviewed">Geprüft</button></span></div>
+        )}
         {!r.do_not_contact && returned(r) && (
           <div className="okwarn" style={{ margin: '0 16px 12px' }} data-testid="akte-returned"><MailX className="i s16" />
             <span><b>Rücklauf</b> · {fmtDateTime(r.letter_returned_at)}{r.letter_returned_note ? <><br />{r.letter_returned_note}</> : null}<br />
@@ -132,6 +164,17 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
             {r.consent_email_at && (r.email_consent_address
               ? <> für <b>{r.email_consent_address}</b>{r.email && r.email.toLowerCase() !== r.email_consent_address.toLowerCase() ? ' (Kampagnen-E-Mails gehen nur an diese Adresse)' : ''}</>
               : ' – ohne Adresse erfasst, daher keine Kampagnen-E-Mail')}
+            {optin.code !== 'none' && (
+              <span style={{ display: 'block' }} data-testid="akte-optin">
+                <span className={`okdot ${optin.code === 'confirmed' ? 'ok' : 'warn'}`} /> Bestätigung: {optin.text}
+                {optin.code !== 'confirmed' && !r.do_not_contact && (
+                  <>{' · '}<button type="button" className="btn quiet sm" style={{ height: 22, padding: '0 6px' }}
+                    onClick={sendOptin} disabled={sendingOptin || !d.email_effective}
+                    title={d.email_effective ? '' : (d.email_block_reason || REASON.email_off)}
+                    data-testid="act-optin-send">Bestätigungslink senden</button></>
+                )}
+              </span>
+            )}
             <br />Telefon: {consentTxt(r.consent_phone_at)}</small></dd>
           <dt>Erlaubt</dt><dd><small>
             {['letter', 'email', 'phone'].map((k) => (
@@ -270,7 +313,7 @@ function InviteBox({ d, r, onChanged }) {
   const c = d.campaign;
   const [inv, setInv] = useState(null);
   const [busy, setBusy] = useState(false);
-  const block = inviteSendBlock(r, !!d.mailer, d.email_enabled !== false);
+  const block = inviteSendBlock(r, !!d.mailer, d.email_effective ?? d.email_enabled !== false);
   const open = inviteOpen(r);
   /* Posts once; when an invite is open (known here, or found by the server),
      asks before repeating it with replace. */

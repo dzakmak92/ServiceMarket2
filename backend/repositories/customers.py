@@ -59,6 +59,29 @@ async def create(pro_id: str, data: dict) -> dict:
     return await pg.fetchrow(sql, *args)
 
 
+async def create_many(pro_id: str, records: list[dict]) -> int:
+    """Insert many customers of one business (the CSV import). Rows with
+    the same columns go in one `executemany`, which sends them in one
+    round trip instead of one query each. Run it inside a transaction
+    (pg.bound_transaction) when all or none must be written."""
+    groups: dict[tuple, list[list]] = {}
+    for data in records:
+        payload = _clean(data)
+        if not payload.get("name"):
+            raise ValueError("Customer name is required")
+        payload["pro_id"] = pro_id
+        cols = tuple(payload.keys())
+        groups.setdefault(cols, []).append(list(payload.values()))
+    n = 0
+    async with pg.connection() as con:
+        for cols, rows in groups.items():
+            sql = (f"insert into customers ({', '.join(cols)}) "
+                   f"values ({pg.placeholders(len(cols))})")
+            await con.executemany(sql, rows)
+            n += len(rows)
+    return n
+
+
 async def get(pro_id: str, customer_id: str) -> Optional[dict]:
     return await pg.fetchrow(
         "select * from customers where id = $1 and pro_id = $2 and deleted_at is null",

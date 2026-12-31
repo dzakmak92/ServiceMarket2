@@ -60,6 +60,13 @@ export const REASON = {
   de_phone: 'Deutschland: mutmaßliche Einwilligung – nur mit konkretem Anlass, der protokolliert wird (§ 7 UWG)',
   email_off: 'E-Mail-Versand für Kampagnen ist ausgeschaltet',
   no_consent_address: 'keine E-Mail-Adresse, für die eine Einwilligung vorliegt',
+  optin_pending: 'Einwilligung noch nicht bestätigt: der Betrieb hat den Link an diese Adresse noch nicht geklickt (Double-Opt-in)',
+  optin_pending_invite: 'Einwilligung noch nicht über den Bestätigungslink bestätigt – Link kopieren und selbst weitergeben',
+  optin_recent: 'Der Bestätigungslink ging erst vor Kurzem raus – bitte etwas später erneut senden',
+  confirmed: 'Die Einwilligung ist schon bestätigt',
+  no_campaign_sender: 'Kein eigener Kampagnen-Absender eingerichtet (CAMPAIGN_MAIL_FROM) – E-Mail-Versand für Kampagnen nicht möglich',
+  no_sender: 'Kein eigener Kampagnen-Absender eingerichtet (CAMPAIGN_MAIL_FROM)',
+  no_mailer: 'Auf diesem Server ist kein Mail-Versand eingerichtet',
   email_unclear: 'Versand unklar: der Mail-Dienst hat nicht bestätigt, ob die E-Mail rausging',
   letter_returned: 'Brief kam zurück – keine Post mehr, bis die Adresse im Prospector korrigiert ist',
   no_consent_address_invite: 'Keine E-Mail-Adresse mit Einwilligung – Link kopieren und selbst weitergeben',
@@ -191,11 +198,13 @@ export function canInvite(r) {
 }
 
 /* "Einladung senden" goes by e-mail, and only to the address the business
-   gave its consent for (backend cmp.email_to); with no such address, or no
-   mail service, the reason is shown and the link can be copied instead. */
+   gave its consent for and confirmed through the link sent there (backend
+   cmp.email_to); with no such address, an unconfirmed consent, or no mail
+   service, the reason is shown and the link can be copied instead. */
 export function inviteSendBlock(r, mailOk, emailOn = true) {
   if (!canInvite(r)) return 'not_allowed';
   if (!(r.consent_email_at && r.email_consent_address)) return 'no_consent_address_invite';
+  if (!r.email_optin_confirmed_at) return 'optin_pending_invite';
   if (!emailOn) return 'email_off_invite';
   if (!mailOk) return 'mail_off';
   return null;
@@ -224,3 +233,33 @@ export const returned = (r) => !!r?.letter_returned_at;
 
 /* "1 Betrieb" / "3 Betriebe" */
 export const pl = (n, one, many) => `${n ?? 0} ${Number(n) === 1 ? one : many}`;
+
+/* The double opt-in of an e-mail consent (migration 105), from the
+   business's consent fields and its newest opt-in record: confirmed,
+   pending (link sent, until when), expired, unsent (recorded, no link
+   yet, e.g. while campaign e-mail is off), or none. */
+export function optinState(r, o, now = new Date()) {
+  if (!r?.consent_email_at || !r?.email_consent_address) return { code: 'none', text: '' };
+  if (r.email_optin_confirmed_at) return { code: 'confirmed', text: `bestätigt am ${fmtDate(r.email_optin_confirmed_at)}` };
+  if (o && !o.confirmed_at && !o.superseded_at && o.mail_sent_at) {
+    if (o.expires_at && new Date(o.expires_at) <= now) return { code: 'expired', text: 'Bestätigungslink abgelaufen – neuen senden' };
+    return { code: 'pending', text: `Bestätigungslink gesendet am ${fmtDate(o.mail_sent_at)}${o.expires_at ? `, gültig bis ${fmtDateTime(o.expires_at)}` : ''}` };
+  }
+  if (o && !o.confirmed_at && !o.superseded_at && o.mail_status === 'not_sendable') {
+    return { code: 'blocked', text: 'noch nicht bestätigt – Adresse gesperrt, kein Bestätigungslink' };
+  }
+  return { code: 'unsent', text: 'noch nicht bestätigt – der Bestätigungslink geht beim nächsten „E-Mails jetzt senden“ raus, sobald der E-Mail-Versand an ist' };
+}
+
+/* What a bulk queue of preview builds costs, in words, from the server's
+   figures only (outreach.build_cost): never a price of its own. */
+export function buildCostText(cost) {
+  if (!cost || !cost.n) return 'Keine Vorschau zu bauen.';
+  if (!cost.paid) return `${cost.n} Vorschau${cost.n === 1 ? '' : 'en'} – Kosten werden hier nicht erfasst (Bau im Chat).`;
+  const usd = (v) => `${Number(v).toFixed(2).replace('.', ',')} USD`;
+  const parts = [];
+  if (cost.max_usd != null) parts.push(`höchstens ${usd(cost.max_usd)} (Budget je Build ${usd(cost.per_build_usd)})`);
+  if (cost.expected_usd != null) parts.push(`erwartet etwa ${usd(cost.expected_usd)} (Schnitt aus ${cost.finished} fertigen Builds)`);
+  if (cost.left_usd != null) parts.push(`Monatsbudget frei: ${usd(cost.left_usd)} von ${usd(cost.monthly_usd)} – reicht für ${cost.fit} sofort`);
+  return `${cost.n} Vorschau${cost.n === 1 ? '' : 'en'}: ${parts.join('; ')}.`;
+}

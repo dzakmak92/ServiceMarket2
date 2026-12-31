@@ -664,15 +664,34 @@
 
   /* ---- network: CORS simple requests only ---- */
 
+  /* The page origin, for the read-only GETs: the server lets a shared
+     cache (CDN) keep an answer only for a URL that names the origin it was
+     allowed for (its answer carries Access-Control-Allow-Origin for that
+     one origin). Null in a sandboxed frame, which is refused anyway. */
+  function pageOrigin() {
+    try {
+      var o = window.location.origin;
+      return o && o !== 'null' ? o : null;
+    } catch (e) { return null; }
+  }
+
   Widget.prototype.url = function (path, withLang) {
     var u = this.api + '/api/site-open/' + encodeURIComponent(this.key) + path;
-    if (withLang) u += (u.indexOf('?') >= 0 ? '&' : '?') + 'lang=' + this.lang;
+    if (withLang) {
+      u += (u.indexOf('?') >= 0 ? '&' : '?') + 'lang=' + this.lang;
+      var o = pageOrigin();
+      if (o) u += '&o=' + encodeURIComponent(o);
+    }
     return u;
   };
 
   Widget.prototype.request = function (method, path, body) {
     var self = this;
-    var opts = { method: method, mode: 'cors', credentials: 'omit', cache: 'no-store' };
+    /* /config and /jobs may come from the browser cache for up to a minute
+       (the server's Cache-Control, with an ETag to revalidate); what a
+       visitor sends never does. */
+    var opts = { method: method, mode: 'cors', credentials: 'omit',
+                 cache: method === 'GET' ? 'default' : 'no-store' };
     if (body !== undefined) {
       opts.headers = { 'Content-Type': 'text/plain;charset=UTF-8' };
       opts.body = JSON.stringify(body);

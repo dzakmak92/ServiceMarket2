@@ -503,6 +503,11 @@ with TestClient(entry.app) as c:
 
     print("\n── a trade switched off later ──")
     c.portal.call(pg.execute, "update pro_profiles set enabled_trades = '{}' where id = $1", maler_pro["id"])
+    # Written straight into the table, so nothing cleared the widget's
+    # cache (W3, services/widget_cache): the website would see the change
+    # within TTL_LIVE seconds. The routes that change trades clear it.
+    from services import widget_cache
+    widget_cache.invalidate_pro(maler_pro["id"])
     r = pub_get(c, key_m, "config", ORIGIN_M)
     check(r.status_code == 200 and r.json()["available"] is False
           and r.json()["unavailable_reason"] == "no_trades" and r.json()["jobs"] == [], "no trades: not available")

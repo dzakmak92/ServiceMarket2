@@ -113,6 +113,11 @@ export function SenderDialog({ onClose, onSaved }) {
           <Field label="Telefon" htmlFor="snd-p"><input id="snd-p" value={f.sender_phone || ''} onChange={set('sender_phone')} maxLength={60} /></Field>
           <Field label="E-Mail" htmlFor="snd-e" hint="Antworten auf Kampagnen-E-Mails gehen an diese Adresse.">
             <input id="snd-e" type="email" value={f.sender_email || ''} onChange={set('sender_email')} maxLength={200} /></Field>
+          <p className="cap" data-testid="sender-campaign-from">
+            {f.campaign_sender
+              ? <>Kampagnen-E-Mails gehen von <b>{f.campaign_sender}</b> raus (eigener Absender, CAMPAIGN_MAIL_FROM); Antworten an die Adresse oben.</>
+              : f.email_block_reason}
+          </p>
           {!f.mailer && <p className="cap">E-Mail-Versand ist auf diesem Server nicht eingerichtet: E-Mail-Schritte gehen erst raus, wenn er eingerichtet ist.</p>}
         </div>
       )}
@@ -122,9 +127,12 @@ export function SenderDialog({ onClose, onSaved }) {
 
 /* Regeln: the two switches of the campaign settings (both off by default,
    migration 096) and the explicit "send now" for e-mail steps. They hold
-   for every campaign. Reading a campaign never sends anything. */
+   for every campaign. Reading a campaign never sends anything. Without the
+   campaign sender (CAMPAIGN_MAIL_FROM, migration 105) the e-mail switch
+   cannot be turned on, and the box says why. */
 export function RulesBox({ d, onChanged }) {
   const [busy, setBusy] = useState(false);
+  const blocked = !d.email_enabled && !!d.email_block_reason;
   const flip = async (key, on, question) => {
     let q = question;
     if (on && key === 'email_enabled') {
@@ -151,26 +159,29 @@ export function RulesBox({ d, onChanged }) {
       const { data } = await api.post(`${API}/tick`);
       toast.success(data.sent ? `${data.sent} E-Mail${data.sent === 1 ? '' : 's'} gesendet` : 'Keine E-Mail fällig');
       if (data.unclear) toast.warning(`${data.unclear} E-Mail${data.unclear === 1 ? '' : 's'}: Versand unklar – bitte in der Akte prüfen`);
-      if (data.more) toast.message('Nicht alle fälligen E-Mails passten in diesen Lauf – noch einmal senden oder bis zur Nacht warten.');
+      if (data.more) toast.message('Nicht alle fälligen E-Mails passten in diesen Lauf – bitte noch einmal „E-Mails jetzt senden“.');
       onChanged?.();
     } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
   };
   return (
     <div className="box okrules" data-testid="rules-box"><h4>Regeln für alle Kampagnen</h4>
       <div className="endl">
-        <label className="check"><input type="checkbox" checked={!!d.email_enabled} disabled={busy} data-testid="rule-email"
+        <label className="check"><input type="checkbox" checked={!!d.email_enabled} disabled={busy || blocked} data-testid="rule-email"
           onChange={(e) => flip('email_enabled', e.target.checked,
-            'E-Mail-Schritte einschalten? E-Mails gehen dann nur an Betriebe mit Einwilligung, an die Adresse, für die sie erteilt wurde.')} />
-          <span>E-Mail-Schritte senden <small>Aus: jeder E-Mail-Schritt wird übersprungen. An: nur mit Einwilligung, nur an die Adresse, für die sie erteilt wurde; Antworten gehen an Ihre Absender-E-Mail.</small></span></label>
+            'E-Mail-Schritte einschalten? E-Mails gehen dann nur an Betriebe mit bestätigter Einwilligung, an die Adresse, für die sie erteilt und bestätigt wurde. Betriebe mit offener Einwilligung bekommen beim nächsten „E-Mails jetzt senden“ einmal den Bestätigungslink; E-Mail-Schritte gehen an sie erst nach ihrem Klick.')} />
+          <span>E-Mail-Schritte senden <small>Aus: jeder E-Mail-Schritt wird übersprungen, auch kein Bestätigungslink geht raus, und das Rückruf-Formular der Vorschau-Seite bietet keine E-Mail-Einwilligung an. An: nur mit Einwilligung, die über den Link an genau diese Adresse bestätigt wurde (Double-Opt-in); Absender ist die eigene Kampagnen-Adresse, Antworten gehen an Ihre Absender-E-Mail.</small></span></label>
+        {(blocked || (d.email_enabled && d.email_block_reason)) && (
+          <p className="cap" role="status" data-testid="rule-email-blocked">{d.email_block_reason}</p>
+        )}
         <label className="check"><input type="checkbox" checked={!!d.de_presumed_phone} disabled={busy} data-testid="rule-de-phone"
           onChange={(e) => flip('de_presumed_phone', e.target.checked,
             'Mutmaßliche Einwilligung für Anrufe bei deutschen Betrieben einschalten? Jeder solche Anruf braucht dann einen konkreten Anlass, der protokolliert wird.')} />
           <span>Mutmaßliche Einwilligung für Anrufe bei deutschen Betrieben <small>Aus: deutsche Betriebe werden wie österreichische nur mit Einwilligung angerufen. An: ein Anruf ohne Einwilligung ist möglich, aber nur mit konkretem Anlass, der mit dem Anruf protokolliert wird (§ 7 UWG).</small></span></label>
       </div>
-      {d.email_enabled && d.mailer && d.campaign?.status === 'running' && (
+      {d.email_enabled && !d.email_block_reason && d.mailer && d.campaign?.status === 'running' && (
         <div className="okacts" style={{ marginTop: 8 }}>
           <button type="button" className="btn secondary sm" disabled={busy} onClick={sendNow} data-testid="rule-send-now">E-Mails jetzt senden</button>
-          <span className="cap">Sonst gehen fällige E-Mails nachts raus (gegen 4–5 Uhr). Jeder Schritt geht höchstens einmal an einen Betrieb, und ein Betrieb bekommt höchstens eine Kampagnen-E-Mail pro Tag.</span>
+          <span className="cap">E-Mails gehen nur raus, wenn Sie hier auf „E-Mails jetzt senden“ klicken – es gibt keinen automatischen Versand. Gesendet werden die fälligen Schritte dieser Kampagne; offene Bestätigungslinks gehen dabei zuerst raus. Jeder Schritt geht höchstens einmal an einen Betrieb, und ein Betrieb bekommt höchstens eine Kampagnen-E-Mail pro Tag.</span>
         </div>
       )}
     </div>

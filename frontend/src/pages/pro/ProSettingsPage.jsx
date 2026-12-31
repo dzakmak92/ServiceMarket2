@@ -29,6 +29,7 @@ import ProfileSummary from './einstellungen/ProfileSummary';
 import DocumentsCard from './einstellungen/DocumentsCard';
 import LogoSection from './einstellungen/LogoSection';
 import PlanSection from './einstellungen/PlanSection';
+import InvoiceNumberSection from './einstellungen/InvoiceNumberSection';
 import PortfolioTab from './einstellungen/PortfolioTab';
 import { ChangePassword, LogoutEverywhere } from './einstellungen/AccountSecurity';
 import { SetBox, Field, FormGrid, Switch, SetRow, ChipToggle } from './einstellungen/ui';
@@ -650,6 +651,9 @@ export default function ProSettingsPage() {
                           data-testid="invoice-footer-input" />
               </Field>
             </SetBox>
+
+            {/* Format of new invoice numbers (W3-DATA). Saved on its own. */}
+            <InvoiceNumberSection t={t} />
 
             {/* Default Skonto for new quotes (Wave E P02). Saved on its own. */}
             <SkontoSetting />

@@ -4,8 +4,10 @@ import SkeletonList from '../../components/motion/SkeletonList';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { useProCountry } from '../../components/pro/CustomerTaxFields';
-import { Plus, Search, X, AlertCircle, User } from 'lucide-react';
-import { useWide } from './arbeit/ui';
+import { Plus, Search, X, AlertCircle, User, Download, Upload } from 'lucide-react';
+import { useWide, Btn } from './arbeit/ui';
+import { downloadFile } from '../../utils/downloadFile';
+import CustomerImport from './kunden/CustomerImport';
 import { Dialog } from './kunden/ui';
 import CustomerForm from './kunden/CustomerForm';
 import PhoneList from './kunden/PhoneList';
@@ -61,6 +63,7 @@ export default function CustomersPage() {
   const [notice, setNotice] = useState('');
   const [figs, setFigs] = useState({ customers: {}, counts: null, year: new Date().getFullYear() });
   const [selected, setSelected] = useState(null);
+  const [importing, setImporting] = useState(false);
   /* Always A–Z. `search` returns `last_job_at desc nulls last, name asc`, so
      recency is what arrives and this re-sorts it — which is what makes the
      rail on the right honest: an alphabet index over a recency list points at
@@ -180,6 +183,28 @@ export default function CustomersPage() {
     }
   };
 
+  /* CSV out and in (W3-DATA). The export is a download through the session;
+     the import is its own dialog, which reloads the list when it wrote. */
+  const exportCsv = async () => {
+    setError('');
+    const err = await downloadFile('/api/customers/export.csv', 'kunden.csv');
+    if (err) setError(err);
+  };
+  const ioButtons = (
+    <>
+      <Btn type="button" onClick={exportCsv} data-testid="customer-export-btn">
+        <Download size={16} aria-hidden="true" />{t('w3d_exp_btn')}
+      </Btn>
+      <Btn type="button" onClick={() => { setImporting(true); setNotice(''); }} data-testid="customer-import-btn">
+        <Upload size={16} aria-hidden="true" />{t('w3d_imp_btn')}
+      </Btn>
+    </>
+  );
+  const importEl = importing && (
+    <CustomerImport t={t} onClose={() => setImporting(false)}
+                    onDone={() => { load(); loadFigures(); }} />
+  );
+
   const toEstimate = (c) => navigate(`/estimate?customer=${c.id}`);
   const closeForm = () => { setShowForm(false); setDupes(null); };
 
@@ -197,8 +222,9 @@ export default function CustomersPage() {
           letters={letters} selected={selected} setSelected={setSelected} loading={loading}
           failed={failed} onRetry={load} total={total}
           onNew={() => { setShowForm(true); setNotice(''); }} onEstimate={toEstimate}
-          notice={notice} error={showForm ? '' : error}
+          notice={notice} error={showForm ? '' : error} actions={ioButtons}
         />
+        {importEl}
         {showForm && (
           <Dialog title={t('new_customer') || 'Neuer Kunde'} sub={t('rsc_new_sub')} onClose={closeForm}
                   testid="customer-new-dialog" t={t} wide>
@@ -230,6 +256,15 @@ export default function CustomersPage() {
               {total} {total === 1 ? (t('customer') || 'Kunde') : (t('customers') || 'Kunden')}
             </p>
           </div>
+          <div className="flex items-center gap-2 flex-wrap justify-end">
+          <button type="button" onClick={exportCsv} className="btn-ghost text-sm" data-testid="customer-export-btn"
+                  aria-label={t('w3d_exp_btn')}>
+            <Download size={16} aria-hidden="true" />
+          </button>
+          <button type="button" onClick={() => { setImporting(true); setNotice(''); }} className="btn-ghost text-sm"
+                  data-testid="customer-import-btn" aria-label={t('w3d_imp_btn')}>
+            <Upload size={16} aria-hidden="true" />
+          </button>
           <button
             type="button"
             onClick={() => { setShowForm((s) => !s); setNotice(''); }}
@@ -239,7 +274,9 @@ export default function CustomersPage() {
             {showForm ? <X size={16} /> : <Plus size={16} />}
             {showForm ? (t('cancel') || 'Abbrechen') : (t('new_customer') || 'Neuer Kunde')}
           </button>
+          </div>
         </div>
+        {importEl}
 
         <div className="mb-3 flex items-center gap-2 rounded-[10px] border border-rule
                         bg-row pl-3 pr-2 h-[42px]">

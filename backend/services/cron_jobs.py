@@ -16,10 +16,13 @@ them is idempotent (a second run finds nothing left to do) and skips itself
 until the migration that creates its table has run.
 
 Order matters in the dispatcher: the price index is rebuilt after the
-erasure, so an account erased tonight is out of the index tonight. The
-campaign tick comes right after the erasure, so its e-mails go out at about
-the hour the Kampagnen screens promise (04:05 CET, 05:05 CEST). The Vercel
-schedule keeps the same order with five minutes between entries.
+erasure, so an account erased tonight is out of the index tonight; the
+objection erasure (migration 105) right after it, so a business whose grace
+period ended is gone before anything else reads it. The Vercel schedule
+keeps this order, five minutes apart. Two jobs are not scheduled at all
+(UNSCHEDULED): the owner sends campaign e-mail by hand ("E-Mails jetzt
+senden"), and the bulk preview-build queue needs runs every few minutes,
+which the Hobby plan does not allow. Both stay callable with the secret.
 """
 from __future__ import annotations
 
@@ -135,9 +138,14 @@ async def _overdue_marking(_budget: float) -> dict:
 
 
 async def _security_traces(_budget: float) -> dict:
-    """Spent reset tokens and old lockout counters hold IP addresses."""
+    """Spent reset tokens and old lockout counters hold IP addresses. The
+    admin audit trail (migration 106) is kept for AUDIT_RETENTION_DAYS when
+    that is set; unset, it is kept."""
     from repositories import privacy
-    return await privacy.sweep_security_traces()
+    from services import admin_audit
+    out = await privacy.sweep_security_traces()
+    out["admin_audit_deleted"] = await admin_audit.purge_expired()
+    return out
 
 
 async def _prospect_purge(_budget: float) -> dict:
@@ -204,18 +212,37 @@ async def _speed_to_lead(_budget: float) -> dict:
             "enquiry_confirmations_deleted": await enquirer_confirmation.purge(2)}
 
 
+async def _declined_enquiries(_budget: float) -> dict:
+    """Declined enquiries are deleted DECLINED_ENQUIRY_RETENTION_DAYS after
+    the decline (services/retention.py). Unset: kept, nothing to do."""
+    from services import retention
+    return await retention.purge_declined()
+
+
+async def _error_digest(_budget: float) -> dict:
+    """Own error tracking (migration 104): errors not seen for 90 days go;
+    new or reopened ones since the last digest are mailed once each to
+    ERROR_ALERT_EMAIL (unset: no mail). Last, so it reports tonight's
+    failed jobs too."""
+    from services import error_log
+    return await error_log.digest()
+
+
 async def _campaign_tick(budget: float) -> dict:
     """Kampagnen: e-mail steps that came due (only with the owner's switch
-    on, only to a consented address, only with a mail provider). As the
-    nightly run it sends the steps of the day it runs on. The tick stops
-    starting new sends well before this job's budget ends, so an in-flight
-    send is not cut off by the hard limit."""
+    on, only from the campaign sender, only to a consented and confirmed
+    address, only with a mail provider). Runs every hour: a step goes from
+    its send time on, on its day or (overdue) on a later one, never in the
+    night. Pending opt-in confirmation links go out first, a few per run. The send claim is unique per business and
+    step (migration 096), so overlapping runs cannot send twice. The tick
+    stops starting new sends well before this job's budget ends, so an
+    in-flight send is not cut off by the hard limit."""
     from db import pg
     if not await pg.fetchval("select to_regclass('campaigns') is not null"):
         return {}
     from routes import campaign_routes
     soft = max(1.0, min(campaign_routes.TICK_BUDGET_S, budget - 15.0))
-    res = await campaign_routes.tick(nightly=True, budget_s=soft, progress=progress())
+    res = await campaign_routes.tick(hourly=True, budget_s=soft, progress=progress())
     # The salted address hash only serves the public form's hourly limit.
     cleared = await pg.fetchval(
         "with u as (update campaign_events set ip_hash = null where ip_hash is not null "
@@ -228,24 +255,62 @@ async def _campaign_tick(budget: float) -> dict:
             "campaign_ip_hashes_cleared": cleared}
 
 
+async def _objection_erasure(budget: float) -> dict:
+    """Businesses that objected through their campaign link are erased once
+    their grace period (OBJECTION_GRACE_DAYS, migration 105) is over; one
+    with an account or that is a customer is flagged for the owner instead.
+    Without the variable an objection erases at once and this finds
+    nothing."""
+    from routes import outreach_routes
+    return await outreach_routes.erase_due_objections(max(1.0, budget - 10.0), progress=progress())
+
+
+async def _prospect_retention(budget: float) -> dict:
+    """Prospects who never answered, gave no consent and have no account or
+    site are deleted PROSPECT_RETENTION_DAYS after the last contact. Off
+    (deletes nothing) while the variable is unset."""
+    from routes import outreach_routes
+    return await outreach_routes.purge_retention(max(1.0, budget - 10.0), progress=progress())
+
+
+async def _demo_build_queue(budget: float) -> dict:
+    """Preview builds queued from a campaign file start within the monthly
+    build budget and the concurrency limit; running ones are polled."""
+    from routes import outreach_routes
+    return await outreach_routes.process_build_queue(max(1.0, budget - 8.0), progress=progress())
+
+
 # In dispatcher order. vercel.json schedules each under /api/cron/<name> in
-# the same order; test_cron_jobs checks the two agree.
+# the same order, except the UNSCHEDULED ones; test_cron_jobs checks the two
+# agree.
 JOBS: tuple[Job, ...] = (
     Job("erasure", _erasure, 45.0, "Art. 17 deletions whose grace period expired"),
-    Job("campaign_tick", _campaign_tick, 50.0, "send due campaign e-mail steps"),
+    Job("objection_erasure", _objection_erasure, 40.0, "erase prospects whose objection grace period is over"),
+    Job("campaign_tick", _campaign_tick, 50.0, "send due campaign e-mail steps (not scheduled: the owner sends by hand)"),
     Job("price_index", _price_index, 40.0, "rebuild the pooled price index"),
     Job("quote_expiry", _quote_expiry, 20.0, "close offers past their validity"),
     Job("recurring_top_up", _recurring_top_up, 45.0, "keep recurring visits 90 days ahead"),
     Job("overdue_marking", _overdue_marking, 20.0, "mark unpaid invoices overdue"),
-    Job("security_traces", _security_traces, 20.0, "delete spent reset tokens and lockout counters"),
+    Job("security_traces", _security_traces, 20.0,
+        "delete spent reset tokens, lockout counters and audit rows past AUDIT_RETENTION_DAYS"),
     Job("prospect_purge", _prospect_purge, 30.0, "purge old prospect demos and builds"),
     Job("build_expiry", _build_expiry, 30.0, "close website builds nobody polls"),
     Job("calculator_hits", _calculator_hits, 20.0, "delete old Anfragen-Rechner rate-limit rows"),
     Job("held_enquiries", _held_enquiries, 30.0, "delete held enquiries that are due"),
     Job("speed_to_lead", _speed_to_lead, 20.0, "delete spent confirmation tokens and old enquirer-mail counters"),
+    Job("prospect_retention", _prospect_retention, 40.0, "delete prospects past PROSPECT_RETENTION_DAYS without an answer"),
+    Job("demo_build_queue", _demo_build_queue, 55.0, "start and poll queued preview builds (not scheduled: needs Vercel Pro)"),
+    Job("declined_enquiries", _declined_enquiries, 20.0,
+        "delete declined enquiries after DECLINED_ENQUIRY_RETENTION_DAYS (unset: keep)"),
+    Job("error_digest", _error_digest, 20.0, "mail new or reopened errors, delete errors unseen for 90 days"),
 )
 
 BY_NAME: dict[str, Job] = {j.name: j for j in JOBS}
+
+# Not in vercel.json. campaign_tick: the owner sends campaign e-mail by hand
+# (POST /api/campaigns/tick). demo_build_queue: it must run every few
+# minutes, which needs Vercel Pro; the queue button is hidden until then.
+UNSCHEDULED: frozenset[str] = frozenset({"campaign_tick", "demo_build_queue"})
 
 
 def _job_failure(job: Job, result: dict) -> Optional[str]:
@@ -254,6 +319,11 @@ def _job_failure(job: Job, result: dict) -> Optional[str]:
         return f"{len(result['postponed'])} postponed"
     if job.name == "campaign_tick" and result.get("campaign_emails_left"):
         return "due campaign e-mails left unsent when the time ran out; they wait for the next run"
+    if job.name == "objection_erasure" and result.get("objections_failed"):
+        return (f"{result['objections_failed']} objection erasure(s) failed; the others went through, "
+                "the failed ones are tried again next run")
+    if job.name == "objection_erasure" and result.get("objections_left"):
+        return "objections due for erasure left when the time ran out; they wait for the next run"
     return None
 
 
@@ -294,6 +364,7 @@ async def run_job(name: str, budget_s: Optional[float] = None) -> dict:
     else:
         if report.get("timed_out"):
             report["seconds"] = round(monotonic() - started, 3)
+            await _record_failure(report)
             return report
         result = result if isinstance(result, dict) else {}
         report["result"] = result
@@ -304,7 +375,22 @@ async def run_job(name: str, budget_s: Optional[float] = None) -> dict:
     finally:
         _PROGRESS.reset(token)
     report["seconds"] = round(monotonic() - started, 3)
+    await _record_failure(report)
     return report
+
+
+async def _record_failure(report: dict) -> None:
+    """A failed job goes to the error log as its own group (route
+    /api/cron/<job>, the report's error as the message), whoever ran it:
+    Vercel's entry, the dispatcher or a manual call. Never raises."""
+    if report.get("ok"):
+        return
+    try:
+        from services import error_log
+        await error_log.record_job_failure(report["job"], report.get("error"),
+                                           timed_out=bool(report.get("timed_out")))
+    except Exception:  # noqa: BLE001 — the report is what matters here
+        log.warning("cron: could not record the failure of %s", report.get("job"))
 
 
 async def run_all(budget_s: Optional[float] = None) -> dict:
@@ -327,6 +413,7 @@ async def run_all(budget_s: Optional[float] = None) -> dict:
             log.error("purge-due: no time left for job %s", job.name)
             report = {"job": job.name, "ok": False, "seconds": 0.0, "budget_s": 0.0, "result": {},
                       "error": "not started: the run's time budget was used up"}
+            await _record_failure(report)
         else:
             report = await run_job(job.name, budget_s=left)
         reports.append(report)

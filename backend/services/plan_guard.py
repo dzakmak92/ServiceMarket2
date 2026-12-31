@@ -21,7 +21,7 @@ from typing import AsyncIterator, Optional
 
 from fastapi import Request
 
-from auth import get_current_user_optional, is_admin
+from auth import get_current_user_optional, id_or_legacy, is_admin
 from db import pg
 from services import plans
 
@@ -255,7 +255,7 @@ async def _caller(request: Request) -> Optional[tuple[dict, str, dict]]:
         return None
     row = await pg.fetchrow(
         f"select {STATE_COLUMNS} from pro_profiles p join users u on u.id = p.user_id "
-        "where u.id::text = $1 or u.legacy_id = $1 limit 1", str(user["_id"]))
+        "where u.id = $1 or u.legacy_id = $2 limit 1", *id_or_legacy(user["_id"]))
     if not row:
         return None
     return user, row["pro_id"], row

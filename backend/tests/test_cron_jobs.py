@@ -170,7 +170,12 @@ def test_campaign_tick_soft_budget_leaves_room(monkeypatch):
     monkeypatch.setattr(pg, "fetchval", fetchval)
     monkeypatch.setattr(campaign_routes, "tick", tick)
     asyncio.run(cron_jobs.BY_NAME["campaign_tick"].run(50.0))
-    assert seen["nightly"] is True and seen["budget_s"] <= 35.0
+    # Hourly now (migration 105): the steps go from their send time on, so
+    # the job no longer asks for the old nightly mode.
+    assert not seen.get("nightly") and seen["budget_s"] <= 35.0
+    # The send-time floor holds on every day for the hourly job: an overdue
+    # step never goes out in the night.
+    assert seen.get("hourly") is True
     asyncio.run(cron_jobs.BY_NAME["campaign_tick"].run(5.0))
     assert seen["budget_s"] == 1.0
 
@@ -228,14 +233,17 @@ def test_dispatcher_reports_jobs_it_had_no_time_for(client, jobs, monkeypatch):
 
 # ── schedule and routing ───────────────────────────────────────────────
 
+
+
 def test_vercel_schedules_every_job_once_in_dispatcher_order():
     crons = json.loads((ROOT / "vercel.json").read_text())["crons"]
     paths = [c["path"] for c in crons]
-    assert paths == [f"/api/cron/{j.name}" for j in cron_jobs.JOBS]
+    assert paths == [f"/api/cron/{j.name}" for j in cron_jobs.JOBS if j.name not in cron_jobs.UNSCHEDULED]
     minutes = []
     for c in crons:
         minute, hour, dom, month, dow = c["schedule"].split()
-        assert (dom, month, dow) == ("*", "*", "*"), "daily"
+        assert (dom, month, dow) == ("*", "*", "*"), "every day"
+        assert minute.isdigit() and hour.isdigit(), "once a day: the Hobby plan allows nothing more often"
         minutes.append(int(hour) * 60 + int(minute))
     assert minutes == sorted(minutes) and len(set(minutes)) == len(minutes), \
         "one after the other, in order, never two at the same minute"
@@ -353,13 +361,14 @@ def test_campaign_tick_stopped_at_its_budget_reports_what_went_out(monkeypatch):
     assert rep["result"] == {"campaign_emails_sent": 1, "partial": True}
 
 
-def test_campaign_tick_runs_at_the_hour_the_kampagnen_screens_name():
-    """The screens say e-mails go out "gegen 4–5 Uhr" (Austria, Germany):
-    the tick's UTC minute must be 04:xx or 05:xx in both CET and CEST."""
-    crons = {c["path"]: c["schedule"] for c in json.loads((ROOT / "vercel.json").read_text())["crons"]}
-    minute, hour = (int(x) for x in crons["/api/cron/campaign_tick"].split()[:2])
-    for offset in (1, 2):           # CET, CEST
-        assert (hour + offset) in (4, 5), (hour, minute, offset)
-        assert hour + offset < 5 or minute <= 15, "not nearly 6 in summer"
+def test_campaign_tick_and_build_queue_are_not_scheduled():
+    """The owner sends campaign e-mail by hand, and the build queue needs
+    runs every few minutes (Vercel Pro): neither is in vercel.json, both
+    stay callable with the secret. The erasure order still holds."""
+    crons = {c["path"] for c in json.loads((ROOT / "vercel.json").read_text())["crons"]}
+    assert cron_jobs.UNSCHEDULED == {"campaign_tick", "demo_build_queue"}
+    assert not {f"/api/cron/{n}" for n in cron_jobs.UNSCHEDULED} & crons
+    assert cron_jobs.UNSCHEDULED <= set(cron_jobs.BY_NAME)
     names = [j.name for j in cron_jobs.JOBS]
+    assert names.index("objection_erasure") == names.index("erasure") + 1
     assert names.index("erasure") < names.index("price_index"), "the index after the erasure"

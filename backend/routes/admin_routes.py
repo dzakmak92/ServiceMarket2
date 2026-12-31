@@ -14,7 +14,7 @@ from pydantic import BaseModel
 
 from auth import require_admin
 from db import pg
-from services import storage, trades
+from services import storage, trades, widget_cache
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -186,6 +186,7 @@ async def set_trades(user_id: str, body: TradesIn, _: dict = Depends(require_adm
         user_id, chosen, trades.categories_for(chosen, cats))
     if not done:
         raise HTTPException(404, "Pro profile not found")
+    widget_cache.invalidate_pro(done)
     return {"enabled_trades": chosen, "trades_custom": True}
 
 
@@ -261,6 +262,8 @@ async def decide_trade_request(request_id: str, body: TradeDecisionIn,
             "update trade_change_requests set status = $2, decided_by = $3::uuid, "
             "decision_note = $4, decided_at = now() where id = $1 returning *",
             req["id"], "approved" if body.approve else "declined", admin_id, note)
+    if body.approve:
+        widget_cache.invalidate_pro(req["pro_id"])
     names = ", ".join(trades.LABELS.get(t, t) for t in row["requested_trades"])
     if row.get("source") == "invite":
         # The trade came with the invite (migration 102): the business never

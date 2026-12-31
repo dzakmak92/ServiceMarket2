@@ -8,6 +8,7 @@ import api from '../api/client';
 import { toast } from 'sonner';
 import { nextFrom } from '../utils/authNext';
 import { MAIL as CONTACT_MAIL } from './legal/content/privacy.en';
+import { cleanLoginCode, codeReady } from './admin/security';
 
 export default function AuthPage() {
   const [mode, setMode] = useState('login'); // login | register
@@ -22,7 +23,12 @@ export default function AuthPage() {
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
   const [marketingOptIn, setMarketingOptIn] = useState(false);
 
-  const { login, register, formatError } = useAuth();
+  const { login, loginMfa, register, formatError } = useAuth();
+  /* The second step of an admin's sign-in with two-factor (W3-ADMINSEC):
+     the password was right, the code from the authenticator app (or a
+     recovery code) finishes it. */
+  const [mfaToken, setMfaToken] = useState('');
+  const [mfaCode, setMfaCode] = useState('');
   const { t } = useLang();
   const navigate = useNavigate();
   /* Where the visitor was going before the sign-in (an e-mailed
@@ -67,6 +73,11 @@ export default function AuthPage() {
       let user;
       if (mode === 'login') {
         user = await login(email, password);
+        if (user?.mfa_required) {
+          setMfaToken(user.mfa_token);
+          setMfaCode('');
+          return;
+        }
       } else {
         if (!name.trim()) { setError(t('auth_name_required')); setLoading(false); return; }
         /* The server requires eight and answers a shorter one with a
@@ -97,6 +108,26 @@ export default function AuthPage() {
       }
     } catch (e) {
       setError(formatError(e));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const submitMfa = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const user = await loginMfa(mfaToken, mfaCode);
+      if (user?.mfa_recovery_used) toast(t('w3a_recovery_used'));
+      navigate(user?.onboarding_complete ? (next || '/') : '/onboarding', { replace: !!next });
+    } catch (err) {
+      /* An expired ticket (five minutes): back to the password. */
+      if (err?.response?.status === 401 && /abgelaufen/.test(String(err?.response?.data?.detail || ''))) {
+        setMfaToken('');
+      }
+      setError(formatError(err));
+      setMfaCode('');
     } finally {
       setLoading(false);
     }
@@ -192,7 +223,37 @@ export default function AuthPage() {
             </p>
           )}
 
-          {showForm && (
+          {mfaToken && (
+            <form onSubmit={submitMfa} className="space-y-4" data-testid="mfa-login-form">
+              <div>
+                <p className="font-semibold text-ink">{t('w3a_login_title')}</p>
+                <p className="text-sm text-ink-muted mt-1">{t('w3a_login_help')}</p>
+              </div>
+              <div>
+                <label htmlFor="mfa-code" className="block text-sm font-medium text-ink mb-1.5">{t('w3a_code')}</label>
+                <input id="mfa-code" className="sm-input font-mono tracking-widest" inputMode="text"
+                       autoComplete="one-time-code" autoFocus value={mfaCode}
+                       onChange={(e) => setMfaCode(cleanLoginCode(e.target.value))}
+                       placeholder="123456" data-testid="mfa-login-code" />
+              </div>
+              {error && (
+                <div className="bg-red-50 border border-red-200 rounded-[14px] px-4 py-3 text-sm text-red-warn" data-testid="auth-error">
+                  {error}
+                </div>
+              )}
+              <button type="submit" disabled={loading || !codeReady(mfaCode)} className="btn-primary w-full py-3.5 mt-2"
+                      data-testid="mfa-login-submit">
+                {loading ? t('auth_signing_in') : t('auth_sign_in')}
+                {!loading && <ArrowRight size={16} />}
+              </button>
+              <button type="button" className="block w-full text-center text-xs text-ink-muted hover:text-teal mt-3"
+                      onClick={() => { setMfaToken(''); setMfaCode(''); setError(''); }} data-testid="mfa-login-back">
+                {t('w3a_login_back')}
+              </button>
+            </form>
+          )}
+
+          {showForm && !mfaToken && (
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <div>

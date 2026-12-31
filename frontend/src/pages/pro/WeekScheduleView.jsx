@@ -5,6 +5,7 @@ import JobSheet from '../../components/pro/JobSheet';
 import LoadFailed from '../../components/pro/LoadFailed';
 import useWeather from '../../hooks/useWeather';
 import useAppointments from '../../hooks/useAppointments';
+import useHolidays from '../../hooks/useHolidays';
 import useJobAction from '../../hooks/useJobAction';
 import {
   MIN, bookableRuns, dayKey, durationLabel, hhmm, toMs,
@@ -49,6 +50,14 @@ export default function WeekScheduleView({
   /* Shared, so the last request always wins and a superseded one can never
      paint another week's jobs under this week's header. */
   const { appointments: appts, loading, failed, reload: load } = useAppointments(weekStart, 7);
+  /* Public holidays of the week (W3-DATA): a dot in the column head, the
+     names next to the selected day. */
+  const lastKey = useMemo(() => {
+    const x = new Date(weekStart); x.setDate(x.getDate() + 6); return dayKey(x);
+  }, [weekStart]);
+  const holidays = useHolidays(dayKey(weekStart), lastKey);
+  const holidayNames = (d) => (holidays.get(dayKey(d)) || [])
+    .map((h) => (h.statutory ? h.name : `${h.name} (${t('w3d_hol_not_statutory')})`)).join(', ');
   /* Controlled by the page when it owns the date, so the column highlight,
      the list underneath and the URL always name the same day. */
   const [ownSelected, setOwnSelected] = useState(() => startOfDay(new Date()));
@@ -171,7 +180,12 @@ export default function WeekScheduleView({
                 style={{ height: HEAD_H + GRID_H }}
                 data-testid={`week-col-${dayKey(d)}`}
                 aria-pressed={isSel}
+                title={holidayNames(d) || undefined}
               >
+                {holidays.has(dayKey(d)) && (
+                  <span className="absolute top-[2px] right-[2px] w-[5px] h-[5px] rounded-full bg-amber-text z-[1]"
+                        aria-hidden="true" data-testid={`week-holiday-${dayKey(d)}`} />
+                )}
                 {/* Absolute, because a button centres its own content vertically
                     and `display: block` on the button does not stop it — the
                     weekday label was landing halfway down the column. */}
@@ -251,6 +265,11 @@ export default function WeekScheduleView({
         <p className="font-headings font-bold text-[0.78125rem] text-ink" data-testid="week-sel-title">
           {selected.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'short' })}
         </p>
+        {holidays.has(dayKey(selected)) && (
+          <span className="font-bold text-[0.65625rem] text-amber-text" data-testid="week-sel-holiday">
+            · {holidayNames(selected)}
+          </span>
+        )}
         {selectedAppts.length > 0 && (
           <span className="font-bold text-[0.65625rem] text-ink-muted">
             · {durationLabel(minutesOn(selected) * MIN)}
