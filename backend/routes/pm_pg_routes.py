@@ -2,15 +2,15 @@
 documents and Nachträge — all hung off a job."""
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from auth import get_current_user
 from db import pg
-from repositories import ownership
+from repositories import my_work, ownership
 from repositories import pm as repo
 from routes._pro import require_owner_id, require_pro_id, staff_id, user_uuid
 
@@ -160,6 +160,9 @@ class TimeLogIn(BaseModel):
 
 class TimerIn(BaseModel):
     note: Optional[str] = None
+
+
+NO_TIME_LOG = "Diesen Eintrag gibt es nicht."
 
 
 def _nf(e):        # LookupError -> 404
@@ -333,10 +336,25 @@ async def add_time_log(job_id: str, body: TimeLogIn,
     pro_id = await require_pro_id(user)
     if body.stopped_at <= body.started_at:
         raise HTTPException(400, "stopped_at must be after started_at")
+    me = staff_id(user)
     try:
-        return await repo.add_time_log(pro_id, job_id, {**body.model_dump(), "staff_id": staff_id(user)})
+        if not me:
+            return await repo.add_time_log(pro_id, job_id, body.model_dump())
+        # Office staff: the rules of the own hours (/api/my-work) hold here too.
+        aware = [v if v.tzinfo else v.replace(tzinfo=timezone.utc) for v in (body.started_at, body.stopped_at)]
+        row = await my_work.add_entry(pro_id, me, job_id, client_id=body.client_id, started=aware[0],
+                                      stopped=aware[1], note=body.note, billable=body.billable, any_job=True)
     except LookupError as e:
         raise _nf(e)
+    except my_work.EntryError as e:
+        raise _entry_refused(e) from None
+    if not row:
+        raise HTTPException(409, "Dieser Eintrag konnte nicht gespeichert werden.")
+    return row
+
+
+def _entry_refused(e: my_work.EntryError) -> HTTPException:
+    return HTTPException(409 if isinstance(e, my_work.Overlap) else 400, str(e))
 
 
 @router.post("/{job_id}/time-logs/{log_id}/stop")
@@ -350,6 +368,40 @@ async def stop_time_log(job_id: str, log_id: str, user: dict = Depends(get_curre
     if not row:
         raise HTTPException(404, "No running timer")
     return row
+
+
+class TimeLogPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    started_at: Optional[AwareDatetime] = None
+    stopped_at: Optional[AwareDatetime] = None
+    note: Optional[str] = Field(default=None, max_length=1000)
+
+
+@router.patch("/{job_id}/time-logs/{log_id}")
+async def change_time_log(job_id: str, log_id: str, body: TimeLogPatch, user: dict = Depends(get_current_user)):
+    """The owner corrects hours, the own or an employee's, however old. An
+    end for a running clock stops it at that time."""
+    pro_id = await require_owner_id(user)
+    try:
+        row = await repo.change_log(pro_id, job_id, log_id, body.model_dump(exclude_unset=True))
+    except LookupError as e:
+        raise _nf(e)
+    except my_work.EntryError as e:
+        raise _entry_refused(e) from None
+    if not row:
+        raise HTTPException(404, NO_TIME_LOG)
+    return row
+
+
+@router.delete("/{job_id}/time-logs/{log_id}")
+async def delete_time_log(job_id: str, log_id: str, user: dict = Depends(get_current_user)):
+    pro_id = await require_owner_id(user)
+    try:
+        if not await repo.delete_log(pro_id, job_id, log_id):
+            raise HTTPException(404, NO_TIME_LOG)
+    except LookupError as e:
+        raise _nf(e)
+    return {"deleted": True}
 
 
 @router.get("/{job_id}/time-logs")

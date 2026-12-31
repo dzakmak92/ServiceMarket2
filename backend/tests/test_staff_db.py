@@ -472,7 +472,168 @@ with TestClient(entry.app) as c:
     check(A("POST", f"/api/staff/{w_id}/reactivate").status_code == 200 and W("GET", "/api/my-work").status_code == 401
           and W.login(PW + "x").status_code == 200, "reactivated: a new sign-in, not the old session")
 
+    print("── a person leaves for good ──")
+    mail_x = f"staff-ex-{PID}@staff-local.example.com"
+
+    def invite(who, name, email, role="worker"):
+        return who("POST", "/api/staff", json={"name": name, "email": email, "role": role})
+
+    def token_of(resp):
+        return resp.json()["link"].split("token=")[1]
+
+    def accept(tok):
+        c.cookies.clear()
+        return c.post("/api/auth/staff-invite/accept", json={"token": tok, "password": PW})
+    ra, rb = invite(A, "Xaver Ex", mail_x), invite(B, "Xaver Ex", mail_x)
+    check(ra.status_code == rb.status_code == 201, "one business's open invitation does not block another's")
+    check(invite(A, "Noch einmal", mail_x).status_code == 409, "the own open one does")
+    check(accept(token_of(ra)).status_code == 201 and accept(token_of(rb)).status_code == 409,
+          "the first one accepted has the address")
+    x_id = ra.json()["member"]["id"]
+    X = As(c, mail_x)
+    X.login()
+    A("POST", "/api/assignments", json={"job_id": j1, "staff_id": x_id})
+    X("POST", f"/api/my-work/jobs/{j1}/notes", json={"client_id": str(uuid.uuid4()), "text": "Notiz von X"})
+    X("POST", f"/api/my-work/jobs/{j1}/timer/start")
+    check([m for m in A("GET", "/api/staff").json()["staff"] if m["id"] == x_id][0]["clock_since"],
+          "the list says that a clock runs")
+    check(B("POST", f"/api/staff/{x_id}/remove", json={}).status_code == 404
+          and O("POST", f"/api/staff/{x_id}/remove", json={}).status_code == 403, "B and the office remove nobody of A")
+    check(A("POST", f"/api/staff/{x_id}/remove", json={"keep_name": False}).status_code == 200
+          and X("GET", "/api/my-work").status_code == 401 and X.login().status_code == 401, "removed: no login any more")
+    check(val("select count(*) from users where email = $1", mail_x) == 0
+          and x_id not in A("GET", "/api/staff").text
+          and val("select count(*) from job_time_logs where staff_id = $1::uuid and stopped_at is not null "
+                  "and end_set_by = 'auto'", x_id) == 1, "the address is free, off the list, the hours stay")
+    check("Xaver" not in A("GET", f"/api/jobs/{j1}/time-logs").text + A("GET", "/api/staff/hours").text
+          and val("select count(*) from job_diary where author = 'Xaver Ex'") == 0
+          and "Ehemalige Person" in A("GET", f"/api/jobs/{j1}/time-logs").text, "without the name where asked")
+    check(A("POST", f"/api/staff/{x_id}/reactivate").status_code == 404, "and not brought back by a button")
+    B("DELETE", f"/api/staff/{rb.json()['member']['id']}")
+    ex("delete from staff_members where id = $1::uuid", x_id)
+
+    async def taps():
+        import asyncio
+        from repositories import pm
+        await asyncio.gather(*(pm.start_timer(a_pro, j, staff_id=w_id) for j in (j1, j2) * 4))
+    run(taps)
+    check(val("select count(*) from job_time_logs where staff_id = $1::uuid and stopped_at is null", w_id) == 1
+          and val("select count(*) from job_time_logs where stopped_at < started_at") == 0,
+          "eight taps at once: one clock runs, none ends before it began")
+    ex("delete from job_time_logs where staff_id = $1::uuid and started_at > now() - interval '1 minute'", w_id)
+
+    print("── the owner corrects hours ──")
+    t0 = datetime.now(timezone.utc).replace(hour=6, minute=0, second=0, microsecond=0) - timedelta(days=20)
+    lid = val("insert into job_time_logs (job_id, staff_id, started_at, stopped_at) values ($1::uuid, $2::uuid, $3, $4) "
+              "returning id::text", j1, w_id, t0, t0 + timedelta(hours=14))
+    lid2 = val("insert into job_time_logs (job_id, staff_id, started_at, stopped_at) values ($1::uuid, $2::uuid, $3, $4) "
+               "returning id::text", j1, w_id, t0 + timedelta(hours=15), t0 + timedelta(hours=16))
+    url = f"/api/jobs/{j1}/time-logs/{lid}"
+    fix = {"stopped_at": (t0 + timedelta(hours=8)).isoformat()}
+    for who, code in ((B, 404), (O, 403), (W, 403)):
+        check(who("PATCH", url, json=fix).status_code == code and who("DELETE", url).status_code == code,
+              f"not by others ({code})")
+    r = A("PATCH", url, json=fix)
+    check(r.status_code == 200 and val("select extract(epoch from stopped_at - started_at)::int from job_time_logs "
+                                       "where id = $1::uuid", lid) == 28800, f"twenty days old, corrected ({r.text[:120]})")
+    r = A("PATCH", url, json={"stopped_at": (t0 + timedelta(hours=15, minutes=30)).isoformat()})
+    check(r.status_code == 409 and "dieser Person" in r.json()["detail"], "not over another entry of that person")
+    check(A("PATCH", url, json={"stopped_at": (t0 + timedelta(hours=40)).isoformat()}).status_code == 400, "nor 40 hours")
+    check(A("DELETE", f"/api/jobs/{j1}/time-logs/{lid2}").status_code == 200
+          and A("DELETE", f"/api/jobs/{j1}/time-logs/{lid2}").status_code == 404 and A("DELETE", url).status_code == 200,
+          "and deleted")
+    r = O("POST", f"/api/jobs/{oj}/time-logs", json={
+        "client_id": str(uuid.uuid4()), "started_at": (now - timedelta(hours=40)).isoformat(), "stopped_at": (now - timedelta(hours=5)).isoformat()})
+    check(r.status_code == 400, f"the office cannot book 35 hours either ({r.status_code})")
+    two = {"client_id": str(uuid.uuid4()),
+           "started_at": (now - timedelta(hours=3)).isoformat(), "stopped_at": (now - timedelta(hours=2)).isoformat()}
+    check(O("POST", f"/api/jobs/{oj}/time-logs", json=two).status_code < 300
+          and O("POST", f"/api/jobs/{oj}/time-logs", json={**two, "client_id": str(uuid.uuid4())}).status_code == 409, "nor the same hour twice")
+
+    print("── a clock stopped by somebody else ──")
+    ex("delete from job_time_logs where staff_id = $1::uuid", w_id)
+    began = datetime.now(timezone.utc) - timedelta(hours=9)
+
+    def running():
+        ex("delete from job_time_logs where staff_id = $1::uuid", w_id)
+        return val("insert into job_time_logs (job_id, staff_id, started_at) values ($1::uuid, $2::uuid, $3) "
+                   "returning id::text", j1, w_id, began)
+
+    def phone_stop(lid):
+        return W("POST", "/api/my-work/timer/stop",
+                 json={"log_id": lid, "stopped_at": (began + timedelta(hours=7)).isoformat()})
+
+    def hours_of(lid):
+        return round(val("select extract(epoch from stopped_at - started_at)::float / 3600 from job_time_logs "
+                         "where id = $1::uuid", lid), 1)
+    lid = running()
+    A("POST", f"/api/jobs/{j1}/time-logs/{lid}/stop")
+    r = phone_stop(lid)
+    check(r.status_code == 200 and hours_of(lid) == 7.0, f"the phone's earlier stop wins over the button ({r.text[:120]})")
+    lid = running()
+    A("PATCH", f"/api/jobs/{j1}/time-logs/{lid}", json={"stopped_at": (began + timedelta(hours=8)).isoformat()})
+    r = phone_stop(lid)
+    check(r.status_code == 409 and hours_of(lid) == 8.0, f"not over a time the owner entered ({r.status_code})")
+    ex("delete from job_time_logs where staff_id = $1::uuid", w_id)
+
+    print("── done jobs close for the crew ──")
+    dj = job(A, "Fertiger Auftrag")
+    A("POST", "/api/assignments", json={"job_id": dj, "staff_id": w_id})
+    ex("update jobs set status = 'completed' where id = $1::uuid", dj)
+    check(W("GET", f"/api/my-work/jobs/{dj}").status_code == 200, "done today: still there")
+    ex("alter table jobs disable trigger user")
+    ex("update jobs set updated_at = now() - interval '15 days', scheduled_start = null, scheduled_end = null "
+       "where id = $1::uuid", dj)
+    ex("alter table jobs enable trigger user")
+    ex("update job_assignments set created_at = now() - interval '30 days' where job_id = $1::uuid", dj)
+    check(W("GET", f"/api/my-work/jobs/{dj}").status_code == 404 and dj not in W("GET", "/api/my-work").text,
+          "fifteen days later: the customer's address is not the crew's any more")
+
+    print("── invitations are counted ──")
+    from services import mailer
+    sent = []
+    real_conf, real_send = mailer.configured, mailer.send_status
+
+    async def send(**kw):
+        sent.append(kw["to"])
+        return mailer.SENT
+    mailer.configured, mailer.send_status = (lambda: True), send
+    target = f"staff-ziel-{PID}@staff-local.example.com"
+    ex("delete from staff_link_log")
+    ex("update users set is_email_verified = false where id = $1::uuid", a_uid)
+    r = invite(A, "Ziel", target)
+    check(r.status_code == 201 and r.json()["mail"] == "not_confirmed" and not sent, "own address not confirmed: no mail")
+    A("DELETE", f"/api/staff/{r.json()['member']['id']}")
+    ex("update users set is_email_verified = true where id = $1::uuid", a_uid)
+    mails = []
+    for _ in range(7):
+        r = invite(A, "Ziel", target)
+        mails.append(r.json().get("mail"))
+        A("DELETE", f"/api/staff/{r.json()['member']['id']}")
+    check(mails == ["sent"] * 5 + ["limited"] * 2 and len(sent) == 5, f"one address: five mails a day ({mails})")
+    ex("insert into staff_link_log (pro_id, staff_id) select $1::uuid, gen_random_uuid() from generate_series(1, 200)", a_pro)
+    check(invite(A, "Ziel", target).status_code == 429, "withdrawing does not start the count again")
+    ex("update staff_link_log set created_at = now() - interval '3 days'")
+    run(staff_repo.purge_invitations)
+    check(val("select count(*) from staff_link_log") == 0, "the counts go after two days")
+    mailer.configured, mailer.send_status = real_conf, real_send
+
+    print("── somebody else on this phone ──")
+    r = A("GET", "/api/jobs", headers={"X-Account": w_uid})
+    check(r.status_code == 403 and r.json()["detail"]["code"] == "other_account"
+          and W("GET", "/api/my-work", headers={"X-Account": a_uid}).json()["detail"]["code"] == "other_account"
+          and A("GET", "/api/jobs", headers={"X-Account": a_uid}).status_code == 200,
+          "entries of another account are refused, whoever is signed in")
+
     print("── the plan ──")
+    W("POST", f"/api/my-work/jobs/{j1}/timer/start")
+    ex("update pro_profiles set trial_ends_at = now() - interval '1 minute' where id = $1::uuid", a_pro)
+    check(run(staff_repo.stop_clocks_without_plan) == 1
+          and val("select count(*) from job_time_logs where staff_id = $1::uuid and stopped_at is null", w_id) == 0,
+          "the trial ran out: the nightly run stops the clocks")
+    lid = val("select id::text from job_time_logs where staff_id = $1::uuid", w_id)
+    check(A("DELETE", f"/api/jobs/{j1}/time-logs/{lid}").status_code == 200, "which the owner corrects without a plan")
+    ex("update pro_profiles set trial_ends_at = now() + interval '5 days' where id = $1::uuid", a_pro)
     pre = O("GET", "/api/jobs").status_code
     tv = val("select token_version from users where id = $1::uuid", o_uid)
     ex("update pro_profiles set trial_ends_at = now() - interval '1 minute' where id = $1::uuid", a_pro)

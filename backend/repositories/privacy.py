@@ -164,7 +164,12 @@ EXPORT_BY_PRO = [
     # link, only when), and who is on which job. Their hours are in
     # job_time_logs (staff_id).
     ("staff_members", "select id, user_id, display_name, email, phone, role, active, color, invited_at, "
-                      "accepted_at, deactivated_at from staff_members where pro_id = $1"),
+                      "accepted_at, deactivated_at, to_jsonb(staff_members) ->> 'removed_at' as removed_at "
+                      "from staff_members where pro_id = $1"),
+    # Migration 119: links made and mailed in the last two days (no address:
+    # the table holds only a keyed hash of it).
+    ("staff_link_log", "select staff_id, created_at, address_hash is not null as mailed "
+                       "from staff_link_log where pro_id = $1"),
     ("staff_invitations", "select i.id, i.staff_id, i.created_at, i.expires_at, i.used_at, i.revoked_at "
                           "from staff_invitations i join staff_members s on s.id = i.staff_id "
                           "where s.pro_id = $1"),
@@ -215,6 +220,8 @@ EXPORT_BY_PRO = [
     ("fibu_settings", "select settings, updated_at from fibu_settings where pro_id = $1"),
     ("fibu_customer_accounts", "select customer_id, account, created_at "
                                "from fibu_customer_accounts where pro_id = $1 order by account"),
+    ("fibu_receipt_numbers", "select expense_id, year, number, created_at "
+                             "from fibu_receipt_numbers where pro_id = $1 order by year, number"),
     # Migration 116 (B5-DATANORM): the wholesalers' catalogues, the business's
     # own discounts and every import. The articles themselves are not here:
     # they are the supplier's goods, not data about the account, and the
@@ -358,7 +365,7 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                 "select id from pro_profiles where user_id = $1", user_id)
             if not pro_id:
                 return
-            # Migrations 045, 099, 101, 110 and 113 to 117 may not be applied yet; every
+            # Migrations 045, 099, 101, 110 and 113 to 119 may not be applied yet; every
             # other table is.
             optional = {"customer_decisions": "customer_decisions",
                         "lead_events": "lead_events",
@@ -372,6 +379,8 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                         "billing_periods": "billing_periods",
                         "staff_members": "staff_members",
                         "staff_invitations": "staff_invitations",
+                        "staff_link_log": "staff_link_log",
+                        "fibu_receipt_numbers": "fibu_receipt_numbers",
                         "job_assignments": "job_assignments",
                         "article_catalogs": "article_catalogs",
                         "catalog_discounts": "catalog_discounts",
@@ -931,6 +940,28 @@ async def sweep_security_traces() -> dict:
             "removal_confirmations_lapsed": int(confirms or 0)}
 
 
+async def erase_login(con, user_id, email: str) -> None:
+    """Anonymise an employee's login account. The row stays, since a kept
+    record may name it as who did something; the address is free again."""
+    for table in ("push_subscriptions", "notifications", "feedback", "password_reset_tokens",
+                  "email_verification_tokens"):
+        await con.execute(f"delete from {table} where user_id = $1", user_id)
+    await con.execute("delete from platform_settings where key like 'login_attempt:%' "
+                      "and right(key, length($1::text)) = $1::text", f":{email.lower()}")
+    await con.execute("update consent_records set ip = null, user_agent = null where user_id = $1", user_id)
+    await con.execute("update audit_log set ip = null where user_id = $1", user_id)
+    await con.execute(
+        """
+        update users set
+            email = 'geloescht+' || id::text || '@invalid',
+            password_hash = '', name = 'Gelöschtes Konto',
+            given_name = null, family_name = null, phone = null,
+            address = null, postal_code = null, city = null,
+            token_version = token_version + 1, deleted_at = now(), updated_at = now()
+         where id = $1
+        """, user_id)
+
+
 async def _erase_staff(con, pro_id: str) -> None:
     """The employees of an account that is deleted (migration 113): they are
     personal data of the business, and their logins exist for it alone. The
@@ -943,25 +974,11 @@ async def _erase_staff(con, pro_id: str) -> None:
         "select u.id, u.email::text as email from staff_members s join users u on u.id = s.user_id "
         "where s.pro_id = $1 and u.role::text = 'staff'", pro_id)
     for p in people:
-        for table in ("push_subscriptions", "notifications", "feedback", "password_reset_tokens",
-                      "email_verification_tokens"):
-            await con.execute(f"delete from {table} where user_id = $1", p["id"])
-        await con.execute("delete from platform_settings where key like $1",
-                          f"login_attempt:%:{p['email'].lower()}")
-        await con.execute("update consent_records set ip = null, user_agent = null where user_id = $1", p["id"])
-        await con.execute("update audit_log set ip = null where user_id = $1", p["id"])
-        await con.execute(
-            """
-            update users set
-                email = 'geloescht+' || id::text || '@invalid',
-                password_hash = '', name = 'Gelöschtes Konto',
-                given_name = null, family_name = null, phone = null,
-                address = null, postal_code = null, city = null,
-                token_version = token_version + 1, deleted_at = now(), updated_at = now()
-             where id = $1
-            """, p["id"])
+        await erase_login(con, p["id"], p["email"])
     # Invitations and assignments go with the person (on delete cascade).
     await con.execute("delete from staff_members where pro_id = $1", pro_id)
+    if await con.fetchval("select to_regclass('staff_link_log') is not null"):
+        await con.execute("delete from staff_link_log where pro_id = $1", pro_id)
 
 
 async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict:

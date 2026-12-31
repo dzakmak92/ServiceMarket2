@@ -324,7 +324,13 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     # Ending an employee's access, and taking back an invitation, must always
     # work (migration 113).
     "POST /api/staff/{staff_id}/deactivate",
+    "POST /api/staff/{staff_id}/remove",
     "DELETE /api/staff/{staff_id}",
+    # A forgotten clock would run on until the plan is renewed; and hours
+    # that are wrong may be put right.
+    "POST /api/jobs/{job_id}/time-logs/{log_id}/stop",
+    "PATCH /api/jobs/{job_id}/time-logs/{log_id}",
+    "DELETE /api/jobs/{job_id}/time-logs/{log_id}",
     # The calendar: holiday region and feed switches, making the secret feed
     # address (the feed only reads) and revoking it, which must always work.
     "PUT /api/calendar/settings",

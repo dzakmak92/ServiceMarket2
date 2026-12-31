@@ -27,6 +27,7 @@ from repositories import staff as repo
 from routes import auth_routes
 from routes._pro import require_owner_id, require_pro_id, user_uuid
 from services import email_verification, local_time, mailer, plan_guard, staff_access
+from services.enquirer_confirmation import looks_like_spam
 
 logger = logging.getLogger(__name__)
 
@@ -77,15 +78,29 @@ def _refused(e: repo.StaffError) -> HTTPException:
     return HTTPException(429 if isinstance(e, repo.TooMany) else 409, str(e))
 
 
-async def _hand_out(request: Request, pro_id: str, staff_id: str, token: str) -> dict:
+async def _hand_out(request: Request, o: dict, staff_id: str, token: str) -> dict:
     """The person, the link to copy, and the mail when it can be sent. A mail
-    that fails never takes the invitation back: the link is there."""
+    that fails never takes the invitation back: the link is there.
+
+    Mailed only for an owner who confirmed the own address, as every other
+    mail of a business (services/document_mail), and only a few times a day
+    to one address: the business and the person's name are free text, and
+    nobody should reach strangers with it from the platform's sender."""
+    pro_id = o["pro_id"]
     member = await repo.member(pro_id, staff_id)
     link = f"{email_verification.base_url(request)}/einladung?token={token}"
-    mail = "no_address" if not member["email"] else "not_configured"
-    if member["email"] and mailer.configured():
-        business = await pg.fetchval("select business_name from pro_profiles where id = $1", pro_id)
-        business = " ".join(str(business or "Ihr Betrieb").split())
+    business = await pg.fetchval("select business_name from pro_profiles where id = $1", pro_id)
+    business = " ".join(str(business or "Ihr Betrieb").split())
+    if not member["email"]:
+        mail = "no_address"
+    elif not mailer.configured():
+        mail = "not_configured"
+    elif not o["user"].get("is_email_verified"):
+        mail = "not_confirmed"
+    elif (looks_like_spam({"name": f"{business} {member['name']}"})
+          or not await repo.reserve_mail(pro_id, staff_id, member["email"])):
+        mail = "limited"
+    else:
         try:
             status = await mailer.send_status(
                 to=member["email"], subject=f"Ihr Zugang bei {business}",
@@ -109,7 +124,7 @@ async def list_staff(o: dict = Depends(_owner)):
     except plan_guard.PlanRefused:
         refused = "plan"
     return {"staff": await repo.members(o["pro_id"]), "max": repo.MAX_STAFF,
-            "available": refused is None, "mail_configured": mailer.configured(),
+            "available": refused is None, "mail_configured": mailer.configured() and bool(o["user"].get("is_email_verified")),
             "invite_days": repo.INVITE_TTL.days, "colors": repo.COLORS}
 
 
@@ -125,7 +140,7 @@ async def invite(body: StaffIn, request: Request, o: dict = Depends(_owner)):
                                        phone=phone, by=o["user_id"])
     except repo.StaffError as e:
         raise _refused(e) from None
-    return await _hand_out(request, o["pro_id"], sid, token)
+    return await _hand_out(request, o, sid, token)
 
 
 # ── hours ──────────────────────────────────────────────────────────────
@@ -180,7 +195,7 @@ async def new_link(staff_id: str, request: Request, o: dict = Depends(_owner)):
         raise _refused(e) from None
     if not token:
         raise HTTPException(404, "Diese Einladung gibt es nicht mehr.")
-    return await _hand_out(request, o["pro_id"], staff_id, token)
+    return await _hand_out(request, o, staff_id, token)
 
 
 @router.delete("/{staff_id}")
@@ -201,6 +216,21 @@ async def deactivate(staff_id: str, o: dict = Depends(_owner)):
     if not member:
         raise HTTPException(404, NOT_FOUND)
     return member
+
+
+class RemoveIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    # False: the hours and notes lose the name as well.
+    keep_name: bool = True
+
+
+@router.post("/{staff_id}/remove")
+async def remove(staff_id: str, body: RemoveIn = RemoveIn(), o: dict = Depends(_owner)):
+    """Take a person out for good: the login is anonymised, the address is
+    free again. The hours stay, with or without the name."""
+    if not await repo.remove(o["pro_id"], staff_id, keep_name=body.keep_name):
+        raise HTTPException(404, NOT_FOUND)
+    return {"removed": True}
 
 
 @router.post("/{staff_id}/reactivate")

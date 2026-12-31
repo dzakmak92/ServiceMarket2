@@ -27,9 +27,18 @@ AHEAD_DAYS = 60
 # the end of the last entry begins there instead of being an overlap.
 SLACK = timedelta(minutes=2)
 OVERLAP = "In dieser Zeit haben Sie schon einen Eintrag."
+OVERLAP_OF = "In dieser Zeit gibt es schon einen Eintrag dieser Person."
+ENDED_BY_OWNER = "Ihr Betrieb hat das Ende dieser Zeit schon eingetragen."
+# How long a job stays open to its people after it is done: what a phone kept
+# offline still arrives, and then a customer's address and phone number are
+# no longer an employee's to see.
+AFTER_DAYS = 14
 
-_MINE = """exists (select 1 from job_assignments a
-                    where a.job_id = j.id and a.staff_id = $2::uuid and a.pro_id = $1)"""
+_OPEN = f"""(j.status::text not in ('completed', 'invoiced', 'closed', 'cancelled')
+             or greatest(j.updated_at, coalesce(j.scheduled_end, j.scheduled_start, j.updated_at), a.created_at)
+                > now() - interval '{AFTER_DAYS} days')"""
+_MINE = f"""exists (select 1 from job_assignments a
+                    where a.job_id = j.id and a.staff_id = $2::uuid and a.pro_id = $1 and {_OPEN})"""
 
 # The address of the work; the customer's own when the job has none.
 _JOB_COLS = """
@@ -50,6 +59,10 @@ class EntryError(ValueError):
 
 class Overlap(EntryError):
     pass
+
+
+class EndedByOwner(Overlap):
+    """The owner entered this end: the person sees it instead of a silent yes."""
 
 
 async def has_job(pro_id: str, staff_id: str, job_id: str) -> bool:
@@ -73,7 +86,7 @@ async def day_plan(pro_id: str, staff_id: str, country: str) -> dict:
           join job_assignments a on a.job_id = j.id and a.staff_id = $2::uuid and a.pro_id = $1
           left join job_tasks t on t.id = a.task_id
          where j.pro_id = $1 and j.deleted_at is null and j.status::text not in ('closed', 'cancelled')
-           and (t.id is null or t.column_key <> 'done')
+           and (t.id is null or t.column_key <> 'done') and {_OPEN}
         """, pro_id, staff_id)
     dated, open_jobs = [], {}
     last = today + timedelta(days=AHEAD_DAYS)
@@ -250,9 +263,21 @@ async def stop_clock(pro_id: str, staff_id: str, *, log_id: Optional[str] = None
             cur = await running(pro_id, staff_id)
             if cur and log_id and cur["job_id"] != as_uuid(job_id or ""):
                 cur = None
-        if not cur or cur["stopped_at"]:
-            return cur
+        if not cur:
+            return None
         now = datetime.now(timezone.utc)
+        if cur["stopped_at"]:
+            # Stopped before. When somebody else did that for the person, the
+            # phone's own, earlier stop is the true one.
+            by = await con.fetchval("select end_set_by from job_time_logs where id = $1::uuid", cur["id"])
+            if by and stopped and stopped < cur["stopped_at"] - SLACK:
+                if by == "owner":
+                    raise EndedByOwner(ENDED_BY_OWNER)
+                check_moment(stopped, now)
+                await con.execute("update job_time_logs set stopped_at = greatest($2, started_at), "
+                                  "end_set_by = null where id = $1::uuid", cur["id"], stopped)
+                return await entry(pro_id, staff_id, cur["id"])
+            return cur
         check_moment(stopped, now)
         at = min(stopped or now, now)
         if at < cur["started_at"] - SLACK:
@@ -268,7 +293,8 @@ def check_moment(at: Optional[datetime], now: datetime) -> None:
         raise EntryError(f"Zeiten können nur für die letzten {EDIT_DAYS} Tage eingetragen oder geändert werden.")
 
 
-def check_interval(started: datetime, stopped: datetime, now: Optional[datetime] = None) -> None:
+def check_interval(started: datetime, stopped: datetime, now: Optional[datetime] = None,
+                   days: Optional[int] = EDIT_DAYS) -> None:
     now = now or datetime.now(timezone.utc)
     if stopped <= started:
         raise EntryError("Das Ende muss nach dem Beginn liegen.")
@@ -277,8 +303,8 @@ def check_interval(started: datetime, stopped: datetime, now: Optional[datetime]
     # A phone's clock may be a little ahead.
     if stopped > now + timedelta(minutes=5):
         raise EntryError("Die Zeit darf nicht in der Zukunft liegen.")
-    if started < now - timedelta(days=EDIT_DAYS):
-        raise EntryError(f"Zeiten können nur für die letzten {EDIT_DAYS} Tage eingetragen oder geändert werden.")
+    if days is not None and started < now - timedelta(days=days):
+        raise EntryError(f"Zeiten können nur für die letzten {days} Tage eingetragen oder geändert werden.")
 
 
 async def _locked(con, staff_id: str) -> None:
@@ -286,19 +312,22 @@ async def _locked(con, staff_id: str) -> None:
     await con.execute("select pg_advisory_xact_lock(hashtext($1))", f"timer:{staff_id}")
 
 
-async def _no_overlap(con, staff_id: str, started: datetime, stopped: datetime, but: Optional[str]) -> None:
+async def _no_overlap(con, staff_id: str, started: datetime, stopped: datetime, but: Optional[str],
+                      message: str = OVERLAP) -> None:
     if await con.fetchval(
             "select 1 from job_time_logs where staff_id = $1::uuid and started_at < $3 "
             "and coalesce(stopped_at, now()) > $2 and ($4::uuid is null or id <> $4::uuid) limit 1",
             staff_id, started, stopped, but):
-        raise Overlap(OVERLAP)
+        raise Overlap(message)
 
 
 async def add_entry(pro_id: str, staff_id: str, job_id: str, *, client_id: str,
-                    started: datetime, stopped: datetime, note: Optional[str]) -> Optional[dict]:
+                    started: datetime, stopped: datetime, note: Optional[str],
+                    billable: bool = True, any_job: bool = False) -> Optional[dict]:
     """Hours worked, entered afterwards or timed offline. The same client_id
-    twice is one entry, whatever became of it since."""
-    if not await has_job(pro_id, staff_id, job_id):
+    twice is one entry, whatever became of it since. `any_job`: office staff
+    may book on every job of the business, not only their own."""
+    if not any_job and not await has_job(pro_id, staff_id, job_id):
         return None
     async with pg.bound_transaction() as con:
         await _locked(con, staff_id)
@@ -307,7 +336,7 @@ async def add_entry(pro_id: str, staff_id: str, job_id: str, *, client_id: str,
             await _no_overlap(con, staff_id, started, stopped, None)
             await pm.add_time_log(pro_id, job_id, {
                 "client_id": client_id, "started_at": started, "stopped_at": stopped,
-                "note": note, "staff_id": staff_id})
+                "note": note, "billable": billable, "staff_id": staff_id})
         return await entry(pro_id, staff_id, client_id)
 
 
@@ -325,7 +354,8 @@ async def change_entry(pro_id: str, staff_id: str, log_id: str, data: dict) -> O
         check_interval(started, stopped)
         await _no_overlap(con, staff_id, started, stopped, cur["id"])
         await con.execute(
-            "update job_time_logs set started_at = $2, stopped_at = $3, note = $4 where id = $1::uuid",
+            "update job_time_logs set started_at = $2, stopped_at = $3, note = $4, "
+            "end_set_by = case when stopped_at = $3 then end_set_by end where id = $1::uuid",
             cur["id"], started, stopped, data["note"] if "note" in data else cur["note"])
         return await entry(pro_id, staff_id, log_id)
 

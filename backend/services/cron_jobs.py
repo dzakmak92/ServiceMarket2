@@ -226,6 +226,7 @@ async def _speed_to_lead(_budget: float) -> dict:
     from repositories import staff
     if await staff.ready():
         out["staff_invitations_deleted"] = await staff.purge_invitations()
+        out["staff_clocks_stopped"] = await staff.stop_clocks_without_plan()
     return out
 
 

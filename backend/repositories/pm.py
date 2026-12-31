@@ -282,11 +282,13 @@ async def start_timer(pro_id: str, job_id: str, *, note: Optional[str] = None,
                           f"timer:{staff_id or pro_id}")
         await con.execute(
             f"""
-            update job_time_logs t set stopped_at = now()
+            update job_time_logs t set stopped_at = greatest(clock_timestamp(), t.started_at)
               from jobs j
              where j.id = t.job_id and j.pro_id = $1 and t.stopped_at is null and {whose}
             """, pro_id)
-        data = {"job_id": job_id, "started_at": datetime.now(timezone.utc), "note": note}
+        # The database's clock, read after the lock: with the app server's a
+        # second tap could end the first timer before it began.
+        data = {"job_id": job_id, "started_at": await con.fetchval("select clock_timestamp()"), "note": note}
         if staff_id:
             data["staff_id"] = staff_id
         sql, args = pg.build_insert("job_time_logs", data)
@@ -304,12 +306,52 @@ async def stop_timer(pro_id: str, job_id: str, staff_id: Optional[str] = None) -
 
 async def stop_log(pro_id: str, job_id: str, log_id: str) -> Optional[dict]:
     """Stop one running timer, whoever's it is: the owner ends the one an
-    employee forgot."""
+    employee forgot. The end is provisional: an earlier stop the employee's
+    phone still holds replaces it (my_work.stop_clock)."""
     await _guard(pro_id, job_id)
+    auto = ", end_set_by = case when staff_id is null then null else 'auto' end" if await staff_repo.ready() else ""
     return await pg.fetchrow(
-        "update job_time_logs set stopped_at = greatest(now(), started_at) "
+        f"update job_time_logs set stopped_at = greatest(now(), started_at){auto} "
         "where id = $1::uuid and job_id = $2 and stopped_at is null returning *",
         staff_repo.as_uuid(log_id), job_id)
+
+
+async def change_log(pro_id: str, job_id: str, log_id: str, data: dict) -> Optional[dict]:
+    """The owner corrects hours, anybody's and however old: begin, end, note.
+    An end given for a running clock stops it. None: no such entry. Raises
+    my_work.EntryError with the reason when the times cannot be."""
+    from repositories import my_work
+    await _guard(pro_id, job_id)
+    lid = staff_repo.as_uuid(log_id)
+    async with pg.transaction() as con:
+        cur = await con.fetchrow("select * from job_time_logs where id = $1::uuid and job_id = $2", lid, job_id)
+        if not cur:
+            return None
+        whose = str(cur["staff_id"]) if cur.get("staff_id") else None
+        await my_work._locked(con, whose or pro_id)
+        cur = await con.fetchrow("select * from job_time_logs where id = $1::uuid for update", lid)
+        if not cur:
+            return None
+        started = data.get("started_at") or cur["started_at"]
+        stopped = data.get("stopped_at") or cur["stopped_at"]
+        if not stopped:
+            raise my_work.EntryError("Bitte geben Sie auch das Ende ein.")
+        if (started, stopped) != (cur["started_at"], cur["stopped_at"]):
+            my_work.check_interval(started, stopped, days=None)
+            if whose:
+                await my_work._no_overlap(con, whose, started, stopped, lid, my_work.OVERLAP_OF)
+        by = ", end_set_by = 'owner'" if whose and stopped != cur["stopped_at"] else ""
+        return dict(await con.fetchrow(
+            f"update job_time_logs set started_at = $2, stopped_at = $3, note = $4{by} "
+            "where id = $1::uuid returning *",
+            lid, started, stopped, data["note"] if "note" in data else cur["note"]))
+
+
+async def delete_log(pro_id: str, job_id: str, log_id: str) -> bool:
+    await _guard(pro_id, job_id)
+    return bool(await pg.fetchval(
+        "delete from job_time_logs where id = $1::uuid and job_id = $2 returning true",
+        staff_repo.as_uuid(log_id), job_id))
 
 
 async def list_time_logs(pro_id: str, job_id: str) -> dict:

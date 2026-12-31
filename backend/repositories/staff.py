@@ -18,8 +18,10 @@ from typing import Any, Optional
 
 import asyncpg
 
+from auth import get_jwt_secret
 from db import pg
 from services import csv_safe, local_time
+from services.enquirer_confirmation import recipient_hash
 
 # A safety cap, not a price list: what a plan includes is decided elsewhere.
 MAX_STAFF = 25
@@ -28,6 +30,9 @@ INVITE_TTL = timedelta(days=7)
 # nobody should be able to use that to fill a stranger's mailbox.
 MAX_LINKS_PER_PERSON_HOUR = 5
 MAX_LINKS_PER_BUSINESS_DAY = 40
+# Mails to one address in a day, over all businesses. Past it the owner still
+# gets the link, only no mail goes out.
+MAX_MAILS_PER_ADDRESS_DAY = 5
 
 COLORS = ("#0F766E", "#B45309", "#1D4ED8", "#9D174D", "#4D7C0F", "#6D28D9",
           "#B91C1C", "#0369A1", "#A16207", "#334155")
@@ -38,12 +43,12 @@ _ready = False
 
 
 async def ready() -> bool:
-    """Whether migration 113 is applied. Code deployed ahead of it must not
+    """Whether migrations 113 and 119 are applied. Code deployed ahead of it must not
     turn every timer into a 500."""
     global _ready
     if not _ready:
         try:
-            _ready = bool(await pg.fetchval("select to_regclass('job_assignments') is not null"))
+            _ready = bool(await pg.fetchval("select to_regclass('staff_link_log') is not null"))
         except Exception:  # noqa: BLE001 - no database: the caller's own query answers
             return False
     return _ready
@@ -83,14 +88,16 @@ def _hash(token: str) -> str:
 _MEMBER_SQL = """
 select s.id::text as id, s.display_name as name, s.email::text as email, s.phone, s.role, s.color,
        s.active, s.invited_at, s.accepted_at, s.deactivated_at, u.last_login_at,
-       i.expires_at as link_expires_at
+       i.expires_at as link_expires_at,
+       (select min(l.started_at) from job_time_logs l
+         where l.staff_id = s.id and l.stopped_at is null) as clock_since
   from staff_members s
   left join users u on u.id = s.user_id
   left join lateral (
        select expires_at from staff_invitations i
         where i.staff_id = s.id and i.used_at is null and i.revoked_at is null
         order by i.created_at desc limit 1) i on true
- where s.pro_id = $1 {more}
+ where s.pro_id = $1 and s.removed_at is null {more}
  order by s.active desc, lower(s.display_name), s.created_at
 """
 
@@ -121,7 +128,8 @@ async def member(pro_id: str, staff_id: str) -> Optional[dict]:
 
 
 async def people(pro_id: str) -> list[dict]:
-    """Name and colour of everybody, for the calendar and the job file."""
+    """Name and colour of everybody, for the calendar and the job file.
+    Somebody taken out of the business is here too, for the hours they have."""
     return await pg.fetch(
         "select id::text as id, display_name as name, color, role, active from staff_members "
         "where pro_id = $1 order by active desc, lower(display_name)", pro_id)
@@ -137,27 +145,31 @@ async def _check_cap(con, pro_id: str) -> None:
         raise StaffError(CAP_REACHED)
 
 
-async def email_free(con, email: str, *, but: Optional[str] = None) -> bool:
-    """No account and no other open invitation has this address. Whose it is
-    is not said anywhere. An admin's address is not free either, whether or
-    not its account exists yet."""
+async def email_free(con, email: str, pro_id: str, *, but: Optional[str] = None) -> bool:
+    """No account has this address, and no other open invitation of this
+    business. Whose it is is not said anywhere. Another business's invitation
+    is no obstacle: the first one accepted opens the account, and the unique
+    address refuses the second. An admin's address is not free either,
+    whether or not its account exists yet."""
     from auth import ADMIN_EMAILS
     if email.strip().lower() in ADMIN_EMAILS:
         return False
     return not await con.fetchval(
         "select exists (select 1 from users where lower(email::text) = $1::text) "
         "    or exists (select 1 from staff_members where lower(email::text) = $1::text and user_id is null "
-        "               and active and ($2::uuid is null or id <> $2::uuid))", email, but)
+        "               and pro_id = $3::uuid and active and ($2::uuid is null or id <> $2::uuid))", email, but, pro_id)
 
 
 async def _new_link(con, pro_id: str, staff_id: str, by: Optional[str]) -> tuple[str, datetime]:
+    # Counted in the log, not in staff_invitations: withdrawing an invitation
+    # deletes those rows, and would start the count again.
     n = await con.fetchrow(
-        "select count(*) filter (where i.staff_id = $2::uuid and i.created_at > now() - interval '1 hour') as person, "
+        "select count(*) filter (where staff_id = $2::uuid and created_at > now() - interval '1 hour') as person, "
         "       count(*) as business "
-        "  from staff_invitations i join staff_members s on s.id = i.staff_id "
-        " where s.pro_id = $1 and i.created_at > now() - interval '1 day'", pro_id, staff_id)
+        "  from staff_link_log where pro_id = $1 and created_at > now() - interval '1 day'", pro_id, staff_id)
     if int(n["person"]) >= MAX_LINKS_PER_PERSON_HOUR or int(n["business"]) >= MAX_LINKS_PER_BUSINESS_DAY:
         raise TooMany(LINKS_TOO_MANY)
+    await con.execute("insert into staff_link_log (pro_id, staff_id) values ($1, $2::uuid)", pro_id, staff_id)
     # Only the newest link works.
     await con.execute(
         "update staff_invitations set revoked_at = now() "
@@ -170,6 +182,23 @@ async def _new_link(con, pro_id: str, staff_id: str, by: Optional[str]) -> tuple
     return token, expires
 
 
+async def reserve_mail(pro_id: str, staff_id: str, email: str) -> bool:
+    """May this address get one more invitation mail today? Marks the newest
+    link as mailed when it may, so two requests at once cannot both take the
+    last place."""
+    h = recipient_hash(get_jwt_secret(), email)
+    async with pg.transaction() as con:
+        await con.execute("select pg_advisory_xact_lock(hashtext($1))", f"staff-mail:{h}")
+        if int(await con.fetchval(
+                "select count(*) from staff_link_log where address_hash = $1 "
+                "and created_at > now() - interval '1 day'", h) or 0) >= MAX_MAILS_PER_ADDRESS_DAY:
+            return False
+        await con.execute(
+            "update staff_link_log set address_hash = $3 where id = (select id from staff_link_log "
+            " where pro_id = $1 and staff_id = $2::uuid order by created_at desc limit 1)", pro_id, staff_id, h)
+    return True
+
+
 async def invite(pro_id: str, *, name: str, role: str, email: Optional[str],
                  phone: Optional[str], by: Optional[str]) -> tuple[str, str]:
     """A new employee and the first link: (staff id, token). The token is in
@@ -177,7 +206,7 @@ async def invite(pro_id: str, *, name: str, role: str, email: Optional[str],
     async with pg.transaction() as con:
         await _lock(con, pro_id)
         await _check_cap(con, pro_id)
-        if email and not await email_free(con, email):
+        if email and not await email_free(con, email, pro_id):
             raise EmailTaken(EMAIL_TAKEN)
         used = await con.fetchval("select count(*) from staff_members where pro_id = $1", pro_id)
         sid = await con.fetchval(
@@ -219,7 +248,8 @@ async def update(pro_id: str, staff_id: str, data: dict) -> Optional[dict]:
         return None
     async with pg.transaction() as con:
         before = await con.fetchrow(
-            "select role, user_id from staff_members where id = $1::uuid and pro_id = $2 for update",
+            "select role, user_id from staff_members where id = $1::uuid and pro_id = $2 "
+            "and removed_at is null for update",
             sid, pro_id)
         if not before:
             return None
@@ -243,12 +273,40 @@ async def _end_sessions(con, where: str, arg) -> None:
         f"where u.role::text = 'staff' and {where}", arg)
 
 
+async def _stop_clock(con, where: str, arg) -> int:
+    """Stop somebody's running clock for them. The end is provisional: an
+    earlier stop their phone kept offline replaces it (my_work.stop_clock)."""
+    done = await con.fetch(
+        "update job_time_logs set stopped_at = greatest(clock_timestamp(), started_at), end_set_by = 'auto' "
+        f"where stopped_at is null and {where} returning id", arg)
+    return len(done)
+
+
 async def end_all_sessions(con, pro_id: str) -> None:
     """The business's plan no longer has the team feature: sign every
-    employee out. The access itself is refused live (staff_access.member_of)."""
+    employee out and stop their clocks, which they can no longer do. The
+    access itself is refused live (staff_access.member_of)."""
     if await con.fetchval("select to_regclass('staff_members') is not null"):
         await _end_sessions(con, "u.id in (select user_id from staff_members where pro_id = $1::uuid)",
                             pro_id)
+        if await con.fetchval("select to_regclass('staff_link_log') is not null"):
+            await _stop_clock(con, "staff_id in (select id from staff_members where pro_id = $1::uuid)", pro_id)
+
+
+async def stop_clocks_without_plan() -> int:
+    """Nightly: a trial that ran out by its date ends the access without
+    anybody pressing anything, so its clocks are stopped here."""
+    from services import plan_guard
+    n = 0
+    for pro_id in await pg.fetch("select distinct s.pro_id::text as id from job_time_logs l "
+                                 "join staff_members s on s.id = l.staff_id where l.stopped_at is null"):
+        pro_id = pro_id["id"]
+        eff = await plan_guard.effective_for(pro_id, await plan_guard.owner_is_admin(pro_id))
+        if not eff.feature("team"):
+            async with pg.transaction() as con:
+                n += await _stop_clock(
+                    con, "staff_id in (select id from staff_members where pro_id = $1::uuid)", pro_id)
+    return n
 
 
 async def deactivate(pro_id: str, staff_id: str) -> Optional[dict]:
@@ -258,18 +316,53 @@ async def deactivate(pro_id: str, staff_id: str) -> Optional[dict]:
     async with pg.transaction() as con:
         row = await con.fetchrow(
             "update staff_members set active = false, deactivated_at = coalesce(deactivated_at, now()) "
-            "where id = $1::uuid and pro_id = $2 returning user_id", sid, pro_id)
+            "where id = $1::uuid and pro_id = $2 and removed_at is null returning user_id", sid, pro_id)
         if not row:
             return None
         await con.execute(
             "update staff_invitations set revoked_at = now() "
             "where staff_id = $1::uuid and used_at is null and revoked_at is null", sid)
-        await con.execute(
-            "update job_time_logs set stopped_at = greatest(now(), started_at) "
-            "where staff_id = $1::uuid and stopped_at is null", sid)
+        await _stop_clock(con, "staff_id = $1::uuid", sid)
         if row["user_id"]:
             await _end_sessions(con, "u.id = $1", row["user_id"])
     return await member(pro_id, sid)
+
+
+FORMER = "Ehemalige Person"
+
+
+async def remove(pro_id: str, staff_id: str, *, keep_name: bool = True) -> bool:
+    """Take a person out of the business for good. The login is anonymised
+    and its e-mail address is free again, for an own account or another
+    employer. The hours stay, under the name, or under a neutral label when
+    the person's name is to go too. Somebody who never accepted goes whole."""
+    from repositories import privacy
+    sid = as_uuid(staff_id)
+    async with pg.transaction() as con:
+        row = await con.fetchrow(
+            "select s.user_id, s.accepted_at, u.email::text as email from staff_members s "
+            "left join users u on u.id = s.user_id "
+            "where s.id = $1::uuid and s.pro_id = $2 and s.removed_at is null for update of s", sid, pro_id)
+        if not row:
+            return False
+        if not row["accepted_at"]:
+            await con.execute("delete from staff_members where id = $1::uuid", sid)
+            return True
+        await _stop_clock(con, "staff_id = $1::uuid", sid)
+        if not keep_name and row["user_id"]:
+            await con.execute(
+                "update job_diary d set author = $3 from jobs j where j.id = d.job_id and j.pro_id = $2 "
+                "and d.created_by = $1", row["user_id"], pro_id, FORMER)
+        await con.execute("delete from job_assignments where staff_id = $1::uuid", sid)
+        await con.execute("delete from staff_invitations where staff_id = $1::uuid", sid)
+        await con.execute(
+            "update staff_members set user_id = null, email = null, phone = null, active = false, "
+            "deactivated_at = coalesce(deactivated_at, now()), removed_at = now(), "
+            "display_name = case when $2::text is null then display_name else $2::text end "
+            "where id = $1::uuid", sid, None if keep_name else FORMER)
+        if row["user_id"]:
+            await privacy.erase_login(con, row["user_id"], row["email"] or "")
+    return True
 
 
 async def reactivate(pro_id: str, staff_id: str) -> Optional[dict]:
@@ -277,7 +370,8 @@ async def reactivate(pro_id: str, staff_id: str) -> Optional[dict]:
     async with pg.transaction() as con:
         await _lock(con, pro_id)
         row = await con.fetchrow(
-            "select active from staff_members where id = $1::uuid and pro_id = $2 for update", sid, pro_id)
+            "select active from staff_members where id = $1::uuid and pro_id = $2 "
+            "and removed_at is null for update", sid, pro_id)
         if not row:
             return None
         if not row["active"]:
@@ -318,7 +412,7 @@ async def accept(token: str, *, email: str, password_hash: str, lang: Optional[s
             if not row:
                 return None
             address = (row["email"] or email or "").strip().lower()
-            if not await email_free(con, address, but=row["staff_id"]):
+            if not await email_free(con, address, row["pro_id"], but=row["staff_id"]):
                 raise EmailTaken(EMAIL_TAKEN)
             uid = await con.fetchval(
                 "insert into users (email, password_hash, name, role, country, lang, onboarding_complete) "
@@ -335,7 +429,9 @@ async def accept(token: str, *, email: str, password_hash: str, lang: Optional[s
 
 
 async def purge_invitations() -> int:
-    """Links spent, withdrawn or expired for a week (nightly)."""
+    """Links spent, withdrawn or expired for a week, and the counts of links
+    older than two days (nightly)."""
+    await pg.execute("delete from staff_link_log where created_at < now() - interval '2 days'")
     return int(await pg.fetchval(
         "with d as (delete from staff_invitations "
         " where least(coalesce(used_at, expires_at), coalesce(revoked_at, expires_at), expires_at) "
