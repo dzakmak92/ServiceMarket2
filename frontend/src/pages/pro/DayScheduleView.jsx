@@ -17,6 +17,9 @@ import LoadFailed from '../../components/pro/LoadFailed';
 import useWeather from '../../hooks/useWeather';
 import useJobAction from '../../hooks/useJobAction';
 import useAppointments from '../../hooks/useAppointments';
+import useAssignments from '../../hooks/useAssignments';
+import DayCrew, { CrewNames } from '../../components/staff/DayCrew';
+import { crewOf, matchesPerson } from '../../utils/staff';
 import useHolidays from '../../hooks/useHolidays';
 import useSheetModal from '../../hooks/useSheetModal';
 import {
@@ -93,14 +96,15 @@ function primaryAction(status) {
 
 /* ────────────────────────────────────────────── one appointment block */
 function Block({ appt, top, height, running, progress, dragging, conflict,
-                 onGrab, onNudge, onPrimary, onOpen, t }) {
+                 onGrab, onNudge, onPrimary, onOpen, crew = [], pale = false, t }) {
   const room = { body: height >= 96, actions: height >= 150 && !dragging };
   const phone = telHref(appt.customer_phone);
   const action = primaryAction(appt.status);
   return (
     <div
       className="absolute left-0 right-0"
-      style={{ top, height: height - 3, zIndex: dragging ? 8 : 2 }}
+      style={{ top, height: height - 3, zIndex: dragging ? 8 : 2, opacity: pale ? 0.4 : undefined }}
+      data-pale={pale ? '1' : undefined}
       data-testid={`day-block-${appt.id}`}
       data-start={new Date(appt.start).toISOString()}
       data-end={new Date(appt.end).toISOString()}
@@ -164,6 +168,7 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
           </button>
           {room.body && (
             <>
+              <CrewNames crew={crew} className="mt-1" />
               {appt.customer_name && (
                 <p className="font-semibold text-[0.71875rem] text-ink-soft mt-1 flex items-center gap-1.5">
                   <User size={12} className="text-ink-muted" /> {appt.customer_name}
@@ -284,7 +289,7 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
 }
 
 /* ══════════════════════════════════════════════════════════ the view */
-export default function DayScheduleView({ date, onDateChange, proName }) {
+export default function DayScheduleView({ date, onDateChange, proName, person = '' }) {
   const { t, lang } = useLang();
   const navigate = useNavigate();
   /* Shared with the week and month views. The guard matters most here: the
@@ -311,6 +316,9 @@ export default function DayScheduleView({ date, onDateChange, proName }) {
   /* A public holiday on this day (W3-DATA), named above the weather. */
   const dateKey = dayKey(date);
   const holidaysToday = useHolidays(dateKey, dateKey).get(dateKey) || [];
+  /* Who is on what (migration 113). Filtered by person, the others turn pale
+     but stay: the free windows and moving an appointment count them all. */
+  const { assignments, failed: crewFailed, reload: reloadCrew } = useAssignments({ start: dateKey, days: 1 });
   const isToday = sameDay(date, new Date());
   const dragRef = useRef(null);
   /* The window listeners are bound once per gesture and would otherwise see
@@ -587,7 +595,10 @@ export default function DayScheduleView({ date, onDateChange, proName }) {
       {/* Before the rail, not after: a failed load draws a single empty
           08:00–20:00 slot that reads as a completely free day, and that is
           the thing a pro would act on. */}
-      {failed && <LoadFailed onRetry={load} t={t} />}
+      {(failed || crewFailed) && <LoadFailed onRetry={() => { load(); reloadCrew(); }} t={t} />}
+      {person && appts.some((a) => !matchesPerson(a, assignments, person, dateKey)) && (
+        <p className="mb-2 text-[12.5px] leading-[17px] text-ink-muted" data-testid="day-pale-note">{t('b5st_pale_note')}</p>
+      )}
       {/* overflow-hidden, because the rail draws a 08:00–20:00 window and
           nothing clamped a block to it. A job starting at 06:30 got a
           negative `top` and was painted straight over the date navigation
@@ -681,6 +692,8 @@ export default function DayScheduleView({ date, onDateChange, proName }) {
                 onNudge={nudgeEnd}
                 onPrimary={onPrimary}
                 onOpen={setOpenJob}
+                crew={crewOf(assignments, a.id, dateKey)}
+                pale={!matchesPerson(a, assignments, person, dateKey)}
                 t={t}
               />
             );
@@ -704,6 +717,8 @@ export default function DayScheduleView({ date, onDateChange, proName }) {
           )}
         </div>
       </div>
+
+      <DayCrew assignments={assignments} day={dateKey} person={person} t={t} />
 
       {pending && (
         <ConflictSheet

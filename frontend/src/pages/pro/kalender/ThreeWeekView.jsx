@@ -28,7 +28,8 @@ import './kalender.css';
  * (`/api/jobs/appointments?span=1`) and jobs (`/api/jobs`). What the design
  * draws and the data does not have is left out rather than imitated:
  *
- *   · Mitarbeiter and crew avatars — the app has no staff records;
+ *   · Mitarbeiter and crew avatars: the people of an appointment and the
+ *     filter by person are in the day and week views;
  *   · Abnahmen as appointments — an Abnahme is recorded when it happened,
  *     it is never planned with a date;
  *   · Betriebsurlaub — nothing stores it. Public holidays are computed on

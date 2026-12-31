@@ -20,6 +20,8 @@ import NotesStep from './pm/NotesStep';
 import BillingStep from './pm/BillingStep';
 import { stepStates } from '../../utils/jobSteps';
 import JobTimer from '../../components/pro/JobTimer';
+import JobPeople from '../../components/staff/JobPeople';
+import JobHours from '../../components/staff/JobHours';
 
 /**
  * The job, as the chain it is.
@@ -319,6 +321,11 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
       {/* Not steps, so not on the spine. The line ends visibly above them. */}
       <p className="text-[10px] font-extrabold uppercase tracking-[0.06em] text-ink-muted
                     mt-4 mb-1.5 ml-0.5">{t('job_grp_about')}</p>
+      <div className="rounded-[14px] border border-sm-border bg-paper px-3.5 py-3 mb-2" data-testid="job-about-people">
+        <p className="text-[13.5px] font-bold text-ink mb-1">{t('b5st_staff')}</p>
+        <JobPeople jobId={jobId} t={t} />
+        <JobHours jobId={jobId} t={t} onChanged={refresh} />
+      </div>
       <div className="mb-2">
         <StepCard state="wait" title={t('job_about_desc')}
                   value={job.description ? '' : '—'} open={open === 'desc'}

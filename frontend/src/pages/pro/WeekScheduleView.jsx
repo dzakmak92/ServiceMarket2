@@ -6,6 +6,9 @@ import LoadFailed from '../../components/pro/LoadFailed';
 import useWeather from '../../hooks/useWeather';
 import useAppointments from '../../hooks/useAppointments';
 import useHolidays from '../../hooks/useHolidays';
+import useAssignments from '../../hooks/useAssignments';
+import DayCrew, { CrewNames } from '../../components/staff/DayCrew';
+import { crewOf, matchesPerson } from '../../utils/staff';
 import useJobAction from '../../hooks/useJobAction';
 import {
   MIN, bookableRuns, dayKey, durationLabel, hhmm, toMs,
@@ -45,11 +48,16 @@ const frac = (v) => {
 };
 
 export default function WeekScheduleView({
-  weekStart, selectedDate, onSelectDate, onOpenDay, t, lang = 'de-AT',
+  weekStart, selectedDate, onSelectDate, onOpenDay, person = '', t, lang = 'de-AT',
 }) {
   /* Shared, so the last request always wins and a superseded one can never
      paint another week's jobs under this week's header. */
-  const { appointments: appts, loading, failed, reload: load } = useAppointments(weekStart, 7);
+  const { appointments: all, loading, failed, reload: load } = useAppointments(weekStart, 7);
+  /* Who is on them (migration 113), and only one person's when chosen. This
+     view shows and never books, so leaving the others out is safe. */
+  const { assignments, failed: crewFailed, reload: reloadCrew } = useAssignments({ start: dayKey(weekStart), days: 7 });
+  const appts = useMemo(() => all.filter((a) => matchesPerson(a, assignments, person, dayKey(a.start))),
+    [all, assignments, person]);
   /* Public holidays of the week (W3-DATA): a dot in the column head, the
      names next to the selected day. */
   const lastKey = useMemo(() => {
@@ -121,7 +129,7 @@ export default function WeekScheduleView({
 
   return (
     <div data-testid="week-view">
-      {failed && <LoadFailed onRetry={load} t={t} />}
+      {(failed || crewFailed) && <LoadFailed onRetry={() => { load(); reloadCrew(); }} t={t} />}
       {/* Today by default, with the next seven days a tap away. The card's
           day is deliberately independent of the day selected in the grid
           below: "will it rain on Thursday" is a question you ask while
@@ -287,7 +295,7 @@ export default function WeekScheduleView({
         <div className="rounded-[11px] border-[1.5px] border-dashed border-sm-border
                         bg-cream-soft py-3 text-center font-bold text-[0.6875rem] text-ink-muted"
              data-testid="week-sel-empty">
-          {t('week_day_free')}
+          {t(person ? 'b5st_day_none' : 'week_day_free')}
         </div>
       ) : selectedAppts.map((a, i) => (
         <React.Fragment key={a.id}>
@@ -339,10 +347,12 @@ export default function WeekScheduleView({
                   <><MapPin size={10} className="ml-1" /> {a.site_city || a.customer_city}</>
                 )}
               </span>
+              <CrewNames crew={crewOf(assignments, a.id, dayKey(selected))} className="mt-1" />
             </span>
           </button>
         </React.Fragment>
       ))}
+      <DayCrew assignments={assignments} day={dayKey(selected)} person={person} t={t} />
       {openJob && (
         <JobSheet
           appt={openJob}

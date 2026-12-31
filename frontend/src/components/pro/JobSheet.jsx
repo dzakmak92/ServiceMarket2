@@ -7,6 +7,7 @@ import {
 import { MIN, durationLabel, hhmm, toMs } from '../../utils/schedule';
 import { telHref } from '../../utils/sms';
 import { jobAddress, routeHref } from '../../utils/maps';
+import JobPeople from '../staff/JobPeople';
 
 /**
  * One appointment, as the job it is.
@@ -196,6 +197,11 @@ export default function JobSheet({ appt, onClose, onPrimary, t }) {
             {action === 'invoice' && <><Receipt size={15} /> {t('day_invoice')}</>}
           </button>
         )}
+
+        <div className="rounded-[12px] border border-sm-border bg-paper p-3 mb-2.5" data-testid="job-sheet-people">
+          <p className="font-bold text-[0.75rem] text-ink-muted mb-1">{t('b5st_staff')}</p>
+          <JobPeople jobId={appt.id} t={t} />
+        </div>
 
         {/* The project page still exists, for the jobs that are projects. */}
         <Link
