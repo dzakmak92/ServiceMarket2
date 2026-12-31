@@ -12,6 +12,8 @@ came from a contract.
 """
 from __future__ import annotations
 
+import json
+
 from datetime import date, datetime, time, timedelta
 from typing import Any, Optional
 
@@ -132,11 +134,19 @@ async def get(pro_id: str, contract_id: str) -> Optional[dict]:
         contract_id, pro_id)
 
 
+def _jsonb(payload: dict) -> dict:
+    """checklist is a jsonb column and the pool has no JSON codec: send it as
+    JSON text, or asyncpg refuses the list ("expected str") with a 500."""
+    if isinstance(payload.get("checklist"), (list, dict)):
+        payload["checklist"] = json.dumps(payload["checklist"], ensure_ascii=False)
+    return payload
+
+
 async def create(pro_id: str, data: dict) -> dict:
     payload = {k: v for k, v in data.items() if v is not None}
     await ownership.require(pro_id, customer_id=payload.get("customer_id"))
     payload["pro_id"] = pro_id
-    sql, args = pg.build_insert("recurring_contracts", payload)
+    sql, args = pg.build_insert("recurring_contracts", _jsonb(payload))
     return await pg.fetchrow(sql, *args)
 
 
@@ -154,7 +164,7 @@ async def update(pro_id: str, contract_id: str, data: dict,
         payload["interval_months"] = None
     await ownership.require(pro_id, **ownership.changed(
         await get(pro_id, contract_id), customer_id=payload.get("customer_id")))
-    sql, args = pg.build_update("recurring_contracts", payload,
+    sql, args = pg.build_update("recurring_contracts", _jsonb(payload),
                                 "id = $1 and pro_id = $2", [contract_id, pro_id])
     return await pg.fetchrow(sql, *args)
 

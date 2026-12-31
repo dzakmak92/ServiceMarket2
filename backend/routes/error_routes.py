@@ -144,7 +144,7 @@ async def _ready() -> bool:
 async def list_errors(state: str = Query(default="open", pattern="^(open|muted|resolved|all)$"),
                       source: Optional[str] = Query(default=None, pattern="^(backend|frontend)$"),
                       limit: int = Query(default=50, ge=1, le=200),
-                      offset: int = Query(default=0, ge=0),
+                      offset: int = Query(default=0, ge=0, le=1_000_000),
                       _: dict = Depends(require_admin)):
     """Grouped errors, the most recently seen first, with the counts per
     state for the filter."""
