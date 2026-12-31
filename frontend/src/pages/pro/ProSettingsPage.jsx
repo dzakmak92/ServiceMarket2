@@ -29,6 +29,7 @@ import ProfileSummary from './einstellungen/ProfileSummary';
 import DocumentsCard from './einstellungen/DocumentsCard';
 import LogoSection from './einstellungen/LogoSection';
 import PlanSection from './einstellungen/PlanSection';
+import StaffSection from './einstellungen/StaffSection';
 import InvoiceNumberSection from './einstellungen/InvoiceNumberSection';
 import CompanyRegisterBox from './einstellungen/CompanyRegisterBox';
 import { registerValues } from './einstellungen/registerFields';
@@ -712,6 +713,8 @@ export default function ProSettingsPage() {
         {tab === 'portfolio' && (
           <PortfolioTab proProfile={proProfile} onChange={setProProfile} t={t} />
         )}
+
+        {tab === 'team' && <StaffSection t={t} />}
 
         {tab === 'plan' && <PlanSection t={t} proProfile={proProfile} showRechner={isTrades} />}
 

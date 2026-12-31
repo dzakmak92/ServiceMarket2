@@ -21,6 +21,7 @@ ok('old aliases keep working, new ones added', () => {
   assert.equal(resolveTab('bank'), 'invoice_details');
   assert.equal(resolveTab('gewerk'), 'services_areas');
   assert.equal(resolveTab('abo'), 'plan');
+  assert.equal(resolveTab('mitarbeiter'), 'team');
 });
 
 ok('unknown or empty tab opens nothing', () => {
@@ -36,6 +37,8 @@ ok('profile and save sections are sections', () => {
   }
   assert.ok(!SAVE_SECTIONS.includes('privacy'));
   assert.ok(!SAVE_SECTIONS.includes('plan'));
+  // Employees are saved one by one, never with the profile.
+  assert.ok(SECTIONS.includes('team') && !SAVE_SECTIONS.includes('team') && !PROFILE_SECTIONS.includes('team'));
 });
 
 ok('return path stays inside the app', () => {
