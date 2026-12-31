@@ -33,7 +33,7 @@ const api = axios.create({
    after it, instead of racing five rotations of the same refresh token. */
 const NO_REFRESH = ['/api/auth/login', '/api/auth/register', '/api/auth/refresh',
   '/api/auth/logout', '/api/auth/forgot-password', '/api/auth/reset-password',
-  '/api/auth/mfa/login'];
+  '/api/auth/mfa/login', '/api/auth/staff-invite'];
 // 401 reasons a fresh access token can cure. "Session ended" (password
 // changed, logged out everywhere) and a ban cannot, so those skip the call.
 const REFRESHABLE = new Set(['Not authenticated', 'Token expired', 'Invalid token']);
@@ -158,6 +158,12 @@ const SERVER_MESSAGES = {
   'This link is no longer valid.': 'pa_err_link_invalid',
   'Dieser Link ist nicht mehr gültig.': 'pa_err_link_invalid',
   'Invitation revoked or invalid': 'pa_err_link_invalid',
+  /* services/staff_access.py: an employee's access. */
+  'Dafür hat Ihr Zugang keine Berechtigung. Bitte wenden Sie sich an Ihren Betrieb.': 'b5st_err_not_allowed',
+  'Ihr Zugang ist nicht mehr aktiv. Bitte wenden Sie sich an Ihren Betrieb.': 'b5st_err_ended',
+  'Dieser Link ist abgelaufen oder wurde bereits verwendet. Bitte lassen Sie sich von Ihrem Betrieb einen neuen Link schicken.': 'b5st_inv_invalid',
+  'Diese E-Mail-Adresse kann nicht verwendet werden. Bitte verwenden Sie eine andere Adresse oder wenden Sie sich an Ihren Betrieb.': 'b5st_inv_email_taken',
+  'Diese E-Mail-Adresse kann nicht eingeladen werden. Bitte verwenden Sie eine andere Adresse.': 'b5st_err_email',
   'Invalid email or password': 'pa_err_login',
   'Email already registered': 'pa_err_email_taken',
   'Too many failed attempts. Try again in 15 minutes.': 'pa_err_too_many',

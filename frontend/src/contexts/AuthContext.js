@@ -76,6 +76,14 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  /* An invited employee set a password: the answer is the signed-in account. */
+  const acceptInvite = async (body) => {
+    const { data } = await api.post('/api/auth/staff-invite/accept', body);
+    setScopeUser(data?.id);
+    setUser(data);
+    return data;
+  };
+
   /* Signing out empties the per-account caches (utils/userScope): drafts,
      the pro's country, the weather and signed file URLs stay with their own
      account and are not shown to whoever signs in next on this browser.
@@ -106,7 +114,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, loginMfa, register, logout, completeOnboarding, refreshUser, formatError }}>
+    <AuthContext.Provider value={{ user, loading, login, loginMfa, register, acceptInvite, logout, completeOnboarding, refreshUser, formatError }}>
       {children}
     </AuthContext.Provider>
   );
