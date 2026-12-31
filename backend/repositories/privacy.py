@@ -942,6 +942,15 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                         stripe_customer_id = null, updated_at = now()
                      where id = $1
                     """, str(pro_id))
+                # Migration 111: names of people. An issued invoice keeps the
+                # copy in its own snapshot; the profile does not need them.
+                if await con.fetchval(
+                        "select exists (select 1 from information_schema.columns "
+                        "where table_schema = 'public' and table_name = 'pro_profiles' "
+                        "and column_name = 'managing_directors')"):
+                    await con.execute(
+                        "update pro_profiles set managing_directors = null where id = $1",
+                        str(pro_id))
                 # Kept for an invoice, so only the invoice's fields stay. The
                 # invoice carries its own snapshot; these are what links it.
                 await con.execute(

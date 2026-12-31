@@ -797,6 +797,11 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
                Paragraph(f"<b>{_esc(contact or business)}</b>", body)]
     if contact and business and contact != business:
         closing.append(Paragraph(_esc(business), small))
+    # Company-register details, only when the business filled them in.
+    from services.company_register import register_line
+    reg = register_line(pro)
+    if reg:
+        closing += [Spacer(1, 3 * mm), Paragraph(_esc(reg), small)]
     if pro.get("invoice_footer"):
         closing += [Spacer(1, 3 * mm), Paragraph(_esc(pro["invoice_footer"]), small)]
     el.append(KeepTogether([acc] + closing))

@@ -30,6 +30,8 @@ import DocumentsCard from './einstellungen/DocumentsCard';
 import LogoSection from './einstellungen/LogoSection';
 import PlanSection from './einstellungen/PlanSection';
 import InvoiceNumberSection from './einstellungen/InvoiceNumberSection';
+import CompanyRegisterBox from './einstellungen/CompanyRegisterBox';
+import { registerValues } from './einstellungen/registerFields';
 import PortfolioTab from './einstellungen/PortfolioTab';
 import { ChangePassword, LogoutEverywhere } from './einstellungen/AccountSecurity';
 import { SetBox, Field, FormGrid, Switch, SetRow, ChipToggle } from './einstellungen/ui';
@@ -95,6 +97,7 @@ function buildProPayload(form, cats, langs) {
     vat_id: form.vat_id,
     tax_number: form.tax_number,
     invoice_footer: form.invoice_footer,
+    ...registerValues(form),
     business_address: form.business_address,
     business_postal_code: form.business_postal_code,
     business_city: form.business_city,
@@ -135,7 +138,7 @@ export default function ProSettingsPage() {
     years_experience: '', service_areas: '',
     is_kleinunternehmer: false,
     bank_account_holder: '', bank_iban: '', bank_bic: '', bank_name: '',
-    vat_id: '', tax_number: '', invoice_footer: '',
+    vat_id: '', tax_number: '', invoice_footer: '', ...registerValues(),
     business_address: '', business_postal_code: '', business_city: '', business_country: 'AT',
     service_center_lat: null, service_center_lng: null, service_radius_km: 0,
   });
@@ -204,6 +207,7 @@ export default function ProSettingsPage() {
         vat_id: p.vat_id || '',
         tax_number: p.tax_number || '',
         invoice_footer: p.invoice_footer || '',
+        ...registerValues(p),
         business_address: p.business_address || '',
         business_postal_code: p.business_postal_code || '',
         business_city: p.business_city || '',
@@ -599,6 +603,9 @@ export default function ProSettingsPage() {
                   but not the switch. */}
               <div className="mt-4">{kleinunternehmer('kleinunternehmer-row-invoice', 'kleinunternehmer-toggle-invoice')}</div>
             </SetBox>
+
+            <CompanyRegisterBox t={t} form={proForm} setPro={setPro}
+                                country={proProfile?.invoice_country || proForm.business_country} />
 
             <SetBox title={t('settings_bank_section_title')}>
               <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3">{t('settings_invoice_details_help')}</p>

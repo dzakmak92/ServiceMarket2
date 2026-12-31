@@ -137,14 +137,28 @@ check(e26["estimated_tax_eur"] == round((21992 - 13539) * .2 + (36458 - 21992) *
                                         + (50_000 - 36458) * .4, 2),
       f"2026 bands: 50.000 → {e26['estimated_tax_eur']}")
 
+# 2027: BGBl. II 386/2026, BGBl. I 62/2026 and BGBl. II 260/2026.
+s27 = T.svs_contribution(200_000, 2027)
+check(s27["min_basis_eur"] == 6613.20 and s27["max_basis_eur"] == 103740.0,
+      "2027: Mindest 12 × 551,10 (not indexed), Höchst 12 × 8.645")
+check(s27["accident_eur"] == 162.60, "2027: Unfall 12 × 13,55")
+check(s27["values_confirmed"] and s27["values_note"] is None, "2027 has its own values")
+check(T.income_tax(13_846, 2027)["estimated_tax_eur"] == 0
+      and T.income_tax(13_847, 2027)["estimated_tax_eur"] > 0, "2027: 13.846 tax-free")
+e27 = T.income_tax(120_000, 2027)
+check(e27["estimated_tax_eur"] == round(
+    (22491 - 13846) * .2 + (37285 - 22491) * .3 + (71960 - 37285) * .4
+    + (107236 - 71960) * .48 + (120_000 - 107236) * .5, 2),
+      f"2027 bands: 120.000 → {e27['estimated_tax_eur']}")
+
 print("\n── a year without values says so ──")
-s27 = T.svs_contribution(40_000, 2027)
-check(s27["year"] == 2027 and s27["values_year"] == 2026 and not s27["values_confirmed"],
-      "2027 is computed with 2026 and labelled")
-check("Stand 2026" in (s27["values_note"] or "") and "prüfen" in s27["values_note"],
-      f"note: {s27['values_note']}")
+s28 = T.svs_contribution(40_000, 2028)
+check(s28["year"] == 2028 and s28["values_year"] == 2027 and not s28["values_confirmed"],
+      "2028 is computed with 2027 and labelled")
+check("Stand 2027" in (s28["values_note"] or "") and "prüfen" in s28["values_note"],
+      f"note: {s28['values_note']}")
 check(T.income_tax(40_000, 2023)["values_year"] == 2024, "a year before the table uses the earliest")
-check(T.liability(60_000, 0, 2027)["values_note"], "and the liability carries the note")
+check(T.liability(60_000, 0, 2028)["values_note"], "and the liability carries the note")
 check(T.liability(60_000, 0, 2026)["year"] == 2026, "the selected year is the year reported")
 
 print("\n── SVS booked as an expense is not deducted twice ──")
