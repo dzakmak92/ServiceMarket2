@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from auth import get_current_user
 from db import pg
 from routes import calc_routes
-from routes._pro import require_pro_id
+from routes._pro import require_owner_id, require_pro_id
 from routes.estimate_routes import _country_for
 from services import ai_quote, estimator, plan_guard, storage, trades
 
@@ -60,7 +60,8 @@ class ConsentIn(BaseModel):
 
 @router.post("/consent")
 async def agree(body: ConsentIn, user: dict = Depends(get_current_user)):
-    pro_id = await require_pro_id(user)
+    """The owner's decision: an employee cannot agree for the business."""
+    pro_id = await require_owner_id(user)
     await _require_on()
     if body.version != ai_quote.CONSENT_VERSION:
         raise HTTPException(409, {"code": "version", "message":
@@ -72,7 +73,7 @@ async def agree(body: ConsentIn, user: dict = Depends(get_current_user)):
 @router.delete("/consent")
 async def withdraw(user: dict = Depends(get_current_user)):
     """Works while the feature is switched off, too."""
-    pro_id = await require_pro_id(user)
+    pro_id = await require_owner_id(user)
     if await pg.fetchval("select to_regclass('ai_quote_consents') is not null"):
         await ai_quote.withdraw(pro_id)
     return {"agreed": False}

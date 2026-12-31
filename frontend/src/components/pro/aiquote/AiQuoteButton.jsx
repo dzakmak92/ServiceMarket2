@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { Camera, Loader2, Sparkles, X } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
+import useIsBoss from '../../../hooks/useIsBoss';
 import useSheetModal from '../../../hooks/useSheetModal';
 import { restoreDraft } from '../../../utils/calcDrafts';
 import { shrinkPhoto, uploadFile, MAX_UPLOAD_BYTES } from '../../../utils/upload';
@@ -23,12 +24,14 @@ export default function AiQuoteButton({ jobId = null, customer = null, params = 
   const { t } = useLang();
   const [st, setSt] = useState(null);
   const [open, setOpen] = useState(false);
+  const boss = useIsBoss();
   useEffect(() => {
     let live = true;
     api.get('/api/ai-quote').then(({ data }) => { if (live) setSt(data); }).catch(() => {});
     return () => { live = false; };
   }, []);
-  if (!st?.enabled) return null;
+  // Only the owner decides that data may leave; office staff use it after that.
+  if (!st?.enabled || (!st.agreed && !boss)) return null;
   return (
     <>
       <Btn type="button" onClick={() => setOpen(true)} className={`justify-center ${className}`} data-testid="ai-quote-open">
@@ -45,6 +48,7 @@ export default function AiQuoteButton({ jobId = null, customer = null, params = 
 function AiQuoteDialog({ st, setSt, jobId, customer, params, onClose }) {
   const { t, lang } = useLang();
   const navigate = useNavigate();
+  const boss = useIsBoss();
   const [text, setText] = useState('');
   const [photos, setPhotos] = useState([]);          // [{ file, small, url }]
   const [keep, setKeep] = useState(false);
@@ -221,8 +225,8 @@ function AiQuoteDialog({ st, setSt, jobId, customer, params, onClose }) {
             <p className="text-[12px] text-ink-muted" data-testid="ai-quote-left">
               {left ? t('b5ai_left', { n: left, max: st.limit }) : t('b5ai_left_none', { max: st.limit })}
               {' · '}
-              <button type="button" onClick={withdraw} disabled={!!busy} data-testid="ai-quote-withdraw"
-                      className="underline min-h-[32px]">{t('b5ai_withdraw')}</button>
+              {boss && (<button type="button" onClick={withdraw} disabled={!!busy} data-testid="ai-quote-withdraw"
+                      className="underline min-h-[32px]">{t('b5ai_withdraw')}</button>)}
             </p>
           </>
         )}

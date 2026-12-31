@@ -47,7 +47,9 @@ PUBLIC = {
 OWNER_ONLY = re.compile(
     r"^\w+ /api/(plan|billing|staff|tax|me|admin|owner|prospector|campaigns|outreach|calculator|feedback)\b"
     r"|^(PATCH|PUT|POST|DELETE) /api/(profile|calendar)\b|/invoice-number|/readiness$(?<!\{invoice_id\}/readiness)"
-    r"|export\.(csv|zip)|/customers/import|/api/auth/(mfa|onboarding|handover)|/time-logs/\{log_id\}/stop")
+    r"|export\.(csv|zip)|/customers/import|/api/auth/(mfa|onboarding|handover)|/time-logs/\{log_id\}"
+    # Article catalogues: search and list are the office's, the rest is not.
+    r"|^(POST|PUT|PATCH|DELETE) /api/catalogs\b|/api/ai-quote/consent")
 
 
 def _deps(d, out):
@@ -115,7 +117,9 @@ def test_no_listed_route_belongs_to_the_owner():
     # and the pattern does know them:
     for k in ("GET /api/plan", "POST /api/plan/request", "PATCH /api/profile/pro", "GET /api/tax/exports/datev.csv",
               "PUT /api/profile/pro/invoice-number", "GET /api/staff", "DELETE /api/me", "GET /api/me/export",
-              "GET /api/invoices/export.zip", "GET /api/admin/users", "GET /api/customers/export.csv"):
+              "GET /api/invoices/export.zip", "GET /api/admin/users", "GET /api/customers/export.csv",
+              "POST /api/catalogs", "DELETE /api/catalogs/{catalog_id}", "POST /api/ai-quote/consent",
+              "PATCH /api/jobs/{job_id}/time-logs/{log_id}", "GET /api/tax/exports/bmd.zip"):
         assert OWNER_ONLY.search(k) and not A.allowed("office", *k.split(" ", 1)), k
 
 

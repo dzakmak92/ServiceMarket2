@@ -69,7 +69,7 @@ test('App.js opens exactly these pages to employees', () => {
 
 test('screens the office works on link to plan and settings only for the owner', () => {
   // Pages and parts only the business itself (or an admin) can see.
-  const owners = ['AnfragenRechnerPage', 'PlanPage', 'ProSettingsPage', 'TaxToolkitPage', 'AdminPage', 'AppSidebar',
+  const owners = ['AnfragenRechnerPage', 'CatalogsPage', 'PlanPage', 'ProSettingsPage', 'TaxToolkitPage', 'AdminPage', 'AppSidebar',
     'PaywallDialog', 'NotificationBell', 'ReviewRequestCard', 'ReviewRequestDialog', 'JobPeople', 'OwnerLink'];
   const root = new URL('../', import.meta.url);
   const found = readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.jsx') && !f.includes('einstellungen')

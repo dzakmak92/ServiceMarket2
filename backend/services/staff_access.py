@@ -251,6 +251,13 @@ OFFICE_ROUTES: frozenset[str] = WORKER_ROUTES | frozenset({
     "GET /api/followups",
     "GET /api/jobs/{job_id}/review-request",
     "POST /api/jobs/{job_id}/review-request",
+    # Wholesalers' article catalogues: looking an article up for a quote or a
+    # job. Importing, discounts and deleting are the owner's.
+    "GET /api/catalogs",
+    "GET /api/catalogs/search",
+    # The AI quote draft, once the owner has agreed to it for the business.
+    "GET /api/ai-quote",
+    "POST /api/ai-quote/draft",
     # The own bell
     "GET /api/notifications",
     "PATCH /api/notifications/read-all",
@@ -297,12 +304,6 @@ async def admit(request: Request, user: dict) -> None:
     user["staff"], which routes/_pro.require_pro_id and /api/my-work read."""
     if user.get("role") != STAFF_ROLE:
         raise HTTPException(403, NOT_ALLOWED)
-    # What a phone kept while offline names the account that recorded it.
-    # Another person may have signed in on the same phone since; the entry
-    # then waits for its own (403 keeps it, offline/queue.js).
-    recorded_by = request.headers.get("x-account")
-    if recorded_by and recorded_by != str(user["id"]):
-        raise HTTPException(403, OTHER_ACCOUNT)
     member = await member_of(user["id"])
     if not member:
         raise HTTPException(401, ENDED)

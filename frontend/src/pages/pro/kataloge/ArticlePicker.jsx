@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { AlertCircle, BookOpen, Check, ChevronLeft, Loader2, Search, X } from 'lucide-react';
 import useSheetModal from '../../../hooks/useSheetModal';
 import api, { formatError } from '../../../api/client';
 import NumberField from '../../../components/NumberField';
+import OwnerLink from '../../../components/OwnerLink';
 import { fmtDate, fmtEur, fmtNum } from '../../../utils/money';
 import { Tag } from '../arbeit/ui';
 import { costOf, ekPer, jobMaterial, quoteLine, sameUnit } from '../../../datanorm/pick.js';
@@ -149,7 +149,7 @@ export default function ArticlePicker({ t, mode, unit, onPick, onClose }) {
           <div className="text-center py-3" data-testid="ap-none">
             <BookOpen size={22} className="mx-auto text-teal" aria-hidden="true" />
             <p className="mt-2 text-[13.5px] leading-5 text-ink-muted">{t('b5da_none_yet')}</p>
-            <Link to="/settings/artikelkataloge" className="btn-primary mt-3">{t('b5da_to_catalogs')}</Link>
+            <OwnerLink to="/settings/artikelkataloge" className="btn-primary mt-3">{t('b5da_to_catalogs')}</OwnerLink>
           </div>
         )}
         {cats?.length > 0 && article && (
