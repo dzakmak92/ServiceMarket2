@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import useIsBoss from '../../hooks/useIsBoss';
 import { toast } from 'sonner';
 import api, { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
@@ -291,6 +292,7 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
 /* ══════════════════════════════════════════════════════════ the view */
 export default function DayScheduleView({ date, onDateChange, proName, person = '' }) {
   const { t, lang } = useLang();
+  const boss = useIsBoss();
   const navigate = useNavigate();
   /* Shared with the week and month views. The guard matters most here: the
      day view is the one with a "next" arrow that a thumb can hit twenty
@@ -744,7 +746,7 @@ export default function DayScheduleView({ date, onDateChange, proName, person = 
           appt={done}
           hasToolkit={hasInvoiceToolkit}
           onInvoice={() => { const id = done.id; setDone(null); navigate(`/jobs/${id}/invoice`); }}
-          onUnlock={() => { setDone(null); navigate('/billing'); }}
+          onUnlock={boss ? () => { setDone(null); navigate('/billing'); } : null}
           onClose={() => setDone(null)}
           t={t}
         />
@@ -1400,14 +1402,14 @@ function CompletedSheet({ appt, hasToolkit, onInvoice, onUnlock, onClose, t }) {
                 {t('einv_day_invoice_locked')}
               </p>
             </div>
-            <button
+            {onUnlock && <button
               type="button" onClick={onUnlock}
               className="w-full min-h-[46px] rounded-[12px] bg-teal text-paper
                          font-extrabold text-[0.78125rem]"
               data-testid="day-unlock-toolkit"
             >
               {t('day_unlock_invoicing')}
-            </button>
+            </button>}
           </>
         ) : (
           <>

@@ -1,12 +1,13 @@
 import React from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { ChevronRight, Clock, Navigation, Phone } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 import { useLang } from '../../contexts/LangContext';
 import Stale from '../../components/staff/Stale';
 import { jobAddress, routeHref } from '../../utils/maps';
 import { moneyLocale } from '../../utils/money';
 import { telHref } from '../../utils/sms';
-import { clockOf, dayOf, parseDay, placeOf } from '../../utils/staff';
+import { areaOf, clockOf, dayOf, OFFICE, parseDay, placeOf } from '../../utils/staff';
 
 const longDay = (day) => parseDay(day).toLocaleDateString(moneyLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -18,6 +19,7 @@ const longDay = (day) => parseDay(day).toLocaleDateString(moneyLocale(), { weekd
  */
 export default function MeineArbeitPage() {
   const { t } = useLang();
+  const { user } = useAuth();
   const { plan } = useOutletContext();
   const { data } = plan;
 
@@ -32,9 +34,12 @@ export default function MeineArbeitPage() {
     <div className="page-container max-w-2xl py-5" data-testid="my-work">
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-headings font-bold text-ink text-[26px] leading-8">{t('b5st_my_work')}</h1>
-        <Link to="/meine-arbeit/zeiten" className="min-h-[48px] inline-flex items-center gap-1.5 text-[15px] font-semibold text-teal" data-testid="my-to-times">
-          <Clock size={17} aria-hidden="true" />{t('b5wo_times')}
-        </Link>
+        {/* A worker has the tab for it at the bottom, on a desk the sidebar. */}
+        {areaOf(user) === OFFICE && (
+          <Link to="/meine-arbeit/zeiten" className="lg:hidden min-h-[48px] inline-flex items-center gap-1.5 text-[15px] font-semibold text-teal" data-testid="my-to-times">
+            <Clock size={17} aria-hidden="true" />{t('b5wo_times')}
+          </Link>
+        )}
       </div>
       <Stale res={plan} t={t} never={t('b5wo_plan_never')} testid="my-work" />
       {data && (

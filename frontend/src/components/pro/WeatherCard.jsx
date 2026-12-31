@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow,
   CloudSun, CloudOff, Droplets, MapPin, Sun, Wind,
 } from 'lucide-react';
+import OwnerLink from '../OwnerLink';
 
 /**
  * Today's weather, in detail — the same card on the day and week views.
@@ -187,11 +187,11 @@ export default function WeatherCard({
           {canFix ? t('wx_no_location') : t('wx_unavailable')}
         </p>
         {canFix && (
-          <Link to="/settings" className="font-extrabold text-[0.71875rem] text-teal whitespace-nowrap
+          <OwnerLink to="/settings" className="font-extrabold text-[0.71875rem] text-teal whitespace-nowrap
                                           underline min-h-[32px] flex items-center"
                 data-testid="wx-set-location">
             {t('wx_set_location')}
-          </Link>
+          </OwnerLink>
         )}
       </div>
     );

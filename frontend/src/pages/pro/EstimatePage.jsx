@@ -32,6 +32,7 @@ import { useWide, Tag, Btn, TINT } from './arbeit/ui';
 import KalkOverview from './kalk/KalkOverview';
 import { StepStrip } from './kalk/ui';
 import { customerName } from './kalk/kalkLogic';
+import OwnerLink from '../../components/OwnerLink';
 
 /* The estimator writes hours and square metres with one decimal;
    money.js defaults to none. */
@@ -982,7 +983,7 @@ function EstimateWorkspace({ wide }) {
           <p className="font-bold text-ink text-[15px]">{t('est_no_trade')}</p>
           <p className="text-[13px] text-ink-muted mt-1.5">{t('est_no_trade_hint')}</p>
           <InviteTradeWait t={t} />
-          <Link to="/settings?tab=services_areas" className="btn-primary inline-flex mt-4 !text-[13px]">{t('est_no_trade_go')}</Link>
+          <OwnerLink to="/settings?tab=services_areas" className="btn-primary inline-flex mt-4 !text-[13px]">{t('est_no_trade_go')}</OwnerLink>
         </div>
       </div>
     );

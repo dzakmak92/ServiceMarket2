@@ -17,6 +17,7 @@ import {
 import { stage, reminderText, reminderMailto } from './dunning';
 import { viewSteps, vatLabel, methodLabel, draftHref, MainAction } from './DetailPanel';
 import { bare2, ddmm, ddmmyyyy } from './format';
+import OwnerLink from '../../../components/OwnerLink';
 
 const DOC_TITLE = {
   standard: 'rsr_doc_standard', abschlag: 'rsr_doc_abschlag', schluss: 'rsr_doc_schluss',
@@ -373,9 +374,9 @@ function NextCard({ inv, s, move, ovRow, pro, t, act, reload }) {
         {pro && !pro.bank_iban && !pro.has_bank_account && (
           <p className="mt-3 text-[12.5px] text-[#d9e7eb]" data-testid="overdue-no-bank">
             {t('overdue_no_bank')}{' '}
-            <Link to={`/settings?tab=invoice_details&return=${encodeURIComponent(`/my-invoices?rg=${inv.id}`)}`} className="underline text-cream font-semibold">
+            <OwnerLink to={`/settings?tab=invoice_details&return=${encodeURIComponent(`/my-invoices?rg=${inv.id}`)}`} className="underline text-cream font-semibold">
               {t('inv_fix_in_settings')}
-            </Link>
+            </OwnerLink>
           </p>
         )}
         {err && <p className="mt-2 text-[12.5px] text-[#fbd5da]" role="alert">{err}</p>}

@@ -95,20 +95,25 @@ export const useMyJob = (id) => useKept(`job:${id}`, `/api/my-work/jobs/${id}`);
 export const useMyWeek = (monday) => useKept(`week:${monday}`, '/api/my-work/time', { start: monday, end: addDays(monday, 6) });
 export const thisMonday = () => mondayOf(dayOf(new Date()));
 
-/** Loads the details of the next jobs quietly, so they can be read on site
- *  even when nobody opened them before. */
-export async function keepNextJobs(plan, limit = 8) {
+/** Loads this week's hours and the details of the next jobs quietly, so they
+ *  can be read on site even when nobody opened them before. */
+export async function keepAhead(plan, limit = 8) {
   const until = addDays(plan.today, 1);
   const ids = [...new Set((plan.appointments || []).filter((a) => a.day <= until).map((a) => a.id))].slice(0, limit);
-  for (const id of ids) {
-    const have = seen.get(`job:${id}`);
+  const monday = thisMonday();
+  const wanted = [
+    [`week:${monday}`, '/api/my-work/time', { start: monday, end: addDays(monday, 6) }],
+    ...ids.map((id) => [`job:${id}`, `/api/my-work/jobs/${id}`]),
+  ];
+  for (const [key, url, params] of wanted) {
+    const have = seen.get(key);
     if (have && Date.now() - have.at < 10 * 60 * 1000) continue;
     try {
       const asked = arrivals;
       // One after the other, behind what the person is doing.
       // eslint-disable-next-line no-await-in-loop
-      const { data } = await api.get(`/api/my-work/jobs/${id}`, { timeout: 20000 });
-      if (asked === arrivals) seen.set(`job:${id}`, data);
+      const { data } = await api.get(url, { params, timeout: 20000 });
+      if (asked === arrivals) seen.set(key, data);
     } catch { return; }
   }
 }

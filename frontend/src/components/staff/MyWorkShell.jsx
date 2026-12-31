@@ -10,7 +10,7 @@ import useIsDesktop from '../../hooks/useIsDesktop';
 import useSheetModal from '../../hooks/useSheetModal';
 import { keepApp } from '../../offline/keepApp';
 import { jobsToPick } from '../../offline/myWorkLogic';
-import { keepNextJobs, MyWorkContext, useMyWorkActions, usePlan } from '../../offline/useMyWork';
+import { keepAhead, MyWorkContext, useMyWorkActions, usePlan } from '../../offline/useMyWork';
 import { areaOf, clockOf, hoursLabel, WORKER } from '../../utils/staff';
 import { useOfflineQueue } from '../OfflineQueueBadge';
 import { elapsedLabel } from '../pro/JobTimer';
@@ -66,7 +66,7 @@ function Frame({ entries, refresh, user, t }) {
   const freshAt = plan.loading || plan.error ? null : plan.at;
   useEffect(() => {
     if (!freshAt || !data) return undefined;
-    const id = setTimeout(() => keepNextJobs(data), 800);
+    const id = setTimeout(() => keepAhead(data), 800);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [freshAt]);
@@ -85,6 +85,8 @@ function QueueStrip({ entries, online, userId, t, onDone }) {
   const [open, setOpen] = useState(false);
   const refused = entries.filter((e) => e.rejected).length;
   const waiting = entries.length - refused;
+  const { pathname } = useLocation();
+  useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => { if (!entries.length) setOpen(false); }, [entries.length]);
   if (!entries.length) {
     return online ? null : (

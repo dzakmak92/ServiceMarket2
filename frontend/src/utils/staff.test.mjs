@@ -1,7 +1,7 @@
 /* node --test src/utils/staff.test.mjs  (from frontend/) */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import {
   addDays, afterSignIn, areaOf, assignmentTimes, crewOf, dayCrew, homeFor, hoursByPerson, hoursLabel,
   intervalOf, isBusinessOwner, isOfficeWork, matchesPerson, mayOpen, momentOf, mondayOf, onDay, placeOf,
@@ -65,6 +65,17 @@ test('App.js opens exactly these pages to employees', () => {
     '/invoices/:invoiceId/edit', '/jobs/:jobId/invoice', '/leads/new', '/mein-konto', '/meine-arbeit',
     '/meine-arbeit/:jobId', '/meine-arbeit/zeiten', '/my-invoices', '/overdue', '/projects', '/projects/:id', '/quotes',
     '/quotes/:quoteId', '/recurring', '/schedule']);
+});
+
+test('screens the office works on link to plan and settings only for the owner', () => {
+  // Pages and parts only the business itself (or an admin) can see.
+  const owners = ['AnfragenRechnerPage', 'PlanPage', 'ProSettingsPage', 'TaxToolkitPage', 'AdminPage', 'AppSidebar',
+    'PaywallDialog', 'NotificationBell', 'ReviewRequestCard', 'ReviewRequestDialog', 'JobPeople', 'OwnerLink'];
+  const root = new URL('../', import.meta.url);
+  const found = readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.jsx') && !f.includes('einstellungen')
+    && !owners.some((o) => f.endsWith(`${o}.jsx`))
+    && /<Link\s+to=[{"'`]+\/(billing|settings)/.test(readFileSync(new URL(f, root), 'utf8')));
+  assert.deepEqual(found, []);
 });
 
 test('who counts as office work and as the business', () => {

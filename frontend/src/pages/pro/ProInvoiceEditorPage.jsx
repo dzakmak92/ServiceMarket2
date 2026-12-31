@@ -1203,7 +1203,7 @@ export default function ProInvoiceEditorPage() {
                     return (
                       <li key={m.code} data-testid={`proinv-missing-${m.code}`}>
                         {label}
-                        {SUPPLIER_CODES.includes(m.code) && (
+                        {boss && SUPPLIER_CODES.includes(m.code) && (
                           <> · <Link to={settingsLink} className="underline text-teal"
                                      data-testid={`proinv-fix-${m.code}`}>
                             {/* An Austrian Kleinunternehmer has no UID: the

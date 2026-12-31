@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../contexts/AuthContext';
 import { useLang } from '../../contexts/LangContext';
 import api, { errorText } from '../../api/client';
+import { isStaff } from '../../utils/staff';
 import LegalPageLayout from './LegalPageLayout';
 import { CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 
 export default function RemovalPage() {
   const { t } = useLang();
+  const { user } = useAuth();
   const [form, setForm] = useState({ business_name: '', email: '', ref_code: '', phone: '', reason: '' });
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(null);
@@ -31,10 +34,13 @@ export default function RemovalPage() {
       <p className="lead">
         {t('rem_lead')}
       </p>
-      <p className="text-sm text-ink-muted">
-        {t('rem_note', { link: '' })}{' '}
-        <a href="/settings">{t('rem_settings_link')}</a>
-      </p>
+      {/* The settings belong to the business, not to its employees. */}
+      {!isStaff(user) && (
+        <p className="text-sm text-ink-muted">
+          {t('rem_note', { link: '' })}{' '}
+          <a href="/settings">{t('rem_settings_link')}</a>
+        </p>
+      )}
 
       {success ? (
         <div className="rounded-[14px] border border-green-pos/30 bg-green-pos/5 p-5 text-center my-6" data-testid="removal-success">

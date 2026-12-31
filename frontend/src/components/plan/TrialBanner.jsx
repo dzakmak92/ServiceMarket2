@@ -1,9 +1,9 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { Clock, Lock, ArrowRight, AlertTriangle } from 'lucide-react';
 import { useLang } from '../../contexts/LangContext';
 import { usePlan } from '../../contexts/PlanContext';
 import { bannerState, endedBannerKey, trialBannerKey } from '../../utils/planLogic';
+import OwnerLink from '../OwnerLink';
 
 /* One line under the app's top bar: "Testphase: noch N Tage" while the
    trial runs, and once it ended without a plan the read-only line. Nothing
@@ -43,10 +43,10 @@ export default function TrialBanner({ hidden }) {
         <span className="font-semibold">
           {ended ? t(endedBannerKey(b)) : t(trialBannerKey(b.days), { days: b.days })}
         </span>
-        <Link to="/billing" className="ml-auto inline-flex items-center gap-1 font-semibold underline underline-offset-2"
+        <OwnerLink to="/billing" className="ml-auto inline-flex items-center gap-1 font-semibold underline underline-offset-2"
               data-testid="plan-banner-link">
           {t('w1t_choose_plan')} <ArrowRight size={14} aria-hidden="true" />
-        </Link>
+        </OwnerLink>
       </div>
     </div>
   );

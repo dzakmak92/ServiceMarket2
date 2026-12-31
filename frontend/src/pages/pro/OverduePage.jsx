@@ -11,6 +11,7 @@ import { LINE } from './arbeit/ui';
 import SendDocumentDialog from '../../components/pro/SendDocumentDialog';
 import { deliveryLine } from '../../components/pro/sendDocumentLogic';
 import { STRONG } from './rechnungen/ui';
+import OwnerLink from '../../components/OwnerLink';
 
 /**
  * Who owes money, and how late.
@@ -154,9 +155,9 @@ export default function OverduePage() {
             <AlertTriangle size={16} className="text-[#8a5a10] mt-0.5 flex-shrink-0" />
             <p className="text-[13.5px] text-ink">
               {t('overdue_no_bank')}{' '}
-              <Link to="/settings?tab=invoice_details&return=/overdue" className="underline text-teal font-semibold">
+              <OwnerLink to="/settings?tab=invoice_details&return=/overdue" className="underline text-teal font-semibold">
                 {t('inv_fix_in_settings')}
-              </Link>
+              </OwnerLink>
             </p>
           </div>
         )}

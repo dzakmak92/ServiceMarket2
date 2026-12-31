@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Search, Download, Plus, FileSpreadsheet, CheckCircle2, Loader2, ArrowDown, ArrowUp,
 } from 'lucide-react';
@@ -14,6 +13,7 @@ import {
   MAIN_TABS, MORE_TABS, rowState, dunningDots, pageSums, overdueSummary, draftSummary,
 } from './rechnungenLogic';
 import { bare2, ddmm, monthName } from './format';
+import OwnerLink from '../../../components/OwnerLink';
 
 /* Tag words per row state. */
 export const STATE_LABEL = {
@@ -247,9 +247,9 @@ export default function RechnungenDesk(p) {
           )}
         </div>
 
-        <Link to="/billing" className="block text-center text-xs text-ink-muted hover:text-teal mt-6 underline">
+        <OwnerLink to="/billing" className="block text-center text-xs text-ink-muted hover:text-teal mt-6 underline">
           {t('myinv_manage_toolkit')}
-        </Link>
+        </OwnerLink>
       </div>
     </div>
   );

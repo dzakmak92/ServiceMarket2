@@ -24,6 +24,7 @@ import {
   TrendingUp, Banknote, Hourglass, Search,
   Plus, Ban, Trash2, CreditCard, ArrowUpDown, Globe, FolderOpen,
 } from 'lucide-react';
+import OwnerLink from '../../components/OwnerLink';
 
 /* Short month names in the interface language. They were an English array
    literal, so the month filter read Jan/Mar/May/Oct in all four. 2026 is
@@ -547,9 +548,9 @@ export default function MyInvoicesPage() {
           )}
         </SwipeableTabPanel>
 
-        <Link to="/billing" className="block text-center text-xs text-ink-muted hover:text-teal mt-6 underline">
+        <OwnerLink to="/billing" className="block text-center text-xs text-ink-muted hover:text-teal mt-6 underline">
           {t('myinv_manage_toolkit')}
-        </Link>
+        </OwnerLink>
       </div>
 
       {dialogs}

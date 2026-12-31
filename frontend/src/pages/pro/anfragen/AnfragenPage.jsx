@@ -11,6 +11,7 @@ import {
   PAGE, appendPage, hasMore, reloadSize, marksSeen, AUTO_OPENED,
 } from './anfragenLogic';
 import { ageText, rangeText } from './format';
+import OwnerLink from '../../../components/OwnerLink';
 
 /**
  * Anfragen — every lead of the business in one inbox: what came in over
@@ -223,12 +224,12 @@ export default function AnfragenPage() {
         {/* Website enquiries the plan holds back (P5): only their number;
             who wrote stays hidden until a plan releases them. */}
         {counts.held > 0 && (
-          <Link to="/billing" data-testid="anf-held"
+          <OwnerLink keep to="/billing" data-testid="anf-held"
                 className="mb-4 flex items-center gap-2 rounded-xl px-4 py-3 text-[14px] font-semibold text-[#7a4a10] bg-[#fbeee0]"
                 style={{ border: '1px solid #ecd2ad' }}>
             <Inbox size={17} aria-hidden="true" />
             {t(counts.held === 1 ? 'w1t_held_one' : 'w1t_held', { n: counts.held })}
-          </Link>
+          </OwnerLink>
         )}
         {wide ? (
           <div className="grid grid-cols-[minmax(340px,420px)_minmax(0,1fr)] bg-paper rounded-xl overflow-hidden items-stretch min-h-[560px]"
@@ -309,9 +310,9 @@ function Empty({ filter, t }) {
       )}
       {filter === 'new' && (
         <p className="mt-3 text-[12.5px] text-ink-muted">
-          <Link to="/settings/anfragen-rechner" className="underline text-teal" data-testid="anf-empty-rechner">
+          <OwnerLink to="/settings/anfragen-rechner" className="underline text-teal" data-testid="anf-empty-rechner">
             {t('anf_empty_rechner')}
-          </Link>
+          </OwnerLink>
         </p>
       )}
     </div>
