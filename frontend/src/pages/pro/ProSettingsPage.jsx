@@ -18,7 +18,7 @@ import { PRO_TRADES } from '../../utils/trade';
 import { changedFields } from '../../utils/changedFields';
 import { moneyLocale } from '../../utils/money';
 import {
-  AlertCircle, ArrowLeft, Check, CheckCircle2, Globe, Loader2, MapPin, RotateCcw, Trash2,
+  AlertCircle, ArrowLeft, BookOpen, Check, CheckCircle2, ChevronRight, Globe, Loader2, MapPin, RotateCcw, Trash2,
 } from 'lucide-react';
 import { Btn, useWide } from './arbeit/ui';
 import {
@@ -532,6 +532,18 @@ export default function ProSettingsPage() {
 
         {tab === 'services_areas' && (
           <>
+            {/* Below the desk width there is no section list to hold the link. */}
+            {!wide && isTrades && (
+              <Link to="/settings/artikelkataloge" data-testid="settings-open-kataloge"
+                    className="bg-paper rounded-2xl px-[18px] py-3.5 flex items-center gap-3" style={{ border: '1px solid #e6d6b8' }}>
+                <BookOpen size={18} className="text-teal shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <b className="block text-[14px] text-ink">{t('b5da_title')}</b>
+                  <small className="block text-[12.5px] leading-[17px] text-ink-muted">{t('b5da_settings_card')}</small>
+                </span>
+                <ChevronRight size={16} className="text-ink-muted shrink-0" aria-hidden="true" />
+              </Link>
+            )}
             {/* The trade decides which catalogue the business sees: chosen
                 once, changed only with the Gewerbeschein and an admin's
                 approval (migration 091). Only "Sonstiges" and old

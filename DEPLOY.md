@@ -1234,6 +1234,33 @@ Also open for the owner (no switch in the code yet):
   (`RETENTION_DAYS` in `services/error_log.py`); it holds scrubbed
   technical data and the user's role only.
 
+## Article catalogues (migration 116)
+
+Settings → Artikelkataloge. A business imports its wholesaler's price list
+(DATANORM 4/5 or CSV) and picks articles in the calculation, the quote and the
+material list of a job.
+
+- **Order:** run `116_article_catalogs.sql` before the code goes live; the
+  screens answer with an error without its tables. It needs `pg_trgm` in the
+  `extensions` schema. No environment variable, no cron.
+- **Where the work happens:** the browser reads the files and sends pieces of
+  at most 2,000 articles, so no request comes near the body limit. A piece can
+  be sent twice without harm, and an import that broke off goes on when the
+  same files are chosen again.
+- **Limits per business** (`services/catalog_rows.py`): 250,000 articles in all
+  catalogues together, 20 catalogues, 10,000 discount groups per catalogue,
+  long texts up to 2,000 characters.
+- **Not read:** DATANORM 3, archives, other currencies than euro, records Z, J,
+  C, G and K, and price marks other than list and net. They are counted and
+  shown after reading. The sources for the layout are in
+  `frontend/src/datanorm/datanorm.js`; the official specification is a paid
+  book and was not consulted, so compare some prices with the wholesaler's
+  shop after the first real import.
+- **Prices are copies:** a quote line or job material keeps the price it was
+  picked with. Deleting or replacing a catalogue changes no document.
+- **Purchase prices are confidential.** `/api/catalogs` answers only the
+  business itself; keep it closed for worker logins.
+
 ## Anon RPC clean-up (migration 104)
 
 On Supabase every function in `public` could be called by anyone holding

@@ -357,6 +357,10 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     "DELETE /api/me",
     "POST /api/me/cancel-deletion",
     "POST /api/me/purge-due",
+    # Article catalogues of wholesalers: importing needs a plan, taking the
+    # data out of the platform again never does.
+    "DELETE /api/catalogs/{catalog_id}",
+    "DELETE /api/catalogs/{catalog_id}/imports/{import_id}",
     # The plan page, and telling the platform something is wrong
     "POST /api/plan/request",
     "POST /api/feedback",

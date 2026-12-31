@@ -215,6 +215,16 @@ EXPORT_BY_PRO = [
     ("fibu_settings", "select settings, updated_at from fibu_settings where pro_id = $1"),
     ("fibu_customer_accounts", "select customer_id, account, created_at "
                                "from fibu_customer_accounts where pro_id = $1 order by account"),
+    # Migration 116 (B5-DATANORM): the wholesalers' catalogues, the business's
+    # own discounts and every import. The articles themselves are not here:
+    # they are the supplier's goods, not data about the account, and the
+    # business has the files they came from.
+    ("article_catalogs", "select id, supplier, markup_pct, price_date, article_count, imported_at, "
+                         "created_at, updated_at from article_catalogs where pro_id = $1"),
+    ("catalog_discounts", "select catalog_id, code, label, file_factor, own_pct, updated_at "
+                          "from catalog_discounts where pro_id = $1"),
+    ("catalog_imports", "select id, catalog_id, mode, status, files, price_date, added, changed, removed, "
+                        "not_found, report, started_at, finished_at from catalog_imports where pro_id = $1"),
     # job_id (visit and review mails) exists from migration 114 on: read off
     # the row as JSON, so the export works before it too.
     ("document_deliveries", "select id, doc_type, quote_id, invoice_id, "
@@ -356,7 +366,10 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                         "billing_periods": "billing_periods",
                         "staff_members": "staff_members",
                         "staff_invitations": "staff_invitations",
-                        "job_assignments": "job_assignments"}
+                        "job_assignments": "job_assignments",
+                        "article_catalogs": "article_catalogs",
+                        "catalog_discounts": "catalog_discounts",
+                        "catalog_imports": "catalog_imports"}
             present = {name: await exists(t) for name, t in optional.items()}
             for name, sql in EXPORT_BY_PRO:
                 if name in present and not present[name]:
@@ -1014,6 +1027,11 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                 if await con.fetchval("select to_regclass('fibu_settings') is not null"):
                     await con.execute(
                         "delete from fibu_settings where pro_id = $1", str(pro_id))
+                # Migration 116: the articles, discounts and imports go with
+                # their catalogue (on delete cascade).
+                if await con.fetchval("select to_regclass('article_catalogs') is not null"):
+                    await con.execute(
+                        "delete from article_catalogs where pro_id = $1", str(pro_id))
                 for sql in PURGE_BY_PRO:
                     await con.execute(sql, str(pro_id))
                 await _erase_staff(con, str(pro_id))

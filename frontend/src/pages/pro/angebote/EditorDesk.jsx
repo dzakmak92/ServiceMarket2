@@ -2,7 +2,7 @@ import React, { Fragment, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ChevronLeft, FileDown, Save, Loader2, Pencil, Plus, AlertCircle, CalendarPlus, Check, Ban,
-  Repeat, Calculator, Copy, Briefcase,
+  Repeat, Calculator, Copy, Briefcase, BookOpen,
 } from 'lucide-react';
 import { fmtEur, fmtNum, fmtDate, moneyLocale } from '../../../utils/money';
 import { oz } from '../../../utils/quoteTitles';
@@ -37,7 +37,7 @@ const initials = (name) => (name || '').split(/\s+/).filter((w) => /^[A-Za-zÄÖ
  */
 export default function EditorDesk({
   t, quote, lines, sections, job, profile, editing, setEditing, setLine, addLine, addAlternative,
-  removeLine, editable, pending, dirty, previewNet, busy, error, contractOffer, on, terms, docPanel,
+  removeLine, editable, pending, dirty, previewNet, busy, error, contractOffer, on, terms, docPanel, fromCatalog,
 }) {
   const now = useMemo(() => new Date(), []);
   const cells = useMemo(() => stripCells(quote, job), [quote, job]);
@@ -268,6 +268,12 @@ export default function EditorDesk({
                     </Fragment>
                   ))}
                   {!lines.length && <p className="px-1.5 py-4 text-ink-muted">{t('rsq_no_lines')}</p>}
+                  {editable && fromCatalog && (
+                    <button type="button" onClick={fromCatalog} data-testid="quote-editor-catalog"
+                            className="w-full flex items-center gap-1.5 px-1.5 h-9 text-[12.5px] font-semibold text-teal hover:bg-[#fcf6ea]">
+                      <BookOpen size={14} aria-hidden="true" />{t('b5da_from_catalog')}
+                    </button>
+                  )}
                 </div>
 
                 <div className="ml-auto w-[300px] max-w-full mt-3 text-[13.5px]" data-testid="rsq-totals">

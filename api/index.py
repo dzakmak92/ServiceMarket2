@@ -87,6 +87,7 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.profile_routes", "router"),
     ("routes.recurring_routes", "router"),
     ("routes.template_routes", "router"),
+    ("routes.catalog_routes", "router"),
     ("routes.estimate_routes", "router"),
     ("routes.privacy_pg_routes", "router"),
     ("routes.privacy_pg_routes", "me_router"),

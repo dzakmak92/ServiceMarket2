@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, Loader2, MapPin, Info, Repeat2, CopyPlus, Ruler, MessageSquareText,
+import { BookOpen, ChevronDown, Loader2, MapPin, Info, Repeat2, CopyPlus, Ruler, MessageSquareText,
          Trash2 } from 'lucide-react';
 import AufmassSheet from './AufmassSheet';
 import KalkCatalog from './kalk/KalkCatalog';
 import KalkPrice from './kalk/KalkPrice';
+import ArticlePicker from './kataloge/ArticlePicker';
 import { LINE } from './arbeit/ui';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
@@ -115,6 +116,7 @@ function ekPayload(edits) {
    travels as `ek_net` (migration 090), which the portal and PDF leave out. */
 function EkEditor({ ln, value, markup, onEk, t, tid }) {
   const [open, setOpen] = useState(!!value);
+  const [picking, setPicking] = useState(false);
   const def = markup?.material;
   const fremd = markup?.fremdleistung;
   const ekStr = value?.ek ?? '';
@@ -148,6 +150,19 @@ function EkEditor({ ln, value, markup, onEk, t, tid }) {
                           text-ink outline-none" />
         <u className="not-italic no-underline pl-1 text-[9.5px] font-bold">€</u>
       </span>
+      <button type="button" onClick={() => setPicking(true)} title={t('b5da_from_catalog')}
+              aria-label={`${ln.description} — ${t('b5da_from_catalog')}`}
+              data-testid={`estimate-ek-catalog-${tid}-${ln.rate_key}`}
+              className="rounded-[8px] border border-rule bg-paper px-1.5 py-1 text-navy">
+        <BookOpen size={13} aria-hidden="true" />
+      </button>
+      {picking && (
+        <ArticlePicker t={t} mode="ek" unit={unit(ln.unit)} onClose={() => setPicking(false)}
+                       onPick={({ ek: price, pct }) => {
+                         set({ ek: fmtPct(price), ...(pct != null ? { pct: fmtPct(pct) } : {}) });
+                         setPicking(false);
+                       }} />
+      )}
       <b className="font-bold">+</b>
       <span className={field}>
         <input type="text" inputMode="decimal" value={pctStr}
