@@ -3330,7 +3330,7 @@ const t = {
     b4s_job_prospect_retention: "Delete businesses without an answer",
     b4s_job_demo_build_queue: "Build website previews",
     b4s_job_declined_enquiries: "Delete declined enquiries",
-    b4s_job_error_digest: "Send the error report",
+    b4s_job_period_billing: "Draft invoices for due periods (maintenance, subscription)", b4s_job_error_digest: "Send the error report",
     b4s_ov_missing: "Required settings the server is missing: {n}",
     b4s_ov_jobs: "Nightly jobs with a problem: {n}",
     /* Abo and billing by period (b4a_, go-live batch 4) */
@@ -6647,7 +6647,7 @@ const t = {
     b4s_job_prospect_retention: "Betriebe ohne Antwort löschen",
     b4s_job_demo_build_queue: "Website-Vorschauen bauen",
     b4s_job_declined_enquiries: "Abgelehnte Anfragen löschen",
-    b4s_job_error_digest: "Fehlerbericht senden",
+    b4s_job_period_billing: "Rechnungsentwürfe für fällige Zeiträume (Wartung, Abo)", b4s_job_error_digest: "Fehlerbericht senden",
     b4s_ov_missing: "Pflicht-Einstellungen, die dem Server fehlen: {n}",
     b4s_ov_jobs: "Nächtliche Aufgaben mit Problem: {n}",
     /* Abo and billing by period (b4a_, go-live batch 4) */
@@ -9893,7 +9893,7 @@ const t = {
     b4s_job_prospect_retention: "Yanıt vermeyen işletmeleri sil",
     b4s_job_demo_build_queue: "Web sitesi önizlemeleri oluştur",
     b4s_job_declined_enquiries: "Reddedilen talepleri sil",
-    b4s_job_error_digest: "Hata raporunu gönder",
+    b4s_job_period_billing: "Vadesi gelen dönemler için fatura taslakları (bakım, abonelik)", b4s_job_error_digest: "Hata raporunu gönder",
     b4s_ov_missing: "Sunucuda eksik zorunlu ayarlar: {n}",
     b4s_ov_jobs: "Sorunlu gece görevleri: {n}",
     /* Abo and billing by period (b4a_, go-live batch 4) */
@@ -13147,7 +13147,7 @@ const t = {
     b4s_job_prospect_retention: "Borrar empresas sin respuesta",
     b4s_job_demo_build_queue: "Crear vistas previas de webs",
     b4s_job_declined_enquiries: "Borrar solicitudes rechazadas",
-    b4s_job_error_digest: "Enviar el informe de errores",
+    b4s_job_period_billing: "Borradores de factura de periodos vencidos (mantenimiento, suscripción)", b4s_job_error_digest: "Enviar el informe de errores",
     b4s_ov_missing: "Ajustes obligatorios que le faltan al servidor: {n}",
     b4s_ov_jobs: "Tareas nocturnas con problemas: {n}",
     /* Abo and billing by period (b4a_, go-live batch 4) */

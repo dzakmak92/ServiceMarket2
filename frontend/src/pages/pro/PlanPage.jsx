@@ -117,7 +117,7 @@ function PlanCard({ item, current, requested, busy, onRequest, smallBusiness, t 
       {price && (
         <p className="mt-2" data-testid={`plan-price-${item.key}`}>
           <span className="font-headings font-bold text-2xl text-ink">{price}</span>
-          <span className="text-sm text-ink-soft"> {t('w1t_net')}{item.unit ? ` · ${item.unit}` : ''}</span>
+          <span className="text-sm text-ink-soft"> {[!smallBusiness && t('w1t_net'), item.unit].filter(Boolean).join(' · ')}</span>
           <span className="block text-xs text-ink-muted">{t(smallBusiness ? 'b4a_no_vat' : 'w1t_plus_vat')}</span>
         </p>
       )}
