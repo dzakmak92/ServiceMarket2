@@ -15,6 +15,10 @@ import { MessageTab, PrintButton, ScheduleTab, StartDialog } from './AkteTabs';
 import { nextItems } from './KampagnenPage';
 import BuildQueueDialog from './BuildQueueDialog';
 
+// The bulk preview queue is started by the demo_build_queue job, which must
+// run every few minutes (Vercel Pro). Off while it is not scheduled.
+const BUILD_QUEUE_ON = false;
+
 /**
  * One campaign as a file (design screens 27, 27b, 27c and 28): Empfänger,
  * Nachricht, Ablauf, Verlauf; the selected business on the right. A draft
@@ -125,7 +129,7 @@ export default function KampagneAktePage() {
         </div>
         <div className="ph-actions">
           {draft && <button className="btn secondary" type="button" onClick={del}>Entwurf löschen</button>}
-          {c.status !== 'done' && <button className="btn secondary" type="button" onClick={() => setBuilds(true)} data-testid="build-queue-open">
+          {BUILD_QUEUE_ON && c.status !== 'done' && <button className="btn secondary" type="button" onClick={() => setBuilds(true)} data-testid="build-queue-open">
             <Monitor className="i" />Vorschauen bauen</button>}
           {draft && <button className="btn primary" type="button" onClick={() => setStart(true)} data-testid="start"><Send className="i" />Kampagne starten</button>}
           {c.status === 'running' && <button className="btn secondary" type="button" onClick={() => life('pause')} data-testid="pause"><Pause className="i" />Pausieren</button>}

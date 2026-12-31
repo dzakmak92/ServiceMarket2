@@ -159,7 +159,7 @@ export function RulesBox({ d, onChanged }) {
       const { data } = await api.post(`${API}/tick`);
       toast.success(data.sent ? `${data.sent} E-Mail${data.sent === 1 ? '' : 's'} gesendet` : 'Keine E-Mail fällig');
       if (data.unclear) toast.warning(`${data.unclear} E-Mail${data.unclear === 1 ? '' : 's'}: Versand unklar – bitte in der Akte prüfen`);
-      if (data.more) toast.message('Nicht alle fälligen E-Mails passten in diesen Lauf – noch einmal senden oder den nächsten stündlichen Lauf abwarten.');
+      if (data.more) toast.message('Nicht alle fälligen E-Mails passten in diesen Lauf – bitte noch einmal „E-Mails jetzt senden“.');
       onChanged?.();
     } catch (e) { toast.error(errText(e)); } finally { setBusy(false); }
   };
@@ -168,7 +168,7 @@ export function RulesBox({ d, onChanged }) {
       <div className="endl">
         <label className="check"><input type="checkbox" checked={!!d.email_enabled} disabled={busy || blocked} data-testid="rule-email"
           onChange={(e) => flip('email_enabled', e.target.checked,
-            'E-Mail-Schritte einschalten? E-Mails gehen dann nur an Betriebe mit bestätigter Einwilligung, an die Adresse, für die sie erteilt und bestätigt wurde. Betriebe mit offener Einwilligung bekommen mit dem nächsten stündlichen Lauf einmal den Bestätigungslink; E-Mail-Schritte gehen an sie erst nach ihrem Klick.')} />
+            'E-Mail-Schritte einschalten? E-Mails gehen dann nur an Betriebe mit bestätigter Einwilligung, an die Adresse, für die sie erteilt und bestätigt wurde. Betriebe mit offener Einwilligung bekommen beim nächsten „E-Mails jetzt senden“ einmal den Bestätigungslink; E-Mail-Schritte gehen an sie erst nach ihrem Klick.')} />
           <span>E-Mail-Schritte senden <small>Aus: jeder E-Mail-Schritt wird übersprungen, auch kein Bestätigungslink geht raus, und das Rückruf-Formular der Vorschau-Seite bietet keine E-Mail-Einwilligung an. An: nur mit Einwilligung, die über den Link an genau diese Adresse bestätigt wurde (Double-Opt-in); Absender ist die eigene Kampagnen-Adresse, Antworten gehen an Ihre Absender-E-Mail.</small></span></label>
         {(blocked || (d.email_enabled && d.email_block_reason)) && (
           <p className="cap" role="status" data-testid="rule-email-blocked">{d.email_block_reason}</p>
@@ -181,7 +181,7 @@ export function RulesBox({ d, onChanged }) {
       {d.email_enabled && !d.email_block_reason && d.mailer && d.campaign?.status === 'running' && (
         <div className="okacts" style={{ marginTop: 8 }}>
           <button type="button" className="btn secondary sm" disabled={busy} onClick={sendNow} data-testid="rule-send-now">E-Mails jetzt senden</button>
-          <span className="cap">Sonst gehen fällige E-Mails mit dem stündlichen Lauf raus, ab der Uhrzeit des Schritts – ein überfälliger Schritt wartet am nächsten Tag wieder auf diese Uhrzeit, nachts geht nichts raus. Jeder Schritt geht höchstens einmal an einen Betrieb, und ein Betrieb bekommt höchstens eine Kampagnen-E-Mail pro Tag.</span>
+          <span className="cap">E-Mails gehen nur raus, wenn Sie hier auf „E-Mails jetzt senden“ klicken – es gibt keinen automatischen Versand. Gesendet werden die fälligen Schritte dieser Kampagne; offene Bestätigungslinks gehen dabei zuerst raus. Jeder Schritt geht höchstens einmal an einen Betrieb, und ein Betrieb bekommt höchstens eine Kampagnen-E-Mail pro Tag.</span>
         </div>
       )}
     </div>

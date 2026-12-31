@@ -248,7 +248,7 @@ export function optinState(r, o, now = new Date()) {
   if (o && !o.confirmed_at && !o.superseded_at && o.mail_status === 'not_sendable') {
     return { code: 'blocked', text: 'noch nicht bestätigt – Adresse gesperrt, kein Bestätigungslink' };
   }
-  return { code: 'unsent', text: 'noch nicht bestätigt – der Bestätigungslink geht mit dem nächsten stündlichen Lauf raus, sobald der E-Mail-Versand an ist' };
+  return { code: 'unsent', text: 'noch nicht bestätigt – der Bestätigungslink geht beim nächsten „E-Mails jetzt senden“ raus, sobald der E-Mail-Versand an ist' };
 }
 
 /* What a bulk queue of preview builds costs, in words, from the server's

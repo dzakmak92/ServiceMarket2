@@ -18,10 +18,11 @@ until the migration that creates its table has run.
 Order matters in the dispatcher: the price index is rebuilt after the
 erasure, so an account erased tonight is out of the index tonight; the
 objection erasure (migration 105) right after it, so a business whose grace
-period ended is gone before anything else reads it. The campaign tick runs
-every hour (its steps go from their send time on); the Vercel schedule keeps
-the order of the daily entries, five minutes apart, and demo_build_queue
-runs every ten minutes.
+period ended is gone before anything else reads it. The Vercel schedule
+keeps this order, five minutes apart. Two jobs are not scheduled at all
+(UNSCHEDULED): the owner sends campaign e-mail by hand ("E-Mails jetzt
+senden"), and the bulk preview-build queue needs runs every few minutes,
+which the Hobby plan does not allow. Both stay callable with the secret.
 """
 from __future__ import annotations
 
@@ -280,12 +281,12 @@ async def _demo_build_queue(budget: float) -> dict:
 
 
 # In dispatcher order. vercel.json schedules each under /api/cron/<name> in
-# the same order; test_cron_jobs checks the two agree. Two run more often
-# than daily: campaign_tick every hour, demo_build_queue every ten minutes.
+# the same order, except the UNSCHEDULED ones; test_cron_jobs checks the two
+# agree.
 JOBS: tuple[Job, ...] = (
     Job("erasure", _erasure, 45.0, "Art. 17 deletions whose grace period expired"),
     Job("objection_erasure", _objection_erasure, 40.0, "erase prospects whose objection grace period is over"),
-    Job("campaign_tick", _campaign_tick, 50.0, "send due campaign e-mail steps (hourly)"),
+    Job("campaign_tick", _campaign_tick, 50.0, "send due campaign e-mail steps (not scheduled: the owner sends by hand)"),
     Job("price_index", _price_index, 40.0, "rebuild the pooled price index"),
     Job("quote_expiry", _quote_expiry, 20.0, "close offers past their validity"),
     Job("recurring_top_up", _recurring_top_up, 45.0, "keep recurring visits 90 days ahead"),
@@ -298,13 +299,18 @@ JOBS: tuple[Job, ...] = (
     Job("held_enquiries", _held_enquiries, 30.0, "delete held enquiries that are due"),
     Job("speed_to_lead", _speed_to_lead, 20.0, "delete spent confirmation tokens and old enquirer-mail counters"),
     Job("prospect_retention", _prospect_retention, 40.0, "delete prospects past PROSPECT_RETENTION_DAYS without an answer"),
-    Job("demo_build_queue", _demo_build_queue, 55.0, "start and poll queued preview builds (every ten minutes)"),
+    Job("demo_build_queue", _demo_build_queue, 55.0, "start and poll queued preview builds (not scheduled: needs Vercel Pro)"),
     Job("declined_enquiries", _declined_enquiries, 20.0,
         "delete declined enquiries after DECLINED_ENQUIRY_RETENTION_DAYS (unset: keep)"),
     Job("error_digest", _error_digest, 20.0, "mail new or reopened errors, delete errors unseen for 90 days"),
 )
 
 BY_NAME: dict[str, Job] = {j.name: j for j in JOBS}
+
+# Not in vercel.json. campaign_tick: the owner sends campaign e-mail by hand
+# (POST /api/campaigns/tick). demo_build_queue: it must run every few
+# minutes, which needs Vercel Pro; the queue button is hidden until then.
+UNSCHEDULED: frozenset[str] = frozenset({"campaign_tick", "demo_build_queue"})
 
 
 def _job_failure(job: Job, result: dict) -> Optional[str]:

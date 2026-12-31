@@ -233,22 +233,17 @@ def test_dispatcher_reports_jobs_it_had_no_time_for(client, jobs, monkeypatch):
 
 # ── schedule and routing ───────────────────────────────────────────────
 
-# Jobs that run more often than once a day (migration 105): the campaign
-# tick every hour, the preview-build queue every ten minutes.
-OFTEN = {"/api/cron/campaign_tick": ("7", "*"), "/api/cron/demo_build_queue": ("*/10", "*")}
 
 
 def test_vercel_schedules_every_job_once_in_dispatcher_order():
     crons = json.loads((ROOT / "vercel.json").read_text())["crons"]
     paths = [c["path"] for c in crons]
-    assert paths == [f"/api/cron/{j.name}" for j in cron_jobs.JOBS]
+    assert paths == [f"/api/cron/{j.name}" for j in cron_jobs.JOBS if j.name not in cron_jobs.UNSCHEDULED]
     minutes = []
     for c in crons:
         minute, hour, dom, month, dow = c["schedule"].split()
         assert (dom, month, dow) == ("*", "*", "*"), "every day"
-        if c["path"] in OFTEN:
-            assert (minute, hour) == OFTEN[c["path"]], c
-            continue
+        assert minute.isdigit() and hour.isdigit(), "once a day: the Hobby plan allows nothing more often"
         minutes.append(int(hour) * 60 + int(minute))
     assert minutes == sorted(minutes) and len(set(minutes)) == len(minutes), \
         "one after the other, in order, never two at the same minute"
@@ -366,14 +361,14 @@ def test_campaign_tick_stopped_at_its_budget_reports_what_went_out(monkeypatch):
     assert rep["result"] == {"campaign_emails_sent": 1, "partial": True}
 
 
-def test_campaign_tick_runs_every_hour():
-    """Go-live W2: the tick runs hourly, so a step goes out from its send
-    time on (the screens name the time per step), not once a night. One
-    send per business and step stays guaranteed by the unique claim
-    (migration 096), however often it runs."""
-    crons = {c["path"]: c["schedule"] for c in json.loads((ROOT / "vercel.json").read_text())["crons"]}
-    minute, hour, *_ = crons["/api/cron/campaign_tick"].split()
-    assert hour == "*" and minute.isdigit() and 0 <= int(minute) < 60
+def test_campaign_tick_and_build_queue_are_not_scheduled():
+    """The owner sends campaign e-mail by hand, and the build queue needs
+    runs every few minutes (Vercel Pro): neither is in vercel.json, both
+    stay callable with the secret. The erasure order still holds."""
+    crons = {c["path"] for c in json.loads((ROOT / "vercel.json").read_text())["crons"]}
+    assert cron_jobs.UNSCHEDULED == {"campaign_tick", "demo_build_queue"}
+    assert not {f"/api/cron/{n}" for n in cron_jobs.UNSCHEDULED} & crons
+    assert cron_jobs.UNSCHEDULED <= set(cron_jobs.BY_NAME)
     names = [j.name for j in cron_jobs.JOBS]
     assert names.index("objection_erasure") == names.index("erasure") + 1
     assert names.index("erasure") < names.index("price_index"), "the index after the erasure"

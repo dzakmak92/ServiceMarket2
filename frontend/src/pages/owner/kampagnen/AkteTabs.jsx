@@ -193,7 +193,7 @@ export function ScheduleTab({ d, templates, onChanged, setData }) {
     if (s.channel === 'email') {
       if (!d.email_enabled) return ['ausgeschaltet', 'E-Mail-Versand ist in den Regeln aus'];
       if (d.email_block_reason) return ['gesperrt', 'kein eigener Kampagnen-Absender eingerichtet (CAMPAIGN_MAIL_FROM)'];
-      return d.mailer ? ['automatisch', `mit dem stündlichen Lauf ab ${String(s.send_time).slice(0, 5)} Uhr, nur an bestätigte Adressen`] : ['nicht eingerichtet', 'E-Mail-Versand fehlt auf dem Server'];
+      return d.mailer ? ['von Hand', `mit „E-Mails jetzt senden“, frühestens ab ${String(s.send_time).slice(0, 5)} Uhr am Tag des Schritts, nur an bestätigte Adressen`] : ['nicht eingerichtet', 'E-Mail-Versand fehlt auf dem Server'];
     }
     if (s.channel === 'call') return ['Sie rufen an', 'erscheint unter „Zu tun“'];
     return ['Sie drucken', 'und geben ihn in die Post'];
@@ -349,7 +349,7 @@ function StepDialog({ step, templates, onClose, onSave }) {
           <option value="">keine</option>{mine.filter((t) => t.id !== s.template_id).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select></Field>
         <Field label="An wen" htmlFor="st-a"><select id="st-a" value={s.audience} onChange={set('audience')}>
           {Object.entries(AUDIENCE).map(([k, v]) => <option key={k} value={k}>{v[1]}</option>)}</select></Field>
-        {s.channel === 'email' && <Field label="Uhrzeit" htmlFor="st-h" hint="Ab dieser Uhrzeit geht der Schritt mit dem stündlichen Lauf raus, auch wenn er überfällig ist (oder sofort mit „E-Mails jetzt senden“)."><input id="st-h" type="time" value={s.send_time} onChange={set('send_time')} /></Field>}
+        {s.channel === 'email' && <Field label="Uhrzeit" htmlFor="st-h" hint="Am Tag des Schritts geht er mit „E-Mails jetzt senden“ erst ab dieser Uhrzeit raus; ein überfälliger Schritt geht sofort raus."><input id="st-h" type="time" value={s.send_time} onChange={set('send_time')} /></Field>}
         <label className="check"><input type="checkbox" checked={s.enabled !== false} onChange={set('enabled')} /> <span>eingeschaltet</span></label>
         <p className="cap">{s.channel === 'email' ? 'Geht nur an Betriebe mit Einwilligung für E-Mail.' : s.channel === 'call' ? 'Erscheint nur bei Betrieben, bei denen der Anruf erlaubt ist (Österreich: mit Einwilligung).' : 'Geht an alle mit Postanschrift und Vorschau-Seite – außer bei Widerspruch.'}</p>
       </div>

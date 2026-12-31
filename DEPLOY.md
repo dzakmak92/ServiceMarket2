@@ -18,7 +18,7 @@ Leave the build settings alone — `vercel.json` already declares them:
 | Build | copies `.claude/skills/hosting-manager` into `backend/skills/`, then `cd frontend && npm install && GENERATE_SOURCEMAP=false npm run build` (the CI job in `.github/workflows/build.yml` runs the same build with `CI=true`) |
 | Output | `frontend/build` |
 | Function | `api/index.py`, Python runtime, `maxDuration` 60 s, bundles `backend/**` minus `.vercelignore` |
-| Cron | one entry per job, `GET /api/cron/<job>`: the daily ones from 03:00 UTC five minutes apart, `campaign_tick` hourly, `demo_build_queue` every ten minutes (14 entries) — see "The nightly jobs" below |
+| Cron | one entry per job, `GET /api/cron/<job>`: daily from 03:00 UTC five minutes apart (15 entries; `campaign_tick` and `demo_build_queue` are not scheduled) — see "The nightly jobs" below |
 | Headers | security headers on every path; a Content-Security-Policy on every non-`/api` path — see "Security headers" below |
 | Region | `fra1` (Frankfurt) — EU residency, and closest to the Supabase project in `eu-west-1` |
 
@@ -119,14 +119,17 @@ The scheduled work is seventeen jobs (`backend/services/cron_jobs.py`, `JOBS`),
 each callable on its own at `GET` or `POST /api/cron/<job>` with the same
 secret. `vercel.json` schedules each one as its own cron entry, in this
 order, so every job gets its own function call and its own 60 s instead of
-sharing one. The daily ones run five minutes apart; `campaign_tick` runs
-every hour and `demo_build_queue` every ten minutes:
+sharing one. They run once a day, five minutes apart. Two jobs are not
+scheduled (`UNSCHEDULED` in `cron_jobs.py`), but stay callable with the
+secret: `campaign_tick`, because the owner sends campaign e-mail by hand
+("E-Mails jetzt senden"), and `demo_build_queue`, because it must run every
+few minutes, which the Hobby plan does not allow:
 
 | UTC | Job | What it does |
 |---|---|---|
 | 03:00 | `erasure` | Art. 17: carries out the deletions whose grace period expired |
 | 03:05 | `objection_erasure` | erases businesses that objected through their campaign link once `OBJECTION_GRACE_DAYS` is over; flags an account or customer for the owner instead (105). Finds nothing while the variable is unset |
-| hourly at :07 | `campaign_tick` | sends the confirmation links of consents still waiting for theirs (at most 25 per run, each once), then due Kampagnen e-mail steps from their send time on, on their day and later days alike, so an overdue step never goes out at night (only with the owner's switch on, `CAMPAIGN_MAIL_FROM` set, a mailer, and to confirmed addresses). The unique send claim (096) keeps overlapping runs to one e-mail per business and step |
+| not scheduled | `campaign_tick` | sends the confirmation links of consents still waiting for theirs (at most 25 per run, each once), then due Kampagnen e-mail steps from their send time on, on their day and later days alike, so an overdue step never goes out at night (only with the owner's switch on, `CAMPAIGN_MAIL_FROM` set, a mailer, and to confirmed addresses). The unique send claim (096) keeps overlapping runs to one e-mail per business and step |
 | 03:10 | `price_index` | rebuilds the pooled price index (086), after the erasure |
 | 03:15 | `quote_expiry` | closes offers past their validity date |
 | 03:20 | `recurring_top_up` | keeps recurring contracts' visits 90 days ahead |
@@ -138,13 +141,15 @@ every hour and `demo_build_queue` every ten minutes:
 | 03:50 | `held_enquiries` | deletes held website enquiries that are due (098, see "Plans, trial and paywalls") |
 | 03:55 | `speed_to_lead` | deletes spent e-mail confirmation tokens after a week and enquirer-mail counters after two days (100, see "Speed to lead") |
 | 04:00 | `prospect_retention` | deletes prospects past `PROSPECT_RETENTION_DAYS` without an answer (105); off while unset |
-| every 10 min | `demo_build_queue` | starts preview builds queued from a campaign file within the monthly build budget and the concurrency limit, and polls the running ones (105) |
+| not scheduled | `demo_build_queue` | starts preview builds queued from a campaign file within the monthly build budget and the concurrency limit, and polls the running ones (105) |
 | 04:05 | `declined_enquiries` | deletes declined enquiries `DECLINED_ENQUIRY_RETENTION_DAYS` after the decline; unset, it keeps them and does nothing (104, see "Owner decisions pending") |
 | 04:10 | `error_digest` | mails errors that are new or came back since the last digest to `ERROR_ALERT_EMAIL` (each once), deletes errors not seen for 90 days (104, see "Error tracking"); last, so a job that failed tonight is in it |
 
-Seventeen entries, two of them more often than daily: this needs the Pro
-plan's cron limits (the Hobby plan runs crons at most once a day each and not
-at an exact minute). Check the current cron limits in the Vercel dashboard
+Fifteen entries, each once a day: within the Hobby plan's cron limits (at
+most once a day each, and not at an exact minute). The bulk preview queue
+("Vorschauen bauen" in a campaign file) is hidden while `demo_build_queue`
+is not scheduled: on the Pro plan, add it back to `vercel.json` with
+`*/10 * * * *` and set `BUILD_QUEUE_ON` in `KampagneAktePage.jsx`. Check the current cron limits in the Vercel dashboard
 before adding more entries.
 
 Each job has its own time budget below the 60 s function limit; one that
@@ -568,8 +573,8 @@ confirmed yet) and the new routes answer 503.
   confirmation. The confirmation mail is campaign mail too: it goes out only
   while campaign e-mail may go out at all (switch on, `CAMPAIGN_MAIL_FROM`,
   a mail provider). A consent recorded while it cannot, and every consent
-  recorded before 105, gets its link automatically with the next hourly
-  `campaign_tick` once it can (at most 25 per run, each link once); the
+  recorded before 105, gets its link with the owner's next "E-Mails jetzt
+  senden" once it can (at most 25 per run, each link once); the
   owner can also send one at any time ("Bestätigungslink senden"). For
   consents from before 105 the way in is read from the log (call-back form:
   wording v1; the owner's tick: `owner_record`; otherwise `legacy`). While
