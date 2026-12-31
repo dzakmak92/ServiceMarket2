@@ -319,6 +319,7 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     "POST /api/profile/trade-requests",
     "DELETE /api/profile/trade-requests/{request_id}",
     "PUT /api/tax/datev-settings",
+    "PUT /api/tax/fibu-settings",
     "PUT /api/profile/pro/invoice-number",
     # The calendar: holiday region and feed switches, making the secret feed
     # address (the feed only reads) and revoking it, which must always work.

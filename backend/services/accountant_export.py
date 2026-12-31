@@ -15,14 +15,15 @@ What is in it (the LIESMICH.txt inside says the same, in German):
   rechnungen/*.pdf           the archived copy of each issued document, the
                              same bytes every download serves
   belege/*                   the receipts behind the expenses
+  import/*                   BMD or RZL import files (services/bmd.py, rzl.py),
+                             only when an Austrian business has set them up
 
 The format is generic and documented here: semicolon-separated, UTF-8 with a
 byte order mark, CRLF line ends, German decimal comma without thousands
 separator, dates as DD.MM.YYYY, and cells that a spreadsheet would run as a
 formula prefixed with an apostrophe (services/csv_safe). It is not a BMD,
-RZL or DATEV import format, and the files do not claim to be: the repository
-has no specification for the first two, and DATEV has its own export
-(services/datev.py).
+RZL or DATEV import format, and the files do not claim to be: those have
+their own exports (services/bmd.py, services/rzl.py, services/datev.py).
 
 The routes collect the records; `gather_files` fetches the PDFs and the
 receipts a few at a time and refuses a period whose files pass a size or a
@@ -375,7 +376,8 @@ def lock_lines(*, start: date, end_incl: date, locks: list[dict],
 
 def readme(*, business: str, period_label: str, start: date, end_incl: date,
            generated: datetime, locks: list[dict], missing_pdfs: list[str],
-           missing_receipts: list[str], kleinunternehmer: bool) -> str:
+           missing_receipts: list[str], kleinunternehmer: bool,
+           import_files: list[str] = (), import_notes: list[str] = ()) -> str:
     lines = [
         "Buchhaltungs-Export für die Steuerberatung",
         "==========================================",
@@ -394,7 +396,7 @@ def readme(*, business: str, period_label: str, start: date, end_incl: date,
         "Format",
         "------",
         "Allgemeines CSV-Format von ServiceMarket. Es ist KEIN BMD-, RZL- oder "
-        "DATEV-Importformat. (Für DATEV gibt es in der App einen eigenen Export.)",
+        "DATEV-Importformat. (Dafür gibt es in der App eigene Exporte.)",
         "Trennzeichen Semikolon, Zeichensatz UTF-8 mit BOM, Zeilenende CRLF, "
         "Dezimalkomma ohne Tausenderpunkt, Datum TT.MM.JJJJ. Zellen, die eine "
         "Tabellenkalkulation als Formel ausführen würde (beginnend mit = + - @), "
@@ -425,6 +427,17 @@ def readme(*, business: str, period_label: str, start: date, end_incl: date,
         for col, text in cols:
             lines.append(f"  {col}: {text}")
         lines.append("")
+    if import_files or import_notes:
+        lines += ["Import-Dateien für BMD oder RZL (Ordner import/)",
+                  "-----------------------------------------------",
+                  "Vor dem ersten Import mit der Steuerberatung testen."]
+        lines += [f"import/{n}" for n in import_files]
+        lines += [f"Nicht enthalten: {n}" for n in import_notes]
+        lines += [
+            "Zuerst die Personenkonten, dann Ausgangsrechnungen, Zahlungen und Ausgaben "
+            "einlesen. Die Beträge sind dieselben wie in rechnungen_steuersaetze.csv, "
+            "zahlungen.csv und ausgaben.csv.",
+            "Zeichensatz Windows-1252, Trennzeichen Semikolon, Zeilenende CRLF.", ""]
     if missing_pdfs or missing_receipts:
         lines += ["Fehlende Dateien", "----------------"]
         lines += [f"Rechnung {n}: PDF konnte nicht erstellt werden" for n in missing_pdfs]
@@ -437,7 +450,7 @@ def readme(*, business: str, period_label: str, start: date, end_incl: date,
 
 def build_zip(*, records: dict, summary: list[tuple[str, Decimal, str]],
               pdfs: dict[str, tuple[str, bytes]], receipts: dict[str, tuple[str, bytes]],
-              readme_text: str) -> bytes:
+              readme_text: str, import_files: Optional[dict[str, bytes]] = None) -> bytes:
     """`pdfs`: invoice id -> (file name, bytes); `receipts`: expense id ->
     (file name, bytes). Ids absent from them are listed as missing."""
     buf = io.BytesIO()
@@ -458,6 +471,8 @@ def build_zip(*, records: dict, summary: list[tuple[str, Decimal, str]],
             z.writestr(f"rechnungen/{name}", data)
         for name, data in receipts.values():
             z.writestr(f"belege/{name}", data)
+        for name, data in (import_files or {}).items():
+            z.writestr(f"import/{name}", data)
     return buf.getvalue()
 
 
