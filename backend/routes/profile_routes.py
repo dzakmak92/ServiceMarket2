@@ -380,10 +380,10 @@ async def upload_logo(file: UploadFile = File(...), user: dict = Depends(get_cur
         raise HTTPException(503, "File storage is not configured")
 
     data = await file.read()
-    content_type = storage.guess_type(file.filename or "logo", file.content_type or "image/png")
     try:
-        storage.validate(LOGO_BUCKET, content_type, len(data))
-        key = storage.build_key(pro_id, file.filename or "logo.png")
+        # What the file is, not what the client calls it.
+        content_type = storage.check_upload(LOGO_BUCKET, data)
+        key = storage.build_key(pro_id, storage.upload_name(content_type))
         ref = await storage.upload(LOGO_BUCKET, key, data, content_type=content_type)
     except storage.StorageError as exc:
         # "2 MB limit" is something the caller can act on; a 500 is not.

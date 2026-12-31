@@ -126,6 +126,7 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.error_routes", "public_router"),     # POST /client-errors (public)
     ("routes.error_routes", "admin_router"),      # admin "Fehler" section
     ("routes.audit_routes", "router"),            # admin Protokoll (audit trail)
+    ("routes.setup_routes", "router"),            # admin Einrichtung (settings, job runs)
 )
 
 

@@ -44,7 +44,7 @@ a supported state.
 | `AUDIT_RETENTION_DAYS` | integer, e.g. `730` | — (keep) | How long the admin audit trail (`admin_audit`, migration 106) is kept. The nightly `security_traces` job deletes older rows. Unset, `0` or not a number: kept |
 | `REGISTRATION_MODE` | `open` or `invite` | `open` | Who may create an account (`routes/auth_routes.py`). `open` (also when unset or empty, the default since go-live package P5): anyone may sign up and starts the 30-day trial (Explorer, see "Plans, trial and paywalls" below). An invite token (`/auth?invite=…`) is optional: a valid one links the prospect exactly as in invite mode; an invalid, used or expired one does not stop the sign-up, the account is opened without the link and the answer carries `invite_status: "invalid"`, so the page shows a short note. `invite` (also any other, misspelt value): `/api/auth/register` needs a valid, unused, unexpired Prospector invite token (created in the prospect file); without one it answers 403 before anything is written, and the sign-up spends the token and links the prospect. There is no exemption in invite mode, the admin addresses included. Before setting `is_email_verified` for an admin address (see `ADMIN_EMAILS`), check that the account is the one you opened yourself (`select id, created_at from users where email = …`). Sign-in, password reset and existing accounts are unaffected by the mode. The sign-in page reads it from `GET /api/auth/registration` (public, `{mode}`, no secrets) |
 | `PURGE_SECRET` | a long random string | — | `openssl rand -base64 32`. Authenticates the nightly jobs (the erasure among them). **Without it every job refuses and no account is ever deleted** — see below |
-| `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Not read by the code: Vercel sends it as `Authorization: Bearer` on every cron invocation, and the job endpoints (`/api/cron/<job>`, `/api/me/purge-due`) compare that with `PURGE_SECRET` |
+| `CRON_SECRET` | the *same* string as `PURGE_SECRET` | — | Read by the code only to say whether it is set and equal (Admin → Einrichtung), and by the manual `/api/recurring/top-up`. Vercel sends it as `Authorization: Bearer` on every cron invocation, and the job endpoints (`/api/cron/<job>`, `/api/me/purge-due`) compare that with `PURGE_SECRET` |
 | `RESEND_API_KEY` | Resend API key | — | **Required for password reset.** Without a mailer no reset mail is sent and a locked-out user cannot get back in — see below |
 | `MAIL_FROM` | `no-reply@your-domain.at` | `no-reply@servicemarket.at` | Must be a domain verified with your mail provider |
 | `CAMPAIGN_MAIL_FROM` | `Name <kampagne@mail.your-domain.at>` | — | **Owner decision pending.** The sender of every campaign e-mail (steps, the opt-in confirmation, the invite from a campaign file), on its own subdomain so complaints about campaign mail cannot hurt password resets and documents; the display name is shown in front of the address. Must be verified with the mail provider. Unset, not one plain address, or on the domain of `MAIL_FROM`: campaign e-mail cannot be switched on, a switch left on sends nothing, and nothing falls back to `MAIL_FROM`. See "Outreach hardening" below |
@@ -95,6 +95,44 @@ above), and every `LLM_*` variable (nothing reads them).
 
 If the password contains `@ / # ? : % & +`, percent-encode it — it sits
 between `:` and `@` in a URL and an unencoded `@` truncates the hostname.
+
+### Admin → Einrichtung: what is missing
+
+After setting variables, open **Admin → Einrichtung** (`/admin?tab=setup`,
+admin only). It lists the variables above that matter, grouped by what does
+not work without them (`backend/services/setup_check.py`, `ITEMS`), each as
+required, recommended or an owner decision. It says only **whether** a
+variable is set, never its value, its length or a part of it;
+`PURGE_SECRET` and `CRON_SECRET` are compared and answered as equal or not
+(a line break at the end of `PURGE_SECRET` counts as not equal, because
+Vercel's call would be refused). One of a pair without the other (Turnstile)
+is a fault. The number of missing required settings is on the admin
+overview and in the menu. "Gesetzt" is not "funktioniert", so two checks can
+be started there, at most five of each in a row, both in the audit trail:
+
+- **Test-Mail**: one mail to the signed-in admin's own address.
+- **Dateispeicher**: writes, reads and deletes a 1 × 1 pixel PNG under
+  `setup-check/` in the `documents` bucket and names the step that failed.
+
+A variable added to the table above also goes into `ITEMS` (or, with the
+reason, into `NOT_CHECKED`); `backend/tests/test_setup_check.py` fails
+otherwise.
+
+**Last run of every job** (migration **112**, `cron_job_runs`, one row per
+job): the same page shows the last successful run and warns when a scheduled
+job has had none for more than 26 hours, or when its latest run failed. The
+unscheduled jobs are listed and never warned about. A call refused for its
+secret shows there too, with the reason (`PURGE_SECRET` missing here, no
+secret sent, wrong secret). Anyone can cause such a refusal, so it is
+written at most once a minute per job and never adds a row for an unknown
+name. Before 112 has run the page says that the runs are not known; the jobs
+run either way.
+
+**Uploads** are checked by content, not by name or declared type
+(`storage.check_upload`): JPG, PNG, WebP, HEIC (job photos) and PDF as each
+bucket allows. SVG is no longer accepted anywhere; files stored earlier keep
+working, and the buckets still allow the type so that a backup holding one
+can be restored.
 
 ### Password reset needs a mailer
 
@@ -171,8 +209,8 @@ grace period has expired — until it runs, a user who asked to be deleted is
 only *scheduled* for deletion. Every job fails closed: with no
 `PURGE_SECRET` it returns 503 rather than running unauthenticated, because
 an endpoint that erases accounts must never be reachable by accident. Set
-both variables, then confirm after the first night that every entry is in
-the Vercel cron log.
+both variables, then confirm after the first night under Admin → Einrichtung
+that every job shows a successful run.
 
 `GET /api/me/purge-due`, the old single endpoint, still works and is no
 longer scheduled: it is the dispatcher for a manual run (or anything still

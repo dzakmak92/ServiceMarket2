@@ -5,12 +5,13 @@ import { useAuth } from '../../contexts/AuthContext';
 import api from '../../api/client';
 import {
   Activity, ShieldCheck, Building2, BookOpen, Send, EyeOff, MessageSquare,
-  Bell, Lock, Settings, Target, X, CreditCard, KeyRound, Bug, ScrollText,
+  Bell, Lock, Settings, Target, X, CreditCard, KeyRound, Bug, ScrollText, Wrench,
 } from 'lucide-react';
 import { useWide } from '../pro/arbeit/ui';
 import { Loading } from './ui';
 import { sectionFromTab, notifSection, ADMIN_NOTIF_KINDS, DEFAULT_SECTION } from './sections';
 import { adminGate } from './security';
+import { setupCount } from './setupView';
 import './admin.css';
 
 import AdminOverview from './tabs/AdminOverview';
@@ -24,6 +25,7 @@ import AdminPlans from './tabs/AdminPlans';
 import AdminErrors from './tabs/AdminErrors';
 import AdminSecurity, { MfaStepUp, MfaStatusError } from './tabs/AdminSecurity';
 import AdminProtokoll from './tabs/AdminProtokoll';
+import AdminSetup from './tabs/AdminSetup';
 
 /* Admin-Einstellungen, in the "Baustelle mit Akte" design (screens 24–24d):
    inside the app shell, a section menu on the left and one section at a
@@ -64,6 +66,8 @@ const NAV = [
   /* W3-ADMINSEC: the admin's own two-factor login, and the audit trail. */
   { key: 'security', icon: KeyRound, label: 'w3a_nav_security', badge: 'security' },
   { key: 'protokoll', icon: ScrollText, label: 'w3a_nav_log' },
+  /* B4-SETUP: missing settings and jobs that do not run. */
+  { key: 'setup', icon: Wrench, label: 'b4s_nav', badge: 'setup' },
 ];
 
 export default function AdminPage() {
@@ -96,13 +100,14 @@ export default function AdminPage() {
 
   /* What waits for the owner, for the badges in the section menu. */
   const loadCounts = useCallback(async () => {
-    const [tr, ve, pr, st, pl, er] = await Promise.all([
+    const [tr, ve, pr, st, pl, er, su] = await Promise.all([
       api.get('/api/admin/trade-requests?status=pending').catch(() => null),
       api.get('/api/admin/verifications').catch(() => null),
       api.get('/api/privacy/admin/requests', { params: { status: 'pending' } }).catch(() => null),
       api.get('/api/admin/stats').catch(() => null),
       api.get('/api/admin/plan-requests', { params: { status: 'open' } }).catch(() => null),
       api.get('/api/admin/errors', { params: { state: 'open', limit: 1 } }).catch(() => null),
+      api.get('/api/admin/setup').catch(() => null),
     ]);
     setCounts({
       approvals: (tr ? Number(tr.data?.pending || 0) : 0) + (ve ? (ve.data?.pros || []).length : 0),
@@ -111,6 +116,7 @@ export default function AdminPage() {
       feedback: st ? Number(st.data?.open_feedback || 0) : 0,
       plans: pl ? (pl.data?.requests || []).length : 0,
       errors: er ? Number(er.data?.counts?.open || 0) : 0,
+      setup: su ? setupCount(su.data) : 0,
     });
   }, []);
 
@@ -262,6 +268,7 @@ export default function AdminPage() {
           {section === 'errors' && <AdminErrors flash={flash} />}
           {section === 'security' && <AdminSecurity status={mfa} reload={mfaChanged} flash={flash} />}
           {section === 'protokoll' && <AdminProtokoll />}
+          {section === 'setup' && <AdminSetup go={go} />}
           </>
           )}
         </div>

@@ -57,9 +57,20 @@ ALLOWED: dict[str, set[str]] = {
     BUCKET_JOB_PHOTOS: {"image/jpeg", "image/png", "image/webp", "image/heic"},
     BUCKET_DOCUMENTS: {"image/jpeg", "image/png", "image/webp", "application/pdf"},
     BUCKET_RECEIPTS: {"image/jpeg", "image/png", "image/webp", "application/pdf"},
-    BUCKET_LOGOS: {"image/jpeg", "image/png", "image/webp", "image/svg+xml"},
-    BUCKET_SIGNATURES: {"image/png", "image/svg+xml"},
+    # No SVG: it is a document that can carry scripts, not a picture. Nothing
+    # in the app makes one (a signature is a typed name, the logo picker
+    # offers PNG, JPG and WebP) and no PDF can draw one. The buckets
+    # themselves still list it (migration 008), so a file stored before keeps
+    # working and a backup holding one can be restored.
+    BUCKET_LOGOS: {"image/jpeg", "image/png", "image/webp"},
+    BUCKET_SIGNATURES: {"image/png"},
 }
+
+_EXT = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp",
+        "image/heic": ".heic", "application/pdf": ".pdf"}
+_TYPE_NAMES = {"image/jpeg": "JPG", "image/png": "PNG", "image/webp": "WebP",
+               "image/heic": "HEIC", "application/pdf": "PDF"}
+_HEIC_BRANDS = {b"heic", b"heix", b"heim", b"heis", b"hevc", b"hevx"}
 
 DEFAULT_SIGNED_TTL = 3600  # 1 hour
 
@@ -133,6 +144,60 @@ def validate(bucket: str, content_type: str, size: int, *, server: bool = False)
     if limit and size > limit:
         raise StorageError(
             f"File is {size / 1e6:.1f} MB; the limit for this bucket is {limit / 1e6:.0f} MB.")
+
+
+def sniff_type(data: bytes) -> Optional[str]:
+    """The type the file's own first bytes say it is, or None.
+
+    Only the types this app takes. The name and the declared content type
+    come from the client and prove nothing: an HTML page sent as image/png
+    would be stored, and later served, as what it claims to be."""
+    head = bytes(data[:1024])
+    if head.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "image/webp"
+    if head[4:8] == b"ftyp":
+        # ISO base media (also MP4 and AVIF): HEIC when the main brand says
+        # so, or a generic image brand lists HEIC among the compatible ones.
+        size = min(int.from_bytes(head[:4], "big"), len(head))
+        compatible = {head[i:i + 4] for i in range(16, size - 3, 4)}
+        if head[8:12] in _HEIC_BRANDS or (
+                head[8:12] in (b"mif1", b"msf1") and compatible & _HEIC_BRANDS):
+            return "image/heic"
+        return None
+    # Some scanners write a few bytes before the header, and readers accept
+    # it anywhere in the first 1024; markup in front of it is no scanner.
+    if b"%PDF-" in head and not head.lstrip(b"\xef\xbb\xbf \t\r\n\x00").startswith(b"<"):
+        return "application/pdf"
+    return None
+
+
+def check_upload(bucket: str, data: bytes) -> str:
+    """The content type to store an uploaded file under, decided by its
+    content; StorageError with a sentence for the user when the bucket does
+    not take it. Every route that stores a client's file asks here."""
+    allowed = ALLOWED.get(bucket) or set()
+    found = sniff_type(data)
+    if found not in allowed:
+        names = [n for t, n in _TYPE_NAMES.items() if t in allowed]
+        listed = " oder ".join(filter(None, (", ".join(names[:-1]), names[-1]))) if names else "–"
+        what = (f"{_TYPE_NAMES[found]}-Dateien werden hier nicht angenommen." if found
+                else "Diese Datei ist kein Bild oder PDF, das wir öffnen können.")
+        raise StorageError(f"{what} Bitte laden Sie die Datei als {listed} hoch.")
+    limit = LIMITS.get(bucket)
+    if limit and len(data) > limit:
+        mb = f"{len(data) / 1048576:.1f}".replace(".", ",")
+        raise StorageError(f"Die Datei hat {mb} MB; erlaubt sind hier höchstens {limit // 1048576} MB.")
+    return found
+
+
+def upload_name(content_type: str) -> str:
+    """The name to build an uploaded file's key from: the extension follows
+    the content, so no key ends in .html or .svg because a client said so."""
+    return "upload" + _EXT.get(content_type, "")
 
 
 async def upload(bucket: str, key: str, data: bytes, *,
