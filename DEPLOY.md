@@ -18,7 +18,7 @@ Leave the build settings alone — `vercel.json` already declares them:
 | Build | copies `.claude/skills/hosting-manager` into `backend/skills/`, then `cd frontend && npm install && GENERATE_SOURCEMAP=false npm run build` (the CI job in `.github/workflows/build.yml` runs the same build with `CI=true`) |
 | Output | `frontend/build` |
 | Function | `api/index.py`, Python runtime, `maxDuration` 60 s, bundles `backend/**` minus `.vercelignore` |
-| Cron | one entry per job, `GET /api/cron/<job>`: daily from 03:00 UTC five minutes apart (16 entries; `campaign_tick` and `demo_build_queue` are not scheduled) — see "The nightly jobs" below |
+| Cron | one entry per job, `GET /api/cron/<job>`: daily from 03:00 UTC five minutes apart (17 entries; `campaign_tick` and `demo_build_queue` are not scheduled) — see "The nightly jobs" below |
 | Headers | security headers on every path; a Content-Security-Policy on every non-`/api` path — see "Security headers" below |
 | Region | `fra1` (Frankfurt) — EU residency, and closest to the Supabase project in `eu-west-1` |
 
@@ -153,7 +153,7 @@ sender, recipient, link in the body) is covered by
 
 ### The nightly jobs
 
-The scheduled work is eighteen jobs (`backend/services/cron_jobs.py`, `JOBS`),
+The scheduled work is nineteen jobs (`backend/services/cron_jobs.py`, `JOBS`),
 each callable on its own at `GET` or `POST /api/cron/<job>` with the same
 secret. `vercel.json` schedules each one as its own cron entry, in this
 order, so every job gets its own function call and its own 60 s instead of
@@ -182,9 +182,10 @@ few minutes, which the Hobby plan does not allow:
 | not scheduled | `demo_build_queue` | starts preview builds queued from a campaign file within the monthly build budget and the concurrency limit, and polls the running ones (105) |
 | 04:05 | `declined_enquiries` | deletes declined enquiries `DECLINED_ENQUIRY_RETENTION_DAYS` after the decline; unset, it keeps them and does nothing (104, see "Owner decisions pending") |
 | 04:10 | `period_billing` | writes Abo starts, plan changes and agreed ends into the plans, then drafts the invoice of every due period of a Wartungsvertrag or Abo, once each; drafts only (110, see "Abo and billing by period") |
-| 04:15 | `error_digest` | mails errors that are new or came back since the last digest to `ERROR_ALERT_EMAIL` (each once), deletes errors not seen for 90 days (104, see "Error tracking"); last, so a job that failed tonight is in it |
+| 04:15 | `maintenance_reminders` | one notice in the app per maintenance visit that is due within the contract's days and not scheduled yet; for contracts with "Kunden automatisch erinnern" on, one e-mail to the customer about a scheduled visit (114, see "Photos, review requests and maintenance reminders") |
+| 04:20 | `error_digest` | mails errors that are new or came back since the last digest to `ERROR_ALERT_EMAIL` (each once), deletes errors not seen for 90 days (104, see "Error tracking"); last, so a job that failed tonight is in it |
 
-Sixteen entries, each once a day: within the Hobby plan's cron limits (at
+Seventeen entries, each once a day: within the Hobby plan's cron limits (at
 most once a day each, and not at an exact minute). The bulk preview queue
 ("Vorschauen bauen" in a campaign file) is hidden while `demo_build_queue`
 is not scheduled: on the Pro plan, add it back to `vercel.json` with
@@ -475,6 +476,43 @@ else changes.
 - **Reminder PDF**: a mailed payment reminder attaches the invoice's PDF
   and carries the reminder text in the mail; there is no separate
   Mahnung document.
+
+## Photos, review requests and maintenance reminders
+
+Migration 114 (`114_job_followups.sql`) adds the columns and the table for all
+three. Until it ran, the app works as before: the review and reminder parts
+are not shown, the job `maintenance_reminders` does nothing, and photos work
+(they need no migration). Nothing has to be configured; e-mails use the mailer
+of "Documents sent by the platform".
+
+**Photos.** The job file shows the job's photos as before / during / after
+(`job_documents` kinds `photo_before`, `photo`, `photo_after`; "during" is the
+existing kind). "Für den Kunden sichtbar" is off for a new photo; only photos
+with it on appear on the customer page. Deleting a photo also deletes the
+stored file, unless a diary entry, a material line or another document still
+uses it. The job file PDF prints the photos in the same three groups, with a
+limit on their number that is shared fairly between the groups.
+
+**Review requests.** The business saves its own link (Einstellungen → Über
+mich, https only; the platform never opens it). Once a job is finished and its
+acceptance is recorded, the job file and Heute offer "Um Bewertung bitten"
+(Heute for 30 days after the acceptance, at most five). Copying the text and
+opening WhatsApp only write a log line; an e-mail goes out only when the
+business ticks that the customer agreed, stored with time and user
+(`review_requests`). Nothing is ever sent by itself. One request per job; a
+second one only after "Nochmals bitten".
+
+**Maintenance reminders.** A visit is *open* until the business presses
+"Termin steht" or moves it to another time; a change of the contract that
+moves the visit opens it again. The nightly job writes one notice in the app
+per open visit within the contract's days (`remind_days`, default 14, 0 = off).
+The message to the customer is sent only by a click. With "Kunden automatisch
+erinnern" on (off by default, per contract) the job mails the customer once
+about a fixed visit, `remind_customer_days` before it (default 3). It sends
+nothing without a mailer or a customer address, when the business has already
+written about the visit within those days, or when its plan has ended. A
+failed mail is tried again on the next nights, three times at most; these
+mails count towards the hourly limit of the business.
 
 ## Websites: customer sites registry and minutes log
 

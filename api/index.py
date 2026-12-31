@@ -120,6 +120,7 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.abo_routes", "router"),
     ("routes.abo_routes", "admin_router"),
     ("routes.cron_routes", "router"),             # scheduled jobs, one each
+    ("routes.followup_routes", "router"),         # review requests, visits to schedule
     ("routes.document_mail_routes", "router"),    # documents sent by the platform
     ("routes.document_mail_routes", "webhook_router"),  # provider events (signed)
     ("routes.invoice_number_routes", "router"),   # format of new invoice numbers

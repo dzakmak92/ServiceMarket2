@@ -72,8 +72,12 @@
       "schedule": "10 4 * * *"
     },
     {
-      "path": "/api/cron/error_digest",
+      "path": "/api/cron/maintenance_reminders",
       "schedule": "15 4 * * *"
+    },
+    {
+      "path": "/api/cron/error_digest",
+      "schedule": "20 4 * * *"
     }
   ],
   "rewrites": [

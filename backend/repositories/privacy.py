@@ -200,11 +200,18 @@ EXPORT_BY_PRO = [
     ("calendar_feeds", "select pro_id, include_details, include_holidays, created_at, "
                        "rotated_at, last_fetched_at, token_hash is not null as active "
                        "from calendar_feeds where pro_id = $1"),
-    ("document_deliveries", "select id, doc_type, quote_id, invoice_id, reminder_level, "
+    # job_id (visit and review mails) exists from migration 114 on: read off
+    # the row as JSON, so the export works before it too.
+    ("document_deliveries", "select id, doc_type, quote_id, invoice_id, "
+                            "to_jsonb(d) ->> 'job_id' as job_id, reminder_level, "
                             "doc_number, recipient, reply_to, subject, body, attachment_name, "
                             "sent_by, status, error, provider, provider_message_id, message_id, "
                             "event_at, created_at, finished_at "
-                            "from document_deliveries where pro_id = $1 order by created_at"),
+                            "from document_deliveries d where pro_id = $1 order by created_at"),
+    # Migration 114: requests for a review, with the consent ticked for mail.
+    ("review_requests", "select id, job_id, channel, is_repeat, consent_at, consent_by, "
+                        "requested_by, delivery_id, failed, created_at "
+                        "from review_requests where pro_id = $1 order by created_at"),
 ]
 
 # Never exported, whatever the table holds.
@@ -320,12 +327,13 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                 "select id from pro_profiles where user_id = $1", user_id)
             if not pro_id:
                 return
-            # Migrations 045, 099, 101 and 110 may not be applied yet; every
+            # Migrations 045, 099, 101, 110 and 114 may not be applied yet; every
             # other table is.
             optional = {"customer_decisions": "customer_decisions",
                         "lead_events": "lead_events",
                         "document_deliveries": "document_deliveries",
                         "calendar_feeds": "calendar_feeds",
+                        "review_requests": "review_requests",
                         "abo": "abo_subscriptions",
                         "billing_terms": "billing_terms",
                         "billing_periods": "billing_periods"}
@@ -929,6 +937,10 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                 continue
         async with pg.transaction() as con:
             if pro_id:
+                # Migration 114: who was asked for a review, and the consent.
+                if await con.fetchval("select to_regclass('review_requests') is not null"):
+                    await con.execute(
+                        "delete from review_requests where pro_id = $1", str(pro_id))
                 # Migration 101: the log of mailed documents holds customers'
                 # addresses and the texts sent to them. Gone with the account
                 # (the issued invoices themselves stay, below).
@@ -979,6 +991,13 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                     await con.execute(
                         "update pro_profiles set managing_directors = null where id = $1",
                         str(pro_id))
+                # Migration 114: the link to the business's reviews.
+                if await con.fetchval(
+                        "select exists (select 1 from information_schema.columns "
+                        "where table_schema = 'public' and table_name = 'pro_profiles' "
+                        "and column_name = 'review_url')"):
+                    await con.execute(
+                        "update pro_profiles set review_url = null where id = $1", str(pro_id))
                 # Kept for an invoice, so only the invoice's fields stay. The
                 # invoice carries its own snapshot; these are what links it.
                 await con.execute(

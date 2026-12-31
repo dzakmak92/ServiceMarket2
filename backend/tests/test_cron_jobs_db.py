@@ -105,6 +105,7 @@ WORK = {
     "speed_to_lead": ("email_verification_tokens_deleted", "enquiry_confirmations_deleted"),
     "declined_enquiries": ("declined_enquiries_deleted",),
     "period_billing": ("period_drafts",),
+    "maintenance_reminders": ("visit_notices",),
     "error_digest": ("error_events_deleted",),
     "objection_erasure": ("objections_erased",),
     "prospect_retention": ("prospects_retention_deleted",),
