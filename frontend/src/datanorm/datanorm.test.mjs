@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { detectEncoding, makeDecoder } from './encoding.js';
 import {
-  readPrice, readPriceUnit, readFactor, readHeader, readUnit, guessVersion, fileOrder, LONG_TEXT,
+  readPrice, readPriceUnit, cutText, readFactor, readHeader, readUnit, guessVersion, fileOrder, LONG_TEXT,
 } from './datanorm.js';
 import { readDatanorm, inspect, readText } from './read.js';
 import { parseCsv, guessSeparator, guessMapping, guessDecimal, readAmount, csvToRows } from './csv.js';
@@ -44,10 +44,10 @@ test('prices, price units, discounts', () => {
   assert.equal(readFactor('1', '3500'), 0.65);
   assert.equal(readFactor('1', '4050'), 0.595);
   assert.equal(readFactor('1', '35,5'), 0.645);
-  assert.equal(readFactor('2', '0085'), 0.85);
+  for (const [v, f] of [['0850', 0.85], ['0650', 0.65], ['1000', 1], ['0300', 0.3], ['0.850', 0.85]]) assert.equal(readFactor('2', v), f, v);
   assert.equal(readFactor('2', '0,6'), 0.6);
   assert.equal(readFactor('1', '0000'), null);
-  for (const [k, v] of [['1', '35'], ['1', '10000'], ['1', '99900'], ['3', '1000'], ['2', '9999'], ['1', 'x']]) {
+  for (const [k, v] of [['1', '35'], ['1', '10000'], ['1', '99900'], ['3', '1000'], ['2', '9999'], ['2', '0085'], ['2', '0150'], ['2', '8,5'], ['1', 'x']]) {
     assert.ok(Number.isNaN(readFactor(k, v)), `${k} ${v}`);
   }
   assert.equal(readUnit('PCE'), 'Stk'); assert.equal(readUnit('Rolle'), 'Rolle'); assert.equal(readUnit(' '), undefined);
@@ -71,7 +71,7 @@ test('version 4: article, second record, long text, price unit, markers', async 
     'D;N;MU2;1;F;Maß 3 mm;;',
     'D;N;MU2;2;T;;T1;'),
   'DATANORM.WRG': v4('S;;H1;Befestigung;W1;Dübel;'),
-  'DATANORM.RAB': v4('R;;R1;1;3500;Dübel und Schrauben;', 'R;;R2;2;0085;Kabel;') });
+  'DATANORM.RAB': v4('R;;R1;1;3500;Dübel und Schrauben;', 'R;;R2;2;0850;Kabel;') });
   const a = by(r);
   assert.equal(r.version, 4); assert.equal(r.date, '2027-01-04'); assert.equal(r.currency, 'EUR');
   assert.deepEqual(a.MU1, { op: 'u', no: 'MU1', n: 'Dübel 8x40 grau', lt: 'Erste Zeile\nZweite Zeile', ean: '9900000000017',
@@ -274,4 +274,9 @@ test('stopping leaves the rest for later', async () => {
   const r = await sendImport(s, 'c', DATA, opt({ signal, onProgress: (d) => { if (d === 1) signal.stop = true; } }));
   assert.equal(r, null);
   assert.equal(s.calls.length, 2);
+});
+
+test('a text is never cut in the middle of a character', () => {
+  assert.equal(cutText(`${'x'.repeat(4)}\u{1F4A1}`, 5), 'xxxx');
+  assert.equal(cutText(`${'x'.repeat(4)}\u{1F4A1}`, 6), 'xxxx\u{1F4A1}');
 });

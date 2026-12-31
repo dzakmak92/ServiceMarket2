@@ -17,12 +17,18 @@ from services import plans, storage  # noqa: E402
     {"op": "u", "no": "1"}, {"op": "u", "no": "1" * 41, "n": "a"}, {"op": "u", "no": "1\x00", "n": "a"},
     {"op": "u", "no": "1", "n": "a", "lp": "12"}, {"op": "u", "no": "1", "n": "a", "lp": -1},
     {"op": "u", "no": "1", "n": "a", "lp": float("nan")}, {"op": "u", "no": "1", "n": "a", "lp": 1e12},
-    {"op": "u", "no": "1", "n": "a", "f": 0}, {"op": "u", "no": "1", "n": "a", "pu": 0},
+    {"op": "u", "no": "1", "n": "a", "f": 0}, {"op": "u", "no": "1", "n": "a", "f": 8.5}, {"op": "u", "no": "1", "n": "a", "pu": 0},
     {"op": "u", "no": "1", "n": "a", "pu": 1.5}, {"op": "u", "no": "1", "n": "a", "pm": 7},
     {"op": "u", "no": "1", "n": "a", "lp": True},
 ])
 def test_unusable_rows_are_refused(raw):
     assert R.clean_row(raw) is None
+
+
+def test_half_a_character_does_not_reach_the_database():
+    r = R.clean_row({"op": "u", "no": "1", "n": "Lampe \ud83d", "lt": "\udca1 hell"})
+    r["n"].encode(), r["lt"].encode()
+    assert r["n"].strip() == "Lampe" and r["lt"].strip() == "hell"
 
 
 def test_a_row_is_cut_and_cleaned():

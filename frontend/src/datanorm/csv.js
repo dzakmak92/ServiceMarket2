@@ -4,6 +4,8 @@
  * file (datanorm.js `finish`).
  */
 
+import { cutText } from './datanorm.js';
+
 export const CSV_FIELDS = ['no', 'n', 'ean', 'un', 'lp', 'np', 'pu', 'dg', 'mk', 'gn', 'lt'];
 export const CSV_REQUIRED = ['no', 'n'];
 
@@ -98,8 +100,8 @@ export function csvToRows(rows, mapping, { header = true, decimal = ',', fileNam
     const no = get(r, 'no'); const name = get(r, 'n').replace(/\s+/g, ' ');
     if (!no || no.length > 40) { note('no_number', line, r); return; }
     if (!name) { note('no_text', line, r); return; }
-    const row = { op: 'u', no, n: name.slice(0, 300) };
-    const add = (k, max) => { const v = get(r, k); if (v) row[k] = v.slice(0, max); };
+    const row = { op: 'u', no, n: cutText(name, 300) };
+    const add = (k, max) => { const v = get(r, k); if (v) row[k] = cutText(v, max); };
     add('ean', 20); add('un', 12); add('dg', 20); add('mk', 60); add('gn', 120); add('lt', 2000);
     const lp = readAmount(get(r, 'lp'), decimal); const np = readAmount(get(r, 'np'), decimal);
     const puRaw = get(r, 'pu'); const pu = puRaw ? Number(puRaw.replace(/^(je|per)\s*/i, '')) : 1;

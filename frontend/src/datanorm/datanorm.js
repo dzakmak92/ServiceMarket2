@@ -78,19 +78,37 @@ export function readPriceUnit(raw, version) {
   return n <= 1000000 ? n : NaN;
 }
 
-/** A discount as the factor the list price is multiplied with. Whole numbers
- *  have two implied decimals: 3500 of kind 1 is 35,00 % and gives 0.65, 0085
- *  of kind 2 is the multiplier 0,85. null: no discount. NaN: unclear. */
+const MAX_FACTOR = 2;
+
+/** Text of at most `n` characters, never half a character: an emoji cut in two
+ *  is a text the database refuses. */
+export const cutText = (v, n) => {
+  const s = String(v).slice(0, n);
+  return /[\uD800-\uDBFF]$/.test(s) ? s.slice(0, -1) : s;
+};
+
+/** A discount as the factor the list price is multiplied with. A whole-number
+ *  percentage has two implied decimals: 3500 of kind 1 is 35,00 % and gives
+ *  0.65. null: no discount. NaN: unclear, the caller reports it.
+ *
+ *  For a whole-number multiplier (kind 2) the public descriptions do not agree
+ *  with what a reader would guess: one states three implied decimals, others
+ *  none at all. So it counts only where two decimals cannot be meant (0850 is
+ *  0.850, because 8.5 times the list price is no purchase price). 0085 could
+ *  be 0.85 or 0.085 and is unclear. A purchase price more than double the list
+ *  price is never taken either. */
 export function readFactor(kind, raw) {
   const s = String(raw ?? '').trim();
   if (!s || /^0+([.,]0+)?$/.test(s)) return null;
-  let n;
-  if (DEC.test(s)) n = Number(s.replace(',', '.'));
-  else if (/^\d{3,}$/.test(s)) n = Number(s) / 100;
-  else return NaN;
-  const f = kind === '1' ? 1 - n / 100 : n;
   if (kind !== '1' && kind !== '2') return NaN;
-  if (!(f > 0) || f > 10) return NaN;
+  const whole = /^\d{3,}$/.test(s);
+  if (!whole && !DEC.test(s)) return NaN;
+  const n = Number(s.replace(',', '.'));
+  let f;
+  if (kind === '1') f = 1 - (whole ? n / 100 : n) / 100;
+  else if (!whole) f = n;
+  else f = n / 100 > MAX_FACTOR ? n / 1000 : NaN;
+  if (!(f > 0) || f > MAX_FACTOR) return NaN;
   return Math.round(f * 1e6) / 1e6;
 }
 
@@ -100,7 +118,7 @@ const UNITS = {
 };
 export const readUnit = (raw) => {
   const s = String(raw ?? '').trim();
-  return s ? (UNITS[s.toUpperCase()] || s.slice(0, 12)) : undefined;
+  return s ? (UNITS[s.toUpperCase()] || cutText(s, 12)) : undefined;
 };
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -434,13 +452,13 @@ export function finish(cat) {
     const full = [long, dim].map((s) => s.trim()).filter(Boolean).join('\n');
     // Text marker 3: the article is described by its long text alone.
     const name = [e.s1, e.s2].filter(Boolean).join(' ') || (e.op === 'u' ? full.split('\n')[0] : '');
-    if (name) row.n = name.slice(0, 300);
+    if (name) row.n = cutText(name, 300);
     if (full) {
       if (full.length > LONG_TEXT) cut += 1;
-      row.lt = full.slice(0, LONG_TEXT);
+      row.lt = cutText(full, LONG_TEXT);
     }
     const group = cat.groups.get(`${e.hg || ''}|${e.wg}`) || cat.groups.get(e.hg);
-    put(row, { ean: e.ean?.slice(0, 20), mc: e.mc?.slice(0, 40), mk: e.mk?.slice(0, 60), un: e.un, dg: e.dg?.slice(0, 20), gn: group?.slice(0, 120) });
+    put(row, { ean: e.ean && cutText(e.ean, 20), mc: e.mc && cutText(e.mc, 40), mk: e.mk && cutText(e.mk, 60), un: e.un, dg: e.dg && cutText(e.dg, 20), gn: group && cutText(group, 120) });
     if (e.pm) {
       row.pm = e.pm;
       put(row, { lp: e.lp, np: e.np, f: e.f, pu: e.pu });
@@ -453,7 +471,7 @@ export function finish(cat) {
   return {
     kind: 'datanorm', version: cat.version, date: cat.date, currency: cat.currency, lines: cat.lines,
     articles, renames: cat.renames,
-    discounts: [...cat.discounts].map(([code, d]) => ({ code, ...(d.label ? { label: d.label.slice(0, 120) } : {}), ...(d.factor ? { factor: d.factor } : {}) })),
+    discounts: [...cat.discounts].map(([code, d]) => ({ code, ...(d.label ? { label: cutText(d.label, 120) } : {}), ...(d.factor ? { factor: d.factor } : {}) })),
     report: cat.report, problems: cat.problems,
   };
 }

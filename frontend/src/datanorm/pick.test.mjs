@@ -12,6 +12,13 @@ test('a price per 100 stays exact', () => {
   assert.deepEqual(costOf({ ...A, ek: null }), { ek: null, unit: 'm', packed: false });
 });
 
+test('a cheap piece without a price unit in the file is never rounded away', () => {
+  assert.deepEqual(costOf({ ...A, unit: 'Stk', ek: 0.004 }), { ek: 0.04, unit: '× 10 Stk', packed: true });
+  assert.deepEqual(costOf({ ...A, unit: 'Stk', ek: 0.034 }), { ek: 0.34, unit: '× 10 Stk', packed: true });
+  assert.deepEqual(costOf({ ...A, unit: 'Stk', ek: 0.01234 }), { ek: 1.23, unit: '× 100 Stk', packed: true });
+  assert.deepEqual(costOf({ ...A, ek: 0 }), { ek: 0, unit: 'm', packed: false });
+});
+
 test('the quote line: own markup, purchase price beside it, no trace of the catalogue', () => {
   const l = quoteLine(A, { qty: 5, pct: 20 });
   assert.equal(l.unit_price, 8.64); assert.equal(l.ek_net, 7.2); assert.equal(l.kind, 'material'); assert.equal(l.qty, 5);

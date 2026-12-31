@@ -32,9 +32,13 @@ MAX_CATALOGS = 20
 MAX_BATCH = 2_000
 MAX_DISCOUNTS = 10_000
 MAX_LONG_TEXT = 2_000
+# A purchase price of more than twice the list price is a misread file.
+MAX_FACTOR = 2
 
 OPS = ("u", "c", "p", "d")
-_CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+# Control characters, and halves of a character (surrogates), which Postgres
+# refuses: one such row would fail its whole batch.
+_CTRL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\ud800-\udfff]")
 _TEXT = {"n": 300, "ean": 20, "mc": 40, "mk": 60, "gn": 120, "un": 12, "dg": 20}
 
 
@@ -77,7 +81,7 @@ def clean_row(raw) -> Optional[dict]:
     try:
         row["lp"] = _number(raw.get("lp"), 99_999_999)
         row["np"] = _number(raw.get("np"), 99_999_999)
-        row["f"] = _number(raw.get("f"), 10)
+        row["f"] = _number(raw.get("f"), MAX_FACTOR)
         pu = _number(raw.get("pu"), 1_000_000)
     except ValueError:
         return None
