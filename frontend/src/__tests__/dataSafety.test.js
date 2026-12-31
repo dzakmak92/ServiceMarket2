@@ -72,9 +72,10 @@ test('queued writes wait for their own account', () => {
   expect(belongsTo({ user_id: 'A' }, 'B')).toBe(false);
   expect(belongsTo({ user_id: 'A' }, null)).toBe(false);
   expect(belongsTo({}, 'B')).toBe(true);   // written before entries had an owner
-  // 401/403: keep and wait for sign-in; other 4xx: the payload is wrong
-  expect(isAuthWait(401) && isAuthWait(403)).toBe(true);
-  expect(isPermanent(401) || isPermanent(403)).toBe(false);
+  // 401, or another account's: keep and wait; other 4xx: refused for good
+  expect(isAuthWait(401) && isAuthWait(403, 'other_account')).toBe(true);
+  expect(isPermanent(401) || isPermanent(403, 'other_account')).toBe(false);
+  expect(isPermanent(403)).toBe(true);
   expect(isPermanent(422) && isPermanent(404)).toBe(true);
   expect(isPermanent(408) || isPermanent(429) || isPermanent(500)).toBe(false);
 });

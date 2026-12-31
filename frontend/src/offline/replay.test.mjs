@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { belongsTo, isAuthWait, isPermanent, replay } from './replay.js';
 
-const http = (status) => Object.assign(new Error(String(status)), { response: { status } });
+const http = (status, code) => Object.assign(new Error(String(status)), { response: { status, data: code ? { detail: { code } } : { detail: 'x' } } });
 const offline = () => new Error('Network Error');
 
 /* A queue in memory; `answers[seq]` is what the server says to that entry:
@@ -61,12 +61,18 @@ test('entries of the older screens keep waiting for each other', async () => {
 });
 
 test('a session that is over, or somebody else\'s, keeps everything', async () => {
-  for (const status of [401, 403]) {
-    const w = world([{}, { group: 'x' }], { 1: http(status) });
+  for (const err of [http(401), http(403, 'other_account')]) {
+    const w = world([{}, { group: 'x' }], { 1: err });
     assert.equal((await w.run()).waiting, true);
     assert.deepEqual(w.asked, [1]);
     assert.equal(w.list.length, 2);
   }
+});
+
+test('what the role no longer allows is refused, and the hours behind it still go', async () => {
+  const w = world([{}, { group: 'time' }], { 1: http(403) });
+  assert.deepEqual(await w.run(), { sent: 1, rejected: 1, waiting: false });
+  assert.deepEqual(w.list, [{ seq: 1, rejected: { status: 403 } }]);
 });
 
 test('deleting what is already gone counts as done', async () => {
@@ -92,6 +98,7 @@ test('whose entry, and what counts as refused', () => {
   assert.equal(belongsTo({ user_id: 'a' }, 'a'), true);
   assert.equal(belongsTo({ user_id: 'a' }, null), false);
   assert.deepEqual([400, 404, 409, 422].map(isPermanent), [true, true, true, true]);
-  assert.deepEqual([401, 403, 408, 429, 500].map(isPermanent), [false, false, false, false, false]);
-  assert.deepEqual([401, 403, 409].map(isAuthWait), [true, true, false]);
+  assert.deepEqual([401, 403, 408, 429, 500].map((s) => isPermanent(s)), [false, true, false, false, false]);
+  assert.deepEqual([401, 403, 409].map((s) => isAuthWait(s)), [true, false, false]);
+  assert.equal(isAuthWait(403, 'other_account'), true);
 });

@@ -20,8 +20,8 @@
  * the API and the dependency would be larger than the code.
  *
  * Entries belong to the account that wrote them (`user_id`) and are only ever
- * replayed while that account is signed in. A 401/403 means "wait for that
- * account to sign in again", not "drop it": a pro whose 30-day session ran
+ * replayed while that account is signed in. A 401, or a 403 that says another
+ * account is signed in, means "wait for that account", not "drop it": a pro whose 30-day session ran
  * out, or who used "Überall abmelden", lost every diary entry captured on
  * site, without a word. The replay never redirects to the sign-in page (it
  * used to throw visitors on public pages to /auth). Every replayed request

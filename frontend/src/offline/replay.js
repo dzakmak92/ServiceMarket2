@@ -10,17 +10,21 @@ export function belongsTo(entry, userId) {
   return !!userId && (entry.user_id == null || String(entry.user_id) === String(userId));
 }
 
-// 401/403: the session is over (or not this account's). The write is fine;
-// it waits until its own pro is signed in again.
-export function isAuthWait(status) {
-  return status === 401 || status === 403;
+// The session is over (401), or somebody else is signed in on this phone (403
+// with the code other_account, backend/auth.py). The write is fine; it waits
+// until its own person is signed in again. Any other 403 is a refusal that
+// signing in does not change, such as a role that no longer allows it.
+export function isAuthWait(status, code) {
+  return status === 401 || (status === 403 && code === 'other_account');
 }
+
+const codeOf = (error) => error?.response?.data?.detail?.code;
 
 // A request that the server actively rejected will be rejected again: the
 // payload is wrong, not the network. It is set aside with the reason, so it
 // does not block the writes behind it and nobody loses it without a word.
-export function isPermanent(status) {
-  return status >= 400 && status < 500 && status !== 408 && status !== 429 && !isAuthWait(status);
+export function isPermanent(status, code) {
+  return status >= 400 && status < 500 && status !== 408 && status !== 429 && !isAuthWait(status, code);
 }
 
 /** Entries of one group depend on each other (stopping a clock needs its
@@ -63,10 +67,10 @@ export async function replay({ list, send, sent, rejected, failed, mine = () => 
       // eslint-disable-next-line no-await-in-loop
       await sent(entry, data);
       result.sent += 1;
-    } else if (status && isAuthWait(status)) {
+    } else if (status && isAuthWait(status, codeOf(error))) {
       result.waiting = true;
       return result;
-    } else if (status && isPermanent(status)) {
+    } else if (status && isPermanent(status, codeOf(error))) {
       // eslint-disable-next-line no-await-in-loop
       await rejected(entry, error);
       result.rejected += 1;
