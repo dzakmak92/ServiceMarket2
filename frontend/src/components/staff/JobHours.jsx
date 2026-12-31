@@ -26,9 +26,10 @@ export default function JobHours({ jobId, t, onChanged }) {
     setErr('');
     try {
       await api.post(`/api/jobs/${jobId}/time-logs/${log.id}/stop`);
+      // The page is told when the form closes: it loads anew then, and the
+      // form would be gone before the real end is entered.
+      await load();                 // first: the form starts from the end just set
       setShown(log.staff_id || 'owner'); setFix(log.id);
-      await load();
-      onChanged?.();
     } catch (e) { setErr(formatError(e)); }
   };
   return (

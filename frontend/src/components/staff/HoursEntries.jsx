@@ -36,7 +36,7 @@ function Row({ l, t, onChanged, open }) {
       <div className="flex items-center gap-1">
         <span className="min-w-0 flex-1 text-[13px] leading-[18px] text-ink-soft">
           <span className="tabular-nums">{day}, {clockOf(a)} – {l.stopped_at ? clockOf(new Date(l.stopped_at)) : t('b5st_running')}</span>
-          {l.stopped_at && <b className="text-ink tabular-nums"> · {hoursLabel(l.seconds)} h</b>}
+          {l.stopped_at && <b className="text-ink tabular-nums whitespace-nowrap"> · {hoursLabel(l.seconds)} h</b>}
           {(l.title || l.note) && <span className="block text-ink break-words">{[l.title, l.note].filter(Boolean).join(' · ')}</span>}
         </span>
         {l.stopped_at && mode !== 'edit' && (
@@ -55,7 +55,7 @@ function Row({ l, t, onChanged, open }) {
       )}
       {mode === 'edit' && (
         <div className="py-2">
-          <TimeForm entry={l} t={t} idPrefix={`hours-${l.id}`} onClose={() => setMode(null)}
+          <TimeForm entry={l} t={t} idPrefix={`hours-${l.id}`} onClose={() => { setMode(null); if (open) onChanged(); }}
                     onSave={async (body) => { await api.patch(url, body); setMode(null); onChanged(); }} />
         </div>
       )}
