@@ -31,14 +31,15 @@ bill by tonne. Quoting by container size systematically underprices.
 
 ## Coverage
 
-**Count on 1 January 2027:** 429 job types, 419 with a guided form, 1741 questions,
-134 with a site visit, 34 of them Maler (ten added by the Maler audit,
+**Count on 1 January 2027:** 462 job types, 452 with a guided form, 1897 questions,
+147 with a site visit, 34 of them Maler (ten added by the Maler audit,
 `tools/catalogue/audit_maler.py`), 45 Elektrik (twelve added by the Elektrik
 audit, `tools/catalogue/audit_elektrik.py`), 54 Garten (eighteen added by the
 Garten audit, `tools/catalogue/audit_garten.py`), 55 Sanitär (seventeen added by
 the Sanitär audit, `tools/catalogue/audit_sanitaer.py`), thirty for Heizung, Solar and
-Rauchfangkehrer added by the Heizung audit (`tools/catalogue/audit_heizung.py`), 28 for Dach, Gerüst and Metallbau added by the Dach audit (`tools/catalogue/audit_dach.py`), and
-23 for Trockenbau, Maurer and Abriss added by the Bau audit (`tools/catalogue/audit_bau.py`). The figures further down describe the first
+Rauchfangkehrer added by the Heizung audit (`tools/catalogue/audit_heizung.py`), 28 for Dach, Gerüst and Metallbau added by the Dach audit (`tools/catalogue/audit_dach.py`),
+23 for Trockenbau, Maurer and Abriss added by the Bau audit (`tools/catalogue/audit_bau.py`), and
+33 for Fenster, Tischler, Küche and Polster added by the Holz audit (`tools/catalogue/audit_holz.py`). The figures further down describe the first
 version of the catalogue.
 
 **A job may be offered without a market range.** Where no page prices a job in

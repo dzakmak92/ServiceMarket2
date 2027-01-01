@@ -3624,9 +3624,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Tür zerstörungsfrei öffnen': {
         "en": 'Open the door without damage', "tr": 'Kapıyı hasarsız açma',
         "es": 'Abrir la puerta sin daños'},
-    'Türblatt und Zarge': {
-        "en": 'Door leaf and frame', "tr": 'Kapı kanadı ve kasa',
-        "es": 'Hoja y marco de puerta'},
     'Untergrund herstellen': {
         "en": 'Form the base', "tr": 'Zemin oluşturma',
         "es": 'Ejecutar la base'},
@@ -4437,9 +4434,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Fenster beidseitig reinigen': {
         "en": 'Clean windows both sides', "tr": 'Pencereleri iki yüzden temizleme',
         "es": 'Limpiar ventanas por ambas caras'},
-    'Fertigung': {
-        "en": 'Fabrication', "tr": 'İmalat',
-        "es": 'Fabricación'},
     'Fertigung in der Werkstatt': {
         "en": 'Fabrication at the workshop', "tr": 'Atölyede imalat',
         "es": 'Fabricación en taller'},
@@ -4751,9 +4745,6 @@ NOTES: dict[str, dict[str, str]] = {
     'In Altbauten sind Leitungen häufig nicht normgerecht verlegt. Notwendige Anpassungen werden nach Aufwand verrechnet.': {
         "en": 'In older buildings wiring is often not routed to current standards. Any necessary adaptations are charged on a time-and-materials basis.', "tr": 'Eski binalarda hatlar çoğu zaman standartlara uygun döşenmemiştir. Gerekli uyarlamalar sarf esasına göre faturalandırılır.',
         "es": 'En edificios antiguos, las instalaciones a menudo no están tendidas conforme a la norma. Las adaptaciones necesarias se facturan según el tiempo y el material empleados.'},
-    'Innen- und Außenlaibungen sind nachzuarbeiten; Malerarbeiten nicht enthalten.': {
-        "en": 'Internal and external reveals need making good; painting is not included.', "tr": 'İç ve dış pervaz yüzeylerinin rötuşlanması gerekir; boya işleri dahil değildir.',
-        "es": 'Las mochetas interiores y exteriores requieren repaso; la pintura no está incluida.'},
     'Klassische Nullung ohne getrennten Schutzleiter entspricht nicht dem Stand der Technik. Ein Weiterbetrieb nach Eingriff ist unzulässig; die betroffenen Stromkreise sind zu sanieren. Nicht im Angebot enthalten.': {
         "en": 'Classic protective neutralling without a separate earth conductor does not meet current technical standards. Continued operation after any intervention is not permissible; the affected circuits have to be rewired. Not included in the quote.', "tr": 'Ayrı koruma iletkeni olmayan klasik sıfırlama, günümüz tekniğine uygun değildir. Müdahale sonrası kullanıma devam edilmesi caiz değildir; ilgili devreler yenilenmelidir. Teklife dahil değildir.',
         "es": 'La puesta a neutro clásica sin conductor de protección independiente no se ajusta al estado de la técnica. No se admite seguir utilizándola tras una intervención; los circuitos afectados deben sanearse. No está incluido en la oferta.'},
@@ -4763,9 +4754,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Leistung ist behördlich vorgeschrieben; Intervalle richten sich nach der Landesverordnung.': {
         "en": 'This service is required by law; the intervals follow the applicable regional regulation.', "tr": 'Bu hizmet yasal olarak zorunludur; aralıklar ilgili eyalet yönetmeliğine göre belirlenir.',
         "es": 'Esta prestación es obligatoria por ley; los intervalos se rigen por la normativa autonómica aplicable.'},
-    'Markise ist für die angegebene Windklasse ausgelegt; bei Sturm einzufahren.': {
-        "en": 'The awning is rated for the stated wind class; it must be retracted in storms.', "tr": 'Tente belirtilen rüzgâr sınıfına göre tasarlanmıştır; fırtınada içeri alınmalıdır.',
-        "es": 'El toldo está dimensionado para la clase de viento indicada; debe recogerse en caso de temporal.'},
     'Montageanleitung und Beschläge sind bauseits beizustellen.': {
         "en": 'Assembly instructions and fittings are to be provided by the client.', "tr": 'Montaj kılavuzu ve donanımlar mal sahibi tarafından temin edilmelidir.',
         "es": 'Las instrucciones de montaje y los herrajes los aporta la propiedad.'},
@@ -6387,8 +6375,6 @@ _NEWBUILD_WAVE_D: dict[str, dict[str, dict[str, str]]] = {
         '24 cm': {"en": '24 cm', "tr": '24 cm', "es": '24 cm'},
         '3-Sitzer': {"en": 'Three-seater', "tr": 'Üçlü koltuk', "es": 'Sofá de tres plazas'},
         '5 bis 8 cm': {"en": '5 to 8 cm', "tr": '5 ile 8 cm arası', "es": 'De 5 a 8 cm'},
-        'Basic, Dekorplatte': {"en": 'Basic, decor board', "tr": 'Temel, dekor levha',
-                               "es": 'Básico, tablero decorativo'},
         'Beidseitig verputzen': {"en": 'Plaster both sides', "tr": 'İki yüz sıva',
                                  "es": 'Enlucir por ambas caras'},
         'Bis 100 cm, Noniusabhänger': {"en": 'Up to 100 cm, adjustable hangers',
@@ -6434,8 +6420,6 @@ _NEWBUILD_WAVE_D: dict[str, dict[str, dict[str, str]]] = {
         'Ohne Putz, Folgegewerk': {"en": 'No plaster, next trade does it',
                                    "tr": 'Sıvasız, sonraki ekip yapar',
                                    "es": 'Sin enlucido, lo hace otro gremio'},
-        'Premium, Furnier oder Lack': {"en": 'Premium, veneer or lacquer', "tr": 'Premium, kaplama veya lake',
-                                       "es": 'Premium, chapa o lacado'},
         'Q2, für Raufaser oder Strukturputz': {"en": 'Q2, for woodchip or textured plaster',
                                                "tr": 'Q2, kaba duvar kağıdı veya dekoratif sıva için',
                                                "es": 'Q2, para papel de fibra o revoco texturizado'},
@@ -6845,10 +6829,6 @@ _LINKS_WAVE_E_P04: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Emptying and disposing of the old oil tank is not in the price.',
             "tr": 'Eski yakıt tankının boşaltılması ve bertarafı fiyata dahil değildir.',
             "es": 'Vaciar y retirar el depósito de gasóleo antiguo no está incluido.'},
-        'Malerarbeiten an den Fensterlaibungen sind nicht im Preis.': {
-            "en": 'Painting the window reveals is not in the price.',
-            "tr": 'Pencere söveleri boyası fiyata dahil değildir.',
-            "es": 'La pintura de los derrames de las ventanas no está incluida.'},
         'Ausbau und Entsorgung der alten Teile sind im Preis.': {
             "en": 'Removing and disposing of the old parts is in the price.',
             "tr": 'Eski parçaların sökülmesi ve bertarafı fiyata dahildir.',
@@ -10581,11 +10561,9 @@ _P11_WAVE_E: dict[str, dict[str, tuple[str, str, str]]] = {
         "Ausführung der neuen Fronten": ("Finish of the new fronts", "Yeni kapakların türü", "Acabado de los frentes nuevos"),
         "Bedienung": ("Operation", "Kumanda", "Accionamiento"),
         "Bekannter Mangel": ("Known fault", "Bilinen arıza", "Defecto conocido"),
-        "Beschlagteile tauschen (z. B. Griff, Schere, Ecklager)": ("Replace hardware parts (e.g. handle, stay arm, corner hinge)", "Donanım parçalarını değiştirmek (ör. kol, makas, köşe yatağı)", "Cambiar piezas del herraje (p. ej. manilla, compás, bisagra de esquina)"),
         "Breite der Markise": ("Width of the awning", "Tente genişliği", "Ancho del toldo"),
         "Breite der Tür": ("Width of the door", "Kapı genişliği", "Ancho de la puerta"),
         "Breite des Balkons": ("Width of the balcony", "Balkon genişliği", "Ancho del balcón"),
-        "Dichtungen erneuern": ("Renew the seals", "Contaları yenilemek", "Renovar las juntas"),
         "Die Platte ist schon gekauft": ("The worktop has already been bought", "Tezgah zaten satın alındı", "La encimera ya está comprada"),
         "Fassade gedämmt (WDVS) oder Bohren nicht erlaubt": ("Façade insulated (ETICS) or drilling not allowed", "Cephe yalıtımlı (ETICS) veya delmek yasak", "Fachada aislada (SATE) o no se permite taladrar"),
         "Höhe, die überwunden werden soll": ("Height to be bridged", "Aşılacak yükseklik", "Altura a salvar"),
@@ -10618,7 +10596,6 @@ _P11_WAVE_E: dict[str, dict[str, tuple[str, str, str]]] = {
         "Ist die Fassade gedämmt oder ist Bohren nicht erlaubt?": ("Is the façade insulated, or is drilling not allowed?", "Cephe yalıtımlı mı veya delmek yasak mı?", "¿Está aislada la fachada o no se permite taladrar?"),
         "Ist die Treppe gerade oder hat sie eine Kurve?": ("Is the staircase straight or does it have a curve?", "Merdiven düz mü, yoksa dönüşlü mü?", "¿La escalera es recta o tiene una curva?"),
         "Ist es eine zweiflügelige Altbautür?": ("Is it a double-leaf door in an old building?", "Eski binada çift kanatlı bir kapı mı?", "¿Es una puerta de dos hojas de un edificio antiguo?"),
-        "Sind Dichtungen spröde oder zieht es?": ("Are the seals brittle, or is there a draught?", "Contalar sertleşmiş mi veya hava mı alıyor?", "¿Están las juntas resecas o entra corriente?"),
         "Soll die Stange oder Schiene mitgebracht werden?": ("Should the pole or track be brought along?", "Çubuk veya ray getirilsin mi?", "¿Hay que traer la barra o el riel?"),
         "Soll die alte Terrassentür ausgebaut werden?": ("Should the old patio door be removed?", "Eski teras kapısı sökülsün mü?", "¿Hay que desmontar la puerta de terraza antigua?"),
         "Sollen auch neue Griffe montiert werden?": ("Should new handles be fitted too?", "Yeni kulplar da takılsın mı?", "¿Hay que montar también tiradores nuevos?"),
@@ -10766,8 +10743,6 @@ _P11_WAVE_E: dict[str, dict[str, tuple[str, str, str]]] = {
     },
     "NOTES": {
         "Für Rollstuhlfahrer wird eine Steigung von höchstens 6 % empfohlen: eine Höhe von 36 cm braucht rund 6 m Rampe. Für größere Höhen wird eine feste Rampe nach Besichtigung angeboten.": ("For wheelchair users a gradient of no more than 6 % is recommended: a height of 36 cm needs about 6 m of ramp. For greater heights a fixed ramp is offered after a site visit.", "Tekerlekli sandalye kullananlar için en fazla %6 eğim önerilir: 36 cm yükseklik için yaklaşık 6 m rampa gerekir. Daha büyük yükseklikler için yerinde inceleme sonrası sabit rampa teklif edilir.", "Para usuarios de silla de ruedas se recomienda una pendiente máxima del 6 %: una altura de 36 cm necesita unos 6 m de rampa. Para alturas mayores se ofrece una rampa fija tras una visita."),
-        "In Wien wurde der Einbau von Sicherheitstüren gefördert. Ob und in welcher Höhe diese Förderung derzeit gilt, ist vor Auftragserteilung bei der MA 50 zu prüfen (Stand: unbelegt, bitte prüfen). Antragstellung ist nicht enthalten.": ("In Vienna the installation of security doors has been subsidised. Whether and in what amount this subsidy currently applies must be checked with MA 50 before placing the order (status: unverified, please check). The application is not included.", "Viyana'da çelik kapı montajı desteklenmiştir. Bu desteğin şu anda geçerli olup olmadığı ve tutarı, sipariş öncesinde MA 50'de kontrol edilmelidir (durum: doğrulanmadı, lütfen kontrol edin). Başvuru dahil değildir.", "En Viena se ha subvencionado la instalación de puertas de seguridad. Si esta ayuda sigue vigente y por qué importe debe comprobarse en la MA 50 antes del encargo (estado: sin verificar, compruébelo). La solicitud no está incluida."),
-        "Ob für eine Sicherheitstür eine Förderung in Frage kommt, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären. Antragstellung ist nicht enthalten.": ("Whether a subsidy is available for a security door must be clarified with the responsible funding body before placing the order. The application is not included.", "Çelik kapı için destek alınıp alınamayacağı, sipariş öncesinde yetkili destek kurumuyla netleştirilmelidir. Başvuru dahil değildir.", "Si hay una ayuda para una puerta de seguridad debe aclararse con el organismo competente antes del encargo. La solicitud no está incluida."),
         "Ohne Bohren in die Fassade wird das Netz an Klemmstangen zwischen Boden und Decke des Balkons befestigt. Die Decke muss dafür tragfähig sein.": ("Without drilling into the façade, the net is fixed to clamping poles between the balcony floor and ceiling. The ceiling must be able to take the load.", "Cepheye delik açmadan file, balkon zemini ile tavanı arasındaki sıkıştırma çubuklarına sabitlenir. Tavanın bunun için taşıyıcı olması gerekir.", "Sin taladrar la fachada, la red se fija a barras de presión entre el suelo y el techo del balcón. El techo debe poder soportarlo."),
     },
 }
@@ -26050,6 +26025,2263 @@ for _name, _rows in _AUDIT_BAU.items():
     assert not set(_rows) & set(_table), "Bau audit row duplicates an existing row"
     _table.update(_rows)
 # ── end Bau audit ──
+
+# ── Holz audit (tools/catalogue/audit_holz.py): Fenster, Tischler, Küche, Polster ──
+_AUDIT_HOLZ: dict[str, dict] = {
+    "JOB_TITLES": {
+        "Möbel reparieren": {
+            "en": "Repair furniture",
+            "tr": "Mobilya onarımı",
+            "es": "Reparar muebles"},
+        "Innentür einstellen, kürzen oder reparieren": {
+            "en": "Adjust, shorten or repair an interior door",
+            "tr": "İç kapı ayarı, kısaltma veya onarım",
+            "es": "Ajustar, recortar o reparar una puerta interior"},
+        "Türblatt tauschen, Zarge bleibt": {
+            "en": "Replace door leaf, frame stays",
+            "tr": "Kapı kanadı değişimi, kasa kalır",
+            "es": "Cambiar la hoja de la puerta, el marco se queda"},
+        "Schiebetür innen einbauen": {
+            "en": "Install an interior sliding door",
+            "tr": "İç sürgülü kapı montajı",
+            "es": "Instalar puerta corredera interior"},
+        "Möbel nach Maß": {
+            "en": "Made-to-measure furniture",
+            "tr": "Ölçüye göre mobilya",
+            "es": "Muebles a medida"},
+        "Küche nach Maß fertigen und montieren": {
+            "en": "Build and fit a made-to-measure kitchen",
+            "tr": "Ölçüye göre mutfak yapımı ve montajı",
+            "es": "Fabricar y montar cocina a medida"},
+        "Tisch oder Massivholz abschleifen und ölen": {
+            "en": "Sand and oil a table or solid wood",
+            "tr": "Masa veya masif ahşap zımparalama ve yağlama",
+            "es": "Lijar y aceitar mesa o madera maciza"},
+        "Holztreppe neu bauen": {
+            "en": "Build a new wooden staircase",
+            "tr": "Yeni ahşap merdiven yapımı",
+            "es": "Construir una escalera de madera nueva"},
+        "Treppenstufen mit Holz belegen": {
+            "en": "Clad stair treads with wood",
+            "tr": "Merdiven basamaklarını ahşapla kaplama",
+            "es": "Revestir peldaños con madera"},
+        "Fensterbank aus Holz innen": {
+            "en": "Wooden window sill, indoors",
+            "tr": "İç ahşap pencere denizliği",
+            "es": "Repisa interior de madera para ventana"},
+        "Einbaugerät in der Küche tauschen": {
+            "en": "Replace a built-in kitchen appliance",
+            "tr": "Mutfakta ankastre cihaz değişimi",
+            "es": "Cambiar un electrodoméstico empotrado"},
+        "Küche abbauen, übersiedeln und wieder aufbauen": {
+            "en": "Dismantle, move and refit a kitchen",
+            "tr": "Mutfağı sökme, taşıma ve yeniden kurma",
+            "es": "Desmontar, trasladar y volver a montar la cocina"},
+        "Küchenrückwand nach Maß montieren": {
+            "en": "Fit a made-to-measure kitchen splashback",
+            "tr": "Ölçüye göre tezgâh arası panel montajı",
+            "es": "Montar panel de cocina a medida"},
+        "Spüle und Küchenarmatur tauschen": {
+            "en": "Replace sink and kitchen tap",
+            "tr": "Evye ve mutfak bataryası değişimi",
+            "es": "Cambiar fregadero y grifo de cocina"},
+        "Küche reparieren und einstellen": {
+            "en": "Repair and adjust a kitchen",
+            "tr": "Mutfak onarımı ve ayarı",
+            "es": "Reparar y ajustar la cocina"},
+        "Küche auffrischen (Fronten, Griffe, Arbeitsplatte)": {
+            "en": "Refresh a kitchen (fronts, handles, worktop)",
+            "tr": "Mutfak yenileme (kapak, kulp, tezgâh)",
+            "es": "Renovar la cocina (frentes, tiradores, encimera)"},
+        "Arbeitsplatte aus Stein oder Keramik": {
+            "en": "Worktop in stone or ceramic",
+            "tr": "Taş veya seramik tezgâh",
+            "es": "Encimera de piedra o cerámica"},
+        "Küche aufmessen und planen": {
+            "en": "Measure and plan a kitchen",
+            "tr": "Mutfak ölçümü ve planlaması",
+            "es": "Medir y planificar la cocina"},
+        "Insektenschutz nach Maß montieren": {
+            "en": "Fit made-to-measure insect screens",
+            "tr": "Ölçüye göre sineklik montajı",
+            "es": "Montar mosquiteras a medida"},
+        "Plissee, Rollo oder Jalousie innen montieren": {
+            "en": "Fit pleated, roller or venetian blinds indoors",
+            "tr": "İç plise, stor veya jaluzi montajı",
+            "es": "Montar plisado, estor o veneciana interior"},
+        "Fenster oder Balkontür reparieren": {
+            "en": "Repair a window or balcony door",
+            "tr": "Pencere veya balkon kapısı onarımı",
+            "es": "Reparar ventana o puerta de balcón"},
+        "Balkon- oder Terrassentür tauschen": {
+            "en": "Replace a balcony or patio door",
+            "tr": "Balkon veya teras kapısı değişimi",
+            "es": "Cambiar puerta de balcón o terraza"},
+        "Kastenfenster sanieren": {
+            "en": "Restore box-type double windows",
+            "tr": "Çift kasalı eski pencere onarımı",
+            "es": "Restaurar ventanas dobles de caja"},
+        "Rollladen, Raffstore oder Jalousie reparieren": {
+            "en": "Repair a roller shutter, external or venetian blind",
+            "tr": "Panjur, dış jaluzi veya jaluzi onarımı",
+            "es": "Reparar persiana, veneciana exterior o interior"},
+        "Notverglasung nach Glasbruch": {
+            "en": "Emergency boarding after broken glass",
+            "tr": "Cam kırılmasında acil kapatma",
+            "es": "Cierre de urgencia por rotura de cristal"},
+        "Duschwand aus Glas nach Maß": {
+            "en": "Made-to-measure glass shower screen",
+            "tr": "Ölçüye göre cam duş duvarı",
+            "es": "Mampara de ducha de vidrio a medida"},
+        "Spiegel oder Glasplatte nach Maß": {
+            "en": "Mirror or glass panel cut to size",
+            "tr": "Ölçüye göre ayna veya cam plaka",
+            "es": "Espejo o placa de vidrio a medida"},
+        "Stühle neu beziehen": {
+            "en": "Re-cover chairs",
+            "tr": "Sandalye döşeme yenileme",
+            "es": "Retapizar sillas"},
+        "Sessel neu beziehen": {
+            "en": "Re-cover an armchair",
+            "tr": "Koltuk döşeme yenileme",
+            "es": "Retapizar sillón"},
+        "Sitzkissen und Bankpolster nach Maß": {
+            "en": "Seat and bench cushions made to measure",
+            "tr": "Ölçüye göre minder ve bank minderi",
+            "es": "Cojines de asiento y de banco a medida"},
+        "Polsterung auffrischen": {
+            "en": "Renew the padding",
+            "tr": "Döşeme dolgusunu yenileme",
+            "es": "Renovar el acolchado"},
+        "Polstermöbel reparieren": {
+            "en": "Repair upholstered furniture",
+            "tr": "Döşemeli mobilya onarımı",
+            "es": "Reparar muebles tapizados"},
+        "Vorhänge nach Maß nähen und montieren": {
+            "en": "Sew and hang made-to-measure curtains",
+            "tr": "Ölçüye göre perde dikimi ve montajı",
+            "es": "Coser y montar cortinas a medida"},
+    },
+    "QUESTIONS": {
+        "Alte Tür und Zarge ausbauen und entsorgen": {
+            "en": "Remove and dispose of the old door and frame",
+            "tr": "Eski kapı ve kasayı sökme ve atma",
+            "es": "Retirar y desechar la puerta vieja y su marco"},
+        "Schiebetüren statt Drehtüren": {
+            "en": "Sliding doors instead of hinged doors",
+            "tr": "Menteşeli yerine sürgülü kapak",
+            "es": "Puertas correderas en lugar de abatibles"},
+        "Zusätzliche Schubladen": {
+            "en": "Additional drawers",
+            "tr": "Ek çekmeceler",
+            "es": "Cajones adicionales"},
+        "LED-Leuchten im Schrank": {
+            "en": "LED lights in the wardrobe",
+            "tr": "Dolap içi LED lambalar",
+            "es": "Luces LED en el armario"},
+        "Wo wird gepolstert?": {
+            "en": "Where is the upholstery work done?",
+            "tr": "Döşeme nerede yapılacak?",
+            "es": "¿Dónde se tapiza?"},
+        "Polsterung durchgesessen: Schaumstoff und Vlies erneuern": {
+            "en": "Padding worn out: renew foam and fleece",
+            "tr": "Dolgu çökmüş: sünger ve elyaf yenileme",
+            "es": "Acolchado hundido: renovar espuma y guata"},
+        "Bezug": {
+            "en": "Cover",
+            "tr": "Kaplama",
+            "es": "Tapicería"},
+        "Einbruchschutz": {
+            "en": "Burglary protection",
+            "tr": "Hırsızlığa karşı koruma",
+            "es": "Protección antirrobo"},
+        "Gedämmtes Tor": {
+            "en": "Insulated door",
+            "tr": "Yalıtımlı kapı",
+            "es": "Puerta aislada"},
+        "Anzahl der Schäden": {
+            "en": "Number of damaged spots",
+            "tr": "Hasar sayısı",
+            "es": "Número de daños"},
+        "Kratzer und Macken ausbessern": {
+            "en": "Touch up scratches and dents",
+            "tr": "Çizik ve darbe onarımı",
+            "es": "Retocar arañazos y golpes"},
+        "Neue Türdichtung": {
+            "en": "New door seal",
+            "tr": "Yeni kapı contası",
+            "es": "Junta de puerta nueva"},
+        "Sondermaß, z. B. im Altbau": {
+            "en": "Special size, e.g. in an old building",
+            "tr": "Özel ölçü, örn. eski binada",
+            "es": "Medida especial, p. ej. en edificio antiguo"},
+        "Altes Türblatt": {
+            "en": "Old door leaf",
+            "tr": "Eski kapı kanadı",
+            "es": "Hoja de puerta vieja"},
+        "Wo läuft die Tür?": {
+            "en": "Where does the door slide?",
+            "tr": "Kapı nerede kayacak?",
+            "es": "¿Por dónde corre la puerta?"},
+        "Gedämpfter Einzug (Softclose)": {
+            "en": "Soft close",
+            "tr": "Yavaş kapanma (soft close)",
+            "es": "Cierre amortiguado (soft close)"},
+        "Welches Möbel?": {
+            "en": "Which piece of furniture?",
+            "tr": "Hangi mobilya?",
+            "es": "¿Qué mueble?"},
+        "Länge der Küche": {
+            "en": "Length of the kitchen",
+            "tr": "Mutfağın uzunluğu",
+            "es": "Longitud de la cocina"},
+        "Schränke": {
+            "en": "Cabinets",
+            "tr": "Dolaplar",
+            "es": "Armarios"},
+        "Elektrogeräte einbauen": {
+            "en": "Fit electrical appliances",
+            "tr": "Elektrikli cihazların montajı",
+            "es": "Instalar electrodomésticos"},
+        "Alte Küche abbauen und entsorgen": {
+            "en": "Dismantle and dispose of the old kitchen",
+            "tr": "Eski mutfağı sökme ve atma",
+            "es": "Desmontar y desechar la cocina vieja"},
+        "Alter Lack oder dicke Wachsschicht": {
+            "en": "Old varnish or thick wax layer",
+            "tr": "Eski vernik veya kalın cila",
+            "es": "Barniz viejo o capa gruesa de cera"},
+        "Farbe ändern (beizen)": {
+            "en": "Change the colour (stain)",
+            "tr": "Rengi değiştirme (boyama)",
+            "es": "Cambiar el color (teñir)"},
+        "Tiefe Kratzer, Risse oder Brandflecken": {
+            "en": "Deep scratches, cracks or burn marks",
+            "tr": "Derin çizik, çatlak veya yanık izleri",
+            "es": "Arañazos profundos, grietas o quemaduras"},
+        "Wo wird gearbeitet?": {
+            "en": "Where is the work done?",
+            "tr": "İş nerede yapılacak?",
+            "es": "¿Dónde se trabaja?"},
+        "Form der Treppe": {
+            "en": "Shape of the staircase",
+            "tr": "Merdivenin şekli",
+            "es": "Forma de la escalera"},
+        "Holzart": {
+            "en": "Type of wood",
+            "tr": "Ahşap türü",
+            "es": "Tipo de madera"},
+        "Geschlossene Treppe mit Setzstufen": {
+            "en": "Closed staircase with risers",
+            "tr": "Rıhtlı kapalı merdiven",
+            "es": "Escalera cerrada con contrahuellas"},
+        "Geländer aus Holz": {
+            "en": "Wooden railing",
+            "tr": "Ahşap korkuluk",
+            "es": "Barandilla de madera"},
+        "Alte Holztreppe abbauen und entsorgen": {
+            "en": "Dismantle and dispose of the old wooden staircase",
+            "tr": "Eski ahşap merdiveni sökme ve atma",
+            "es": "Desmontar y desechar la escalera de madera vieja"},
+        "Länge aller Fensterbänke": {
+            "en": "Length of all window sills",
+            "tr": "Tüm denizliklerin uzunluğu",
+            "es": "Longitud de todas las repisas"},
+        "Ausschnitt in der Arbeitsplatte anpassen": {
+            "en": "Adapt the worktop cut-out",
+            "tr": "Tezgâhtaki kesimi uyarlama",
+            "es": "Adaptar el hueco de la encimera"},
+        "Möbelfront am Gerät umbauen": {
+            "en": "Move the cabinet front to the new appliance",
+            "tr": "Cihazın mobilya kapağını aktarma",
+            "es": "Pasar el frente al aparato nuevo"},
+        "Altgerät mitnehmen und entsorgen": {
+            "en": "Take away and dispose of the old appliance",
+            "tr": "Eski cihazı alma ve atma",
+            "es": "Retirar y desechar el aparato viejo"},
+        "Transport in die neue Wohnung": {
+            "en": "Transport to the new home",
+            "tr": "Yeni eve taşıma",
+            "es": "Transporte a la nueva vivienda"},
+        "Neue Arbeitsplatte (Schichtstoff)": {
+            "en": "New worktop (laminate)",
+            "tr": "Yeni tezgâh (laminat)",
+            "es": "Encimera nueva (laminado)"},
+        "Elektrogeräte ab- und anschließen": {
+            "en": "Disconnect and reconnect appliances",
+            "tr": "Cihazları sökme ve bağlama",
+            "es": "Desconectar y conectar electrodomésticos"},
+        "Fläche der Rückwand": {
+            "en": "Area of the splashback",
+            "tr": "Panel alanı",
+            "es": "Superficie del panel"},
+        "Ausschnitte für Steckdosen": {
+            "en": "Cut-outs for sockets",
+            "tr": "Priz kesimleri",
+            "es": "Huecos para enchufes"},
+        "Alte Fliesen entfernen": {
+            "en": "Remove old tiles",
+            "tr": "Eski fayansları sökme",
+            "es": "Retirar azulejos viejos"},
+        "Was wird getauscht?": {
+            "en": "What is being replaced?",
+            "tr": "Ne değiştirilecek?",
+            "es": "¿Qué se cambia?"},
+        "Was liefert der Betrieb?": {
+            "en": "What does the business supply?",
+            "tr": "Firma neyi temin ediyor?",
+            "es": "¿Qué suministra la empresa?"},
+        "Türen und Schubladen einstellen": {
+            "en": "Adjust doors and drawers",
+            "tr": "Kapak ve çekmece ayarı",
+            "es": "Ajustar puertas y cajones"},
+        "Scharniere tauschen": {
+            "en": "Replace hinges",
+            "tr": "Menteşe değişimi",
+            "es": "Cambiar bisagras"},
+        "Auszüge von Schubladen tauschen": {
+            "en": "Replace drawer runners",
+            "tr": "Çekmece rayı değişimi",
+            "es": "Cambiar guías de cajones"},
+        "Klappenbeschläge am Oberschrank tauschen": {
+            "en": "Replace lift-up fittings on wall cabinets",
+            "tr": "Üst dolap kapak mekanizması değişimi",
+            "es": "Cambiar herrajes abatibles del armario alto"},
+        "Sockelleiste erneuern": {
+            "en": "Renew the plinth",
+            "tr": "Süpürgeliği yenileme",
+            "es": "Renovar el zócalo"},
+        "Silikonfuge an der Arbeitsplatte erneuern": {
+            "en": "Renew the silicone joint at the worktop",
+            "tr": "Tezgâh silikonunu yenileme",
+            "es": "Renovar la junta de silicona de la encimera"},
+        "Neue Fronten (Türen und Schubladen)": {
+            "en": "New fronts (doors and drawers)",
+            "tr": "Yeni kapaklar (kapı ve çekmece)",
+            "es": "Frentes nuevos (puertas y cajones)"},
+        "Ausführung der Fronten": {
+            "en": "Type of fronts",
+            "tr": "Kapak türü",
+            "es": "Tipo de frentes"},
+        "Neue Arbeitsplatte": {
+            "en": "New worktop",
+            "tr": "Yeni tezgâh",
+            "es": "Encimera nueva"},
+        "Material der neuen Arbeitsplatte": {
+            "en": "Material of the new worktop",
+            "tr": "Yeni tezgâhın malzemesi",
+            "es": "Material de la encimera nueva"},
+        "Ausschnitte für Spüle und Kochfeld": {
+            "en": "Cut-outs for sink and hob",
+            "tr": "Evye ve ocak kesimleri",
+            "es": "Huecos para fregadero y placa"},
+        "Alte Arbeitsplatte ausbauen und entsorgen": {
+            "en": "Remove and dispose of the old worktop",
+            "tr": "Eski tezgâhı sökme ve atma",
+            "es": "Retirar y desechar la encimera vieja"},
+        "Form der Küche": {
+            "en": "Shape of the kitchen",
+            "tr": "Mutfağın şekli",
+            "es": "Forma de la cocina"},
+        "Gewebe": {
+            "en": "Mesh",
+            "tr": "Tül",
+            "es": "Malla"},
+        "Produkt": {
+            "en": "Product",
+            "tr": "Ürün",
+            "es": "Producto"},
+        "Mit Akku-Motor": {
+            "en": "With battery motor",
+            "tr": "Akülü motorlu",
+            "es": "Con motor a batería"},
+        "Wer besorgt die Produkte?": {
+            "en": "Who supplies the products?",
+            "tr": "Ürünleri kim temin ediyor?",
+            "es": "¿Quién aporta los productos?"},
+        "Rahmen": {
+            "en": "Frame",
+            "tr": "Çerçeve",
+            "es": "Marco"},
+        "Flache, barrierearme Schwelle": {
+            "en": "Low, step-free threshold",
+            "tr": "Alçak, engelsiz eşik",
+            "es": "Umbral bajo, accesible"},
+        "Alte Tür": {
+            "en": "Old door",
+            "tr": "Eski kapı",
+            "es": "Puerta vieja"},
+        "Anzahl Kastenfenster": {
+            "en": "Number of box windows",
+            "tr": "Çift kasalı pencere sayısı",
+            "es": "Número de ventanas de caja"},
+        "Innere Flügel mit Isolierglas verglasen": {
+            "en": "Fit insulating glass in the inner sashes",
+            "tr": "İç kanatlara ısıcam takma",
+            "es": "Poner vidrio aislante en las hojas interiores"},
+        "Alten Kitt erneuern": {
+            "en": "Renew the old putty",
+            "tr": "Eski macunu yenileme",
+            "es": "Renovar la masilla vieja"},
+        "Morsche Holzteile ergänzen": {
+            "en": "Replace rotten wood parts",
+            "tr": "Çürük ahşabı tamamlama",
+            "es": "Reponer partes de madera podridas"},
+        "Zugang zum Kasten": {
+            "en": "Access to the shutter box",
+            "tr": "Kutuya erişim",
+            "es": "Acceso al cajón"},
+        "Größe der Scheibe": {
+            "en": "Size of the pane",
+            "tr": "Camın boyutu",
+            "es": "Tamaño del cristal"},
+        "Glas mit Schutz gegen Kalk": {
+            "en": "Glass with limescale protection",
+            "tr": "Kirece karşı korumalı cam",
+            "es": "Vidrio con protección antical"},
+        "Was wird gebraucht?": {
+            "en": "What is needed?",
+            "tr": "Ne gerekiyor?",
+            "es": "¿Qué se necesita?"},
+        "Bohrungen oder Ausschnitte": {
+            "en": "Holes or cut-outs",
+            "tr": "Delik veya kesimler",
+            "es": "Taladros o huecos"},
+        "Anzahl Stühle": {
+            "en": "Number of chairs",
+            "tr": "Sandalye sayısı",
+            "es": "Número de sillas"},
+        "Was wird bezogen?": {
+            "en": "What is being re-covered?",
+            "tr": "Ne kaplanacak?",
+            "es": "¿Qué se tapiza?"},
+        "Neuer Schaumstoff": {
+            "en": "New foam",
+            "tr": "Yeni sünger",
+            "es": "Espuma nueva"},
+        "Anzahl Sessel": {
+            "en": "Number of armchairs",
+            "tr": "Koltuk sayısı",
+            "es": "Número de sillones"},
+        "Anzahl Kissen": {
+            "en": "Number of cushions",
+            "tr": "Minder sayısı",
+            "es": "Número de cojines"},
+        "Wetterfest, für draußen": {
+            "en": "Weatherproof, for outdoors",
+            "tr": "Hava koşullarına dayanıklı, dış mekân",
+            "es": "Resistente a la intemperie, para exterior"},
+        "Abnehmbarer Bezug mit Reißverschluss": {
+            "en": "Removable cover with zip",
+            "tr": "Fermuarlı çıkarılabilir kılıf",
+            "es": "Funda extraíble con cremallera"},
+        "Anzahl Sitze": {
+            "en": "Number of seats",
+            "tr": "Oturma yeri sayısı",
+            "es": "Número de asientos"},
+        "Stoff je Fenster": {
+            "en": "Fabric per window",
+            "tr": "Pencere başına kumaş",
+            "es": "Tela por ventana"},
+        "Stoff": {
+            "en": "Fabric",
+            "tr": "Kumaş",
+            "es": "Tela"},
+        "Schiene oder Stange": {
+            "en": "Track or rod",
+            "tr": "Ray veya boru",
+            "es": "Riel o barra"},
+        "Fenster mit neuen Dichtungen": {
+            "en": "Windows with new seals",
+            "tr": "Contası yenilenecek pencereler",
+            "es": "Ventanas con juntas nuevas"},
+        "Fenster mit neuen Beschlagteilen (z. B. Griff, Schere, Ecklager)": {
+            "en": "Windows with new hardware parts (e.g. handle, stay, corner hinge)",
+            "tr": "Donanımı yenilenecek pencereler (örn. kol, makas, köşe menteşesi)",
+            "es": "Ventanas con herrajes nuevos (p. ej. manilla, compás, bisagra)"},
+    },
+    "OPTIONS": {
+        "Basic: Melaminplatte, Einlegeböden, Drehtüren": {
+            "en": "Basic: melamine board, shelves, hinged doors",
+            "tr": "Basic: melamin levha, raflar, menteşeli kapaklar",
+            "es": "Basic: tablero melamínico, estantes, puertas abatibles"},
+        "Standard: MDF lackiert, Schubladen": {
+            "en": "Standard: painted MDF, drawers",
+            "tr": "Standart: lake MDF, çekmeceler",
+            "es": "Estándar: MDF lacado, cajones"},
+        "Premium: Massivholz oder Furnier": {
+            "en": "Premium: solid wood or veneer",
+            "tr": "Premium: masif ahşap veya kaplama",
+            "es": "Premium: madera maciza o chapa"},
+        "Massivwand oder Fensterrahmen": {
+            "en": "Solid wall or window frame",
+            "tr": "Dolu duvar veya pencere çerçevesi",
+            "es": "Pared maciza o marco de ventana"},
+        "Einfachglas (altes Fenster oder Kastenfenster)": {
+            "en": "Single glass (old or box window)",
+            "tr": "Tek cam (eski veya çift kasalı pencere)",
+            "es": "Vidrio simple (ventana antigua o de caja)"},
+        "In der Werkstatt, mit Abholung": {
+            "en": "In the workshop, with collection",
+            "tr": "Atölyede, alıp getirme dahil",
+            "es": "En el taller, con recogida"},
+        "Möbelstoff": {
+            "en": "Furniture fabric",
+            "tr": "Döşemelik kumaş",
+            "es": "Tela de tapicería"},
+        "Leder": {
+            "en": "Leather",
+            "tr": "Deri",
+            "es": "Cuero"},
+        "Ohne besondere Anforderung": {
+            "en": "No special requirement",
+            "tr": "Özel koşul yok",
+            "es": "Sin requisito especial"},
+        "RC2": {
+            "en": "RC2",
+            "tr": "RC2",
+            "es": "RC2"},
+        "RC3": {
+            "en": "RC3",
+            "tr": "RC3",
+            "es": "RC3"},
+        "Über 3 m (Doppelgarage)": {
+            "en": "Over 3 m (double garage)",
+            "tr": "3 m üzeri (çift garaj)",
+            "es": "Más de 3 m (garaje doble)"},
+        "Scharnier oder Türe": {
+            "en": "Hinge or door",
+            "tr": "Menteşe veya kapak",
+            "es": "Bisagra o puerta"},
+        "Schublade oder Auszug": {
+            "en": "Drawer or runner",
+            "tr": "Çekmece veya ray",
+            "es": "Cajón o guía"},
+        "Laufwerk der Schiebetür": {
+            "en": "Running gear of the sliding door",
+            "tr": "Sürgülü kapak mekanizması",
+            "es": "Mecanismo de la puerta corredera"},
+        "Lockere Verbindung, neu verleimen": {
+            "en": "Loose joint, glue again",
+            "tr": "Gevşek birleşim, yeniden yapıştırma",
+            "es": "Unión floja, volver a encolar"},
+        "Tür schleift oder schließt nicht": {
+            "en": "Door rubs or does not close",
+            "tr": "Kapı sürtüyor veya kapanmıyor",
+            "es": "La puerta roza o no cierra"},
+        "Türblatt kürzen, z. B. wegen neuem Boden": {
+            "en": "Shorten the door, e.g. for a new floor",
+            "tr": "Kapıyı kısaltma, örn. yeni zemin için",
+            "es": "Recortar la hoja, p. ej. por suelo nuevo"},
+        "Schloss oder Türdrücker tauschen": {
+            "en": "Replace lock or door handle",
+            "tr": "Kilit veya kol değişimi",
+            "es": "Cambiar cerradura o manilla"},
+        "Türblatt oder Zarge ausbessern": {
+            "en": "Repair door leaf or frame",
+            "tr": "Kanat veya kasa onarımı",
+            "es": "Reparar la hoja o el marco"},
+        "Ganzglas (ESG)": {
+            "en": "All glass (toughened)",
+            "tr": "Tam cam (temperli)",
+            "es": "Todo vidrio (templado)"},
+        "Mitnehmen und entsorgen": {
+            "en": "Take away and dispose of",
+            "tr": "Alıp atma",
+            "es": "Retirar y desechar"},
+        "Bleibt beim Kunden": {
+            "en": "Stays with the customer",
+            "tr": "Müşteride kalır",
+            "es": "Se queda con el cliente"},
+        "Vor der Wand": {
+            "en": "In front of the wall",
+            "tr": "Duvarın önünde",
+            "es": "Por delante de la pared"},
+        "In der Wand (Einbaukasten)": {
+            "en": "Inside the wall (built-in cassette)",
+            "tr": "Duvarın içinde (gömme kaset)",
+            "es": "Dentro de la pared (cajón empotrado)"},
+        "Ein Türblatt": {
+            "en": "One door leaf",
+            "tr": "Tek kanat",
+            "es": "Una hoja"},
+        "Zwei Türblätter, bis etwa 2 m": {
+            "en": "Two door leaves, up to about 2 m",
+            "tr": "İki kanat, yaklaşık 2 m'ye kadar",
+            "es": "Dos hojas, hasta unos 2 m"},
+        "Kommode oder Sideboard": {
+            "en": "Chest of drawers or sideboard",
+            "tr": "Komodin veya büfe",
+            "es": "Cómoda o aparador"},
+        "Regal": {
+            "en": "Shelves",
+            "tr": "Raf",
+            "es": "Estantería"},
+        "Esstisch": {
+            "en": "Dining table",
+            "tr": "Yemek masası",
+            "es": "Mesa de comedor"},
+        "Bett": {
+            "en": "Bed",
+            "tr": "Yatak",
+            "es": "Cama"},
+        "Garderobe": {
+            "en": "Coat rack unit",
+            "tr": "Vestiyer",
+            "es": "Recibidor"},
+        "Eckbank": {
+            "en": "Corner bench",
+            "tr": "Köşe bankı",
+            "es": "Banco rinconero"},
+        "Waschtischunterschrank": {
+            "en": "Vanity unit",
+            "tr": "Lavabo altı dolabı",
+            "es": "Mueble de lavabo"},
+        "Dekorplatte oder Furnier": {
+            "en": "Decor board or veneer",
+            "tr": "Dekor levha veya kaplama",
+            "es": "Tablero decorativo o chapa"},
+        "Massivholz Eiche": {
+            "en": "Solid oak",
+            "tr": "Masif meşe",
+            "es": "Roble macizo"},
+        "Massivholz Nuss oder Kirsche": {
+            "en": "Solid walnut or cherry",
+            "tr": "Masif ceviz veya kiraz",
+            "es": "Nogal o cerezo macizo"},
+        "Kunde holt ab": {
+            "en": "Customer collects",
+            "tr": "Müşteri teslim alır",
+            "es": "El cliente lo recoge"},
+        "Dekor- oder Lackfronten": {
+            "en": "Decor or painted fronts",
+            "tr": "Dekor veya lake kapaklar",
+            "es": "Frentes decorativos o lacados"},
+        "Massivholz oder Furnier": {
+            "en": "Solid wood or veneer",
+            "tr": "Masif ahşap veya kaplama",
+            "es": "Madera maciza o chapa"},
+        "Unter- und Oberschränke": {
+            "en": "Base and wall cabinets",
+            "tr": "Alt ve üst dolaplar",
+            "es": "Armarios bajos y altos"},
+        "Nur Unterschränke": {
+            "en": "Base cabinets only",
+            "tr": "Yalnızca alt dolaplar",
+            "es": "Solo armarios bajos"},
+        "Mit Hochschränken bis zur Decke": {
+            "en": "With tall cabinets up to the ceiling",
+            "tr": "Tavana kadar boy dolaplarıyla",
+            "es": "Con columnas hasta el techo"},
+        "Quarzkomposit": {
+            "en": "Quartz composite",
+            "tr": "Kuvars kompozit",
+            "es": "Compuesto de cuarzo"},
+        "Öl oder Hartwachsöl": {
+            "en": "Oil or hard wax oil",
+            "tr": "Yağ veya sert mum yağı",
+            "es": "Aceite o aceite de cera dura"},
+        "Lack": {
+            "en": "Varnish",
+            "tr": "Vernik",
+            "es": "Barniz"},
+        "Halbgewendelt": {
+            "en": "Half-turn winders",
+            "tr": "Yarım döner",
+            "es": "De media vuelta"},
+        "Buche oder Fichte": {
+            "en": "Beech or spruce",
+            "tr": "Kayın veya ladin",
+            "es": "Haya o abeto"},
+        "Renovierungsstufen (Laminat oder Vinyl)": {
+            "en": "Renovation treads (laminate or vinyl)",
+            "tr": "Yenileme basamakları (laminat veya vinil)",
+            "es": "Peldaños de renovación (laminado o vinilo)"},
+        "Leimholz Buche oder Fichte": {
+            "en": "Glued beech or spruce",
+            "tr": "Lamine kayın veya ladin",
+            "es": "Haya o abeto encolado"},
+        "Eiche massiv": {
+            "en": "Solid oak",
+            "tr": "Masif meşe",
+            "es": "Roble macizo"},
+        "Geschirrspüler": {
+            "en": "Dishwasher",
+            "tr": "Bulaşık makinesi",
+            "es": "Lavavajillas"},
+        "Backofen oder Mikrowelle": {
+            "en": "Oven or microwave",
+            "tr": "Fırın veya mikrodalga",
+            "es": "Horno o microondas"},
+        "Kochfeld oder Herd": {
+            "en": "Hob or cooker",
+            "tr": "Ocak veya fırınlı ocak",
+            "es": "Placa o cocina"},
+        "Kühlschrank": {
+            "en": "Fridge",
+            "tr": "Buzdolabı",
+            "es": "Frigorífico"},
+        "Dunstabzug": {
+            "en": "Cooker hood",
+            "tr": "Davlumbaz",
+            "es": "Campana extractora"},
+        "Übernimmt der Betrieb": {
+            "en": "Done by the business",
+            "tr": "Firma üstlenir",
+            "es": "Lo hace la empresa"},
+        "Übernimmt der Kunde": {
+            "en": "Done by the customer",
+            "tr": "Müşteri üstlenir",
+            "es": "Lo hace el cliente"},
+        "Sicherheitsglas (ESG)": {
+            "en": "Toughened safety glass",
+            "tr": "Temperli güvenlik camı",
+            "es": "Vidrio de seguridad templado"},
+        "Acryl- oder Plexiglas": {
+            "en": "Acrylic glass",
+            "tr": "Akrilik veya pleksi cam",
+            "es": "Vidrio acrílico o plexiglás"},
+        "Holz oder Schichtstoff": {
+            "en": "Wood or laminate",
+            "tr": "Ahşap veya laminat",
+            "es": "Madera o laminado"},
+        "Spüle und Armatur": {
+            "en": "Sink and tap",
+            "tr": "Evye ve batarya",
+            "es": "Fregadero y grifo"},
+        "Nur die Armatur": {
+            "en": "Tap only",
+            "tr": "Yalnızca batarya",
+            "es": "Solo el grifo"},
+        "Nichts, der Kunde stellt alles bei": {
+            "en": "Nothing, the customer supplies everything",
+            "tr": "Hiçbiri, müşteri temin eder",
+            "es": "Nada, el cliente lo aporta todo"},
+        "Die Armatur": {
+            "en": "The tap",
+            "tr": "Bataryayı",
+            "es": "El grifo"},
+        "Hochglanzfolie": {
+            "en": "High-gloss foil",
+            "tr": "Parlak folyo",
+            "es": "Lámina de alto brillo"},
+        "Keramik": {
+            "en": "Ceramic",
+            "tr": "Seramik",
+            "es": "Cerámica"},
+        "Nur Aufmaß": {
+            "en": "Measuring only",
+            "tr": "Yalnızca ölçü",
+            "es": "Solo medición"},
+        "Aufmaß und Planung mit Zeichnung": {
+            "en": "Measuring and planning with drawing",
+            "tr": "Ölçü ve çizimli planlama",
+            "es": "Medición y planificación con plano"},
+        "Zeile": {
+            "en": "Single run",
+            "tr": "Tek sıra",
+            "es": "En línea"},
+        "L-Form oder zwei Zeilen": {
+            "en": "L-shape or two runs",
+            "tr": "L şekli veya iki sıra",
+            "es": "En L o dos líneas"},
+        "U-Form oder Insel": {
+            "en": "U-shape or island",
+            "tr": "U şekli veya ada",
+            "es": "En U o con isla"},
+        "Spannrahmen für Fenster": {
+            "en": "Clip-in frame for windows",
+            "tr": "Pencere için geçmeli çerçeve",
+            "es": "Marco a presión para ventanas"},
+        "Rollo oder Plissee": {
+            "en": "Roller or pleated screen",
+            "tr": "Stor veya plise",
+            "es": "Enrollable o plisado"},
+        "Schieberahmen für Terrassentüren": {
+            "en": "Sliding frame for patio doors",
+            "tr": "Teras kapısı için sürgülü çerçeve",
+            "es": "Marco corredero para puertas de terraza"},
+        "Abdeckung für Lichtschacht": {
+            "en": "Light-well cover",
+            "tr": "Işık kuyusu örtüsü",
+            "es": "Cubierta para patio de luz"},
+        "Fiberglas": {
+            "en": "Fibreglass",
+            "tr": "Fiberglas",
+            "es": "Fibra de vidrio"},
+        "Pollenschutz": {
+            "en": "Pollen protection",
+            "tr": "Polen koruması",
+            "es": "Protección antipolen"},
+        "Verstärkt, für Katzen": {
+            "en": "Reinforced, for cats",
+            "tr": "Güçlendirilmiş, kediler için",
+            "es": "Reforzada, para gatos"},
+        "Plissee": {
+            "en": "Pleated blind",
+            "tr": "Plise perde",
+            "es": "Plisado"},
+        "Rollo": {
+            "en": "Roller blind",
+            "tr": "Stor perde",
+            "es": "Estor"},
+        "Jalousie": {
+            "en": "Venetian blind",
+            "tr": "Jaluzi",
+            "es": "Veneciana"},
+        "Lamellenvorhang": {
+            "en": "Vertical blind",
+            "tr": "Dikey perde",
+            "es": "Cortina de lamas"},
+        "Größer oder Balkontür": {
+            "en": "Larger or balcony door",
+            "tr": "Daha büyük veya balkon kapısı",
+            "es": "Más grande o puerta de balcón"},
+        "Ohne Bohren, geklemmt": {
+            "en": "No drilling, clamped",
+            "tr": "Delmeden, kıskaçlı",
+            "es": "Sin taladrar, con pinza"},
+        "Geschraubt": {
+            "en": "Screwed",
+            "tr": "Vidalı",
+            "es": "Atornillado"},
+        "Liefert der Betrieb": {
+            "en": "Supplied by the business",
+            "tr": "Firma temin eder",
+            "es": "Lo suministra la empresa"},
+        "Stellt der Kunde bei": {
+            "en": "Supplied by the customer",
+            "tr": "Müşteri temin eder",
+            "es": "Lo aporta el cliente"},
+        "Lässt sich nicht öffnen oder schließen (Getriebe)": {
+            "en": "Does not open or close (gear)",
+            "tr": "Açılıp kapanmıyor (mekanizma)",
+            "es": "No abre o no cierra (mecanismo)"},
+        "Hängt oder schleift": {
+            "en": "Sags or rubs",
+            "tr": "Sarkıyor veya sürtüyor",
+            "es": "Está caída o roza"},
+        "Griff locker oder defekt": {
+            "en": "Handle loose or broken",
+            "tr": "Kol gevşek veya bozuk",
+            "es": "Manilla floja o rota"},
+        "Es zieht, Dichtung spröde": {
+            "en": "Draughty, seal brittle",
+            "tr": "Hava sızıyor, conta sertleşmiş",
+            "es": "Entra aire, junta reseca"},
+        "Holz morsch": {
+            "en": "Rotten wood",
+            "tr": "Ahşap çürük",
+            "es": "Madera podrida"},
+        "Dreh-Kipp-Tür, einflügelig": {
+            "en": "Tilt-and-turn door, one leaf",
+            "tr": "Tek kanatlı vasistaslı kapı",
+            "es": "Puerta oscilobatiente de una hoja"},
+        "Dreh-Kipp-Tür, zweiflügelig": {
+            "en": "Tilt-and-turn door, two leaves",
+            "tr": "Çift kanatlı vasistaslı kapı",
+            "es": "Puerta oscilobatiente de dos hojas"},
+        "Parallel-Schiebe-Kipp-Tür (PSK)": {
+            "en": "Tilt-and-slide door (PSK)",
+            "tr": "Paralel sürme vasistaslı kapı (PSK)",
+            "es": "Puerta osciloparalela (PSK)"},
+        "Ausbauen und entsorgen": {
+            "en": "Remove and dispose of",
+            "tr": "Sökme ve atma",
+            "es": "Retirar y desechar"},
+        "Ist schon ausgebaut": {
+            "en": "Already removed",
+            "tr": "Zaten söküldü",
+            "es": "Ya está retirada"},
+        "Abschleifen und neu lackieren": {
+            "en": "Sand down and repaint",
+            "tr": "Zımparalama ve yeniden boyama",
+            "es": "Lijar y volver a pintar"},
+        "Lamellen verbogen oder gebrochen": {
+            "en": "Slats bent or broken",
+            "tr": "Lameller eğik veya kırık",
+            "es": "Lamas dobladas o rotas"},
+        "Aufzugsband an Raffstore oder Jalousie gerissen": {
+            "en": "Lifting tape on the blind torn",
+            "tr": "Jaluzi çekme bandı kopmuş",
+            "es": "Cinta de elevación de la veneciana rota"},
+        "Kurbel oder Getriebe defekt": {
+            "en": "Crank or gear defective",
+            "tr": "Krank veya dişli bozuk",
+            "es": "Manivela o mecanismo averiado"},
+        "Deckel innen gut erreichbar": {
+            "en": "Cover easy to reach from inside",
+            "tr": "Kapağa içeriden kolay erişim",
+            "es": "Tapa interior accesible"},
+        "Verbaut oder nur von außen": {
+            "en": "Blocked or only from outside",
+            "tr": "Kapalı veya yalnızca dışarıdan",
+            "es": "Tapado o solo desde fuera"},
+        "Fenster, bis etwa 1,5 m²": {
+            "en": "Window, up to about 1.5 m²",
+            "tr": "Pencere, yaklaşık 1,5 m²'ye kadar",
+            "es": "Ventana, hasta unos 1,5 m²"},
+        "Balkontür oder Auslage, bis etwa 4 m²": {
+            "en": "Balcony door or shop window, up to about 4 m²",
+            "tr": "Balkon kapısı veya vitrin, yaklaşık 4 m²'ye kadar",
+            "es": "Puerta de balcón o escaparate, hasta unos 4 m²"},
+        "Feste Glaswand (Walk-in)": {
+            "en": "Fixed glass panel (walk-in)",
+            "tr": "Sabit cam duvar (walk-in)",
+            "es": "Panel fijo de vidrio (walk-in)"},
+        "Nische mit Drehtür": {
+            "en": "Recess with hinged door",
+            "tr": "Menteşeli kapılı niş",
+            "es": "Hueco con puerta abatible"},
+        "Eckdusche mit Tür": {
+            "en": "Corner shower with door",
+            "tr": "Kapılı köşe duş",
+            "es": "Ducha de esquina con puerta"},
+        "Spiegel": {
+            "en": "Mirror",
+            "tr": "Ayna",
+            "es": "Espejo"},
+        "Glasplatte aus Sicherheitsglas (ESG)": {
+            "en": "Toughened safety glass panel",
+            "tr": "Temperli cam plaka",
+            "es": "Placa de vidrio templado"},
+        "Ablage oder Tischplatte aus Glas": {
+            "en": "Glass shelf or table top",
+            "tr": "Cam raf veya masa tablası",
+            "es": "Estante o tablero de vidrio"},
+        "Liefern und montieren": {
+            "en": "Supply and fit",
+            "tr": "Teslimat ve montaj",
+            "es": "Suministrar y montar"},
+        "Herausnehmbare Sitzfläche": {
+            "en": "Removable seat pad",
+            "tr": "Çıkarılabilir oturak",
+            "es": "Asiento extraíble"},
+        "Fest gepolsterter Sitz": {
+            "en": "Fixed upholstered seat",
+            "tr": "Sabit döşemeli oturak",
+            "es": "Asiento tapizado fijo"},
+        "Sitz und Rückenlehne": {
+            "en": "Seat and backrest",
+            "tr": "Oturak ve sırtlık",
+            "es": "Asiento y respaldo"},
+        "Kunstleder": {
+            "en": "Artificial leather",
+            "tr": "Suni deri",
+            "es": "Polipiel"},
+        "Stoff stellt der Kunde bei": {
+            "en": "Customer supplies the fabric",
+            "tr": "Kumaşı müşteri temin eder",
+            "es": "El cliente aporta la tela"},
+        "In der Werkstatt, Kunde bringt und holt": {
+            "en": "In the workshop, customer brings and collects",
+            "tr": "Atölyede, müşteri getirir ve alır",
+            "es": "En el taller, el cliente lo trae y lo recoge"},
+        "Fest gepolstert": {
+            "en": "Fixed upholstery",
+            "tr": "Sabit döşemeli",
+            "es": "Tapizado fijo"},
+        "Mit losen Kissen": {
+            "en": "With loose cushions",
+            "tr": "Ayrı minderli",
+            "es": "Con cojines sueltos"},
+        "Großer Ohrensessel": {
+            "en": "Large wing chair",
+            "tr": "Büyük berjer",
+            "es": "Sillón orejero grande"},
+        "Sitzkissen, etwa 50 × 50 cm": {
+            "en": "Seat cushion, about 50 × 50 cm",
+            "tr": "Minder, yaklaşık 50 × 50 cm",
+            "es": "Cojín de asiento, unos 50 × 50 cm"},
+        "Bankauflage, bis etwa 150 cm": {
+            "en": "Bench pad, up to about 150 cm",
+            "tr": "Bank minderi, yaklaşık 150 cm'ye kadar",
+            "es": "Cojín de banco, hasta unos 150 cm"},
+        "Paletten- oder Loungepolster": {
+            "en": "Pallet or lounge cushion",
+            "tr": "Palet veya bahçe koltuğu minderi",
+            "es": "Cojín para palés o lounge"},
+        "Lose Kissen": {
+            "en": "Loose cushions",
+            "tr": "Ayrı minderler",
+            "es": "Cojines sueltos"},
+        "Naht offen": {
+            "en": "Open seam",
+            "tr": "Dikiş açılmış",
+            "es": "Costura abierta"},
+        "Loch oder Riss im Bezug": {
+            "en": "Hole or tear in the cover",
+            "tr": "Kaplamada delik veya yırtık",
+            "es": "Agujero o rotura en la tapicería"},
+        "Feder oder Gurt gerissen": {
+            "en": "Spring or strap broken",
+            "tr": "Yay veya kayış kopmuş",
+            "es": "Muelle o cincha rotos"},
+        "Gestell locker oder gebrochen": {
+            "en": "Frame loose or broken",
+            "tr": "İskelet gevşek veya kırık",
+            "es": "Estructura floja o rota"},
+        "Einfacher Stoff oder Gardine": {
+            "en": "Simple fabric or net curtain",
+            "tr": "Sade kumaş veya tül",
+            "es": "Tela sencilla o visillo"},
+        "Samt, Leinen oder Seide": {
+            "en": "Velvet, linen or silk",
+            "tr": "Kadife, keten veya ipek",
+            "es": "Terciopelo, lino o seda"},
+        "Verdunkelung": {
+            "en": "Blackout",
+            "tr": "Karartma",
+            "es": "Opaca"},
+        "Neu montieren": {
+            "en": "Fit new",
+            "tr": "Yeni montaj",
+            "es": "Montar nueva"},
+    },
+    "QUOTE_LINES": {
+        "Türblatt, Zarge, Bänder und Drückergarnitur": {
+            "en": "Door leaf, frame, hinges and handle set",
+            "tr": "Kapı kanadı, kasa, menteşe ve kol takımı",
+            "es": "Hoja, marco, bisagras y juego de manillas"},
+        "Schiebetür statt Drehtüren": {
+            "en": "Sliding door instead of hinged doors",
+            "tr": "Menteşeli yerine sürgülü kapak",
+            "es": "Puerta corredera en lugar de abatibles"},
+        "Schublade mit Vollauszug": {
+            "en": "Full-extension drawer",
+            "tr": "Tam açılır çekmece",
+            "es": "Cajón de extracción total"},
+        "LED-Beleuchtung im Schrank": {
+            "en": "LED lighting in the wardrobe",
+            "tr": "Dolap içi LED aydınlatma",
+            "es": "Iluminación LED en el armario"},
+        "Öffnung sichern (Notverglasung)": {
+            "en": "Secure the opening (emergency boarding)",
+            "tr": "Açıklığı kapatma (acil kapatma)",
+            "es": "Asegurar el hueco (cierre de urgencia)"},
+        "Zweite Anfahrt zum Einbau der Scheibe (Werktag)": {
+            "en": "Second visit to fit the pane (working day)",
+            "tr": "Cam montajı için ikinci geliş (iş günü)",
+            "es": "Segunda visita para colocar el cristal (día laborable)"},
+        "Schaumstoff, Vlies und Gurte": {
+            "en": "Foam, fleece and straps",
+            "tr": "Sünger, elyaf ve kayış",
+            "es": "Espuma, guata y cinchas"},
+        "Scharnier tauschen, Türe einstellen": {
+            "en": "Replace hinge, adjust door",
+            "tr": "Menteşe değişimi, kapak ayarı",
+            "es": "Cambiar bisagra, ajustar puerta"},
+        "Schublade richten, Auszug tauschen": {
+            "en": "Repair drawer, replace runner",
+            "tr": "Çekmece onarımı, ray değişimi",
+            "es": "Arreglar cajón, cambiar guía"},
+        "Laufwerk tauschen, Schiebetür einstellen": {
+            "en": "Replace running gear, adjust sliding door",
+            "tr": "Mekanizma değişimi, sürgülü kapak ayarı",
+            "es": "Cambiar mecanismo, ajustar corredera"},
+        "Verbindung lösen, leimen und pressen": {
+            "en": "Open joint, glue and clamp",
+            "tr": "Birleşimi açma, yapıştırma ve sıkma",
+            "es": "Abrir la unión, encolar y prensar"},
+        "Kratzer oder Macke ausbessern": {
+            "en": "Touch up scratch or dent",
+            "tr": "Çizik veya darbe onarımı",
+            "es": "Retocar arañazo o golpe"},
+        "Bänder und Schließblech einstellen": {
+            "en": "Adjust hinges and strike plate",
+            "tr": "Menteşe ve karşılık ayarı",
+            "es": "Ajustar bisagras y cerradero"},
+        "Türblatt aushängen, kürzen und wieder einhängen": {
+            "en": "Take off door leaf, shorten and rehang",
+            "tr": "Kanadı sökme, kısaltma ve takma",
+            "es": "Descolgar la hoja, recortar y colgar"},
+        "Schloss und Drückergarnitur tauschen": {
+            "en": "Replace lock and handle set",
+            "tr": "Kilit ve kol takımı değişimi",
+            "es": "Cambiar cerradura y manillas"},
+        "Schadstelle spachteln, schleifen und lackieren": {
+            "en": "Fill, sand and paint the damaged spot",
+            "tr": "Hasarlı yeri macunlama, zımparalama ve boyama",
+            "es": "Emplastecer, lijar y pintar el daño"},
+        "Türdichtung einziehen": {
+            "en": "Fit door seal",
+            "tr": "Kapı contası takma",
+            "es": "Colocar junta de puerta"},
+        "Türblatt mit Bändern und Drückergarnitur": {
+            "en": "Door leaf with hinges and handle set",
+            "tr": "Menteşe ve kol takımlı kapı kanadı",
+            "es": "Hoja con bisagras y manillas"},
+        "Altes Blatt aushängen, neues einpassen, einhängen, einstellen": {
+            "en": "Take off old leaf, fit, hang and adjust the new one",
+            "tr": "Eski kanadı sökme, yenisini uydurma, takma, ayarlama",
+            "es": "Descolgar la hoja vieja, encajar, colgar y ajustar la nueva"},
+        "Entsorgung Türblatt": {
+            "en": "Disposal of door leaf",
+            "tr": "Kapı kanadı atımı",
+            "es": "Eliminación de la hoja"},
+        "Entsorgung alte Tür": {
+            "en": "Disposal of old door",
+            "tr": "Eski kapı atımı",
+            "es": "Eliminación de la puerta vieja"},
+        "Einbaukasten setzen und ausrichten": {
+            "en": "Set and align the cassette",
+            "tr": "Gömme kaseti yerleştirme ve hizalama",
+            "es": "Colocar y nivelar el cajón empotrado"},
+        "Schiebetürblatt aus Holz oder Glas mit Griff": {
+            "en": "Sliding door leaf in wood or glass with handle",
+            "tr": "Ahşap veya cam sürgülü kanat, kulplu",
+            "es": "Hoja corredera de madera o vidrio con tirador"},
+        "Laufschiene mit Beschlag und Bodenführung": {
+            "en": "Track with fittings and floor guide",
+            "tr": "Ray, donanım ve zemin kılavuzu",
+            "es": "Riel con herrajes y guía de suelo"},
+        "Schiene montieren, Tür einhängen und einstellen": {
+            "en": "Fit track, hang and adjust door",
+            "tr": "Ray montajı, kapıyı takma ve ayarlama",
+            "es": "Montar riel, colgar y ajustar puerta"},
+        "Softclose einbauen": {
+            "en": "Fit soft close",
+            "tr": "Soft close montajı",
+            "es": "Montar cierre amortiguado"},
+        "Holz, Platten und Beschläge": {
+            "en": "Wood, boards and fittings",
+            "tr": "Ahşap, levha ve donanım",
+            "es": "Madera, tableros y herrajes"},
+        "Oberfläche ölen oder lackieren": {
+            "en": "Oil or varnish the surface",
+            "tr": "Yüzeyi yağlama veya vernikleme",
+            "es": "Aceitar o barnizar la superficie"},
+        "Liefern und aufstellen": {
+            "en": "Deliver and set up",
+            "tr": "Teslimat ve kurulum",
+            "es": "Entregar y colocar"},
+        "Korpusse, Fronten und Beschläge": {
+            "en": "Carcasses, fronts and fittings",
+            "tr": "Gövde, kapak ve donanım",
+            "es": "Cuerpos, frentes y herrajes"},
+        "Schränke montieren und ausrichten": {
+            "en": "Fit and align cabinets",
+            "tr": "Dolap montajı ve hizalama",
+            "es": "Montar y nivelar armarios"},
+        "Elektrogerät einbauen": {
+            "en": "Fit appliance",
+            "tr": "Cihaz montajı",
+            "es": "Instalar electrodoméstico"},
+        "In mehreren Gängen abschleifen": {
+            "en": "Sand in several passes",
+            "tr": "Birkaç kademede zımparalama",
+            "es": "Lijar en varias pasadas"},
+        "Schadstelle auskitten und schleifen": {
+            "en": "Fill and sand damaged spot",
+            "tr": "Hasarı doldurma ve zımparalama",
+            "es": "Rellenar y lijar el daño"},
+        "Beizen": {
+            "en": "Stain",
+            "tr": "Renklendirme",
+            "es": "Teñir"},
+        "Zweimal ölen und polieren": {
+            "en": "Oil twice and polish",
+            "tr": "İki kat yağlama ve parlatma",
+            "es": "Dos manos de aceite y pulido"},
+        "Grundieren und zweimal lackieren": {
+            "en": "Prime and varnish twice",
+            "tr": "Astar ve iki kat vernik",
+            "es": "Imprimar y dos manos de barniz"},
+        "Alte Treppe abbauen": {
+            "en": "Dismantle old staircase",
+            "tr": "Eski merdiveni sökme",
+            "es": "Desmontar la escalera vieja"},
+        "Wangen und Trittstufen aus Massivholz": {
+            "en": "Stringers and treads in solid wood",
+            "tr": "Masif ahşap limonluk ve basamaklar",
+            "es": "Zancas y peldaños de madera maciza"},
+        "Zuschnitt, Fertigung und Oberfläche in der Werkstatt": {
+            "en": "Cutting, making and finishing in the workshop",
+            "tr": "Atölyede kesim, imalat ve yüzey işlemi",
+            "es": "Corte, fabricación y acabado en el taller"},
+        "Treppe montieren und befestigen": {
+            "en": "Fit and fix the staircase",
+            "tr": "Merdiven montajı ve sabitleme",
+            "es": "Montar y fijar la escalera"},
+        "Setzstufe einbauen": {
+            "en": "Fit riser",
+            "tr": "Rıht montajı",
+            "es": "Montar contrahuella"},
+        "Holzgeländer mit Handlauf montieren": {
+            "en": "Fit wooden railing with handrail",
+            "tr": "Küpeşteli ahşap korkuluk montajı",
+            "es": "Montar barandilla de madera con pasamanos"},
+        "Massivholzstufe zuschneiden und aufsetzen": {
+            "en": "Cut and fit solid wood tread",
+            "tr": "Masif basamak kesimi ve montajı",
+            "es": "Cortar y colocar peldaño macizo"},
+        "Alte Fensterbank ausbauen und entsorgen": {
+            "en": "Remove and dispose of old window sill",
+            "tr": "Eski denizliği sökme ve atma",
+            "es": "Retirar y desechar la repisa vieja"},
+        "Fensterbank geölt oder lackiert": {
+            "en": "Window sill, oiled or varnished",
+            "tr": "Yağlı veya vernikli denizlik",
+            "es": "Repisa aceitada o barnizada"},
+        "Zuschneiden, einpassen, befestigen, Fugen schließen": {
+            "en": "Cut, fit, fix, close joints",
+            "tr": "Kesme, uydurma, sabitleme, derz kapatma",
+            "es": "Cortar, encajar, fijar, sellar juntas"},
+        "Neues Gerät einbauen, anschließen und prüfen": {
+            "en": "Fit, connect and test the new appliance",
+            "tr": "Yeni cihazı takma, bağlama ve deneme",
+            "es": "Instalar, conectar y probar el aparato nuevo"},
+        "Ausschnitt vergrößern und Kante versiegeln": {
+            "en": "Enlarge cut-out and seal edge",
+            "tr": "Kesimi büyütme ve kenarı yalıtma",
+            "es": "Ampliar el hueco y sellar el canto"},
+        "Möbelfront umbauen und ausrichten": {
+            "en": "Move and align cabinet front",
+            "tr": "Mobilya kapağını aktarma ve hizalama",
+            "es": "Cambiar y alinear el frente"},
+        "Altgerät abtransportieren": {
+            "en": "Take away old appliance",
+            "tr": "Eski cihazı götürme",
+            "es": "Retirar el aparato viejo"},
+        "Küche abbauen und verpacken": {
+            "en": "Dismantle and pack the kitchen",
+            "tr": "Mutfağı sökme ve paketleme",
+            "es": "Desmontar y embalar la cocina"},
+        "Transport mit zwei Personen": {
+            "en": "Transport with two people",
+            "tr": "İki kişiyle taşıma",
+            "es": "Transporte con dos personas"},
+        "Schränke aufbauen, ausrichten und befestigen": {
+            "en": "Assemble, align and fix cabinets",
+            "tr": "Dolapları kurma, hizalama ve sabitleme",
+            "es": "Montar, nivelar y fijar armarios"},
+        "Arbeitsplatte anpassen und montieren": {
+            "en": "Adapt and fit worktop",
+            "tr": "Tezgâhı uyarlama ve montaj",
+            "es": "Adaptar y montar la encimera"},
+        "Arbeitsplatte Schichtstoff": {
+            "en": "Laminate worktop",
+            "tr": "Laminat tezgâh",
+            "es": "Encimera de laminado"},
+        "Alte Fliesen entfernen und entsorgen": {
+            "en": "Remove and dispose of old tiles",
+            "tr": "Eski fayansları sökme ve atma",
+            "es": "Retirar y desechar azulejos viejos"},
+        "Rückwand nach Maß": {
+            "en": "Splashback made to measure",
+            "tr": "Ölçüye göre panel",
+            "es": "Panel a medida"},
+        "Ausschnitt für eine Steckdose": {
+            "en": "Cut-out for one socket",
+            "tr": "Bir priz için kesim",
+            "es": "Hueco para un enchufe"},
+        "Rückwand montieren und Fugen schließen": {
+            "en": "Fit splashback and close joints",
+            "tr": "Panel montajı ve derz kapatma",
+            "es": "Montar panel y sellar juntas"},
+        "Alte Spüle und Armatur ausbauen": {
+            "en": "Remove old sink and tap",
+            "tr": "Eski evye ve bataryayı sökme",
+            "es": "Retirar fregadero y grifo viejos"},
+        "Spüle einsetzen, Armatur und Siphon anschließen, prüfen": {
+            "en": "Fit sink, connect tap and trap, test",
+            "tr": "Evye montajı, batarya ve sifon bağlantısı, deneme",
+            "es": "Colocar fregadero, conectar grifo y sifón, probar"},
+        "Armatur tauschen und prüfen": {
+            "en": "Replace and test tap",
+            "tr": "Batarya değişimi ve deneme",
+            "es": "Cambiar y probar el grifo"},
+        "Einbauspüle mit Ablauf": {
+            "en": "Built-in sink with waste",
+            "tr": "Giderli ankastre evye",
+            "es": "Fregadero empotrado con desagüe"},
+        "Türe oder Schublade einstellen": {
+            "en": "Adjust door or drawer",
+            "tr": "Kapak veya çekmece ayarı",
+            "es": "Ajustar puerta o cajón"},
+        "Scharnier tauschen": {
+            "en": "Replace hinge",
+            "tr": "Menteşe değişimi",
+            "es": "Cambiar bisagra"},
+        "Auszug tauschen": {
+            "en": "Replace runner",
+            "tr": "Ray değişimi",
+            "es": "Cambiar guía"},
+        "Klappenbeschlag tauschen": {
+            "en": "Replace lift-up fitting",
+            "tr": "Kapak mekanizması değişimi",
+            "es": "Cambiar herraje abatible"},
+        "Sockelleiste zuschneiden und montieren": {
+            "en": "Cut and fit plinth",
+            "tr": "Süpürgelik kesimi ve montajı",
+            "es": "Cortar y montar zócalo"},
+        "Alte Fuge entfernen, neu verfugen": {
+            "en": "Remove old joint, reseal",
+            "tr": "Eski derzi sökme, yeniden doldurma",
+            "es": "Retirar junta vieja y sellar de nuevo"},
+        "Alte Front abnehmen, neue montieren und einstellen": {
+            "en": "Take off old front, fit and adjust new one",
+            "tr": "Eski kapağı sökme, yenisini takma ve ayarlama",
+            "es": "Quitar frente viejo, montar y ajustar el nuevo"},
+        "Alte Platte ausbauen, neue zuschneiden und montieren": {
+            "en": "Remove old worktop, cut and fit new one",
+            "tr": "Eski tezgâhı sökme, yenisini kesme ve takma",
+            "es": "Retirar encimera vieja, cortar y montar la nueva"},
+        "Ausschnitt herstellen, Gerät wieder einsetzen": {
+            "en": "Make cut-out, refit appliance",
+            "tr": "Kesim açma, cihazı yeniden takma",
+            "es": "Hacer hueco y recolocar el aparato"},
+        "Arbeitsplatte nach Schablone": {
+            "en": "Worktop cut to template",
+            "tr": "Şablona göre tezgâh",
+            "es": "Encimera según plantilla"},
+        "Ausschnitt mit bearbeiteter Kante": {
+            "en": "Cut-out with finished edge",
+            "tr": "Kenarı işlenmiş kesim",
+            "es": "Hueco con canto trabajado"},
+        "Platte mit zwei Personen einbauen und verfugen": {
+            "en": "Fit worktop with two people and seal",
+            "tr": "İki kişiyle tezgâh montajı ve derz",
+            "es": "Montar encimera entre dos personas y sellar"},
+        "Raum, Anschlüsse und Fenster aufmessen": {
+            "en": "Measure room, connections and windows",
+            "tr": "Oda, bağlantı ve pencere ölçümü",
+            "es": "Medir estancia, conexiones y ventanas"},
+        "Küche planen und Zeichnung erstellen": {
+            "en": "Plan kitchen and make drawing",
+            "tr": "Mutfak planlama ve çizim",
+            "es": "Planificar la cocina y hacer el plano"},
+        "Rahmen nach Maß mit Gewebe": {
+            "en": "Made-to-measure frame with mesh",
+            "tr": "Ölçüye göre tüllü çerçeve",
+            "es": "Marco a medida con malla"},
+        "Aufmessen, einsetzen und einstellen": {
+            "en": "Measure, fit and adjust",
+            "tr": "Ölçme, takma ve ayarlama",
+            "es": "Medir, colocar y ajustar"},
+        "Sonnenschutz nach Maß": {
+            "en": "Blind made to measure",
+            "tr": "Ölçüye göre güneşlik",
+            "es": "Protección solar a medida"},
+        "Aufmessen, montieren und einstellen": {
+            "en": "Measure, mount and adjust",
+            "tr": "Ölçme, montaj ve ayar",
+            "es": "Medir, montar y ajustar"},
+        "Akku-Motor einbauen und einlernen": {
+            "en": "Fit and program battery motor",
+            "tr": "Akülü motor montajı ve programlama",
+            "es": "Montar y programar motor a batería"},
+        "Flügel aushängen, Getriebe tauschen und einstellen": {
+            "en": "Take off sash, replace gear and adjust",
+            "tr": "Kanadı sökme, mekanizma değişimi ve ayar",
+            "es": "Descolgar hoja, cambiar mecanismo y ajustar"},
+        "Flügel einstellen und Beschlag schmieren": {
+            "en": "Adjust sash and lubricate hardware",
+            "tr": "Kanat ayarı ve donanım yağlama",
+            "es": "Ajustar hoja y engrasar herraje"},
+        "Fenstergriff tauschen": {
+            "en": "Replace window handle",
+            "tr": "Pencere kolu değişimi",
+            "es": "Cambiar manilla de ventana"},
+        "Morsches Holz ausfräsen und ergänzen": {
+            "en": "Cut out rotten wood and fill in",
+            "tr": "Çürük ahşabı frezeleme ve tamamlama",
+            "es": "Fresar madera podrida y reponer"},
+        "Alte Tür samt Rahmen ausbauen": {
+            "en": "Remove old door with frame",
+            "tr": "Eski kapıyı çerçevesiyle sökme",
+            "es": "Retirar puerta vieja con marco"},
+        "Balkontür mit 3-fach-Verglasung": {
+            "en": "Balcony door with triple glazing",
+            "tr": "Üç camlı balkon kapısı",
+            "es": "Puerta de balcón con triple vidrio"},
+        "Tür setzen, befestigen, abdichten (RAL), einstellen": {
+            "en": "Set, fix, seal (RAL) and adjust door",
+            "tr": "Kapıyı yerleştirme, sabitleme, yalıtma (RAL), ayar",
+            "es": "Colocar, fijar, sellar (RAL) y ajustar puerta"},
+        "Barrierearme Schwelle einbauen und abdichten": {
+            "en": "Fit and seal step-free threshold",
+            "tr": "Engelsiz eşik montajı ve yalıtımı",
+            "es": "Montar y sellar umbral accesible"},
+        "Flügel gangbar machen, Beschläge einstellen": {
+            "en": "Free the sashes, adjust hardware",
+            "tr": "Kanatları çalışır hale getirme, donanım ayarı",
+            "es": "Hacer funcionar las hojas, ajustar herrajes"},
+        "Dichtung einfräsen": {
+            "en": "Rout in a seal",
+            "tr": "Frezeyle conta açma",
+            "es": "Fresar y colocar junta"},
+        "Isolierglas in die inneren Flügel einsetzen": {
+            "en": "Fit insulating glass in inner sashes",
+            "tr": "İç kanatlara ısıcam takma",
+            "es": "Colocar vidrio aislante en hojas interiores"},
+        "Kitt entfernen und neu verkitten": {
+            "en": "Remove putty and re-putty",
+            "tr": "Macunu sökme ve yenileme",
+            "es": "Retirar masilla y enmasillar de nuevo"},
+        "Morsche Stellen ausfräsen und ergänzen": {
+            "en": "Cut out rotten spots and fill in",
+            "tr": "Çürük yerleri frezeleme ve tamamlama",
+            "es": "Fresar zonas podridas y reponer"},
+        "Abschleifen, grundieren und zweimal lackieren": {
+            "en": "Sand, prime and paint twice",
+            "tr": "Zımpara, astar ve iki kat boya",
+            "es": "Lijar, imprimar y dos manos de esmalte"},
+        "Rollladengurt tauschen": {
+            "en": "Replace shutter strap",
+            "tr": "Panjur kayışı değişimi",
+            "es": "Cambiar cinta de persiana"},
+        "Motor tauschen, Endlagen einstellen": {
+            "en": "Replace motor, set end positions",
+            "tr": "Motor değişimi, son konum ayarı",
+            "es": "Cambiar motor, ajustar finales de carrera"},
+        "Lamellen tauschen": {
+            "en": "Replace slats",
+            "tr": "Lamel değişimi",
+            "es": "Cambiar lamas"},
+        "Aufzugsbänder tauschen und einstellen": {
+            "en": "Replace and adjust lifting tapes",
+            "tr": "Çekme bandı değişimi ve ayarı",
+            "es": "Cambiar y ajustar cintas de elevación"},
+        "Kurbelgetriebe tauschen": {
+            "en": "Replace crank gear",
+            "tr": "Krank dişlisi değişimi",
+            "es": "Cambiar mecanismo de manivela"},
+        "Glasreste entfernen und mitnehmen": {
+            "en": "Remove and take away broken glass",
+            "tr": "Cam kırıklarını toplama ve götürme",
+            "es": "Retirar y llevarse restos de vidrio"},
+        "Öffnung mit Platte schließen und abdichten": {
+            "en": "Close opening with board and seal",
+            "tr": "Açıklığı levhayla kapatma ve yalıtma",
+            "es": "Cerrar hueco con tablero y sellar"},
+        "Alte Duschwand abbauen und entsorgen": {
+            "en": "Dismantle and dispose of old shower screen",
+            "tr": "Eski duş duvarını sökme ve atma",
+            "es": "Desmontar y desechar mampara vieja"},
+        "ESG nach Maß mit Profilen und Beschlägen": {
+            "en": "Toughened glass to size with profiles and fittings",
+            "tr": "Ölçüye göre temperli cam, profil ve donanım",
+            "es": "Vidrio templado a medida con perfiles y herrajes"},
+        "Beschichtung gegen Kalk": {
+            "en": "Coating against limescale",
+            "tr": "Kirece karşı kaplama",
+            "es": "Tratamiento antical"},
+        "Glas montieren, ausrichten und abdichten": {
+            "en": "Fit, align and seal glass",
+            "tr": "Cam montajı, hizalama ve yalıtım",
+            "es": "Montar, nivelar y sellar vidrio"},
+        "Zuschnitt nach Maß mit geschliffener Kante": {
+            "en": "Cut to size with polished edge",
+            "tr": "Ölçüye göre kesim, rodajlı kenar",
+            "es": "Corte a medida con canto pulido"},
+        "Kleben oder mit Haltern befestigen": {
+            "en": "Glue or fix with brackets",
+            "tr": "Yapıştırma veya tutucuyla sabitleme",
+            "es": "Pegar o fijar con soportes"},
+        "Alten Bezug abnehmen, neu beziehen": {
+            "en": "Remove old cover, re-cover",
+            "tr": "Eski kaplamayı sökme, yeniden kaplama",
+            "es": "Quitar tapizado viejo, retapizar"},
+        "Schaumstoff und Vlies erneuern": {
+            "en": "Renew foam and fleece",
+            "tr": "Sünger ve elyaf yenileme",
+            "es": "Renovar espuma y guata"},
+        "Alten Bezug abnehmen, zuschneiden, nähen und neu beziehen": {
+            "en": "Remove old cover, cut, sew and re-cover",
+            "tr": "Eski kaplamayı sökme, kesim, dikim ve kaplama",
+            "es": "Quitar tapizado viejo, cortar, coser y retapizar"},
+        "Federn oder Gurte erneuern": {
+            "en": "Renew springs or straps",
+            "tr": "Yay veya kayış yenileme",
+            "es": "Renovar muelles o cinchas"},
+        "Schaumstoff nach Maß": {
+            "en": "Foam cut to size",
+            "tr": "Ölçüye göre sünger",
+            "es": "Espuma a medida"},
+        "Zuschneiden, nähen und beziehen": {
+            "en": "Cut, sew and cover",
+            "tr": "Kesim, dikim ve kaplama",
+            "es": "Cortar, coser y tapizar"},
+        "Reißverschluss einnähen": {
+            "en": "Sew in zip",
+            "tr": "Fermuar dikimi",
+            "es": "Coser cremallera"},
+        "Öffnen, Füllung erneuern und schließen": {
+            "en": "Open, renew filling and close",
+            "tr": "Açma, dolgu yenileme ve kapatma",
+            "es": "Abrir, renovar relleno y cerrar"},
+        "Bezug reinigen": {
+            "en": "Clean cover",
+            "tr": "Kaplama temizliği",
+            "es": "Limpiar tapicería"},
+        "Naht schließen": {
+            "en": "Close seam",
+            "tr": "Dikişi kapatma",
+            "es": "Cerrar costura"},
+        "Stück einsetzen oder hinterkleben": {
+            "en": "Insert or back-glue a patch",
+            "tr": "Parça ekleme veya arkadan yapıştırma",
+            "es": "Insertar o pegar un parche"},
+        "Feder oder Gurt erneuern": {
+            "en": "Renew spring or strap",
+            "tr": "Yay veya kayış yenileme",
+            "es": "Renovar muelle o cincha"},
+        "Gestell leimen und verstärken": {
+            "en": "Glue and reinforce frame",
+            "tr": "İskeleti yapıştırma ve güçlendirme",
+            "es": "Encolar y reforzar estructura"},
+        "Vorhangstoff": {
+            "en": "Curtain fabric",
+            "tr": "Perdelik kumaş",
+            "es": "Tela para cortinas"},
+        "Zuschneiden und nähen": {
+            "en": "Cut and sew",
+            "tr": "Kesim ve dikim",
+            "es": "Cortar y coser"},
+        "Schiene oder Stange montieren": {
+            "en": "Fit track or rod",
+            "tr": "Ray veya boru montajı",
+            "es": "Montar riel o barra"},
+        "Vorhang aufhängen und ausrichten": {
+            "en": "Hang and align curtain",
+            "tr": "Perdeyi asma ve hizalama",
+            "es": "Colgar y alinear cortina"},
+        "Gurtwickler tauschen und einstellen": {
+            "en": "Replace and adjust strap winder",
+            "tr": "Kayış sarıcı değişimi ve ayarı",
+            "es": "Cambiar y ajustar recogedor de cinta"},
+    },
+    "NOTES": {
+        "Die Windwiderstandsklasse steht in den Unterlagen des Herstellers. Bei Sturm muss die Markise eingefahren werden.": {
+            "en": "The wind resistance class is stated in the manufacturer's documents. The awning must be retracted in a storm.",
+            "tr": "Rüzgâr dayanım sınıfı üretici belgelerinde yazar. Fırtınada tente kapatılmalıdır.",
+            "es": "La clase de resistencia al viento figura en los documentos del fabricante. El toldo debe recogerse en caso de tormenta."},
+        "Das Nacharbeiten der Laibungen ist enthalten, Malerarbeiten nicht.": {
+            "en": "Making good the reveals is included, painting is not.",
+            "tr": "Pencere yanlarının düzeltilmesi dahildir, boya işleri dahil değildir.",
+            "es": "El remate de las jambas está incluido, la pintura no."},
+        "Das Nacharbeiten der Laibungen, Verputz- und Malerarbeiten sowie eine Vergrößerung der Maueröffnung sind nicht enthalten.": {
+            "en": "Making good the reveals, plastering, painting and enlarging the wall opening are not included.",
+            "tr": "Kenarların düzeltilmesi, sıva, boya ve duvar açıklığının büyütülmesi dahil değildir.",
+            "es": "No incluye el remate de las jambas, enlucido, pintura ni ampliar el hueco."},
+        "Spezialkonsolen mit thermischer Trennung für die gedämmte Wand sind nicht enthalten und werden nach Aufmaß angeboten.": {
+            "en": "Special brackets with thermal separation for the insulated wall are not included and are quoted after measuring.",
+            "tr": "Yalıtımlı duvar için ısı kesici özel konsollar dahil değildir, ölçü sonrası teklif edilir.",
+            "es": "Los soportes especiales con rotura térmica para la pared aislada no están incluidos y se ofertan tras la medición."},
+        "Gearbeitet wird von innen oder von der Leiter. Gerüst und Hebebühne sind nicht enthalten.": {
+            "en": "The work is done from inside or from a ladder. Scaffolding and lifting platform are not included.",
+            "tr": "İş içeriden veya merdivenden yapılır. İskele ve platform dahil değildir.",
+            "es": "Se trabaja desde dentro o con escalera. Andamio y plataforma no están incluidos."},
+        "In Wien kann für außenliegenden Sonnenschutz in Mehrwohnungshäusern eine Förderung möglich sein (MA 50); bitte vor Auftrag prüfen.": {
+            "en": "In Vienna a grant may be possible for external shading in blocks of flats (MA 50); please check before ordering.",
+            "tr": "Viyana'da çok daireli binalarda dış güneşlik için destek mümkün olabilir (MA 50); lütfen siparişten önce sorun.",
+            "es": "En Viena puede haber una ayuda para protección solar exterior en edificios de viviendas (MA 50); compruébelo antes del encargo."},
+        "Ein BAFA-Zuschuss setzt Sonnenschutz außen mit optimierter Tageslichtversorgung voraus. Ob das Produkt das erfüllt, bitte vor Auftrag mit dem Energieberater prüfen.": {
+            "en": "A BAFA grant requires external shading with optimised daylight supply. Please check with the energy adviser before ordering whether the product meets this.",
+            "tr": "BAFA desteği, gün ışığını optimize eden dış güneşlik gerektirir. Ürünün uygun olup olmadığını siparişten önce enerji danışmanına sorun.",
+            "es": "La ayuda BAFA exige protección solar exterior con aporte optimizado de luz natural. Compruebe con el asesor energético antes del encargo si el producto lo cumple."},
+        "Die endgültige Scheibe wird nach Aufmaß an einem Werktag eingebaut.": {
+            "en": "The final pane is fitted on a working day after measuring.",
+            "tr": "Asıl cam, ölçü alındıktan sonra bir iş gününde takılır.",
+            "es": "El cristal definitivo se coloca en día laborable tras la medición."},
+        "Der Aufpreis für die Widerstandsklasse ist nicht enthalten. Er richtet sich nach dem Angebot des Herstellers.": {
+            "en": "The surcharge for the resistance class is not included. It depends on the manufacturer's quote.",
+            "tr": "Dayanım sınıfı farkı dahil değildir. Üreticinin teklifine göre belirlenir.",
+            "es": "El suplemento por la clase de resistencia no está incluido. Depende de la oferta del fabricante."},
+        "Der Preis gilt für ein Tor bis 3 m Breite. Breitere Tore werden nach Aufmaß angeboten.": {
+            "en": "The price is for a door up to 3 m wide. Wider doors are quoted after measuring.",
+            "tr": "Fiyat 3 m genişliğe kadar kapı içindir. Daha geniş kapılar ölçü sonrası teklif edilir.",
+            "es": "El precio vale para una puerta de hasta 3 m de ancho. Las más anchas se ofertan tras la medición."},
+        "Die Leuchten werden eingesteckt. Eine Steckdose beim Schrank muss vorhanden sein.": {
+            "en": "The lights are plugged in. There must be a socket by the wardrobe.",
+            "tr": "Lambalar prize takılır. Dolabın yanında priz olmalıdır.",
+            "es": "Las luces se enchufan. Debe haber un enchufe junto al armario."},
+        "Gibt es das passende Ersatzteil nicht mehr, wird ein gleichwertiges verwendet oder ein Umbau gesondert angeboten.": {
+            "en": "If the matching spare part is no longer available, an equivalent is used or a conversion is quoted separately.",
+            "tr": "Uygun yedek parça artık yoksa eşdeğeri kullanılır veya uyarlama ayrıca teklif edilir.",
+            "es": "Si ya no existe el recambio adecuado, se usa uno equivalente o se oferta aparte una adaptación."},
+        "Brandschutztüren und Glastüren werden nicht gekürzt.": {
+            "en": "Fire doors and glass doors are not shortened.",
+            "tr": "Yangın kapıları ve cam kapılar kısaltılmaz.",
+            "es": "Las puertas cortafuegos y de vidrio no se recortan."},
+        "Die vorhandene Zarge bleibt. Sie muss gerade, fest und unbeschädigt sein.": {
+            "en": "The existing frame stays. It must be straight, firm and undamaged.",
+            "tr": "Mevcut kasa kalır. Düzgün, sağlam ve hasarsız olmalıdır.",
+            "es": "El marco existente se queda. Debe estar recto, firme y sin daños."},
+        "Der Einbaukasten wird gesetzt. Öffnen und Schließen der Wand, Putz- und Malerarbeiten sind nicht enthalten.": {
+            "en": "The cassette is set in place. Opening and closing the wall, plastering and painting are not included.",
+            "tr": "Gömme kaset yerleştirilir. Duvarın açılıp kapatılması, sıva ve boya dahil değildir.",
+            "es": "Se coloca el cajón empotrado. Abrir y cerrar la pared, enlucido y pintura no están incluidos."},
+        "Gefertigt wird nach der Zeichnung, die der Auftraggeber freigibt. Spätere Änderungen werden gesondert angeboten.": {
+            "en": "Work follows the drawing approved by the customer. Later changes are quoted separately.",
+            "tr": "İmalat, müşterinin onayladığı çizime göre yapılır. Sonraki değişiklikler ayrıca teklif edilir.",
+            "es": "Se fabrica según el plano que aprueba el cliente. Los cambios posteriores se ofertan aparte."},
+        "Waschbecken, Armatur und Wasseranschluss sind nicht enthalten.": {
+            "en": "Basin, tap and water connection are not included.",
+            "tr": "Lavabo, batarya ve su bağlantısı dahil değildir.",
+            "es": "Lavabo, grifo y conexión de agua no están incluidos."},
+        "Elektrogeräte, Spüle und Armatur sowie neue Wasser- und Stromleitungen sind nicht enthalten.": {
+            "en": "Electrical appliances, sink, tap and new water or power lines are not included.",
+            "tr": "Elektrikli cihazlar, evye, batarya ve yeni su ile elektrik hatları dahil değildir.",
+            "es": "Electrodomésticos, fregadero, grifo y nuevas líneas de agua y electricidad no están incluidos."},
+        "Farbe und Glanz ändern sich durch das Schleifen. Vorher wird an einer kleinen Stelle probiert.": {
+            "en": "Sanding changes colour and sheen. A small spot is tested first.",
+            "tr": "Zımparalama renk ve parlaklığı değiştirir. Önce küçük bir yerde denenir.",
+            "es": "El lijado cambia el color y el brillo. Antes se prueba en una zona pequeña."},
+        "Steigung, Auftritt und Geländerhöhe werden beim Aufmaß nach der geltenden Bauordnung festgelegt. Ein Geländer ist nur enthalten, wenn es als Position angeführt ist.": {
+            "en": "Riser, tread and railing height are set during measuring according to the building code in force. A railing is included only if listed as an item.",
+            "tr": "Rıht, basamak ve korkuluk yüksekliği ölçü sırasında geçerli imar kurallarına göre belirlenir. Korkuluk yalnızca kalem olarak yazılıysa dahildir.",
+            "es": "La altura, la huella y la barandilla se fijan en la medición según la normativa vigente. La barandilla solo está incluida si figura como partida."},
+        "Das neue Gerät stellt der Auftraggeber bei. Wasser-, Abfluss- und Stromanschluss müssen vorhanden sein.": {
+            "en": "The customer supplies the new appliance. Water, waste and power connections must be in place.",
+            "tr": "Yeni cihazı müşteri temin eder. Su, gider ve elektrik bağlantısı hazır olmalıdır.",
+            "es": "El cliente aporta el aparato nuevo. Deben existir agua, desagüe y electricidad."},
+        "Spüle und Armatur stellt der Auftraggeber bei. Eine neue Spüle muss zum Ausschnitt in der Arbeitsplatte passen.": {
+            "en": "The customer supplies the sink and tap. A new sink must fit the cut-out in the worktop.",
+            "tr": "Evye ve bataryayı müşteri temin eder. Yeni evye tezgâhtaki kesime uymalıdır.",
+            "es": "El cliente aporta fregadero y grifo. Un fregadero nuevo debe encajar en el hueco de la encimera."},
+        "In der neuen Wohnung passen die Maße oft nicht genau. Neue Schränke, Blenden und Geräte werden gesondert angeboten.": {
+            "en": "Measurements often do not fit exactly in the new home. New cabinets, filler panels and appliances are quoted separately.",
+            "tr": "Yeni evde ölçüler çoğu zaman tam uymaz. Yeni dolap, pano ve cihazlar ayrıca teklif edilir.",
+            "es": "En la nueva vivienda las medidas no suelen encajar del todo. Armarios, embellecedores y aparatos nuevos se ofertan aparte."},
+        "Angeschlossen wird an vorhandene Eckventile und Abflüsse. Neue Leitungen sind nicht enthalten.": {
+            "en": "Connection is to existing angle valves and waste pipes. New pipes are not included.",
+            "tr": "Mevcut ara musluk ve giderlere bağlanır. Yeni tesisat dahil değildir.",
+            "es": "Se conecta a llaves de escuadra y desagües existentes. Tuberías nuevas no incluidas."},
+        "Die Rückwand wird nach Aufmaß gefertigt, wenn die Arbeitsplatte montiert ist. Danach lässt sich das Maß nicht mehr ändern.": {
+            "en": "The splashback is made to measure once the worktop is fitted. The size cannot be changed afterwards.",
+            "tr": "Panel, tezgâh takıldıktan sonra ölçüye göre yapılır. Sonrasında ölçü değiştirilemez.",
+            "es": "El panel se fabrica a medida cuando la encimera está montada. Después no se puede cambiar la medida."},
+        "Das Aufmaß für die Steinplatte erfolgt nach dem Einbau der Unterschränke. Sie müssen das Gewicht der Platte tragen.": {
+            "en": "The stone worktop is measured after the base cabinets are fitted. They must carry its weight.",
+            "tr": "Taş tezgâh ölçüsü alt dolaplar takıldıktan sonra alınır. Dolaplar ağırlığı taşımalıdır.",
+            "es": "La encimera de piedra se mide tras montar los armarios bajos. Deben soportar su peso."},
+        "Möbel, Geräte und Montage der Küche sind nicht enthalten.": {
+            "en": "Furniture, appliances and fitting of the kitchen are not included.",
+            "tr": "Mobilya, cihaz ve mutfak montajı dahil değildir.",
+            "es": "Muebles, aparatos y montaje de la cocina no están incluidos."},
+        "Für ältere Modelle gibt es nicht immer Ersatzteile. Dann wird ein Ersatz gesondert angeboten.": {
+            "en": "Spare parts are not always available for older models. A replacement is then quoted separately.",
+            "tr": "Eski modellerde her zaman yedek parça bulunmaz. Bu durumda yenisi ayrıca teklif edilir.",
+            "es": "No siempre hay recambios para modelos antiguos. En ese caso se oferta aparte un sustituto."},
+        "Steht das Gebäude unter Denkmalschutz, ist die Arbeit vorher mit der Behörde abzustimmen.": {
+            "en": "If the building is listed, the work must be agreed with the authority first.",
+            "tr": "Bina koruma altındaysa iş önceden yetkili kurumla görüşülmelidir.",
+            "es": "Si el edificio está protegido, el trabajo debe acordarse antes con la autoridad."},
+        "Die Öffnung wird vorläufig geschlossen. Die neue Scheibe wird nach Aufmaß gesondert angeboten.": {
+            "en": "The opening is closed temporarily. The new pane is quoted separately after measuring.",
+            "tr": "Açıklık geçici olarak kapatılır. Yeni cam ölçü sonrası ayrıca teklif edilir.",
+            "es": "El hueco se cierra de forma provisional. El cristal nuevo se oferta aparte tras la medición."},
+        "Das Aufmaß erfolgt nach dem Verfliesen. Duschwanne, Fliesen und Abdichtung des Bodens sind nicht enthalten.": {
+            "en": "Measuring is done after tiling. Shower tray, tiles and floor waterproofing are not included.",
+            "tr": "Ölçü fayans döşendikten sonra alınır. Duş teknesi, fayans ve zemin yalıtımı dahil değildir.",
+            "es": "La medición se hace tras alicatar. Plato de ducha, azulejos e impermeabilización del suelo no están incluidos."},
+        "Große Muster und Streifen brauchen mehr Stoff. Der Mehrverbrauch wird nach der Stoffwahl verrechnet.": {
+            "en": "Large patterns and stripes need more fabric. The extra is charged once the fabric is chosen.",
+            "tr": "Büyük desen ve çizgiler daha çok kumaş ister. Fazlası kumaş seçiminden sonra hesaplanır.",
+            "es": "Los estampados grandes y las rayas necesitan más tela. El exceso se cobra según la tela elegida."},
+        "Schäden am Gestell zeigen sich oft erst nach dem Öffnen. Sie werden vor der Reparatur gesondert angeboten.": {
+            "en": "Damage to the frame often shows only after opening. It is quoted separately before the repair.",
+            "tr": "İskeletteki hasar çoğu zaman açıldıktan sonra görülür. Onarımdan önce ayrıca teklif edilir.",
+            "es": "Los daños en la estructura suelen verse solo al abrir. Se ofertan aparte antes de reparar."},
+    },
+    "ESTIMATE_STRINGS": {
+        "Ist die Zarge gut, nur das Türblatt tauschen.": {
+            "en": "If the frame is good, replace only the door leaf.",
+            "tr": "Kasa iyiyse yalnızca kapı kanadını değiştirin.",
+            "es": "Si el marco está bien, cambiar solo la hoja."},
+        "Die Oberfläche gleich auffrischen.": {
+            "en": "Refresh the surface at the same time.",
+            "tr": "Yüzeyi de aynı anda yenileyin.",
+            "es": "Renovar la superficie a la vez."},
+        "Ist das Blatt zu stark beschädigt, ein neues.": {
+            "en": "If the leaf is too damaged, fit a new one.",
+            "tr": "Kanat çok hasarlıysa yenisi.",
+            "es": "Si la hoja está muy dañada, una nueva."},
+        "Ist die Treppe tragfähig, nur die Stufen belegen.": {
+            "en": "If the staircase is sound, just clad the treads.",
+            "tr": "Merdiven sağlamsa yalnızca basamakları kaplayın.",
+            "es": "Si la escalera es firme, revestir solo los peldaños."},
+        "Die Arbeitsplatte gleich mit erneuern.": {
+            "en": "Renew the worktop at the same time.",
+            "tr": "Tezgâhı da aynı anda yenileyin.",
+            "es": "Renovar la encimera a la vez."},
+        "Sind die Fronten verschlissen, neue montieren.": {
+            "en": "If the fronts are worn, fit new ones.",
+            "tr": "Kapaklar yıpranmışsa yenilerini takın.",
+            "es": "Si los frentes están gastados, montar nuevos."},
+        "Eine neue Rückwand gleich mit montieren.": {
+            "en": "Fit a new splashback at the same time.",
+            "tr": "Yeni paneli de aynı anda takın.",
+            "es": "Montar un panel nuevo a la vez."},
+        "Die Spüle gleich mit tauschen.": {
+            "en": "Replace the sink at the same time.",
+            "tr": "Evyeyi de aynı anda değiştirin.",
+            "es": "Cambiar el fregadero a la vez."},
+        "Eine Rückwand passend zur Platte.": {
+            "en": "A splashback to match the worktop.",
+            "tr": "Tezgâha uygun panel.",
+            "es": "Un panel a juego con la encimera."},
+        "Die übrigen Fenster gleich einstellen lassen.": {
+            "en": "Have the other windows adjusted too.",
+            "tr": "Diğer pencereleri de ayarlatın.",
+            "es": "Ajustar también las demás ventanas."},
+        "Ist das Fenster alt, lohnt sich oft ein neues.": {
+            "en": "If the window is old, a new one is often worthwhile.",
+            "tr": "Pencere eskiyse çoğu zaman yenisi değer.",
+            "es": "Si la ventana es vieja, suele compensar una nueva."},
+        "Einen Rollladen gleich mit einbauen.": {
+            "en": "Fit a roller shutter at the same time.",
+            "tr": "Panjuru da aynı anda taktırın.",
+            "es": "Instalar una persiana a la vez."},
+        "Insektenschutz für die neue Tür.": {
+            "en": "Insect screen for the new door.",
+            "tr": "Yeni kapı için sineklik.",
+            "es": "Mosquitera para la puerta nueva."},
+        "Rollo oder Plissee passend zum Fenster.": {
+            "en": "Roller or pleated blind to match the window.",
+            "tr": "Pencereye uygun stor veya plise.",
+            "es": "Estor o plisado a juego con la ventana."},
+        "Den Rollladen gleich auf Motor umrüsten.": {
+            "en": "Convert the shutter to a motor at the same time.",
+            "tr": "Panjuru da motorlu hale getirin.",
+            "es": "Motorizar la persiana a la vez."},
+        "Danach die neue Scheibe einbauen.": {
+            "en": "Then fit the new pane.",
+            "tr": "Ardından yeni camı takın.",
+            "es": "Después colocar el cristal nuevo."},
+        "Den Spiegel gleich mit anfertigen.": {
+            "en": "Have the mirror made at the same time.",
+            "tr": "Aynayı da birlikte yaptırın.",
+            "es": "Hacer también el espejo."},
+        "Den Sessel im selben Stoff beziehen.": {
+            "en": "Cover the armchair in the same fabric.",
+            "tr": "Koltuğu aynı kumaşla kaplatın.",
+            "es": "Tapizar el sillón con la misma tela."},
+        "Das Sofa im selben Stoff beziehen.": {
+            "en": "Cover the sofa in the same fabric.",
+            "tr": "Kanepeyi aynı kumaşla kaplatın.",
+            "es": "Tapizar el sofá con la misma tela."},
+        "Durchgesessene Sitze gleich aufpolstern.": {
+            "en": "Re-pad sagging seats at the same time.",
+            "tr": "Çökmüş oturakları da yeniletin.",
+            "es": "Rellenar a la vez los asientos hundidos."},
+        "Insektenschutz beim selben Termin aufmessen.": {
+            "en": "Measure insect screens on the same visit.",
+            "tr": "Sineklik ölçüsünü aynı randevuda alın.",
+            "es": "Medir las mosquiteras en la misma visita."},
+        "Welche Tür wünschen Sie?": {
+            "en": "Which door would you like?",
+            "tr": "Hangi kapıyı istiyorsunuz?",
+            "es": "¿Qué puerta desea?"},
+        "Muss die alte Tür ausgebaut werden?": {
+            "en": "Does the old door have to be removed?",
+            "tr": "Eski kapının sökülmesi gerekiyor mu?",
+            "es": "¿Hay que retirar la puerta vieja?"},
+        "Die ganze Tür mit dem Rahmen": {
+            "en": "The whole door with the frame",
+            "tr": "Kasasıyla birlikte kapının tamamı",
+            "es": "Toda la puerta con el marco"},
+        "Steht der Schrank unter einer Dachschräge?": {
+            "en": "Is the wardrobe under a sloping ceiling?",
+            "tr": "Dolap eğimli tavan altında mı?",
+            "es": "¿El armario va bajo un techo inclinado?"},
+        "Den Platz für das Möbel": {
+            "en": "The space for the furniture",
+            "tr": "Mobilyanın yeri",
+            "es": "El lugar para el mueble"},
+        "Wie viele Rollläden brauchen Sie?": {
+            "en": "How many roller shutters do you need?",
+            "tr": "Kaç panjur gerekiyor?",
+            "es": "¿Cuántas persianas necesita?"},
+        "Ist es ein Fenster oder eine Tür?": {
+            "en": "Is it a window or a door?",
+            "tr": "Pencere mi, kapı mı?",
+            "es": "¿Es una ventana o una puerta?"},
+        "Ist die Hauswand gedämmt?": {
+            "en": "Is the house wall insulated?",
+            "tr": "Dış duvar yalıtımlı mı?",
+            "es": "¿Está aislada la fachada?"},
+        "Das ganze Fenster von innen und von außen": {
+            "en": "The whole window from inside and outside",
+            "tr": "Pencerenin tamamı, içeriden ve dışarıdan",
+            "es": "Toda la ventana por dentro y por fuera"},
+        "Welche Markise wünschen Sie?": {
+            "en": "Which awning would you like?",
+            "tr": "Hangi tenteyi istiyorsunuz?",
+            "es": "¿Qué toldo desea?"},
+        "Wie breit soll sie sein?": {
+            "en": "How wide should it be?",
+            "tr": "Ne kadar geniş olsun?",
+            "es": "¿Qué ancho debe tener?"},
+        "Woran wird sie befestigt?": {
+            "en": "What is it fixed to?",
+            "tr": "Nereye sabitlenecek?",
+            "es": "¿Dónde se fija?"},
+        "Die Hauswand, ganz im Bild": {
+            "en": "The house wall, fully in the picture",
+            "tr": "Evin duvarı, tamamı görünür",
+            "es": "La fachada, completa en la foto"},
+        "Wie groß ist die Scheibe?": {
+            "en": "How big is the pane?",
+            "tr": "Cam ne kadar büyük?",
+            "es": "¿Qué tamaño tiene el cristal?"},
+        "Welches Glas ist es?": {
+            "en": "What kind of glass is it?",
+            "tr": "Hangi cam türü?",
+            "es": "¿Qué tipo de vidrio es?"},
+        "Die ganze Scheibe mit dem Rahmen": {
+            "en": "The whole pane with the frame",
+            "tr": "Çerçevesiyle camın tamamı",
+            "es": "Todo el cristal con el marco"},
+        "Die Prägung im Randverbund": {
+            "en": "The imprint on the strip between the panes",
+            "tr": "Camlar arasındaki çıtanın üzerindeki yazı",
+            "es": "La inscripción en el perfil entre los cristales"},
+        "Wie groß ist das Sofa?": {
+            "en": "How big is the sofa?",
+            "tr": "Kanepe ne kadar büyük?",
+            "es": "¿Qué tamaño tiene el sofá?"},
+        "Welchen Bezug wünschen Sie?": {
+            "en": "Which cover would you like?",
+            "tr": "Hangi kaplamayı istiyorsunuz?",
+            "es": "¿Qué tapicería desea?"},
+        "Ist das Sofa durchgesessen?": {
+            "en": "Is the sofa sagging?",
+            "tr": "Kanepe çökmüş mü?",
+            "es": "¿Está hundido el sofá?"},
+        "Das ganze Möbel": {
+            "en": "The whole piece of furniture",
+            "tr": "Mobilyanın tamamı",
+            "es": "Todo el mueble"},
+        "Gibt es ein Glasteil neben oder über der Tür?": {
+            "en": "Is there a glass panel beside or above the door?",
+            "tr": "Kapının yanında veya üstünde cam bölüm var mı?",
+            "es": "¿Hay una parte de vidrio junto a la puerta o encima?"},
+        "Wünschen Sie mehr Einbruchschutz?": {
+            "en": "Would you like more burglary protection?",
+            "tr": "Hırsızlığa karşı ek koruma ister misiniz?",
+            "es": "¿Desea más protección antirrobo?"},
+        "Die jetzige Tür von innen und von außen": {
+            "en": "The present door from inside and outside",
+            "tr": "Mevcut kapı, içeriden ve dışarıdan",
+            "es": "La puerta actual por dentro y por fuera"},
+        "Welches Tor wünschen Sie?": {
+            "en": "Which garage door would you like?",
+            "tr": "Hangi garaj kapısını istiyorsunuz?",
+            "es": "¿Qué puerta de garaje desea?"},
+        "Das jetzige Tor von innen und von außen": {
+            "en": "The present garage door from inside and outside",
+            "tr": "Mevcut garaj kapısı, içeriden ve dışarıdan",
+            "es": "La puerta de garaje actual por dentro y por fuera"},
+        "Wie viele Stellen sind zu reparieren?": {
+            "en": "How many spots need repair?",
+            "tr": "Kaç yer onarılacak?",
+            "es": "¿Cuántas partes hay que reparar?"},
+        "Was ist mit der Tür?": {
+            "en": "What is wrong with the door?",
+            "tr": "Kapının sorunu ne?",
+            "es": "¿Qué le pasa a la puerta?"},
+        "Um wie viele Türen geht es?": {
+            "en": "How many doors is it about?",
+            "tr": "Kaç kapı söz konusu?",
+            "es": "¿De cuántas puertas se trata?"},
+        "Wie viele Türblätter brauchen Sie?": {
+            "en": "How many door leaves do you need?",
+            "tr": "Kaç kapı kanadı gerekiyor?",
+            "es": "¿Cuántas hojas necesita?"},
+        "Soll die Tür vor der Wand oder in der Wand laufen?": {
+            "en": "Should the door slide in front of or inside the wall?",
+            "tr": "Kapı duvarın önünde mi, içinde mi kaysın?",
+            "es": "¿La puerta debe correr delante o dentro de la pared?"},
+        "Muss eine alte Tür weg?": {
+            "en": "Does an old door have to go?",
+            "tr": "Eski bir kapı kaldırılacak mı?",
+            "es": "¿Hay que quitar una puerta vieja?"},
+        "Die Öffnung und die Wand daneben": {
+            "en": "The opening and the wall beside it",
+            "tr": "Açıklık ve yanındaki duvar",
+            "es": "El hueco y la pared de al lado"},
+        "Welches Möbel wünschen Sie?": {
+            "en": "Which piece of furniture would you like?",
+            "tr": "Hangi mobilyayı istiyorsunuz?",
+            "es": "¿Qué mueble desea?"},
+        "Aus welchem Material?": {
+            "en": "In which material?",
+            "tr": "Hangi malzemeden?",
+            "es": "¿De qué material?"},
+        "Wie viele Meter Küche sind es zusammen?": {
+            "en": "How many metres of kitchen in total?",
+            "tr": "Mutfak toplam kaç metre?",
+            "es": "¿Cuántos metros de cocina son en total?"},
+        "Welche Arbeitsplatte?": {
+            "en": "Which worktop?",
+            "tr": "Hangi tezgâh?",
+            "es": "¿Qué encimera?"},
+        "Muss eine alte Küche weg?": {
+            "en": "Does an old kitchen have to go?",
+            "tr": "Eski bir mutfak kaldırılacak mı?",
+            "es": "¿Hay que quitar una cocina vieja?"},
+        "Wasseranschluss, Abfluss und Steckdosen": {
+            "en": "Water connection, waste and sockets",
+            "tr": "Su bağlantısı, gider ve prizler",
+            "es": "Toma de agua, desagüe y enchufes"},
+        "Ist noch alter Lack auf dem Holz?": {
+            "en": "Is there still old varnish on the wood?",
+            "tr": "Ahşapta hâlâ eski vernik var mı?",
+            "es": "¿Queda barniz viejo en la madera?"},
+        "Ölen oder lackieren?": {
+            "en": "Oil or varnish?",
+            "tr": "Yağlama mı, vernik mi?",
+            "es": "¿Aceite o barniz?"},
+        "Muss eine alte Treppe weg?": {
+            "en": "Does an old staircase have to go?",
+            "tr": "Eski bir merdiven kaldırılacak mı?",
+            "es": "¿Hay que quitar una escalera vieja?"},
+        "Die ganze Treppe oder den Platz dafür": {
+            "en": "The whole staircase or the space for it",
+            "tr": "Merdivenin tamamı veya yeri",
+            "es": "Toda la escalera o el lugar para ella"},
+        "Wie viele Stufen sind es?": {
+            "en": "How many steps are there?",
+            "tr": "Kaç basamak var?",
+            "es": "¿Cuántos peldaños son?"},
+        "Welchen Belag wünschen Sie?": {
+            "en": "Which covering would you like?",
+            "tr": "Hangi kaplamayı istiyorsunuz?",
+            "es": "¿Qué revestimiento desea?"},
+        "Liegt noch Teppich oder PVC auf den Stufen?": {
+            "en": "Is there still carpet or PVC on the steps?",
+            "tr": "Basamaklarda hâlâ halı veya PVC var mı?",
+            "es": "¿Hay aún moqueta o PVC en los peldaños?"},
+        "Wie viele Meter Fensterbank sind es zusammen?": {
+            "en": "How many metres of window sill in total?",
+            "tr": "Denizlik toplam kaç metre?",
+            "es": "¿Cuántos metros de repisa son en total?"},
+        "Muss die alte Fensterbank weg?": {
+            "en": "Does the old window sill have to go?",
+            "tr": "Eski denizlik kaldırılacak mı?",
+            "es": "¿Hay que quitar la repisa vieja?"},
+        "Welches Gerät wird getauscht?": {
+            "en": "Which appliance is being replaced?",
+            "tr": "Hangi cihaz değiştirilecek?",
+            "es": "¿Qué aparato se cambia?"},
+        "Sollen wir das alte Gerät mitnehmen?": {
+            "en": "Should we take the old appliance away?",
+            "tr": "Eski cihazı götürelim mi?",
+            "es": "¿Nos llevamos el aparato viejo?"},
+        "Das Gerät im Schrank": {
+            "en": "The appliance in its cabinet",
+            "tr": "Dolabın içindeki cihaz",
+            "es": "El aparato en su mueble"},
+        "Wer transportiert die Küche?": {
+            "en": "Who transports the kitchen?",
+            "tr": "Mutfağı kim taşıyacak?",
+            "es": "¿Quién transporta la cocina?"},
+        "Die neue Küche, leer": {
+            "en": "The new kitchen room, empty",
+            "tr": "Yeni mutfak, boş",
+            "es": "La cocina nueva, vacía"},
+        "Wie groß ist die Rückwand (m²)?": {
+            "en": "How big is the splashback (m²)?",
+            "tr": "Panel kaç m²?",
+            "es": "¿Cuántos m² tiene el panel?"},
+        "Wie viele Steckdosen sind in der Fläche?": {
+            "en": "How many sockets are in the area?",
+            "tr": "Alanda kaç priz var?",
+            "es": "¿Cuántos enchufes hay en la superficie?"},
+        "Die Wand über der Arbeitsplatte": {
+            "en": "The wall above the worktop",
+            "tr": "Tezgâhın üstündeki duvar",
+            "es": "La pared sobre la encimera"},
+        "Haben Sie Spüle und Armatur schon?": {
+            "en": "Do you already have the sink and tap?",
+            "tr": "Evye ve batarya hazır mı?",
+            "es": "¿Ya tiene el fregadero y el grifo?"},
+        "Ja, ich besorge sie selbst": {
+            "en": "Yes, I will get them myself",
+            "tr": "Evet, kendim alırım",
+            "es": "Sí, los compro yo"},
+        "Bitte die Armatur mitbringen": {
+            "en": "Please bring the tap",
+            "tr": "Lütfen bataryayı getirin",
+            "es": "Traigan el grifo, por favor"},
+        "Nein, bitte beides mitbringen": {
+            "en": "No, please bring both",
+            "tr": "Hayır, lütfen ikisini de getirin",
+            "es": "No, traigan ambos, por favor"},
+        "Die Spüle von oben": {
+            "en": "The sink from above",
+            "tr": "Evye, yukarıdan",
+            "es": "El fregadero desde arriba"},
+        "Die Anschlüsse unter der Spüle": {
+            "en": "The connections under the sink",
+            "tr": "Evyenin altındaki bağlantılar",
+            "es": "Las conexiones bajo el fregadero"},
+        "Wie viele Türen und Schubladen hängen oder klemmen?": {
+            "en": "How many doors and drawers sag or stick?",
+            "tr": "Kaç kapak ve çekmece sarkıyor veya sıkışıyor?",
+            "es": "¿Cuántas puertas y cajones están caídos o atascados?"},
+        "Wie viele Scharniere sind kaputt?": {
+            "en": "How many hinges are broken?",
+            "tr": "Kaç menteşe bozuk?",
+            "es": "¿Cuántas bisagras están rotas?"},
+        "Wie viele Schubladen laufen nicht mehr?": {
+            "en": "How many drawers no longer run?",
+            "tr": "Kaç çekmece çalışmıyor?",
+            "es": "¿Cuántos cajones ya no corren?"},
+        "Wie viele Meter neue Arbeitsplatte brauchen Sie?": {
+            "en": "How many metres of new worktop do you need?",
+            "tr": "Kaç metre yeni tezgâh gerekiyor?",
+            "es": "¿Cuántos metros de encimera nueva necesita?"},
+        "Wie lang ist die Arbeitsplatte (m)?": {
+            "en": "How long is the worktop (m)?",
+            "tr": "Tezgâh kaç metre?",
+            "es": "¿Cuánto mide la encimera (m)?"},
+        "Muss die alte Platte weg?": {
+            "en": "Does the old worktop have to go?",
+            "tr": "Eski tezgâh kaldırılacak mı?",
+            "es": "¿Hay que quitar la encimera vieja?"},
+        "Welche Form soll die Küche haben?": {
+            "en": "What shape should the kitchen have?",
+            "tr": "Mutfak hangi şekilde olsun?",
+            "es": "¿Qué forma debe tener la cocina?"},
+        "Wie viele Fenster und Türen sind es?": {
+            "en": "How many windows and doors are there?",
+            "tr": "Kaç pencere ve kapı var?",
+            "es": "¿Cuántas ventanas y puertas son?"},
+        "Was wünschen Sie?": {
+            "en": "What would you like?",
+            "tr": "Ne istiyorsunuz?",
+            "es": "¿Qué desea?"},
+        "Darf gebohrt werden?": {
+            "en": "Is drilling allowed?",
+            "tr": "Delinebilir mi?",
+            "es": "¿Se puede taladrar?"},
+        "Nein, bitte klemmen": {
+            "en": "No, please clamp",
+            "tr": "Hayır, lütfen kıskaçla",
+            "es": "No, con pinza, por favor"},
+        "Was ist mit dem Fenster?": {
+            "en": "What is wrong with the window?",
+            "tr": "Pencerenin sorunu ne?",
+            "es": "¿Qué le pasa a la ventana?"},
+        "Wie viele Fenster oder Türen sind betroffen?": {
+            "en": "How many windows or doors are affected?",
+            "tr": "Kaç pencere veya kapı etkileniyor?",
+            "es": "¿Cuántas ventanas o puertas están afectadas?"},
+        "Woraus ist der Rahmen?": {
+            "en": "What is the frame made of?",
+            "tr": "Çerçeve neden yapılmış?",
+            "es": "¿De qué es el marco?"},
+        "Wie viele Türen sollen getauscht werden?": {
+            "en": "How many doors should be replaced?",
+            "tr": "Kaç kapı değiştirilecek?",
+            "es": "¿Cuántas puertas hay que cambiar?"},
+        "Welche Bauart wünschen Sie?": {
+            "en": "Which type would you like?",
+            "tr": "Hangi türü istiyorsunuz?",
+            "es": "¿Qué tipo desea?"},
+        "Wie viele Kastenfenster sind es?": {
+            "en": "How many box windows are there?",
+            "tr": "Kaç çift kasalı pencere var?",
+            "es": "¿Cuántas ventanas de caja son?"},
+        "Soll besseres Glas hinein?": {
+            "en": "Should better glass go in?",
+            "tr": "Daha iyi cam takılsın mı?",
+            "es": "¿Desea un vidrio mejor?"},
+        "Ist das Holz an manchen Stellen morsch?": {
+            "en": "Is the wood rotten in places?",
+            "tr": "Ahşap bazı yerlerde çürük mü?",
+            "es": "¿Está podrida la madera en algunos puntos?"},
+        "Wie viele sind betroffen?": {
+            "en": "How many are affected?",
+            "tr": "Kaç tanesi etkileniyor?",
+            "es": "¿Cuántos están afectados?"},
+        "Den ganzen Rollladen oder Raffstore": {
+            "en": "The whole shutter or external blind",
+            "tr": "Panjurun veya dış jaluzinin tamamı",
+            "es": "Toda la persiana o veneciana exterior"},
+        "Wie groß ist die kaputte Scheibe?": {
+            "en": "How big is the broken pane?",
+            "tr": "Kırık cam ne kadar büyük?",
+            "es": "¿Qué tamaño tiene el cristal roto?"},
+        "Wann sollen wir kommen?": {
+            "en": "When should we come?",
+            "tr": "Ne zaman gelelim?",
+            "es": "¿Cuándo debemos ir?"},
+        "Die kaputte Scheibe aus sicherem Abstand": {
+            "en": "The broken pane from a safe distance",
+            "tr": "Kırık cam, güvenli mesafeden",
+            "es": "El cristal roto desde una distancia segura"},
+        "Welche Dusche wünschen Sie?": {
+            "en": "Which shower would you like?",
+            "tr": "Hangi duşu istiyorsunuz?",
+            "es": "¿Qué ducha desea?"},
+        "Muss eine alte Duschwand weg?": {
+            "en": "Does an old shower screen have to go?",
+            "tr": "Eski bir duş duvarı kaldırılacak mı?",
+            "es": "¿Hay que quitar una mampara vieja?"},
+        "Die ganze Dusche": {
+            "en": "The whole shower",
+            "tr": "Duşun tamamı",
+            "es": "Toda la ducha"},
+        "Die Wand oder den Platz für das Glas": {
+            "en": "The wall or the place for the glass",
+            "tr": "Camın takılacağı duvar veya yer",
+            "es": "La pared o el lugar para el vidrio"},
+        "Wie viele Stühle sind es?": {
+            "en": "How many chairs are there?",
+            "tr": "Kaç sandalye var?",
+            "es": "¿Cuántas sillas son?"},
+        "Was soll bezogen werden?": {
+            "en": "What should be covered?",
+            "tr": "Ne kaplanacak?",
+            "es": "¿Qué hay que tapizar?"},
+        "Ich besorge den Stoff selbst": {
+            "en": "I will get the fabric myself",
+            "tr": "Kumaşı kendim alırım",
+            "es": "Compro yo la tela"},
+        "Einen Stuhl von vorne und von unten": {
+            "en": "One chair from the front and from below",
+            "tr": "Bir sandalye, önden ve alttan",
+            "es": "Una silla de frente y por debajo"},
+        "Was für ein Sessel ist es?": {
+            "en": "What kind of armchair is it?",
+            "tr": "Nasıl bir koltuk?",
+            "es": "¿Qué tipo de sillón es?"},
+        "Ist der Sessel durchgesessen?": {
+            "en": "Is the armchair sagging?",
+            "tr": "Koltuk çökmüş mü?",
+            "es": "¿Está hundido el sillón?"},
+        "Wie viele Kissen brauchen Sie?": {
+            "en": "How many cushions do you need?",
+            "tr": "Kaç minder gerekiyor?",
+            "es": "¿Cuántos cojines necesita?"},
+        "Sind die Kissen für draußen?": {
+            "en": "Are the cushions for outdoors?",
+            "tr": "Minderler dış mekân için mi?",
+            "es": "¿Los cojines son para exterior?"},
+        "Die Bank oder den Stuhl für die Kissen": {
+            "en": "The bench or chair for the cushions",
+            "tr": "Minderlerin konacağı bank veya sandalye",
+            "es": "El banco o la silla para los cojines"},
+        "Wie viele Sitze sind durchgesessen?": {
+            "en": "How many seats are sagging?",
+            "tr": "Kaç oturak çökmüş?",
+            "es": "¿Cuántos asientos están hundidos?"},
+        "Sind die Kissen lose?": {
+            "en": "Are the cushions loose?",
+            "tr": "Minderler ayrılıyor mu?",
+            "es": "¿Los cojines son sueltos?"},
+        "Nein, fest gepolstert": {
+            "en": "No, fixed upholstery",
+            "tr": "Hayır, sabit döşemeli",
+            "es": "No, tapizado fijo"},
+        "Ist das Möbel aus Stoff oder Leder?": {
+            "en": "Is the furniture fabric or leather?",
+            "tr": "Mobilya kumaş mı, deri mi?",
+            "es": "¿El mueble es de tela o de cuero?"},
+        "Welchen Stoff wünschen Sie?": {
+            "en": "Which fabric would you like?",
+            "tr": "Hangi kumaşı istiyorsunuz?",
+            "es": "¿Qué tela desea?"},
+        "Gibt es schon eine Schiene oder Stange?": {
+            "en": "Is there already a track or rod?",
+            "tr": "Ray veya boru zaten var mı?",
+            "es": "¿Hay ya un riel o una barra?"},
+        "Jedes Fenster ganz, mit der Wand darüber": {
+            "en": "Each whole window with the wall above it",
+            "tr": "Her pencerenin tamamı, üstündeki duvarla",
+            "es": "Cada ventana completa, con la pared de encima"},
+        "Normal": {
+            "en": "Normal",
+            "tr": "Normal",
+            "es": "Normal"},
+        "Bei wie vielen Fenstern zieht es oder ist die Dichtung spröde?": {
+            "en": "How many windows are draughty or have a brittle seal?",
+            "tr": "Kaç pencerede hava sızıyor veya conta sertleşmiş?",
+            "es": "¿En cuántas ventanas entra aire o la junta está reseca?"},
+        "Die Laibungen werden nachgearbeitet, das Ausmalen ist nicht im Preis.": {
+            "en": "The reveals are made good, painting is not in the price.",
+            "tr": "Pencere yanları düzeltilir, boya fiyata dahil değildir.",
+            "es": "Se rematan las jambas, pintar no está en el precio."},
+        "Verputzen, Ausmalen und eine größere Maueröffnung sind nicht im Preis.": {
+            "en": "Plastering, painting and a larger wall opening are not in the price.",
+            "tr": "Sıva, boya ve daha büyük duvar açıklığı fiyata dahil değildir.",
+            "es": "Enlucir, pintar y ampliar el hueco no están en el precio."},
+        "An einer gedämmten Wand braucht es besondere Halterungen; sie kosten extra.": {
+            "en": "An insulated wall needs special brackets; they cost extra.",
+            "tr": "Yalıtımlı duvarda özel tutucular gerekir; ek ücretlidir.",
+            "es": "Una pared aislada necesita soportes especiales; cuestan aparte."},
+        "Gerüst und Hebebühne sind nicht im Preis.": {
+            "en": "Scaffolding and lifting platform are not in the price.",
+            "tr": "İskele ve platform fiyata dahil değildir.",
+            "es": "Andamio y plataforma no están en el precio."},
+        "In Wien kann es für Sonnenschutz außen eine Förderung geben; bitte vorher bei der MA 50 fragen.": {
+            "en": "In Vienna there may be a grant for external shading; please ask MA 50 first.",
+            "tr": "Viyana'da dış güneşlik için destek olabilir; lütfen önce MA 50'ye sorun.",
+            "es": "En Viena puede haber una ayuda para protección solar exterior; pregunte antes en la MA 50."},
+        "Zuerst wird die Öffnung gesichert, die neue Scheibe kommt an einem Werktag.": {
+            "en": "First the opening is secured, the new pane comes on a working day.",
+            "tr": "Önce açıklık kapatılır, yeni cam bir iş gününde gelir.",
+            "es": "Primero se asegura el hueco, el cristal nuevo llega en día laborable."},
+        "Der Aufpreis für mehr Einbruchschutz ist nicht im Preis.": {
+            "en": "The surcharge for more burglary protection is not in the price.",
+            "tr": "Ek hırsızlık koruması farkı fiyata dahil değildir.",
+            "es": "El suplemento por más protección antirrobo no está en el precio."},
+        "Für Tore über 3 m Breite gibt es den Preis nach dem Aufmaß.": {
+            "en": "For doors over 3 m wide the price follows after measuring.",
+            "tr": "3 m'den geniş kapılarda fiyat ölçüden sonra verilir.",
+            "es": "Para puertas de más de 3 m de ancho el precio se da tras la medición."},
+        "Der Türrahmen bleibt und muss gerade und fest sein.": {
+            "en": "The door frame stays and must be straight and firm.",
+            "tr": "Kapı kasası kalır, düzgün ve sağlam olmalıdır.",
+            "es": "El marco se queda y debe estar recto y firme."},
+        "Das Öffnen der Wand, Verputzen und Ausmalen sind nicht im Preis.": {
+            "en": "Opening the wall, plastering and painting are not in the price.",
+            "tr": "Duvarın açılması, sıva ve boya fiyata dahil değildir.",
+            "es": "Abrir la pared, enlucir y pintar no están en el precio."},
+        "Waschbecken, Armatur und Wasseranschluss sind nicht im Preis.": {
+            "en": "Basin, tap and water connection are not in the price.",
+            "tr": "Lavabo, batarya ve su bağlantısı fiyata dahil değildir.",
+            "es": "Lavabo, grifo y conexión de agua no están en el precio."},
+        "Elektrogeräte, Spüle, Armatur und neue Leitungen sind nicht im Preis.": {
+            "en": "Appliances, sink, tap and new lines are not in the price.",
+            "tr": "Cihazlar, evye, batarya ve yeni hatlar fiyata dahil değildir.",
+            "es": "Electrodomésticos, fregadero, grifo y líneas nuevas no están en el precio."},
+        "Bitte das neue Gerät besorgen und bereitstellen.": {
+            "en": "Please buy the new appliance and have it ready.",
+            "tr": "Lütfen yeni cihazı alıp hazır bulundurun.",
+            "es": "Por favor, compre el aparato nuevo y téngalo listo."},
+        "Neue Wasser- oder Abflussleitungen sind nicht im Preis.": {
+            "en": "New water or waste pipes are not in the price.",
+            "tr": "Yeni su veya gider boruları fiyata dahil değildir.",
+            "es": "Tuberías nuevas de agua o desagüe no están en el precio."},
+        "Möbel, Geräte und Montage sind nicht im Preis.": {
+            "en": "Furniture, appliances and fitting are not in the price.",
+            "tr": "Mobilya, cihaz ve montaj fiyata dahil değildir.",
+            "es": "Muebles, aparatos y montaje no están en el precio."},
+        "Die neue Scheibe ist nicht im Preis.": {
+            "en": "The new pane is not in the price.",
+            "tr": "Yeni cam fiyata dahil değildir.",
+            "es": "El cristal nuevo no está en el precio."},
+        "Duschwanne und Fliesen sind nicht im Preis.": {
+            "en": "Shower tray and tiles are not in the price.",
+            "tr": "Duş teknesi ve fayans fiyata dahil değildir.",
+            "es": "Plato de ducha y azulejos no están en el precio."},
+        "Schäden am Gestell sieht man oft erst nach dem Öffnen.": {
+            "en": "Damage to the frame often shows only after opening.",
+            "tr": "İskeletteki hasar çoğu zaman açıldıktan sonra görülür.",
+            "es": "Los daños en la estructura suelen verse solo al abrir."},
+    },
+}
+for _name, _rows in _AUDIT_HOLZ.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Holz audit row duplicates an existing row"
+    _table.update(_rows)
+# ── end Holz audit ──
 
 
 

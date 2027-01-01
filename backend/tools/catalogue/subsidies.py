@@ -164,7 +164,11 @@ SUBSIDIES = {
     "beg_em_huelle": {
         "country": "DE", "kind": "grant", "model": "beg_em_huelle",
         "label_de": "BAFA-Förderung Gebäudehülle (BEG EM)",
-        "jobs": ["fenster.tausch", "haustuer.tausch", "dachfenster.einbau", "maler.wdvs",
+        "jobs": ["fenster.tausch", "fenster.hebeschiebetuer", "fenster.balkontuer_tauschen",
+                 # Holz audit: BAFA "Sommerlicher Wärmeschutz ... außenliegende
+                 # Sonnenschutzeinrichtungen mit optimierter Tageslichtversorgung":
+                 # a Raffstore can, a Rollladen cannot.
+                 "fenster.raffstore", "haustuer.tausch", "dachfenster.einbau", "maler.wdvs",
                  "dach.ziegel_umdecken", "dach.flachdach", *DAEMMUNG],
         "only_if": ROOF_ONLY_INSULATED,
         "base_pct": 15, "isfp_pct": 5,
@@ -179,7 +183,8 @@ SUBSIDIES = {
     "estg_35c": {
         "country": "DE", "kind": "tax", "model": "estg_35c",
         "label_de": "Steuerermäßigung für energetische Sanierung (§ 35c EStG)",
-        "jobs": ["fenster.tausch", "haustuer.tausch", "dachfenster.einbau", "maler.wdvs",
+        "jobs": ["fenster.tausch", "fenster.hebeschiebetuer", "fenster.balkontuer_tauschen",
+                 "haustuer.tausch", "dachfenster.einbau", "maler.wdvs",
                  "heizung.waermepumpe", "heizung.hydraulischer_abgleich",
                  "heizung.pelletheizung", "heizung.solarthermie", "heizung.fernwaerme",
                  "dach.ziegel_umdecken", "dach.flachdach", *DAEMMUNG],

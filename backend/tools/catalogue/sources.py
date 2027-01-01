@@ -144,6 +144,11 @@ PAGES = {
     "ab_db_maurer": ("https://www.daibau.at/baukostenrechner/maurerarbeit", "2027-01", "unknown", "AT"),
     "ab_ci_wanddb": ("https://www.clean-invoice.com/lexikon/wanddurchbruch", "2027-01", "unknown", "DE"),
     "ab_sanier_wd": ("https://www.sanier.de/ratgeber/wanddurchbruch-kosten", "2027-01", "net", "DE"),
+    # Holz audit
+    "ah2_ci_roll": ("https://www.clean-invoice.com/wissen/allgemein/rolllaeden-nachruesten-kosten", "2026-02", "gross", "DE"),
+    "ah2_ci_glaser": ("https://www.clean-invoice.com/glaser/kosten-und-kalkulation-glaser", "2026-02-11", "unknown", "DE"),
+    "ah2_ci_schrank": ("https://www.clean-invoice.com/lexikon/einbauschrank", "2026-02-11", "unknown", "DE"),
+    "ah2_ci_polst": ("https://www.clean-invoice.com/polsterer/kosten-und-kalkulation-polsterer", "2026-02-11", "unknown", "DE"),
     "ab_ci_maurer": ("https://www.clean-invoice.com/maurer/kosten-und-kalkulation-maurer", "2026-12-30", "unknown", "DE"),
     "ab_sanier_kern": ("https://www.sanier.de/ratgeber/wie-viel-kostet-eine-kernbohrung", "2027-01", "unknown", "DE"),
     # Dach audit, opened 1.1.2027; ad_db_dach was read by the market study.
@@ -157,7 +162,7 @@ PAGES = {
     "mj_fensterbank": ("https://meister-job.de/was-kosten-fensterbank-austauschen/", "2026-09-02", "gross", "DE"),
     # Tischler, Küche, Montage (review catalogue/montage/jobs.md)
     "ci_tuer": ("https://www.clean-invoice.com/wissen/allgemein/tuer-einbauen-kosten", "2026-02", "gross", "DE"),
-    "ci_einbauschrank": ("https://www.clean-invoice.com/lexikon/einbauschrank", "2026-02", "gross", "DE"),
+    "ci_einbauschrank": ("https://www.clean-invoice.com/lexikon/einbauschrank", "2026-02-11", "unknown", "DE"),
     "ci_moebelmontage": ("https://www.clean-invoice.com/moebelmontage/kosten-und-kalkulation-moebelmontage", "2026-02-11", "net", "DE"),
     "ci_stundenlohn": ("https://www.clean-invoice.com/wissen/allgemein/handwerker-stundenlohn-kosten-2026", "2026-12-23", "gross", "DE"),
     "ci_kueche": ("https://www.clean-invoice.com/wissen/allgemein/kueche-montieren-kosten", "2026-03", "gross", "DE"),
@@ -174,8 +179,8 @@ PAGES = {
     # Fenster, Glas, Dach
     "daibau_fenster": ("https://www.daibau.at/baukostenrechner/fenster", "2026", "unknown", "AT"),
     "ci_fenster": ("https://www.clean-invoice.com/wissen/allgemein/fenster-austauschen-kosten", "2026-12-23", "unknown", "DE"),
-    "ah_fenster": ("https://www.aroundhome.de/fenster/austausch-einbau-kosten/", "2025-09-29", "gross", "DE"),
-    "ah_aufsatzrollladen": ("https://www.aroundhome.de/rollladen/typen-modelle/aufsatzrollladen/", "2025-05-16", "gross", "DE"),
+    "ah_fenster": ("https://www.aroundhome.de/fenster/austausch-einbau-kosten/", "2025-09-29", "unknown", "DE"),
+    "ah_aufsatzrollladen": ("https://www.aroundhome.de/rollladen/typen-modelle/aufsatzrollladen/", "2025-05-16", "unknown", "DE"),
     "tl_glaser": ("https://trustlocal.de/kosten/glaser-kosten/", "2026-09-02", "net", "DE"),
     "sh_dach": ("https://www.schwaebisch-hall.de/ratgeber/sanieren-und-modernisieren/dach/dachsanierung-kosten.html", "2026-09", "gross", "DE"),
     "infina_dach": ("https://www.infina.at/ratgeber/dachsanierung-kosten/", "2026-08-06", "unknown", "AT"),
@@ -1533,6 +1538,30 @@ BAND_VAT_DECLARED.update({
     "trockenbau.trockenestrich": {"DE": "net"}, "trockenbau.reparatur": {"AT": "net", "DE": "net"},
     "maurer.oeffnung_zumauern": {"AT": "net", "DE": "net"},
     "maurer.riss_sanieren": {"AT": "net", "DE": "net"}})
+
+# Holz audit: the same (audit_holz.py), and the pages behind what changed.
+import audit_holz as _audit_holz  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_holz.JOBS})
+for _k, _rows in {
+    "fenster.rolladen": [
+        c("ah2_ci_roll", "größere Fenster (Balkon- oder Terrassentür) +30-50 %", "Stk")],
+    "glaser.scheibe": [
+        c("ah2_ci_glaser", "Einfachverglasung 25-40 je m²; Isolierglas tauschen 150-400", "m²")],
+    "tischler.einbauschrank": [
+        c("ah2_ci_schrank", "Schublade Vollauszug 40-120, LED 50-200, Schiebetür +100-300 je Tür", "Stk")],
+    "polster.sofa": [
+        c("ah2_ci_polst", "Sofa 3-Sitzer 1.200-2.500; Möbelstoff 40-80, Leder 80-200 je m", "Stk")],
+}.items():
+    JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows
+BAND_VAT_DECLARED.update({
+    "fenster.rollladen_motorisieren": _NET,
+    # pages without a word on VAT: lower end / 1.19, upper end as it stands
+    **{k: _NET for k in (
+        "fenster.sonnenschutz_reparatur", "glaser.notverglasung", "tischler.moebel_reparatur", "tischler.moebel_nach_mass", "tischler.kueche_nach_mass",
+        "tischler.holztreppe_neu", "tischler.fensterbank_holz", "tischler.tuerblatt_tauschen",
+        "tischler.schiebetuer_innen", "kueche.auffrischen", "kueche.arbeitsplatte_stein",
+        "kueche.planung", "fenster.reparatur", "polster.stuhl", "polster.sessel",
+        "polster.auffrischen")}})
 
 # Dach audit: the same (audit_dach.py), and the pages behind what changed on
 # the existing roof jobs. daibau.at was read by the audit's market study.

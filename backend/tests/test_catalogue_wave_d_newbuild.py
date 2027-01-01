@@ -121,6 +121,19 @@ DRIVERS.update({
     "abriss.gartenmauer": ["gw_flaeche", "gw_dicke", "gw_zugang", "gw_fundament"],
     "abriss.faserzement": ["fz_flaeche", "fz_ort", "fz_zustand", "fz_plane"],
 })
+# Holz audit (audit_holz.py): the same for the new Tischler jobs.
+DRIVERS.update({
+    "tischler.moebel_reparatur": ["mr_anzahl", "mr_art", "mr_macken"],
+    "tischler.innentuer_richten": ["ir_anzahl", "ir_art", "ir_dichtung"],
+    "tischler.tuerblatt_tauschen": ["tb_anzahl", "tb_ausfuehrung", "tb_sondermass", "tb_alt"],
+    "tischler.schiebetuer_innen": ["si_anzahl", "si_art", "si_fluegel", "si_daempfung", "si_alttuer"],
+    "tischler.moebel_nach_mass": ["mm_anzahl", "mm_art", "mm_holz", "mm_lieferung"],
+    "tischler.kueche_nach_mass": ["kn_laenge", "kn_ausfuehrung", "kn_schraenke", "kn_platte", "kn_geraete", "kn_altkueche"],
+    "tischler.massivholz_aufarbeiten": ["ma_flaeche", "ma_finish", "ma_lack", "ma_beizen", "ma_schaeden", "ma_ort"],
+    "tischler.holztreppe_neu": ["hn_stufen", "hn_form", "hn_holz", "hn_setzstufen", "hn_gelaender", "hn_alttreppe"],
+    "tischler.stufen_belegen": ["sb_stufen", "sb_art", "sb_form", "sb_altbelag", "sb_kantenprofil"],
+    "tischler.fensterbank_holz": ["fb_laenge", "fb_holz", "fb_alt"],
+})
 ONE_RATE_DE_ONLY = {"umzug.einlagerung", "umzug.helfer_kleintransport"}
 
 

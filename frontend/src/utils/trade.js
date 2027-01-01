@@ -24,14 +24,14 @@ export const PRO_TRADES = [
   { cat: 'home_cleaning', key: 'reinigung', n: 12 },
   { cat: 'handyman', key: 'montage', n: 19 },
   { cat: 'flooring', key: 'boden', n: 9 },
-  { cat: 'windows', key: 'fenster', n: 13 },
+  { cat: 'windows', key: 'fenster', n: 22 },
   { cat: 'roofing', key: 'dach', n: 14 },
   { cat: 'hvac', key: 'heizung', n: 27 },
   /* On the picker since catalogue Wave D (newbuild). */
   { cat: 'drywall', key: 'trockenbau', n: 14 },
   { cat: 'masonry', key: 'maurer', n: 23 },
   { cat: 'demolition', key: 'abriss', n: 12 },
-  { cat: 'carpentry', key: 'tischler', n: 2 },
+  { cat: 'carpentry', key: 'tischler', n: 12 },
   { cat: 'moving', key: 'umzug', n: 3 },
   /* On the picker since catalogue Wave E. */
   { cat: 'scaffolding', key: 'geruest', n: 8 },

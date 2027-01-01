@@ -286,10 +286,10 @@ RULES = {
 # by `stale_job_words` for its package to take off the list. The lists may
 # only shrink.
 WORDS_ALLOW_NO_DE_ALIAS = frozenset({
-    "boden.ausgleich", "dachfenster.einbau", "fenster.markise", "fliesen.entfernen_dickbett",
+    "boden.ausgleich", "dachfenster.einbau", "fliesen.entfernen_dickbett",
     "maurer.wand_mauern",
     "montage.markise", "reinigung.graffiti", "reinigung.tiefgarage",
-    "steinmetz.fensterbank", "tischler.einbauschrank",
+    "steinmetz.fensterbank",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
 })
 WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
@@ -300,12 +300,10 @@ WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "elektrik.gegensprechanlage", "elektrik.geraetepruefung", "elektrik.herdanschluss",
     "elektrik.leitung_verlegen", "elektrik.leuchte_montieren",
     "elektrik.schalter_tauschen", "elektrik.smarthome", "elektrik.verteiler_klein",
-    "elektrik.wohnung_neuinstallation", "elektrik.zaehlerschrank", "fenster.markise",
-    "fenster.rolladen", "fliesen.abdichtung", "fliesen.einzelne_ersetzen",
+    "elektrik.wohnung_neuinstallation", "elektrik.zaehlerschrank", "fliesen.abdichtung", "fliesen.einzelne_ersetzen",
     "fliesen.entfernen_dickbett", "fliesen.entfernen_duennbett", "fliesen.fugen_sanieren",
     "fliesen.grossformat", "fliesen.mosaik", "fliesen.sockelleisten", "fliesen.terrasse",
-    "fliesen.treppe", "garagentor.tausch",
-    "glaser.scheibe", "haustuer.tausch", "maurer.durchbruch", "maurer.wand_mauern",
+    "fliesen.treppe", "maurer.durchbruch", "maurer.wand_mauern",
     "montage.fliegengitter", "montage.innentuer", "montage.kueche", "montage.markise",
     "montage.moebel", "montage.regal", "montage.rollladen", "montage.schliesszylinder",
     "montage.stunde", "montage.tv_wandhalterung", "reinigung.bauendreinigung",
@@ -315,7 +313,7 @@ WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "sanitaer.dichtheitspruefung",
     "sanitaer.kamerabefahrung", "sanitaer.notdienst_anfahrt",
     "schluessel.tueroeffnung",
-    "steinmetz.fensterbank", "tischler.einbauschrank", "tischler.innentuer",
+    "steinmetz.fensterbank",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
 })
 # Wave E P09a: the stove has its lead form now (words.py).

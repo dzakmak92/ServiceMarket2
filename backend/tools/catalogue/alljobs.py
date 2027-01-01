@@ -70,6 +70,10 @@ ALL_JOBS = ALL_JOBS + audit_dach.JOBS
 import audit_bau  # noqa: E402
 audit_bau.check_keys(pricing.PRICING)
 ALL_JOBS = ALL_JOBS + audit_bau.JOBS
+# Holz audit: Fenster, Tischler, Küche and Polster (audit_holz.py).
+import audit_holz  # noqa: E402
+audit_holz.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_holz.JOBS
 # Wave E P07-data-boden-fliesen: new floor jobs (boden_gold.py).
 import boden_gold  # noqa: E402
 ALL_JOBS = ALL_JOBS + boden_gold.NEW_JOBS
@@ -189,7 +193,7 @@ assert not _p11_clash, f"P11 question keys priced by pricing.PRICING: {_p11_clas
 ALL_JOBS = ALL_JOBS + P11_JOBS
 axes.validate(ALL_JOBS)
 for j in P11_JOBS:
-    j.condition_axis, j.access_axis = axes.axes_for(j)
+    j.condition_axis, j.access_axis = fenster_gold.AXES.get(j.key) or axes.axes_for(j)
 fenster_gold.apply_existing(ALL_JOBS)
 # Wave E P12-data-dach-bau: the Statiker on `maurer.durchbruch/wand`.
 bau_gold.apply_after_pricing(ALL_JOBS)

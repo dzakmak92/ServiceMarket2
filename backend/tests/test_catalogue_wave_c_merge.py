@@ -93,8 +93,12 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     import audit_dach
     # Bau audit: 23 more (test_catalogue_audit_bau.py).
     import audit_bau
+    # Holz audit: 33 more (test_catalogue_audit_holz.py); a front door and a
+    # garage door stand at ground level and ask for no floor.
+    import audit_holz
     new = garten | {j.key for j in (audit_sanitaer.JOBS + audit_heizung.JOBS
-                                    + audit_dach.JOBS + audit_bau.JOBS)} | {
+                                    + audit_dach.JOBS + audit_bau.JOBS + audit_holz.JOBS)} | {
+        "haustuer.tausch", "garagentor.tausch", "garagentor.service",
         "solar.pv_reinigung", "dach.rinne_reinigen", "dach.wartung"}
     no_cond, no_acc = set(NO_COND) - new, set(NO_ACC) - new
     assert (len(no_cond) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11 + 1 + 4 + 12

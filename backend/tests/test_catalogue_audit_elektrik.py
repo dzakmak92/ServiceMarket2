@@ -207,7 +207,9 @@ def test_a_note_without_countries_is_printed_in_both():
                        "oeltank_fachbetrieb_de", "abnahme_zustaendig_de", "fss_hoheitlich",
                        "kehrtarif_land", "kehrtarif_anderes_land", "tarif_land_at",
                        # Bau audit: § 35c EStG, and ÖNORM B 3151.
-                       "estg_35c_daemmwert", "rueckbau_750t"}
+                       "estg_35c_daemmwert", "rueckbau_750t",
+                       # Holz audit: the Vienna grant and the BAFA condition.
+                       "foerderung_sonnenschutz_wien", "foerderung_sonnenschutz_de"}
     assert all(set(table[k]["countries"]) <= {"AT", "DE"} for k in limited)
 
 

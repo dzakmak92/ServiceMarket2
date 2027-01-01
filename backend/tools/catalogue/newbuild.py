@@ -69,8 +69,9 @@ CI_GT = S("https://www.clean-invoice.com/wissen/allgemein/garagentor-einbauen-la
           "Sektionaltor Standard: Tor 800–1.500, Montage 500–800, 3–5 Std.; Schwingtor: Tor "
           "500–1.000, Montage 300–500, 2–3 Std.; Rolltor: Tor 1.000–2.000, Montage 400–700, "
           "3–4 Std.; Antrieb nachrüsten inkl. Montage 200–400 netto; Demontage altes Tor "
-          "100–250, Entsorgung 50–150 netto",
-          "Stk", "2026-08-17", "unknown", "DE")
+          "100–250, Entsorgung 50–150 netto; Sektionaltor gedämmt mit Antrieb: Tor "
+          "1.200–2.500, Montage 600–1.000. Alle Preise netto",
+          "Stk", "2026-08-17", "net", "DE")
 CI_ZS = S("https://www.clean-invoice.com/lexikon/zaehlerschrank",
           "EFH (1 Zähler): Material 400–800, Montage/Arbeitszeit 800–1.500, gesamt "
           "1.500–2.500 €; MFH (4 Zähler): Material 1.000–2.000, Arbeitszeit 1.500–3.000 €",
@@ -160,7 +161,8 @@ HAUSTUER = J(
     # prices a Haustür, so AT carries the German figures and the job is "low".
     market_band_at=(1700, 4600), market_band_de=(1700, 4600), confidence="low",
     sources=[AH_HT],
-    note_keys=["element_enthalten", "altbauteil_entsorgung"],
+    note_keys=["element_enthalten", "altbauteil_entsorgung", "aufmass_vor_fertigung",
+               "laibung_extra"],
     guided_form=[
         # aroundhome door prices: Aluminium 2,000-6,500 and Holz 2,500-6,000
         # against Kunststoff 1,300-3,500 — about +55-90 % on the door.
@@ -182,6 +184,11 @@ HAUSTUER = J(
           adds={"elektronisch": ["e_schloss"], "fingerprint": ["fp_schloss"]},
           note_if={"elektronisch": "stromanschluss_bauseits",
                    "fingerprint": "stromanschluss_bauseits"}),
+        # No page opened prices the class of a house door on its own.
+        Q("ht_klasse", "Einbruchschutz", "choice", affects="note",
+          options=[("standard", "Ohne besondere Anforderung"), ("rc2", "RC2"),
+                   ("rc3", "RC3")],
+          default="standard", note_if={"rc2": "tuer_rc_aufpreis", "rc3": "tuer_rc_aufpreis"}),
     ],
     operations=[
         # aroundhome: Ausbau und Entsorgung 100-400 €.
@@ -211,7 +218,7 @@ GARAGENTOR = J(
     # German figures (herold.at's 2020 list was not used: six years old).
     market_band_at=(1450, 2700), market_band_de=(1450, 2700), confidence="low",
     sources=[CI_GT],
-    note_keys=["element_enthalten"],
+    note_keys=["element_enthalten", "aufmass_vor_fertigung"],
     guided_form=[
         # clean-invoice: Schwingtor 500-1,000 + 2-3 h against Sektionaltor
         # 800-1,500 + 3-5 h; Rolltor 1,000-2,000 + 3-4 h.
@@ -221,6 +228,15 @@ GARAGENTOR = J(
           default="sektional",
           uplift={"schwing": (-0.45, -0.35), "roll": (-0.15, -0.05)},
           material_uplift={"schwing": (-0.40, -0.30), "roll": (0.25, 0.35)}),
+        # clean-invoice: gedämmtes Sektionaltor mit Antrieb 1,200-2,500. Less
+        # the drive below (150-280) that is 1,050-2,220, mid 1,635 against 1,150.
+        Q("gt_daemmung", "Gedämmtes Tor", "bool", affects="variant", default=False,
+          material_uplift={True: (0.35, 0.50)}, material_uplift_ops={True: ["tor"]},
+          ignored_if={"gt_bauart": ["schwing", "roll"]}),
+        # No page prices the width step by step.
+        Q("gt_breite", "Breite der Öffnung", "choice", affects="note",
+          options=[("bis_3m", "Bis 3 m"), ("ueber_3m", "Über 3 m (Doppelgarage)")],
+          default="bis_3m", note_if={"ueber_3m": "tor_breite_aufmass"}),
         # clean-invoice: Antrieb nachrüsten inkl. Montage 200-400 € netto.
         Q("gt_antrieb", "Elektrischer Antrieb", "bool", affects="variant",
           default=False, adds={True: ["antrieb"]},
@@ -524,7 +540,8 @@ FORMS: dict[str, list] = {
                    ("ecke", "Ecksofa oder Wohnlandschaft")],
           default="drei",
           uplift={"zwei": (-0.30, -0.20), "ecke": (0.40, 0.70)},
-          material_uplift={"zwei": (-0.30, -0.20), "ecke": (0.40, 0.70)}),
+          material_uplift={"zwei": (-0.30, -0.20), "ecke": (0.40, 0.70)},
+          material_uplift_ops={a: ["stoff", "polstermaterial"] for a in ("zwei", "ecke")}),
     ],
     # The job's own source, clean-invoice (Tür einbauen, 02/2026): CPL
     # komplett 250-450, furniert 400-700 € — on the leaf and frame about
@@ -535,27 +552,44 @@ FORMS: dict[str, list] = {
           options=[("cpl", "CPL oder Dekor"), ("furniert", "Echtholz furniert"),
                    ("lack", "Weißlack")],
           default="cpl",
-          material_uplift={"furniert": (0.45, 0.70), "lack": (0.20, 0.40)}),
+          # Holz audit: the page's leaf prices (gross) CPL 120-250, furniert
+          # 250-500: the difference of the mids, net, over 267 € of material.
+          material_uplift={"furniert": (0.50, 0.70), "lack": (0.20, 0.40)}),
         Q("ti_mass", "Maße", "choice", affects="variant",
           options=[("standard", "Standardmaß"),
                    ("sondermass", "Sondermaß oder Altbauöffnung")],
           default="standard",
           uplift={"sondermass": (0.20, 0.45)},
           material_uplift={"sondermass": (0.15, 0.35)}),
+        Q("ti_alttuer", "Alte Tür und Zarge ausbauen und entsorgen", "bool",
+          affects="variant", default=True, drops={False: ["demontage", "entsorgung"]},
+          note_if={True: "altbauteil_entsorgung"}),
     ],
     # The job's own source, clean-invoice (Einbauschrank, 02/2026): Basic
     # 500-1,000, Standard 1,000-1,800, Premium 1,800-3,000 €/lfm. A
     # Dachschräge is cut to the slope on every carcass (reasoned).
     "tischler.einbauschrank": [
         Q("te_ausfuehrung", "Ausführung", "choice", affects="variant",
-          options=[("basic", "Basic, Dekorplatte"), ("standard", "Standard"),
-                   ("premium", "Premium, Furnier oder Lack")],
+          options=[("basic", "Basic: Melaminplatte, Einlegeböden, Drehtüren"),
+                   ("standard", "Standard: MDF lackiert, Schubladen"),
+                   ("premium", "Premium: Massivholz oder Furnier")],
           default="standard",
-          uplift={"basic": (-0.20, -0.10), "premium": (0.20, 0.40)},
-          material_uplift={"basic": (-0.45, -0.30), "premium": (0.60, 1.00)}),
+          # Holz audit: the page's mids are 750 / 1,400 / 2,400 €/lfm, 0.54 and
+          # 1.71 of Standard. The workshop follows the answer now.
+          uplift={"basic": (-0.45, -0.35), "premium": (0.55, 0.75)},
+          uplift_ops={a: ["fertigung", "montage"] for a in ("basic", "premium")},
+          material_uplift={"basic": (-0.55, -0.45), "premium": (0.70, 0.95)},
+          material_uplift_ops={a: ["korpus"] for a in ("basic", "premium")}),
         Q("te_schraege", "Dachschräge", "bool", affects="variant",
           default=False, uplift={True: (0.20, 0.40)},
-          material_uplift={True: (0.10, 0.20)}),
+          uplift_ops={True: ["fertigung", "montage"]},
+          material_uplift={True: (0.10, 0.20)}, material_uplift_ops={True: ["korpus"]}),
+        Q("te_schiebe", "Schiebetüren statt Drehtüren", "number", unit="Stk",
+          affects="variant", default=0),
+        Q("te_laden", "Zusätzliche Schubladen", "number", unit="Stk", affects="variant",
+          default=0),
+        Q("te_led", "LED-Leuchten im Schrank", "number", unit="Stk", affects="variant",
+          default=0),
     ],
 }
 

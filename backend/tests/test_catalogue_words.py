@@ -175,7 +175,9 @@ def test_thirty_jobs_have_a_lead_form():
             # roof and the railing.
             + 28 + 3
             # Bau audit: 23 new ones (audit_bau.py).
-            + 23)
+            + 23
+            # Holz audit: 33 new ones (audit_holz.py) and eight older.
+            + 33 + 8)
     assert p12 <= set(LEAD_JOBS)
     assert all(JOBS[k].get("photo_requests") for k in LEAD_JOBS)
 

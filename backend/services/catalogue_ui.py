@@ -1516,6 +1516,114 @@ SECTION_SUBS.update({
 })
 # ── end Bau audit ──
 
+# ── Holz audit (tools/catalogue/audit_holz.py) ───────────────────────────
+# Windows get repairs and inside shading; Tischler, Küche and Polster were too
+# short to group before.
+def _audit_holz_sections() -> None:
+    SECTIONS["fenster"] = [
+        ("reparatur", "Reparatur und Wartung", [
+            "fenster.reparatur", "fenster.wartung", "fenster.sonnenschutz_reparatur",
+            "fenster.kastenfenster_sanieren", "garagentor.service"]),
+        ("tauschen", "Fenster und Türen tauschen", [
+            "fenster.tausch", "fenster.balkontuer_tauschen", "fenster.hebeschiebetuer"]),
+        ("glas", "Glas", [
+            "glaser.notverglasung", "glaser.scheibe", "glaser.duschwand",
+            "glaser.spiegel_nach_mass"]),
+        ("beschattung", "Rollladen und Beschattung", [
+            "fenster.rolladen", "fenster.rollladen_motorisieren", "fenster.raffstore",
+            "fenster.markise", "fenster.markise_bespannen", "fenster.innensonnenschutz",
+            "fenster.insektenschutz"]),
+        ("tueren", "Haustür und Garagentor", [
+            "haustuer.tausch", "garagentor.tausch", "fenster.sicherheitstuer"])]
+    SECTIONS["tischler"] = [
+        ("reparatur", "Reparieren und auffrischen", [
+            "tischler.moebel_reparatur", "tischler.massivholz_aufarbeiten",
+            "tischler.innentuer_richten"]),
+        ("tueren", "Türen innen", [
+            "tischler.innentuer", "tischler.tuerblatt_tauschen", "tischler.schiebetuer_innen"]),
+        ("moebel", "Möbel nach Maß", [
+            "tischler.einbauschrank", "tischler.moebel_nach_mass", "tischler.kueche_nach_mass"]),
+        ("treppe", "Treppe und Fensterbank", [
+            "tischler.stufen_belegen", "tischler.holztreppe_neu", "tischler.fensterbank_holz"])]
+    SECTIONS["kueche"] = [
+        ("reparatur", "Reparieren und tauschen", [
+            "kueche.reparatur", "kueche.geraet_tauschen", "kueche.spuele_tauschen"]),
+        ("erneuern", "Küche erneuern", [
+            "kueche.auffrischen", "kueche.arbeitsplatte_stein", "kueche.rueckwand"]),
+        ("planung", "Planung und Umzug", ["kueche.planung", "kueche.uebersiedeln"])]
+    SECTIONS["polster"] = [
+        ("beziehen", "Neu beziehen", ["polster.sofa", "polster.sessel", "polster.stuhl"]),
+        ("reparatur", "Reparieren und auffrischen", [
+            "polster.reparatur", "polster.auffrischen"]),
+        ("naehen", "Nach Maß nähen", ["polster.kissen", "polster.vorhaenge"])]
+
+
+_audit_holz_sections()
+SECTION_LABELS.update({
+    "fenster.reparatur": {"en": "Repairs and servicing", "tr": "Onarım ve bakım",
+                          "es": "Reparación y mantenimiento"},
+    "fenster.tauschen": {"en": "Replacing windows and doors", "tr": "Pencere ve kapı değişimi",
+                         "es": "Cambiar ventanas y puertas"},
+    "fenster.glas": {"en": "Glass", "tr": "Cam", "es": "Vidrio"},
+    "tischler.reparatur": {"en": "Repair and refresh", "tr": "Onarım ve yenileme",
+                           "es": "Reparar y renovar"},
+    "tischler.tueren": {"en": "Interior doors", "tr": "İç kapılar", "es": "Puertas interiores"},
+    "tischler.moebel": {"en": "Made-to-measure furniture", "tr": "Ölçüye göre mobilya",
+                        "es": "Muebles a medida"},
+    "tischler.treppe": {"en": "Stairs and window sills", "tr": "Merdiven ve pencere denizliği",
+                        "es": "Escaleras y repisas de ventana"},
+    "kueche.reparatur": {"en": "Repair and replace", "tr": "Onarım ve değişim",
+                         "es": "Reparar y cambiar"},
+    "kueche.erneuern": {"en": "Renewing the kitchen", "tr": "Mutfağı yenileme",
+                        "es": "Renovar la cocina"},
+    "kueche.planung": {"en": "Planning and moving", "tr": "Planlama ve taşınma",
+                       "es": "Planificación y traslado"},
+    "polster.beziehen": {"en": "Re-covering", "tr": "Yeniden kaplama", "es": "Retapizar"},
+    "polster.reparatur": {"en": "Repair and refresh", "tr": "Onarım ve yenileme",
+                          "es": "Reparar y renovar"},
+    "polster.naehen": {"en": "Sewn to measure", "tr": "Ölçüye göre dikim",
+                       "es": "Costura a medida"},
+})
+SECTION_SUBS.update({
+    "fenster.reparatur": {"de": "Einstellen, Beschlag, Rollladen, Kastenfenster",
+                          "en": "Adjusting, hardware, shutters, box windows",
+                          "tr": "Ayar, donanım, panjur, çift kasalı pencere",
+                          "es": "Ajuste, herrajes, persianas, ventanas dobles"},
+    "fenster.tauschen": {"de": "Fenster, Balkontür, Hebeschiebetür",
+                         "en": "Windows, balcony doors, lift-and-slide doors",
+                         "tr": "Pencere, balkon kapısı, kaldır-sür kapı",
+                         "es": "Ventanas, puertas de balcón, correderas elevables"},
+    "fenster.glas": {"de": "Scheibe, Dusche, Spiegel", "en": "Pane, shower, mirror",
+                     "tr": "Cam, duş, ayna", "es": "Cristal, ducha, espejo"},
+    "tischler.reparatur": {"de": "Möbel, Tischplatte, Innentür",
+                           "en": "Furniture, table top, interior door",
+                           "tr": "Mobilya, masa tablası, iç kapı",
+                           "es": "Muebles, tablero, puerta interior"},
+    "tischler.tueren": {"de": "Neue Tür, Türblatt, Schiebetür",
+                        "en": "New door, door leaf, sliding door",
+                        "tr": "Yeni kapı, kapı kanadı, sürgülü kapı",
+                        "es": "Puerta nueva, hoja, corredera"},
+    "tischler.moebel": {"de": "Schrank, Kommode, Küche", "en": "Wardrobe, chest, kitchen",
+                        "tr": "Dolap, komodin, mutfak", "es": "Armario, cómoda, cocina"},
+    "tischler.treppe": {"de": "Neu bauen oder belegen", "en": "Build new or clad",
+                        "tr": "Yeni yapım veya kaplama", "es": "Construir o revestir"},
+    "kueche.reparatur": {"de": "Scharniere, Geräte, Spüle", "en": "Hinges, appliances, sink",
+                         "tr": "Menteşe, cihaz, evye", "es": "Bisagras, aparatos, fregadero"},
+    "kueche.erneuern": {"de": "Fronten, Arbeitsplatte, Rückwand",
+                        "en": "Fronts, worktop, splashback",
+                        "tr": "Kapaklar, tezgâh, tezgâh arası panel",
+                        "es": "Frentes, encimera, panel de pared"},
+    "kueche.planung": {"de": "Aufmessen, planen, übersiedeln", "en": "Measure, plan, move",
+                       "tr": "Ölçü, plan, taşıma", "es": "Medir, planificar, trasladar"},
+    "polster.beziehen": {"de": "Sofa, Sessel, Stühle", "en": "Sofa, armchair, chairs",
+                         "tr": "Kanepe, koltuk, sandalye", "es": "Sofá, sillón, sillas"},
+    "polster.reparatur": {"de": "Naht, Federn, Schaumstoff", "en": "Seam, springs, foam",
+                          "tr": "Dikiş, yay, sünger", "es": "Costura, muelles, espuma"},
+    "polster.naehen": {"de": "Kissen und Vorhänge", "en": "Cushions and curtains",
+                       "tr": "Minder ve perde", "es": "Cojines y cortinas"},
+})
+# ── end Holz audit ──
+
 # ── Heizung audit (tools/catalogue/audit_heizung.py) ─────────────────────
 # Heating gets "check and clean" and "stove and chimney" of their own; solar
 # and the chimney sweep were one flat list and are grouped for the first time.
@@ -2186,6 +2294,17 @@ FIELD_HELP_I18N.update({  # Bau audit
         "en": "Bituminous adhesive is milled off in addition.",
         "tr": "Bitümlü yapıştırıcı ayrıca frezelenir.",
         "es": "Los adhesivos bituminosos se fresan aparte."},
+})
+
+FIELD_HELP_I18N.update({  # Holz audit
+    "kn_laenge": {
+        "en": "Measured along the wall, all sides together.",
+        "tr": "Duvar boyunca, tüm kenarlar toplam.",
+        "es": "Medida en la pared, todos los lados juntos."},
+    "vh_stoff": {
+        "en": "For nice folds about twice the window width, plus hem and pattern allowance.",
+        "tr": "Güzel kıvrımlar için pencere genişliğinin yaklaşık iki katı, artı etek ve desen payı.",
+        "es": "Para unos buenos pliegues, unas dos veces el ancho de la ventana, más dobladillo y dibujo."},
 })
 
 # `condition` and `access` no longer have one help line between them. They are

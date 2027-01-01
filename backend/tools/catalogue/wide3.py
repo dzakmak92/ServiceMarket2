@@ -893,14 +893,29 @@ POLSTER = [
       setup_hours=(0.8, 1.5), typical_size=(1, 1),
       market_band_at=(900, 2400), market_band_de=(950, 2500), band_basis="total",
       confidence="low",
-      note_keys=["transport_werkstatt"],
+      # Holz audit: the transport note follows the answer to `ps_ort`.
+      note_keys=[],
       # "Beistellung des Bezugsstoffs … möglich; Materialanteil entfällt dann"
       # was printed with no way to say so; the question now removes the
       # fabric line (svc-09).
       guided_form=[
           Q("stoff_bauseits", "Bezugsstoff wird beigestellt", "bool", affects="variant",
             default=False, note_if={False: "stoff_bauseits_moeglich",
-                                    True: "stoff_bauseits"})],
+                                    True: "stoff_bauseits"}),
+          # Only work in the home counts for § 35a (links_gold.py).
+          Q("ps_ort", "Wo wird gepolstert?", "choice", affects="variant",
+            options=[("werkstatt", "In der Werkstatt, mit Abholung"),
+                     ("vor_ort", "Beim Kunden vor Ort")],
+            default="werkstatt", drops={"vor_ort": ["transport"]},
+            note_if={"werkstatt": "transport_werkstatt"}),
+          Q("ps_fuellung", "Polsterung durchgesessen: Schaumstoff und Vlies erneuern", "bool",
+            affects="variant", default=False, adds={True: ["polstermaterial"]}),
+          # clean-invoice, Stand 11.02.2026: Möbelstoff 40-80, Leder 80-200 €
+          # per metre. The slower cutting and sewing is an estimate.
+          Q("ps_bezug", "Bezug", "choice", affects="variant",
+            options=[("stoff", "Möbelstoff"), ("leder", "Leder")], default="stoff",
+            material_uplift={"leder": (1.00, 1.50)}, material_uplift_ops={"leder": ["stoff"]},
+            uplift={"leder": (0.10, 0.25)}, uplift_ops={"leder": ["polstern"]})],
       operations=[
           # "Abholung und Rücklieferung in die Werkstatt sind enthalten" was
           # printed over a total with no transport in it (svc-09). Two people
@@ -913,6 +928,9 @@ POLSTER = [
           Op("stoff", "Bezugsstoff", "Stk", (0.0, 0.0), kind="material",
              material_per_unit=(280, 700), waste_factor=0.12),
           Op("polstern", "Polsterung erneuern und beziehen", "Stk", (10, 20)),
+          # meister-job: Polstermaterial 150 € gross in its sofa example.
+          Op("polstermaterial", "Schaumstoff, Vlies und Gurte", "Stk", (0.0, 0.0),
+             kind="material", material_per_unit=(100, 150), optional=True),
       ]),
 ]
 

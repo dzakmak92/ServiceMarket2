@@ -99,8 +99,8 @@ FENSTER = [
       unit="Stk", setup_hours=(1.0, 2.0), typical_size=(1, 8),
       market_band_at=(450, 950), market_band_de=(450, 950), band_basis="total",
       confidence="medium",
-      note_keys=["aufmass_vor_fertigung", "laibung_nacharbeit",
-                 "altbauteil_entsorgung", "element_enthalten"],
+      # Holz audit: "Laibungen ... enthalten" stands on the line that does it.
+      note_keys=["aufmass_vor_fertigung", "altbauteil_entsorgung", "element_enthalten"],
       operations=[
           Op("ausbau", "Altfenster ausbauen", "Stk", (0.6, 1.2),
              debris_kg_per_unit=(35, 70)),
@@ -109,7 +109,8 @@ FENSTER = [
           Op("einbau", "Einbau, Befestigung, Abdichtung (RAL)", "Stk", (1.8, 3.0),
              material_per_unit=(30, 60)),
           Op("laibung", "Laibungen nacharbeiten", "Stk", (0.5, 1.2),
-             material_per_unit=(10, 30), tier_min="standard"),
+             material_per_unit=(10, 30), tier_min="standard",
+             note_keys=["laibung_nacharbeit"]),
           # Priced only on "Ja" (the question's `adds`): clean-invoice lists
           # it beside the window price, not in it.
           Op("fensterbank", "Fensterbank innen und außen", "Stk", (0.0, 0.0),
@@ -148,7 +149,8 @@ FENSTER = [
       unit="Stk", setup_hours=(0.8, 1.5), typical_size=(1, 6),
       market_band_at=(290, 720), market_band_de=(290, 720), band_basis="total",
       confidence="medium",
-      note_keys=["aufmass_vor_fertigung", "element_enthalten"],
+      note_keys=["aufmass_vor_fertigung", "element_enthalten", "hoehe_hilfsmittel",
+                 "foerderung_sonnenschutz_wien"],
       operations=[
           Op("element", "Vorbaurollladen (Kasten, Panzer, Antrieb)", "Stk",
              (0.0, 0.0), kind="material", material_per_unit=(200, 420)),
@@ -168,6 +170,11 @@ FENSTER = [
             options=[("fenster", "Fenster bis ca. 1,6 m²"),
                      ("tuer", "Balkon- oder Terrassentür")],
             default="fenster"),
+          # Holz audit: a fixing through insulation needs its own consoles.
+          Q("ro_grund", "Befestigungsgrund", "choice", affects="note",
+            options=[("massiv", "Massivwand oder Fensterrahmen"),
+                     ("wdvs", "Wand mit Wärmedämmung")],
+            default="massiv", note_if={"wdvs": "wdvs_konsolen"}),
       ]),
     # Market fit (mon-13 for the montage twin): only the hours change, to two
     # fitters at 2-3 h each, the review's "floor of 2 × 2 h".
@@ -200,7 +207,7 @@ FENSTER = [
             options=[("massiv", "Massivwand"),
                      ("wdvs", "Wand mit Wärmedämmung"),
                      ("sparren", "Dachsparren oder Balkonplatte")],
-            default="massiv"),
+            default="massiv", note_if={"wdvs": "wdvs_konsolen"}),
           Q("motor", "Mit Motor und Funk", "bool", affects="variant", default=True,
             note_if={True: "elektro_festanschluss"}),
       ]),
@@ -218,11 +225,21 @@ FENSTER = [
       confidence="medium",
       note_keys=["aufmass_vor_fertigung", "altbauteil_entsorgung"],
       operations=[
+          # Holz audit: a pane is made to measure, so the night call-out
+          # closes the opening and the pane goes in on a working day
+          # (trustlocal: "zunächst eine provisorische Notverglasung"). Hours
+          # and the board are estimates; the pattern is sanitaer.rohrbruch's.
+          Op("notverglasung", "Öffnung sichern (Notverglasung)", "Stk", (0.5, 1.0),
+             material_per_unit=(15, 40), only_if="notdienst",
+             note_keys=["scheibe_werktag"]),
+          Op("zweite_anfahrt", "Zweite Anfahrt zum Einbau der Scheibe (Werktag)", "psch",
+             (0.5, 0.8), only_if="notdienst", weekday_rate=True, uplift_exempt=True,
+             qty_from="once"),
           Op("ausbau", "Altglas ausbauen", "Stk", (0.3, 0.6),
-             debris_kg_per_unit=(18, 40)),
+             debris_kg_per_unit=(18, 40), weekday_rate=True),
           Op("scheibe", "Isolierglas nach Maß inkl. Zuschnitt", "Stk", (0.0, 0.0),
              kind="material", material_per_unit=(150, 210)),
-          Op("einbau", "Verglasen und verklotzen", "Stk", (0.6, 1.0)),
+          Op("einbau", "Verglasen und verklotzen", "Stk", (0.6, 1.0), weekday_rate=True),
       ],
       guided_form=[
           Q("anzahl", "Anzahl Scheiben", "number", unit="Stk", affects="qty", default=1),

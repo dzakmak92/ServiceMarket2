@@ -478,6 +478,15 @@ FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_dach.AXES) - _audit_dach.WITH_HIDDEN_
 import audit_bau as _audit_bau  # noqa: E402
 JOB_AXES.update(_audit_bau.AXES)
 FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_bau.AXES)
+# Holz audit: the same for Fenster, Tischler, Küche and Polster. Outside
+# blinds are fitted from a ladder like the awning; a front door and a garage
+# door stand at ground level, so the floor is not a question.
+import audit_holz as _audit_holz  # noqa: E402
+JOB_AXES.update(_audit_holz.AXES)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_holz.AXES)
+# `fenster_gold.AXES` holds the same for the jobs that are added later.
+JOB_AXES["fenster.rolladen"] = ("umfeld", "hoehe")
+JOB_AXES.update({k: ("gebaeude", "none") for k in ("haustuer.tausch", "garagentor.tausch")})
 # Wave E P09a (heizung_gold.py): service visits and a cellar tank have no
 # flat to be occupied; fitted with no hidden uplift like the Wave D jobs.
 JOB_AXES.update({

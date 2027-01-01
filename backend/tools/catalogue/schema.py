@@ -104,6 +104,14 @@ class Operation:
     # job's per-country `hours_factor` does not touch them (the stump beside a
     # felled tree: daibau prices it apart from the felling).
     sourced_hours: bool = False
+    # Holz audit. Labour done in the workshop: § 35a EStG covers only work in
+    # the household (BFH 13.05.2020, VI R 4/18), so these hours are left out
+    # of the figure on the quote and the invoice. No effect on the price.
+    offsite: bool = False
+    # An `uplift_exempt` line that an answer scoped to it (`uplift_ops`) still
+    # moves: a lacquered cabinet takes the workshop longer, a narrow stair
+    # does not. Opt-in, so every other exempt line keeps its price.
+    answers_apply: bool = False
 
 
 def op_qty(job, op, qty: float, answers: Optional[dict] = None) -> float:

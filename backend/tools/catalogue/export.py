@@ -168,7 +168,7 @@ NOTES = {
   "absturzsicherung_norm": {"severity":"high","de":"Ausführung nach ÖNORM B 5371 / DIN 18065 (Geländerhöhe, Öffnungsweiten).",
                             "de_country":{"AT":"Ausführung nach ÖNORM B 5371 (Geländerhöhe, Öffnungsweiten).",
                                           "DE":"Ausführung nach DIN 18065 (Geländerhöhe, Öffnungsweiten)."}},
-  "windklasse": {"severity":"medium","de":"Markise ist für die angegebene Windklasse ausgelegt; bei Sturm einzufahren."},
+  "windklasse": {"severity":"medium","de":"Die Windwiderstandsklasse steht in den Unterlagen des Herstellers. Bei Sturm muss die Markise eingefahren werden."},
   "hydraulischer_abgleich": {"severity":"medium","de":"Hydraulischer Abgleich ist nicht enthalten und wird gesondert angeboten."},
   "anlage_entleeren": {"severity":"medium","de":"Die Heizungsanlage muss für die Arbeiten entleert werden; Wiederbefüllung ist enthalten."},
   "estrich_folgt": {"severity":"medium","de":"Der neue Estrich über der Heizung ist nicht enthalten. Er wird vom Estrichleger eingebaut."},
@@ -176,7 +176,7 @@ NOTES = {
   "gefaelle": {"severity":"medium","de":"Ausreichendes Gefälle zur Entwässerung wird vorausgesetzt."},
   "entwaesserung": {"severity":"medium","de":"Entwässerung und Anschluss an den Kanal sind nicht enthalten."},
   "unterbau_tragfaehig": {"severity":"medium","de":"Angebot gilt für tragfähigen Untergrund. Bodenaustausch bei nicht tragfähigem Untergrund nach Aufwand."},
-  "laibung_nacharbeit": {"severity":"medium","de":"Innen- und Außenlaibungen sind nachzuarbeiten; Malerarbeiten nicht enthalten."},
+  "laibung_nacharbeit": {"severity":"medium","de":"Das Nacharbeiten der Laibungen ist enthalten, Malerarbeiten nicht."},
   "wand_lot": {"severity":"medium","de":"Wände werden als lot- und fluchtgerecht angenommen; Ausgleich nach Aufwand."},
   "anschluesse_vorhanden": {"severity":"medium","de":"Wasser-, Abwasser- und Elektroanschlüsse werden an geeigneter Position als vorhanden angenommen."},
   "stromanschluss_bauseits": {"severity":"medium","de":"Bauseitiger Stromanschluss an geeigneter Stelle wird vorausgesetzt."},
@@ -628,13 +628,9 @@ NOTES = {
   # KfW grant; no amount is printed (COMMON not_doing).
   "klima_heizen": {"severity":"low","de":"Zum Heizen wird ein Gerät mit Heizfunktion (Luft-Luft-Wärmepumpe) eingesetzt. Ob dafür eine Förderung möglich ist, ist vor Auftragserteilung bei der Förderstelle zu klären."},
   "klima_kaeltemittel_undicht": {"severity":"medium","de":"Fehlt Kältemittel, ist der Kältekreis meist undicht; eine Dichtheitsprüfung wird empfohlen."},
-  # Wave E P11-data-fenster-montage. The Wiener Sicherheitstür grant is not
-  # quoted with an amount: its official MA 50 page was not read (COMMON
-  # not_doing), so the note says where to check. ADAC (15.06.2026): "6 %
+  # Wave E P11-data-fenster-montage. ADAC (15.06.2026): "6 %
   # Steigung", 36 cm Höhe → 6 m Rampe. hausjournal (05.02.2022): WDVS needs
   # Klemmstangen instead of drilled anchors.
-  "foerderung_sicherheitstuer": {"severity":"low","de":"Ob für eine Sicherheitstür eine Förderung in Frage kommt, ist vor Auftragserteilung bei der zuständigen Förderstelle zu klären. Antragstellung ist nicht enthalten.",
-                                 "de_country":{"AT":"In Wien wurde der Einbau von Sicherheitstüren gefördert. Ob und in welcher Höhe diese Förderung derzeit gilt, ist vor Auftragserteilung bei der MA 50 zu prüfen (Stand: unbelegt, bitte prüfen). Antragstellung ist nicht enthalten."}},
   "rampe_steigung": {"severity":"medium","de":"Für Rollstuhlfahrer wird eine Steigung von höchstens 6 % empfohlen: eine Höhe von 36 cm braucht rund 6 m Rampe. Für größere Höhen wird eine feste Rampe nach Besichtigung angeboten."},
   "katzennetz_klemmstangen": {"severity":"low","de":"Ohne Bohren in die Fassade wird das Netz an Klemmstangen zwischen Boden und Decke des Balkons befestigt. Die Decke muss dafür tragfähig sein."},
   # Wave E P13-data-garten. No height, area or Land is named for a permit
@@ -1134,6 +1130,51 @@ NOTES.update(_AUDIT_BAU_NOTES)
 SITE_VISIT |= _audit_bau.SITE_VISIT
 # ── end Bau audit ──
 
+# ── Holz audit (audit_holz.py): Fenster, Glaser, Tischler, Küche, Polster ──
+# § 18 Abs. 6 SanDekVO 2008 (RIS, in force 23.09.2026) and the Landtag's
+# answer of 20.10.2026 (MA 50): a grant for outside shading in blocks of
+# flats. The same paragraph lost the security door on 1.1.2026 (LGBl. für
+# Wien 56/2025). BAFA, Gebäudehülle: outside shading "mit optimierter
+# Tageslichtversorgung". All opened 1.1.2027.
+import audit_holz as _audit_holz  # noqa: E402
+_AUDIT_HOLZ_NOTES = {
+  "laibung_extra": {"severity":"medium","de":"Das Nacharbeiten der Laibungen, Verputz- und Malerarbeiten sowie eine Vergrößerung der Maueröffnung sind nicht enthalten."},
+  "wdvs_konsolen": {"severity":"high","de":"Spezialkonsolen mit thermischer Trennung für die gedämmte Wand sind nicht enthalten und werden nach Aufmaß angeboten."},
+  "hoehe_hilfsmittel": {"severity":"medium","de":"Gearbeitet wird von innen oder von der Leiter. Gerüst und Hebebühne sind nicht enthalten."},
+  "foerderung_sonnenschutz_wien": {"countries":["AT"],"severity":"low","de":"In Wien kann für außenliegenden Sonnenschutz in Mehrwohnungshäusern eine Förderung möglich sein (MA 50); bitte vor Auftrag prüfen."},
+  "foerderung_sonnenschutz_de": {"countries":["DE"],"severity":"low","de":"Ein BAFA-Zuschuss setzt Sonnenschutz außen mit optimierter Tageslichtversorgung voraus. Ob das Produkt das erfüllt, bitte vor Auftrag mit dem Energieberater prüfen."},
+  "scheibe_werktag": {"severity":"high","de":"Die endgültige Scheibe wird nach Aufmaß an einem Werktag eingebaut."},
+  "tuer_rc_aufpreis": {"severity":"medium","de":"Der Aufpreis für die Widerstandsklasse ist nicht enthalten. Er richtet sich nach dem Angebot des Herstellers."},
+  "tor_breite_aufmass": {"severity":"high","de":"Der Preis gilt für ein Tor bis 3 m Breite. Breitere Tore werden nach Aufmaß angeboten."},
+  "led_steckdose": {"severity":"low","de":"Die Leuchten werden eingesteckt. Eine Steckdose beim Schrank muss vorhanden sein."},
+  "moebel_ersatzteile": {"severity":"low","de":"Gibt es das passende Ersatzteil nicht mehr, wird ein gleichwertiges verwendet oder ein Umbau gesondert angeboten."},
+  "tuer_sondertuer": {"severity":"high","de":"Brandschutztüren und Glastüren werden nicht gekürzt."},
+  "zarge_bleibt": {"severity":"medium","de":"Die vorhandene Zarge bleibt. Sie muss gerade, fest und unbeschädigt sein."},
+  "schiebetuer_wand": {"severity":"high","de":"Der Einbaukasten wird gesetzt. Öffnen und Schließen der Wand, Putz- und Malerarbeiten sind nicht enthalten."},
+  "moebel_zeichnung": {"severity":"medium","de":"Gefertigt wird nach der Zeichnung, die der Auftraggeber freigibt. Spätere Änderungen werden gesondert angeboten."},
+  "waschtisch_umfang": {"severity":"medium","de":"Waschbecken, Armatur und Wasseranschluss sind nicht enthalten."},
+  "kueche_mass_umfang": {"severity":"high","de":"Elektrogeräte, Spüle und Armatur sowie neue Wasser- und Stromleitungen sind nicht enthalten."},
+  "oberflaeche_probe": {"severity":"low","de":"Farbe und Glanz ändern sich durch das Schleifen. Vorher wird an einer kleinen Stelle probiert."},
+  "treppe_holz_bauordnung": {"severity":"high","de":"Steigung, Auftritt und Geländerhöhe werden beim Aufmaß nach der geltenden Bauordnung festgelegt. Ein Geländer ist nur enthalten, wenn es als Position angeführt ist."},
+  "geraet_kunde": {"severity":"medium","de":"Das neue Gerät stellt der Auftraggeber bei. Wasser-, Abfluss- und Stromanschluss müssen vorhanden sein."},
+  "spuele_kunde": {"severity":"medium","de":"Spüle und Armatur stellt der Auftraggeber bei. Eine neue Spüle muss zum Ausschnitt in der Arbeitsplatte passen."},
+  "kueche_umzug_masse": {"severity":"medium","de":"In der neuen Wohnung passen die Maße oft nicht genau. Neue Schränke, Blenden und Geräte werden gesondert angeboten."},
+  "kueche_anschluss": {"severity":"medium","de":"Angeschlossen wird an vorhandene Eckventile und Abflüsse. Neue Leitungen sind nicht enthalten."},
+  "rueckwand_aufmass": {"severity":"medium","de":"Die Rückwand wird nach Aufmaß gefertigt, wenn die Arbeitsplatte montiert ist. Danach lässt sich das Maß nicht mehr ändern."},
+  "stein_schablone": {"severity":"medium","de":"Das Aufmaß für die Steinplatte erfolgt nach dem Einbau der Unterschränke. Sie müssen das Gewicht der Platte tragen."},
+  "kuechenplanung_umfang": {"severity":"low","de":"Möbel, Geräte und Montage der Küche sind nicht enthalten."},
+  "fenster_ersatzteile": {"severity":"medium","de":"Für ältere Modelle gibt es nicht immer Ersatzteile. Dann wird ein Ersatz gesondert angeboten."},
+  "kastenfenster_denkmal": {"severity":"medium","de":"Steht das Gebäude unter Denkmalschutz, ist die Arbeit vorher mit der Behörde abzustimmen."},
+  "notverglasung_vorlaeufig": {"severity":"high","de":"Die Öffnung wird vorläufig geschlossen. Die neue Scheibe wird nach Aufmaß gesondert angeboten."},
+  "duschwand_umfang": {"severity":"medium","de":"Das Aufmaß erfolgt nach dem Verfliesen. Duschwanne, Fliesen und Abdichtung des Bodens sind nicht enthalten."},
+  "polster_muster": {"severity":"low","de":"Große Muster und Streifen brauchen mehr Stoff. Der Mehrverbrauch wird nach der Stoffwahl verrechnet."},
+  "polster_gestell": {"severity":"medium","de":"Schäden am Gestell zeigen sich oft erst nach dem Öffnen. Sie werden vor der Reparatur gesondert angeboten."},
+}
+assert not set(_AUDIT_HOLZ_NOTES) & set(NOTES), "Holz audit note duplicates a note"
+NOTES.update(_AUDIT_HOLZ_NOTES)
+SITE_VISIT |= _audit_holz.SITE_VISIT
+# ── end Holz audit ──
+
 # ── Wave E P14-data-service (wide3.py Umzug/Reinigung, service_gold.py) ──
 # Worded without the scope words of note_claims.py: none of these says what
 # a line contains, only what is offered apart, agreed or assumed.
@@ -1414,6 +1455,8 @@ for j in JOBS:
             **({"rate_trade": o.rate_trade} if o.rate_trade else {}),
             **({"weekday_rate": True} if o.weekday_rate else {}),
             **({"sourced_hours": True} if o.sourced_hours else {}),
+            **({"offsite": True} if o.offsite else {}),
+            **({"answers_apply": True} if o.answers_apply else {}),
         } for o in j.operations],
         **_words(j),
     })

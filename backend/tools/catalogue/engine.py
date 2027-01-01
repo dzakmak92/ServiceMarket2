@@ -76,6 +76,11 @@ def _op_range(raw, extra, floor, cap):
     return lo, hi
 
 
+def exempt_up(op, extra):
+    """`estimator.exempt_up`: 1, or what an answer scoped to the line says."""
+    return _op_range((1.0, 1.0), extra if op.answers_apply else None, 0.0, MAX_UPLIFT)
+
+
 def estimate(job, qty, *, country="AT", condition="renovierung_leer",
              access="eg_oder_lift", tier="standard", hourly=None, answers=None):
     order = {"basic": 0, "standard": 1, "premium": 2}
@@ -133,7 +138,7 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
                           s_up, None, MAX_UPLIFT) if s_up else (up_lo, up_hi))
         o_mf = (_op_range((1 + vm[0], 1 + vm[1]), s_mat, 0.0, None)
                 if s_mat else (mf_lo, mf_hi))
-        ul, uh = (1.0, 1.0) if op.uplift_exempt else o_up
+        ul, uh = exempt_up(op, s_up) if op.uplift_exempt else o_up
         hf = (getattr(job, "hours_factor", None) or {}).get(country, 1.0)
         wl = oq * op.hours_per_unit[0] * hf * ul
         wh = oq * op.hours_per_unit[1] * hf * uh
@@ -261,7 +266,7 @@ def lines_net(job, qty, *, country="AT", answers=None):
                                s_up, None, MAX_UPLIFT)) / 2 if s_up else lab_up)
         o_mat = (sum(_op_range((1 + vm[0], 1 + vm[1]), s_mat, 0.0, None)) / 2
                  if s_mat else mat_up)
-        up = 1.0 if op.uplift_exempt else o_lab
+        up = _mid(exempt_up(op, s_up)) if op.uplift_exempt else o_lab
         if any(op.hours_per_unit):
             total += _r2(oq) * _r2(_mid(op.hours_per_unit) * hf * up * rate)
         if any(op.material_per_unit):

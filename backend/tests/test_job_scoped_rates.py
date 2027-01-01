@@ -201,7 +201,12 @@ def test_a_night_quote_teaches_the_weekday_rates():
             # teaches the same weekday rate.
             assert day.keys() <= night.keys()
             assert night.keys() - day.keys() <= {"sanitaer.rohrbruch.absichern",
-                                                 "sanitaer.rohrbruch.zweite_anfahrt"}
+                                                 "sanitaer.rohrbruch.zweite_anfahrt",
+                                                 # Holz audit: the opening is made
+                                                 # safe at night, the pane follows.
+                                                 "glaser.scheibe.notverglasung",
+                                                 "glaser.scheibe.notverglasung.material",
+                                                 "glaser.scheibe.zweite_anfahrt"}
             for k in day:
                 assert close(night[k], day[k], tol=0.002), (job, country, k, night[k], day[k])
 

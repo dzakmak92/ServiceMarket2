@@ -254,6 +254,8 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "oeffnung_wand", "raeumpflicht_uebertragung", "grossformat_zweiter_mann",
           "anlage_entleeren", "kein_lift", "transport_werkstatt",
           "koordination_gewerke", "netzbetreiber_meldung", "messprotokoll_netzwerk",
+          # Holz audit: printed by the reveal line that prices the work.
+          "laibung_nacharbeit",
           # Prices "Abdichtung und Drainage" as its own position.
           "terrasse_abdichtung",
           # Printed for the big-tree answers, which add a day of
@@ -666,8 +668,9 @@ for _j in E.catalogue()["jobs"]:
             _changed.append(_j["key"])
 check(not _changed, f"the default quantity is the one the estimator already used ({_changed[:3]})")
 # Elektrik audit: the PV-Anlagencheck is a Pauschale too (1 to 3 systems used
-# to cost the same); its size is asked instead.
-check(sorted(_no_qty) == ["elektrik.pv_check", "sanitaer.rohrbruch", "solar.anlagencheck"],
+# to cost the same); its size is asked instead. Holz audit: a kitchen is
+# measured and planned once; its shape is asked.
+check(sorted(_no_qty) == ["elektrik.pv_check", "kueche.planung", "sanitaer.rohrbruch", "solar.anlagencheck"],
       f"only the Pauschale jobs have no quantity to ask for ({_no_qty})")
 
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURE(S)"))

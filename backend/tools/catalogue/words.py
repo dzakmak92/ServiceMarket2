@@ -1444,7 +1444,7 @@ _P11_BUYER_QUESTIONS = {
     ],
     "fenster.wartung": [
         ("anzahl", "Wie viele Fenster und Fenstertüren sind es?", None),
-        ("fw_dichtung", "Sind Dichtungen spröde oder zieht es?", None),
+        ("fw_dichtung", "Bei wie vielen Fenstern zieht es oder ist die Dichtung spröde?", None),
     ],
     "fenster.rollladen_motorisieren": [
         ("anzahl", "Wie viele Rollläden sollen einen Motor bekommen?", None),
@@ -3886,3 +3886,345 @@ BUYER_QUESTIONS.update(_AUDIT_BAU_BUYER)
 assert not set(_AUDIT_BAU_PHOTOS) & set(PHOTO_REQUESTS)
 PHOTO_REQUESTS.update(_AUDIT_BAU_PHOTOS)
 # ── end Bau audit ──
+
+# ── Holz audit (1 January 2027): Fenster, Glaser, Tischler, Küche, Polster ──
+for _k, _at, _de, _both in (
+    ("fenster.markise", [], ["Markise kaufen und montieren"], ["neue Markise", "Gelenkarmmarkise"]),
+    ("fenster.rolladen", [], [], ["Vorbaurollladen", "Rollladen nachrüsten"]),
+    ("fenster.raffstore", [], [], ["Jalousie außen"]),
+    ("garagentor.tausch", [], [], ["Garagentor elektrisch"]),
+    ("glaser.scheibe", [], [], ["Isolierglas blind", "Glasbruch"]),
+    ("tischler.innentuer", ["Zimmertür neu"], ["Zimmertür einbauen"], ["neue Innentür"]),
+    ("tischler.einbauschrank", ["Kasten nach Maß", "Einbaukasten"],
+     ["Schreiner Einbauschrank", "Kleiderschrank nach Maß"],
+     ["Einbauschrank", "Schrank unter der Dachschräge", "Schiebetürenschrank"]),
+    ("polster.sofa", ["Couch tapezieren", "Sofa neu überziehen"], ["Couch neu beziehen"],
+     ["Sofa neu beziehen", "Couch neu polstern"]),
+):
+    _row = ALIASES.setdefault(_k, {})
+    for _c, _w in (("AT", _at), ("DE", _de), ("both", _both)):
+        _have = _row.get(_c, [])
+        _row[_c] = [*_have, *(w for w in _w if w not in _have)]
+_AUDIT_HOLZ_ALIASES = {
+    "tischler.moebel_reparatur": {"both": ["Möbel reparieren", "Schublade klemmt",
+                                           "Scharnier ausgerissen", "Stuhl verleimen"],
+                                  "AT": ["Kasten reparieren", "Lade reparieren"],
+                                  "DE": ["Schreiner Reparatur", "Schrank reparieren"]},
+    "tischler.innentuer_richten": {"both": ["Tür schleift", "Tür kürzen", "Türschloss klemmt",
+                                            "Zimmertür einstellen"],
+                                   "AT": ["Türschnalle tauschen"], "DE": ["Türklinke tauschen"]},
+    "tischler.tuerblatt_tauschen": {"both": ["Türblatt tauschen", "neues Türblatt",
+                                             "Tür tauschen Zarge bleibt"],
+                                    "AT": ["Türstock bleibt"], "DE": ["Türblatt austauschen"]},
+    "tischler.schiebetuer_innen": {"both": ["Schiebetür", "Schiebetür innen",
+                                            "Schiebetür in der Wand", "Glasschiebetür"]},
+    "tischler.moebel_nach_mass": {"both": ["Möbel nach Maß", "Regal nach Maß", "Tisch nach Maß",
+                                           "Bett nach Maß", "Eckbank", "Waschtischunterschrank",
+                                           "Garderobe nach Maß"],
+                                  "AT": ["Maßmöbel Tischler"], "DE": ["Schreinermöbel"]},
+    "tischler.kueche_nach_mass": {"both": ["Küche nach Maß", "Küche vom Tischler",
+                                           "Einbauküche nach Maß"],
+                                  "AT": ["Tischlerküche"], "DE": ["Schreinerküche"]},
+    "tischler.massivholz_aufarbeiten": {"both": ["Tisch abschleifen", "Tischplatte ölen",
+                                                 "Arbeitsplatte abschleifen", "Holz auffrischen",
+                                                 "Möbel abschleifen"]},
+    "tischler.holztreppe_neu": {"both": ["Holztreppe", "neue Treppe", "Treppe bauen"],
+                                "AT": ["Holzstiege"], "DE": ["Holztreppe einbauen"]},
+    "tischler.stufen_belegen": {"both": ["Stufen belegen", "Treppe mit Holz verkleiden",
+                                         "Betontreppe mit Holz belegen", "Trittstufen erneuern"],
+                                "AT": ["Stiege mit Holz belegen"]},
+    "tischler.fensterbank_holz": {"both": ["Fensterbank Holz", "Fensterbank innen"],
+                                  "AT": ["Fensterbrett"], "DE": ["Fensterbrett Holz"]},
+    "kueche.geraet_tauschen": {"both": ["Geschirrspüler einbauen", "Backofen tauschen",
+                                        "Kochfeld tauschen", "Kühlschrank einbauen",
+                                        "Dunstabzug tauschen"],
+                               "AT": ["Backrohr tauschen", "Ceranfeld tauschen"],
+                               "DE": ["Spülmaschine einbauen", "Dunstabzugshaube montieren"]},
+    "kueche.uebersiedeln": {"both": ["Küche abbauen und aufbauen", "Küche mitnehmen",
+                                     "Küche versetzen"],
+                            "AT": ["Küche übersiedeln"], "DE": ["Küchenumzug", "Küche umziehen"]},
+    "kueche.rueckwand": {"both": ["Küchenrückwand", "Küchenrückwand Glas", "Spritzschutz Küche"],
+                         "DE": ["Nischenrückwand"]},
+    "kueche.spuele_tauschen": {"both": ["Spüle tauschen", "Küchenarmatur tauschen",
+                                        "Spülbecken austauschen"],
+                               "AT": ["Abwasch tauschen"], "DE": ["Spültischarmatur wechseln"]},
+    "kueche.reparatur": {"both": ["Küche reparieren", "Küche einstellen", "Küchentür hängt",
+                                  "Sockelleiste Küche", "Küchenscharnier tauschen"],
+                         "AT": ["Küchenlade klemmt"], "DE": ["Küchenschublade klemmt"]},
+    "kueche.auffrischen": {"both": ["Küche auffrischen", "neue Küchenfronten", "Küche renovieren",
+                                    "Küchengriffe tauschen"]},
+    "kueche.arbeitsplatte_stein": {"both": ["Arbeitsplatte Stein", "Granit Arbeitsplatte",
+                                            "Quarz Arbeitsplatte", "Keramik Arbeitsplatte"]},
+    "kueche.planung": {"both": ["Küche planen", "Küche ausmessen", "Küchenplanung",
+                                "Aufmaß Küche"]},
+    "fenster.insektenschutz": {"both": ["Insektenschutz", "Fliegengitter", "Insektenschutztür",
+                                        "Pollenschutz"],
+                               "AT": ["Gelsengitter"], "DE": ["Mückengitter"]},
+    "fenster.innensonnenschutz": {"both": ["Plissee", "Rollo", "Innenjalousie",
+                                           "Lamellenvorhang", "Sonnenschutz innen"]},
+    "fenster.reparatur": {"both": ["Fenster reparieren", "Fenster klemmt", "Fenstergriff tauschen",
+                                   "Fenster geht nicht zu", "Balkontür reparieren"]},
+    "fenster.balkontuer_tauschen": {"both": ["Balkontür tauschen", "neue Terrassentür",
+                                             "Schiebekipptür", "PSK Tür"]},
+    "fenster.kastenfenster_sanieren": {"both": ["Kastenfenster sanieren",
+                                                "Kastenfenster abdichten", "Altbaufenster sanieren"],
+                                       "DE": ["Doppelkastenfenster"]},
+    "fenster.sonnenschutz_reparatur": {"both": ["Rollladen reparieren", "Rollladengurt gerissen",
+                                                "Raffstore reparieren", "Jalousie reparieren",
+                                                "Rollladenmotor defekt"],
+                                       "AT": ["Rollbalken reparieren"],
+                                       "DE": ["Rolladen klemmt"]},
+    "glaser.notverglasung": {"both": ["Notverglasung", "Glasbruch Notdienst",
+                                      "Scheibe eingeschlagen Notdienst", "Fenster sichern"]},
+    "glaser.duschwand": {"both": ["Duschwand Glas", "Glasdusche", "Walk-in Dusche Glas",
+                                  "Duschtür Glas nach Maß"]},
+    "glaser.spiegel_nach_mass": {"both": ["Spiegel nach Maß", "Badspiegel", "Glasplatte nach Maß",
+                                          "Glas zuschneiden"]},
+    "polster.stuhl": {"both": ["Stuhl neu beziehen", "Stühle polstern", "Esszimmerstühle beziehen",
+                               "Gastronomie Stühle beziehen"],
+                      "AT": ["Sessel tapezieren"], "DE": ["Stuhlpolster erneuern"]},
+    "polster.sessel": {"both": ["Ohrensessel beziehen", "Lehnsessel polstern"],
+                       "AT": ["Fauteuil neu beziehen", "Fauteuil tapezieren"],
+                       "DE": ["Sessel neu beziehen", "Sessel polstern"]},
+    "polster.kissen": {"both": ["Sitzkissen nach Maß", "Bankauflage", "Sitzpolster nach Maß",
+                                "Palettenkissen", "Schaumstoff nach Maß"]},
+    "polster.auffrischen": {"both": ["Sofa durchgesessen", "Polster auffrischen",
+                                     "Schaumstoff erneuern", "Sofa aufpolstern"]},
+    "polster.reparatur": {"both": ["Sofa reparieren", "Naht Sofa offen", "Loch im Sofa",
+                                   "Feder Sofa gebrochen", "Ledersofa reparieren"]},
+    "polster.vorhaenge": {"both": ["Vorhänge nähen", "Vorhänge nach Maß", "Gardinen nach Maß",
+                                   "Verdunkelungsvorhang"],
+                          "AT": ["Vorhangschiene montieren"], "DE": ["Raumausstatter Gardinen"]},
+}
+for _k, _row in _AUDIT_HOLZ_ALIASES.items():
+    assert _k not in ALIASES, _k
+    ALIASES[_k] = _row
+
+
+def _opt(*keys):
+    return [(k, None) for k in keys]
+
+
+_AH_BEZUG = "Welchen Bezug wünschen Sie?"
+_AH_BEZUG_O = [("stoff", None), ("kunstleder", None), ("leder", None),
+               ("kunde", "Ich besorge den Stoff selbst")]
+_AUDIT_HOLZ_BUYER = {
+    "tischler.moebel_reparatur": [
+        ("mr_art", "Was ist kaputt?", _opt("scharnier", "lade", "laufwerk", "verleimen")),
+        ("mr_anzahl", "Wie viele Stellen sind zu reparieren?", None)],
+    "tischler.innentuer_richten": [
+        ("ir_art", "Was ist mit der Tür?", _opt("einstellen", "kuerzen", "schloss", "ausbessern")),
+        ("ir_anzahl", "Um wie viele Türen geht es?", None)],
+    "tischler.tuerblatt_tauschen": [
+        ("tb_anzahl", "Wie viele Türblätter brauchen Sie?", None),
+        ("tb_ausfuehrung", "Welche Tür wünschen Sie?",
+         _opt("cpl", "lack", "furniert", "massiv", "glas"))],
+    "tischler.schiebetuer_innen": [
+        ("si_art", "Soll die Tür vor der Wand oder in der Wand laufen?",
+         _opt("vor_wand", "in_wand")),
+        ("si_fluegel", "Wie breit ist die Öffnung?", _opt("eine", "zwei")),
+        ("si_alttuer", "Muss eine alte Tür weg?", None)],
+    "tischler.moebel_nach_mass": [
+        ("mm_art", "Welches Möbel wünschen Sie?",
+         _opt("kommode", "regal", "tisch", "bett", "garderobe", "eckbank", "waschtisch")),
+        ("mm_holz", "Aus welchem Material?", _opt("platte", "eiche", "nuss")),
+        ("access", Q_FLOOR, O_FLOOR)],
+    "tischler.kueche_nach_mass": [
+        ("kn_laenge", "Wie viele Meter Küche sind es zusammen?", None),
+        ("kn_ausfuehrung", "Welche Fronten wünschen Sie?", _opt("standard", "massiv")),
+        ("kn_platte", "Welche Arbeitsplatte?", _opt("schichtstoff", "holz", "quarz")),
+        ("kn_altkueche", "Muss eine alte Küche weg?", None)],
+    "tischler.massivholz_aufarbeiten": [
+        ("ma_flaeche", "Wie groß ist die Fläche (m²)?", None),
+        ("ma_lack", "Ist noch alter Lack auf dem Holz?", None),
+        ("ma_finish", "Ölen oder lackieren?", _opt("oel", "lack"))],
+    "tischler.holztreppe_neu": [
+        ("hn_stufen", "Wie viele Stufen hat die Treppe?", None),
+        ("hn_form", "Welche Form hat die Treppe?", _opt("gerade", "viertel", "halb")),
+        ("hn_alttreppe", "Muss eine alte Treppe weg?", None)],
+    "tischler.stufen_belegen": [
+        ("sb_stufen", "Wie viele Stufen sind es?", None),
+        ("sb_art", "Welchen Belag wünschen Sie?", _opt("massivholz", "laminat")),
+        ("sb_altbelag", "Liegt noch Teppich oder PVC auf den Stufen?", None)],
+    "tischler.fensterbank_holz": [
+        ("fb_laenge", "Wie viele Meter Fensterbank sind es zusammen?", None),
+        ("fb_alt", "Muss die alte Fensterbank weg?", None)],
+    "tischler.einbauschrank": [
+        ("te_ausfuehrung", "Welche Ausführung wünschen Sie?", _opt("basic", "standard", "premium")),
+        ("te_schraege", "Steht der Schrank unter einer Dachschräge?", None),
+        ("access", Q_FLOOR, O_FLOOR)],
+    "tischler.innentuer": [
+        ("ti_ausfuehrung", "Welche Tür wünschen Sie?",
+         _opt("cpl", "furniert", "lack", "massiv", "glas", "schall")),
+        ("ti_alttuer", "Muss die alte Tür ausgebaut werden?", None)],
+    "kueche.geraet_tauschen": [
+        ("kg_art", "Welches Gerät wird getauscht?",
+         _opt("geschirrspueler", "backofen", "kochfeld", "kuehlschrank", "dunstabzug")),
+        ("kg_altgeraet", "Sollen wir das alte Gerät mitnehmen?", None)],
+    "kueche.uebersiedeln": [
+        ("ku_laenge", "Wie viele Meter Küche sind es zusammen?", None),
+        ("ku_transport", "Wer transportiert die Küche?",
+         [("betrieb", "Der Betrieb"), ("kunde", "Ich selbst")]),
+        ("access", Q_FLOOR, O_FLOOR)],
+    "kueche.rueckwand": [
+        ("kr_flaeche", "Wie groß ist die Rückwand (m²)?", None),
+        ("kr_material", "Welches Material wünschen Sie?",
+         _opt("glas", "acryl", "edelstahl", "holz")),
+        ("kr_steckdosen", "Wie viele Steckdosen sind in der Fläche?", None)],
+    "kueche.spuele_tauschen": [
+        ("ks_umfang", "Was soll getauscht werden?", _opt("beides", "armatur")),
+        ("ks_produkt", "Haben Sie Spüle und Armatur schon?",
+         [("kunde", "Ja, ich besorge sie selbst"), ("armatur", "Bitte die Armatur mitbringen"),
+          ("beides", "Nein, bitte beides mitbringen")])],
+    "kueche.reparatur": [
+        ("kp_einstellen", "Wie viele Türen und Schubladen hängen oder klemmen?", None),
+        ("kp_scharniere", "Wie viele Scharniere sind kaputt?", None),
+        ("kp_auszuege", "Wie viele Schubladen laufen nicht mehr?", None)],
+    "kueche.auffrischen": [
+        ("ka_fronten", "Wie viele Türen und Schubladen hat die Küche?", None),
+        ("ka_material", "Welche Fronten wünschen Sie?",
+         _opt("melamin", "folie", "lack", "furnier")),
+        ("ka_platte", "Wie viele Meter neue Arbeitsplatte brauchen Sie?", None)],
+    "kueche.arbeitsplatte_stein": [
+        ("kt_laenge", "Wie lang ist die Arbeitsplatte (m)?", None),
+        ("kt_stein", "Welches Material wünschen Sie?", _opt("quarz", "granit", "keramik")),
+        ("kt_altplatte", "Muss die alte Platte weg?", None)],
+    "kueche.planung": [
+        ("kl_umfang", "Was brauchen Sie?", _opt("aufmass", "planung")),
+        ("kl_form", "Welche Form soll die Küche haben?", _opt("zeile", "l_form", "u_form"))],
+    "fenster.insektenschutz": [
+        ("is_anzahl", "Wie viele Fenster und Türen sind es?", None),
+        ("is_art", "Welche Ausführung wünschen Sie?",
+         _opt("spannrahmen", "drehrahmen", "rollo", "schiebe", "lichtschacht"))],
+    "fenster.innensonnenschutz": [
+        ("ij_anzahl", "Wie viele Fenster sind es?", None),
+        ("ij_art", "Was wünschen Sie?", _opt("plissee", "rollo", "jalousie", "lamellen")),
+        ("ij_befestigung", "Darf gebohrt werden?",
+         [("bohren", "Ja"), ("klemmen", "Nein, bitte klemmen")])],
+    "fenster.reparatur": [
+        ("fr_art", "Was ist mit dem Fenster?",
+         _opt("getriebe", "einstellen", "griff", "dichtung", "holz")),
+        ("fr_anzahl", "Wie viele Fenster oder Türen sind betroffen?", None),
+        ("fr_material", "Woraus ist der Rahmen?", _opt("kunststoff", "holz", "alu"))],
+    "fenster.balkontuer_tauschen": [
+        ("bt_anzahl", "Wie viele Türen sollen getauscht werden?", None),
+        ("bt_art", "Welche Bauart wünschen Sie?", _opt("drehkipp", "zweifluegelig", "psk")),
+        ("access", Q_FLOOR, O_FLOOR)],
+    "fenster.kastenfenster_sanieren": [
+        ("kf_anzahl", "Wie viele Kastenfenster sind es?", None),
+        ("kf_glas", "Soll besseres Glas hinein?", None),
+        ("kf_holz", "Ist das Holz an manchen Stellen morsch?", None)],
+    "fenster.sonnenschutz_reparatur": [
+        ("rr_schaden", "Was ist kaputt?", _opt("gurt", "motor", "lamellen", "schnur", "kurbel")),
+        ("rr_anzahl", "Wie viele sind betroffen?", None)],
+    "glaser.notverglasung": [
+        ("nv_groesse", "Wie groß ist die kaputte Scheibe?", _opt("mittel", "gross")),
+        ("zeit", "Wann sollen wir kommen?", _opt("regulaer", "abend", "nacht_sonntag"))],
+    "glaser.scheibe": [
+        ("groesse", "Wie groß ist die Scheibe?", _opt("klein", "mittel", "gross")),
+        ("glasart", "Welches Glas ist es?",
+         _opt("zweifach", "dreifach", "vsg_isolier", "einfach"))],
+    "glaser.duschwand": [
+        ("gd_art", "Welche Dusche wünschen Sie?", _opt("walk_in", "tuer", "ecke")),
+        ("gd_alt", "Muss eine alte Duschwand weg?", None)],
+    "glaser.spiegel_nach_mass": [
+        ("gs_art", "Was brauchen Sie?", _opt("spiegel", "esg", "ablage")),
+        ("gs_flaeche", "Wie groß ist die Fläche (m²)?", None)],
+    "fenster.markise": [
+        ("bauart", "Welche Markise wünschen Sie?", _opt("gelenkarm", "kassette", "senkrecht")),
+        ("breite", "Wie breit soll sie sein?", _opt("bis_300", "bis_500", "ueber_500")),
+        ("befestigung", "Woran wird sie befestigt?", _opt("massiv", "wdvs", "sparren"))],
+    "fenster.rolladen": [
+        ("anzahl", "Wie viele Rollläden brauchen Sie?", None),
+        ("groesse", "Ist es ein Fenster oder eine Tür?", _opt("fenster", "tuer")),
+        ("ro_grund", "Ist die Hauswand gedämmt?", [("massiv", "Nein"), ("wdvs", "Ja")])],
+    "haustuer.tausch": [
+        ("ht_material", "Aus welchem Material soll die Tür sein?",
+         _opt("kunststoff", "aluminium", "holz")),
+        ("ht_seitenteil", "Gibt es ein Glasteil neben oder über der Tür?", None),
+        ("ht_klasse", "Wünschen Sie mehr Einbruchschutz?", _opt("standard", "rc2", "rc3"))],
+    "garagentor.tausch": [
+        ("gt_bauart", "Welches Tor wünschen Sie?", _opt("sektional", "schwing", "roll")),
+        ("gt_breite", "Wie breit ist die Öffnung?", _opt("bis_3m", "ueber_3m")),
+        ("gt_antrieb", "Soll das Tor elektrisch aufgehen?", None)],
+    "polster.sofa": [
+        ("ps_groesse", "Wie groß ist das Sofa?", _opt("zwei", "drei", "ecke")),
+        ("ps_bezug", _AH_BEZUG, _opt("stoff", "leder")),
+        ("ps_fuellung", "Ist das Sofa durchgesessen?", None)],
+    "polster.stuhl": [
+        ("sz_anzahl", "Wie viele Stühle sind es?", None),
+        ("sz_art", "Was soll bezogen werden?", _opt("sitz", "fest", "ruecken")),
+        ("sz_bezug", _AH_BEZUG, _AH_BEZUG_O)],
+    "polster.sessel": [
+        ("ss_art", "Was für ein Sessel ist es?", _opt("fest", "lose", "ohren")),
+        ("ss_bezug", _AH_BEZUG, _AH_BEZUG_O),
+        ("ss_fuellung", "Ist der Sessel durchgesessen?", None)],
+    "polster.kissen": [
+        ("sk_anzahl", "Wie viele Kissen brauchen Sie?", None),
+        ("sk_art", "Wie groß sollen sie sein?", _opt("sitz", "bank", "palette")),
+        ("sk_aussen", "Sind die Kissen für draußen?", None)],
+    "polster.auffrischen": [
+        ("pa_sitze", "Wie viele Sitze sind durchgesessen?", None),
+        ("pa_art", "Sind die Kissen lose?", [("lose", "Ja"), ("fest", "Nein, fest gepolstert")])],
+    "polster.reparatur": [
+        ("pr_art", "Was ist kaputt?", _opt("naht", "loch", "federn", "gestell")),
+        ("pr_bezug", "Ist das Möbel aus Stoff oder Leder?", _opt("stoff", "leder"))],
+    "polster.vorhaenge": [
+        ("vh_fenster", "Für wie viele Fenster?", None),
+        ("vh_art", "Welchen Stoff wünschen Sie?",
+         [("einfach", None), ("edel", None), ("verdunkelung", None),
+          ("kunde", "Ich besorge den Stoff selbst")]),
+        ("vh_schiene", "Gibt es schon eine Schiene oder Stange?",
+         [("vorhanden", "Ja"), ("neu", "Nein")])],
+}
+for _k, _rows in _AUDIT_HOLZ_BUYER.items():
+    assert _k not in BUYER_QUESTIONS, _k
+    BUYER_QUESTIONS[_k] = _rows
+_AH_DAMAGE = "Den Schaden aus der Nähe"
+_AH_PIECE = "Das ganze Möbel"
+_AH_WINDOW = "Das ganze Fenster von innen und von außen"
+_AH_KITCHEN = "Die ganze Küche"
+PHOTO_REQUESTS.update({
+    "tischler.moebel_reparatur": [_AH_PIECE, _AH_DAMAGE],
+    "tischler.innentuer_richten": ["Die ganze Tür mit dem Rahmen", _AH_DAMAGE],
+    "tischler.tuerblatt_tauschen": ["Die ganze Tür mit dem Rahmen"],
+    "tischler.schiebetuer_innen": ["Die Öffnung und die Wand daneben"],
+    "tischler.moebel_nach_mass": ["Den Platz für das Möbel"],
+    "tischler.einbauschrank": ["Den Platz für das Möbel"],
+    "tischler.kueche_nach_mass": [P_ROOM, "Wasseranschluss, Abfluss und Steckdosen"],
+    "tischler.innentuer": ["Die ganze Tür mit dem Rahmen"],
+    "tischler.massivholz_aufarbeiten": [_AH_PIECE, _AH_DAMAGE],
+    "tischler.holztreppe_neu": ["Die ganze Treppe oder den Platz dafür"],
+    "tischler.stufen_belegen": ["Die ganze Treppe von unten", "Eine Stufe aus der Nähe"],
+    "tischler.fensterbank_holz": [_AH_WINDOW],
+    "kueche.geraet_tauschen": ["Das Gerät im Schrank", P_PLATE],
+    "kueche.uebersiedeln": [_AH_KITCHEN, "Die neue Küche, leer"],
+    "kueche.rueckwand": ["Die Wand über der Arbeitsplatte"],
+    "kueche.spuele_tauschen": ["Die Spüle von oben", "Die Anschlüsse unter der Spüle"],
+    "kueche.reparatur": [_AH_KITCHEN, _AH_DAMAGE],
+    "kueche.auffrischen": [_AH_KITCHEN, "Eine Tür offen, mit dem Scharnier"],
+    "kueche.arbeitsplatte_stein": [_AH_KITCHEN],
+    "kueche.planung": [P_ROOM],
+    "fenster.insektenschutz": [_AH_WINDOW],
+    "fenster.innensonnenschutz": [_AH_WINDOW],
+    "fenster.reparatur": [_AH_WINDOW, _AH_DAMAGE],
+    "fenster.balkontuer_tauschen": ["Die jetzige Tür von innen und von außen"],
+    "fenster.kastenfenster_sanieren": [_AH_WINDOW, _AH_DAMAGE],
+    "fenster.sonnenschutz_reparatur": ["Den ganzen Rollladen oder Raffstore", _AH_DAMAGE],
+    "glaser.notverglasung": ["Die kaputte Scheibe aus sicherem Abstand"],
+    "glaser.duschwand": ["Die ganze Dusche"],
+    "glaser.scheibe": ["Die ganze Scheibe mit dem Rahmen", "Die Prägung im Randverbund"],
+    "fenster.markise": ["Die Hauswand, ganz im Bild"],
+    "fenster.rolladen": [_AH_WINDOW],
+    "haustuer.tausch": ["Die jetzige Tür von innen und von außen"],
+    "garagentor.tausch": ["Das jetzige Tor von innen und von außen"],
+    "glaser.spiegel_nach_mass": ["Die Wand oder den Platz für das Glas"],
+    "polster.sofa": [_AH_PIECE, _AH_DAMAGE],
+    "polster.stuhl": ["Einen Stuhl von vorne und von unten"],
+    "polster.sessel": [_AH_PIECE, _AH_DAMAGE],
+    "polster.kissen": ["Die Bank oder den Stuhl für die Kissen"],
+    "polster.auffrischen": [_AH_PIECE],
+    "polster.reparatur": [_AH_PIECE, _AH_DAMAGE],
+    "polster.vorhaenge": ["Jedes Fenster ganz, mit der Wand darüber"],
+})
+# ── end Holz audit ──

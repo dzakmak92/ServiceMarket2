@@ -189,7 +189,7 @@ def test_cross_sell_returned_with_the_estimate():
     r = E.estimate("fenster.tausch", {}, country="AT")
     out = L.decorate(dict(r), lang="en")
     keys = [c["job_key"] for c in out["cross_sell"]]
-    assert keys == ["fenster.rolladen", "montage.fliegengitter"]
+    assert keys == ["fenster.rolladen", "fenster.insektenschutz"]
     assert all(c["reason"] != c["reason_de"] for c in out["cross_sell"])
     for j in CAT["jobs"]:
         for c in j.get("cross_sell") or []:

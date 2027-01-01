@@ -657,9 +657,10 @@ PRICING: dict[str, dict] = {
                                    drops={"gurt": ["elektro"]}),
     # aroundhome 16.05.2025: PVC from 200, Alu from 230 (+15 %).
     "fenster.rolladen/panzer": _u(material={"alu": (0.15, 0.15)}),
-    # meister-job 09/2026: Panzer PVC 20-50 EUR/m². A balcony door adds about
-    # 0.7 m² of curtain, 14-35 EUR on the 310 EUR element mid.
-    "fenster.rolladen/groesse": _u(material={"tuer": (0.05, 0.11)}),
+    # Holz audit: clean-invoice "Größere Fenster (Balkon-/Terrassentür)
+    # +30-50 %" of the whole price, on the 310 EUR element mid. The curtain
+    # area alone (+5-11 %) missed the longer box, rails and motor.
+    "fenster.rolladen/groesse": _u(material={"tuer": (0.55, 0.91)}),
 
     # The same awning as `montage.markise`, supplied as well as fitted; the
     # answers are priced as there (`breite`, `befestigung`, `motor` below).
@@ -677,7 +678,10 @@ PRICING: dict[str, dict] = {
     # trustlocal (02.09.2026, net): 2-fach 95-140 EUR/m², 3-fach 140-220, plus
     # 35 Zuschnitt. Against 150-210 for 1.2 m²: 0.5 m² is 82-105 (-50..-45 %),
     # 2.2 m² is 244-343 (+60..+66 %), 3-fach at 1.2 m² is 203-299 (+35..+42 %).
-    "glaser.scheibe/groesse": _u(material={"klein": (-0.50, -0.45),
+    # Holz audit: the hours move too (two people for a pane over 2 m²); no
+    # page states by how much, so that part is an estimate.
+    "glaser.scheibe/groesse": _u(uplift={"klein": (-0.20, -0.10), "gross": (0.50, 1.00)},
+                                 material={"klein": (-0.50, -0.45),
                                            "gross": (0.60, 0.66)}),
     "glaser.scheibe/glasart": _u(material={"dreifach": (0.35, 0.42)}),
 

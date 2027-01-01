@@ -79,7 +79,7 @@ def _x(job_key, reason_de, **preset):
 CROSS_SELL = {
     "fenster.tausch": [
         _x("fenster.rolladen", "Beim Fenstertausch lässt sich ein Rollladen gleich mit einbauen."),
-        _x("montage.fliegengitter", "Insektenschutz passend zu den neuen Fenstern.")],
+        _x("fenster.insektenschutz", "Insektenschutz passend zu den neuen Fenstern.")],
     "umzug.wohnung": [
         _x("umzug.entruempelung", "Was nicht mit umzieht, vorher entrümpeln."),
         _x("reinigung.grundreinigung", "Endreinigung der alten Wohnung zur Übergabe."),
@@ -268,7 +268,7 @@ BUYER_NOTES = {
     "foerderung": ("exkl", "Die Abwicklung einer Förderung ist nicht im Preis."),
     "oeltank_nicht_enthalten": ("exkl", "Das Entleeren und Entsorgen des alten Öltanks ist nicht "
                                         "im Preis."),
-    "laibung_nacharbeit": ("exkl", "Malerarbeiten an den Fensterlaibungen sind nicht im Preis."),
+    "laibung_nacharbeit": ("exkl", "Die Laibungen werden nachgearbeitet, das Ausmalen ist nicht im Preis."),
     "altbauteil_entsorgung": ("inkl", "Ausbau und Entsorgung der alten Teile sind im Preis."),
     "altgeraet_entsorgung": ("inkl", "Die Entsorgung des alten Geräts ist im Preis."),
     "asbest_vor_1990": ("risiko", "In Böden und Klebern vor 1990 kann Asbest sein. Dann ist "
@@ -711,6 +711,85 @@ for _k, _rows in {
     CROSS_SELL[_k] = _rows
 NOTE_TARGETS.update({"asbest_altbau": "asbest.probe_analyse", "aussenwand_daemmung": "putz.fassade_verputzen"})
 # ── end Bau audit ──
+
+# ── Holz audit (audit_holz.py): Fenster, Glaser, Tischler, Küche, Polster ──
+# § 35a EStG covers only what is done in the household (BFH 13.05.2020, VI R
+# 4/18): workshop lines carry `offsite`; an upholstered piece that goes to the
+# workshop earns nothing at all, one done at home does. Planning is no
+# Handwerkerleistung on its own.
+TAX_35A_CLASS.update({k: "none" for k in (
+    "polster.sofa", "polster.stuhl", "polster.sessel", "polster.auffrischen", "polster.kissen",
+    "kueche.planung")})
+TAX_35A_BY_ANSWER.update({
+    "polster.sofa": {"ps_ort": {"vor_ort": "handwerker"}},
+    "polster.stuhl": {"sz_ort": {"vor_ort": "handwerker"}},
+    "polster.sessel": {"ss_ort": {"vor_ort": "handwerker"}},
+    "polster.auffrischen": {"pa_ort": {"vor_ort": "handwerker"}},
+    "polster.reparatur": {"pr_ort": {"werkstatt": "none", "bringt": "none"}},
+    "tischler.massivholz_aufarbeiten": {"ma_ort": {"werkstatt": "none"}},
+})
+for _k, _rows in {
+    "glaser.notverglasung": [_x("glaser.scheibe", "Danach die neue Scheibe einbauen.")],
+    "glaser.duschwand": [_x("glaser.spiegel_nach_mass", "Den Spiegel gleich mit anfertigen.")],
+    "fenster.raffstore": [
+        _x("fenster.insektenschutz", "Insektenschutz beim selben Termin aufmessen.")],
+    "fenster.reparatur": [
+        _x("fenster.wartung", "Die übrigen Fenster gleich einstellen lassen."),
+        _x("fenster.tausch", "Ist das Fenster alt, lohnt sich oft ein neues.")],
+    "fenster.balkontuer_tauschen": [
+        _x("fenster.rolladen", "Einen Rollladen gleich mit einbauen.", groesse="tuer"),
+        _x("fenster.insektenschutz", "Insektenschutz für die neue Tür.", is_art="drehrahmen")],
+    "fenster.kastenfenster_sanieren": [
+        _x("fenster.innensonnenschutz", "Rollo oder Plissee passend zum Fenster.")],
+    "fenster.sonnenschutz_reparatur": [
+        _x("fenster.rollladen_motorisieren", "Den Rollladen gleich auf Motor umrüsten.")],
+    "tischler.innentuer": [
+        _x("tischler.tuerblatt_tauschen", "Ist die Zarge gut, nur das Türblatt tauschen.")],
+    "tischler.innentuer_richten": [
+        _x("tischler.tuerblatt_tauschen", "Ist das Blatt zu stark beschädigt, ein neues.")],
+    "tischler.moebel_reparatur": [
+        _x("tischler.massivholz_aufarbeiten", "Die Oberfläche gleich auffrischen.")],
+    "tischler.holztreppe_neu": [
+        _x("tischler.stufen_belegen", "Ist die Treppe tragfähig, nur die Stufen belegen.")],
+    "kueche.rueckwand": [
+        _x("kueche.arbeitsplatte_stein", "Die Arbeitsplatte gleich mit erneuern.")],
+    "kueche.arbeitsplatte_stein": [
+        _x("kueche.spuele_tauschen", "Die Spüle gleich mit tauschen."),
+        _x("kueche.rueckwand", "Eine Rückwand passend zur Platte.")],
+    "kueche.auffrischen": [
+        _x("kueche.rueckwand", "Eine neue Rückwand gleich mit montieren.")],
+    "kueche.reparatur": [
+        _x("kueche.auffrischen", "Sind die Fronten verschlissen, neue montieren.")],
+    "polster.stuhl": [
+        _x("polster.sessel", "Den Sessel im selben Stoff beziehen.")],
+    "polster.sessel": [
+        _x("polster.sofa", "Das Sofa im selben Stoff beziehen.")],
+    "polster.reparatur": [
+        _x("polster.auffrischen", "Durchgesessene Sitze gleich aufpolstern.")],
+}.items():
+    assert _k not in CROSS_SELL, _k
+    CROSS_SELL[_k] = _rows
+BUYER_NOTES.update({
+    "laibung_extra": ("exkl", "Verputzen, Ausmalen und eine größere Maueröffnung sind nicht im Preis."),
+    "wdvs_konsolen": ("risiko", "An einer gedämmten Wand braucht es besondere Halterungen; sie kosten extra."),
+    "hoehe_hilfsmittel": ("exkl", "Gerüst und Hebebühne sind nicht im Preis."),
+    "foerderung_sonnenschutz_wien": ("vorbereitung", "In Wien kann es für Sonnenschutz außen eine Förderung geben; bitte vorher bei der MA 50 fragen."),
+    "scheibe_werktag": ("inkl", "Zuerst wird die Öffnung gesichert, die neue Scheibe kommt an einem Werktag."),
+    "tuer_rc_aufpreis": ("exkl", "Der Aufpreis für mehr Einbruchschutz ist nicht im Preis."),
+    "tor_breite_aufmass": ("risiko", "Für Tore über 3 m Breite gibt es den Preis nach dem Aufmaß."),
+    "schiebetuer_wand": ("exkl", "Das Öffnen der Wand, Verputzen und Ausmalen sind nicht im Preis."),
+    "zarge_bleibt": ("risiko", "Der Türrahmen bleibt und muss gerade und fest sein."),
+    "kueche_mass_umfang": ("exkl", "Elektrogeräte, Spüle, Armatur und neue Leitungen sind nicht im Preis."),
+    "geraet_kunde": ("vorbereitung", "Bitte das neue Gerät besorgen und bereitstellen."),
+    "kueche_anschluss": ("exkl", "Neue Wasser- oder Abflussleitungen sind nicht im Preis."),
+    "waschtisch_umfang": ("exkl", "Waschbecken, Armatur und Wasseranschluss sind nicht im Preis."),
+    "kuechenplanung_umfang": ("exkl", "Möbel, Geräte und Montage sind nicht im Preis."),
+    "notverglasung_vorlaeufig": ("exkl", "Die neue Scheibe ist nicht im Preis."),
+    "duschwand_umfang": ("exkl", "Duschwanne und Fliesen sind nicht im Preis."),
+    "polster_gestell": ("risiko", "Schäden am Gestell sieht man oft erst nach dem Öffnen."),
+})
+NOTE_TARGETS.update({"notverglasung_vorlaeufig": "glaser.scheibe"})
+# ── end Holz audit ──
 
 
 def apply(jobs) -> None:
