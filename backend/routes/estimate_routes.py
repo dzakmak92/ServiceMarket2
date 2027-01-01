@@ -687,8 +687,9 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
     } for j in found]
     # A country's own word can move a row ("Boiler tauschen" in Austria sits
     # under B, not under W): re-sorted the way `estimator.jobs` sorts, on the
-    # label the pro reads.
-    rows.sort(key=lambda r: r["label_de"].translate(estimator._FOLD).lower())
+    # label the pro reads. A search keeps its own order, best match first.
+    if not q:
+        rows.sort(key=lambda r: r["label_de"].translate(estimator._FOLD).lower())
 
     # How to chunk the list, when there is enough of it to be worth chunking.
     # `group` cannot do this — every Maler template carries the same group,

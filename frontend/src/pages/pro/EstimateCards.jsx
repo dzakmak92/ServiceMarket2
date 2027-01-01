@@ -12,6 +12,7 @@ import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
 import { parseDecimal } from '../../utils/number';
+import NumberField from '../../components/NumberField';
 import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading, bandText,
          isLever, positionLines, mergeQuote, perUnitEdits, ROLE, tradeOf,
          priceKey, priceStatus, answersCurrent, retargetPerUnit, fmtField,
@@ -1541,6 +1542,25 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                           </button>
                         );
                       })}
+                    </div>
+                  ) : q.type === 'number' ? (
+                    /* A second length, a count, a year. It was drawn as a
+                       select without options, so nobody could answer it. */
+                    <div className="relative">
+                      <NumberField
+                        value={given === '' ? null : given} min={0} aria-label={lbl(q)}
+                        onChange={pick}
+                        data-testid={`estimate-field-${tid}-${q.key}`}
+                        className={`w-full min-h-[46px] rounded-[10px] border px-2.5 py-2.5
+                                    text-[12px] text-ink ${q.unit ? 'pr-12' : ''}
+                                    ${free ? 'border-rule bg-paper'
+                                           : 'border-navy/25 bg-navy/[.05] font-semibold'}`} />
+                      {q.unit && (
+                        <span className="pointer-events-none absolute right-3 top-1/2
+                                         -translate-y-1/2 text-[11px] text-ink-muted">
+                          {unit(q.unit)}
+                        </span>
+                      )}
                     </div>
                   ) : (
                     <select

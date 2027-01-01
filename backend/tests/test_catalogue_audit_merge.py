@@ -1,6 +1,7 @@
 """Catalogue audit, integration: what the last two checks of the engine and
 of the finished catalogue found, one test per finding."""
 import asyncio
+from pathlib import Path
 
 import pytest
 
@@ -243,3 +244,21 @@ def test_the_package_route_hands_over_rates_speed_and_vat(monkeypatch):
     asyncio.run(R.price_package(R.PackageIn(key="bad_teilsanierung"), user={}))
     assert seen["vat"]["rate"] == 0.0 and seen["rates"] and seen["region"] == "DE-BY"
     assert callable(seen["calibration_for"])
+
+
+# ── the calculator card and the search (walk in the browser) ─────────────
+def test_the_card_draws_a_field_for_a_number_question():
+    """275 lengths and counts were drawn as a select without options."""
+    src = (Path(__file__).resolve().parents[2]
+           / "frontend/src/pages/pro/EstimateCards.jsx").read_text(encoding="utf-8")
+    at = src.index(": q.type === 'number' ? (")
+    assert "<NumberField" in src[at:at + 400]
+    base = est("garten.platten_verlegen", "AT")["lines_net"]
+    assert est("garten.platten_verlegen", "AT", pv_rand=12.5)["lines_net"] > base
+    assert est("garten.platten_verlegen", "AT", pv_rand=None)["lines_net"] == base
+
+
+def test_a_search_keeps_its_order():
+    src = (Path(__file__).resolve().parents[1]
+           / "routes/estimate_routes.py").read_text(encoding="utf-8")
+    assert "if not q:\n        rows.sort(" in src
