@@ -1,0 +1,144 @@
+{
+ "trade": "gutachter",
+ "items": {
+  "gutachter.cm": {
+   "name": "Calciumcarbid-Ampullen für die CM-Messung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Packung"
+    },
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Calciumcarbid Ampullen CM-Messung 20 Stück"
+  },
+  "gutachter.klebeband": {
+   "name": "Gewebeklebeband 50 mm, rückstandsfrei ablösbar",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    },
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Gewebeband rückstandsfrei 50 mm 25 m"
+  },
+  "gutachter.folie": {
+   "name": "Abdeckfolie",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle",
+     "gross": 3.8,
+     "shops": 15
+    }
+   ],
+   "search": "Abdeckfolie 4x12,5 m",
+   "as_of": "2027-01"
+  },
+  "gutachter.nebel": {
+   "name": "Nebelfluid für Nebelmaschine",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Nebelfluid 1 l"
+  }
+ },
+ "jobs": {
+  "gutachter.bauschaden": {
+   "none": "Gutachterleistung: Besichtigung und Bericht, kein Material; Laboranalysen werden gesondert verrechnet"
+  },
+  "gutachter.energieausweis": {
+   "none": "Aufnahme, Berechnung und Ausweis; kein Material"
+  },
+  "gutachter.hauskaufberatung": {
+   "none": "Gutachterleistung: Besichtigung und Bericht, kein Material"
+  },
+  "gutachter.bauabnahme": {
+   "none": "Gutachterleistung: Besichtigung und Bericht, kein Material"
+  },
+  "gutachter.baukontrolle": {
+   "lines": [
+    {
+     "op": "feuchte",
+     "item": "gutachter.cm",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Eine Ampulle je CM-Messung, im Schnitt 2 Messstellen je Termin"
+    }
+   ]
+  },
+  "gutachter.schimmel": {
+   "none": "Laboranalysen sind Fremdleistung; Probengefäße und Nährböden stellt das Labor"
+  },
+  "gutachter.immobilienbewertung": {
+   "none": "Besichtigung und Bewertung; kein Material"
+  },
+  "gutachter.blower_door": {
+   "lines": [
+    {
+     "op": "messung",
+     "item": "gutachter.klebeband",
+     "per": 25,
+     "factor": {
+      "bd_gebaeude": {
+       "mfh": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Lüftungsöffnungen, Abluft und Abflüsse für die Messung abkleben: ca. 25 m im Einfamilienhaus"
+    },
+    {
+     "op": "messung",
+     "item": "gutachter.folie",
+     "per": 5,
+     "factor": {
+      "bd_gebaeude": {
+       "mfh": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Größere Öffnungen (Kamin, Lüftungsgerät, Bodenluke) mit Folie schließen: ca. 5 m²"
+    },
+    {
+     "op": "nebel",
+     "item": "gutachter.nebel",
+     "per": 0.25,
+     "factor": {
+      "bd_gebaeude": {
+       "mfh": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Ca. 0,25 l Fluid für eine Leckagesuche im Einfamilienhaus"
+    }
+   ],
+   "no_item": {
+    "thermo": "Einsatz der eigenen Wärmebildkamera, kein Verbrauchsmaterial"
+   }
+  },
+  "asbest.probe_analyse": {
+   "none": "Probenahme; Probenbeutel und Schutzausrüstung aus dem Bestand, die Laboranalyse wird gesondert verrechnet"
+  },
+  "gutachter.energieberatung_isfp": {
+   "none": "Beratung, Berechnung und Sanierungsfahrplan; kein Material"
+  }
+ }
+}

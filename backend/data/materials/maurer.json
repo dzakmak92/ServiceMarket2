@@ -1,0 +1,2920 @@
+{
+ "trade": "maurer",
+ "items": {
+  "maurer.pb_115": {
+   "name": "Porenbeton-Planstein PP2-0,4, 599x115x249 mm",
+   "unit": "Stk",
+   "search": "Porenbeton Planstein 115 mm 599x249"
+  },
+  "maurer.pb_175": {
+   "name": "Porenbeton-Planstein PP2-0,4, 599x175x249 mm",
+   "unit": "Stk",
+   "search": "Porenbeton Planstein 175 mm 599x249"
+  },
+  "maurer.pb_240": {
+   "name": "Porenbeton-Planstein PP2-0,4, 599x240x249 mm",
+   "unit": "Stk",
+   "search": "Porenbeton Planstein 240 mm 599x249"
+  },
+  "maurer.pb_300": {
+   "name": "Porenbeton-Planstein PP2-0,4, 599x300x249 mm",
+   "unit": "Stk",
+   "search": "Porenbeton Planstein 300 mm 599x249"
+  },
+  "maurer.pb_365": {
+   "name": "Porenbeton-Planstein PP2-0,4, 599x365x249 mm",
+   "unit": "Stk",
+   "search": "Porenbeton Planstein 365 mm 599x249"
+  },
+  "maurer.ks_115": {
+   "name": "Kalksandstein-Planstein KS L-R P 4DF 248x115x248 mm",
+   "unit": "Stk",
+   "search": "Kalksandstein Planstein 4DF"
+  },
+  "maurer.ks_175": {
+   "name": "Kalksandstein-Planstein KS L-R P 6DF 248x175x248 mm",
+   "unit": "Stk",
+   "search": "Kalksandstein Planstein 6DF"
+  },
+  "maurer.ks_240": {
+   "name": "Kalksandstein-Planstein KS L-R P 8DF 248x240x248 mm",
+   "unit": "Stk",
+   "search": "Kalksandstein Planstein 8DF"
+  },
+  "maurer.ks_300": {
+   "name": "Kalksandstein-Planstein KS L-R P 10DF 248x300x248 mm",
+   "unit": "Stk",
+   "search": "Kalksandstein Planstein 10DF"
+  },
+  "maurer.ks_365": {
+   "name": "Kalksandstein-Planstein KS L-R P 12DF 248x365x248 mm",
+   "unit": "Stk",
+   "search": "Kalksandstein Planstein 12DF"
+  },
+  "maurer.pz_115": {
+   "name": "Planziegel 11,5 cm, 498x115x249 mm",
+   "unit": "Stk",
+   "search": "Planziegel 11"
+  },
+  "maurer.pz_175": {
+   "name": "Planziegel 17,5 cm, 498x175x249 mm",
+   "unit": "Stk",
+   "search": "Planziegel 17"
+  },
+  "maurer.pz_240": {
+   "name": "Planziegel 24 cm, 373x240x249 mm",
+   "unit": "Stk",
+   "search": "Planziegel 24 cm"
+  },
+  "maurer.pza_240": {
+   "name": "Planziegel tragend 24 cm, 248 mm lang, 249 mm hoch",
+   "unit": "Stk",
+   "search": "Planziegel 24 cm 248x249"
+  },
+  "maurer.pza_300": {
+   "name": "Planziegel tragend 30 cm, 248 mm lang, 249 mm hoch",
+   "unit": "Stk",
+   "search": "Planziegel 30 cm 248x249"
+  },
+  "maurer.pza_365": {
+   "name": "Planziegel tragend 36,5 cm, 248 mm lang, 249 mm hoch",
+   "unit": "Stk",
+   "search": "Planziegel 36,5 cm 248x249"
+  },
+  "maurer.duennbett": {
+   "name": "Dünnbettmörtel für Plansteine",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Dünnbettmörtel Planstein 25 kg"
+  },
+  "maurer.mauermoertel": {
+   "name": "Mauermörtel M5",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    }
+   ],
+   "search": "Mauermörtel M5 30 kg"
+  },
+  "maurer.maueranker": {
+   "name": "Maueranschlussanker Edelstahl",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Maueranschlussanker Edelstahl Dünnbett"
+  },
+  "maurer.schaum": {
+   "name": "Montageschaum 750 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Montageschaum 750 ml"
+  },
+  "maurer.sturz125": {
+   "name": "Flachsturz 11,5 cm breit, 1,25 m lang",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ziegel Flachsturz 11,5 1250"
+  },
+  "maurer.sturz175_125": {
+   "name": "Flachsturz 17,5 cm breit, 1,25 m lang",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ziegel Flachsturz 17,5 1250"
+  },
+  "maurer.sturz150": {
+   "name": "Flachsturz 11,5 cm breit, 1,50 m lang",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ziegel Flachsturz 11,5 1500"
+  },
+  "maurer.sturz225": {
+   "name": "Flachsturz 11,5 cm breit, 2,25 m lang",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ziegel Flachsturz 11,5 2250"
+  },
+  "maurer.sturz300": {
+   "name": "Flachsturz 11,5 cm breit, 3,00 m lang",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ziegel Flachsturz 11,5 3000"
+  },
+  "maurer.sturz_lfm": {
+   "name": "Flachsturz 11,5 cm breit (Länge nach Öffnung)",
+   "unit": "lfm",
+   "search": "Ziegel Flachsturz 11,5"
+  },
+  "maurer.stahltraeger": {
+   "name": "Stahlträger HEB nach Statik",
+   "unit": "lfm",
+   "search": "Stahlträger HEB 160"
+  },
+  "maurer.verguss": {
+   "name": "Vergussmörtel, schwindfrei",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Vergussmörtel schwindfrei 25 kg"
+  },
+  "maurer.cw50": {
+   "name": "CW-Profil 50 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.6,
+     "label": "Stange"
+    }
+   ],
+   "search": "CW Profil 50 2600"
+  },
+  "maurer.eckschutz_gk": {
+   "name": "Kantenschutzprofil Alu für Gipskarton",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Kantenschutzprofil Alu Gipskarton 2,5 m"
+  },
+  "maurer.fugenspachtel": {
+   "name": "Fugenspachtel für Gipskarton",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack",
+     "gross": 40.99,
+     "shops": 9
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Fugenspachtel Gipskarton 5 kg",
+   "as_of": "2027-01"
+  },
+  "maurer.kzputz": {
+   "name": "Kalkzementputz (Unterputz)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    }
+   ],
+   "search": "Kalkzementputz 30 kg"
+  },
+  "maurer.gipsputz": {
+   "name": "Gips-Haftputz",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    },
+    {
+     "size": 10,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Sack"
+    }
+   ],
+   "search": "Gips Haftputz 30 kg"
+  },
+  "maurer.putzecke": {
+   "name": "Putzeckprofil verzinkt",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Putzeckprofil verzinkt 2,5 m"
+  },
+  "maurer.folie": {
+   "name": "Abdeckfolie",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle",
+     "gross": 3.8,
+     "shops": 15
+    }
+   ],
+   "search": "Abdeckfolie 4x12,5 m",
+   "as_of": "2027-01"
+  },
+  "maurer.staubtuer": {
+   "name": "Staubschutztür mit Reißverschluss",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Staubschutztür Reißverschluss"
+  },
+  "maurer.tiefengrund": {
+   "name": "Tiefengrund",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister",
+     "gross": 19.97,
+     "shops": 17
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Tiefengrund 10 l",
+   "as_of": "2027-01"
+  },
+  "maurer.fb_25": {
+   "name": "Fensterbank Naturstein 2 cm, Tiefe bis 25 cm, nach Maß",
+   "unit": "lfm",
+   "search": "Fensterbank Granit 2 cm"
+  },
+  "maurer.fb_30": {
+   "name": "Fensterbank Naturstein 2 cm, Tiefe über 25 cm, nach Maß",
+   "unit": "lfm",
+   "search": "Fensterbank Granit 2 cm 30 cm"
+  },
+  "maurer.trassmoertel": {
+   "name": "Trass-Natursteinmörtel",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Trass Natursteinmörtel 25 kg"
+  },
+  "maurer.natursilikon": {
+   "name": "Natursteinsilikon",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml"
+    }
+   ],
+   "search": "Natursteinsilikon 310 ml"
+  },
+  "maurer.duebel": {
+   "name": "Dübel 8 mm mit Schraube",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    },
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dübel 8 mm mit Schraube 100 Stück"
+  },
+  "maurer.gewebe": {
+   "name": "Armierungsgewebe 165 g/m²",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle 1x50 m"
+    },
+    {
+     "size": 10,
+     "label": "Rolle 1x10 m"
+    }
+   ],
+   "search": "Armierungsgewebe 165 g 50 m"
+  },
+  "maurer.sanierputz": {
+   "name": "Sanierputz WTA",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Sanierputz WTA 25 kg"
+  },
+  "maurer.spritzbewurf": {
+   "name": "Vorspritzmörtel (Spritzbewurf)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    }
+   ],
+   "search": "Vorspritzmörtel 30 kg"
+  },
+  "maurer.spachtel": {
+   "name": "Gips-Flächenspachtel",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Flächenspachtel Gips 25 kg"
+  },
+  "maurer.feinputz": {
+   "name": "Kalkzement-Feinputz 0,6 mm",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Kalkzement Feinputz 25 kg"
+  },
+  "maurer.schalbrett": {
+   "name": "Schalbrett Fichte sägerau 24x150 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Brett 4 m"
+    }
+   ],
+   "search": "Schalbrett sägerau 24x150 4 m"
+  },
+  "maurer.stab12": {
+   "name": "Betonstabstahl B500B Ø 12 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 6,
+     "label": "Stab 6 m"
+    }
+   ],
+   "search": "Betonstahl 12 mm 6 m"
+  },
+  "maurer.stab10": {
+   "name": "Betonstabstahl B500B Ø 10 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 6,
+     "label": "Stab 6 m"
+    }
+   ],
+   "search": "Betonstahl 10 mm 6 m"
+  },
+  "maurer.buegel": {
+   "name": "Bewehrungsbügel Ø 8 mm (Maß nach Querschnitt)",
+   "unit": "Stk",
+   "search": "Bewehrungsbügel 8 mm"
+  },
+  "maurer.transportbeton": {
+   "name": "Transportbeton C25/30",
+   "unit": "m3",
+   "search": "Transportbeton C25/30"
+  },
+  "maurer.trockenbeton": {
+   "name": "Trockenbeton C25/30",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Sack",
+     "gross": 6.55,
+     "shops": 4
+    },
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Trockenbeton C25/30 40 kg",
+   "as_of": "2027-01"
+  },
+  "maurer.pfostenanker": {
+   "name": "H-Pfostenträger feuerverzinkt zum Einbetonieren",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "H-Pfostenträger feuerverzinkt 121 mm"
+  },
+  "maurer.sperrbahn": {
+   "name": "Mauersperrbahn R 500, Breite passend zur Wand",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Mauersperrbahn R500 25 m"
+  },
+  "maurer.uschale": {
+   "name": "U-Schale passend zu Stein und Wanddicke",
+   "unit": "lfm",
+   "search": "U-Schale 24 cm"
+  },
+  "maurer.schalstein": {
+   "name": "Schalungsstein Beton 50x24x25 cm",
+   "unit": "Stk",
+   "search": "Schalungsstein 24 cm 50x24x25"
+  },
+  "maurer.naturstein": {
+   "name": "Mauersteine Naturstein, gespalten",
+   "unit": "t",
+   "search": "Mauersteine Naturstein"
+  },
+  "maurer.trassmauer": {
+   "name": "Trass-Mauermörtel für Naturstein",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    }
+   ],
+   "search": "Trass Mauermörtel 30 kg"
+  },
+  "maurer.abdeckplatte": {
+   "name": "Mauerabdeckplatte Beton, 50 cm lang, Breite passend zur Mauer",
+   "unit": "Stk",
+   "search": "Mauerabdeckplatte Beton 50x30"
+  },
+  "maurer.spiralanker": {
+   "name": "Spiralanker Edelstahl 8 mm, 1 m lang",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Spiralanker Edelstahl 8 mm 1 m"
+  },
+  "maurer.ankermoertel": {
+   "name": "Ankermörtel für Spiralanker",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Ankermörtel Spiralanker"
+  },
+  "maurer.packer": {
+   "name": "Klebepacker für Rissinjektion",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Klebepacker Rissinjektion"
+  },
+  "maurer.injektionsharz": {
+   "name": "Injektionsharz Epoxid, 2-komponentig",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Injektionsharz Epoxid Riss 1 kg"
+  },
+  "maurer.fugenmoertel": {
+   "name": "Fugenmörtel für Klinker und Naturstein, mit Trass",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Fugenmörtel Klinker Trass 25 kg"
+  },
+  "maurer.betonspachtel": {
+   "name": "Beton-Reparaturmörtel (PCC)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Betonreparaturmörtel PCC 25 kg"
+  },
+  "maurer.injektionscreme": {
+   "name": "Injektionscreme gegen aufsteigende Feuchte",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 0.6,
+     "label": "Schlauchbeutel 600 ml"
+    }
+   ],
+   "search": "Injektionscreme Horizontalsperre 600 ml"
+  },
+  "maurer.bohrlochmoertel": {
+   "name": "Bohrlochverschlussmörtel (Sperrmörtel)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Sperrmörtel 25 kg"
+  },
+  "maurer.dichtschlaemme": {
+   "name": "Mineralische Dichtschlämme",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Dichtschlämme mineralisch 25 kg"
+  },
+  "maurer.voranstrich": {
+   "name": "Bitumen-Voranstrich, lösemittelfrei",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Eimer"
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Bitumen Voranstrich lösemittelfrei 10 l"
+  },
+  "maurer.pmbc": {
+   "name": "Bitumendickbeschichtung 2K (PMBC)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Bitumendickbeschichtung 2K 30 l"
+  },
+  "maurer.xps": {
+   "name": "XPS-Perimeterdämmplatte 100 mm, Stufenfalz",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Paket 4 Platten"
+    }
+   ],
+   "search": "XPS Perimeterdämmung 100 mm 1250x600"
+  },
+  "maurer.noppenbahn": {
+   "name": "Noppenbahn mit Gleit- und Schutzvlies",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Rolle 2x20 m"
+    }
+   ],
+   "search": "Noppenbahn 2x20 m"
+  },
+  "maurer.noppenprofil": {
+   "name": "Abschlussprofil für Noppenbahn",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Noppenbahn Abschlussprofil 2 m"
+  },
+  "maurer.drainrohr": {
+   "name": "Drainagerohr DN 100, gelocht",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Drainagerohr DN 100 50 m"
+  },
+  "maurer.kies": {
+   "name": "Drainagekies 16/32",
+   "unit": "t",
+   "search": "Drainagekies 16/32"
+  },
+  "maurer.filtervlies": {
+   "name": "Filtervlies 105 g/m²",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Rolle 2x50 m"
+    },
+    {
+     "size": 50,
+     "label": "Rolle 2x25 m"
+    }
+   ],
+   "search": "Filtervlies 100 m²"
+  },
+  "maurer.spuelschacht": {
+   "name": "Drainage-Spülschacht DN 315",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Drainage Spülschacht DN 315"
+  },
+  "maurer.armierungsmoertel": {
+   "name": "Klebe- und Armierungsmörtel",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Klebe- und Armierungsmörtel 25 kg"
+  },
+  "maurer.op_silikat": {
+   "name": "Silikat-Oberputz Kratzputz 2 mm",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Silikat Oberputz Kratzputz 2 mm 25 kg"
+  },
+  "maurer.op_silikonharz": {
+   "name": "Silikonharz-Oberputz Kratzputz 2 mm",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Silikonharz Oberputz Kratzputz 2 mm 25 kg"
+  },
+  "maurer.op_kunstharz": {
+   "name": "Kunstharz-Oberputz Kratzputz 2 mm",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Kunstharz Oberputz Kratzputz 2 mm 25 kg"
+  },
+  "maurer.putzgrund": {
+   "name": "Putzgrund, pigmentiert",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 15,
+     "label": "Eimer"
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Putzgrund 15 l"
+  },
+  "maurer.sockelputz": {
+   "name": "Zement-Sockelputz",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    }
+   ],
+   "search": "Sockelputz Zement 30 kg"
+  },
+  "maurer.schotter": {
+   "name": "Schotter 0/32 (Frostschutz-Tragschicht)",
+   "unit": "t",
+   "search": "Schotter 0/32"
+  },
+  "maurer.pefolie": {
+   "name": "PE-Baufolie 0,2 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Rolle 4x25 m"
+    }
+   ],
+   "search": "PE Baufolie 0,2 mm 4x25 m"
+  },
+  "maurer.matte": {
+   "name": "Betonstahlmatte Q188A",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 13.8,
+     "label": "Matte 6,0x2,3 m"
+    }
+   ],
+   "search": "Betonstahlmatte Q188A"
+  },
+  "maurer.xps_boden": {
+   "name": "XPS-Dämmplatte 100 mm, druckfest 300 kPa",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Paket 4 Platten"
+    }
+   ],
+   "search": "XPS 300 kPa 100 mm"
+  },
+  "maurer.grabstein_einzel": {
+   "name": "Grabstein Naturstein für Einzelgrab, bearbeitet",
+   "unit": "Stk",
+   "search": "Grabstein Einzelgrab"
+  },
+  "maurer.grabstein_doppel": {
+   "name": "Grabstein Naturstein für Doppelgrab, bearbeitet",
+   "unit": "Stk",
+   "search": "Grabstein Doppelgrab"
+  },
+  "maurer.grabstein_urne": {
+   "name": "Grabstein Naturstein für Urnengrab, bearbeitet",
+   "unit": "Stk",
+   "search": "Grabstein Urnengrab"
+  },
+  "maurer.grabduebel": {
+   "name": "Edelstahldübel 16x200 mm für Grabmale",
+   "unit": "Stk",
+   "search": "Grabmaldübel Edelstahl 16 mm"
+  },
+  "maurer.einfassung": {
+   "name": "Grabeinfassung Naturstein, nach Maß",
+   "unit": "Set",
+   "search": "Grabeinfassung Granit"
+  },
+  "maurer.schriftfarbe": {
+   "name": "Schriftfarbe für Stein, 125 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Schriftfarbe Grabstein 125 ml"
+  },
+  "maurer.stahlprofil": {
+   "name": "Stahlprofil IPE nach Statik",
+   "unit": "lfm",
+   "search": "Stahlträger IPE 120"
+  },
+  "maurer.ausgleich": {
+   "name": "Reparatur- und Ausgleichsmörtel, schnell",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Reparaturmörtel schnell Boden 25 kg"
+  },
+  "maurer.uebergang": {
+   "name": "Übergangsprofil Alu 38 mm, 1 m",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Übergangsprofil Alu 38 mm 100 cm"
+  },
+  "maurer.tuerblatt": {
+   "name": "Innentür CPL Röhrenspan 985x1985 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Innentür CPL weiß 985x1985 Röhrenspan"
+  },
+  "maurer.zarge": {
+   "name": "Türzarge CPL 985x1985 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Zarge CPL weiß 985x1985"
+  },
+  "maurer.druecker": {
+   "name": "Drückergarnitur Innentür",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Drückergarnitur Innentür Edelstahl Rosette"
+  }
+ },
+ "jobs": {
+  "maurer.durchbruch": {
+   "lines": [
+    {
+     "item": "maurer.folie",
+     "per": 20,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Staubwand und Boden abdecken, ca. 20 m²"
+    },
+    {
+     "item": "maurer.staubtuer",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "eine Staubschutztür am Zugang"
+    },
+    {
+     "op": "sturz",
+     "item": "maurer.sturz125",
+     "per": 2,
+     "only": {
+      "md_breite": [
+       "tuer"
+      ]
+     },
+     "factor": {
+      "md_dicke": {
+       "bis_40": 1.5,
+       "bis_60": 2.5
+      }
+     },
+     "basis": "rechnung",
+     "why": "Wand bis 25 cm: zwei Stürze nebeneinander (bis 40 cm: 3, bis 60 cm: 5)"
+    },
+    {
+     "op": "sturz",
+     "item": "maurer.sturz225",
+     "per": 2,
+     "only": {
+      "md_breite": [
+       "breit"
+      ]
+     },
+     "factor": {
+      "md_dicke": {
+       "bis_40": 1.5,
+       "bis_60": 2.5
+      }
+     },
+     "basis": "rechnung",
+     "why": "Wand bis 25 cm: zwei Stürze nebeneinander (bis 40 cm: 3, bis 60 cm: 5)"
+    },
+    {
+     "op": "sturz",
+     "item": "maurer.stahltraeger",
+     "per": 3.5,
+     "only": {
+      "md_breite": [
+       "sehr_breit"
+      ]
+     },
+     "factor": {
+      "md_dicke": {
+       "bis_40": 2,
+       "bis_60": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Öffnung bis ca. 3 m plus Auflager; Profil und Anzahl laut Statik"
+    },
+    {
+     "op": "sturz",
+     "item": "maurer.verguss",
+     "per": 25,
+     "basis": "schaetzung",
+     "why": "Auflager und Fuge über dem Sturz kraftschlüssig vergießen"
+    },
+    {
+     "op": "sturz",
+     "item": "maurer.mauermoertel",
+     "per": 30,
+     "basis": "schaetzung",
+     "why": "Sturz einmauern und Übermauerung ergänzen"
+    },
+    {
+     "op": "sturz_klein",
+     "item": "maurer.sturz125",
+     "per": 1,
+     "only": {
+      "md_breite": [
+       "tuer"
+      ]
+     },
+     "factor": {
+      "md_dicke": {
+       "bis_40": 3,
+       "bis_60": 5
+      }
+     },
+     "basis": "rechnung",
+     "why": "ein Sturz je 11,5 cm Wanddicke"
+    },
+    {
+     "op": "sturz_klein",
+     "item": "maurer.sturz225",
+     "per": 1,
+     "only": {
+      "md_breite": [
+       "breit"
+      ]
+     },
+     "factor": {
+      "md_dicke": {
+       "bis_40": 3,
+       "bis_60": 5
+      }
+     },
+     "basis": "rechnung",
+     "why": "ein Sturz je 11,5 cm Wanddicke"
+    },
+    {
+     "op": "sturz_klein",
+     "item": "maurer.sturz300",
+     "per": 1,
+     "only": {
+      "md_breite": [
+       "sehr_breit"
+      ]
+     },
+     "factor": {
+      "md_dicke": {
+       "bis_40": 3,
+       "bis_60": 5
+      }
+     },
+     "basis": "rechnung",
+     "why": "ein Sturz je 11,5 cm Wanddicke"
+    },
+    {
+     "op": "sturz_klein",
+     "item": "maurer.mauermoertel",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Sturz einmauern"
+    },
+    {
+     "op": "durchbruch_gk",
+     "item": "maurer.cw50",
+     "per": 5.2,
+     "factor": {
+      "md_breite": {
+       "breit": 1.3,
+       "sehr_breit": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Öffnung mit Profilen einfassen: zwei Stiele und ein Riegel"
+    },
+    {
+     "op": "durchbruch_gk",
+     "item": "maurer.eckschutz_gk",
+     "per": 10,
+     "factor": {
+      "md_breite": {
+       "breit": 1.3,
+       "sehr_breit": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kanten beidseitig, ca. 5 lfm je Seite"
+    },
+    {
+     "op": "durchbruch_gk",
+     "item": "maurer.fugenspachtel",
+     "per": 2,
+     "factor": {
+      "md_breite": {
+       "breit": 1.3,
+       "sehr_breit": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Laibung und Kanten spachteln"
+    },
+    {
+     "op": "laibung",
+     "item": "maurer.kzputz",
+     "per": 50,
+     "only": {
+      "wand": [
+       "tragend",
+       "nichttragend"
+      ]
+     },
+     "factor": {
+      "md_breite": {
+       "breit": 1.2,
+       "sehr_breit": 1.4
+      },
+      "md_dicke": {
+       "bis_40": 1.4,
+       "bis_60": 1.9
+      }
+     },
+     "basis": "rechnung",
+     "why": "Laibung und Beiputz ca. 2,7 m² bei 15 mm, 1,4 kg je m² und mm"
+    },
+    {
+     "op": "laibung",
+     "item": "maurer.putzecke",
+     "per": 10.2,
+     "only": {
+      "wand": [
+       "tragend",
+       "nichttragend"
+      ]
+     },
+     "factor": {
+      "md_breite": {
+       "breit": 1.2,
+       "sehr_breit": 1.4
+      }
+     },
+     "basis": "rechnung",
+     "why": "beide Wandseiten: zweimal Höhe 2,1 m plus Sturz"
+    }
+   ],
+   "no_item": {
+    "entsorgung": "Container und Deponiegebühr, kein Material"
+   }
+  },
+  "maurer.wand_mauern": {
+   "lines": [
+    {
+     "op": "mauern",
+     "item": "maurer.pb_115",
+     "per": 6.7,
+     "waste": 0.05,
+     "only": {
+      "mw_stein": [
+       "porenbeton"
+      ],
+      "mw_dicke": [
+       "d115"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 599x249 mm: 6,7 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.ks_115",
+     "per": 16,
+     "waste": 0.05,
+     "only": {
+      "mw_stein": [
+       "ks"
+      ],
+      "mw_dicke": [
+       "d115"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 248x248 mm: 16 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pz_115",
+     "per": 8,
+     "waste": 0.05,
+     "only": {
+      "mw_stein": [
+       "ziegel"
+      ],
+      "mw_dicke": [
+       "d115"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "8 Stk/m² bei 249 mm Höhe"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pb_175",
+     "per": 6.7,
+     "waste": 0.05,
+     "only": {
+      "mw_stein": [
+       "porenbeton"
+      ],
+      "mw_dicke": [
+       "d175"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 599x249 mm: 6,7 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.ks_175",
+     "per": 16,
+     "waste": 0.05,
+     "only": {
+      "mw_stein": [
+       "ks"
+      ],
+      "mw_dicke": [
+       "d175"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 248x248 mm: 16 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pz_175",
+     "per": 8,
+     "waste": 0.05,
+     "only": {
+      "mw_stein": [
+       "ziegel"
+      ],
+      "mw_dicke": [
+       "d175"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "8 Stk/m² bei 249 mm Höhe"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pb_240",
+     "per": 6.7,
+     "waste": 0.05,
+     "only": {
+      "mw_stein": [
+       "porenbeton"
+      ],
+      "mw_dicke": [
+       "d240"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 599x249 mm: 6,7 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.ks_240",
+     "per": 16,
+     "waste": 0.05,
+     "only": {
+      "mw_stein": [
+       "ks"
+      ],
+      "mw_dicke": [
+       "d240"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 248x248 mm: 16 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pz_240",
+     "per": 10.7,
+     "waste": 0.05,
+     "only": {
+      "mw_stein": [
+       "ziegel"
+      ],
+      "mw_dicke": [
+       "d240"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "10,7 Stk/m² bei 249 mm Höhe"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.duennbett",
+     "per": 1.6,
+     "waste": 0.1,
+     "only": {
+      "mw_stein": [
+       "porenbeton"
+      ]
+     },
+     "factor": {
+      "mw_dicke": {
+       "d175": 1.5,
+       "d240": 2.06
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://static.toom.de/produkte/bilder/3052379/technisches_datenblatt_3052379_01.pdf",
+     "why": "1,6 kg/m² bei 11,5 cm, 3,3 kg/m² bei 24 cm (Porenbeton, Stoßfugen unvermörtelt)"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.duennbett",
+     "per": 2.1,
+     "waste": 0.1,
+     "only": {
+      "mw_stein": [
+       "ks"
+      ]
+     },
+     "factor": {
+      "mw_dicke": {
+       "d175": 1.5,
+       "d240": 2.06
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kalksandstein ca. 2,1 kg/m² bei 11,5 cm (kleineres Steinformat, mehr Fugen); Mörtel passend zum Stein"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.duennbett",
+     "per": 1.6,
+     "waste": 0.1,
+     "only": {
+      "mw_stein": [
+       "ziegel"
+      ]
+     },
+     "factor": {
+      "mw_dicke": {
+       "d175": 1.5,
+       "d240": 2.06
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Planziegel ca. 1,6 kg/m² bei 11,5 cm; Mörtel wird meist mit den Ziegeln geliefert, beim Bestellen prüfen"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.mauermoertel",
+     "per": 2.0,
+     "factor": {
+      "mw_dicke": {
+       "d175": 1.5,
+       "d240": 2.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "erste Schicht im Mörtelbett ausrichten (Kimmschicht)"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.maueranker",
+     "per": 0.7,
+     "basis": "schaetzung",
+     "why": "Wandanschluss: Anker in jeder zweiten Schicht an beiden Enden"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.schaum",
+     "per": 0.05,
+     "basis": "schaetzung",
+     "why": "Fuge zur Decke ausschäumen, ca. 8 lfm je Dose"
+    },
+    {
+     "op": "tuersturz",
+     "item": "maurer.sturz125",
+     "per": 1,
+     "only": {
+      "mw_dicke": [
+       "d115",
+       "d240"
+      ]
+     },
+     "factor": {
+      "mw_dicke": {
+       "d240": 2
+      }
+     },
+     "basis": "rechnung",
+     "why": "ein Sturz je 11,5 cm Wanddicke (24 cm: zwei nebeneinander)"
+    },
+    {
+     "op": "tuersturz",
+     "item": "maurer.sturz175_125",
+     "per": 1,
+     "only": {
+      "mw_dicke": [
+       "d175"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Sturz in Wandbreite 17,5 cm"
+    },
+    {
+     "op": "verputzen",
+     "item": "maurer.gipsputz",
+     "per": 18.4,
+     "waste": 0.05,
+     "basis": "datenblatt",
+     "src": "https://www.fries24.de/out/media/krone-feine-gips-haftputzgips-plus.pdf",
+     "why": "beide Seiten je 10 mm: 9,2 kg/m² je 10 mm"
+    },
+    {
+     "op": "verputzen",
+     "item": "maurer.tiefengrund",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "beide Seiten grundieren, je ca. 0,15 l/m²"
+    }
+   ]
+  },
+  "steinmetz.fensterbank": {
+   "lines": [
+    {
+     "op": "platte",
+     "item": "maurer.fb_25",
+     "per": 1.0,
+     "only": {
+      "sf_tiefe": [
+       "bis_25"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "platte",
+     "item": "maurer.fb_30",
+     "per": 1.0,
+     "only": {
+      "sf_tiefe": [
+       "ueber_25"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "maurer.trassmoertel",
+     "per": 8,
+     "factor": {
+      "sf_tiefe": {
+       "ueber_25": 1.3
+      }
+     },
+     "basis": "rechnung",
+     "why": "Mörtelbett ca. 25 cm breit und 2 cm dick"
+    },
+    {
+     "op": "montage",
+     "item": "maurer.natursilikon",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Anschlussfugen, ca. 5 lfm je Kartusche"
+    }
+   ]
+  },
+  "maurer.regie": {
+   "none": "Regiearbeit: Material wird nach tatsächlichem Verbrauch abgerechnet oder vom Kunden gestellt"
+  },
+  "maurer.oeffnung_zumauern": {
+   "no_item": {
+    "zarge": "Entsorgung der Zarge, kein Material"
+   },
+   "lines": [
+    {
+     "op": "anschluss",
+     "item": "maurer.maueranker",
+     "per": 8,
+     "factor": {
+      "oz_art": {
+       "fenster": 0.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "beide Seiten, in jeder zweiten Schicht"
+    },
+    {
+     "op": "anschluss",
+     "item": "maurer.duebel",
+     "per": 8,
+     "factor": {
+      "oz_art": {
+       "fenster": 0.6
+      }
+     },
+     "basis": "rechnung",
+     "why": "je Anker ein Dübel in die Laibung"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pb_115",
+     "per": 13.4,
+     "waste": 0.1,
+     "only": {
+      "oz_dicke": [
+       "d12"
+      ]
+     },
+     "factor": {
+      "oz_art": {
+       "fenster": 0.7,
+       "breit": 1.9
+      }
+     },
+     "basis": "rechnung",
+     "why": "Türöffnung ca. 2 m², 6,7 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pb_240",
+     "per": 13.4,
+     "waste": 0.1,
+     "only": {
+      "oz_dicke": [
+       "d25"
+      ]
+     },
+     "factor": {
+      "oz_art": {
+       "fenster": 0.7,
+       "breit": 1.9
+      }
+     },
+     "basis": "rechnung",
+     "why": "Türöffnung ca. 2 m², 6,7 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pb_365",
+     "per": 13.4,
+     "waste": 0.1,
+     "only": {
+      "oz_dicke": [
+       "d40"
+      ]
+     },
+     "factor": {
+      "oz_art": {
+       "fenster": 0.7,
+       "breit": 1.9
+      }
+     },
+     "basis": "rechnung",
+     "why": "Türöffnung ca. 2 m², 6,7 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.duennbett",
+     "per": 3.2,
+     "waste": 0.2,
+     "factor": {
+      "oz_art": {
+       "fenster": 0.7,
+       "breit": 1.9
+      },
+      "oz_dicke": {
+       "d25": 2.06,
+       "d40": 3.13
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://static.toom.de/produkte/bilder/3052379/technisches_datenblatt_3052379_01.pdf",
+     "why": "ca. 2 m²: 1,6 kg/m² bei 11,5 cm, 3,3 bei 24 cm, 5,0 bei 36,5 cm"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.schaum",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Fuge zum Sturz ausschäumen"
+    },
+    {
+     "op": "putz",
+     "item": "maurer.gipsputz",
+     "per": 37,
+     "only": {
+      "oz_lage": [
+       "innen"
+      ]
+     },
+     "factor": {
+      "oz_art": {
+       "fenster": 0.7,
+       "breit": 1.9
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://www.fries24.de/out/media/krone-feine-gips-haftputzgips-plus.pdf",
+     "why": "je Seite ca. 2 m² bei 10 mm: 9,2 kg/m² je 10 mm"
+    },
+    {
+     "op": "putz",
+     "item": "maurer.gipsputz",
+     "per": 18.5,
+     "only": {
+      "oz_lage": [
+       "aussen"
+      ]
+     },
+     "factor": {
+      "oz_art": {
+       "fenster": 0.7,
+       "breit": 1.9
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://www.fries24.de/out/media/krone-feine-gips-haftputzgips-plus.pdf",
+     "why": "Innenseite ca. 2 m² bei 10 mm: 9,2 kg/m² je 10 mm"
+    },
+    {
+     "op": "putz",
+     "item": "maurer.kzputz",
+     "per": 42,
+     "only": {
+      "oz_lage": [
+       "aussen"
+      ]
+     },
+     "factor": {
+      "oz_art": {
+       "fenster": 0.7,
+       "breit": 1.9
+      }
+     },
+     "basis": "rechnung",
+     "why": "Außenseite ca. 2 m² bei 15 mm, 1,4 kg je m² und mm; Gips ist außen nicht geeignet"
+    },
+    {
+     "op": "putz_eine",
+     "item": "maurer.gipsputz",
+     "per": 18.5,
+     "factor": {
+      "oz_art": {
+       "fenster": 0.7,
+       "breit": 1.9
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://www.fries24.de/out/media/krone-feine-gips-haftputzgips-plus.pdf",
+     "why": "eine Seite ca. 2 m² bei 10 mm: 9,2 kg/m² je 10 mm; außen stattdessen Kalkzementputz"
+    },
+    {
+     "op": "putz",
+     "item": "maurer.gewebe",
+     "per": 2.4,
+     "factor": {
+      "oz_art": {
+       "fenster": 0.7,
+       "breit": 1.9
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Gewebestreifen 20 cm über die Anschlussfugen"
+    },
+    {
+     "op": "putz",
+     "item": "maurer.tiefengrund",
+     "per": 0.6,
+     "factor": {
+      "oz_art": {
+       "fenster": 0.7,
+       "breit": 1.9
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Stein grundieren, ca. 0,15 l/m²"
+    },
+    {
+     "op": "putz_eine",
+     "item": "maurer.gewebe",
+     "per": 1.2,
+     "factor": {
+      "oz_art": {
+       "fenster": 0.7,
+       "breit": 1.9
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Gewebestreifen 20 cm über die Anschlussfugen"
+    },
+    {
+     "op": "putz_eine",
+     "item": "maurer.tiefengrund",
+     "per": 0.3,
+     "factor": {
+      "oz_art": {
+       "fenster": 0.7,
+       "breit": 1.9
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Stein grundieren, ca. 0,15 l/m²"
+    }
+   ]
+  },
+  "maurer.putz_ausbessern": {
+   "lines": [
+    {
+     "op": "grundierung",
+     "item": "maurer.tiefengrund",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "ca. 0,15 l/m² auf saugendem Untergrund"
+    },
+    {
+     "op": "putz",
+     "item": "maurer.gipsputz",
+     "per": 13.8,
+     "waste": 0.08,
+     "only": {
+      "pa_feucht": [
+       "False"
+      ],
+      "pa_ort": [
+       "innen"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://www.fries24.de/out/media/krone-feine-gips-haftputzgips-plus.pdf",
+     "why": "Annahme 15 mm Putzdicke: 9,2 kg/m² je 10 mm"
+    },
+    {
+     "op": "putz",
+     "item": "maurer.kzputz",
+     "per": 21,
+     "waste": 0.08,
+     "only": {
+      "pa_feucht": [
+       "False"
+      ],
+      "pa_ort": [
+       "aussen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "15 mm Putzdicke, 1,4 kg je m² und mm"
+    },
+    {
+     "op": "sanierputz",
+     "item": "maurer.spritzbewurf",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "netzförmig, ca. halbe Deckung"
+    },
+    {
+     "op": "sanierputz",
+     "item": "maurer.sanierputz",
+     "per": 17.6,
+     "waste": 0.08,
+     "basis": "datenblatt",
+     "src": "https://res.cloudinary.com/baywa-ag-p/raw/upload/A21686653.pdf",
+     "why": "ca. 8,8 kg/m² je cm, 2 cm Putzdicke; ersetzt den normalen Putz"
+    },
+    {
+     "op": "oberflaeche",
+     "item": "maurer.spachtel",
+     "per": 1.5,
+     "only": {
+      "pa_oberflaeche": [
+       "glatt"
+      ],
+      "pa_ort": [
+       "innen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 1 mm glätten"
+    },
+    {
+     "op": "oberflaeche",
+     "item": "maurer.feinputz",
+     "per": 3,
+     "only": {
+      "pa_oberflaeche": [
+       "rau"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 2 mm, gefilzt"
+    },
+    {
+     "op": "oberflaeche",
+     "item": "maurer.feinputz",
+     "per": 3,
+     "only": {
+      "pa_oberflaeche": [
+       "glatt"
+      ],
+      "pa_ort": [
+       "aussen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 2 mm, geglättet"
+    },
+    {
+     "op": "schlitze",
+     "item": "maurer.gipsputz",
+     "per": 2.5,
+     "basis": "rechnung",
+     "why": "Schlitz ca. 5x4 cm"
+    },
+    {
+     "op": "schlitze",
+     "item": "maurer.gewebe",
+     "per": 0.12,
+     "basis": "rechnung",
+     "why": "Gewebestreifen 12 cm über den Schlitz"
+    }
+   ]
+  },
+  "maurer.streifenfundament": {
+   "no_item": {
+    "aushub": "Minibagger und Erdentsorgung, kein Material"
+   },
+   "lines": [
+    {
+     "op": "schalung",
+     "item": "maurer.schalbrett",
+     "per": 2.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "beide Ränder über Gelände, je ein Brett"
+    },
+    {
+     "op": "bewehrung",
+     "item": "maurer.stab12",
+     "per": 4.4,
+     "basis": "rechnung",
+     "why": "vier Längsstäbe mit 10 % Übergreifung"
+    },
+    {
+     "op": "bewehrung",
+     "item": "maurer.buegel",
+     "per": 4,
+     "basis": "rechnung",
+     "why": "Bügel alle 25 cm"
+    },
+    {
+     "op": "beton",
+     "item": "maurer.transportbeton",
+     "per": 0.24,
+     "waste": 0.05,
+     "factor": {
+      "fu_tiefe": {
+       "t120": 1.5
+      },
+      "fu_breite": {
+       "b40": 1.33,
+       "b60": 2.0
+      }
+     },
+     "basis": "rechnung",
+     "why": "Querschnitt 30x80 cm"
+    }
+   ]
+  },
+  "maurer.punktfundament": {
+   "lines": [
+    {
+     "op": "beton",
+     "item": "maurer.trockenbeton",
+     "per": 270,
+     "factor": {
+      "pf_groesse": {
+       "g60": 2.25
+      }
+     },
+     "basis": "rechnung",
+     "why": "Fundament 40x40x80 cm = 0,13 m³, ca. 2,1 t Trockenbeton je m³; ab etwa 1 m³ lohnt Transportbeton"
+    },
+    {
+     "op": "beton",
+     "item": "maurer.schalbrett",
+     "per": 2,
+     "factor": {
+      "pf_groesse": {
+       "g60": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rahmen am oberen Rand"
+    },
+    {
+     "op": "anker",
+     "item": "maurer.pfostenanker",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Pfostenträger je Fundament"
+    }
+   ]
+  },
+  "maurer.aussenwand_mauern": {
+   "lines": [
+    {
+     "op": "erste_schicht",
+     "item": "maurer.sperrbahn",
+     "per": 0.36,
+     "basis": "schaetzung",
+     "why": "Annahme Wandhöhe 2,75 m: 0,36 lfm Wandlänge je m²"
+    },
+    {
+     "op": "erste_schicht",
+     "item": "maurer.mauermoertel",
+     "per": 3,
+     "factor": {
+      "aw_dicke": {
+       "d30": 1.25,
+       "d36": 1.5
+      }
+     },
+     "basis": "rechnung",
+     "why": "Mörtelbett 2 cm unter der ersten Schicht"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pza_240",
+     "per": 16,
+     "waste": 0.05,
+     "only": {
+      "aw_stein": [
+       "ziegel"
+      ],
+      "aw_dicke": [
+       "d24"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ziegel 248x249 mm: 16 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.ks_240",
+     "per": 16,
+     "waste": 0.05,
+     "only": {
+      "aw_stein": [
+       "ks"
+      ],
+      "aw_dicke": [
+       "d24"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 248x248 mm: 16 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pb_240",
+     "per": 6.7,
+     "waste": 0.05,
+     "only": {
+      "aw_stein": [
+       "porenbeton"
+      ],
+      "aw_dicke": [
+       "d24"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 599x249 mm: 6,7 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pza_300",
+     "per": 16,
+     "waste": 0.05,
+     "only": {
+      "aw_stein": [
+       "ziegel"
+      ],
+      "aw_dicke": [
+       "d30"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ziegel 248x249 mm: 16 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.ks_300",
+     "per": 16,
+     "waste": 0.05,
+     "only": {
+      "aw_stein": [
+       "ks"
+      ],
+      "aw_dicke": [
+       "d30"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 248x248 mm: 16 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pb_300",
+     "per": 6.7,
+     "waste": 0.05,
+     "only": {
+      "aw_stein": [
+       "porenbeton"
+      ],
+      "aw_dicke": [
+       "d30"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 599x249 mm: 6,7 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pza_365",
+     "per": 16,
+     "waste": 0.05,
+     "only": {
+      "aw_stein": [
+       "ziegel"
+      ],
+      "aw_dicke": [
+       "d36"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ziegel 248x249 mm: 16 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.ks_365",
+     "per": 16,
+     "waste": 0.05,
+     "only": {
+      "aw_stein": [
+       "ks"
+      ],
+      "aw_dicke": [
+       "d36"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 248x248 mm: 16 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.pb_365",
+     "per": 6.7,
+     "waste": 0.05,
+     "only": {
+      "aw_stein": [
+       "porenbeton"
+      ],
+      "aw_dicke": [
+       "d36"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 599x249 mm: 6,7 Stk/m²"
+    },
+    {
+     "op": "mauern",
+     "item": "maurer.duennbett",
+     "per": 3.3,
+     "waste": 0.1,
+     "factor": {
+      "aw_dicke": {
+       "d30": 1.25,
+       "d36": 1.5
+      },
+      "aw_stein": {
+       "ks": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 3,3 kg/m² bei 24 cm, 5 kg/m² bei 36,5 cm; bei Planziegeln meist mitgeliefert"
+    },
+    {
+     "op": "sturz",
+     "item": "maurer.sturz_lfm",
+     "per": 2.3,
+     "factor": {
+      "aw_dicke": {
+       "d36": 1.5
+      }
+     },
+     "basis": "rechnung",
+     "why": "zwei Stürze nebeneinander plus Auflager (36,5 cm: drei)"
+    },
+    {
+     "op": "ringanker",
+     "item": "maurer.uschale",
+     "per": 1.0,
+     "waste": 0.03,
+     "basis": "rechnung",
+     "why": "1 lfm je lfm"
+    },
+    {
+     "op": "ringanker",
+     "item": "maurer.stab12",
+     "per": 4.4,
+     "basis": "rechnung",
+     "why": "vier Längsstäbe mit 10 % Übergreifung"
+    },
+    {
+     "op": "ringanker",
+     "item": "maurer.buegel",
+     "per": 4,
+     "basis": "rechnung",
+     "why": "Bügel alle 25 cm"
+    },
+    {
+     "op": "ringanker",
+     "item": "maurer.trockenbeton",
+     "per": 45,
+     "factor": {
+      "aw_dicke": {
+       "d30": 1.25,
+       "d36": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Füllung der U-Schale ca. 0,02 m³/lfm"
+    }
+   ]
+  },
+  "maurer.gartenmauer": {
+   "lines": [
+    {
+     "op": "fundament",
+     "item": "maurer.transportbeton",
+     "per": 0.24,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Annahme Querschnitt 30x80 cm"
+    },
+    {
+     "op": "fundament",
+     "item": "maurer.stab12",
+     "per": 4.4,
+     "basis": "rechnung",
+     "why": "vier Längsstäbe mit 10 % Übergreifung"
+    },
+    {
+     "op": "schalstein",
+     "item": "maurer.schalstein",
+     "per": 8,
+     "waste": 0.03,
+     "factor": {
+      "gm_hoehe": {
+       "h150": 1.5,
+       "h200": 2.0
+      }
+     },
+     "basis": "rechnung",
+     "why": "Stein 50x25 cm: 8 Stk/m² Ansicht"
+    },
+    {
+     "op": "schalstein",
+     "item": "maurer.transportbeton",
+     "per": 0.13,
+     "factor": {
+      "gm_hoehe": {
+       "h150": 1.5,
+       "h200": 2.0
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Füllbeton ca. 130 l/m² bei 24 cm Stein"
+    },
+    {
+     "op": "schalstein",
+     "item": "maurer.stab10",
+     "per": 12,
+     "factor": {
+      "gm_hoehe": {
+       "h150": 1.5,
+       "h200": 2.0
+      }
+     },
+     "basis": "rechnung",
+     "why": "je Schicht zwei Stäbe waagrecht, senkrecht alle 25 cm"
+    },
+    {
+     "op": "naturstein",
+     "item": "maurer.naturstein",
+     "per": 0.7,
+     "waste": 0.05,
+     "factor": {
+      "gm_hoehe": {
+       "h150": 1.5,
+       "h200": 2.0
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Annahme 35 cm Mauerdicke, ca. 2 t/m³"
+    },
+    {
+     "op": "naturstein",
+     "item": "maurer.trassmauer",
+     "per": 130,
+     "factor": {
+      "gm_hoehe": {
+       "h150": 1.5,
+       "h200": 2.0
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Fugenanteil rund 20 %"
+    },
+    {
+     "op": "abdeckung",
+     "item": "maurer.abdeckplatte",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Platten 50 cm lang"
+    },
+    {
+     "op": "abdeckung",
+     "item": "maurer.trassmoertel",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Platten im Mörtelbett versetzen"
+    },
+    {
+     "op": "putz",
+     "item": "maurer.kzputz",
+     "per": 21,
+     "basis": "rechnung",
+     "why": "15 mm Putzdicke, 1,4 kg je m² und mm"
+    }
+   ]
+  },
+  "maurer.riss_sanieren": {
+   "lines": [
+    {
+     "op": "anker",
+     "item": "maurer.spiralanker",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "ein Anker von 1 m etwa alle 30 cm Risslänge, in der Lagerfuge"
+    },
+    {
+     "op": "anker",
+     "item": "maurer.ankermoertel",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "ca. 1 kg je lfm Ankerschlitz"
+    },
+    {
+     "op": "injektion",
+     "item": "maurer.packer",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Packer alle 25 cm"
+    },
+    {
+     "op": "injektion",
+     "item": "maurer.injektionsharz",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "stark von Rissbreite und Wanddicke abhängig"
+    },
+    {
+     "op": "schliessen",
+     "item": "maurer.kzputz",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Riss ausgeweitet, ca. 2 l/lfm"
+    },
+    {
+     "op": "schliessen",
+     "item": "maurer.gewebe",
+     "per": 0.3,
+     "basis": "rechnung",
+     "why": "Gewebestreifen 30 cm über den Riss"
+    }
+   ]
+  },
+  "maurer.fassade_verfugen": {
+   "lines": [
+    {
+     "op": "verfugen",
+     "item": "maurer.fugenmoertel",
+     "per": 5,
+     "waste": 0.1,
+     "factor": {
+      "vf_stein": {
+       "naturstein": 1.6
+      },
+      "vf_umfang": {
+       "lose": 0.35
+      }
+     },
+     "basis": "rechnung",
+     "why": "Normalformat: ca. 15 lfm Fuge je m², 12 mm breit, 15 mm tief"
+    }
+   ]
+  },
+  "maurer.beton_saegen": {
+   "lines": [
+    {
+     "item": "maurer.folie",
+     "per": 20,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Boden und Möbel vor Sägeschlamm schützen, ca. 20 m²"
+    },
+    {
+     "op": "laibung",
+     "item": "maurer.betonspachtel",
+     "per": 10,
+     "factor": {
+      "bs_dicke": {
+       "bis30": 1.5,
+       "bis40": 2.0
+      },
+      "bs_groesse": {
+       "breit": 1.3
+      }
+     },
+     "basis": "rechnung",
+     "why": "Kanten ca. 5 lfm, 20 cm tief, 5 mm stark"
+    }
+   ],
+   "no_item": {
+    "saegen": "Verschleiß der Diamantwerkzeuge, kein Einkauf je Auftrag",
+    "entsorgen": "Container und Deponiegebühr, kein Material"
+   }
+  },
+  "maurer.horizontalsperre": {
+   "lines": [
+    {
+     "op": "injektion",
+     "item": "maurer.injektionscreme",
+     "per": 0.28,
+     "waste": 0.1,
+     "factor": {
+      "hs_dicke": {
+       "bis_60": 1.65
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://res.cloudinary.com/baywa-ag-p/raw/upload/A9561917.pdf",
+     "why": "ca. 280 ml/lfm bei 36,5 cm Wand, Bohrlöcher alle 12,5 cm; dickere Wand entsprechend mehr"
+    },
+    {
+     "op": "injektion",
+     "item": "maurer.bohrlochmoertel",
+     "per": 0.5,
+     "factor": {
+      "hs_dicke": {
+       "bis_60": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Bohrlöcher nach dem Verfüllen schließen"
+    }
+   ]
+  },
+  "maurer.kellerabdichtung_innen": {
+   "lines": [
+    {
+     "op": "dichtschlaemme",
+     "item": "maurer.dichtschlaemme",
+     "per": 4,
+     "basis": "datenblatt",
+     "src": "https://www.bostik.com/files/live/sites/shared_bostik/files/import-germany/TM%20-%20K11%20%20Schl%c3%a4mme%20grau_0516.pdf",
+     "why": "4 kg/m² gegen drückendes Wasser, in zwei Lagen"
+    },
+    {
+     "op": "sanierputz",
+     "item": "maurer.spritzbewurf",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "netzförmig, ca. halbe Deckung"
+    },
+    {
+     "op": "sanierputz",
+     "item": "maurer.sanierputz",
+     "per": 17.6,
+     "waste": 0.05,
+     "basis": "datenblatt",
+     "src": "https://res.cloudinary.com/baywa-ag-p/raw/upload/A21686653.pdf",
+     "why": "ca. 8,8 kg/m² je cm, 2 cm Putzdicke"
+    }
+   ]
+  },
+  "maurer.kellerabdichtung_aussen": {
+   "no_item": {
+    "aushub": "Bagger und Transport, kein Material",
+    "verfuellen": "Verfüllen mit dem Aushub, kein Material"
+   },
+   "lines": [
+    {
+     "op": "untergrund",
+     "item": "maurer.voranstrich",
+     "per": 0.4,
+     "factor": {
+      "ka_tiefe": {
+       "bis_15": 0.75,
+       "bis_25": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 0,2 l/m² auf 2 m Wandhöhe"
+    },
+    {
+     "op": "untergrund",
+     "item": "maurer.bohrlochmoertel",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Hohlkehle am Fundament, ca. 2 kg/lfm"
+    },
+    {
+     "op": "abdichtung",
+     "item": "maurer.pmbc",
+     "per": 10.8,
+     "factor": {
+      "ka_tiefe": {
+       "bis_15": 0.75,
+       "bis_25": 1.25
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://res.cloudinary.com/baywa-ag-p/raw/upload/A21686664.pdf",
+     "why": "W2.1-E: ca. 4,8 l/m² plus 0,6 l/m² Kratzspachtelung, 2 m Wandhöhe"
+    },
+    {
+     "op": "xps",
+     "item": "maurer.xps",
+     "per": 2.0,
+     "waste": 0.05,
+     "factor": {
+      "ka_tiefe": {
+       "bis_15": 0.75,
+       "bis_25": 1.25
+      }
+     },
+     "basis": "rechnung",
+     "why": "2 m Wandhöhe"
+    },
+    {
+     "op": "xps",
+     "item": "maurer.pmbc",
+     "per": 3,
+     "factor": {
+      "ka_tiefe": {
+       "bis_15": 0.75,
+       "bis_25": 1.25
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://res.cloudinary.com/baywa-ag-p/raw/upload/A21686664.pdf",
+     "why": "Platten punktweise kleben: mind. 1,5 l/m², 2 m Wandhöhe"
+    },
+    {
+     "op": "noppenbahn",
+     "item": "maurer.noppenbahn",
+     "per": 2.1,
+     "factor": {
+      "ka_tiefe": {
+       "bis_15": 0.75,
+       "bis_25": 1.25
+      }
+     },
+     "basis": "rechnung",
+     "why": "2 m Wandhöhe plus Überlappung"
+    },
+    {
+     "op": "noppenbahn",
+     "item": "maurer.noppenprofil",
+     "per": 1.0,
+     "basis": "rechnung",
+     "why": "Abschlussprofil am oberen Rand"
+    },
+    {
+     "op": "drainage",
+     "item": "maurer.drainrohr",
+     "per": 1.05,
+     "basis": "rechnung",
+     "why": "1 lfm je lfm"
+    },
+    {
+     "op": "drainage",
+     "item": "maurer.kies",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "Kiespackung ca. 0,15 m³/lfm"
+    },
+    {
+     "op": "drainage",
+     "item": "maurer.filtervlies",
+     "per": 1.5,
+     "basis": "schaetzung",
+     "why": "Kiespackung einschlagen"
+    },
+    {
+     "op": "drainage",
+     "item": "maurer.spuelschacht",
+     "per": 0.07,
+     "basis": "schaetzung",
+     "why": "ein Spülschacht je Gebäudeecke, etwa alle 15 lfm"
+    }
+   ]
+  },
+  "putz.fassade_verputzen": {
+   "lines": [
+    {
+     "op": "vorbereiten",
+     "item": "maurer.tiefengrund",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "ca. 0,2 l/m² auf saugendem Altputz"
+    },
+    {
+     "op": "unterputz",
+     "item": "maurer.armierungsmoertel",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Armierungsschicht ca. 4 mm; je nach Produkt 5 bis 7 kg/m²"
+    },
+    {
+     "op": "unterputz",
+     "item": "maurer.gewebe",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "10 cm Überlappung"
+    },
+    {
+     "op": "unterputz",
+     "item": "maurer.kzputz",
+     "per": 21,
+     "waste": 0.05,
+     "only": {
+      "fp_umfang": [
+       "abschlagen"
+      ]
+     },
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "nach dem Abschlagen fehlt der Unterputz: 15 mm, 1,4 kg je m² und mm; nicht eigens kalkuliert"
+    },
+    {
+     "op": "oberputz",
+     "item": "maurer.putzgrund",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "ca. 0,2 l/m² vor dem Oberputz"
+    },
+    {
+     "op": "oberputz",
+     "item": "maurer.op_silikat",
+     "per": 3.1,
+     "only": {
+      "fp_putzart": [
+       "silikat"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://res.cloudinary.com/baywa-ag-p/raw/upload/A20667424.pdf",
+     "why": "ca. 3,1 kg/m² bei 2 mm Körnung"
+    },
+    {
+     "op": "oberputz",
+     "item": "maurer.op_silikonharz",
+     "per": 3.0,
+     "only": {
+      "fp_putzart": [
+       "silikonharz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 3 kg/m² bei 2 mm Körnung"
+    },
+    {
+     "op": "oberputz",
+     "item": "maurer.op_kunstharz",
+     "per": 3.0,
+     "only": {
+      "fp_putzart": [
+       "kunstharz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 3 kg/m² bei 2 mm Körnung"
+    },
+    {
+     "op": "sockel",
+     "item": "maurer.sockelputz",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "Annahme Sockelhöhe 40 cm, 15 mm Putz"
+    },
+    {
+     "op": "sockel",
+     "item": "maurer.dichtschlaemme",
+     "per": 0.8,
+     "basis": "datenblatt",
+     "src": "https://www.bostik.com/files/live/sites/shared_bostik/files/import-germany/TM%20-%20K11%20%20Schl%c3%a4mme%20grau_0516.pdf",
+     "why": "Sockel 40 cm hoch, 2 kg/m² gegen Bodenfeuchtigkeit"
+    }
+   ]
+  },
+  "beton.kernbohrung": {
+   "none": "Verschleiß der Bohrkrone und Wasser; kein Material einzukaufen"
+  },
+  "beton.bodenplatte": {
+   "lines": [
+    {
+     "op": "schotter",
+     "item": "maurer.schotter",
+     "per": 0.35,
+     "basis": "rechnung",
+     "why": "15 cm Tragschicht, verdichtet ca. 2,2 t/m³"
+    },
+    {
+     "op": "folie",
+     "item": "maurer.pefolie",
+     "per": 1.15,
+     "basis": "rechnung",
+     "why": "eine Lage, 10 cm Überlappung und Randhochzug"
+    },
+    {
+     "op": "schalung",
+     "item": "maurer.matte",
+     "per": 2.3,
+     "basis": "rechnung",
+     "why": "zwei Lagen, Stoßüberdeckung rund 15 %"
+    },
+    {
+     "op": "schalung",
+     "item": "maurer.schalbrett",
+     "per": 2.0,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Randschalung: zwei Bretter übereinander rund um die Platte"
+    },
+    {
+     "op": "beton",
+     "item": "maurer.transportbeton",
+     "per": 0.2,
+     "waste": 0.05,
+     "factor": {
+      "bp_dicke": {
+       "d15": 0.75,
+       "d25": 1.25
+      }
+     },
+     "basis": "rechnung",
+     "why": "20 cm Plattendicke"
+    },
+    {
+     "op": "daemmung",
+     "item": "maurer.xps_boden",
+     "per": 1.0,
+     "waste": 0.03,
+     "basis": "rechnung",
+     "why": "1 m² je m²"
+    },
+    {
+     "op": "frostschuerze",
+     "item": "maurer.transportbeton",
+     "per": 0.24,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Annahme Querschnitt 30x80 cm"
+    }
+   ]
+  },
+  "steinmetz.grabmal_neu": {
+   "lines": [
+    {
+     "op": "grabstein",
+     "item": "maurer.grabstein_einzel",
+     "per": 1,
+     "only": {
+      "gm_art": [
+       "einzel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Grabstein"
+    },
+    {
+     "op": "grabstein",
+     "item": "maurer.grabstein_doppel",
+     "per": 1,
+     "only": {
+      "gm_art": [
+       "doppel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Grabstein"
+    },
+    {
+     "op": "grabstein",
+     "item": "maurer.grabstein_urne",
+     "per": 1,
+     "only": {
+      "gm_art": [
+       "urne"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Grabstein"
+    },
+    {
+     "op": "aufstellen",
+     "item": "maurer.trockenbeton",
+     "per": 80,
+     "factor": {
+      "gm_art": {
+       "doppel": 1.6,
+       "urne": 0.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Fundament ca. 80x30x15 cm"
+    },
+    {
+     "op": "aufstellen",
+     "item": "maurer.grabduebel",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "zwei Dübel je Stein"
+    },
+    {
+     "op": "einfassung",
+     "item": "maurer.einfassung",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "eine Einfassung"
+    }
+   ],
+   "no_item": {
+    "transport": "Transportkosten, kein Material",
+    "inschrift": "Schrift wird in der Werkstatt gearbeitet; Farbe ist Kleinmaterial"
+   }
+  },
+  "steinmetz.nachbeschriftung": {
+   "lines": [
+    {
+     "op": "buchstabe",
+     "item": "maurer.schriftfarbe",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "eine Dose reicht für die Inschrift"
+    }
+   ]
+  },
+  "steinmetz.grabmal_abbau": {
+   "none": "Abbau und Entsorgung; kein Material einzukaufen"
+  },
+  "barrierefrei.tuerverbreiterung": {
+   "lines": [
+    {
+     "item": "maurer.folie",
+     "per": 20,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Staubwand und Boden abdecken, ca. 20 m²"
+    },
+    {
+     "item": "maurer.staubtuer",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "eine Staubschutztür am Zugang"
+    },
+    {
+     "op": "sturz_stahl",
+     "item": "maurer.stahlprofil",
+     "per": 3.2,
+     "basis": "schaetzung",
+     "why": "zwei Profile je 1,6 m, beidseitig eingeschlitzt; Profil laut Statik"
+    },
+    {
+     "op": "sturz_stahl",
+     "item": "maurer.verguss",
+     "per": 25,
+     "basis": "schaetzung",
+     "why": "Auflager und Fuge kraftschlüssig vergießen"
+    },
+    {
+     "op": "sturz",
+     "item": "maurer.sturz150",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Sturz je 11,5 cm Wanddicke"
+    },
+    {
+     "op": "sturz",
+     "item": "maurer.mauermoertel",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Sturz einmauern"
+    },
+    {
+     "op": "laibung",
+     "item": "maurer.gipsputz",
+     "per": 25,
+     "basis": "datenblatt",
+     "src": "https://www.fries24.de/out/media/krone-feine-gips-haftputzgips-plus.pdf",
+     "why": "Laibung und Beiputz ca. 2 m² bei 13 mm: 9,2 kg/m² je 10 mm"
+    },
+    {
+     "op": "laibung",
+     "item": "maurer.putzecke",
+     "per": 6.2,
+     "basis": "rechnung",
+     "why": "verbreiterte Seite und Sturz, beide Wandseiten"
+    },
+    {
+     "op": "schwelle",
+     "item": "maurer.ausgleich",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Boden unter der Schwelle angleichen"
+    },
+    {
+     "op": "schwelle",
+     "item": "maurer.uebergang",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Übergangsprofil"
+    },
+    {
+     "op": "tuer",
+     "item": "maurer.tuerblatt",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Türblatt"
+    },
+    {
+     "op": "tuer",
+     "item": "maurer.zarge",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "eine Zarge"
+    },
+    {
+     "op": "tuer",
+     "item": "maurer.druecker",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "eine Garnitur"
+    },
+    {
+     "op": "tuer",
+     "item": "maurer.schaum",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Zarge einschäumen, eine Dose"
+    }
+   ],
+   "no_item": {
+    "entsorgung": "Container und Deponiegebühr, kein Material"
+   }
+  }
+ }
+}

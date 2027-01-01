@@ -5,7 +5,7 @@ import useSheetModal from '../../../hooks/useSheetModal';
 import api, { formatError } from '../../../api/client';
 import { fmtEur, fmtNum } from '../../../utils/money';
 import { Tag } from '../arbeit/ui';
-import { groups, listText, packText } from './listText.js';
+import { groups, listText, packText, unitText } from './listText.js';
 
 /**
  * What to buy for a calculation, rounded up to whole packs.
@@ -40,6 +40,7 @@ export default function MaterialListSheet({ t, positions, jobId, onTaken, onClos
   useEffect(() => { load(); }, [load]);
 
   const rows = data?.lines || [];
+  const priced = rows.filter((r) => r.supply === 'betrieb' && r.cost_net != null).length;
   const wanted = rows.filter((r) => !r.added && !off[r.id]);
 
   const share = async () => {
@@ -104,9 +105,9 @@ export default function MaterialListSheet({ t, positions, jobId, onTaken, onClos
           <div className="border-t border-sm-border bg-paper px-4 pt-3 pb-[calc(14px+env(safe-area-inset-bottom))] grid gap-2.5">
             {data.cost_net > 0 && (
               <p className="flex items-baseline justify-between gap-3 text-[13.5px] text-ink">
-                <span className="min-w-0">{t('mat_guide')}
+                <span className="min-w-0">{t('mat_guide', { a: priced, b: priced + data.unpriced })}
                   <small className="block text-[12px] leading-4 text-ink-muted">
-                    {t('mat_guide_sub')}{data.unpriced > 0 ? ` ${t('mat_unpriced', { n: data.unpriced })}` : ''}
+                    {t('mat_guide_sub')}
                   </small>
                 </span>
                 <b className="text-[17px] tabular-nums whitespace-nowrap" data-testid="mat-cost">{fmtEur(data.cost_net)}</b>
@@ -137,7 +138,7 @@ function Row({ r, t, pick, on, onToggle }) {
         <b className="block text-[14px] leading-[19px] font-semibold text-ink break-words">{r.name}</b>
         <span className="block text-[13px] leading-[18px] text-ink">{packText(r, num)}</span>
         <span className="block text-[12px] leading-4 text-ink-muted break-words">
-          {r.packs.length > 0 && `${t('mat_need', { v: `${num(r.amount)} ${r.unit}` })}. `}{r.why.join('; ')}
+          {r.packs.length > 0 && `${t('mat_need', { v: `${num(r.amount)} ${unitText(r.unit)}` })}. `}{r.why.join('; ')}
         </span>
       </span>
       <span className="shrink-0 text-right">

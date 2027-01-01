@@ -2787,6 +2787,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
 
   return (
     <>
+      {materialSheet}
       {aiPanel}
       {ownRateEl}
 

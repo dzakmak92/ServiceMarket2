@@ -10,7 +10,7 @@ const wc = { name: 'Wand-WC', unit: 'Stk', amount: 2, supply: 'betrieb', packs: 
 
 test('packs, a plain amount and single pieces', () => {
   assert.equal(packText(glue, num), '2 × 15 kg Eimer + 2 × 5 kg Eimer');
-  assert.equal(packText(floor, num), '39,4 m2');
+  assert.equal(packText(floor, num), '39,4 m²');
   assert.equal(packText(wc, num), '2 × Stück');
 });
 
@@ -21,7 +21,7 @@ test('groups keep the buying order and drop empty ones', () => {
 
 test('the shared text has no price in it', () => {
   const text = listText([glue, floor], num, 'Materialliste', { kunde: 'Bringt der Kunde mit' });
-  assert.equal(text, 'Materialliste\n\n- 2 × 15 kg Eimer + 2 × 5 kg Eimer: Parkettkleber SMP\n\nBringt der Kunde mit:\n- 39,4 m2: Fertigparkett');
+  assert.equal(text, 'Materialliste\n\n- 2 × 15 kg Eimer + 2 × 5 kg Eimer: Parkettkleber SMP\n\nBringt der Kunde mit:\n- 39,4 m²: Fertigparkett');
   assert.ok(!text.includes('75'));
 });
 

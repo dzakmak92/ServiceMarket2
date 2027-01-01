@@ -131,8 +131,9 @@ def _round(amount: float, unit: str) -> float:
 
 def pack_up(amount: float, packs: list[dict]) -> list[dict]:
     """Packs that cover `amount`: whole large ones first, then the smallest
-    that covers the rest. Two small ones never replace the large one they
-    would outweigh."""
+    that covers the rest. Small ones give way to the next larger when they
+    add up to it, or when three or more of them come to 60 % of it: nobody
+    buys four 5 kg bags beside a 25 kg sack."""
     sizes = sorted(packs, key=lambda p: p["size"], reverse=True)
     if not sizes or amount <= 1e-9:
         return []
@@ -148,7 +149,9 @@ def pack_up(amount: float, packs: list[dict]) -> list[dict]:
             break
     # Carry: small packs that add up to a larger one become it.
     for i in range(len(sizes) - 1, 0, -1):
-        if counts.get(i, 0) * sizes[i]["size"] >= sizes[i - 1]["size"] - 1e-9:
+        n = counts.get(i, 0)
+        share = n * sizes[i]["size"] / sizes[i - 1]["size"]
+        if share >= 1 - 1e-9 or (n >= 3 and share >= 0.6):
             counts[i - 1] = counts.get(i - 1, 0) + 1
             counts.pop(i)
     return [{**sizes[i], "count": counts[i]} for i in sorted(counts)]

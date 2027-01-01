@@ -47,6 +47,11 @@ gap, and the homepage should say so: the product refuses to quote a burst
 pipe sight-unseen. Honesty about what cannot be estimated remotely is the
 most credible thing on the page.
 
+**Material lists.** For 392 of the 460 jobs the calculator lists what to buy,
+in whole packs; the other 68 need no material. A job takes the list over. Say
+"Vorschlag", not "genau": about half of the amounts are estimates, and only
+107 of 1,807 materials carry a guide price.
+
 ### The spine
 
 A job runs `lead → quoted → accepted → scheduled → in_progress → completed`,

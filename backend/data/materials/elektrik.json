@@ -1,0 +1,4981 @@
+{
+ "trade": "elektrik",
+ "items": {
+  "elektrik.nym3x15": {
+   "name": "NYM-J 3x1,5 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring",
+     "gross": 108.95,
+     "shops": 7
+    },
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 10,
+     "label": "Ring"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Mantelleitung NYM-J 3x1,5 100 m Ring"
+  },
+  "elektrik.nym3x25": {
+   "name": "NYM-J 3x2,5 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring",
+     "gross": 78.88,
+     "shops": 11
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "NYM-J 3x2,5 mm² 50 m Ring"
+  },
+  "elektrik.nym5x15": {
+   "name": "NYM-J 5x1,5 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    }
+   ],
+   "search": "NYM-J 5x1,5 mm² 50 m Ring"
+  },
+  "elektrik.nym5x25": {
+   "name": "NYM-J 5x2,5 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring",
+     "gross": 130.52,
+     "shops": 12
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "NYM-J 5x2,5 mm² 50 m Ring"
+  },
+  "elektrik.nym5x6": {
+   "name": "NYM-J 5x6 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring",
+     "gross": 272.25,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "NYM-J 5x6 mm² 50 m Ring"
+  },
+  "elektrik.nyy3x15": {
+   "name": "Erdkabel NYY-J 3x1,5 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring",
+     "gross": 52.3,
+     "shops": 3
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Erdkabel NYY-J 3x1,5 mm² 50 m Ring"
+  },
+  "elektrik.nyy3x25": {
+   "name": "Erdkabel NYY-J 3x2,5 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    }
+   ],
+   "search": "Erdkabel NYY-J 3x2,5 mm² 50 m Ring"
+  },
+  "elektrik.nyy5x25": {
+   "name": "Erdkabel NYY-J 5x2,5 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring",
+     "gross": 137.99,
+     "shops": 3
+    }
+   ],
+   "search": "Erdkabel NYY-J 5x2,5 mm² 50 m Ring",
+   "as_of": "2027-01"
+  },
+  "elektrik.nyy5x6": {
+   "name": "Erdkabel NYY-J 5x6 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring",
+     "gross": 308.9,
+     "shops": 3
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Erdkabel NYY-J 5x6 mm² 50 m Ring"
+  },
+  "elektrik.cat7": {
+   "name": "Datenleitung Cat 7 S/FTP (Verlegekabel)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring"
+    }
+   ],
+   "search": "Verlegekabel Cat 7 S/FTP 100 m Ring"
+  },
+  "elektrik.jyy": {
+   "name": "Fernmeldeleitung J-Y(St)Y 2x2x0,8 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring"
+    },
+    {
+     "size": 50,
+     "label": "Ring"
+    }
+   ],
+   "search": "J-Y(St)Y 2x2x0,8 100 m"
+  },
+  "elektrik.alarmltg": {
+   "name": "Fernmeldeleitung J-Y(St)Y 4x2x0,6 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring"
+    }
+   ],
+   "search": "J-Y(St)Y 4x2x0,6 100 m"
+  },
+  "elektrik.koax": {
+   "name": "Koaxialkabel 7 mm, Schirmung mind. 110 dB (Klasse A+)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring"
+    },
+    {
+     "size": 50,
+     "label": "Ring"
+    }
+   ],
+   "search": "Koaxialkabel 110 dB 7 mm 100 m"
+  },
+  "elektrik.erdltg16": {
+   "name": "Erdungsleitung H07V-K 16 mm² grün-gelb",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 10,
+     "label": "Ring"
+    }
+   ],
+   "search": "H07V-K 16 mm² grün-gelb"
+  },
+  "elektrik.pa6": {
+   "name": "Potentialausgleichsleitung H07V-K 6 mm² grün-gelb",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring"
+    },
+    {
+     "size": 25,
+     "label": "Ring"
+    }
+   ],
+   "search": "H07V-K 6 mm² grün-gelb"
+  },
+  "elektrik.ader10": {
+   "name": "Aderleitung H07V-K 10 mm² schwarz",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring"
+    },
+    {
+     "size": 25,
+     "label": "Ring"
+    }
+   ],
+   "search": "H07V-K 10 mm² schwarz"
+  },
+  "elektrik.ader15bl": {
+   "name": "Aderleitung H07V-U 1,5 mm² blau",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring"
+    }
+   ],
+   "search": "H07V-U 1,5 mm² blau 100 m"
+  },
+  "elektrik.gummi5x6": {
+   "name": "Gummischlauchleitung H07RN-F 5G6 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    }
+   ],
+   "search": "H07RN-F 5G6 50 m"
+  },
+  "elektrik.nv_kabel": {
+   "name": "Niedervolt-Gartenkabel 2x1,5 mm², erdverlegbar",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 25,
+     "label": "Ring"
+    }
+   ],
+   "search": "Gartenkabel 12 V 2x1,5 mm²"
+  },
+  "elektrik.herdltg": {
+   "name": "Herdanschlussleitung H05VV-F 5G2,5 mm², 1,5 m, mit Aderendhülsen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Herdanschlussleitung 5G2,5 1,5 m"
+  },
+  "elektrik.geraetedose": {
+   "name": "Gerätedose Unterputz 60 mm, tief",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    },
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gerätedose Unterputz tief"
+  },
+  "elektrik.hohlwanddose": {
+   "name": "Hohlwanddose 68 mm, tief, winddicht",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    },
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Hohlwanddose 68 mm tief"
+  },
+  "elektrik.steckdose": {
+   "name": "Schutzkontakt-Steckdose Unterputz mit Abdeckung und Rahmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schuko-Steckdose Unterputz mit Rahmen"
+  },
+  "elektrik.schalter": {
+   "name": "Wechselschalter Unterputz mit Wippe und Rahmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Wechselschalter Unterputz mit Rahmen"
+  },
+  "elektrik.einsatz": {
+   "name": "Schalter- bzw. Steckdoseneinsatz Unterputz mit Abdeckung und Rahmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schalter Steckdose Unterputz komplett"
+  },
+  "elektrik.taster": {
+   "name": "Taster Unterputz mit Wippe und Rahmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Taster Unterputz mit Rahmen"
+  },
+  "elektrik.dimmer": {
+   "name": "LED-Drehdimmer Unterputz mit Abdeckung und Rahmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "LED-Drehdimmer Unterputz"
+  },
+  "elektrik.jalousie": {
+   "name": "Jalousieschalter Unterputz mit Wippe und Rahmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Jalousieschalter Unterputz"
+  },
+  "elektrik.bwm_up": {
+   "name": "Bewegungsmelder Unterputz 180° mit Rahmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Bewegungsmelder Unterputz 180°"
+  },
+  "elektrik.bwm_ap": {
+   "name": "Bewegungsmelder Aufputz, IP44",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Bewegungsmelder Aufputz IP44"
+  },
+  "elektrik.daemmerung": {
+   "name": "Dämmerungsschalter bzw. Bewegungsmelder für außen, IP54",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dämmerungsschalter außen IP54"
+  },
+  "elektrik.herddose": {
+   "name": "Herdanschlussdose Unterputz",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Herdanschlussdose Unterputz"
+  },
+  "elektrik.geraeteanschluss": {
+   "name": "Geräteanschlussdose (Unterputz oder Aufputz)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Geräteanschlussdose"
+  },
+  "elektrik.abzweig_ip65": {
+   "name": "Abzweigdose Aufputz IP65, 100x100 mm, mit Verschraubungen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Abzweigdose IP65 100x100"
+  },
+  "elektrik.steckdose_ip44": {
+   "name": "Schutzkontakt-Steckdose Aufputz IP44 mit Klappdeckel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schuko Steckdose Aufputz IP44"
+  },
+  "elektrik.steckdosensaeule": {
+   "name": "Garten-Steckdosensäule 2-fach, IP44",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Steckdosensäule Garten 2-fach IP44"
+  },
+  "elektrik.einspeisedose": {
+   "name": "Einspeisesteckdose (Energiesteckdose) Aufputz, IP44",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Einspeisesteckdose Aufputz IP44"
+  },
+  "elektrik.klemme": {
+   "name": "Verbindungsklemme 3-polig mit Hebel, bis 4 mm²",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    },
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Verbindungsklemme 3-polig Hebel"
+  },
+  "elektrik.nagelschelle": {
+   "name": "Nagelschelle 7-11 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Nagelschellen 7-11 mm 100 Stück"
+  },
+  "elektrik.nageldübel": {
+   "name": "Nageldübel 6x40 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Nageldübel 6x40 100 Stück"
+  },
+  "elektrik.kabelkanal": {
+   "name": "Kabelkanal 15x30 mm, weiß",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Kabelkanal 15x30 2 m"
+  },
+  "elektrik.wellrohr": {
+   "name": "Wellrohr flexibel M20, mittlere Druckfestigkeit",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 25,
+     "label": "Ring"
+    }
+   ],
+   "search": "Wellrohr M20 50 m"
+  },
+  "elektrik.wellrohr_uv": {
+   "name": "Wellrohr M25 UV-beständig, schwarz",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 25,
+     "label": "Ring"
+    }
+   ],
+   "search": "Wellrohr M25 UV-beständig 50 m"
+  },
+  "elektrik.isorohr32": {
+   "name": "Installationsrohr starr M32, grau",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange"
+    }
+   ],
+   "search": "Installationsrohr starr M32 3 m"
+  },
+  "elektrik.rohrschelle32": {
+   "name": "Rohrklemmschelle M32",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    },
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Klemmschelle M32"
+  },
+  "elektrik.schutzrohr": {
+   "name": "Kabelschutzrohr DN 50, flexibel, mit Zugdraht",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 25,
+     "label": "Ring"
+    }
+   ],
+   "search": "Kabelschutzrohr DN 50 50 m"
+  },
+  "elektrik.warnband": {
+   "name": "Trassenwarnband „Achtung Starkstromkabel“",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 250,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Trassenwarnband Starkstromkabel 250 m"
+  },
+  "elektrik.sand": {
+   "name": "Kabelsand 0/2 mm (steinfrei)",
+   "unit": "t",
+   "search": "Kabelsand 0/2"
+  },
+  "elektrik.gelmuffe": {
+   "name": "Gel-Verbindungsmuffe für Erdkabel bis 5x2,5 mm²",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gelmuffe Erdkabel 5x2,5"
+  },
+  "elektrik.haftputz": {
+   "name": "Gips-Haftputz",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    },
+    {
+     "size": 10,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Sack"
+    }
+   ],
+   "search": "Gips-Haftputz 30 kg"
+  },
+  "elektrik.fugenspachtel": {
+   "name": "Fugenspachtel für Gipskarton",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack",
+     "gross": 40.99,
+     "shops": 9
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Fugenspachtel Gipskarton 5 kg",
+   "as_of": "2027-01"
+  },
+  "elektrik.duebel8": {
+   "name": "Dübel 8 mm mit Schraube",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    },
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dübel 8 mm mit Schraube"
+  },
+  "elektrik.deckenhaken": {
+   "name": "Deckenhaken mit Dübel 8 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Deckenhaken mit Dübel"
+  },
+  "elektrik.dichtstoff": {
+   "name": "Dichtstoff MS-Polymer, witterungsbeständig, 290 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "MS-Polymer Dichtstoff 290 ml"
+  },
+  "elektrik.schaum": {
+   "name": "Montageschaum 750 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Montageschaum 750 ml"
+  },
+  "elektrik.estrichbeton": {
+   "name": "Estrichbeton",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Sack",
+     "gross": 6.55,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Estrichbeton 40 kg Sack"
+  },
+  "elektrik.ls1": {
+   "name": "Leitungsschutzschalter B16, 1-polig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    },
+    {
+     "size": 12,
+     "label": "Packung"
+    }
+   ],
+   "search": "Leitungsschutzschalter B16 1-polig"
+  },
+  "elektrik.ls3": {
+   "name": "Leitungsschutzschalter B16, 3-polig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Leitungsschutzschalter B16 3-polig"
+  },
+  "elektrik.ls3_gross": {
+   "name": "Leitungsschutzschalter 3-polig, B32 bis B50 nach Wechselrichterstrom",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Leitungsschutzschalter 3-polig B50"
+  },
+  "elektrik.fi2": {
+   "name": "FI-Schutzschalter 25 A / 30 mA, Typ A, 2-polig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "FI-Schutzschalter 25 A 30 mA 2-polig Typ A"
+  },
+  "elektrik.fi4": {
+   "name": "FI-Schutzschalter 40 A / 30 mA, Typ A, 4-polig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "FI-Schutzschalter 40 A 30 mA 4-polig Typ A"
+  },
+  "elektrik.fi4_ev": {
+   "name": "FI-Schutzschalter 40 A / 30 mA, Typ A-EV (bzw. Typ B), 4-polig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "FI-Schutzschalter Typ A EV 40 A 30 mA 4-polig"
+  },
+  "elektrik.fi4_gross": {
+   "name": "FI-Schutzschalter 63 A, 4-polig, Typ nach Angabe des Wechselrichter-Herstellers",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "FI-Schutzschalter 63 A 4-polig"
+  },
+  "elektrik.uess": {
+   "name": "Überspannungsschutz Kombiableiter Typ 1+2, 4-polig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kombiableiter Typ 1+2 4-polig"
+  },
+  "elektrik.verteiler_up": {
+   "name": "Kleinverteiler Unterputz 3-reihig, 36 TE, mit N/PE-Klemmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kleinverteiler Unterputz 3-reihig"
+  },
+  "elektrik.verteiler_4r": {
+   "name": "Stromkreisverteiler 4-reihig, 48 TE, mit N/PE-Klemmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kleinverteiler 4-reihig 48 TE"
+  },
+  "elektrik.verteiler_ap": {
+   "name": "Kleinverteiler Aufputz 1-reihig, 12 TE, mit N/PE-Klemmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kleinverteiler Aufputz 1-reihig 12 TE"
+  },
+  "elektrik.hauptschalter": {
+   "name": "Hauptschalter 3-polig, 63 A, Hutschiene",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Hauptschalter 3-polig 63 A Hutschiene"
+  },
+  "elektrik.phasenschiene": {
+   "name": "Phasenschiene 3-polig, 12 TE, 10 mm²",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Phasenschiene 3-polig 12 TE"
+  },
+  "elektrik.zaehlerschrank": {
+   "name": "Zählerschrank mit 1 Zählerplatz, Verteilerfeld und Hauptleitungsschutz",
+   "unit": "Stk",
+   "search": "Zählerschrank 1 Zählerplatz Verteilerfeld"
+  },
+  "elektrik.zaehlerfeld": {
+   "name": "Zählerfeld-Einsatz für weiteren Zählerplatz",
+   "unit": "Stk",
+   "search": "Zählerfeld Einsatz Zählerplatz"
+  },
+  "elektrik.sh_schalter": {
+   "name": "Selektiver Hauptleitungsschutzschalter (SLS) 35 A, 3-polig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "SH-Schalter 35 A 3-polig"
+  },
+  "elektrik.hlak": {
+   "name": "Hauptleitungsabzweigklemme 5-polig, 25 mm²",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Hauptleitungsabzweigklemme 5-polig"
+  },
+  "elektrik.umschalter": {
+   "name": "Netzumschalter 0-1-2, 4-polig, 63 A, im Aufputzgehäuse",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Netzumschalter 4-polig 63 A Gehäuse"
+  },
+  "elektrik.ats": {
+   "name": "Automatische Netzumschaltung, 4-polig, 63 A, mit Steuerung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "automatische Netzumschaltung 4-polig 63 A"
+  },
+  "elektrik.cee_stecker": {
+   "name": "CEE-Wandgerätestecker 5-polig, 16 A bzw. 32 A passend zum Aggregat, IP44",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "CEE Wandgerätestecker 5-polig"
+  },
+  "elektrik.treppenlicht": {
+   "name": "Treppenlichtzeitschalter Hutschiene 230 V, LED-geeignet",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Treppenlichtzeitschalter LED"
+  },
+  "elektrik.steuergeraet": {
+   "name": "Steuergerät nach Vorgabe des Netzbetreibers",
+   "unit": "Stk",
+   "search": "Steuerbox Netzbetreiber"
+  },
+  "elektrik.erder": {
+   "name": "Tiefenerder-Stab 1,5 m, Ø 20 mm, feuerverzinkt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Tiefenerder 1,5 m 20 mm feuerverzinkt"
+  },
+  "elektrik.schlagspitze": {
+   "name": "Schlagspitze für Tiefenerder Ø 20 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schlagspitze Tiefenerder 20 mm"
+  },
+  "elektrik.erderschelle": {
+   "name": "Anschlussschelle für Tiefenerder Ø 20 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Anschlussschelle Tiefenerder"
+  },
+  "elektrik.pa_schiene": {
+   "name": "Potentialausgleichsschiene mit Abdeckung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Potentialausgleichsschiene"
+  },
+  "elektrik.bandschelle": {
+   "name": "Erdungsbandschelle für Rohre 3/8 bis 4 Zoll",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Erdungsbandschelle"
+  },
+  "elektrik.runddraht": {
+   "name": "Runddraht Aluminium 8 mm (AlMgSi), halbhart",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 148,
+     "label": "Ring 20 kg"
+    }
+   ],
+   "search": "Runddraht AlMgSi 8 mm 20 kg Ring"
+  },
+  "elektrik.dachhalter": {
+   "name": "Dachleitungshalter für Runddraht 8 mm, passend zur Eindeckung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dachleitungshalter Rd 8 mm"
+  },
+  "elektrik.wandhalter": {
+   "name": "Wandleitungshalter für Runddraht 8 mm, mit Dübel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Leitungshalter Wand Rd 8 mm"
+  },
+  "elektrik.trennstelle": {
+   "name": "Trennstück (Messstelle) für Runddraht 8-10 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Trennstück Blitzschutz 8-10 mm"
+  },
+  "elektrik.bs_klemme": {
+   "name": "Universal-Verbindungsklemme Blitzschutz für Runddraht 8-10 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    },
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Universalverbinder Blitzschutz Rd 8-10"
+  },
+  "elektrik.fangstange": {
+   "name": "Fangstange 1,5 m, Aluminium, mit Halter für den Kamin",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fangstange 1,5 m Kamin"
+  },
+  "elektrik.erdeinfuehrung": {
+   "name": "Erdeinführungsstange Ø 16 mm, 1,5 m, feuerverzinkt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Erdeinführungsstange 16 mm 1,5 m"
+  },
+  "elektrik.rwm": {
+   "name": "Rauchwarnmelder mit 10-Jahres-Batterie, EN 14604",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rauchwarnmelder 10 Jahre Batterie"
+  },
+  "elektrik.rwm_funk": {
+   "name": "Funk-Rauchwarnmelder mit 10-Jahres-Batterie, EN 14604",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Funk-Rauchwarnmelder 10 Jahre"
+  },
+  "elektrik.rwm_230": {
+   "name": "Rauchwarnmelder 230 V mit Notstrombatterie, EN 14604",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rauchwarnmelder 230 V"
+  },
+  "elektrik.rwm_230_funk": {
+   "name": "Rauchwarnmelder 230 V mit Funkmodul, EN 14604",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rauchwarnmelder 230 V Funkmodul"
+  },
+  "elektrik.leuchte": {
+   "name": "Leuchte mit Leuchtmittel",
+   "unit": "Stk",
+   "search": "Deckenleuchte"
+  },
+  "elektrik.leuchte_aussen": {
+   "name": "Außenleuchte, mindestens IP44",
+   "unit": "Stk",
+   "search": "Außenleuchte IP44"
+  },
+  "elektrik.spot": {
+   "name": "Einbauspot mit Leuchtmittel (bei 12 V mit Treiber)",
+   "unit": "Stk",
+   "search": "LED-Einbauspot"
+  },
+  "elektrik.netzwerkdose": {
+   "name": "Netzwerkdose Cat 6A, 1 Port je Leitung, Unterputz, geschirmt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Netzwerkdose Cat 6A Unterputz"
+  },
+  "elektrik.netzwerkdose_ap": {
+   "name": "Netzwerkdose Cat 6A, 1 Port je Leitung, Aufputz, geschirmt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Netzwerkdose Cat 6A Aufputz"
+  },
+  "elektrik.patchfeld": {
+   "name": "Patchpanel Cat 6A, 12 Port, geschirmt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Patchpanel Cat 6A 12 Port"
+  },
+  "elektrik.patchkabel": {
+   "name": "Patchkabel Cat 6A, 0,5 m",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Patchkabel Cat 6A 0,5 m"
+  },
+  "elektrik.feldstecker": {
+   "name": "RJ45-Feldstecker Cat 6A, werkzeuglos",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "RJ45 Feldstecker Cat 6A werkzeuglos"
+  },
+  "elektrik.netzwerkschrank": {
+   "name": "Netzwerkschrank 10 Zoll, 6 HE, Wandmontage",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Netzwerkschrank 10 Zoll 6 HE"
+  },
+  "elektrik.patchfeld10": {
+   "name": "Patchpanel 10 Zoll, 12 Port, Cat 6A",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Patchpanel 10 Zoll 12 Port Cat 6A"
+  },
+  "elektrik.accesspoint": {
+   "name": "WLAN-Access-Point mit PoE-Versorgung",
+   "unit": "Stk",
+   "search": "WLAN Access Point PoE"
+  },
+  "elektrik.wallbox": {
+   "name": "Wallbox 11 kW mit Typ-2-Anschluss",
+   "unit": "Stk",
+   "search": "Wallbox 11 kW Typ 2"
+  },
+  "elektrik.stele": {
+   "name": "Standfuß (Stele) passend zur Wallbox",
+   "unit": "Stk",
+   "search": "Wallbox Standfuß Stele"
+  },
+  "elektrik.gateway": {
+   "name": "Smart-Home-Zentrale (Funk-Gateway) passend zu den Aktoren",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Smart Home Zentrale Gateway"
+  },
+  "elektrik.aktor_funk": {
+   "name": "Unterputz-Funkaktor (Schalt- oder Jalousieaktor)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Funk Unterputz Schaltaktor"
+  },
+  "elektrik.aktor_wlan": {
+   "name": "Unterputz-WLAN-Aktor (Schalt- oder Jalousieaktor)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "WLAN Unterputz Schaltaktor"
+  },
+  "elektrik.tuer_audio": {
+   "name": "Türstation Audio, 2-Draht-Bus, Tasten nach Zahl der Parteien",
+   "unit": "Stk",
+   "search": "Türstation Audio 2-Draht"
+  },
+  "elektrik.tuer_video": {
+   "name": "Türstation Video, 2-Draht-Bus, Tasten nach Zahl der Parteien",
+   "unit": "Stk",
+   "search": "Türstation Video 2-Draht"
+  },
+  "elektrik.innen_audio": {
+   "name": "Innenstation Audio (Haustelefon), 2-Draht-Bus",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Innenstation Audio 2-Draht"
+  },
+  "elektrik.innen_video": {
+   "name": "Innenstation Video mit Monitor, 2-Draht-Bus",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Innenstation Video 2-Draht"
+  },
+  "elektrik.netzgeraet": {
+   "name": "Netzgerät (Busversorgung) für Türsprechanlage, Hutschiene",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Netzgerät Türsprechanlage Hutschiene"
+  },
+  "elektrik.klingeltaster": {
+   "name": "Klingeltaster Aufputz, wetterfest",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Klingeltaster Aufputz wetterfest"
+  },
+  "elektrik.gong": {
+   "name": "Türgong 8-12 V mit Klingeltransformator",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Türgong mit Klingeltrafo"
+  },
+  "elektrik.luefter": {
+   "name": "Kleinraumventilator DN 100",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kleinraumventilator DN 100"
+  },
+  "elektrik.luefter_sensor": {
+   "name": "Kleinraumventilator DN 100 mit Nachlauf und Feuchtesensor",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kleinraumventilator DN 100 Nachlauf Feuchtesensor"
+  },
+  "elektrik.wandrohr": {
+   "name": "Wandrohr (Teleskop-Mauerdurchführung) DN 100",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Teleskop Mauerdurchführung DN 100"
+  },
+  "elektrik.aussengitter": {
+   "name": "Außengitter DN 100 mit Rückstauklappe, Edelstahl",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Außengitter DN 100 Rückstauklappe Edelstahl"
+  },
+  "elektrik.baustromverteiler": {
+   "name": "Baustromverteiler mit Zähler und FI-Schutzschalter",
+   "unit": "Stk",
+   "search": "Baustromverteiler"
+  },
+  "elektrik.poller": {
+   "name": "Pollerleuchte für außen, 230 V, IP44",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pollerleuchte außen IP44"
+  },
+  "elektrik.bodenstrahler": {
+   "name": "Bodeneinbaustrahler für außen, IP67",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Bodeneinbaustrahler außen IP67"
+  },
+  "elektrik.gartenspot": {
+   "name": "Gartenspot 12 V mit Erdspieß, IP65",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gartenspot 12 V Erdspieß"
+  },
+  "elektrik.wandleuchte": {
+   "name": "Außen-Wandleuchte, IP44",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Außenwandleuchte IP44"
+  },
+  "elektrik.gartentrafo": {
+   "name": "LED-Trafo 12 V für Gartenbeleuchtung, IP67",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "LED Trafo 12 V IP67 Garten"
+  },
+  "elektrik.led_leuchte": {
+   "name": "LED-Wand-/Deckenleuchte rund, 15-18 W, IP44",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "LED Deckenleuchte rund 18 W IP44"
+  },
+  "elektrik.kamera_aussen": {
+   "name": "IP-Kamera für außen (PoE bzw. WLAN), IP66",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "IP-Kamera außen PoE"
+  },
+  "elektrik.kamera_innen": {
+   "name": "IP-Kamera für innen (PoE bzw. WLAN)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "IP-Kamera innen PoE"
+  },
+  "elektrik.rekorder": {
+   "name": "Netzwerkrekorder mit PoE-Anschlüssen bzw. PoE-Switch",
+   "unit": "Stk",
+   "search": "Netzwerkrekorder PoE"
+  },
+  "elektrik.alarm_funk": {
+   "name": "Funk-Alarmzentrale mit Bedienteil",
+   "unit": "Stk",
+   "search": "Funk Alarmzentrale"
+  },
+  "elektrik.alarm_draht": {
+   "name": "Alarmzentrale drahtgebunden mit Bedienteil und Notstromakku",
+   "unit": "Stk",
+   "search": "Alarmzentrale drahtgebunden"
+  },
+  "elektrik.oeffnungsmelder": {
+   "name": "Öffnungsmelder (Magnetkontakt) passend zur Zentrale",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Öffnungsmelder Alarmanlage"
+  },
+  "elektrik.pir": {
+   "name": "Bewegungsmelder für Alarmanlage (PIR) passend zur Zentrale",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Bewegungsmelder Alarmanlage PIR"
+  },
+  "elektrik.innensirene": {
+   "name": "Innensirene passend zur Alarmzentrale",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Innensirene Alarmanlage"
+  },
+  "elektrik.aussensirene": {
+   "name": "Außensirene mit Blitzleuchte passend zur Alarmzentrale",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Außensirene Blitzleuchte"
+  },
+  "elektrik.sat_halter": {
+   "name": "Dachsparrenhalter bzw. Wandhalter für SAT-Antenne, Mast 48 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dachsparrenhalter SAT 48 mm"
+  },
+  "elektrik.sat_spiegel": {
+   "name": "SAT-Spiegel 80 cm, Aluminium",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "SAT Spiegel 80 cm Aluminium"
+  },
+  "elektrik.lnb_quad": {
+   "name": "Quad-LNB",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Quad LNB"
+  },
+  "elektrik.lnb_quattro": {
+   "name": "Quattro-LNB",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Quattro LNB"
+  },
+  "elektrik.multischalter": {
+   "name": "Multischalter 5/8",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Multischalter 5/8"
+  },
+  "elektrik.f_stecker": {
+   "name": "F-Kompressionsstecker für Koaxialkabel 7 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "F-Kompressionsstecker 7 mm 10 Stück"
+  },
+  "elektrik.erdungsblock": {
+   "name": "Erdungsblock 4-fach für F-Anschlüsse",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Erdungsblock 4-fach F"
+  },
+  "elektrik.ir_wand": {
+   "name": "Infrarot-Heizpaneel für die Wand, ca. 600 W",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Infrarotheizung Wand 600 W"
+  },
+  "elektrik.ir_decke": {
+   "name": "Infrarot-Deckenpaneel, ca. 600 W",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Infrarotheizung Decke 600 W"
+  },
+  "elektrik.ir_spiegel": {
+   "name": "Infrarot-Spiegelheizung, ca. 500 W",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Infrarot Spiegelheizung 500 W"
+  },
+  "elektrik.akku": {
+   "name": "Ersatzakku für Notleuchte, Typ nach Leuchte",
+   "unit": "Stk",
+   "search": "Notleuchte Ersatzakku"
+  },
+  "elektrik.plakette": {
+   "name": "Prüfplakette „Nächster Prüftermin“, 20 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Bogen"
+    }
+   ],
+   "search": "Prüfplakette nächster Prüftermin"
+  },
+  "elektrik.schutzanzug": {
+   "name": "Einweg-Schutzanzug Kat. III, Typ 5/6",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Einweg Schutzanzug Typ 5/6"
+  },
+  "elektrik.ffp3": {
+   "name": "Atemschutzmaske FFP3 mit Ventil",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Atemschutzmaske FFP3 mit Ventil"
+  },
+  "elektrik.pe_folie": {
+   "name": "PE-Baufolie 0,2 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Rolle 4x25 m"
+    }
+   ],
+   "search": "PE-Baufolie 0,2 mm 4x25 m"
+  },
+  "elektrik.bkw": {
+   "name": "Balkonkraftwerk (Module, Wechselrichter, Halterung)",
+   "unit": "Set",
+   "search": "Balkonkraftwerk Set"
+  },
+  "elektrik.wr_string": {
+   "name": "String-Wechselrichter 3-phasig, Leistung nach Anlagengröße",
+   "unit": "Stk",
+   "search": "String-Wechselrichter 3-phasig"
+  },
+  "elektrik.wr_hybrid": {
+   "name": "Hybrid-Wechselrichter 3-phasig, Leistung nach Anlagengröße",
+   "unit": "Stk",
+   "search": "Hybrid-Wechselrichter 3-phasig"
+  },
+  "elektrik.mc4": {
+   "name": "Solarstecker-Paar (MC4-kompatibel), 4-6 mm²",
+   "unit": "Paar",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    },
+    {
+     "size": 1,
+     "label": "Paar"
+    }
+   ],
+   "search": "Solarstecker MC4 Paar"
+  },
+  "elektrik.ls1_b10": {
+   "name": "Leitungsschutzschalter B10, 1-polig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Leitungsschutzschalter B10 1-polig"
+  },
+  "elektrik.ls3_b32": {
+   "name": "Leitungsschutzschalter B32, 3-polig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Leitungsschutzschalter B32 3-polig"
+  },
+  "elektrik.wallbox22": {
+   "name": "Wallbox 22 kW mit Typ-2-Anschluss",
+   "unit": "Stk",
+   "packs": [],
+   "search": "Wallbox 22 kW Typ 2"
+  },
+  "elektrik.steckdose_ap": {
+   "name": "Schutzkontakt-Steckdose Aufputz, weiß",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schuko-Steckdose Aufputz weiß"
+  },
+  "elektrik.schalter_ap": {
+   "name": "Wechselschalter Aufputz, weiß",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Wechselschalter Aufputz weiß"
+  },
+  "elektrik.erdltg_nyy16": {
+   "name": "Erdungsleitung NYY-J 1x16 mm², erdverlegbar",
+   "unit": "lfm",
+   "packs": [],
+   "search": "NYY-J 1x16 mm² Meterware"
+  }
+ },
+ "jobs": {
+  "elektrik.steckdose": {
+   "lines": [
+    {
+     "op": "material",
+     "item": "elektrik.geraetedose",
+     "per": 1,
+     "only": {
+      "wand": [
+       "ziegel",
+       "beton"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Gerätedose je Steckdose"
+    },
+    {
+     "op": "material",
+     "item": "elektrik.hohlwanddose",
+     "per": 1,
+     "only": {
+      "wand": [
+       "hohlwand"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Hohlwanddose je Steckdose"
+    },
+    {
+     "op": "material",
+     "item": "elektrik.steckdose",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Einsatz, Abdeckung und Rahmen je Steckdose"
+    },
+    {
+     "op": "verschliessen",
+     "item": "elektrik.haftputz",
+     "per": 0.75,
+     "only": {
+      "wand": [
+       "ziegel",
+       "beton"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Haftputz laut Datenblatt 9,2 kg/m² je 10 mm = 0,92 kg je Liter; Schlitz ca. 3x3 cm mit Leitung rund 0,8 l je lfm"
+    },
+    {
+     "op": "verschliessen",
+     "item": "elektrik.fugenspachtel",
+     "per": 0.1,
+     "only": {
+      "wand": [
+       "hohlwand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Hohlwand: nur die Öffnungen zum Einziehen verspachteln"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nym3x25",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Länge wie verlegt, 10 % für Verschnitt und Anschlussenden"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nagelschelle",
+     "per": 2,
+     "only": {
+      "wand": [
+       "ziegel",
+       "beton"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Befestigung im Schlitz etwa alle 50 cm"
+    }
+   ]
+  },
+  "elektrik.leitung_verlegen": {
+   "lines": [
+    {
+     "op": "verschliessen",
+     "item": "elektrik.haftputz",
+     "per": 0.75,
+     "only": {
+      "untergrund": [
+       "ziegel",
+       "beton"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Haftputz laut Datenblatt 9,2 kg/m² je 10 mm = 0,92 kg je Liter; Schlitz ca. 3x3 cm mit Leitung rund 0,8 l je lfm"
+    },
+    {
+     "op": "verschliessen",
+     "item": "elektrik.fugenspachtel",
+     "per": 0.2,
+     "only": {
+      "untergrund": [
+       "gipskarton"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Gipskarton: Schlitz bzw. Öffnungen verspachteln"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nym3x25",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Länge wie verlegt, 10 % Verschnitt; für Lichtkreise genügt 3x1,5 mm²"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nagelschelle",
+     "per": 2,
+     "only": {
+      "verlegung": [
+       "unterputz"
+      ],
+      "untergrund": [
+       "ziegel",
+       "beton"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Befestigung im Schlitz etwa alle 50 cm"
+    },
+    {
+     "op": "kanal",
+     "item": "elektrik.kabelkanal",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "verlegung": [
+       "aufputz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Kanal in der verlegten Länge, 10 % Verschnitt"
+    },
+    {
+     "op": "kanal",
+     "item": "elektrik.nageldübel",
+     "per": 2,
+     "only": {
+      "verlegung": [
+       "aufputz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Kanal etwa alle 50 cm befestigen"
+    },
+    {
+     "op": "kanal",
+     "item": "elektrik.wellrohr",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "verlegung": [
+       "hohlraum"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Leerrohr im Hohlraum in der verlegten Länge"
+    }
+   ]
+  },
+  "elektrik.verteiler": {
+   "lines": [
+    {
+     "op": "montage",
+     "item": "elektrik.verteiler_up",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "12 Stromkreise und 2 FI brauchen etwa 20 TE; 3 Reihen lassen Reserve"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.fi4",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Stromkreise auf zwei FI-Schutzschalter aufteilen, damit nicht alles ausfällt"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.phasenschiene",
+     "per": 3,
+     "basis": "rechnung",
+     "why": "Eine Phasenschiene je Reihe"
+    },
+    {
+     "op": "stromkreis",
+     "item": "elektrik.ls1",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Leitungsschutzschalter je Stromkreis"
+    },
+    {
+     "op": "uess",
+     "item": "elektrik.uess",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombiableiter je Verteiler bzw. Zählerplatz"
+    }
+   ]
+  },
+  "elektrik.stoerungssuche": {
+   "none": "Ersatzteile je nach Befund (Klemme, Schalter, LS-Schalter); pauschal im Preis"
+  },
+  "elektrik.e_befund": {
+   "none": "Reine Prüf- und Messleistung"
+  },
+  "elektrik.geraetepruefung": {
+   "lines": [
+    {
+     "op": "pruefung",
+     "item": "elektrik.plakette",
+     "per": 1,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Eine Prüfplakette je geprüftem Gerät"
+    }
+   ]
+  },
+  "elektrik.schalter_tauschen": {
+   "lines": [
+    {
+     "op": "material",
+     "item": "elektrik.einsatz",
+     "per": 1,
+     "only": {
+      "typ_schalter": [
+       "standard"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein neuer Einsatz mit Abdeckung je Stelle"
+    },
+    {
+     "op": "material",
+     "item": "elektrik.dimmer",
+     "per": 1,
+     "only": {
+      "typ_schalter": [
+       "dimmer"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Dimmer je Stelle; Mindestlast zur LED-Leuchte prüfen"
+    },
+    {
+     "op": "material",
+     "item": "elektrik.jalousie",
+     "per": 1,
+     "only": {
+      "typ_schalter": [
+       "jalousie"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Jalousieschalter je Stelle"
+    },
+    {
+     "op": "material",
+     "item": "elektrik.bwm_up",
+     "per": 1,
+     "only": {
+      "typ_schalter": [
+       "bewegungsmelder"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Bewegungsmelder-Einsatz je Stelle"
+    }
+   ]
+  },
+  "elektrik.leuchte_montieren": {
+   "lines": [
+    {
+     "op": "montage",
+     "item": "elektrik.leuchte",
+     "per": 1,
+     "only": {
+      "lm_ort": [
+       "innen"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Leuchte stellt der Kunde bei"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.leuchte_aussen",
+     "per": 1,
+     "only": {
+      "lm_ort": [
+       "aussen"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Leuchte stellt der Kunde bei; außen mindestens IP44"
+    },
+    {
+     "op": "material",
+     "item": "elektrik.duebel8",
+     "per": 2,
+     "only": {
+      "art": [
+       "deckenleuchte"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Zwei Befestigungspunkte je Deckenleuchte"
+    },
+    {
+     "op": "material",
+     "item": "elektrik.deckenhaken",
+     "per": 1,
+     "only": {
+      "art": [
+       "haengeleuchte"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Haken je Hängeleuchte"
+    },
+    {
+     "op": "material",
+     "item": "elektrik.klemme",
+     "per": 3,
+     "basis": "rechnung",
+     "why": "L, N und PE je Leuchte klemmen"
+    },
+    {
+     "op": "zuleitung",
+     "item": "elektrik.nym3x15",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Länge wie verlegt, 10 % für Verschnitt und Anschlussenden"
+    },
+    {
+     "op": "durchfuehrung",
+     "item": "elektrik.dichtstoff",
+     "per": 0.25,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Bohrung um die Leitung abdichten; eine Kartusche reicht für mehrere Durchführungen"
+    },
+    {
+     "op": "bewegungsmelder",
+     "item": "elektrik.bwm_ap",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Bewegungsmelder je Leuchte"
+    }
+   ]
+  },
+  "elektrik.einbauspots": {
+   "lines": [
+    {
+     "op": "montage",
+     "item": "elektrik.spot",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Spots und Leuchtmittel stellt der Kunde bei"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.nym3x15",
+     "per": 1.5,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Von Spot zu Spot etwa 1,2 m plus Schlaufe zum Herausziehen"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.klemme",
+     "per": 3,
+     "basis": "rechnung",
+     "why": "L, N und PE je Spot durchschleifen"
+    },
+    {
+     "op": "dimmer",
+     "item": "elektrik.dimmer",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Dimmer für die Spotgruppe"
+    }
+   ]
+  },
+  "elektrik.rauchmelder": {
+   "lines": [
+    {
+     "op": "melder",
+     "item": "elektrik.rwm",
+     "per": 1,
+     "only": {
+      "vernetzt": [
+       "False"
+      ],
+      "rm_versorgung": [
+       "batterie"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Melder je Raum"
+    },
+    {
+     "op": "melder",
+     "item": "elektrik.rwm_funk",
+     "per": 1,
+     "only": {
+      "vernetzt": [
+       "True"
+      ],
+      "rm_versorgung": [
+       "batterie"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Funkmelder je Raum"
+    },
+    {
+     "op": "melder",
+     "item": "elektrik.rwm_230",
+     "per": 1,
+     "only": {
+      "vernetzt": [
+       "False"
+      ],
+      "rm_versorgung": [
+       "230v"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein 230-V-Melder je Raum"
+    },
+    {
+     "op": "melder",
+     "item": "elektrik.rwm_230_funk",
+     "per": 1,
+     "only": {
+      "vernetzt": [
+       "True"
+      ],
+      "rm_versorgung": [
+       "230v"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein 230-V-Melder mit Funkmodul je Raum"
+    }
+   ]
+  },
+  "elektrik.aussensteckdose": {
+   "lines": [
+    {
+     "op": "durchfuehrung",
+     "item": "elektrik.dichtstoff",
+     "per": 0.25,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Bohrung um die Leitung abdichten; eine Kartusche reicht für mehrere Durchführungen"
+    },
+    {
+     "op": "leitung",
+     "item": "elektrik.nym3x25",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "montageort": [
+       "fassade"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Länge wie verlegt, 10 % für Verschnitt und Anschlussenden"
+    },
+    {
+     "op": "leitung",
+     "item": "elektrik.nyy3x25",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "montageort": [
+       "standsaeule"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Zur Standsäule im Erdreich als Erdkabel; Länge wie verlegt plus 10 %"
+    },
+    {
+     "op": "dose",
+     "item": "elektrik.steckdose_ip44",
+     "per": 1,
+     "only": {
+      "montageort": [
+       "fassade"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Außensteckdose je Stelle"
+    },
+    {
+     "op": "dose",
+     "item": "elektrik.steckdosensaeule",
+     "per": 1,
+     "only": {
+      "montageort": [
+       "standsaeule"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Steckdosensäule je Stelle"
+    },
+    {
+     "op": "fi",
+     "item": "elektrik.fi2",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein FI 30 mA für den neuen Außenstromkreis"
+    }
+   ]
+  },
+  "elektrik.herdanschluss": {
+   "lines": [
+    {
+     "op": "anschluss",
+     "item": "elektrik.herddose",
+     "per": 1,
+     "only": {
+      "geraet": [
+       "herd",
+       "getrennt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Herdanschlussdose für Herd bzw. Kochfeld (400 V)"
+    },
+    {
+     "op": "anschluss",
+     "item": "elektrik.herdltg",
+     "per": 1,
+     "only": {
+      "geraet": [
+       "herd",
+       "getrennt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Eine Anschlussleitung für Herd bzw. Kochfeld, wenn keine am Gerät ist"
+    },
+    {
+     "op": "anschluss",
+     "item": "elektrik.steckdose",
+     "per": 1,
+     "only": {
+      "geraet": [
+       "spueler",
+       "getrennt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eigene Steckdose für Geschirrspüler bzw. für den getrennten Backofen (230 V)"
+    },
+    {
+     "op": "absicherung",
+     "item": "elektrik.ls3",
+     "per": 1,
+     "only": {
+      "geraet": [
+       "herd",
+       "getrennt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein 3-poliger LS für den Herd- bzw. Kochfeldstromkreis"
+    },
+    {
+     "op": "absicherung",
+     "item": "elektrik.ls1",
+     "per": 1,
+     "only": {
+      "geraet": [
+       "spueler",
+       "getrennt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein 1-poliger LS für Geschirrspüler bzw. getrennten Backofen"
+    },
+    {
+     "op": "zuleitung",
+     "item": "elektrik.nym5x25",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "geraet": [
+       "herd",
+       "getrennt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Länge wie verlegt, 10 % für Verschnitt und Anschlussenden"
+    },
+    {
+     "op": "zuleitung",
+     "item": "elektrik.nym3x25",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "geraet": [
+       "spueler",
+       "getrennt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eigener 230-V-Stromkreis für Geschirrspüler bzw. Backofen; Länge wie verlegt plus 10 %"
+    }
+   ]
+  },
+  "elektrik.datendose": {
+   "lines": [
+    {
+     "op": "verschliessen",
+     "item": "elektrik.haftputz",
+     "per": 0.75,
+     "basis": "schaetzung",
+     "why": "Haftputz laut Datenblatt 9,2 kg/m² je 10 mm = 0,92 kg je Liter; Schlitz ca. 3x3 cm mit Leitung rund 0,8 l je lfm"
+    },
+    {
+     "op": "leitung",
+     "item": "elektrik.cat7",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Eine Leitung je Port; Länge wie verlegt, 10 % Verschnitt"
+    },
+    {
+     "op": "kanal",
+     "item": "elektrik.kabelkanal",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Kanal in der verlegten Länge, 10 % Verschnitt"
+    },
+    {
+     "op": "kanal",
+     "item": "elektrik.nageldübel",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Kanal etwa alle 50 cm befestigen"
+    },
+    {
+     "op": "dose",
+     "item": "elektrik.netzwerkdose",
+     "per": 1,
+     "only": {
+      "verlegung": [
+       "unterputz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Dose je Stelle"
+    },
+    {
+     "op": "dose",
+     "item": "elektrik.geraetedose",
+     "per": 1,
+     "only": {
+      "verlegung": [
+       "unterputz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Gerätedose je Netzwerkdose"
+    },
+    {
+     "op": "dose",
+     "item": "elektrik.netzwerkdose_ap",
+     "per": 1,
+     "only": {
+      "verlegung": [
+       "kanal",
+       "aufputz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Aufputzdose je Stelle"
+    },
+    {
+     "op": "patchfeld",
+     "item": "elektrik.patchfeld",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Patchfeld am Sammelpunkt"
+    }
+   ]
+  },
+  "elektrik.wallbox": {
+   "lines": [
+    {
+     "op": "zuleitung",
+     "item": "elektrik.nym5x6",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "verlegung": [
+       "aufputz",
+       "unterputz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Länge wie verlegt, 10 % für Verschnitt und Anschlussenden"
+    },
+    {
+     "op": "zuleitung",
+     "item": "elektrik.isorohr32",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "verlegung": [
+       "aufputz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Aufputz im Schutzrohr, Länge wie die Leitung"
+    },
+    {
+     "op": "zuleitung",
+     "item": "elektrik.rohrschelle32",
+     "per": 1.5,
+     "only": {
+      "verlegung": [
+       "aufputz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Rohr etwa alle 60-70 cm befestigen"
+    },
+    {
+     "op": "zuleitung",
+     "item": "elektrik.haftputz",
+     "per": 1.3,
+     "only": {
+      "verlegung": [
+       "unterputz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Haftputz laut Datenblatt 0,92 kg je Liter; Schlitz ca. 4x4 cm für 5x6 mm² rund 1,4 l je lfm"
+    },
+    {
+     "op": "zuleitung",
+     "item": "elektrik.nyy5x6",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "verlegung": [
+       "erdverlegt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Länge wie verlegt, 10 % für Verschnitt und Anschlussenden"
+    },
+    {
+     "op": "zuleitung",
+     "item": "elektrik.schutzrohr",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "verlegung": [
+       "erdverlegt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Schutzrohr in der Grabenlänge"
+    },
+    {
+     "op": "zuleitung",
+     "item": "elektrik.warnband",
+     "per": 1,
+     "only": {
+      "verlegung": [
+       "erdverlegt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Warnband über dem Kabel in der Grabenlänge"
+    },
+    {
+     "op": "absicherung",
+     "item": "elektrik.ls3",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "11 kW = 16 A je Phase: ein eigener Stromkreis mit B16, 3-polig",
+     "only": {
+      "wb_leistung": [
+       "11"
+      ]
+     }
+    },
+    {
+     "op": "absicherung",
+     "item": "elektrik.ls3_b32",
+     "per": 1,
+     "only": {
+      "wb_leistung": [
+       "22"
+      ]
+     },
+     "supply": "betrieb",
+     "basis": "rechnung",
+     "why": "22 kW = 32 A je Phase: ein eigener Stromkreis mit B32, 3-polig"
+    },
+    {
+     "op": "fi",
+     "item": "elektrik.fi4_ev",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein eigener FI je Ladepunkt, wenn die Wallbox keinen DC-Fehlerschutz hat"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.verteiler_ap",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein kleiner Unterverteiler neben dem vollen Verteiler"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.hauptschalter",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Trennstelle im Unterverteiler"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.nym5x6",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Verbindung zum Hauptverteiler, angenommen etwa 3 m"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.wallbox",
+     "per": 1,
+     "only": {
+      "liefern": [
+       "False"
+      ],
+      "wb_leistung": [
+       "11"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Wallbox stellt der Kunde bei"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.wallbox22",
+     "per": 1,
+     "only": {
+      "liefern": [
+       "False"
+      ],
+      "wb_leistung": [
+       "22"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Wallbox stellt der Kunde bei"
+    },
+    {
+     "op": "geraet",
+     "item": "elektrik.wallbox",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Wallbox",
+     "only": {
+      "wb_leistung": [
+       "11"
+      ]
+     }
+    },
+    {
+     "op": "geraet",
+     "item": "elektrik.wallbox22",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Wallbox 22 kW; der Gerätepreis im Angebot gilt für 11 kW",
+     "only": {
+      "wb_leistung": [
+       "22"
+      ]
+     }
+    },
+    {
+     "op": "stele",
+     "item": "elektrik.stele",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Stele je Wallbox"
+    },
+    {
+     "op": "stele",
+     "item": "elektrik.estrichbeton",
+     "per": 80,
+     "basis": "rechnung",
+     "why": "Fundament ca. 40x40x25 cm = 0,04 m³, rund 2 kg Trockenbeton je Liter"
+    },
+    {
+     "op": "uess",
+     "item": "elektrik.uess",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombiableiter je Verteiler bzw. Zählerplatz"
+    }
+   ]
+  },
+  "elektrik.verteiler_klein": {
+   "lines": [
+    {
+     "op": "fi",
+     "item": "elektrik.fi4",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein FI 30 mA für die neuen Stromkreise"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.ls1",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Leitungsschutzschalter je neuem Stromkreis"
+    },
+    {
+     "op": "fi_tausch",
+     "item": "elektrik.fi4",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein FI-Schutzschalter"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.verteiler_ap",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein kleiner Unterverteiler neben dem vollen Verteiler"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.hauptschalter",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Trennstelle im Unterverteiler"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.nym5x6",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Verbindung zum Hauptverteiler, angenommen etwa 3 m"
+    },
+    {
+     "op": "uess",
+     "item": "elektrik.uess",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombiableiter je Verteiler bzw. Zählerplatz"
+    }
+   ]
+  },
+  "elektrik.wohnung_neuinstallation": {
+   "lines": [
+    {
+     "op": "leitungen",
+     "item": "elektrik.nym3x15",
+     "per": 3.0,
+     "waste": 0.1,
+     "factor": {
+      "ausstattung": {
+       "basic": 0.8,
+       "premium": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Licht- und Schalterleitungen: Richtwert 3 m je m² Wohnfläche"
+    },
+    {
+     "op": "leitungen",
+     "item": "elektrik.nym3x25",
+     "per": 3.0,
+     "waste": 0.1,
+     "factor": {
+      "ausstattung": {
+       "basic": 0.8,
+       "premium": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Steckdosenkreise: Richtwert 3 m je m² Wohnfläche"
+    },
+    {
+     "op": "leitungen",
+     "item": "elektrik.nym5x25",
+     "per": 0.4,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Herd und Durchlauferhitzer: rund 30 m bei 75 m²"
+    },
+    {
+     "op": "leitungen",
+     "item": "elektrik.geraetedose",
+     "per": 0.9,
+     "only": {
+      "wn_verlegung": [
+       "unterputz"
+      ],
+      "wn_untergrund": [
+       "ziegel",
+       "beton"
+      ]
+     },
+     "factor": {
+      "ausstattung": {
+       "basic": 0.8,
+       "premium": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 65 Dosen bei 75 m² in Standardausstattung"
+    },
+    {
+     "op": "leitungen",
+     "item": "elektrik.hohlwanddose",
+     "per": 0.9,
+     "only": {
+      "wn_verlegung": [
+       "unterputz"
+      ],
+      "wn_untergrund": [
+       "gipskarton"
+      ]
+     },
+     "factor": {
+      "ausstattung": {
+       "basic": 0.8,
+       "premium": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Gipskartonwand: Hohlwanddosen statt Unterputzdosen, rund 65 bei 75 m²"
+    },
+    {
+     "op": "leitungen",
+     "item": "elektrik.nagelschelle",
+     "per": 8,
+     "only": {
+      "wn_verlegung": [
+       "unterputz"
+      ],
+      "wn_untergrund": [
+       "ziegel",
+       "beton"
+      ]
+     },
+     "factor": {
+      "ausstattung": {
+       "basic": 0.8,
+       "premium": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Nur die Leitungen im Schlitz (rund zwei Drittel der 6 m je m²), 2 Schellen je Meter"
+    },
+    {
+     "op": "leitungen",
+     "item": "elektrik.kabelkanal",
+     "per": 2.0,
+     "only": {
+      "wn_verlegung": [
+       "kanal"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Kanal wird nach Aufmaß verrechnet; Richtwert 2 m je m² Wohnfläche"
+    },
+    {
+     "op": "verteiler",
+     "item": "elektrik.verteiler_up",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Ein Wohnungsverteiler"
+    },
+    {
+     "op": "verteiler",
+     "item": "elektrik.fi4",
+     "per": 2,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Stromkreise auf zwei FI-Schutzschalter aufteilen"
+    },
+    {
+     "op": "verteiler",
+     "item": "elektrik.phasenschiene",
+     "per": 3,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Eine Phasenschiene je Reihe"
+    },
+    {
+     "op": "verteiler",
+     "item": "elektrik.ls1",
+     "per": 0.16,
+     "factor": {
+      "ausstattung": {
+       "basic": 0.8,
+       "premium": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 12 Stromkreise bei 75 m²"
+    },
+    {
+     "op": "verteiler",
+     "item": "elektrik.ls3",
+     "per": 1,
+     "qty_from": "once",
+     "supply": "betrieb",
+     "basis": "rechnung",
+     "why": "Ein 3-poliger LS für den Herdstromkreis"
+    },
+    {
+     "op": "uess",
+     "item": "elektrik.uess",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombiableiter je Verteiler bzw. Zählerplatz"
+    },
+    {
+     "op": "geraete",
+     "item": "elektrik.steckdose",
+     "per": 0.5,
+     "factor": {
+      "ausstattung": {
+       "basic": 0.7,
+       "premium": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 38 Steckdosen bei 75 m² in Standardausstattung",
+     "only": {
+      "wn_verlegung": [
+       "unterputz"
+      ]
+     }
+    },
+    {
+     "op": "geraete",
+     "item": "elektrik.steckdose_ap",
+     "per": 0.5,
+     "factor": {
+      "ausstattung": {
+       "basic": 0.7,
+       "premium": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Aufputz-Steckdosen am Kanal, gleiche Stückzahl wie unter Putz",
+     "only": {
+      "wn_verlegung": [
+       "kanal"
+      ]
+     }
+    },
+    {
+     "op": "geraete",
+     "item": "elektrik.schalter",
+     "per": 0.15,
+     "factor": {
+      "ausstattung": {
+       "basic": 0.8,
+       "premium": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 11 Schalter bei 75 m²",
+     "only": {
+      "wn_verlegung": [
+       "unterputz"
+      ]
+     }
+    },
+    {
+     "op": "geraete",
+     "item": "elektrik.schalter_ap",
+     "per": 0.15,
+     "factor": {
+      "ausstattung": {
+       "basic": 0.8,
+       "premium": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Aufputz-Schalter am Kanal, gleiche Stückzahl wie unter Putz",
+     "only": {
+      "wn_verlegung": [
+       "kanal"
+      ]
+     }
+    },
+    {
+     "op": "geraete",
+     "item": "elektrik.herddose",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Eine Herdanschlussdose"
+    },
+    {
+     "op": "verschliessen",
+     "item": "elektrik.haftputz",
+     "per": 1.5,
+     "only": {
+      "wn_untergrund": [
+       "ziegel",
+       "beton"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Rund 2 lfm Schlitz je m² Wohnfläche zu 0,75 kg, dazu die Dosen"
+    },
+    {
+     "op": "verschliessen",
+     "item": "elektrik.fugenspachtel",
+     "per": 0.3,
+     "only": {
+      "wn_untergrund": [
+       "gipskarton"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Gipskarton: Öffnungen und Fugen verspachteln"
+    }
+   ]
+  },
+  "elektrik.smarthome": {
+   "lines": [
+    {
+     "op": "gateway",
+     "item": "elektrik.gateway",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Zentrale je Wohnung; WLAN-Aktoren hängen direkt am Router",
+     "only": {
+      "system": [
+       "funk"
+      ]
+     }
+    },
+    {
+     "op": "material",
+     "item": "elektrik.aktor_funk",
+     "per": 1,
+     "only": {
+      "system": [
+       "funk"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Aktor je Schalt- oder Jalousiepunkt"
+    },
+    {
+     "op": "material",
+     "item": "elektrik.aktor_wlan",
+     "per": 1,
+     "only": {
+      "system": [
+       "wlan"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Aktor je Schalt- oder Jalousiepunkt"
+    },
+    {
+     "op": "material",
+     "item": "elektrik.taster",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Taster als Bedienteil je Punkt"
+    },
+    {
+     "op": "neutralleiter",
+     "item": "elektrik.ader15bl",
+     "per": 5,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Neutralleiter von der nächsten Abzweigdose nachziehen, angenommen 5 m je Dose"
+    }
+   ]
+  },
+  "elektrik.gegensprechanlage": {
+   "lines": [
+    {
+     "op": "aussenstation",
+     "item": "elektrik.tuer_audio",
+     "per": 1,
+     "only": {
+      "video": [
+       "audio"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Türstation am Eingang"
+    },
+    {
+     "op": "aussenstation",
+     "item": "elektrik.tuer_video",
+     "per": 1,
+     "only": {
+      "video": [
+       "video"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Türstation am Eingang"
+    },
+    {
+     "op": "aussenstation",
+     "item": "elektrik.netzgeraet",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Netzgerät je Anlage"
+    },
+    {
+     "op": "innenstation",
+     "item": "elektrik.innen_audio",
+     "per": 1,
+     "only": {
+      "video": [
+       "audio"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Innenstation je Partei"
+    },
+    {
+     "op": "innenstation",
+     "item": "elektrik.innen_video",
+     "per": 1,
+     "only": {
+      "video": [
+       "video"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Innenstation je Partei"
+    },
+    {
+     "op": "steuerleitung",
+     "item": "elektrik.jyy",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Länge wie verlegt, 10 % für Verschnitt und Anschlussenden"
+    },
+    {
+     "op": "steuerleitung",
+     "item": "elektrik.haftputz",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Haftputz laut Datenblatt 0,92 kg je Liter; schmaler Schlitz ca. 2x3 cm rund 0,55 l je lfm"
+    },
+    {
+     "op": "klingel",
+     "item": "elektrik.klingeltaster",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Taster an der Tür"
+    },
+    {
+     "op": "klingel",
+     "item": "elektrik.gong",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gong mit Transformator"
+    }
+   ],
+   "no_item": {
+    "reparatur": "Ersatzteil je nach Fehler, pauschal"
+   }
+  },
+  "elektrik.zaehlerschrank": {
+   "lines": [
+    {
+     "op": "schrank",
+     "item": "elektrik.zaehlerschrank",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Zählerschrank"
+    },
+    {
+     "op": "zaehlerplatz_umbau",
+     "item": "elektrik.sh_schalter",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Hauptleitungsschutz vor dem Zähler; Ausführung nach Netzbetreiber"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.ader10",
+     "per": 10,
+     "basis": "rechnung",
+     "why": "Verdrahtung Zählerplatz zum Verteilerfeld: 5 Adern zu je etwa 2 m"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.hlak",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Anschluss der Hauptleitung"
+    },
+    {
+     "op": "zusatz",
+     "item": "elektrik.zaehlerfeld",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Zählerfeld je weiterem Zählerplatz"
+    },
+    {
+     "op": "uess",
+     "item": "elektrik.uess",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombiableiter je Verteiler bzw. Zählerplatz"
+    }
+   ]
+  },
+  "elektrik.regie": {
+   "none": "Regiestunden; Material wird nach Verbrauch gesondert verrechnet"
+  },
+  "elektrik.erdung": {
+   "lines": [
+    {
+     "op": "erder",
+     "item": "elektrik.erder",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Je Tiefenerder zwei Stäbe zu 1,5 m = 3 m Tiefe; mehr, wenn der Messwert nicht reicht"
+    },
+    {
+     "op": "erder",
+     "item": "elektrik.schlagspitze",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Spitze je Erder"
+    },
+    {
+     "op": "erder",
+     "item": "elektrik.erderschelle",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Anschlussschelle je Erder"
+    },
+    {
+     "op": "leitung",
+     "item": "elektrik.erdltg_nyy16",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Im Erdreich keine Aderleitung: NYY-J 1x16 mm², Länge wie verlegt plus 10 %"
+    },
+    {
+     "op": "durchfuehrung",
+     "item": "elektrik.dichtstoff",
+     "per": 0.25,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Bohrung um die Leitung abdichten; eine Kartusche reicht für mehrere Durchführungen"
+    },
+    {
+     "op": "schiene",
+     "item": "elektrik.pa_schiene",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Potentialausgleichsschiene"
+    },
+    {
+     "op": "anschluss",
+     "item": "elektrik.bandschelle",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Schelle je Rohr oder Metallteil"
+    },
+    {
+     "op": "anschluss",
+     "item": "elektrik.pa6",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Von jedem Rohr zur Schiene, angenommen 3 m"
+    }
+   ]
+  },
+  "elektrik.erdkabel": {
+   "lines": [
+    {
+     "op": "sand",
+     "item": "elektrik.sand",
+     "per": 0.09,
+     "basis": "rechnung",
+     "why": "Sandbett 30 cm breit, 10 cm unter und 10 cm über dem Rohr: 0,06 m³ je lfm zu 1,5 t/m³"
+    },
+    {
+     "op": "sand",
+     "item": "elektrik.warnband",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Warnband in der Grabenlänge, etwa 30 cm über dem Kabel"
+    },
+    {
+     "op": "rohr",
+     "item": "elektrik.schutzrohr",
+     "per": 1,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Schutzrohr in der Grabenlänge"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nyy5x25",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "ek_kabel": [
+       "5x2,5"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Grabenlänge plus 10 % für die Wege im Haus und die Anschlussenden"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nyy3x25",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "ek_kabel": [
+       "3x2,5"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Grabenlänge plus 10 % für die Wege im Haus und die Anschlussenden"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nyy3x15",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "ek_kabel": [
+       "3x1,5"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Grabenlänge plus 10 % für die Wege im Haus und die Anschlussenden"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nyy5x6",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "ek_kabel": [
+       "5x6"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Grabenlänge plus 10 % für die Wege im Haus und die Anschlussenden"
+    },
+    {
+     "op": "durchfuehrung",
+     "item": "elektrik.dichtstoff",
+     "per": 0.25,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Bohrung um die Leitung abdichten; eine Kartusche reicht für mehrere Durchführungen"
+    },
+    {
+     "op": "absicherung",
+     "item": "elektrik.ls3",
+     "per": 1,
+     "only": {
+      "ek_kabel": [
+       "5x2,5"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein 3-poliger LS für die Drehstromleitung"
+    },
+    {
+     "op": "absicherung",
+     "item": "elektrik.ls3_b32",
+     "per": 1,
+     "only": {
+      "ek_kabel": [
+       "5x6"
+      ]
+     },
+     "supply": "betrieb",
+     "basis": "rechnung",
+     "why": "5x6 mm² für 32 A: ein 3-poliger LS B32"
+    },
+    {
+     "op": "absicherung",
+     "item": "elektrik.ls1",
+     "per": 1,
+     "only": {
+      "ek_kabel": [
+       "3x2,5"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein 1-poliger LS für die Wechselstromleitung"
+    },
+    {
+     "op": "absicherung",
+     "item": "elektrik.ls1_b10",
+     "per": 1,
+     "only": {
+      "ek_kabel": [
+       "3x1,5"
+      ]
+     },
+     "supply": "betrieb",
+     "basis": "rechnung",
+     "why": "1,5 mm² auf 20-30 m: B10, mit B16 wird der Spannungsfall zu groß"
+    },
+    {
+     "op": "fi",
+     "item": "elektrik.fi4",
+     "per": 1,
+     "only": {
+      "ek_kabel": [
+       "5x2,5",
+       "5x6"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein 4-poliger FI 30 mA für die Drehstromleitung"
+    },
+    {
+     "op": "fi",
+     "item": "elektrik.fi2",
+     "per": 1,
+     "only": {
+      "ek_kabel": [
+       "3x2,5",
+       "3x1,5"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein 2-poliger FI 30 mA für die Wechselstromleitung"
+    },
+    {
+     "op": "anschluss",
+     "item": "elektrik.abzweig_ip65",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Anschlusspunkt am Ziel (Garten, Garage, Gartenhaus)"
+    }
+   ]
+  },
+  "elektrik.badluefter": {
+   "lines": [
+    {
+     "op": "luefter",
+     "item": "elektrik.luefter",
+     "per": 1,
+     "only": {
+      "bl_steuerung": [
+       "licht"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Lüfter je Stelle"
+    },
+    {
+     "op": "luefter",
+     "item": "elektrik.luefter_sensor",
+     "per": 1,
+     "only": {
+      "bl_steuerung": [
+       "sensor"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Lüfter je Stelle"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.luefter",
+     "per": 1,
+     "only": {
+      "bl_liefern": [
+       "False"
+      ],
+      "bl_steuerung": [
+       "licht"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Lüfter stellt der Kunde bei"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.luefter_sensor",
+     "per": 1,
+     "only": {
+      "bl_liefern": [
+       "False"
+      ],
+      "bl_steuerung": [
+       "sensor"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Lüfter stellt der Kunde bei"
+    },
+    {
+     "op": "leitung",
+     "item": "elektrik.nym3x15",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "bl_steuerung": [
+       "licht"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Länge wie verlegt, 10 % für Verschnitt und Anschlussenden"
+    },
+    {
+     "op": "leitung",
+     "item": "elektrik.nym5x15",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "bl_steuerung": [
+       "sensor"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Nachlauf braucht Dauerphase und geschaltete Phase; Länge wie verlegt plus 10 %"
+    },
+    {
+     "op": "wandrohr",
+     "item": "elektrik.wandrohr",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Wandrohr je Kernbohrung"
+    },
+    {
+     "op": "wandrohr",
+     "item": "elektrik.aussengitter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Außengitter je Wandrohr"
+    },
+    {
+     "op": "wandrohr",
+     "item": "elektrik.schaum",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Ringspalt um das Wandrohr ausschäumen"
+    }
+   ],
+   "no_item": {
+    "montage": "Kleinmaterial (Dübel, Schrauben, Klemmen), pauschal"
+   }
+  },
+  "elektrik.baustrom": {
+   "lines": [
+    {
+     "op": "aufbau",
+     "item": "elektrik.baustromverteiler",
+     "per": 1,
+     "only": {
+      "bt_verteiler": [
+       "bauseits"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Verteiler stellt der Auftraggeber"
+    },
+    {
+     "op": "leitung",
+     "item": "elektrik.gummi5x6",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Länge bis zum Anschlusspunkt; die Leitung wird nach der Bauzeit wiederverwendet"
+    },
+    {
+     "op": "erder",
+     "item": "elektrik.erder",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Zwei Stäbe zu 1,5 m = 3 m Tiefe"
+    },
+    {
+     "op": "erder",
+     "item": "elektrik.erderschelle",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Anschlussschelle"
+    },
+    {
+     "op": "erder",
+     "item": "elektrik.erdltg16",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Vom Erder zum Verteiler, angenommen 3 m"
+    }
+   ],
+   "no_item": {
+    "aufbau": "Kleinmaterial (Klemmen, Absperrung), pauschal",
+    "miete": "Mietgerät, kein Einkauf"
+   }
+  },
+  "elektrik.gartenbeleuchtung": {
+   "lines": [
+    {
+     "op": "montage",
+     "item": "elektrik.leuchte_aussen",
+     "per": 1,
+     "only": {
+      "gl_art": [
+       "bauseits"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Leuchten stellt der Kunde bei"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.gelmuffe",
+     "per": 1,
+     "only": {
+      "gl_art": [
+       "poller",
+       "boden",
+       "bauseits"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Ein Abzweig vom Erdkabel je Leuchte"
+    },
+    {
+     "op": "poller",
+     "item": "elektrik.poller",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Pollerleuchte je Stelle"
+    },
+    {
+     "op": "boden",
+     "item": "elektrik.bodenstrahler",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Bodenstrahler je Stelle"
+    },
+    {
+     "op": "spot",
+     "item": "elektrik.gartenspot",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gartenspot je Stelle"
+    },
+    {
+     "op": "wand",
+     "item": "elektrik.wandleuchte",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Wandleuchte je Stelle"
+    },
+    {
+     "op": "trafo",
+     "item": "elektrik.gartentrafo",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Trafo für die Spotgruppe"
+    },
+    {
+     "op": "graben",
+     "item": "elektrik.warnband",
+     "per": 1,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Warnband in der Grabenlänge"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nyy3x15",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "gl_art": [
+       "poller",
+       "boden",
+       "wand",
+       "bauseits"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Gesamtlänge plus 10 %"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nv_kabel",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "gl_art": [
+       "spot"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "12-V-Leitung vom Trafo zu den Spots, Gesamtlänge plus 10 %"
+    },
+    {
+     "op": "steuerung",
+     "item": "elektrik.daemmerung",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Schaltgerät für die Gruppe"
+    }
+   ]
+  },
+  "elektrik.notstrom": {
+   "lines": [
+    {
+     "op": "umschalter",
+     "item": "elektrik.umschalter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Netzumschalter"
+    },
+    {
+     "op": "umschalter",
+     "item": "elektrik.ader10",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Verdrahtung zwischen Verteiler und Umschalter, angenommen 5 m"
+    },
+    {
+     "op": "automatik",
+     "item": "elektrik.ats",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine automatische Umschalteinrichtung"
+    },
+    {
+     "op": "stecker",
+     "item": "elektrik.cee_stecker",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Einspeisestecker außen"
+    },
+    {
+     "op": "leitung",
+     "item": "elektrik.nym5x25",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Länge wie verlegt plus 10 %; 5x2,5 mm² gilt bis 16 A, bei 32 A 5x6 mm²"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.verteiler_ap",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein kleiner Unterverteiler neben dem vollen Verteiler"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.hauptschalter",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Trennstelle im Unterverteiler"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.nym5x6",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Verbindung zum Hauptverteiler, angenommen etwa 3 m"
+    }
+   ],
+   "no_item": {
+    "kreise": "Kleinmaterial (Aderleitung, Klemmen), pauschal"
+   }
+  },
+  "elektrik.wechselrichter": {
+   "lines": [
+    {
+     "op": "geraet",
+     "item": "elektrik.wr_string",
+     "per": 1,
+     "only": {
+      "wr_typ": [
+       "string"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Wechselrichter"
+    },
+    {
+     "op": "geraet",
+     "item": "elektrik.wr_hybrid",
+     "per": 1,
+     "only": {
+      "wr_typ": [
+       "hybrid"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Hybrid-Wechselrichter"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.wr_string",
+     "per": 1,
+     "only": {
+      "wr_liefern": [
+       "False"
+      ],
+      "wr_typ": [
+       "string"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das Gerät stellt der Kunde bei"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.wr_hybrid",
+     "per": 1,
+     "only": {
+      "wr_liefern": [
+       "False"
+      ],
+      "wr_typ": [
+       "hybrid"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das Gerät stellt der Kunde bei"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.mc4",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Neue Stecker je Strang, wenn die alten nicht zum Gerät passen; angenommen 2 Stränge"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.duebel8",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Vier Befestigungspunkte für die Wandhalterung"
+    }
+   ]
+  },
+  "elektrik.pv_anschluss": {
+   "lines": [
+    {
+     "op": "absicherung",
+     "item": "elektrik.ls3",
+     "per": 1,
+     "only": {
+      "pa_kwp": [
+       "bis_10"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein 3-poliger LS für den Wechselrichter"
+    },
+    {
+     "op": "absicherung",
+     "item": "elektrik.ls3_gross",
+     "per": 1,
+     "only": {
+      "pa_kwp": [
+       "10_30"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein 3-poliger LS für den Wechselrichter"
+    },
+    {
+     "op": "absicherung",
+     "item": "elektrik.fi4",
+     "per": 1,
+     "only": {
+      "pa_kwp": [
+       "bis_10"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein FI, wenn der Hersteller einen verlangt"
+    },
+    {
+     "op": "absicherung",
+     "item": "elektrik.fi4_gross",
+     "per": 1,
+     "only": {
+      "pa_kwp": [
+       "10_30"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein FI, wenn der Hersteller einen verlangt"
+    },
+    {
+     "op": "leitung",
+     "item": "elektrik.nym5x25",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "pa_kwp": [
+       "bis_10"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Länge wie verlegt plus 10 %; bis 10 kWp (rund 15 A je Phase) reicht 5x2,5 mm² auf kurzen Wegen"
+    },
+    {
+     "op": "leitung",
+     "item": "elektrik.nym5x6",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "pa_kwp": [
+       "10_30"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Länge wie verlegt plus 10 %; ab etwa 20 kWp nach Berechnung 5x10 mm² oder mehr"
+    },
+    {
+     "op": "wechselrichter",
+     "item": "elektrik.duebel8",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Vier Befestigungspunkte für die Wandhalterung"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.verteiler_ap",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein kleiner Unterverteiler neben dem vollen Verteiler"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.hauptschalter",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Trennstelle im Unterverteiler"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.nym5x6",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Verbindung zum Hauptverteiler, angenommen etwa 3 m"
+    },
+    {
+     "op": "uess",
+     "item": "elektrik.uess",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombiableiter je Verteiler bzw. Zählerplatz"
+    },
+    {
+     "op": "steuerbox",
+     "item": "elektrik.steuergeraet",
+     "per": 1,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Das Gerät gibt der Netzbetreiber vor; es ist nicht im Preis"
+    }
+   ]
+  },
+  "elektrik.notlicht_pruefung": {
+   "lines": [
+    {
+     "op": "akku",
+     "item": "elektrik.akku",
+     "per": 1,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Ein Akku je Leuchte, die den Dauertest nicht besteht"
+    }
+   ]
+  },
+  "elektrik.wlan": {
+   "lines": [
+    {
+     "op": "leitung",
+     "item": "elektrik.cat7",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Länge wie verlegt, 10 % für Verschnitt und Anschlussenden"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.accesspoint",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Access-Points stellt der Kunde bei"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.patchkabel",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein kurzes Patchkabel je Access-Point"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.feldstecker",
+     "per": 2,
+     "only": {
+      "ap_leitung": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Neue Leitung an beiden Enden mit Stecker abschließen"
+    },
+    {
+     "op": "schrank",
+     "item": "elektrik.netzwerkschrank",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein kleiner Wandschrank"
+    },
+    {
+     "op": "schrank",
+     "item": "elektrik.patchfeld10",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Patchfeld im Schrank"
+    }
+   ]
+  },
+  "elektrik.treppenhauslicht": {
+   "lines": [
+    {
+     "op": "montage",
+     "item": "elektrik.duebel8",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Zwei Befestigungspunkte je Leuchte"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.klemme",
+     "per": 3,
+     "basis": "rechnung",
+     "why": "L, N und PE je Leuchte klemmen"
+    },
+    {
+     "op": "leuchte",
+     "item": "elektrik.led_leuchte",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine LED-Leuchte je Stelle"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.led_leuchte",
+     "per": 1,
+     "only": {
+      "sh_liefern": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Leuchten stellt der Kunde bei"
+    },
+    {
+     "op": "automat",
+     "item": "elektrik.treppenlicht",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Automat im Verteiler"
+    },
+    {
+     "op": "sensor",
+     "item": "elektrik.bwm_ap",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Bewegungsmelder je Leuchte"
+    }
+   ]
+  },
+  "elektrik.pv_check": {
+   "none": "Reine Prüf- und Messleistung"
+  },
+  "elektrik.geraete_zuleitung": {
+   "lines": [
+    {
+     "op": "absicherung",
+     "item": "elektrik.ls1",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein LS für den neuen Stromkreis; bei 400-V-Gerät 3-polig"
+    },
+    {
+     "op": "fi",
+     "item": "elektrik.fi2",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein FI 30 mA für den neuen Stromkreis; bei 400 V 4-polig"
+    },
+    {
+     "op": "verschliessen",
+     "item": "elektrik.haftputz",
+     "per": 0.75,
+     "basis": "schaetzung",
+     "why": "Haftputz laut Datenblatt 9,2 kg/m² je 10 mm = 0,92 kg je Liter; Schlitz ca. 3x3 cm mit Leitung rund 0,8 l je lfm"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nym3x25",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Länge wie verlegt plus 10 %; bei 400-V-Gerät 5-adrig nach Herstellerangabe"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nagelschelle",
+     "per": 2,
+     "only": {
+      "gz_verlegung": [
+       "unterputz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Befestigung im Schlitz etwa alle 50 cm"
+    },
+    {
+     "op": "kanal",
+     "item": "elektrik.kabelkanal",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Kanal in der verlegten Länge, 10 % Verschnitt"
+    },
+    {
+     "op": "kanal",
+     "item": "elektrik.nageldübel",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Kanal etwa alle 50 cm befestigen"
+    },
+    {
+     "op": "durchfuehrung",
+     "item": "elektrik.dichtstoff",
+     "per": 0.25,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Bohrung um die Leitung abdichten; eine Kartusche reicht für mehrere Durchführungen"
+    },
+    {
+     "op": "anschluss",
+     "item": "elektrik.geraeteanschluss",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Anschlussdose am Gerät"
+    }
+   ]
+  },
+  "elektrik.raum_neu_verkabeln": {
+   "lines": [
+    {
+     "op": "verschliessen",
+     "item": "elektrik.haftputz",
+     "per": 0.75,
+     "basis": "schaetzung",
+     "why": "Haftputz laut Datenblatt 9,2 kg/m² je 10 mm = 0,92 kg je Liter; Schlitz ca. 3x3 cm mit Leitung rund 0,8 l je lfm"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nym3x25",
+     "per": 0.6,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Etwa 60 % der Länge für die Steckdosen"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nym3x15",
+     "per": 0.4,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Etwa 40 % der Länge für Licht und Schalter"
+    },
+    {
+     "op": "kabel",
+     "item": "elektrik.nagelschelle",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Befestigung im Schlitz etwa alle 50 cm"
+    },
+    {
+     "op": "dosen",
+     "item": "elektrik.geraetedose",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Gerätedose je Stelle"
+    },
+    {
+     "op": "dosen",
+     "item": "elektrik.steckdose",
+     "per": 0.6,
+     "basis": "schaetzung",
+     "why": "Etwa 3 von 5 Stellen sind Steckdosen"
+    },
+    {
+     "op": "dosen",
+     "item": "elektrik.schalter",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Etwa 1 von 5 Stellen ist ein Schalter; der Rest sind Auslässe"
+    },
+    {
+     "op": "stromkreis",
+     "item": "elektrik.ls1",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein LS für den Raum"
+    }
+   ]
+  },
+  "elektrik.blitzschutz": {
+   "lines": [
+    {
+     "op": "fangeinrichtung",
+     "item": "elektrik.runddraht",
+     "per": 60,
+     "basis": "schaetzung",
+     "why": "First 12 m, 4 Ableitungen zu 8 m, Verbindungen an Traufe und Ortgang 16 m"
+    },
+    {
+     "op": "fangeinrichtung",
+     "item": "elektrik.dachhalter",
+     "per": 30,
+     "basis": "schaetzung",
+     "why": "Ein Halter je Meter Leitung auf dem Dach"
+    },
+    {
+     "op": "fangeinrichtung",
+     "item": "elektrik.wandhalter",
+     "per": 32,
+     "basis": "schaetzung",
+     "why": "Ein Halter je Meter Ableitung"
+    },
+    {
+     "op": "fangeinrichtung",
+     "item": "elektrik.bs_klemme",
+     "per": 12,
+     "basis": "schaetzung",
+     "why": "Kreuzungen, Rinnen- und Blechanschlüsse"
+    },
+    {
+     "op": "fangeinrichtung",
+     "item": "elektrik.trennstelle",
+     "per": 4,
+     "basis": "rechnung",
+     "why": "Eine Messstelle je Ableitung"
+    },
+    {
+     "op": "fangeinrichtung",
+     "item": "elektrik.fangstange",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Eine Fangstange am Kamin"
+    },
+    {
+     "op": "erdung",
+     "item": "elektrik.erder",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "Je Ableitung ein Tiefenerder mit zwei Stäben zu 1,5 m"
+    },
+    {
+     "op": "erdung",
+     "item": "elektrik.schlagspitze",
+     "per": 4,
+     "basis": "rechnung",
+     "why": "Eine Spitze je Erder"
+    },
+    {
+     "op": "erdung",
+     "item": "elektrik.erderschelle",
+     "per": 4,
+     "basis": "rechnung",
+     "why": "Eine Anschlussschelle je Erder"
+    },
+    {
+     "op": "erdung",
+     "item": "elektrik.erdeinfuehrung",
+     "per": 4,
+     "basis": "rechnung",
+     "why": "Eine Erdeinführungsstange je Ableitung"
+    },
+    {
+     "op": "innen",
+     "item": "elektrik.uess",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombiableiter je Verteiler bzw. Zählerplatz"
+    },
+    {
+     "op": "innen",
+     "item": "elektrik.pa_schiene",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Potentialausgleichsschiene"
+    },
+    {
+     "op": "innen",
+     "item": "elektrik.erdltg16",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Verbindung Erdungsanlage zur Schiene, angenommen 10 m"
+    }
+   ]
+  },
+  "elektrik.blitzschutz_pruefung": {
+   "none": "Reine Prüf- und Messleistung"
+  },
+  "elektrik.videoueberwachung": {
+   "lines": [
+    {
+     "op": "durchfuehrung",
+     "item": "elektrik.dichtstoff",
+     "per": 0.25,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Bohrung um die Leitung abdichten; eine Kartusche reicht für mehrere Durchführungen"
+    },
+    {
+     "op": "leitung",
+     "item": "elektrik.cat7",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Länge wie verlegt, 10 % für Verschnitt und Anschlussenden"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.feldstecker",
+     "per": 2,
+     "only": {
+      "vu_wlan": [
+       "False"
+      ]
+     },
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Jede Kameraleitung an beiden Enden mit Stecker abschließen; nicht im Leitungspreis"
+    },
+    {
+     "op": "kamera",
+     "item": "elektrik.kamera_aussen",
+     "per": 1,
+     "only": {
+      "vu_ort": [
+       "aussen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Kamera je Stelle"
+    },
+    {
+     "op": "kamera",
+     "item": "elektrik.kamera_innen",
+     "per": 1,
+     "only": {
+      "vu_ort": [
+       "innen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Kamera je Stelle"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.kamera_aussen",
+     "per": 1,
+     "only": {
+      "vu_liefern": [
+       "False"
+      ],
+      "vu_ort": [
+       "aussen"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Kameras stellt der Kunde bei"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.kamera_innen",
+     "per": 1,
+     "only": {
+      "vu_liefern": [
+       "False"
+      ],
+      "vu_ort": [
+       "innen"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Kameras stellt der Kunde bei"
+    },
+    {
+     "op": "einrichtung",
+     "item": "elektrik.rekorder",
+     "per": 1,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Rekorder bzw. PoE-Switch sind nicht im Preis"
+    }
+   ]
+  },
+  "elektrik.alarmanlage": {
+   "lines": [
+    {
+     "op": "zentrale",
+     "item": "elektrik.alarm_funk",
+     "per": 1,
+     "only": {
+      "al_system": [
+       "funk"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Zentrale"
+    },
+    {
+     "op": "zentrale",
+     "item": "elektrik.alarm_draht",
+     "per": 1,
+     "only": {
+      "al_system": [
+       "kabel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Zentrale"
+    },
+    {
+     "op": "melder",
+     "item": "elektrik.oeffnungsmelder",
+     "per": 0.65,
+     "basis": "schaetzung",
+     "why": "Etwa zwei Drittel der Melder sind Kontakte an Türen und Fenstern"
+    },
+    {
+     "op": "melder",
+     "item": "elektrik.pir",
+     "per": 0.33,
+     "basis": "schaetzung",
+     "why": "Etwa ein Drittel sind Bewegungsmelder"
+    },
+    {
+     "op": "verkabelung",
+     "item": "elektrik.alarmltg",
+     "per": 12,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Von der Zentrale zu jedem Melder, angenommen 12 m"
+    },
+    {
+     "op": "sirene",
+     "item": "elektrik.innensirene",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Innensirene"
+    },
+    {
+     "op": "aussensirene",
+     "item": "elektrik.aussensirene",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Außensirene"
+    }
+   ]
+  },
+  "elektrik.sat_anlage": {
+   "lines": [
+    {
+     "op": "halter",
+     "item": "elektrik.sat_halter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Halter; am Dach mit passender Dachabdeckung"
+    },
+    {
+     "op": "schuessel",
+     "item": "elektrik.sat_spiegel",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Spiegel"
+    },
+    {
+     "op": "schuessel",
+     "item": "elektrik.lnb_quad",
+     "per": 1,
+     "only": {
+      "sat_teilnehmer": [
+       "bis_4"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Quad-LNB für bis zu 4 Anschlüsse"
+    },
+    {
+     "op": "schuessel",
+     "item": "elektrik.lnb_quattro",
+     "per": 1,
+     "only": {
+      "sat_teilnehmer": [
+       "mehr"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Mit Multischalter ein Quattro-LNB"
+    },
+    {
+     "op": "schuessel",
+     "item": "elektrik.f_stecker",
+     "per": 8,
+     "basis": "rechnung",
+     "why": "4 Leitungen mit je zwei Steckern"
+    },
+    {
+     "op": "koax",
+     "item": "elektrik.koax",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Gesamtlänge plus 10 %"
+    },
+    {
+     "op": "erdung",
+     "item": "elektrik.erdltg16",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Vom Mast zur Haupterdungsschiene, angenommen 10 m"
+    },
+    {
+     "op": "erdung",
+     "item": "elektrik.erdungsblock",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Schirme der Koaxleitungen in den Potentialausgleich"
+    },
+    {
+     "op": "multischalter",
+     "item": "elektrik.multischalter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Multischalter"
+    }
+   ]
+  },
+  "elektrik.neubau_haus": {
+   "lines": [
+    {
+     "op": "rohbau",
+     "item": "elektrik.wellrohr",
+     "per": 1.5,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Leerrohre in Decken und für Daten: Richtwert 1,5 m je m² Wohnfläche"
+    },
+    {
+     "op": "rohbau",
+     "item": "elektrik.geraetedose",
+     "per": 0.9,
+     "factor": {
+      "nb_ausstattung": {
+       "basic": 0.85,
+       "premium": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 135 Dosen bei 150 m² in Standardausstattung"
+    },
+    {
+     "op": "rohbau",
+     "item": "elektrik.haftputz",
+     "per": 1.0,
+     "basis": "schaetzung",
+     "why": "Dosen setzen und Schlitze schließen: rund 1 kg je m² Wohnfläche"
+    },
+    {
+     "op": "leitungen",
+     "item": "elektrik.nym3x15",
+     "per": 3.5,
+     "waste": 0.1,
+     "factor": {
+      "nb_ausstattung": {
+       "basic": 0.85,
+       "premium": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Licht- und Schalterleitungen: Richtwert 3,5 m je m² Wohnfläche"
+    },
+    {
+     "op": "leitungen",
+     "item": "elektrik.nym3x25",
+     "per": 3.5,
+     "waste": 0.1,
+     "factor": {
+      "nb_ausstattung": {
+       "basic": 0.85,
+       "premium": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Steckdosenkreise: Richtwert 3,5 m je m² Wohnfläche"
+    },
+    {
+     "op": "leitungen",
+     "item": "elektrik.nym5x25",
+     "per": 0.5,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Herd, Keller, Garage und Technik: rund 75 m bei 150 m²"
+    },
+    {
+     "op": "leitungen",
+     "item": "elektrik.cat7",
+     "per": 0.6,
+     "waste": 0.1,
+     "factor": {
+      "nb_ausstattung": {
+       "basic": 0.85,
+       "premium": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 6 Netzwerkdosen zu je 15 m bei 150 m²"
+    },
+    {
+     "op": "verteiler",
+     "item": "elektrik.verteiler_4r",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Ein Stromkreisverteiler"
+    },
+    {
+     "op": "verteiler",
+     "item": "elektrik.fi4",
+     "per": 3,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Stromkreise auf drei FI-Schutzschalter aufteilen"
+    },
+    {
+     "op": "verteiler",
+     "item": "elektrik.phasenschiene",
+     "per": 4,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Eine Phasenschiene je Reihe"
+    },
+    {
+     "op": "verteiler",
+     "item": "elektrik.ls1",
+     "per": 0.16,
+     "factor": {
+      "nb_ausstattung": {
+       "basic": 0.85,
+       "premium": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 24 Stromkreise bei 150 m²"
+    },
+    {
+     "op": "verteiler",
+     "item": "elektrik.ls3",
+     "per": 1,
+     "qty_from": "once",
+     "supply": "betrieb",
+     "basis": "rechnung",
+     "why": "Ein 3-poliger LS für den Herdstromkreis"
+    },
+    {
+     "op": "uess",
+     "item": "elektrik.uess",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombiableiter je Verteiler bzw. Zählerplatz"
+    },
+    {
+     "op": "geraete",
+     "item": "elektrik.steckdose",
+     "per": 0.5,
+     "factor": {
+      "nb_ausstattung": {
+       "basic": 0.8,
+       "premium": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 75 Steckdosen bei 150 m² in Standardausstattung"
+    },
+    {
+     "op": "geraete",
+     "item": "elektrik.schalter",
+     "per": 0.15,
+     "factor": {
+      "nb_ausstattung": {
+       "basic": 0.85,
+       "premium": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 22 Schalter bei 150 m²"
+    },
+    {
+     "op": "geraete",
+     "item": "elektrik.netzwerkdose",
+     "per": 0.04,
+     "factor": {
+      "nb_ausstattung": {
+       "basic": 0.85,
+       "premium": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 6 Netzwerkdosen bei 150 m²"
+    },
+    {
+     "op": "geraete",
+     "item": "elektrik.herddose",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Eine Herdanschlussdose"
+    },
+    {
+     "op": "wallbox_vorbereitung",
+     "item": "elektrik.nym5x6",
+     "per": 15,
+     "basis": "schaetzung",
+     "why": "Vom Verteiler zum Stellplatz, angenommen 15 m"
+    },
+    {
+     "op": "wallbox_vorbereitung",
+     "item": "elektrik.wellrohr_uv",
+     "per": 15,
+     "basis": "schaetzung",
+     "why": "Leerrohr auf demselben Weg, angenommen 15 m"
+    }
+   ]
+  },
+  "elektrik.nachtspeicher_demontage": {
+   "lines": [
+    {
+     "op": "schutz",
+     "item": "elektrik.schutzanzug",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Einweganzug je Gerät und Arbeitsgang"
+    },
+    {
+     "op": "schutz",
+     "item": "elektrik.ffp3",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Eine Maske je Gerät und Arbeitsgang"
+    },
+    {
+     "op": "schutz",
+     "item": "elektrik.pe_folie",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Jedes Gerät staubdicht in Folie einschlagen, etwa 6 m²"
+    }
+   ],
+   "no_item": {
+    "abtransport": "Transportkosten, kein Einkauf",
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   }
+  },
+  "elektrik.infrarotheizung": {
+   "lines": [
+    {
+     "op": "montage",
+     "item": "elektrik.ir_wand",
+     "per": 1,
+     "only": {
+      "ir_geraet": [
+       "bauseits"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Heizpaneele stellt der Kunde bei"
+    },
+    {
+     "op": "montage",
+     "item": "elektrik.duebel8",
+     "per": 4,
+     "basis": "rechnung",
+     "why": "Vier Befestigungspunkte je Paneel"
+    },
+    {
+     "op": "festanschluss",
+     "item": "elektrik.geraeteanschluss",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Anschlussdose je Paneel"
+    },
+    {
+     "op": "paneel",
+     "item": "elektrik.ir_wand",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Paneel je Stelle"
+    },
+    {
+     "op": "paneel_decke",
+     "item": "elektrik.ir_decke",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Deckenpaneel je Stelle"
+    },
+    {
+     "op": "paneel_spiegel",
+     "item": "elektrik.ir_spiegel",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Spiegelheizung je Stelle"
+    }
+   ]
+  },
+  "elektrik.ueberspannungsschutz": {
+   "lines": [
+    {
+     "op": "uess",
+     "item": "elektrik.uess",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombiableiter je Verteiler bzw. Zählerplatz"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.verteiler_ap",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein kleiner Unterverteiler neben dem vollen Verteiler"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.hauptschalter",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Trennstelle im Unterverteiler"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "elektrik.nym5x6",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Verbindung zum Hauptverteiler, angenommen etwa 3 m"
+    }
+   ]
+  },
+  "elektrik.rauchmelder_wartung": {
+   "lines": [
+    {
+     "op": "tausch",
+     "item": "elektrik.rwm",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein neuer Melder je getauschtem Gerät"
+    }
+   ]
+  },
+  "elektrik.balkonkraftwerk": {
+   "lines": [
+    {
+     "op": "durchfuehrung",
+     "item": "elektrik.dichtstoff",
+     "per": 0.25,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Bohrung um die Leitung abdichten; eine Kartusche reicht für mehrere Durchführungen"
+    },
+    {
+     "op": "leitung",
+     "item": "elektrik.nym3x25",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Länge wie verlegt, 10 % für Verschnitt und Anschlussenden"
+    },
+    {
+     "op": "dose",
+     "item": "elektrik.einspeisedose",
+     "per": 1,
+     "only": {
+      "bk_stecker": [
+       "wieland"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Einspeisesteckdose"
+    },
+    {
+     "op": "dose",
+     "item": "elektrik.steckdose_ip44",
+     "per": 1,
+     "only": {
+      "bk_stecker": [
+       "schuko"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Außensteckdose"
+    },
+    {
+     "op": "dose",
+     "item": "elektrik.abzweig_ip65",
+     "per": 1,
+     "only": {
+      "bk_stecker": [
+       "fest"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Anschlussdose für den Festanschluss"
+    },
+    {
+     "op": "fi",
+     "item": "elektrik.fi2",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein FI 30 mA für den Stromkreis"
+    },
+    {
+     "op": "absicherung",
+     "item": "elektrik.ls1",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein eigener LS für den Festanschluss"
+    },
+    {
+     "op": "module",
+     "item": "elektrik.bkw",
+     "per": 1,
+     "qty_from": "once",
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das Balkonkraftwerk gehört nicht zum Angebot; der Kunde stellt es bei"
+    }
+   ]
+  }
+ }
+}

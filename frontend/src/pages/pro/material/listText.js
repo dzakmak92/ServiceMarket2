@@ -1,10 +1,13 @@
 /* The calculated material list as figures and as plain text. */
 
+/** The catalogue writes m2 and m3; a reader gets m² and m³. */
+export const unitText = (u) => ({ m2: 'm²', m3: 'm³' }[u] || u);
+
 /** "2 × 15 kg Eimer + 1 × 5 kg Eimer"; without packs the amount itself. */
 export function packText(row, num) {
-  if (!row.packs?.length) return `${num(row.amount)} ${row.unit}`;
+  if (!row.packs?.length) return `${num(row.amount)} ${unitText(row.unit)}`;
   return row.packs.map((p) => (p.size === 1 && row.unit === 'Stk'
-    ? `${p.count} × ${p.label}` : `${p.count} × ${num(p.size)} ${row.unit} ${p.label}`)).join(' + ');
+    ? `${p.count} × ${p.label}` : `${p.count} × ${num(p.size)} ${unitText(row.unit)} ${p.label}`)).join(' + ');
 }
 
 /** The rows by who gets them, in buying order, empty groups left out. */

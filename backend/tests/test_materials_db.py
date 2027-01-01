@@ -48,6 +48,9 @@ def main() -> int:
         check(len(a.get(url).json()["materials"]) == len(rows), "the list did not grow")
         check(all(x["added"] for x in a.get(f"{url}/calculated").json()["lines"]
                   if x["supply"] != "kunde"), "the rows are marked as there")
+        pl = a.get(f"/api/jobs/{job}/overview").json()["pl"]
+        check(pl["materials_planned_eur"] > 0 and pl["materials_actual_eur"] == 0,
+              "a list to buy is not money spent")
         one = a.post(f"{url}/calculated", json={"ids": ["betrieb:nothing"]}).json()
         check(one == {"added": 0, "present": 0}, "an unknown id adds nothing")
 

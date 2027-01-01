@@ -750,7 +750,11 @@ async def overview(pro_id: str, job_id: str) -> dict:
     mat = await pg.fetchrow(
         """
         select coalesce(sum(planned_cost * qty), 0) as planned,
-               coalesce(sum(coalesce(actual_cost, planned_cost) * qty), 0) as actual,
+               coalesce(sum(actual_cost * qty), 0) as actual,
+               -- What the job will have cost in material: the price paid, and
+               -- the planned one for what is still to buy. Only the profit
+               -- counts with it; "costs so far" must not.
+               coalesce(sum(coalesce(actual_cost, planned_cost) * qty), 0) as expected,
                -- Counted here as well as summed, so the shut step card on the
                -- chain can say "3 of 5 bought" without mounting the whole
                -- material list to find out.
@@ -835,7 +839,7 @@ async def overview(pro_id: str, job_id: str) -> dict:
     hours = round(int(time["s"] or 0) / 3600, 2)
     revenue = float(inv["invoiced_net"] or 0) or float(quote["net_total"] if quote else 0)
     labour_cost = round(hours * rate, 2)
-    profit = round(revenue - float(mat["actual"] or 0) - labour_cost, 2)
+    profit = round(revenue - float(mat["expected"] or 0) - labour_cost, 2)
     return {
         "job": dict(job) if job else {},
         "customer": dict(customer) if customer else {},

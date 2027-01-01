@@ -597,7 +597,7 @@ function MaterialsTab({ projectId, t }) {
                   </div>
                 </td>
                 <td className="p-2 text-right" data-label={t('pm_material_qty')}>{m.qty} {m.unit}</td>
-                <td className="p-2 text-right" data-label={t('pm_material_planned')}>{fmtEur(m.planned_cost)}</td>
+                <td className="p-2 text-right" data-label={t('pm_material_planned')}>{Number(m.planned_cost) ? fmtEur(m.planned_cost) : '–'}</td>
                 <td className="p-2 text-right" data-label={t('pm_material_actual')}>
                   <input
                     type="text" inputMode="decimal"

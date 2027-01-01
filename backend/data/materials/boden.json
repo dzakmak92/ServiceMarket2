@@ -1,0 +1,2210 @@
+{
+ "trade": "boden",
+ "items": {
+  "boden.leiste": {
+   "name": "Sockelleiste MDF weiß foliert, 58 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.4,
+     "label": "Stange"
+    }
+   ],
+   "search": "Sockelleiste MDF weiß 58 mm 2,4 m"
+  },
+  "boden.leiste_k": {
+   "name": "Sockelleisten (Auswahl des Auftraggebers)",
+   "unit": "lfm",
+   "search": "Sockelleiste"
+  },
+  "boden.montagekleber": {
+   "name": "Montagekleber, Kartusche 290 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Montagekleber Kartusche 290 ml"
+  },
+  "boden.trittschall": {
+   "name": "Trittschalldämmung 2 mm mit Dampfbremse, für Klickböden",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 15,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Trittschalldämmung Laminat 2 mm Dampfbremse 15 m²"
+  },
+  "boden.laminat": {
+   "name": "Laminat, Nutzungsklasse laut Auftrag",
+   "unit": "m2",
+   "search": "Laminat 8 mm"
+  },
+  "boden.laminat_k": {
+   "name": "Laminat (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Laminat"
+  },
+  "boden.vinyl_rolle": {
+   "name": "Vinyl-Bahnenware (CV), laut Auftrag",
+   "unit": "m2",
+   "search": "CV Belag Bahnenware"
+  },
+  "boden.vinyl_lvt": {
+   "name": "Designbelag LVT, laut Auftrag",
+   "unit": "m2",
+   "search": "Designbelag LVT"
+  },
+  "boden.vinyl_spc": {
+   "name": "Rigid-Vinyl SPC mit Klickverbindung, laut Auftrag",
+   "unit": "m2",
+   "search": "Rigid Vinyl SPC Klick"
+  },
+  "boden.vinyl_k": {
+   "name": "Vinyl- oder Designbelag (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Vinylboden"
+  },
+  "boden.vinylkleber": {
+   "name": "Dispersionskleber für Vinyl- und Designbeläge",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 14,
+     "label": "Eimer"
+    },
+    {
+     "size": 6,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Vinylkleber Designbelag 14 kg"
+  },
+  "boden.parkettkleber": {
+   "name": "Parkettkleber elastisch (SMP)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 16,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Parkettkleber elastisch SMP 16 kg"
+  },
+  "boden.parkettkleber_k": {
+   "name": "Parkettkleber elastisch, Kartusche 290 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Parkettkleber Kartusche 290 ml"
+  },
+  "boden.parkett_eiche": {
+   "name": "Parkett Eiche, Art laut Auftrag",
+   "unit": "m2",
+   "search": "Parkett Eiche"
+  },
+  "boden.parkett_nadel": {
+   "name": "Parkett oder Dielen Nadelholz, laut Auftrag",
+   "unit": "m2",
+   "search": "Massivholzdielen Kiefer"
+  },
+  "boden.parkett_k": {
+   "name": "Parkett (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Parkett"
+  },
+  "boden.dielenschraube": {
+   "name": "Dielenschrauben 3,5x45 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 500,
+     "label": "Packung"
+    },
+    {
+     "size": 200,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dielenschrauben 3,5x45"
+  },
+  "boden.parkettlack": {
+   "name": "Parkettlack wasserbasiert, 1-komponentig",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Parkettlack wasserbasiert 5 l"
+  },
+  "boden.parkettgrund": {
+   "name": "Parkettgrundierung wasserbasiert",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Parkettgrundierung wasserbasiert"
+  },
+  "boden.schleifband": {
+   "name": "Schleifband für Parkettschleifmaschine 200x750 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Schleifband 200x750 Parkett"
+  },
+  "boden.fugenkitt": {
+   "name": "Fugenkittlösung für Parkett",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Fugenkittlösung Parkett"
+  },
+  "boden.hartwachsoel": {
+   "name": "Hartwachsöl für Holzböden",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Hartwachsöl Parkett 2,5 l"
+  },
+  "boden.pflegeoel": {
+   "name": "Pflegeöl für geölte Holzböden",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Pflegeöl Parkett 1 l"
+  },
+  "boden.reiniger": {
+   "name": "Intensivreiniger für Holzböden",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Parkett Intensivreiniger 1 l"
+  },
+  "boden.polish": {
+   "name": "Pflegemittel (Polish) für versiegeltes Parkett",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Parkett Polish 1 l"
+  },
+  "boden.teppichkleber": {
+   "name": "Dispersionskleber für Teppichböden",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 14,
+     "label": "Eimer"
+    },
+    {
+     "size": 6,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Teppichkleber 14 kg"
+  },
+  "boden.verlegeband": {
+   "name": "Doppelseitiges Verlegeband 50 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Teppich Verlegeband 50 mm 25 m"
+  },
+  "boden.teppich": {
+   "name": "Teppichboden Bahnenware, laut Auftrag",
+   "unit": "m2",
+   "search": "Teppichboden Meterware"
+  },
+  "boden.teppich_k": {
+   "name": "Teppichboden (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Teppichboden"
+  },
+  "boden.rieselschutz": {
+   "name": "Rieselschutzvlies",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Rieselschutz Vlies 50 m²"
+  },
+  "boden.schuettung": {
+   "name": "Ausgleichsschüttung für Trockenestrich",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Sack"
+    }
+   ],
+   "search": "Ausgleichsschüttung Trockenestrich 50 l"
+  },
+  "boden.rand_mw": {
+   "name": "Randdämmstreifen Mineralwolle 10 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Streifen 1 m"
+    }
+   ],
+   "search": "Randdämmstreifen Mineralwolle 10 mm Trockenestrich"
+  },
+  "boden.rand_pe": {
+   "name": "Randdämmstreifen PE 8x150 mm mit Folienlasche",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Randdämmstreifen 8x150 mm 50 m"
+  },
+  "boden.te_platte": {
+   "name": "Trockenestrich-Element Gipsfaser 20 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Element 1500x500 mm",
+     "gross": 19.15,
+     "shops": 6
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Trockenestrich Element Gipsfaser 20 mm"
+  },
+  "boden.te_platte_d": {
+   "name": "Trockenestrich-Element Gipsfaser 20 mm mit 10 mm Holzfaserdämmung",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Element 1500x500 mm"
+    }
+   ],
+   "search": "Trockenestrich Element 30 mm Holzfaser"
+  },
+  "boden.te_kleber": {
+   "name": "Estrichkleber für Trockenestrich-Elemente",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Estrichkleber Trockenestrich 1 kg"
+  },
+  "boden.te_schraube": {
+   "name": "Estrichschrauben 3,9x19 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1000,
+     "label": "Packung"
+    },
+    {
+     "size": 250,
+     "label": "Packung"
+    }
+   ],
+   "search": "Estrichschrauben 3,9x19"
+  },
+  "boden.fugensp": {
+   "name": "Fugenspachtel für Gipskarton",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack",
+     "gross": 40.99,
+     "shops": 9
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Fugenspachtel Gips 25 kg"
+  },
+  "boden.giessharz": {
+   "name": "Gießharz 2K für Estrichrisse",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Gießharz Estrich Risse 1 kg"
+  },
+  "boden.klammer": {
+   "name": "Estrichklammern (Wellenverbinder)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    },
+    {
+     "size": 20,
+     "label": "Packung"
+    }
+   ],
+   "search": "Estrichklammern Wellenverbinder"
+  },
+  "boden.haftschlaemme": {
+   "name": "Haftbrücke für Estrich (zementär)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Haftbrücke Estrich 25 kg"
+  },
+  "boden.ersatzstab": {
+   "name": "Ersatz-Parkettstäbe passend zum Bestand",
+   "unit": "m2",
+   "search": "Parkettstäbe Eiche"
+  },
+  "boden.hartwachs_set": {
+   "name": "Hartwachs-Reparaturset für Holzböden",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Hartwachs Reparaturset Parkett"
+  },
+  "boden.cm_ampulle": {
+   "name": "Calciumcarbid-Ampullen für CM-Messung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Packung"
+    }
+   ],
+   "search": "CM Ampullen Calciumcarbid 20 Stück"
+  },
+  "boden.kork_klick": {
+   "name": "Kork-Fertigparkett mit Klickverbindung, laut Auftrag",
+   "unit": "m2",
+   "search": "Korkboden Klick"
+  },
+  "boden.kork_kleb": {
+   "name": "Korkfliesen zum Kleben, laut Auftrag",
+   "unit": "m2",
+   "search": "Korkfliesen Klebekork"
+  },
+  "boden.kork_k": {
+   "name": "Korkboden (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Korkboden"
+  },
+  "boden.korkkleber": {
+   "name": "Kontaktkleber für Kork, lösemittelfrei",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Korkkleber Kontaktkleber 5 kg"
+  },
+  "boden.ep_grund": {
+   "name": "Epoxidharz-Grundierung 2K",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Gebinde"
+    },
+    {
+     "size": 1,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Epoxidharz Grundierung 2K 5 kg"
+  },
+  "boden.quarzsand": {
+   "name": "Quarzsand 0,3-0,8 mm, feuergetrocknet",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Quarzsand 0,3-0,8 mm 25 kg"
+  },
+  "boden.marmorkies": {
+   "name": "Marmorkies 2-4 mm für Steinteppich",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Marmorkies 2-4 mm Steinteppich 25 kg"
+  },
+  "boden.binder_ep": {
+   "name": "Steinteppich-Bindemittel Epoxidharz 2K (innen)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1.5,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Steinteppich Bindemittel Epoxidharz"
+  },
+  "boden.binder_pu": {
+   "name": "Steinteppich-Bindemittel Polyurethan, UV-beständig (außen)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1.25,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Steinteppich Bindemittel PU außen"
+  },
+  "boden.porenfueller": {
+   "name": "Porenfüller für Steinteppich (Gel)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Gebinde"
+    },
+    {
+     "size": 1,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Steinteppich Porenfüller"
+  },
+  "boden.st_profil": {
+   "name": "Abschlussprofil Alu für Steinteppich",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Steinteppich Abschlussprofil Alu 2,5 m"
+  },
+  "boden.stufenwinkel": {
+   "name": "Treppenkantenprofil Alu, 1 m",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Treppenkantenprofil Alu 1 m"
+  },
+  "boden.eps_des": {
+   "name": "Trittschalldämmplatte EPS DES 30 mm",
+   "unit": "m2",
+   "search": "Trittschalldämmung EPS DES 30 mm"
+  },
+  "boden.eps_deo": {
+   "name": "Wärmedämmplatte EPS 035 DEO 60 mm",
+   "unit": "m2",
+   "search": "EPS DEO 035 60 mm"
+  },
+  "boden.fliessestrich": {
+   "name": "Calciumsulfat-Fließestrich, Sackware",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Fließestrich Calciumsulfat 25 kg"
+  },
+  "boden.heizzusatz": {
+   "name": "Estrichzusatzmittel für Heizestrich",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Estrichzusatzmittel Heizestrich"
+  },
+  "boden.beschleuniger": {
+   "name": "Estrichbeschleuniger (Zusatzmittel für frühe Belegreife)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Estrich Schnellzusatz Beschleuniger"
+  },
+  "boden.estrichgitter": {
+   "name": "Estrichgitter verzinkt 50x50x2 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Matte 2x1 m"
+    }
+   ],
+   "search": "Estrichgitter 50x50x2 mm"
+  },
+  "boden.renostufe": {
+   "name": "Renovierungsstufe mit Setzstufenblende (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Renovierungsstufe Treppe Laminat"
+  },
+  "boden.massivstufe": {
+   "name": "Massivholz-Aufsatzstufe Eiche mit Setzstufe (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Aufsatzstufe Eiche massiv"
+  },
+  "boden.lino": {
+   "name": "Linoleum Bahnenware 2,5 mm, laut Auftrag",
+   "unit": "m2",
+   "search": "Linoleum Bahnenware 2,5 mm"
+  },
+  "boden.lino_klick": {
+   "name": "Linoleum-Klickpaneele, laut Auftrag",
+   "unit": "m2",
+   "search": "Linoleum Klick"
+  },
+  "boden.lino_k": {
+   "name": "Linoleum (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Linoleum"
+  },
+  "boden.linokleber": {
+   "name": "Dispersionskleber für Linoleum",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 14,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Linoleumkleber 14 kg"
+  },
+  "boden.schmelzdraht": {
+   "name": "Linoleum-Schmelzdraht 4 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Linoleum Schmelzdraht 4 mm"
+  },
+  "boden.tiefgrund": {
+   "name": "Tiefengrund",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister",
+     "gross": 19.97,
+     "shops": 17
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Tiefengrund LF 10 l"
+  },
+  "boden.haftgrund": {
+   "name": "Haftgrund für nicht saugende Untergründe (Quarzgrund)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 1,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Haftgrund Quarz Fliese auf Fliese 5 kg"
+  },
+  "boden.ausgleich": {
+   "name": "Bodenausgleichsmasse, selbstverlaufend, 1-40 mm",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Sack"
+    }
+   ],
+   "search": "Bodenausgleichsmasse selbstverlaufend 20 kg"
+  },
+  "boden.profil_ueb": {
+   "name": "Übergangsprofil Alu eloxiert, 1 m",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Übergangsprofil Alu 1 m"
+  },
+  "boden.schnellestrich": {
+   "name": "Schnellestrich-Fertigmörtel",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Schnellestrich 25 kg"
+  },
+  "boden.weisslack": {
+   "name": "Weißlack seidenmatt, Acryl",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    },
+    {
+     "size": 0.375,
+     "label": "Dose"
+    }
+   ],
+   "search": "Weißlack seidenmatt Acryl 0,75 l"
+  },
+  "boden.pefolie": {
+   "name": "PE-Baufolie 0,2 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Rolle 4x25 m"
+    }
+   ],
+   "search": "PE Baufolie 0,2 mm 4x25 m"
+  },
+  "boden.estrichbeton": {
+   "name": "Estrichbeton C25, Sackware",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Sack",
+     "gross": 6.54,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Estrichbeton 40 kg"
+  },
+  "boden.acryl": {
+   "name": "Acryl, überstreichbar",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 4.89,
+     "shops": 13
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Acryl Dichtstoff überstreichbar 310 ml"
+  },
+  "boden.vinylunterlage": {
+   "name": "Unterlage für Klick-Vinyl 1,5 mm, druckstabil",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Unterlage Klick Vinyl 1,5 mm 10 m²"
+  }
+ },
+ "jobs": {
+  "boden.belag_entfernen": {
+   "none": "Kein Material: Altbelag wird gebündelt abgefahren; Schleifmittel sind Maschinenverschleiß"
+  },
+  "boden.ausgleich": {
+   "lines": [
+    {
+     "op": "grundierung",
+     "item": "boden.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "untergrund": [
+       "estrich_neu",
+       "estrich_alt",
+       "unbekannt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "saugender Estrich: 150-200 ml/m² je Auftrag"
+    },
+    {
+     "op": "grundierung",
+     "item": "boden.haftgrund",
+     "per": 0.15,
+     "only": {
+      "untergrund": [
+       "fliesen_bestand",
+       "holzdielen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Haftbrücke auf Fliesen und Holz, ca. 150 g/m²"
+    },
+    {
+     "op": "ausgleichen",
+     "item": "boden.ausgleich",
+     "per": 5.1,
+     "waste": 0.08,
+     "factor": {
+      "hoehe": {
+       "bis_15": 3.3,
+       "ueber_15": 6.7
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://www.hellweg.de/media/8c/e0/28/1761903323/417493_4011361189736_TM.pdf.pdf",
+     "why": "1,7 kg/m² je mm; bis 5 mm im Mittel 3 mm, bis 15 mm 10 mm, darüber 20 mm"
+    },
+    {
+     "op": "ausgleichen",
+     "item": "boden.rand_pe",
+     "per": 1.0,
+     "qty_from": "sqrt:4",
+     "only": {
+      "hoehe": [
+       "bis_15",
+       "ueber_15"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Randstreifen umlaufend, damit die Masse nicht an die Wand bindet"
+    }
+   ]
+  },
+  "boden.laminat": {
+   "lines": [
+    {
+     "op": "unterlage",
+     "item": "boden.trittschall",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² je m², Bahnen gestoßen und verklebt"
+    },
+    {
+     "op": "leisten",
+     "item": "boden.leiste",
+     "per": 1.0,
+     "waste": 0.08,
+     "basis": "rechnung",
+     "why": "1 lfm je lfm Wand, Gehrungen und Reststücke aus 2,4-m-Stangen"
+    },
+    {
+     "op": "leisten",
+     "item": "boden.montagekleber",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Leisten geklebt: eine Kartusche reicht für ca. 10 lfm"
+    },
+    {
+     "op": "belag",
+     "item": "boden.laminat",
+     "per": 1.0,
+     "waste": 0.08,
+     "factor": {
+      "verlegeart": {
+       "diagonal": 1.08,
+       "muster": 1.12
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt; diagonal und Muster mehr"
+    },
+    {
+     "op": "verlegen",
+     "item": "boden.laminat_k",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "factor": {
+      "verlegeart": {
+       "diagonal": 1.08,
+       "muster": 1.12
+      }
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 8 % Verschnitt, diagonal/Muster mehr"
+    },
+    {
+     "op": "profil",
+     "item": "boden.profil_ueb",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Profil je Türdurchgang"
+    }
+   ]
+  },
+  "boden.vinyl": {
+   "lines": [
+    {
+     "op": "spachteln",
+     "item": "boden.ausgleich",
+     "per": 3.4,
+     "waste": 0.05,
+     "basis": "datenblatt",
+     "src": "https://www.hellweg.de/media/8c/e0/28/1761903323/417493_4011361189736_TM.pdf.pdf",
+     "why": "Untergrund 2 mm spachteln: 1,7 kg/m² je mm"
+    },
+    {
+     "op": "spachteln",
+     "item": "boden.haftgrund",
+     "per": 0.15,
+     "only": {
+      "untergrund": [
+       "fliesen_bestand",
+       "holzdielen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Haftbrücke auf Fliesen und Holz, ca. 150 g/m²"
+    },
+    {
+     "op": "spachteln",
+     "item": "boden.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "untergrund": [
+       "unbekannt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "saugender Untergrund: 150-200 ml/m² je Auftrag"
+    },
+    {
+     "op": "kleber",
+     "item": "boden.vinylkleber",
+     "per": 0.3,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "Zahnung A2: ca. 250-350 g/m²"
+    },
+    {
+     "op": "verlegen",
+     "item": "boden.vinylunterlage",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "verlegung": [
+       "klick"
+      ]
+     },
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Klick schwimmend: 1 m² je m²; entfällt bei Belag mit integrierter Unterlage"
+    },
+    {
+     "op": "leisten",
+     "item": "boden.leiste",
+     "per": 1.0,
+     "waste": 0.08,
+     "basis": "rechnung",
+     "why": "1 lfm je lfm Wand, Gehrungen und Reststücke aus 2,4-m-Stangen"
+    },
+    {
+     "op": "leisten",
+     "item": "boden.montagekleber",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Leisten geklebt: eine Kartusche reicht für ca. 10 lfm"
+    },
+    {
+     "op": "belag",
+     "item": "boden.vinyl_rolle",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_qualitaet": [
+       "rolle"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "belag",
+     "item": "boden.vinyl_lvt",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "belag_qualitaet": [
+       "lvt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "belag",
+     "item": "boden.vinyl_spc",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "belag_qualitaet": [
+       "spc"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "verlegen",
+     "item": "boden.vinyl_k",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 8 % Verschnitt"
+    },
+    {
+     "op": "profil",
+     "item": "boden.profil_ueb",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Profil je Türdurchgang"
+    }
+   ]
+  },
+  "boden.parkett": {
+   "lines": [
+    {
+     "op": "spachteln",
+     "item": "boden.ausgleich",
+     "per": 3.4,
+     "waste": 0.05,
+     "basis": "datenblatt",
+     "src": "https://www.hellweg.de/media/8c/e0/28/1761903323/417493_4011361189736_TM.pdf.pdf",
+     "why": "Untergrund 2 mm spachteln: 1,7 kg/m² je mm"
+    },
+    {
+     "op": "spachteln",
+     "item": "boden.haftgrund",
+     "per": 0.15,
+     "only": {
+      "untergrund": [
+       "fliesen_bestand",
+       "holzdielen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Haftbrücke auf Fliesen und Holz, ca. 150 g/m²"
+    },
+    {
+     "op": "spachteln",
+     "item": "boden.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "untergrund": [
+       "estrich_neu",
+       "estrich_alt",
+       "unbekannt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Estrich vor dem Spachteln grundieren: ca. 150-200 ml/m²"
+    },
+    {
+     "op": "verkleben",
+     "item": "boden.parkettkleber",
+     "per": 1.1,
+     "waste": 0.05,
+     "factor": {
+      "parkettart": {
+       "dielen": 1.18
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/Produktdatenblatt%20PARAT%20SMP.pdf",
+     "why": "Zahnung B11: 1000-1200 g/m²; Dielen mit B15 1200-1400 g/m²"
+    },
+    {
+     "op": "schleifen",
+     "item": "boden.parkettlack",
+     "per": 0.3,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "drei Aufträge zu je ca. 100 ml/m²"
+    },
+    {
+     "op": "schleifen",
+     "item": "boden.fugenkitt",
+     "per": 0.05,
+     "basis": "schaetzung",
+     "why": "Fugenkitt mit Schleifstaub: ca. 1 l je 20 m²"
+    },
+    {
+     "op": "leisten",
+     "item": "boden.leiste",
+     "per": 1.0,
+     "waste": 0.08,
+     "basis": "rechnung",
+     "why": "1 lfm je lfm Wand, Gehrungen und Reststücke aus 2,4-m-Stangen"
+    },
+    {
+     "op": "leisten",
+     "item": "boden.montagekleber",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Leisten geklebt: eine Kartusche reicht für ca. 10 lfm"
+    },
+    {
+     "op": "belag",
+     "item": "boden.parkett_eiche",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "belag_qualitaet": [
+       "eiche"
+      ]
+     },
+     "factor": {
+      "verlegeart": {
+       "diagonal": 1.08,
+       "fischgraet": 1.1,
+       "muster": 1.12
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt; Muster mehr"
+    },
+    {
+     "op": "belag",
+     "item": "boden.parkett_nadel",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "belag_qualitaet": [
+       "nadelholz"
+      ]
+     },
+     "factor": {
+      "verlegeart": {
+       "diagonal": 1.08,
+       "fischgraet": 1.1,
+       "muster": 1.12
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt; Muster mehr"
+    },
+    {
+     "item": "boden.parkett_k",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "factor": {
+      "verlegeart": {
+       "diagonal": 1.08,
+       "fischgraet": 1.1,
+       "muster": 1.12
+      }
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 8 % Verschnitt, Muster mehr"
+    },
+    {
+     "op": "klick",
+     "item": "boden.trittschall",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² je m², Bahnen gestoßen und verklebt"
+    },
+    {
+     "op": "nageln",
+     "item": "boden.dielenschraube",
+     "per": 15,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Dielenbreite 14 cm, Lagerabstand 50 cm: eine Schraube je Kreuzung = 14-15 Stück/m²"
+    },
+    {
+     "op": "profil",
+     "item": "boden.profil_ueb",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Profil je Türdurchgang"
+    }
+   ]
+  },
+  "boden.parkett_schleifen": {
+   "lines": [
+    {
+     "op": "vorbereiten",
+     "item": "boden.fugenkitt",
+     "per": 0.05,
+     "basis": "schaetzung",
+     "why": "Fugenkitt mit Schleifstaub: ca. 1 l je 20 m²"
+    },
+    {
+     "op": "grobschliff",
+     "item": "boden.schleifband",
+     "per": 0.2,
+     "factor": {
+      "zustand_belag": {
+       "leicht": 0.6,
+       "lack_alt": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Körnung 36 und 60: je ein Band für ca. 10 m²; alter Lack setzt das Band schneller zu"
+    },
+    {
+     "op": "feinschliff",
+     "item": "boden.schleifband",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Körnung 100/120: ein Band für ca. 10 m²"
+    },
+    {
+     "op": "versiegeln",
+     "item": "boden.parkettlack",
+     "per": 0.3,
+     "waste": 0.08,
+     "basis": "schaetzung",
+     "why": "drei Aufträge zu je ca. 100 ml/m²"
+    },
+    {
+     "op": "oelen",
+     "item": "boden.hartwachsoel",
+     "per": 0.1,
+     "waste": 0.08,
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_HARTOeL_HP_91.pdf",
+     "why": "zwei Aufträge; Datenblatt: 15-25 m² je Liter und Auftrag"
+    }
+   ]
+  },
+  "boden.teppich": {
+   "lines": [
+    {
+     "op": "vorbereiten",
+     "item": "boden.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "verlegung": [
+       "geklebt"
+      ],
+      "untergrund": [
+       "estrich_neu",
+       "estrich_alt",
+       "unbekannt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Untergrund vor dem Kleben grundieren: 150-200 ml/m²"
+    },
+    {
+     "op": "vorbereiten",
+     "item": "boden.haftgrund",
+     "per": 0.15,
+     "only": {
+      "verlegung": [
+       "geklebt"
+      ],
+      "untergrund": [
+       "fliesen_bestand",
+       "holzdielen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fliesen und Holz saugen nicht: Haftbrücke statt Tiefengrund, ca. 150 g/m²"
+    },
+    {
+     "op": "verlegen",
+     "item": "boden.teppichkleber",
+     "per": 0.4,
+     "waste": 0.05,
+     "only": {
+      "verlegung": [
+       "geklebt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Zahnung B1: ca. 350-450 g/m²"
+    },
+    {
+     "op": "verlegen",
+     "item": "boden.verlegeband",
+     "per": 1.3,
+     "qty_from": "sqrt:4",
+     "only": {
+      "verlegung": [
+       "lose"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "lose verlegt: Band am Rand umlaufend und an den Nähten (Umfang aus der Fläche)"
+    },
+    {
+     "op": "leisten",
+     "item": "boden.leiste",
+     "per": 1.0,
+     "waste": 0.08,
+     "basis": "rechnung",
+     "why": "1 lfm je lfm Wand, Gehrungen und Reststücke aus 2,4-m-Stangen"
+    },
+    {
+     "op": "leisten",
+     "item": "boden.montagekleber",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Leisten geklebt: eine Kartusche reicht für ca. 10 lfm"
+    },
+    {
+     "op": "belag",
+     "item": "boden.teppich",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m²; Bahnenware 4 m breit, daher ca. 10 % Verschnitt"
+    },
+    {
+     "op": "verlegen",
+     "item": "boden.teppich_k",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 10 % Verschnitt (Bahnenware)"
+    },
+    {
+     "op": "profil",
+     "item": "boden.profil_ueb",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Profil je Türdurchgang"
+    }
+   ]
+  },
+  "estrich.trocken": {
+   "lines": [
+    {
+     "op": "rieselschutz",
+     "item": "boden.rieselschutz",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m², 10 cm Überlappung"
+    },
+    {
+     "op": "schuettung",
+     "item": "boden.schuettung",
+     "per": 20,
+     "waste": 0.05,
+     "factor": {
+      "te_schuettung": {
+       "bis6": 2.25,
+       "ueber6": 4.0
+      }
+     },
+     "basis": "rechnung",
+     "why": "10 l/m² je cm: bis 3 cm im Mittel 2 cm, bis 6 cm 4,5 cm, darüber 8 cm"
+    },
+    {
+     "op": "randstreifen",
+     "item": "boden.rand_mw",
+     "per": 1.0,
+     "waste": 0.05,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "umlaufend an allen Wänden (Umfang aus der Fläche)"
+    },
+    {
+     "op": "platten",
+     "item": "boden.te_platte",
+     "per": 1.0,
+     "waste": 0.07,
+     "only": {
+      "te_aufbau": [
+       "einfach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt am Rand"
+    },
+    {
+     "op": "platten",
+     "item": "boden.te_platte_d",
+     "per": 1.0,
+     "waste": 0.07,
+     "only": {
+      "te_aufbau": [
+       "daemmung"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt am Rand"
+    },
+    {
+     "op": "platten",
+     "item": "boden.te_kleber",
+     "per": 0.045,
+     "basis": "schaetzung",
+     "why": "zwei Kleberraupen im Stufenfalz: 1 kg reicht für ca. 20-25 m²"
+    },
+    {
+     "op": "platten",
+     "item": "boden.te_schraube",
+     "per": 12,
+     "basis": "schaetzung",
+     "why": "Stufenfalz verschrauben, ca. 11-14 Stück/m²"
+    },
+    {
+     "op": "fugen",
+     "item": "boden.fugensp",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Fugen und Schraubenköpfe: ca. 100 g/m²"
+    }
+   ]
+  },
+  "estrich.sanieren": {
+   "no_item": {
+    "schleifen": "Verschleiß der Diamantschleifteller, kein Einkauf je Auftrag"
+   },
+   "lines": [
+    {
+     "op": "grundieren",
+     "item": "boden.tiefgrund",
+     "per": 0.175,
+     "basis": "schaetzung",
+     "why": "geschliffener Estrich: 150-200 ml/m² je Auftrag"
+    },
+    {
+     "op": "riss",
+     "item": "boden.giessharz",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Riss aufgeweitet und Querschlitze: ca. 200 g/lfm"
+    },
+    {
+     "op": "riss",
+     "item": "boden.klammer",
+     "per": 4,
+     "basis": "rechnung",
+     "why": "eine Klammer alle 25 cm"
+    },
+    {
+     "op": "riss",
+     "item": "boden.quarzsand",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "frisches Harz absanden, ca. 300 g/lfm"
+    },
+    {
+     "op": "hohl",
+     "item": "boden.schnellestrich",
+     "per": 100,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Estrichdicke 5 cm bei ca. 2,0 kg/dm³"
+    },
+    {
+     "op": "hohl",
+     "item": "boden.haftschlaemme",
+     "per": 2.0,
+     "basis": "schaetzung",
+     "why": "Haftbrücke frisch in frisch, ca. 2 kg/m²"
+    }
+   ]
+  },
+  "boden.parkett_reparieren": {
+   "lines": [
+    {
+     "op": "tauschen",
+     "item": "boden.parkettkleber_k",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "eine Kartusche je Stelle (ca. 0,3-0,5 m²)"
+    },
+    {
+     "op": "tauschen",
+     "item": "boden.parkettlack",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Stelle dreimal versiegeln, ca. 0,5 m²"
+    },
+    {
+     "op": "holz",
+     "item": "boden.ersatzstab",
+     "per": 0.5,
+     "waste": 0.2,
+     "basis": "schaetzung",
+     "why": "Annahme: ca. 0,5 m² je Stelle, plus Zuschnitt"
+    },
+    {
+     "op": "tauschen",
+     "item": "boden.ersatzstab",
+     "per": 0.5,
+     "only": {
+      "pr_holz": [
+       "vorhanden"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "schaetzung",
+     "why": "Ersatzstäbe aus dem Bestand des Auftraggebers, ca. 0,5 m² je Stelle"
+    },
+    {
+     "op": "lose",
+     "item": "boden.parkettkleber_k",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "eine Kartusche je Stelle"
+    },
+    {
+     "op": "kratzer",
+     "item": "boden.hartwachs_set",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "ein Set mit mehreren Farbtönen reicht für alle Stellen"
+    }
+   ]
+  },
+  "boden.belegreife": {
+   "lines": [
+    {
+     "op": "messen",
+     "item": "boden.cm_ampulle",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "eine Ampulle je Messung"
+    },
+    {
+     "op": "messen",
+     "item": "boden.schnellestrich",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Entnahmeloch schließen, ca. 1 kg je Messstelle"
+    }
+   ]
+  },
+  "boden.tueren_kuerzen": {
+   "lines": [
+    {
+     "op": "kante",
+     "item": "boden.weisslack",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "Schnittkante ca. 0,04 m², zwei Anstriche; kleinstes Gebinde reicht"
+    }
+   ]
+  },
+  "boden.kork": {
+   "lines": [
+    {
+     "op": "verlegen",
+     "item": "boden.pefolie",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "ko_art": [
+       "klick"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Klick schwimmend: Dampfbremse auf mineralischem Untergrund, 20 cm Überlappung"
+    },
+    {
+     "op": "kleber",
+     "item": "boden.korkkleber",
+     "per": 0.3,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "Kontaktkleber auf Boden und Platte, zusammen ca. 300 g/m²"
+    },
+    {
+     "op": "versiegeln",
+     "item": "boden.parkettlack",
+     "per": 0.2,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "zwei Aufträge zu je ca. 100 ml/m²"
+    },
+    {
+     "op": "leisten",
+     "item": "boden.leiste",
+     "per": 1.0,
+     "waste": 0.08,
+     "basis": "rechnung",
+     "why": "1 lfm je lfm Wand, Gehrungen und Reststücke aus 2,4-m-Stangen"
+    },
+    {
+     "op": "leisten",
+     "item": "boden.montagekleber",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Leisten geklebt: eine Kartusche reicht für ca. 10 lfm"
+    },
+    {
+     "op": "belag",
+     "item": "boden.kork_klick",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "ko_art": [
+       "klick"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "belag",
+     "item": "boden.kork_kleb",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "ko_art": [
+       "geklebt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "verlegen",
+     "item": "boden.kork_k",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 8 % Verschnitt"
+    }
+   ]
+  },
+  "boden.steinteppich": {
+   "lines": [
+    {
+     "op": "fliesen_anschleifen",
+     "item": "boden.ausgleich",
+     "per": 1.7,
+     "basis": "datenblatt",
+     "src": "https://www.hellweg.de/media/8c/e0/28/1761903323/417493_4011361189736_TM.pdf.pdf",
+     "why": "Fliesenfugen füllen und egalisieren, ca. 1 mm: 1,7 kg/m² je mm"
+    },
+    {
+     "op": "grundierung",
+     "item": "boden.ep_grund",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Grundierung ca. 300 g/m²"
+    },
+    {
+     "op": "grundierung",
+     "item": "boden.quarzsand",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Grundierung absanden, ca. 0,5 kg/m²"
+    },
+    {
+     "op": "steinteppich",
+     "item": "boden.marmorkies",
+     "per": 12.5,
+     "waste": 0.05,
+     "factor": {
+      "st_ort": {
+       "aussen": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "25 kg Kies reichen für ca. 2 m² bei 6-8 mm; außen 8-10 mm"
+    },
+    {
+     "op": "steinteppich",
+     "item": "boden.binder_ep",
+     "per": 0.75,
+     "waste": 0.05,
+     "only": {
+      "st_ort": [
+       "innen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Bindemittel ca. 6 % der Kiesmenge"
+    },
+    {
+     "op": "steinteppich",
+     "item": "boden.binder_pu",
+     "per": 0.95,
+     "waste": 0.05,
+     "only": {
+      "st_ort": [
+       "aussen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Bindemittel ca. 6 % der Kiesmenge, außen dickere Schicht"
+    },
+    {
+     "op": "poren",
+     "item": "boden.porenfueller",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Porenfüller ca. 400-600 g/m²"
+    },
+    {
+     "op": "profil",
+     "item": "boden.st_profil",
+     "per": 1.0,
+     "waste": 0.08,
+     "basis": "rechnung",
+     "why": "Profil in der angegebenen Länge"
+    },
+    {
+     "op": "stufe",
+     "item": "boden.marmorkies",
+     "per": 6,
+     "basis": "rechnung",
+     "why": "Tritt 1,0x0,30 m und Setzstufe 1,0x0,18 m = 0,48 m² bei 12,5 kg/m²"
+    },
+    {
+     "op": "stufe",
+     "item": "boden.binder_ep",
+     "per": 0.4,
+     "only": {
+      "st_ort": [
+       "innen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Bindemittel ca. 6 % der Kiesmenge"
+    },
+    {
+     "op": "stufe",
+     "item": "boden.binder_pu",
+     "per": 0.4,
+     "only": {
+      "st_ort": [
+       "aussen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Bindemittel ca. 6 % der Kiesmenge"
+    },
+    {
+     "op": "stufe",
+     "item": "boden.stufenwinkel",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "ein Kantenprofil je Stufe, Annahme 1,0 m Laufbreite"
+    }
+   ]
+  },
+  "boden.treppe_teppich": {
+   "lines": [
+    {
+     "op": "belegen",
+     "item": "boden.teppichkleber",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "Tritt- und Setzstufe ca. 0,5 m² bei 400-500 g/m²"
+    },
+    {
+     "op": "winkel",
+     "item": "boden.stufenwinkel",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Stufenwinkel je Stufe, Annahme 1,0 m Laufbreite"
+    },
+    {
+     "op": "belag",
+     "item": "boden.teppich",
+     "per": 0.5,
+     "waste": 0.15,
+     "factor": {
+      "tt_form": {
+       "gewendelt": 1.2
+      }
+     },
+     "basis": "rechnung",
+     "why": "Stufe 1,0 m breit, Auftritt 28 cm + Setzstufe 18 cm + Zugabe; gewendelt mehr"
+    },
+    {
+     "op": "belegen",
+     "item": "boden.teppich_k",
+     "per": 0.5,
+     "waste": 0.15,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "factor": {
+      "tt_form": {
+       "gewendelt": 1.2
+      }
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: 0,5 m² je Stufe plus 15 % Verschnitt"
+    }
+   ]
+  },
+  "boden.regie": {
+   "none": "Material nach Verbrauch, je Auftrag verschieden"
+  },
+  "estrich.verlegen": {
+   "lines": [
+    {
+     "op": "rand",
+     "item": "boden.rand_pe",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 lfm je lfm Wand"
+    },
+    {
+     "op": "folie",
+     "item": "boden.pefolie",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m², Überlappung und Hochzug am Rand"
+    },
+    {
+     "op": "trittschall",
+     "item": "boden.eps_des",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² je m², dicht gestoßen"
+    },
+    {
+     "op": "waerme",
+     "item": "boden.eps_deo",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² je m², dicht gestoßen"
+    },
+    {
+     "op": "estrich",
+     "item": "boden.estrichbeton",
+     "per": 100,
+     "waste": 0.05,
+     "only": {
+      "es_art": [
+       "zement"
+      ]
+     },
+     "factor": {
+      "es_dicke": {
+       "d6_7": 1.3,
+       "d8_10": 1.8
+      }
+     },
+     "basis": "rechnung",
+     "why": "ca. 20 kg/m² je cm: bis 5 cm = 100 kg; 6,5 cm und 9 cm über Faktor"
+    },
+    {
+     "op": "estrich",
+     "item": "boden.fliessestrich",
+     "per": 85,
+     "waste": 0.05,
+     "only": {
+      "es_art": [
+       "fliess"
+      ]
+     },
+     "factor": {
+      "es_dicke": {
+       "d6_7": 1.3,
+       "d8_10": 1.8
+      }
+     },
+     "basis": "rechnung",
+     "why": "ca. 19 kg/m² je cm bei 4,5 cm Nenndicke; dicker über Faktor"
+    },
+    {
+     "op": "fliessmittel",
+     "item": "boden.heizzusatz",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "ca. 1 % vom Zementgewicht, etwa 0,15 l/m² bei 5-6 cm"
+    },
+    {
+     "op": "schnell",
+     "item": "boden.beschleuniger",
+     "per": 0.25,
+     "factor": {
+      "es_dicke": {
+       "d6_7": 1.3,
+       "d8_10": 1.8
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Zusatzmittel ca. 1,5 % vom Zementgewicht, etwa 0,25 kg/m²"
+    },
+    {
+     "op": "bewehrung",
+     "item": "boden.estrichgitter",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m², eine Masche Überlappung"
+    }
+   ]
+  },
+  "boden.treppe_renovieren": {
+   "lines": [
+    {
+     "op": "grundieren",
+     "item": "boden.parkettgrund",
+     "per": 0.05,
+     "factor": {
+      "tr_form": {
+       "gewendelt": 1.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Tritt- und Setzstufe ca. 0,5 m², ein Auftrag ca. 100 ml/m²"
+    },
+    {
+     "op": "lackieren",
+     "item": "boden.parkettlack",
+     "per": 0.1,
+     "factor": {
+      "tr_form": {
+       "gewendelt": 1.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Tritt- und Setzstufe ca. 0,5 m², zwei Aufträge zu 100 ml/m²"
+    },
+    {
+     "op": "aufsatz",
+     "item": "boden.renostufe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "eine Renovierungsstufe je Stufe, auf Maß"
+    },
+    {
+     "op": "aufsatz",
+     "item": "boden.montagekleber",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Raupen im Abstand von 10 cm: eine Kartusche je zwei Stufen"
+    },
+    {
+     "op": "massiv",
+     "item": "boden.massivstufe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "eine Aufsatzstufe je Stufe, auf Maß"
+    },
+    {
+     "op": "massiv",
+     "item": "boden.montagekleber",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Raupen im Abstand von 10 cm: eine Kartusche je zwei Stufen"
+    },
+    {
+     "op": "kantenprofil",
+     "item": "boden.stufenwinkel",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Kantenprofil je Stufe, Annahme 1,0 m Laufbreite"
+    }
+   ]
+  },
+  "boden.linoleum": {
+   "lines": [
+    {
+     "op": "verlegen",
+     "item": "boden.pefolie",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "ln_art": [
+       "klick"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Klick schwimmend: Dampfbremse auf mineralischem Untergrund, 20 cm Überlappung"
+    },
+    {
+     "op": "kleber",
+     "item": "boden.linokleber",
+     "per": 0.4,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "Zahnung B1: ca. 350-450 g/m²"
+    },
+    {
+     "op": "naehte",
+     "item": "boden.schmelzdraht",
+     "per": 0.5,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Bahnen 2 m breit: 0,5 lfm Naht je m²"
+    },
+    {
+     "op": "leisten",
+     "item": "boden.leiste",
+     "per": 1.0,
+     "waste": 0.08,
+     "basis": "rechnung",
+     "why": "1 lfm je lfm Wand, Gehrungen und Reststücke aus 2,4-m-Stangen"
+    },
+    {
+     "op": "leisten",
+     "item": "boden.montagekleber",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Leisten geklebt: eine Kartusche reicht für ca. 10 lfm"
+    },
+    {
+     "op": "belag",
+     "item": "boden.lino",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "ln_art": [
+       "bahnen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m²; Bahnenware 2 m breit, ca. 10 % Verschnitt"
+    },
+    {
+     "op": "belag",
+     "item": "boden.lino_klick",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "ln_art": [
+       "klick"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "verlegen",
+     "item": "boden.lino_k",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 10 % Verschnitt"
+    }
+   ]
+  },
+  "boden.parkett_auffrischen": {
+   "lines": [
+    {
+     "op": "reinigen",
+     "item": "boden.reiniger",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "Grundreinigung verdünnt: ca. 1 l Konzentrat je 50 m²"
+    },
+    {
+     "op": "oelen",
+     "item": "boden.pflegeoel",
+     "per": 0.04,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "dünn einpoliert: 1 l reicht für ca. 25-30 m²"
+    },
+    {
+     "op": "pflege",
+     "item": "boden.polish",
+     "per": 0.03,
+     "basis": "schaetzung",
+     "why": "ein Auftrag: 1 l reicht für ca. 30-40 m²"
+    }
+   ]
+  },
+  "boden.sockelleisten": {
+   "lines": [
+    {
+     "op": "leiste",
+     "item": "boden.leiste",
+     "per": 1.0,
+     "waste": 0.08,
+     "basis": "rechnung",
+     "why": "1 lfm je lfm Wand, Gehrungen und Reststücke aus 2,4-m-Stangen"
+    },
+    {
+     "op": "montage",
+     "item": "boden.leiste_k",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "sl_bauseits": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Länge plus 8 % Verschnitt"
+    },
+    {
+     "op": "montage",
+     "item": "boden.montagekleber",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Leisten geklebt: eine Kartusche reicht für ca. 10 lfm"
+    },
+    {
+     "op": "montage",
+     "item": "boden.acryl",
+     "per": 0.07,
+     "basis": "schaetzung",
+     "why": "Fuge zur Wand schließen: eine Kartusche für ca. 15 lfm"
+    }
+   ]
+  }
+ }
+}

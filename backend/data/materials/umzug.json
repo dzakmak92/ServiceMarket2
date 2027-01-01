@@ -1,0 +1,444 @@
+{
+ "trade": "umzug",
+ "items": {
+  "umzug.karton": {
+   "name": "Umzugskarton 2-wellig, ca. 60 l, bis 40 kg",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Bündel"
+    }
+   ],
+   "search": "Umzugskartons 2-wellig 10 Stück"
+  },
+  "umzug.packpapier": {
+   "name": "Packpapier (Packseide), Bogen 50 x 75 cm",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Paket"
+    },
+    {
+     "size": 5,
+     "label": "Paket"
+    }
+   ],
+   "search": "Packpapier Packseide 10 kg Umzug"
+  },
+  "umzug.packband": {
+   "name": "Packband 50 mm x 66 m",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 6,
+     "label": "Packung"
+    },
+    {
+     "size": 1,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Packband 50 mm 66 m 6 Rollen"
+  },
+  "umzug.luftpolster": {
+   "name": "Luftpolsterfolie 1 m breit",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    },
+    {
+     "size": 5,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Luftpolsterfolie 1 m x 50 m"
+  },
+  "umzug.stretch": {
+   "name": "Stretchfolie 500 mm, 23 µm, Handrolle",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Rolle 300 m"
+    }
+   ],
+   "search": "Stretchfolie 500 mm 23 my Handrolle 300 m"
+  },
+  "umzug.muellsack120": {
+   "name": "Müllsack 120 l, extra stark",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Müllsäcke 120 l extra stark Rolle 25"
+  },
+  "umzug.duebel8": {
+   "name": "Dübel 8 mm mit Schraube",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    },
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dübel 8 mm mit Schraube"
+  },
+  "umzug.silikon": {
+   "name": "Sanitärsilikon",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 7.93,
+     "shops": 30
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Sanitärsilikon 310 ml"
+  },
+  "umzug.wandleiste": {
+   "name": "Wandabschlussleiste für Arbeitsplatten, mit Endkappen",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange"
+    }
+   ],
+   "search": "Wandabschlussleiste Arbeitsplatte 3 m"
+  },
+  "umzug.platte_hpl": {
+   "name": "Arbeitsplatte Schichtstoff 38 mm, 600 mm tief",
+   "unit": "lfm",
+   "search": "Arbeitsplatte Schichtstoff 38 mm 600 mm"
+  }
+ },
+ "jobs": {
+  "umzug.wohnung": {
+   "no_item": {
+    "transport": "Fahrzeug- und Treibstoffkosten, kein Einkauf",
+    "fernfahrt": "Treibstoff und Maut, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "verpacken",
+     "item": "umzug.karton",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Faustwert 2 Kartons je m³ Umzugsgut (rund ein Karton je m² Wohnfläche)"
+    },
+    {
+     "op": "verpacken",
+     "item": "umzug.packpapier",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Geschirr und Glas: etwa 0,15 kg Papier je m³ Umzugsgut"
+    },
+    {
+     "op": "verpacken",
+     "item": "umzug.luftpolster",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Bilder, Lampen, Elektronik: etwa 0,5 m² Folie je m³ Umzugsgut"
+    },
+    {
+     "op": "verpacken",
+     "item": "umzug.packband",
+     "per": 0.08,
+     "basis": "schaetzung",
+     "why": "Eine Rolle (66 m) reicht für etwa 25 Kartons"
+    },
+    {
+     "item": "umzug.karton",
+     "per": 2,
+     "only": {
+      "einpacken": [
+       "selbst_material"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Faustwert 2 Kartons je m³ Umzugsgut (rund ein Karton je m² Wohnfläche)"
+    },
+    {
+     "item": "umzug.packpapier",
+     "per": 0.15,
+     "only": {
+      "einpacken": [
+       "selbst_material"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Geschirr und Glas: etwa 0,15 kg Papier je m³ Umzugsgut"
+    },
+    {
+     "item": "umzug.luftpolster",
+     "per": 0.5,
+     "only": {
+      "einpacken": [
+       "selbst_material"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Bilder, Lampen, Elektronik: etwa 0,5 m² Folie je m³ Umzugsgut"
+    },
+    {
+     "item": "umzug.packband",
+     "per": 0.08,
+     "only": {
+      "einpacken": [
+       "selbst_material"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Eine Rolle (66 m) reicht für etwa 25 Kartons"
+    },
+    {
+     "item": "umzug.karton",
+     "per": 2,
+     "only": {
+      "einpacken": [
+       "selbst"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "schaetzung",
+     "why": "Faustwert 2 Kartons je m³ Umzugsgut (rund ein Karton je m² Wohnfläche); der Auftraggeber packt selbst und besorgt das Material"
+    },
+    {
+     "item": "umzug.packpapier",
+     "per": 0.15,
+     "only": {
+      "einpacken": [
+       "selbst"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "schaetzung",
+     "why": "Geschirr und Glas: etwa 0,15 kg Papier je m³ Umzugsgut"
+    },
+    {
+     "item": "umzug.luftpolster",
+     "per": 0.5,
+     "only": {
+      "einpacken": [
+       "selbst"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "schaetzung",
+     "why": "Bilder, Lampen, Elektronik: etwa 0,5 m² Folie je m³ Umzugsgut"
+    },
+    {
+     "item": "umzug.packband",
+     "per": 0.08,
+     "only": {
+      "einpacken": [
+       "selbst"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "schaetzung",
+     "why": "Eine Rolle (66 m) reicht für etwa 25 Kartons"
+    },
+    {
+     "op": "tragen",
+     "item": "umzug.stretch",
+     "per": 0.05,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Polstermöbel, Matratzen und Schubladen wickeln: eine Rolle je 20 m³"
+    }
+   ]
+  },
+  "umzug.entruempelung": {
+   "lines": [
+    {
+     "op": "raeumen",
+     "item": "umzug.muellsack120",
+     "per": 0.5,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Kleinteile und Textilien sacken: etwa ein Sack je 2 m³ Räumgut"
+    }
+   ]
+  },
+  "umzug.team_stunde": {
+   "none": "Personal und Fahrzeug nach Stunden; kein Materialeinkauf"
+  },
+  "umzug.einzeltransport": {
+   "none": "Transportleistung; Fahrzeugkosten, kein Materialeinkauf"
+  },
+  "umzug.buero": {
+   "no_item": {
+    "transport": "Fahrzeugkosten, kein Einkauf",
+    "fernfahrt": "Treibstoff und Maut, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "packen",
+     "item": "umzug.karton",
+     "per": 6,
+     "factor": {
+      "bu_umfang": {
+       "viel": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Schreibtischinhalt 3 Kartons, 1,5 m Ordner 3 Kartons je Arbeitsplatz; bei viel Ablage die Hälfte mehr"
+    },
+    {
+     "op": "packen",
+     "item": "umzug.packband",
+     "per": 0.25,
+     "factor": {
+      "bu_umfang": {
+       "viel": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Eine Rolle (66 m) reicht für etwa 25 Kartons"
+    }
+   ]
+  },
+  "umzug.kueche": {
+   "no_item": {
+    "geraete": "Dichtungen und Schlauchschellen, Kleinmaterial pauschal"
+   },
+   "lines": [
+    {
+     "op": "abbau",
+     "item": "umzug.luftpolster",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Fronten, Glas und Geräte polstern: etwa 2 m² je lfm Küche"
+    },
+    {
+     "op": "abbau",
+     "item": "umzug.stretch",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Korpusse und Schubladen sichern: eine Rolle reicht für etwa 10 lfm Küche"
+    },
+    {
+     "op": "aufbau",
+     "item": "umzug.duebel8",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Hängeschränke und Aufhängeschiene neu dübeln: etwa 4 Dübel je lfm"
+    },
+    {
+     "op": "platte_alt",
+     "item": "umzug.silikon",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Wandfuge und Ausschnitte neu abdichten; Kartusche 310 ml reicht rechnerisch für 12 m Fuge 5x5 mm"
+    },
+    {
+     "op": "platte_alt",
+     "item": "umzug.wandleiste",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Die alte Wandabschlussleiste passt in der neuen Küche selten: Plattenlänge plus 10 % Verschnitt"
+    },
+    {
+     "op": "platte_neu",
+     "item": "umzug.platte_hpl",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Laufmeter laut Aufmaß plus 10 % Verschnitt"
+    }
+   ]
+  },
+  "umzug.einpackservice": {
+   "lines": [
+    {
+     "op": "kartons",
+     "item": "umzug.karton",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Faustwert 2 Kartons je m³ Umzugsgut (rund ein Karton je m² Wohnfläche)"
+    },
+    {
+     "op": "kartons",
+     "item": "umzug.packpapier",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Geschirr und Glas: etwa 0,15 kg Papier je m³ Umzugsgut"
+    },
+    {
+     "op": "kartons",
+     "item": "umzug.luftpolster",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Bilder, Lampen, Elektronik: etwa 0,5 m² Folie je m³ Umzugsgut"
+    },
+    {
+     "op": "kartons",
+     "item": "umzug.packband",
+     "per": 0.08,
+     "basis": "schaetzung",
+     "why": "Eine Rolle (66 m) reicht für etwa 25 Kartons"
+    },
+    {
+     "item": "umzug.karton",
+     "per": 2,
+     "only": {
+      "ep_kartons": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "schaetzung",
+     "why": "Kartons sind laut Auftrag vorhanden: etwa 2 Kartons je m³ Umzugsgut müssen bereitstehen"
+    },
+    {
+     "op": "empfindlich",
+     "item": "umzug.luftpolster",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Etwa 2 m² Folie je Bild, Lampe oder Glasteil"
+    }
+   ]
+  },
+  "umzug.moebellift": {
+   "none": "Gerät mit Bedienung; Geräte- und Treibstoffkosten, kein Materialeinkauf"
+  },
+  "umzug.halteverbot": {
+   "none": "Behördengebühr und Leihschilder, kein Materialeinkauf"
+  },
+  "umzug.moebel_ab_aufbau": {
+   "lines": [
+    {
+     "op": "sichern",
+     "item": "umzug.duebel8",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "2 Dübel je Möbelstück für die Kippsicherung"
+    }
+   ]
+  },
+  "umzug.klavier": {
+   "none": "Transport mit eigenem Gerät (Gurte, Klavierroller); kein Materialeinkauf"
+  },
+  "umzug.einlagerung": {
+   "none": "Lagermiete, kein Materialeinkauf"
+  },
+  "umzug.helfer_kleintransport": {
+   "none": "Helferstunden; kein Materialeinkauf"
+  }
+ }
+}

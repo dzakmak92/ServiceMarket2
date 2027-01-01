@@ -1,0 +1,1850 @@
+{
+ "trade": "tischler",
+ "items": {
+  "tischler.tb_cpl": {
+   "name": "Innentürblatt CPL, Röhrenspan, gefälzt (Maß laut Aufmaß)",
+   "unit": "Stk",
+   "search": "Innentürblatt CPL, Röhrenspan, gefälzt"
+  },
+  "tischler.tb_lack": {
+   "name": "Innentürblatt Weißlack, Röhrenspan, gefälzt (Maß laut Aufmaß)",
+   "unit": "Stk",
+   "search": "Innentürblatt Weißlack, Röhrenspan, gefälzt"
+  },
+  "tischler.tb_furniert": {
+   "name": "Innentürblatt Echtholz furniert, Röhrenspan, gefälzt (Maß laut Aufmaß)",
+   "unit": "Stk",
+   "search": "Innentürblatt Echtholz furniert, Röhrenspan, gefälzt"
+  },
+  "tischler.tb_massiv": {
+   "name": "Innentürblatt Massivholz, gefälzt (Maß laut Aufmaß)",
+   "unit": "Stk",
+   "search": "Innentürblatt Massivholz, gefälzt"
+  },
+  "tischler.tb_glas": {
+   "name": "Ganzglastürblatt ESG 8 mm (Maß laut Aufmaß)",
+   "unit": "Stk",
+   "search": "Ganzglastürblatt ESG 8 mm"
+  },
+  "tischler.tb_schall": {
+   "name": "Schallschutz-Türblatt Rw 32 dB mit absenkbarer Bodendichtung (Maß laut Aufmaß)",
+   "unit": "Stk",
+   "search": "Schallschutz-Türblatt Rw 32 dB mit absenkbarer Bodendichtung"
+  },
+  "tischler.zarge": {
+   "name": "Holzzarge (Umfassungszarge) passend zur Wandstärke",
+   "unit": "Stk",
+   "search": "Türzarge Holz Umfassungszarge"
+  },
+  "tischler.druecker": {
+   "name": "Drückergarnitur Rosette BB, Edelstahl",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Garnitur"
+    }
+   ],
+   "search": "Drückergarnitur Rosette BB Edelstahl"
+  },
+  "tischler.glasbeschlag": {
+   "name": "Glastürbeschlag-Set (Schloss, Bänder, Drücker)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Glastürbeschlag Set Schloss Bänder Drücker"
+  },
+  "tischler.zargenschaum": {
+   "name": "2K-Zargenschaum 400 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "2K Zargenschaum 400 ml"
+  },
+  "tischler.acryl": {
+   "name": "Acryl, überstreichbar",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 4.89,
+     "shops": 13
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Acryl überstreichbar 310 ml"
+  },
+  "tischler.einsteckschloss": {
+   "name": "Einsteckschloss BB, Dornmaß 55 mm, Klasse 1",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Einsteckschloss Zimmertür BB Dornmaß 55"
+  },
+  "tischler.holzspachtel": {
+   "name": "Holzreparaturspachtel, 2-Komponenten, 250 g",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "2K Holzspachtel 250 g"
+  },
+  "tischler.weisslack": {
+   "name": "Weißlack seidenmatt, Acryl",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    },
+    {
+     "size": 0.375,
+     "label": "Dose"
+    }
+   ],
+   "search": "Weißlack seidenmatt Acryl 0,375 l"
+  },
+  "tischler.tuerdichtung": {
+   "name": "Türdichtung für Zimmertürzargen (Hohlkammer), weiß",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    },
+    {
+     "size": 5,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Türdichtung Zimmertür Zarge 5 m"
+  },
+  "tischler.st_blatt": {
+   "name": "Schiebetürblatt Holz oder Glas mit Griffmuschel (Maß laut Aufmaß)",
+   "unit": "Stk",
+   "search": "Schiebetürblatt Griffmuschel 860x1985"
+  },
+  "tischler.st_schiene": {
+   "name": "Schiebetürbeschlag vor der Wand (Laufschiene 2 m, Laufwagen, Bodenführung)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Schiebetürbeschlag Laufschiene 2 m Set"
+  },
+  "tischler.st_kasten1": {
+   "name": "Schiebetür-Einbaukasten einflügelig mit Laufschiene (laut Aufmaß)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schiebetür Einbaukasten einflügelig"
+  },
+  "tischler.st_kasten2": {
+   "name": "Schiebetür-Einbaukasten zweiflügelig mit Laufschienen (laut Aufmaß)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schiebetür Einbaukasten zweiflügelig"
+  },
+  "tischler.st_zarge": {
+   "name": "Zargen-Verkleidungsset für Schiebetür-Einbaukasten",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Schiebetür Einbaukasten Zargenset"
+  },
+  "tischler.st_softclose": {
+   "name": "Softclose-Einzugsdämpfer für Schiebetürbeschlag",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schiebetür Softclose Einzugsdämpfer"
+  },
+  "tischler.dekorspan": {
+   "name": "Spanplatte melaminbeschichtet 19 mm (Dekorspan)",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 5.796,
+     "label": "Platte 2800x2070 mm"
+    }
+   ],
+   "search": "Dekorspanplatte 19 mm melaminbeschichtet 2800x2070"
+  },
+  "tischler.mdf": {
+   "name": "MDF-Platte 19 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 5.796,
+     "label": "Platte 2800x2070 mm"
+    }
+   ],
+   "search": "MDF Platte 19 mm 2800x2070"
+  },
+  "tischler.furnier": {
+   "name": "Furnierte Platte 19 mm, Echtholz (Holzart laut Auftrag)",
+   "unit": "m2",
+   "search": "Spanplatte furniert 19 mm Echtholz"
+  },
+  "tischler.hdf": {
+   "name": "HDF-Rückwand 3 mm, weiß beschichtet",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 5.796,
+     "label": "Platte 2800x2070 mm"
+    }
+   ],
+   "search": "HDF Rückwand 3 mm weiß 2800x2070"
+  },
+  "tischler.kante": {
+   "name": "ABS-Kantenband 23x1 mm, Dekor passend",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "ABS Kantenband 23 mm 50 m"
+  },
+  "tischler.lh_eiche27": {
+   "name": "Leimholzplatte Eiche 27 mm, durchgehende Lamelle",
+   "unit": "m2",
+   "search": "Leimholzplatte Eiche 27 mm durchgehende Lamelle"
+  },
+  "tischler.lh_nuss27": {
+   "name": "Leimholzplatte Nussbaum oder Kirsche 27 mm, durchgehende Lamelle",
+   "unit": "m2",
+   "search": "Leimholzplatte Nussbaum 27 mm"
+  },
+  "tischler.lh_buche40": {
+   "name": "Leimholzplatte Buche 40 mm, durchgehende Lamelle",
+   "unit": "m2",
+   "search": "Leimholzplatte Buche 40 mm durchgehende Lamelle"
+  },
+  "tischler.lh_eiche40": {
+   "name": "Leimholzplatte Eiche 40 mm, durchgehende Lamelle",
+   "unit": "m2",
+   "search": "Leimholzplatte Eiche 40 mm durchgehende Lamelle"
+  },
+  "tischler.lh_19": {
+   "name": "Leimholzplatte 19 mm (Holzart wie die Treppe)",
+   "unit": "m2",
+   "search": "Leimholzplatte 19 mm"
+  },
+  "tischler.handlauf": {
+   "name": "Handlauf Massivholz 45 mm (Holzart wie die Treppe)",
+   "unit": "lfm",
+   "search": "Handlauf Holz 45 mm"
+  },
+  "tischler.stab": {
+   "name": "Geländerstab Holz 900 mm",
+   "unit": "Stk",
+   "search": "Geländerstab Holz 900 mm"
+  },
+  "tischler.pfosten": {
+   "name": "Geländerpfosten Massivholz 90x90 mm",
+   "unit": "Stk",
+   "search": "Geländerpfosten Holz 90x90"
+  },
+  "tischler.fb_leimholz": {
+   "name": "Fensterbank Leimholz Buche oder Fichte 27 mm (Tiefe laut Aufmaß)",
+   "unit": "lfm",
+   "search": "Fensterbank innen Leimholz Buche 27 mm"
+  },
+  "tischler.fb_eiche": {
+   "name": "Fensterbank Eiche massiv 27 mm (Tiefe laut Aufmaß)",
+   "unit": "lfm",
+   "search": "Fensterbank innen Eiche massiv 27 mm"
+  },
+  "tischler.schaum": {
+   "name": "Montageschaum 750 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Montageschaum 750 ml"
+  },
+  "tischler.scharnier": {
+   "name": "Topfscharnier 110° mit Dämpfung und Montageplatte",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    },
+    {
+     "size": 2,
+     "label": "Packung"
+    }
+   ],
+   "search": "Topfscharnier 110 Grad Dämpfung Montageplatte"
+  },
+  "tischler.schubkasten": {
+   "name": "Schubkasten-Set mit Vollauszug und Dämpfung, 500 mm",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Schubkasten Set Vollauszug Dämpfung 500 mm"
+  },
+  "tischler.vollauszug": {
+   "name": "Schubladen-Vollauszug 500 mm, kugelgelagert",
+   "unit": "Paar",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Paar"
+    }
+   ],
+   "search": "Vollauszug 500 mm kugelgelagert Paar"
+  },
+  "tischler.moebel_laufwerk": {
+   "name": "Laufwerk-Set für Möbelschiebetür (Rollen und Führungen)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Möbelschiebetür Laufwerk Rollen Set"
+  },
+  "tischler.schrank_schiebe": {
+   "name": "Schiebetürbeschlag für Schranktür (Lauf- und Führungsschiene, Rollen)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Schiebetürbeschlag Schrank Laufschiene Set"
+  },
+  "tischler.led": {
+   "name": "LED-Schrankleuchte mit Netzteil und Stecker",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "LED Schrankleuchte Netzteil Stecker"
+  },
+  "tischler.griff": {
+   "name": "Möbelgriff (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Möbelgriff Edelstahl 128 mm"
+  },
+  "tischler.kleiderstange": {
+   "name": "Kleiderstange oval 30x15 mm mit Lagern",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Kleiderstange oval 30x15 2 m"
+  },
+  "tischler.sockelfuss": {
+   "name": "Sockelverstellfuß 100 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Packung"
+    }
+   ],
+   "search": "Sockelverstellfuß 100 mm 4 Stück"
+  },
+  "tischler.aufhaenger": {
+   "name": "Schrankaufhänger für Oberschränke mit Aufhängeschiene",
+   "unit": "Paar",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Paar"
+    }
+   ],
+   "search": "Schrankaufhänger Oberschrank Paar"
+  },
+  "tischler.beschlagsatz": {
+   "name": "Beschlagsatz laut Zeichnung (Scharniere, Auszüge, Griffe, Verbinder)",
+   "unit": "Set",
+   "search": "Möbelbeschläge Scharniere Auszüge"
+  },
+  "tischler.ap_hpl": {
+   "name": "Arbeitsplatte Schichtstoff 38 mm, 600 mm tief",
+   "unit": "lfm",
+   "search": "Arbeitsplatte Schichtstoff 38 mm 600 mm"
+  },
+  "tischler.ap_holz": {
+   "name": "Arbeitsplatte Massivholz 40 mm, 600 mm tief",
+   "unit": "lfm",
+   "search": "Arbeitsplatte Massivholz 40 mm 600 mm"
+  },
+  "tischler.ap_quarz": {
+   "name": "Arbeitsplatte Quarzkomposit 20 mm, nach Schablone gefertigt",
+   "unit": "lfm",
+   "search": "Arbeitsplatte Quarzkomposit 20 mm nach Maß"
+  },
+  "tischler.ap_leiste": {
+   "name": "Wandabschlussleiste für Arbeitsplatten",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange"
+    }
+   ],
+   "search": "Wandabschlussleiste Arbeitsplatte 3 m"
+  },
+  "tischler.ap_oel": {
+   "name": "Arbeitsplattenöl, lebensmittelecht",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Arbeitsplattenöl 0,75 l"
+  },
+  "tischler.silikon": {
+   "name": "Sanitärsilikon",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 7.93,
+     "shops": 30
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Sanitärsilikon 310 ml"
+  },
+  "tischler.geraet": {
+   "name": "Einbau-Elektrogerät (laut Küchenplan)",
+   "unit": "Stk",
+   "search": "Einbaugerät Küche"
+  },
+  "tischler.oel": {
+   "name": "Hartwachsöl, farblos",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Hartwachsöl farblos 0,75 l"
+  },
+  "tischler.klarlack": {
+   "name": "Klarlack wasserbasiert, seidenmatt (Möbel und Treppen)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Klarlack wasserbasiert seidenmatt Treppenlack 0,75 l"
+  },
+  "tischler.moebellack": {
+   "name": "Möbellack 2K, deckend (Farbton laut Auftrag)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Möbellack 2K PUR deckend"
+  },
+  "tischler.beize": {
+   "name": "Holzbeize auf Wasserbasis",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    },
+    {
+     "size": 0.25,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Holzbeize Wasserbasis 1 l"
+  },
+  "tischler.schleif": {
+   "name": "Schleifscheiben 150 mm Klett, Körnung 80 bis 180",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    },
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Schleifscheiben 150 mm Klett Körnung 120"
+  },
+  "tischler.leim": {
+   "name": "Holzleim D3, 750 g",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Holzleim D3 750 g"
+  },
+  "tischler.wachsset": {
+   "name": "Hartwachs-Reparaturset (Wachsstangen, Schmelzer, Hobel)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Hartwachs Reparaturset Möbel"
+  },
+  "tischler.anker": {
+   "name": "Rahmendübel 10x160 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Rahmendübel 10x160 50 Stück"
+  },
+  "tischler.reno_massiv": {
+   "name": "Renovierungsstufe Massivholz 20 mm mit Vorderkante, bis 1000x300 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Renovierungsstufe Massivholz Eiche 1000x300"
+  },
+  "tischler.setz_massiv": {
+   "name": "Setzstufe Massivholz oder furniert, bis 1000x200 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Setzstufe Holz 1000x200"
+  },
+  "tischler.reno_laminat": {
+   "name": "Renovierungsstufe Laminat oder Vinyl mit Vorderkante, bis 1000x300 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Renovierungsstufe Laminat 1000x300"
+  },
+  "tischler.setz_dekor": {
+   "name": "Setzstufe im passenden Dekor, bis 1000x200 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Setzstufe Laminat Dekor 1000x200"
+  },
+  "tischler.treppenkleber": {
+   "name": "Montagekleber elastisch (MS-Polymer) 290 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Montagekleber MS-Polymer 290 ml"
+  },
+  "tischler.kantenprofil": {
+   "name": "Treppenkantenprofil Aluminium, 1000 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Treppenkantenprofil Aluminium 1000 mm"
+  },
+  "tischler.furnierkante": {
+   "name": "Echtholz-Furnierkante 24 mm mit Schmelzkleber (Holzart passend)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Furnierkante Echtholz 24 mm Schmelzkleber"
+  }
+ },
+ "jobs": {
+  "tischler.innentuer": {
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "tuerblatt",
+     "item": "tischler.tb_cpl",
+     "per": 1,
+     "only": {
+      "ti_ausfuehrung": [
+       "cpl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür in der gewählten Ausführung; bei Sondermaß nach Aufmaß bestellen"
+    },
+    {
+     "op": "tuerblatt",
+     "item": "tischler.tb_lack",
+     "per": 1,
+     "only": {
+      "ti_ausfuehrung": [
+       "lack"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür in der gewählten Ausführung; bei Sondermaß nach Aufmaß bestellen"
+    },
+    {
+     "op": "tuerblatt",
+     "item": "tischler.tb_furniert",
+     "per": 1,
+     "only": {
+      "ti_ausfuehrung": [
+       "furniert"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür in der gewählten Ausführung; bei Sondermaß nach Aufmaß bestellen"
+    },
+    {
+     "op": "tuerblatt",
+     "item": "tischler.tb_massiv",
+     "per": 1,
+     "only": {
+      "ti_ausfuehrung": [
+       "massiv"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür in der gewählten Ausführung; bei Sondermaß nach Aufmaß bestellen"
+    },
+    {
+     "op": "tuerblatt",
+     "item": "tischler.tb_glas",
+     "per": 1,
+     "only": {
+      "ti_ausfuehrung": [
+       "glas"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür in der gewählten Ausführung; bei Sondermaß nach Aufmaß bestellen"
+    },
+    {
+     "op": "tuerblatt",
+     "item": "tischler.tb_schall",
+     "per": 1,
+     "only": {
+      "ti_ausfuehrung": [
+       "schall"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür in der gewählten Ausführung; bei Sondermaß nach Aufmaß bestellen"
+    },
+    {
+     "op": "tuerblatt",
+     "item": "tischler.zarge",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Zarge je Tür; Wandstärke und Öffnungsmaß messen"
+    },
+    {
+     "op": "tuerblatt",
+     "item": "tischler.druecker",
+     "per": 1,
+     "only": {
+      "ti_ausfuehrung": [
+       "cpl",
+       "furniert",
+       "lack",
+       "massiv",
+       "schall"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Drückergarnitur je Tür"
+    },
+    {
+     "op": "tuerblatt",
+     "item": "tischler.glasbeschlag",
+     "per": 1,
+     "only": {
+      "ti_ausfuehrung": [
+       "glas"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Glastür: Schloss, Bänder und Drücker als Set"
+    },
+    {
+     "op": "anschluss",
+     "item": "tischler.zargenschaum",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Die aktivierte 2K-Dose härtet in wenigen Minuten: eine Dose je Zarge"
+    },
+    {
+     "op": "anschluss",
+     "item": "tischler.acryl",
+     "per": 0.8,
+     "basis": "schaetzung",
+     "why": "Fuge Zarge zur Wand beidseitig rund 10 m; eine Kartusche reicht für etwa 12 m"
+    }
+   ]
+  },
+  "tischler.einbauschrank": {
+   "lines": [
+    {
+     "op": "korpus",
+     "item": "tischler.dekorspan",
+     "per": 5.5,
+     "waste": 0.12,
+     "only": {
+      "te_ausfuehrung": [
+       "basic",
+       "standard"
+      ]
+     },
+     "factor": {
+      "te_ausfuehrung": {
+       "basic": 1.45
+      },
+      "te_schraege": {
+       "True": 1.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Seiten, Böden, Deckel und Einlegeböden bei 2,5 m Höhe und 60 cm Tiefe; Basic: auch die Fronten"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.mdf",
+     "per": 2.5,
+     "waste": 0.12,
+     "only": {
+      "te_ausfuehrung": [
+       "standard"
+      ]
+     },
+     "factor": {
+      "te_schraege": {
+       "True": 1.15
+      }
+     },
+     "basis": "rechnung",
+     "why": "Fronten raumhoch: 2,5 m² je lfm"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.moebellack",
+     "per": 0.8,
+     "only": {
+      "te_ausfuehrung": [
+       "standard"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fronten beidseitig grundieren und zweimal lackieren: rund 0,15 l je m² Fläche"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.furnier",
+     "per": 8.0,
+     "waste": 0.15,
+     "only": {
+      "te_ausfuehrung": [
+       "premium"
+      ]
+     },
+     "factor": {
+      "te_schraege": {
+       "True": 1.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Korpus und Fronten aus furnierter Platte: rund 8 m² je lfm"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.oel",
+     "per": 0.5,
+     "only": {
+      "te_ausfuehrung": [
+       "premium"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Sichtflächen zweimal ölen: rund 0,5 l je lfm Schrank"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.hdf",
+     "per": 2.5,
+     "waste": 0.1,
+     "factor": {
+      "te_schraege": {
+       "True": 1.15
+      }
+     },
+     "basis": "rechnung",
+     "why": "Rückwand raumhoch: 2,5 m² je lfm"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.kante",
+     "per": 25,
+     "only": {
+      "te_ausfuehrung": [
+       "basic",
+       "standard"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Alle Sichtkanten von Korpus, Böden und Fronten: rund 25 m je lfm"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.furnierkante",
+     "per": 25,
+     "basis": "schaetzung",
+     "only": {
+      "te_ausfuehrung": [
+       "premium"
+      ]
+     },
+     "why": "Alle Sichtkanten von Korpus, Böden und Fronten: rund 25 m je lfm"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.scharnier",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "Zwei raumhohe Drehtüren je lfm mit je 4 Scharnieren; mit Schiebetüren entsprechend weniger"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.griff",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Ein Griff je Tür, zwei Türen je lfm"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.kleiderstange",
+     "per": 1.0,
+     "basis": "rechnung",
+     "why": "Eine Kleiderstange über die Schrankbreite"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.sockelfuss",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Vier Verstellfüße je lfm Sockel"
+    },
+    {
+     "op": "schiebetuer",
+     "item": "tischler.schrank_schiebe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Beschlagset je Schiebetür"
+    },
+    {
+     "op": "schublade",
+     "item": "tischler.schubkasten",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Schubkasten-Set je Schublade"
+    },
+    {
+     "op": "schublade",
+     "item": "tischler.dekorspan",
+     "per": 0.45,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Boden und Front einer Schublade: rund 0,45 m²"
+    },
+    {
+     "op": "led",
+     "item": "tischler.led",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Leuchte mit Netzteil je Stück"
+    }
+   ]
+  },
+  "tischler.moebel_reparatur": {
+   "lines": [
+    {
+     "op": "scharnier",
+     "item": "tischler.scharnier",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Scharniere einer Tür paarweise tauschen; Bauart am alten Scharnier prüfen"
+    },
+    {
+     "op": "lade",
+     "item": "tischler.vollauszug",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Paar Auszüge je Schublade; Länge am alten Auszug messen"
+    },
+    {
+     "op": "laufwerk",
+     "item": "tischler.moebel_laufwerk",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Laufwerk-Set je Schiebetür; passend zum Schienenprofil"
+    },
+    {
+     "op": "verleimen",
+     "item": "tischler.leim",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Eine Flasche reicht für mehrere Verbindungen"
+    },
+    {
+     "op": "macken",
+     "item": "tischler.wachsset",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Ein Reparaturset reicht für rund zehn Stellen"
+    }
+   ]
+  },
+  "tischler.innentuer_richten": {
+   "no_item": {
+    "einstellen": "Schrauben und Fitschenringe, Kleinmaterial pauschal",
+    "kuerzen": "Kantenversiegelung aus dem Bestand, Kleinmaterial"
+   },
+   "lines": [
+    {
+     "op": "schloss",
+     "item": "tischler.einsteckschloss",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Einsteckschloss je Tür; Dornmaß und DIN-Richtung am alten Schloss prüfen"
+    },
+    {
+     "op": "schloss",
+     "item": "tischler.druecker",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Drückergarnitur je Tür"
+    },
+    {
+     "op": "ausbessern",
+     "item": "tischler.holzspachtel",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Eine Dose reicht für mehrere Schadstellen"
+    },
+    {
+     "op": "ausbessern",
+     "item": "tischler.weisslack",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Schadstelle zweimal lackieren: etwa 0,1 l je Tür; Farbton der Tür prüfen"
+    },
+    {
+     "op": "dichtung",
+     "item": "tischler.tuerdichtung",
+     "per": 5,
+     "basis": "rechnung",
+     "why": "Zwei Längsseiten und oben bei 86 x 201 cm: 4,9 m, gerundet 5 m"
+    }
+   ]
+  },
+  "tischler.tuerblatt_tauschen": {
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "blatt",
+     "item": "tischler.tb_cpl",
+     "per": 1,
+     "only": {
+      "tb_ausfuehrung": [
+       "cpl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür; Falzmaß, Bandsitz und Schlosssitz an der alten Tür abnehmen"
+    },
+    {
+     "op": "blatt",
+     "item": "tischler.tb_lack",
+     "per": 1,
+     "only": {
+      "tb_ausfuehrung": [
+       "lack"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür; Falzmaß, Bandsitz und Schlosssitz an der alten Tür abnehmen"
+    },
+    {
+     "op": "blatt",
+     "item": "tischler.tb_furniert",
+     "per": 1,
+     "only": {
+      "tb_ausfuehrung": [
+       "furniert"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür; Falzmaß, Bandsitz und Schlosssitz an der alten Tür abnehmen"
+    },
+    {
+     "op": "blatt",
+     "item": "tischler.tb_massiv",
+     "per": 1,
+     "only": {
+      "tb_ausfuehrung": [
+       "massiv"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür; Falzmaß, Bandsitz und Schlosssitz an der alten Tür abnehmen"
+    },
+    {
+     "op": "blatt",
+     "item": "tischler.tb_glas",
+     "per": 1,
+     "only": {
+      "tb_ausfuehrung": [
+       "glas"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür; Falzmaß, Bandsitz und Schlosssitz an der alten Tür abnehmen"
+    },
+    {
+     "op": "blatt",
+     "item": "tischler.druecker",
+     "per": 1,
+     "only": {
+      "tb_ausfuehrung": [
+       "cpl",
+       "lack",
+       "furniert",
+       "massiv"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Drückergarnitur je Tür"
+    },
+    {
+     "op": "blatt",
+     "item": "tischler.glasbeschlag",
+     "per": 1,
+     "only": {
+      "tb_ausfuehrung": [
+       "glas"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Glastür: Schloss, Bänder und Drücker als Set, passend zu den Bandaufnahmen der Zarge"
+    }
+   ]
+  },
+  "tischler.schiebetuer_innen": {
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "blatt",
+     "item": "tischler.st_blatt",
+     "per": 1,
+     "factor": {
+      "si_fluegel": {
+       "zwei": 2.0
+      }
+     },
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür, bei zwei Türblättern zwei"
+    },
+    {
+     "op": "schiene",
+     "item": "tischler.st_schiene",
+     "per": 1,
+     "factor": {
+      "si_fluegel": {
+       "zwei": 2.0
+      }
+     },
+     "basis": "rechnung",
+     "why": "Ein Beschlagset je Türblatt; Schiene = doppelte Blattbreite"
+    },
+    {
+     "op": "kasten",
+     "item": "tischler.st_kasten1",
+     "per": 1,
+     "only": {
+      "si_fluegel": [
+       "eine"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Einbaukasten je Öffnung"
+    },
+    {
+     "op": "kasten",
+     "item": "tischler.st_kasten2",
+     "per": 1,
+     "only": {
+      "si_fluegel": [
+       "zwei"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein zweiflügeliger Einbaukasten je Öffnung"
+    },
+    {
+     "op": "kasten",
+     "item": "tischler.st_zarge",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Verkleidungsset je Einbaukasten"
+    },
+    {
+     "op": "daempfung",
+     "item": "tischler.st_softclose",
+     "per": 1,
+     "factor": {
+      "si_fluegel": {
+       "zwei": 2.0
+      }
+     },
+     "basis": "rechnung",
+     "why": "Ein Dämpfer je Türblatt, bei zwei Türblättern zwei"
+    }
+   ]
+  },
+  "tischler.moebel_nach_mass": {
+   "lines": [
+    {
+     "op": "holz",
+     "item": "tischler.dekorspan",
+     "per": 4.0,
+     "waste": 0.15,
+     "only": {
+      "mm_holz": [
+       "platte"
+      ]
+     },
+     "factor": {
+      "mm_art": {
+       "regal": 0.8,
+       "tisch": 0.7,
+       "bett": 1.2,
+       "garderobe": 1.0,
+       "eckbank": 1.3,
+       "waschtisch": 0.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kommode 120x45x85 cm: rund 4 m² Dekorplatte, braucht keinen Lack; bei Furnier furnierte Platte und Klarlack"
+    },
+    {
+     "op": "holz",
+     "item": "tischler.kante",
+     "per": 15,
+     "only": {
+      "mm_holz": [
+       "platte"
+      ]
+     },
+     "factor": {
+      "mm_art": {
+       "regal": 0.8,
+       "tisch": 0.7,
+       "bett": 1.2,
+       "garderobe": 1.0,
+       "eckbank": 1.3,
+       "waschtisch": 0.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Sichtkanten rundum: rund 15 m je Möbel"
+    },
+    {
+     "op": "holz",
+     "item": "tischler.lh_eiche27",
+     "per": 4.0,
+     "waste": 0.15,
+     "only": {
+      "mm_holz": [
+       "eiche"
+      ]
+     },
+     "factor": {
+      "mm_art": {
+       "regal": 0.8,
+       "tisch": 0.7,
+       "bett": 1.2,
+       "garderobe": 1.0,
+       "eckbank": 1.3,
+       "waschtisch": 0.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kommode 120x45x85 cm: rund 4 m² Leimholz; andere Möbel nach Größe mehr oder weniger"
+    },
+    {
+     "op": "holz",
+     "item": "tischler.lh_nuss27",
+     "per": 4.0,
+     "waste": 0.15,
+     "only": {
+      "mm_holz": [
+       "nuss"
+      ]
+     },
+     "factor": {
+      "mm_art": {
+       "regal": 0.8,
+       "tisch": 0.7,
+       "bett": 1.2,
+       "garderobe": 1.0,
+       "eckbank": 1.3,
+       "waschtisch": 0.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kommode 120x45x85 cm: rund 4 m² Leimholz; andere Möbel nach Größe mehr oder weniger"
+    },
+    {
+     "op": "holz",
+     "item": "tischler.beschlagsatz",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Beschläge je Möbel laut freigegebener Zeichnung"
+    },
+    {
+     "op": "oberflaeche",
+     "item": "tischler.oel",
+     "per": 0.5,
+     "only": {
+      "mm_holz": [
+       "eiche",
+       "nuss"
+      ]
+     },
+     "factor": {
+      "mm_art": {
+       "regal": 0.8,
+       "tisch": 0.7,
+       "bett": 1.2,
+       "garderobe": 1.0,
+       "eckbank": 1.3,
+       "waschtisch": 0.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 8 m² Sichtfläche zweimal ölen"
+    }
+   ]
+  },
+  "tischler.kueche_nach_mass": {
+   "lines": [
+    {
+     "op": "korpus",
+     "item": "tischler.dekorspan",
+     "per": 4.8,
+     "waste": 0.12,
+     "factor": {
+      "kn_schraenke": {
+       "unten": 0.55,
+       "hoch": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Unterschränke rund 2,6 m², Oberschränke rund 2,2 m² Korpusplatte je lfm"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.mdf",
+     "per": 1.5,
+     "waste": 0.12,
+     "only": {
+      "kn_ausfuehrung": [
+       "standard"
+      ]
+     },
+     "factor": {
+      "kn_schraenke": {
+       "unten": 0.55,
+       "hoch": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Fronten oben und unten: rund 1,5 m² je lfm"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.moebellack",
+     "per": 0.5,
+     "only": {
+      "kn_ausfuehrung": [
+       "standard"
+      ]
+     },
+     "factor": {
+      "kn_schraenke": {
+       "unten": 0.55,
+       "hoch": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Fronten beidseitig grundieren und zweimal lackieren; bei Dekorfronten entfällt der Lack"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.furnier",
+     "per": 1.5,
+     "waste": 0.15,
+     "only": {
+      "kn_ausfuehrung": [
+       "massiv"
+      ]
+     },
+     "factor": {
+      "kn_schraenke": {
+       "unten": 0.55,
+       "hoch": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Fronten oben und unten: rund 1,5 m² je lfm"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.oel",
+     "per": 0.15,
+     "only": {
+      "kn_ausfuehrung": [
+       "massiv"
+      ]
+     },
+     "factor": {
+      "kn_schraenke": {
+       "unten": 0.55,
+       "hoch": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Fronten zweimal ölen oder lackieren: rund 0,15 l je lfm"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.hdf",
+     "per": 1.5,
+     "waste": 0.1,
+     "factor": {
+      "kn_schraenke": {
+       "unten": 0.55,
+       "hoch": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rückwände oben und unten: rund 1,5 m² je lfm"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.kante",
+     "per": 20,
+     "factor": {
+      "kn_schraenke": {
+       "unten": 0.55,
+       "hoch": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Sichtkanten von Korpus, Böden und Fronten: rund 20 m je lfm"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.scharnier",
+     "per": 6,
+     "factor": {
+      "kn_schraenke": {
+       "unten": 0.55,
+       "hoch": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund drei Türen je lfm mit je zwei Scharnieren"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.schubkasten",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Rund zwei Auszüge je lfm Unterschrank"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.griff",
+     "per": 4,
+     "factor": {
+      "kn_schraenke": {
+       "unten": 0.6,
+       "hoch": 1.2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Ein Griff je Tür und Auszug"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.sockelfuss",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Vier Verstellfüße je lfm Unterschrank"
+    },
+    {
+     "op": "korpus",
+     "item": "tischler.aufhaenger",
+     "per": 1.7,
+     "only": {
+      "kn_schraenke": [
+       "beide"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Paar Aufhänger je Oberschrank (60 cm breit)"
+    },
+    {
+     "op": "platte",
+     "item": "tischler.ap_hpl",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "kn_platte": [
+       "schichtstoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m Arbeitsplatte je lfm Küche; Plattenlängen nach Stoßplan bestellen"
+    },
+    {
+     "op": "platte",
+     "item": "tischler.ap_holz",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "kn_platte": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m Arbeitsplatte je lfm Küche; Plattenlängen nach Stoßplan bestellen"
+    },
+    {
+     "op": "platte",
+     "item": "tischler.ap_oel",
+     "per": 0.1,
+     "only": {
+      "kn_platte": [
+       "holz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Platte vor dem Einbau allseitig zweimal ölen: rund 0,1 l je lfm"
+    },
+    {
+     "op": "platte",
+     "item": "tischler.ap_quarz",
+     "per": 1.0,
+     "only": {
+      "kn_platte": [
+       "quarz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Wird nach Schablone im Steinwerk gefertigt: 1 m je lfm"
+    },
+    {
+     "op": "platte",
+     "item": "tischler.ap_leiste",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "kn_platte": [
+       "schichtstoff",
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Wandabschluss über die Plattenlänge"
+    },
+    {
+     "op": "platte",
+     "item": "tischler.silikon",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Fuge Platte zur Wand und Ausschnitte: eine Kartusche für rund 5 m"
+    },
+    {
+     "op": "geraete",
+     "item": "tischler.geraet",
+     "per": 1,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Die Geräte sind nicht im Preis enthalten; sie müssen zum Einbau vor Ort sein"
+    }
+   ],
+   "no_item": {
+    "geraete": "Befestigung liegt den Geräten bei, Kleinmaterial pauschal"
+   }
+  },
+  "tischler.massivholz_aufarbeiten": {
+   "lines": [
+    {
+     "op": "schleifen",
+     "item": "tischler.schleif",
+     "per": 3,
+     "factor": {
+      "ma_lack": {
+       "True": 1.7
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Drei Schleifgänge (80, 120, 180): je Gang rund eine Scheibe je m²; bei altem Lack mehr"
+    },
+    {
+     "op": "schaeden",
+     "item": "tischler.holzspachtel",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Eine Dose reicht für rund zehn Schadstellen"
+    },
+    {
+     "op": "beizen",
+     "item": "tischler.beize",
+     "per": 0.12,
+     "basis": "schaetzung",
+     "why": "Ein Auftrag: rund 0,12 l je m²"
+    },
+    {
+     "op": "oelen",
+     "item": "tischler.oel",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Zwei dünne Aufträge zu je rund 0,05 l je m²"
+    },
+    {
+     "op": "lackieren",
+     "item": "tischler.klarlack",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Grundierung und zwei Lackschichten zu je rund 0,1 l je m²"
+    }
+   ]
+  },
+  "tischler.holztreppe_neu": {
+   "lines": [
+    {
+     "op": "stufen",
+     "item": "tischler.lh_buche40",
+     "per": 0.46,
+     "waste": 0.12,
+     "only": {
+      "hn_holz": [
+       "buche"
+      ]
+     },
+     "factor": {
+      "hn_form": {
+       "viertel": 1.2,
+       "halb": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Je Stufe rund 0,27 m² Trittstufe und 0,19 m² Wangenanteil; gewendelte Stufen brauchen mehr Platte"
+    },
+    {
+     "op": "stufen",
+     "item": "tischler.lh_eiche40",
+     "per": 0.46,
+     "waste": 0.12,
+     "only": {
+      "hn_holz": [
+       "eiche"
+      ]
+     },
+     "factor": {
+      "hn_form": {
+       "viertel": 1.2,
+       "halb": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Je Stufe rund 0,27 m² Trittstufe und 0,19 m² Wangenanteil; gewendelte Stufen brauchen mehr Platte"
+    },
+    {
+     "op": "stufen",
+     "item": "tischler.leim",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Stufen in die Wangen einleimen: eine Flasche für rund zehn Stufen"
+    },
+    {
+     "op": "fertigung",
+     "item": "tischler.klarlack",
+     "per": 0.27,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Rund 0,9 m² Fläche je Stufe samt Wangenanteil, dreimal zu je 0,1 l je m²"
+    },
+    {
+     "op": "montage",
+     "item": "tischler.anker",
+     "per": 8,
+     "qty_from": "once",
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Wangen an Wand und Decke verankern: rund 8 Rahmendübel je Treppe"
+    },
+    {
+     "op": "setzstufen",
+     "item": "tischler.lh_19",
+     "per": 0.17,
+     "waste": 0.12,
+     "basis": "rechnung",
+     "why": "Setzstufe rund 90 x 18 cm je Stufe"
+    },
+    {
+     "op": "gelaender",
+     "item": "tischler.handlauf",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Handlauf über die Geländerlänge"
+    },
+    {
+     "op": "gelaender",
+     "item": "tischler.stab",
+     "per": 8,
+     "basis": "rechnung",
+     "why": "Stababstand höchstens 12 cm im Lichten: rund 8 Stäbe je lfm"
+    },
+    {
+     "op": "gelaender",
+     "item": "tischler.pfosten",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Ein Pfosten an Antritt und Austritt und etwa alle 2 m"
+    }
+   ]
+  },
+  "tischler.stufen_belegen": {
+   "lines": [
+    {
+     "op": "massiv",
+     "item": "tischler.reno_massiv",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Trittstufe je Stufe; gewendelte Stufen aus größeren Rohlingen schneiden"
+    },
+    {
+     "op": "massiv",
+     "item": "tischler.setz_massiv",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Setzstufe je Stufe"
+    },
+    {
+     "op": "massiv",
+     "item": "tischler.treppenkleber",
+     "per": 0.5,
+     "factor": {
+      "sb_form": {
+       "gewendelt": 1.2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund eine halbe Kartusche je Tritt- und Setzstufe"
+    },
+    {
+     "op": "aufsatz",
+     "item": "tischler.reno_laminat",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Renovierungsstufe je Stufe; gewendelte Stufen aus größeren Rohlingen schneiden"
+    },
+    {
+     "op": "aufsatz",
+     "item": "tischler.setz_dekor",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Setzstufe je Stufe"
+    },
+    {
+     "op": "aufsatz",
+     "item": "tischler.treppenkleber",
+     "per": 0.5,
+     "factor": {
+      "sb_form": {
+       "gewendelt": 1.2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund eine halbe Kartusche je Tritt- und Setzstufe"
+    },
+    {
+     "op": "kantenprofil",
+     "item": "tischler.kantenprofil",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Profil je Stufe, auf Stufenbreite gekürzt"
+    }
+   ]
+  },
+  "tischler.fensterbank_holz": {
+   "lines": [
+    {
+     "op": "platte",
+     "item": "tischler.fb_leimholz",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "fb_holz": [
+       "leimholz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m Fensterbank je lfm, je Fenster mit Überstand zugeschnitten"
+    },
+    {
+     "op": "platte",
+     "item": "tischler.fb_eiche",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "fb_holz": [
+       "eiche"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m Fensterbank je lfm, je Fenster mit Überstand zugeschnitten"
+    },
+    {
+     "op": "montage",
+     "item": "tischler.schaum",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Fensterbank unterfüttern und ausschäumen: eine Dose für rund 5 m"
+    },
+    {
+     "op": "montage",
+     "item": "tischler.acryl",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Anschlussfuge zu Fenster und Laibung: eine Kartusche für rund 7 m"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,283 @@
+{
+ "trade": "geruest",
+ "items": {
+  "geruest.anker": {
+   "name": "Gerüstdübel 14x70 mm mit Verschlusskappe (für Gerüst-Ringschraube 12 mm)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    },
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Gerüstdübel 14x70 Verschlusskappe"
+  },
+  "geruest.netz": {
+   "name": "Gerüstschutznetz 50 g/m², Knopflochleiste, Breite nach Feldlänge",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 128.5,
+     "label": "Rolle 2,57x50 m"
+    }
+   ],
+   "search": "Gerüstnetz Staubschutznetz 2,57x50 m"
+  },
+  "geruest.binder": {
+   "name": "Gerüstnetzbinder (Kabelbinder UV-beständig, 280 mm)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Netzbinder Gerüstnetz 100 Stück"
+  },
+  "geruest.plane": {
+   "name": "Gerüstplane gewebeverstärkt 280 g/m², Ösenrand, Breite nach Feldlänge",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 54,
+     "label": "Rolle 2,7x20 m"
+    }
+   ],
+   "search": "Gerüstplane 2,7x20 m gewebeverstärkt Ösen"
+  },
+  "geruest.planenbinder": {
+   "name": "Planenbinder (Gummispanner) für Gerüstplanen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Planenbinder Gerüstplane 100 Stück"
+  },
+  "geruest.vlies": {
+   "name": "Abdeckvlies",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Abdeckvlies 1x50 m"
+  },
+  "geruest.licht": {
+   "name": "Baustellen-Lichterkette IP44 mit LED-Lampen, 10 m",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kette 10 m"
+    }
+   ],
+   "search": "Baustellen Lichterkette IP44 LED 10 m"
+  }
+ },
+ "jobs": {
+  "geruest.standard": {
+   "lines": [
+    {
+     "op": "miete",
+     "item": "geruest.anker",
+     "per": 0.06,
+     "basis": "schaetzung",
+     "why": "Unbekleidet: Anker 8 m versetzt, Rand und oberste Lage dichter, ca. 1 Anker je 16 m²; die Dübel bleiben in der Wand"
+    },
+    {
+     "op": "netz",
+     "item": "geruest.netz",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² Netz je m² Gerüstfläche, 10 % Überlappung; Netze werden mehrfach verwendet"
+    },
+    {
+     "op": "netz",
+     "item": "geruest.binder",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Befestigung etwa alle 50 cm an jedem Ständer: ca. 2 Binder je m²"
+    },
+    {
+     "op": "netz",
+     "item": "geruest.anker",
+     "per": 0.04,
+     "only": {
+      "gr_plane": [
+       "False"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Mit Netz Ankerraster 4 m an jedem Ständer: zusammen ca. 1 Anker je 10 m²"
+    },
+    {
+     "op": "plane",
+     "item": "geruest.plane",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² Plane je m² Gerüstfläche, 10 % Überlappung"
+    },
+    {
+     "op": "plane",
+     "item": "geruest.planenbinder",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Jede zweite bis dritte Öse an beiden Rändern: ca. 3 Binder je m²"
+    },
+    {
+     "op": "plane",
+     "item": "geruest.anker",
+     "per": 0.14,
+     "basis": "schaetzung",
+     "why": "Mit Plane Ankerraster 2 m an jedem Ständer: zusammen ca. 1 Anker je 5 m²; Nachweis laut Aufbauanleitung"
+    }
+   ],
+   "no_item": {
+    "verlaengerung": "Gerüstmaterial aus dem eigenen Bestand (Mietanteil), kein Einkauf",
+    "konsolen": "Gerüstmaterial aus dem eigenen Bestand (Mietanteil), kein Einkauf",
+    "fangnetz": "Schutznetz und Halter aus dem eigenen Bestand (Mietanteil), kein Einkauf"
+   }
+  },
+  "geruest.dachfang": {
+   "lines": [
+    {
+     "op": "miete",
+     "item": "geruest.anker",
+     "per": 0.06,
+     "basis": "schaetzung",
+     "why": "Unbekleidet: Anker 8 m versetzt, Rand und oberste Lage dichter, ca. 1 Anker je 16 m²; die Dübel bleiben in der Wand"
+    },
+    {
+     "op": "staubnetz",
+     "item": "geruest.netz",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² Netz je m² Gerüstfläche, 10 % Überlappung; Netze werden mehrfach verwendet"
+    },
+    {
+     "op": "staubnetz",
+     "item": "geruest.binder",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Befestigung etwa alle 50 cm an jedem Ständer: ca. 2 Binder je m²"
+    },
+    {
+     "op": "staubnetz",
+     "item": "geruest.anker",
+     "per": 0.04,
+     "basis": "schaetzung",
+     "why": "Mit Netz Ankerraster 4 m an jedem Ständer: zusammen ca. 1 Anker je 10 m²"
+    }
+   ],
+   "no_item": {
+    "verlaengerung": "Gerüstmaterial aus dem eigenen Bestand (Mietanteil), kein Einkauf",
+    "konsolen": "Gerüstmaterial aus dem eigenen Bestand (Mietanteil), kein Einkauf",
+    "fanglage": "Fangnetz und Schutzwand aus dem eigenen Bestand (Mietanteil), kein Einkauf"
+   }
+  },
+  "geruest.klein": {
+   "lines": [
+    {
+     "op": "miete",
+     "item": "geruest.anker",
+     "per": 4,
+     "only": {
+      "gk_zweck": [
+       "giebel",
+       "eingang"
+      ]
+     },
+     "factor": {
+      "gk_zweck": {
+       "eingang": 0.5
+      },
+      "gk_hoehe": {
+       "bis6": 0.5,
+       "ueber9": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Giebelgerüst bis 9 m: ca. 4 Anker; am Eingang weniger, am Kamin auf dem Dach keine Wandanker"
+    }
+   ],
+   "no_item": {
+    "verlaengerung": "Gerüstmaterial aus dem eigenen Bestand (Mietanteil), kein Einkauf"
+   }
+  },
+  "geruest.raum": {
+   "lines": [
+    {
+     "item": "geruest.vlies",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Standfläche = Rauminhalt / ca. 4,5 m Höhe, mit Rand und Überlappung ca. 0,3 m² je m³; Lastplatten aus dem Bestand",
+     "only": {
+      "gi_schutz": [
+       "True"
+      ]
+     }
+    }
+   ],
+   "no_item": {
+    "lagen": "Gerüstmaterial aus dem eigenen Bestand (Mietanteil), kein Einkauf",
+    "miete": "Gerüstmaterial aus dem eigenen Bestand (Mietanteil), kein Einkauf",
+    "verlaengerung": "Gerüstmaterial aus dem eigenen Bestand (Mietanteil), kein Einkauf",
+    "bodenschutz": "Vlies steht nach Rauminhalt in der Liste; Lastplatten aus dem eigenen Bestand"
+   }
+  },
+  "geruest.fahrgeruest": {
+   "none": "Vermietung aus dem eigenen Bestand; kein Einkauf"
+  },
+  "geruest.schutzdach": {
+   "lines": [
+    {
+     "op": "licht",
+     "item": "geruest.licht",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 m Lichterkette je Meter Schutzdach oder Tunnel"
+    }
+   ],
+   "no_item": {
+    "miete": "Gerüstmaterial aus dem eigenen Bestand (Mietanteil), kein Einkauf",
+    "verlaengerung": "Gerüstmaterial aus dem eigenen Bestand (Mietanteil), kein Einkauf"
+   }
+  },
+  "geruest.verlaengerung": {
+   "none": "Nur längere Standzeit des vorhandenen Gerüsts; kein Einkauf"
+  },
+  "geruest.umbau": {
+   "lines": [
+    {
+     "op": "arbeit",
+     "item": "geruest.anker",
+     "per": 6,
+     "qty_from": "once",
+     "only": {
+      "gu_arbeit": [
+       "anker"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Versetzte Anker brauchen neue Dübel in der Wand: ca. 6 Stück je Einsatz"
+    }
+   ],
+   "no_item": {
+    "konsolen": "Gerüstmaterial aus dem eigenen Bestand (Mietanteil), kein Einkauf"
+   }
+  }
+ }
+}

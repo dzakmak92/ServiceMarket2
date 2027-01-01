@@ -1,0 +1,3588 @@
+{
+ "trade": "fenster",
+ "items": {
+  "fenster.kompri": {
+   "name": "Fugendichtband vorkomprimiert BG1, 20 mm breit, 5-12 mm Fuge",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 8,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Kompriband BG1 20/5-12 8 m"
+  },
+  "fenster.folie_innen": {
+   "name": "Fensteranschlussfolie innen, dampfbremsend, selbstklebend 70 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Fensteranschlussfolie innen 70 mm 25 m"
+  },
+  "fenster.schaum": {
+   "name": "Montageschaum 750 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Montageschaum 750 ml"
+  },
+  "fenster.rahmenschr": {
+   "name": "Fensterrahmenschrauben 7,5x152 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Fensterrahmenschrauben 7,5x152 100 Stück"
+  },
+  "fenster.rahmenduebel": {
+   "name": "Rahmendübel 10x160 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Rahmendübel 10x160 50 Stück"
+  },
+  "fenster.schwellenband": {
+   "name": "Butyl-Dichtbahn für Schwellenanschluss, selbstklebend 150 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Butyl Dichtbahn Schwelle 150 mm 10 m"
+  },
+  "fenster.haftputz": {
+   "name": "Gips-Haftputz",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    },
+    {
+     "size": 10,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Sack"
+    }
+   ],
+   "search": "Gips Haftputz 30 kg"
+  },
+  "fenster.apu": {
+   "name": "Putzanschlussleiste (APU-Leiste) 6 mm mit Gewebe",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.4,
+     "label": "Stange"
+    }
+   ],
+   "search": "APU Leiste 6 mm Gewebe 2,4 m"
+  },
+  "fenster.acryl": {
+   "name": "Acryl, überstreichbar",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 4.89,
+     "shops": 13
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Acryl überstreichbar 310 ml"
+  },
+  "fenster.silikon": {
+   "name": "Sanitärsilikon",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 7.93,
+     "shops": 30
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Sanitärsilikon 310 ml"
+  },
+  "fenster.fb_innen": {
+   "name": "Fensterbank innen, Kunststoff oder Werzalit, nach Maß",
+   "unit": "Stk",
+   "search": "Fensterbank innen nach Maß"
+  },
+  "fenster.fb_aussen": {
+   "name": "Fensterbank außen Aluminium mit Endkappen, nach Maß",
+   "unit": "Stk",
+   "search": "Fensterbank außen Aluminium nach Maß"
+  },
+  "fenster.wdvs": {
+   "name": "Abstandsmontagesystem für WDVS, thermisch getrennt (Set mit Anker)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Abstandsmontagesystem WDVS thermisch getrennt"
+  },
+  "fenster.zargenmoertel": {
+   "name": "Zargenmörtel (Montagemörtel)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Zargenmörtel 25 kg"
+  },
+  "fenster.tor_duebel": {
+   "name": "Dübel 10 mm mit Sechskantschraube 8x80 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dübel 10 mm Sechskantschraube 8x80"
+  },
+  "fenster.injektion": {
+   "name": "Injektionsmörtel 300 ml, styrolfrei",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Injektionsmörtel 300 ml styrolfrei"
+  },
+  "fenster.ankerstange": {
+   "name": "Ankerstange M12x160 mit Mutter und Scheibe, Edelstahl A4",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Ankerstange M12x160 Edelstahl A4 10 Stück"
+  },
+  "fenster.siebhuelse": {
+   "name": "Siebhülse 20x85 mm (für Ankerstange M12)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Siebhülse 20x85 Injektionsmörtel"
+  },
+  "fenster.sparrenhalter": {
+   "name": "Dachsparrenhalter für Markisen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dachsparrenhalter Markise"
+  },
+  "fenster.holzschraube10": {
+   "name": "Sechskant-Holzschraube 10x120 mm mit Scheibe",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Sechskant Holzschraube 10x120"
+  },
+  "fenster.duebel8_a2": {
+   "name": "Dübel 8 mm mit Edelstahlschraube A2",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dübel 8 mm mit Edelstahlschraube A2"
+  },
+  "fenster.nym": {
+   "name": "NYM-J 3x1,5 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring",
+     "gross": 108.95,
+     "shops": 7
+    },
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 10,
+     "label": "Ring"
+    }
+   ],
+   "search": "NYM-J 3x1,5 mm² 50 m Ring",
+   "as_of": "2027-01"
+  },
+  "fenster.osb12": {
+   "name": "OSB/3-Platte 12 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 3.125,
+     "label": "Platte 2500x1250 mm"
+    }
+   ],
+   "search": "OSB 3 12 mm 2500x1250"
+  },
+  "fenster.gewebeband": {
+   "name": "Gewebeklebeband 50 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Gewebeklebeband 50 mm 50 m"
+  },
+  "fenster.holzspachtel": {
+   "name": "Holzreparaturspachtel, 2-Komponenten, 250 g",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "2K Holzspachtel 250 g"
+  },
+  "fenster.fensterlack": {
+   "name": "Fensterlack weiß, wasserbasiert",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Dose"
+    },
+    {
+     "size": 0.375,
+     "label": "Dose"
+    }
+   ],
+   "search": "Fensterlack weiß wasserbasiert 0,75 l"
+  },
+  "fenster.holzgrund": {
+   "name": "Holzgrundierung (Isoliergrund) weiß, wasserbasiert",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Holz Isoliergrund weiß 0,75 l"
+  },
+  "fenster.kitt": {
+   "name": "Leinölkitt",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Leinölkitt 1 kg"
+  },
+  "fenster.nutdichtung": {
+   "name": "Silikon-Schlauchdichtung zum Einfräsen für Holzfenster",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Fensterdichtung einfräsen Holzfenster Silikon Schlauchdichtung"
+  },
+  "fenster.fensterdichtung": {
+   "name": "Fensterdichtung (Flügelfalzdichtung) passend zum Profil",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Fensterdichtung Flügelfalzdichtung Meterware"
+  },
+  "fenster.fett": {
+   "name": "Beschlagfett-Spray 400 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Beschlagfett Spray Fenster 400 ml"
+  },
+  "fenster.gummipflege": {
+   "name": "Dichtungspflege für Fensterdichtungen 100 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Gummipflege Fensterdichtung"
+  },
+  "fenster.silikonspray": {
+   "name": "Silikonspray 400 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Silikonspray 400 ml"
+  },
+  "fenster.montagekleber": {
+   "name": "Montagekleber MS-Polymer 290 ml, spiegel- und glasgeeignet",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Montagekleber MS-Polymer 290 ml"
+  },
+  "fenster.spiegelband": {
+   "name": "Spiegelklebeband doppelseitig 19 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Spiegelklebeband doppelseitig 19 mm"
+  },
+  "fenster.glashalter": {
+   "name": "Glasplattenhalter Edelstahl für 6-8 mm Glas",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Packung"
+    }
+   ],
+   "search": "Glasplattenhalter Edelstahl 6-8 mm"
+  },
+  "fenster.glastraeger": {
+   "name": "Glasbodenträger (Klemmhalter) für 8 mm Glas",
+   "unit": "Paar",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Paar"
+    }
+   ],
+   "search": "Glasbodenträger Klemmhalter 8 mm Paar"
+  },
+  "fenster.f_kunststoff_dreifach": {
+   "name": "Fensterelement Kunststoff, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Fenster Kunststoff 3-fach verglast nach Maß"
+  },
+  "fenster.f_kunststoff_zweifach": {
+   "name": "Fensterelement Kunststoff, 2-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Fenster Kunststoff 2-fach verglast nach Maß"
+  },
+  "fenster.f_holz_dreifach": {
+   "name": "Fensterelement Holz, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Fenster Holz 3-fach verglast nach Maß"
+  },
+  "fenster.f_holz_zweifach": {
+   "name": "Fensterelement Holz, 2-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Fenster Holz 2-fach verglast nach Maß"
+  },
+  "fenster.f_holz_alu_dreifach": {
+   "name": "Fensterelement Holz-Aluminium, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Fenster Holz-Aluminium 3-fach verglast nach Maß"
+  },
+  "fenster.f_holz_alu_zweifach": {
+   "name": "Fensterelement Holz-Aluminium, 2-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Fenster Holz-Aluminium 2-fach verglast nach Maß"
+  },
+  "fenster.f_alu_dreifach": {
+   "name": "Fensterelement Aluminium, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Fenster Aluminium 3-fach verglast nach Maß"
+  },
+  "fenster.f_alu_zweifach": {
+   "name": "Fensterelement Aluminium, 2-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Fenster Aluminium 2-fach verglast nach Maß"
+  },
+  "fenster.ro_motor_kunststoff": {
+   "name": "Vorbaurollladen nach Aufmaß, Kunststoffpanzer, mit Rohrmotor",
+   "unit": "Stk",
+   "search": "Vorbaurollladen nach Maß Kunststoffpanzer Rohrmotor"
+  },
+  "fenster.ro_motor_alu": {
+   "name": "Vorbaurollladen nach Aufmaß, Aluminiumpanzer, mit Rohrmotor",
+   "unit": "Stk",
+   "search": "Vorbaurollladen nach Maß Aluminiumpanzer Rohrmotor"
+  },
+  "fenster.ro_gurt_kunststoff": {
+   "name": "Vorbaurollladen nach Aufmaß, Kunststoffpanzer, mit Gurtzug",
+   "unit": "Stk",
+   "search": "Vorbaurollladen nach Maß Kunststoffpanzer Gurtzug"
+  },
+  "fenster.ro_gurt_alu": {
+   "name": "Vorbaurollladen nach Aufmaß, Aluminiumpanzer, mit Gurtzug",
+   "unit": "Stk",
+   "search": "Vorbaurollladen nach Maß Aluminiumpanzer Gurtzug"
+  },
+  "fenster.mk_gelenkarm_True": {
+   "name": "Gelenkarmmarkise mit Wandkonsolen, nach Aufmaß, mit Funkmotor und Handsender",
+   "unit": "Stk",
+   "search": "Gelenkarmmarkise nach Maß Funkmotor und Handsender"
+  },
+  "fenster.mk_gelenkarm_False": {
+   "name": "Gelenkarmmarkise mit Wandkonsolen, nach Aufmaß, mit Kurbelantrieb",
+   "unit": "Stk",
+   "search": "Gelenkarmmarkise nach Maß Kurbelantrieb"
+  },
+  "fenster.mk_kassette_True": {
+   "name": "Kassettenmarkise mit Wandkonsolen, nach Aufmaß, mit Funkmotor und Handsender",
+   "unit": "Stk",
+   "search": "Kassettenmarkise nach Maß Funkmotor und Handsender"
+  },
+  "fenster.mk_kassette_False": {
+   "name": "Kassettenmarkise mit Wandkonsolen, nach Aufmaß, mit Kurbelantrieb",
+   "unit": "Stk",
+   "search": "Kassettenmarkise nach Maß Kurbelantrieb"
+  },
+  "fenster.mk_senkrecht_True": {
+   "name": "Senkrechtmarkise mit Führungsschienen, nach Aufmaß, mit Funkmotor und Handsender",
+   "unit": "Stk",
+   "search": "Senkrechtmarkise nach Maß Funkmotor und Handsender"
+  },
+  "fenster.mk_senkrecht_False": {
+   "name": "Senkrechtmarkise mit Führungsschienen, nach Aufmaß, mit Kurbelantrieb",
+   "unit": "Stk",
+   "search": "Senkrechtmarkise nach Maß Kurbelantrieb"
+  },
+  "fenster.gl_zweifach": {
+   "name": "Isolierglas 2-fach (Ug 1,1), nach Maß",
+   "unit": "m2",
+   "search": "Isolierglas 2-fach nach Maß"
+  },
+  "fenster.gl_dreifach": {
+   "name": "Isolierglas 3-fach (Ug 0,6), nach Maß",
+   "unit": "m2",
+   "search": "Isolierglas 3-fach nach Maß"
+  },
+  "fenster.gl_vsg_isolier": {
+   "name": "Isolierglas mit Verbundsicherheitsglas (VSG), nach Maß",
+   "unit": "m2",
+   "search": "Isolierglas VSG nach Maß"
+  },
+  "fenster.gl_einfach": {
+   "name": "Floatglas 4 mm (Einfachglas), nach Maß",
+   "unit": "m2",
+   "search": "Floatglas 4 mm Zuschnitt"
+  },
+  "fenster.ht_kunststoff": {
+   "name": "Haustür Kunststoff mit Zarge, Mehrfachverriegelung und Beschlag, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Haustür Kunststoff nach Maß"
+  },
+  "fenster.ht_aluminium": {
+   "name": "Haustür Aluminium mit Zarge, Mehrfachverriegelung und Beschlag, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Haustür Aluminium nach Maß"
+  },
+  "fenster.ht_holz": {
+   "name": "Haustür Holz mit Zarge, Mehrfachverriegelung und Beschlag, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Haustür Holz nach Maß"
+  },
+  "fenster.ht_seitenteil": {
+   "name": "Seitenteil oder Oberlicht zur Haustür, verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Haustür Seitenteil nach Maß"
+  },
+  "fenster.ht_eschloss": {
+   "name": "Elektronisches Türschloss oder E-Öffner mit Netzteil, passend zur Tür",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Elektronisches Türschloss E-Öffner Haustür"
+  },
+  "fenster.ht_fp": {
+   "name": "Motorschloss mit Fingerprint-Leser, Netzteil und Kabelübergang",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Motorschloss Fingerprint Haustür Set"
+  },
+  "fenster.gt_sek": {
+   "name": "Garagen-Sektionaltor, einwandig, mit Zarge und Beschlag, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Sektionaltor Garage einwandig nach Maß"
+  },
+  "fenster.gt_sek_d": {
+   "name": "Garagen-Sektionaltor, doppelwandig gedämmt 42 mm, mit Zarge, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Sektionaltor Garage gedämmt 42 mm nach Maß"
+  },
+  "fenster.gt_schwing": {
+   "name": "Garagen-Schwingtor Stahl mit Zarge, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Schwingtor Garage Stahl"
+  },
+  "fenster.gt_roll": {
+   "name": "Garagen-Rolltor Aluminium mit Führungsschienen, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Rolltor Garage Aluminium nach Maß"
+  },
+  "fenster.gt_antrieb": {
+   "name": "Garagentorantrieb mit Schiene und 2 Handsendern",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Garagentorantrieb Schiene Handsender Set"
+  },
+  "fenster.is_spannrahmen_standard": {
+   "name": "Insektenschutz-Spannrahmen für Fenster, nach Maß",
+   "unit": "Stk",
+   "search": "Insektenschutz-Spannrahmen für Fenster nach Maß Fiberglasgewebe"
+  },
+  "fenster.is_spannrahmen_pollen": {
+   "name": "Insektenschutz-Spannrahmen für Fenster, nach Maß, Pollenschutzgewebe",
+   "unit": "Stk",
+   "search": "Insektenschutz-Spannrahmen für Fenster nach Maß Pollenschutzgewebe"
+  },
+  "fenster.is_spannrahmen_tier": {
+   "name": "Insektenschutz-Spannrahmen für Fenster, nach Maß, verstärktes Gewebe",
+   "unit": "Stk",
+   "search": "Insektenschutz-Spannrahmen für Fenster nach Maß verstärktes Gewebe"
+  },
+  "fenster.is_drehrahmen_standard": {
+   "name": "Insektenschutz-Drehrahmen für Türen, nach Maß",
+   "unit": "Stk",
+   "search": "Insektenschutz-Drehrahmen für Türen nach Maß Fiberglasgewebe"
+  },
+  "fenster.is_drehrahmen_pollen": {
+   "name": "Insektenschutz-Drehrahmen für Türen, nach Maß, Pollenschutzgewebe",
+   "unit": "Stk",
+   "search": "Insektenschutz-Drehrahmen für Türen nach Maß Pollenschutzgewebe"
+  },
+  "fenster.is_drehrahmen_tier": {
+   "name": "Insektenschutz-Drehrahmen für Türen, nach Maß, verstärktes Gewebe",
+   "unit": "Stk",
+   "search": "Insektenschutz-Drehrahmen für Türen nach Maß verstärktes Gewebe"
+  },
+  "fenster.is_rollo_standard": {
+   "name": "Insektenschutz-Rollo oder -Plissee, nach Maß",
+   "unit": "Stk",
+   "search": "Insektenschutz-Rollo oder -Plissee nach Maß Fiberglasgewebe"
+  },
+  "fenster.is_rollo_pollen": {
+   "name": "Insektenschutz-Rollo oder -Plissee, nach Maß, Pollenschutzgewebe",
+   "unit": "Stk",
+   "search": "Insektenschutz-Rollo oder -Plissee nach Maß Pollenschutzgewebe"
+  },
+  "fenster.is_rollo_tier": {
+   "name": "Insektenschutz-Rollo oder -Plissee, nach Maß, verstärktes Gewebe",
+   "unit": "Stk",
+   "search": "Insektenschutz-Rollo oder -Plissee nach Maß verstärktes Gewebe"
+  },
+  "fenster.is_schiebe_standard": {
+   "name": "Insektenschutz-Schieberahmen für Terrassentüren, nach Maß",
+   "unit": "Stk",
+   "search": "Insektenschutz-Schieberahmen für Terrassentüren nach Maß Fiberglasgewebe"
+  },
+  "fenster.is_schiebe_pollen": {
+   "name": "Insektenschutz-Schieberahmen für Terrassentüren, nach Maß, Pollenschutzgewebe",
+   "unit": "Stk",
+   "search": "Insektenschutz-Schieberahmen für Terrassentüren nach Maß Pollenschutzgewebe"
+  },
+  "fenster.is_schiebe_tier": {
+   "name": "Insektenschutz-Schieberahmen für Terrassentüren, nach Maß, verstärktes Gewebe",
+   "unit": "Stk",
+   "search": "Insektenschutz-Schieberahmen für Terrassentüren nach Maß verstärktes Gewebe"
+  },
+  "fenster.is_licht": {
+   "name": "Lichtschachtabdeckung mit Edelstahlgewebe, nach Maß",
+   "unit": "Stk",
+   "search": "Lichtschachtabdeckung Edelstahlgewebe nach Maß"
+  },
+  "fenster.ij_plissee_bohren": {
+   "name": "Plissee nach Maß, mit Schraubträgern",
+   "unit": "Stk",
+   "search": "Plissee nach Maß Schraubträgern"
+  },
+  "fenster.ij_plissee_klemmen": {
+   "name": "Plissee nach Maß, mit Klemmträgern",
+   "unit": "Stk",
+   "search": "Plissee nach Maß Klemmträgern"
+  },
+  "fenster.ij_rollo_bohren": {
+   "name": "Rollo nach Maß, mit Schraubträgern",
+   "unit": "Stk",
+   "search": "Rollo nach Maß Schraubträgern"
+  },
+  "fenster.ij_rollo_klemmen": {
+   "name": "Rollo nach Maß, mit Klemmträgern",
+   "unit": "Stk",
+   "search": "Rollo nach Maß Klemmträgern"
+  },
+  "fenster.ij_jalousie_bohren": {
+   "name": "Jalousie Aluminium 25 mm nach Maß, mit Schraubträgern",
+   "unit": "Stk",
+   "search": "Jalousie Aluminium 25 mm nach Maß Schraubträgern"
+  },
+  "fenster.ij_jalousie_klemmen": {
+   "name": "Jalousie Aluminium 25 mm nach Maß, mit Klemmträgern",
+   "unit": "Stk",
+   "search": "Jalousie Aluminium 25 mm nach Maß Klemmträgern"
+  },
+  "fenster.ij_lamellen_bohren": {
+   "name": "Lamellenvorhang nach Maß, mit Schraubträgern",
+   "unit": "Stk",
+   "search": "Lamellenvorhang nach Maß Schraubträgern"
+  },
+  "fenster.ij_lamellen_klemmen": {
+   "name": "Lamellenvorhang nach Maß, mit Klemmträgern",
+   "unit": "Stk",
+   "search": "Lamellenvorhang nach Maß Klemmträgern"
+  },
+  "fenster.ij_motor": {
+   "name": "Akku-Motor für Plissee oder Rollo mit Fernbedienung und Ladegerät",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Akku Motor Plissee Rollo Fernbedienung"
+  },
+  "fenster.getriebe": {
+   "name": "Fenstergetriebe (Dreh-Kipp) passend zum Beschlag, Länge laut Flügel",
+   "unit": "Stk",
+   "search": "Fenstergetriebe Dreh-Kipp Dornmaß 15"
+  },
+  "fenster.griff": {
+   "name": "Fenstergriff mit 7-mm-Vierkant, Lochabstand 43 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fenstergriff 7 mm Vierkant 43 mm"
+  },
+  "fenster.bt_drehkipp_kunststoff": {
+   "name": "Balkontür Dreh-Kipp, einflügelig, Kunststoff, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Balkontür Dreh-Kipp, einflügelig Kunststoff nach Maß"
+  },
+  "fenster.bt_drehkipp_holz": {
+   "name": "Balkontür Dreh-Kipp, einflügelig, Holz, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Balkontür Dreh-Kipp, einflügelig Holz nach Maß"
+  },
+  "fenster.bt_drehkipp_alu": {
+   "name": "Balkontür Dreh-Kipp, einflügelig, Aluminium, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Balkontür Dreh-Kipp, einflügelig Aluminium nach Maß"
+  },
+  "fenster.bt_zweifluegelig_kunststoff": {
+   "name": "Balkontür Dreh-Kipp, zweiflügelig, Kunststoff, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Balkontür Dreh-Kipp, zweiflügelig Kunststoff nach Maß"
+  },
+  "fenster.bt_zweifluegelig_holz": {
+   "name": "Balkontür Dreh-Kipp, zweiflügelig, Holz, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Balkontür Dreh-Kipp, zweiflügelig Holz nach Maß"
+  },
+  "fenster.bt_zweifluegelig_alu": {
+   "name": "Balkontür Dreh-Kipp, zweiflügelig, Aluminium, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Balkontür Dreh-Kipp, zweiflügelig Aluminium nach Maß"
+  },
+  "fenster.bt_psk_kunststoff": {
+   "name": "Parallel-Schiebe-Kipp-Tür (PSK), Kunststoff, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Parallel-Schiebe-Kipp-Tür (PSK) Kunststoff nach Maß"
+  },
+  "fenster.bt_psk_holz": {
+   "name": "Parallel-Schiebe-Kipp-Tür (PSK), Holz, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Parallel-Schiebe-Kipp-Tür (PSK) Holz nach Maß"
+  },
+  "fenster.bt_psk_alu": {
+   "name": "Parallel-Schiebe-Kipp-Tür (PSK), Aluminium, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Parallel-Schiebe-Kipp-Tür (PSK) Aluminium nach Maß"
+  },
+  "fenster.schwelle": {
+   "name": "Barrierearme Bodenschwelle (bis 20 mm) passend zum Türsystem",
+   "unit": "Stk",
+   "search": "Bodenschwelle barrierearm Balkontür"
+  },
+  "fenster.duennglas": {
+   "name": "Dünn-Isolierglas für Altbauflügel (z. B. 3/6/3 mm), nach Maß",
+   "unit": "m2",
+   "search": "Dünnisolierglas Altbau nach Maß"
+  },
+  "fenster.gurt": {
+   "name": "Rollladengurt 23 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    },
+    {
+     "size": 6,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Rollladengurt 23 mm"
+  },
+  "fenster.rohrmotor": {
+   "name": "Rollladen-Rohrmotor SW 60, 10 Nm, mit Wandlager",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rohrmotor Rollladen SW 60 10 Nm"
+  },
+  "fenster.lamellen": {
+   "name": "Ersatzlamellen passend zum Behang",
+   "unit": "Stk",
+   "search": "Ersatzlamellen Rollladen Raffstore"
+  },
+  "fenster.texband": {
+   "name": "Aufzugsband (Texband) 6 mm für Raffstore und Jalousie",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    },
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Texband 6 mm Raffstore"
+  },
+  "fenster.kurbelgetriebe": {
+   "name": "Kurbelgetriebe passend zu Welle und Behang",
+   "unit": "Stk",
+   "search": "Kurbelgetriebe Rollladen Kegelradgetriebe"
+  },
+  "fenster.gd_walk_in": {
+   "name": "Duschwand ESG 8 mm nach Maß, Walk-in, mit Wandprofil und Haltestange",
+   "unit": "Stk",
+   "search": "Duschwand Walk-in ESG 8 mm nach Maß"
+  },
+  "fenster.gd_tuer": {
+   "name": "Duschtür ESG 8 mm nach Maß für Nische, mit Bändern, Griff und Dichtungen",
+   "unit": "Stk",
+   "search": "Duschtür Nische ESG 8 mm nach Maß"
+  },
+  "fenster.gd_ecke": {
+   "name": "Eckdusche ESG 8 mm nach Maß, mit Tür, Bändern, Griff und Dichtungen",
+   "unit": "Stk",
+   "search": "Eckdusche ESG 8 mm nach Maß"
+  },
+  "fenster.gd_schicht": {
+   "name": "Kalkschutz-Beschichtung ab Werk (Option zur Glasbestellung)",
+   "unit": "Stk",
+   "search": "Duschglas Beschichtung Kalkschutz"
+  },
+  "fenster.sp_spiegel": {
+   "name": "Spiegel 6 mm, Kanten poliert, nach Maß",
+   "unit": "m2",
+   "search": "Spiegel 6 mm nach Maß Kanten poliert"
+  },
+  "fenster.sp_esg": {
+   "name": "ESG-Glasplatte 6 mm, Kanten poliert, nach Maß",
+   "unit": "m2",
+   "search": "ESG Glas 6 mm nach Maß"
+  },
+  "fenster.sp_ablage": {
+   "name": "ESG-Glasplatte 8 mm für Ablage oder Tisch, Kanten poliert, nach Maß",
+   "unit": "m2",
+   "search": "ESG Glasplatte 8 mm nach Maß"
+  },
+  "fenster.rs_motor": {
+   "name": "Raffstore nach Aufmaß mit Blende und Führungsschienen, Motorantrieb",
+   "unit": "Stk",
+   "search": "Raffstore nach Maß Motor"
+  },
+  "fenster.rs_kurbel": {
+   "name": "Raffstore nach Aufmaß mit Blende und Führungsschienen, Kurbelantrieb",
+   "unit": "Stk",
+   "search": "Raffstore nach Maß Kurbel"
+  },
+  "fenster.rs_sensor": {
+   "name": "Wind- und Sonnensensor mit Funksteuerung für Raffstore",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Wind Sonnensensor Funk Raffstore"
+  },
+  "fenster.rs_smart": {
+   "name": "Smart-Home-Jalousieaktor (Funk) für Raffstore",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Jalousieaktor Funk Smart Home"
+  },
+  "fenster.hs_kunststoff": {
+   "name": "Hebeschiebetür Kunststoff, 2-flügelig, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Hebeschiebetür Kunststoff nach Maß"
+  },
+  "fenster.hs_alu": {
+   "name": "Hebeschiebetür Aluminium, 2-flügelig, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Hebeschiebetür Aluminium nach Maß"
+  },
+  "fenster.hs_holz": {
+   "name": "Hebeschiebetür Holz, 2-flügelig, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Hebeschiebetür Holz nach Maß"
+  },
+  "fenster.hs_holz_alu": {
+   "name": "Hebeschiebetür Holz-Aluminium, 2-flügelig, 3-fach verglast, nach Aufmaß",
+   "unit": "Stk",
+   "search": "Hebeschiebetür Holz-Aluminium nach Maß"
+  },
+  "fenster.hs_antrieb": {
+   "name": "Elektrischer Hebeschiebeantrieb mit Steuerung, passend zum System",
+   "unit": "Set",
+   "search": "Hebeschiebetür Antrieb elektrisch"
+  },
+  "fenster.beschlagteil": {
+   "name": "Fensterbeschlag-Ersatzteil laut Befund (Griff, Schere oder Ecklager)",
+   "unit": "Stk",
+   "search": "Fensterbeschlag Ersatzteil Schere Ecklager"
+  },
+  "fenster.egurt": {
+   "name": "Elektrischer Gurtwickler Unterputz für 23-mm-Gurt, mit Zeitautomatik",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Elektrischer Gurtwickler Unterputz 23 mm"
+  },
+  "fenster.funk": {
+   "name": "Funkempfänger für Rohrmotor mit Handsender",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Funkempfänger Rohrmotor Handsender Set"
+  },
+  "fenster.zeituhr": {
+   "name": "Rollladen-Zeitschaltuhr Unterputz",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rollladen Zeitschaltuhr Unterputz"
+  },
+  "fenster.jalschalter": {
+   "name": "Jalousieschalter Unterputz mit Rahmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Jalousieschalter Unterputz Rahmen"
+  },
+  "fenster.gurtblende": {
+   "name": "Abdeckplatte für Gurtwicklerkasten, Lochabstand 135 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Abdeckplatte Gurtwickler Blindabdeckung"
+  },
+  "fenster.feder": {
+   "name": "Torsionsfedern für Sektionaltor, links und rechts, laut Typenschild",
+   "unit": "Paar",
+   "search": "Torsionsfeder Sektionaltor Paar"
+  },
+  "fenster.tordichtung": {
+   "name": "Dichtungssatz für Garagentor (Boden, Sturz, Seiten) passend zum Tor",
+   "unit": "Set",
+   "search": "Garagentor Dichtung Set Bodendichtung"
+  },
+  "fenster.st_wk3_False": {
+   "name": "Sicherheitstür RC3, einflügelig, mit Stahlzarge, Beschlag und Zylinder",
+   "unit": "Stk",
+   "search": "Sicherheitstür RC3 Wohnungseingang einflügelig"
+  },
+  "fenster.st_wk3_True": {
+   "name": "Sicherheitstür RC3, zweiflügelig, mit Stahlzarge, Beschlag und Zylinder",
+   "unit": "Stk",
+   "search": "Sicherheitstür RC3 Wohnungseingang zweiflügelig"
+  },
+  "fenster.st_wk4_False": {
+   "name": "Sicherheitstür RC4, einflügelig, mit Stahlzarge, Beschlag und Zylinder",
+   "unit": "Stk",
+   "search": "Sicherheitstür RC4 Wohnungseingang einflügelig"
+  },
+  "fenster.st_wk4_True": {
+   "name": "Sicherheitstür RC4, zweiflügelig, mit Stahlzarge, Beschlag und Zylinder",
+   "unit": "Stk",
+   "search": "Sicherheitstür RC4 Wohnungseingang zweiflügelig"
+  },
+  "fenster.tuch_std": {
+   "name": "Markisentuch Acryl, nach Maß konfektioniert, mit Volant",
+   "unit": "m2",
+   "search": "Markisentuch Acryl nach Maß"
+  },
+  "fenster.tuch_prem": {
+   "name": "Markisentuch Premium (wasserabweisend), nach Maß konfektioniert, mit Volant",
+   "unit": "m2",
+   "search": "Markisentuch Premium nach Maß"
+  },
+  "fenster.verglasungssilikon": {
+   "name": "Verglasungssilikon neutral vernetzend, für Isolierglas",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml"
+    }
+   ],
+   "search": "Verglasungssilikon neutral Isolierglas 310 ml"
+  },
+  "fenster.glasleiste": {
+   "name": "Glasleiste Holz 12x15 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.4,
+     "label": "Stange"
+    }
+   ],
+   "search": "Glasleiste Holz 12x15"
+  },
+  "fenster.vorlegeband": {
+   "name": "Vorlegeband für Verglasung 9x3 mm, selbstklebend",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Vorlegeband Verglasung 9x3 mm"
+  },
+  "fenster.egurt_funk": {
+   "name": "Funk-Handsender für elektrischen Gurtwickler",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Handsender Funk Gurtwickler"
+  }
+ },
+ "jobs": {
+  "fenster.tausch": {
+   "lines": [
+    {
+     "op": "element",
+     "item": "fenster.f_kunststoff_dreifach",
+     "per": 1,
+     "only": {
+      "rahmen": [
+       "kunststoff"
+      ],
+      "verglasung": [
+       "dreifach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Fenster; Größe, Teilung und Öffnungsart laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.f_kunststoff_zweifach",
+     "per": 1,
+     "only": {
+      "rahmen": [
+       "kunststoff"
+      ],
+      "verglasung": [
+       "zweifach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Fenster; Größe, Teilung und Öffnungsart laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.f_holz_dreifach",
+     "per": 1,
+     "only": {
+      "rahmen": [
+       "holz"
+      ],
+      "verglasung": [
+       "dreifach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Fenster; Größe, Teilung und Öffnungsart laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.f_holz_zweifach",
+     "per": 1,
+     "only": {
+      "rahmen": [
+       "holz"
+      ],
+      "verglasung": [
+       "zweifach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Fenster; Größe, Teilung und Öffnungsart laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.f_holz_alu_dreifach",
+     "per": 1,
+     "only": {
+      "rahmen": [
+       "holz_alu"
+      ],
+      "verglasung": [
+       "dreifach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Fenster; Größe, Teilung und Öffnungsart laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.f_holz_alu_zweifach",
+     "per": 1,
+     "only": {
+      "rahmen": [
+       "holz_alu"
+      ],
+      "verglasung": [
+       "zweifach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Fenster; Größe, Teilung und Öffnungsart laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.f_alu_dreifach",
+     "per": 1,
+     "only": {
+      "rahmen": [
+       "alu"
+      ],
+      "verglasung": [
+       "dreifach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Fenster; Größe, Teilung und Öffnungsart laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.f_alu_zweifach",
+     "per": 1,
+     "only": {
+      "rahmen": [
+       "alu"
+      ],
+      "verglasung": [
+       "zweifach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Fenster; Größe, Teilung und Öffnungsart laut Aufmaß"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.kompri",
+     "per": 5.2,
+     "factor": {
+      "groesse": {
+       "klein": 0.75,
+       "gross": 1.3
+      }
+     },
+     "basis": "rechnung",
+     "why": "Außen umlaufend: Fenster 1,2 x 1,3 m hat 5 m Umfang; klein 4 m, groß 6,5 m"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.folie_innen",
+     "per": 5.2,
+     "factor": {
+      "groesse": {
+       "klein": 0.75,
+       "gross": 1.3
+      }
+     },
+     "basis": "rechnung",
+     "why": "Innen umlaufend luftdicht anschließen"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.schaum",
+     "per": 0.5,
+     "factor": {
+      "groesse": {
+       "klein": 0.75,
+       "gross": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Fuge rund 5 m x 1,5 x 7 cm = gut 5 l; eine Dose (rund 20 l in der Fuge) reicht für zwei Standardfenster"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.rahmenschr",
+     "per": 8,
+     "factor": {
+      "groesse": {
+       "klein": 0.75,
+       "gross": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Befestigung alle 70 cm, 15 cm aus den Ecken: rund 8 je Standardfenster"
+    },
+    {
+     "op": "laibung",
+     "item": "fenster.haftputz",
+     "per": 4,
+     "factor": {
+      "groesse": {
+       "klein": 0.75,
+       "gross": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Laibung dreiseitig beiputzen: rund 4 kg je Fenster"
+    },
+    {
+     "op": "laibung",
+     "item": "fenster.apu",
+     "per": 4.0,
+     "factor": {
+      "groesse": {
+       "klein": 0.75,
+       "gross": 1.3
+      }
+     },
+     "basis": "rechnung",
+     "why": "Dreiseitig an den Rahmen: 2 x 1,3 m + 1,2 m"
+    },
+    {
+     "op": "laibung",
+     "item": "fenster.acryl",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Anschlussfuge innen: rund 5 m je Fenster"
+    },
+    {
+     "op": "fensterbank",
+     "item": "fenster.fb_innen",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Innenfensterbank je Fenster; Tiefe und Länge nach Aufmaß"
+    },
+    {
+     "op": "fensterbank",
+     "item": "fenster.fb_aussen",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Außenfensterbank je Fenster; Ausladung und Länge nach Aufmaß"
+    }
+   ],
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   }
+  },
+  "fenster.rolladen": {
+   "lines": [
+    {
+     "op": "element",
+     "item": "fenster.ro_motor_kunststoff",
+     "per": 1,
+     "only": {
+      "antrieb": [
+       "motor"
+      ],
+      "panzer": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rollladen je Öffnung, samt Kasten und Führungsschienen"
+    },
+    {
+     "op": "element",
+     "item": "fenster.ro_motor_alu",
+     "per": 1,
+     "only": {
+      "antrieb": [
+       "motor"
+      ],
+      "panzer": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rollladen je Öffnung, samt Kasten und Führungsschienen"
+    },
+    {
+     "op": "element",
+     "item": "fenster.ro_gurt_kunststoff",
+     "per": 1,
+     "only": {
+      "antrieb": [
+       "gurt"
+      ],
+      "panzer": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rollladen je Öffnung, samt Kasten und Führungsschienen"
+    },
+    {
+     "op": "element",
+     "item": "fenster.ro_gurt_alu",
+     "per": 1,
+     "only": {
+      "antrieb": [
+       "gurt"
+      ],
+      "panzer": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rollladen je Öffnung, samt Kasten und Führungsschienen"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.duebel8_a2",
+     "per": 8,
+     "only": {
+      "ro_grund": [
+       "massiv"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Führungsschienen je Seite vierfach befestigen"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.wdvs",
+     "per": 8,
+     "only": {
+      "ro_grund": [
+       "wdvs"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Ein Abstandselement je Befestigungspunkt durch die Dämmung; nicht im Preis enthalten"
+    }
+   ]
+  },
+  "fenster.markise": {
+   "lines": [
+    {
+     "op": "markise",
+     "item": "fenster.mk_gelenkarm_True",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "gelenkarm"
+      ],
+      "motor": [
+       "True"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Markise je Stück; Breite und Ausfall laut Aufmaß"
+    },
+    {
+     "op": "markise",
+     "item": "fenster.mk_gelenkarm_False",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "gelenkarm"
+      ],
+      "motor": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Markise je Stück; Breite und Ausfall laut Aufmaß"
+    },
+    {
+     "op": "markise",
+     "item": "fenster.mk_kassette_True",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "kassette"
+      ],
+      "motor": [
+       "True"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Markise je Stück; Breite und Ausfall laut Aufmaß"
+    },
+    {
+     "op": "markise",
+     "item": "fenster.mk_kassette_False",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "kassette"
+      ],
+      "motor": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Markise je Stück; Breite und Ausfall laut Aufmaß"
+    },
+    {
+     "op": "markise",
+     "item": "fenster.mk_senkrecht_True",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "senkrecht"
+      ],
+      "motor": [
+       "True"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Markise je Stück; Breite und Ausfall laut Aufmaß"
+    },
+    {
+     "op": "markise",
+     "item": "fenster.mk_senkrecht_False",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "senkrecht"
+      ],
+      "motor": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Markise je Stück; Breite und Ausfall laut Aufmaß"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.ankerstange",
+     "per": 12,
+     "only": {
+      "bauart": [
+       "gelenkarm",
+       "kassette"
+      ],
+      "befestigung": [
+       "massiv"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_300": 0.66,
+       "ueber_500": 1.33
+      }
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "3 Konsolen zu je 4 Ankern bis 5 m Breite; 2 Konsolen bis 3 m, 4 darüber"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.siebhuelse",
+     "per": 12,
+     "only": {
+      "bauart": [
+       "gelenkarm",
+       "kassette"
+      ],
+      "befestigung": [
+       "massiv"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_300": 0.66,
+       "ueber_500": 1.33
+      }
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Eine Siebhülse je Anker im Lochstein; im Vollstein und Beton entfällt sie"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.injektion",
+     "per": 2,
+     "only": {
+      "bauart": [
+       "gelenkarm",
+       "kassette"
+      ],
+      "befestigung": [
+       "massiv",
+       "wdvs"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_300": 0.5
+      }
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "12 Anker brauchen rund 320 ml Mörtel, also 2 Kartuschen; bis 3 m reicht eine"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.wdvs",
+     "per": 12,
+     "only": {
+      "bauart": [
+       "gelenkarm",
+       "kassette"
+      ],
+      "befestigung": [
+       "wdvs"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_300": 0.66,
+       "ueber_500": 1.33
+      }
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Ein Set je Anker durch die Dämmung (Ankerstange und Siebhülse im Set); nicht im Preis enthalten"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.sparrenhalter",
+     "per": 3,
+     "only": {
+      "bauart": [
+       "gelenkarm",
+       "kassette"
+      ],
+      "befestigung": [
+       "sparren"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_300": 0.66,
+       "ueber_500": 1.33
+      }
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Ein Sparrenhalter je Konsole"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.holzschraube10",
+     "per": 12,
+     "only": {
+      "bauart": [
+       "gelenkarm",
+       "kassette"
+      ],
+      "befestigung": [
+       "sparren"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_300": 0.66,
+       "ueber_500": 1.33
+      }
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "4 Holzschrauben je Sparrenhalter"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.duebel8_a2",
+     "per": 12,
+     "only": {
+      "bauart": [
+       "senkrecht"
+      ],
+      "befestigung": [
+       "massiv",
+       "sparren"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Führungsschienen und Kasten der Senkrechtmarkise: rund 12 Befestigungspunkte"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.wdvs",
+     "per": 12,
+     "only": {
+      "bauart": [
+       "senkrecht"
+      ],
+      "befestigung": [
+       "wdvs"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Ein Abstandselement je Befestigungspunkt durch die Dämmung; nicht im Preis enthalten"
+    }
+   ]
+  },
+  "glaser.scheibe": {
+   "lines": [
+    {
+     "op": "scheibe",
+     "item": "fenster.gl_zweifach",
+     "per": 1.2,
+     "only": {
+      "glasart": [
+       "zweifach"
+      ]
+     },
+     "factor": {
+      "groesse": {
+       "klein": 0.5,
+       "gross": 1.85
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Mittlere Scheibe rund 1,2 m²; klein 0,6 m², groß 2,2 m²; Glasdicke und Aufbau am Altglas abnehmen"
+    },
+    {
+     "op": "scheibe",
+     "item": "fenster.gl_dreifach",
+     "per": 1.2,
+     "only": {
+      "glasart": [
+       "dreifach"
+      ]
+     },
+     "factor": {
+      "groesse": {
+       "klein": 0.5,
+       "gross": 1.85
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Mittlere Scheibe rund 1,2 m²; klein 0,6 m², groß 2,2 m²; Glasdicke und Aufbau am Altglas abnehmen"
+    },
+    {
+     "op": "scheibe",
+     "item": "fenster.gl_vsg_isolier",
+     "per": 1.2,
+     "only": {
+      "glasart": [
+       "vsg_isolier"
+      ]
+     },
+     "factor": {
+      "groesse": {
+       "klein": 0.5,
+       "gross": 1.85
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Mittlere Scheibe rund 1,2 m²; klein 0,6 m², groß 2,2 m²; Glasdicke und Aufbau am Altglas abnehmen"
+    },
+    {
+     "op": "scheibe",
+     "item": "fenster.gl_einfach",
+     "per": 1.2,
+     "only": {
+      "glasart": [
+       "einfach"
+      ]
+     },
+     "factor": {
+      "groesse": {
+       "klein": 0.5,
+       "gross": 1.85
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Mittlere Scheibe rund 1,2 m²; klein 0,6 m², groß 2,2 m²; Glasdicke und Aufbau am Altglas abnehmen"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.kitt",
+     "per": 0.5,
+     "only": {
+      "glasart": [
+       "einfach"
+      ]
+     },
+     "factor": {
+      "groesse": {
+       "klein": 0.5,
+       "gross": 1.85
+      }
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Einfachglas im Kittfalz: rund 0,5 kg je mittlerer Scheibe"
+    },
+    {
+     "op": "notverglasung",
+     "item": "fenster.osb12",
+     "per": 1.5,
+     "factor": {
+      "groesse": {
+       "klein": 0.5,
+       "gross": 1.85
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Platte etwas größer als die Scheibe: rund 1,5 m² bei mittlerer Größe"
+    },
+    {
+     "op": "notverglasung",
+     "item": "fenster.gewebeband",
+     "per": 6,
+     "factor": {
+      "groesse": {
+       "klein": 0.7,
+       "gross": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Platte rundum abkleben: rund 6 m"
+    }
+   ],
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   }
+  },
+  "haustuer.tausch": {
+   "lines": [
+    {
+     "op": "tuer",
+     "item": "fenster.ht_kunststoff",
+     "per": 1,
+     "only": {
+      "ht_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Haustür; Maße, DIN-Richtung und Einbruchschutzklasse laut Auftrag"
+    },
+    {
+     "op": "tuer",
+     "item": "fenster.ht_aluminium",
+     "per": 1,
+     "only": {
+      "ht_material": [
+       "aluminium"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Haustür; Maße, DIN-Richtung und Einbruchschutzklasse laut Auftrag"
+    },
+    {
+     "op": "tuer",
+     "item": "fenster.ht_holz",
+     "per": 1,
+     "only": {
+      "ht_material": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Haustür; Maße, DIN-Richtung und Einbruchschutzklasse laut Auftrag"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.kompri",
+     "per": 6.0,
+     "basis": "rechnung",
+     "why": "Außen dreiseitig: 2 x 2,1 m + 1,1 m, dazu Verschnitt"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.folie_innen",
+     "per": 6.0,
+     "basis": "rechnung",
+     "why": "Innen dreiseitig luftdicht anschließen"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.schwellenband",
+     "per": 1.5,
+     "basis": "rechnung",
+     "why": "Schwelle unten gegen Feuchte abdichten"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.schaum",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Fuge dreiseitig rund 5,5 m, etwa 7 l: eine Dose je Haustür"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.rahmenduebel",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Je Seite vier, oben zwei Befestigungspunkte"
+    },
+    {
+     "op": "seitenteil",
+     "item": "fenster.ht_seitenteil",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Seitenteil oder Oberlicht, passend zur Tür"
+    },
+    {
+     "op": "e_schloss",
+     "item": "fenster.ht_eschloss",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Schloss je Tür; am besten ab Werk mit der Tür bestellen"
+    },
+    {
+     "op": "fp_schloss",
+     "item": "fenster.ht_fp",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Set je Tür; am besten ab Werk mit der Tür bestellen"
+    }
+   ],
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   }
+  },
+  "garagentor.tausch": {
+   "lines": [
+    {
+     "op": "tor",
+     "item": "fenster.gt_sek",
+     "per": 1,
+     "only": {
+      "gt_bauart": [
+       "sektional"
+      ],
+      "gt_daemmung": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Tor; lichte Breite, Höhe, Sturz und Seitenanschlag aufmessen"
+    },
+    {
+     "op": "tor",
+     "item": "fenster.gt_sek_d",
+     "per": 1,
+     "only": {
+      "gt_bauart": [
+       "sektional"
+      ],
+      "gt_daemmung": [
+       "True"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Tor; lichte Breite, Höhe, Sturz und Seitenanschlag aufmessen"
+    },
+    {
+     "op": "tor",
+     "item": "fenster.gt_schwing",
+     "per": 1,
+     "only": {
+      "gt_bauart": [
+       "schwing"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Tor; lichte Breite und Höhe aufmessen"
+    },
+    {
+     "op": "tor",
+     "item": "fenster.gt_roll",
+     "per": 1,
+     "only": {
+      "gt_bauart": [
+       "roll"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Tor; lichte Breite, Höhe und Sturz aufmessen"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.tor_duebel",
+     "per": 16,
+     "factor": {
+      "gt_breite": {
+       "ueber_3m": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Zarge, Laufschienen und Abhängung: rund 16 Befestigungspunkte"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.acryl",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Fuge zwischen Zarge und Mauerwerk: rund 2 Kartuschen"
+    },
+    {
+     "op": "antrieb",
+     "item": "fenster.gt_antrieb",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Antrieb je Tor; Zugkraft nach Torgröße wählen"
+    }
+   ],
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   }
+  },
+  "fenster.insektenschutz": {
+   "lines": [
+    {
+     "op": "gitter",
+     "item": "fenster.is_spannrahmen_standard",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "spannrahmen"
+      ],
+      "is_gewebe": [
+       "standard"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rahmen je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "gitter",
+     "item": "fenster.is_spannrahmen_pollen",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "spannrahmen"
+      ],
+      "is_gewebe": [
+       "pollen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rahmen je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "gitter",
+     "item": "fenster.is_spannrahmen_tier",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "spannrahmen"
+      ],
+      "is_gewebe": [
+       "tier"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rahmen je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "gitter",
+     "item": "fenster.is_drehrahmen_standard",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "drehrahmen"
+      ],
+      "is_gewebe": [
+       "standard"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rahmen je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "gitter",
+     "item": "fenster.is_drehrahmen_pollen",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "drehrahmen"
+      ],
+      "is_gewebe": [
+       "pollen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rahmen je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "gitter",
+     "item": "fenster.is_drehrahmen_tier",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "drehrahmen"
+      ],
+      "is_gewebe": [
+       "tier"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rahmen je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "gitter",
+     "item": "fenster.is_rollo_standard",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "rollo"
+      ],
+      "is_gewebe": [
+       "standard"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rahmen je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "gitter",
+     "item": "fenster.is_rollo_pollen",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "rollo"
+      ],
+      "is_gewebe": [
+       "pollen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rahmen je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "gitter",
+     "item": "fenster.is_rollo_tier",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "rollo"
+      ],
+      "is_gewebe": [
+       "tier"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rahmen je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "gitter",
+     "item": "fenster.is_schiebe_standard",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "schiebe"
+      ],
+      "is_gewebe": [
+       "standard"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rahmen je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "gitter",
+     "item": "fenster.is_schiebe_pollen",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "schiebe"
+      ],
+      "is_gewebe": [
+       "pollen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rahmen je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "gitter",
+     "item": "fenster.is_schiebe_tier",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "schiebe"
+      ],
+      "is_gewebe": [
+       "tier"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Rahmen je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "gitter",
+     "item": "fenster.is_licht",
+     "per": 1,
+     "only": {
+      "is_art": [
+       "lichtschacht"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Abdeckung je Lichtschacht, nach Aufmaß gefertigt"
+    }
+   ],
+   "no_item": {
+    "montage": "Befestigungsteile liegen dem Rahmen bei, Kleinmaterial pauschal"
+   }
+  },
+  "fenster.innensonnenschutz": {
+   "lines": [
+    {
+     "op": "produkt",
+     "item": "fenster.ij_plissee_bohren",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "plissee"
+      ],
+      "ij_befestigung": [
+       "bohren"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.ij_plissee_bohren",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "plissee"
+      ],
+      "ij_befestigung": [
+       "bohren"
+      ],
+      "ij_bauseits": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster; stellt der Kunde bei, Maße vorher abstimmen"
+    },
+    {
+     "op": "produkt",
+     "item": "fenster.ij_plissee_klemmen",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "plissee"
+      ],
+      "ij_befestigung": [
+       "klemmen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.ij_plissee_klemmen",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "plissee"
+      ],
+      "ij_befestigung": [
+       "klemmen"
+      ],
+      "ij_bauseits": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster; stellt der Kunde bei, Maße vorher abstimmen"
+    },
+    {
+     "op": "produkt",
+     "item": "fenster.ij_rollo_bohren",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "rollo"
+      ],
+      "ij_befestigung": [
+       "bohren"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.ij_rollo_bohren",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "rollo"
+      ],
+      "ij_befestigung": [
+       "bohren"
+      ],
+      "ij_bauseits": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster; stellt der Kunde bei, Maße vorher abstimmen"
+    },
+    {
+     "op": "produkt",
+     "item": "fenster.ij_rollo_klemmen",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "rollo"
+      ],
+      "ij_befestigung": [
+       "klemmen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.ij_rollo_klemmen",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "rollo"
+      ],
+      "ij_befestigung": [
+       "klemmen"
+      ],
+      "ij_bauseits": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster; stellt der Kunde bei, Maße vorher abstimmen"
+    },
+    {
+     "op": "produkt",
+     "item": "fenster.ij_jalousie_bohren",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "jalousie"
+      ],
+      "ij_befestigung": [
+       "bohren"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.ij_jalousie_bohren",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "jalousie"
+      ],
+      "ij_befestigung": [
+       "bohren"
+      ],
+      "ij_bauseits": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster; stellt der Kunde bei, Maße vorher abstimmen"
+    },
+    {
+     "op": "produkt",
+     "item": "fenster.ij_jalousie_klemmen",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "jalousie"
+      ],
+      "ij_befestigung": [
+       "klemmen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.ij_jalousie_klemmen",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "jalousie"
+      ],
+      "ij_befestigung": [
+       "klemmen"
+      ],
+      "ij_bauseits": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster; stellt der Kunde bei, Maße vorher abstimmen"
+    },
+    {
+     "op": "produkt",
+     "item": "fenster.ij_lamellen_bohren",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "lamellen"
+      ],
+      "ij_befestigung": [
+       "bohren"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.ij_lamellen_bohren",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "lamellen"
+      ],
+      "ij_befestigung": [
+       "bohren"
+      ],
+      "ij_bauseits": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster; stellt der Kunde bei, Maße vorher abstimmen"
+    },
+    {
+     "op": "produkt",
+     "item": "fenster.ij_lamellen_klemmen",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "lamellen"
+      ],
+      "ij_befestigung": [
+       "klemmen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.ij_lamellen_klemmen",
+     "per": 1,
+     "only": {
+      "ij_art": [
+       "lamellen"
+      ],
+      "ij_befestigung": [
+       "klemmen"
+      ],
+      "ij_bauseits": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Behang je Fenster; stellt der Kunde bei, Maße vorher abstimmen"
+    },
+    {
+     "op": "motor",
+     "item": "fenster.ij_motor",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Motor je Behang; am besten ab Werk mitbestellen"
+    }
+   ],
+   "no_item": {
+    "montage": "Schrauben und Dübel liegen dem Produkt bei, Kleinmaterial pauschal"
+   }
+  },
+  "fenster.reparatur": {
+   "lines": [
+    {
+     "op": "getriebe",
+     "item": "fenster.getriebe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Getriebe je Flügel; Hersteller, Dornmaß und Länge am alten Teil ablesen"
+    },
+    {
+     "op": "griff",
+     "item": "fenster.griff",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Griff je Fenster"
+    },
+    {
+     "op": "dichtung",
+     "item": "fenster.fensterdichtung",
+     "per": 5.5,
+     "factor": {
+      "fr_gross": {
+       "True": 1.3
+      }
+     },
+     "basis": "rechnung",
+     "why": "Flügelumfang eines Fensters rund 5 m; Balkontür rund 7 m"
+    },
+    {
+     "op": "holz",
+     "item": "fenster.holzspachtel",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Eine Dose je Fenster für ausgefräste Stellen"
+    },
+    {
+     "op": "holz",
+     "item": "fenster.holzgrund",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Reparaturstelle grundieren"
+    },
+    {
+     "op": "holz",
+     "item": "fenster.fensterlack",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Reparaturstelle zweimal lackieren"
+    }
+   ],
+   "no_item": {
+    "einstellen": "Beschlagfett aus dem Bestand, Kleinmaterial pauschal"
+   }
+  },
+  "fenster.balkontuer_tauschen": {
+   "lines": [
+    {
+     "op": "element",
+     "item": "fenster.bt_drehkipp_kunststoff",
+     "per": 1,
+     "only": {
+      "bt_art": [
+       "drehkipp"
+      ],
+      "bt_rahmen": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Tür; Maße und Öffnungsrichtung laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.bt_drehkipp_holz",
+     "per": 1,
+     "only": {
+      "bt_art": [
+       "drehkipp"
+      ],
+      "bt_rahmen": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Tür; Maße und Öffnungsrichtung laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.bt_drehkipp_alu",
+     "per": 1,
+     "only": {
+      "bt_art": [
+       "drehkipp"
+      ],
+      "bt_rahmen": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Tür; Maße und Öffnungsrichtung laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.bt_zweifluegelig_kunststoff",
+     "per": 1,
+     "only": {
+      "bt_art": [
+       "zweifluegelig"
+      ],
+      "bt_rahmen": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Tür; Maße und Öffnungsrichtung laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.bt_zweifluegelig_holz",
+     "per": 1,
+     "only": {
+      "bt_art": [
+       "zweifluegelig"
+      ],
+      "bt_rahmen": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Tür; Maße und Öffnungsrichtung laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.bt_zweifluegelig_alu",
+     "per": 1,
+     "only": {
+      "bt_art": [
+       "zweifluegelig"
+      ],
+      "bt_rahmen": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Tür; Maße und Öffnungsrichtung laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.bt_psk_kunststoff",
+     "per": 1,
+     "only": {
+      "bt_art": [
+       "psk"
+      ],
+      "bt_rahmen": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Tür; Maße und Öffnungsrichtung laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.bt_psk_holz",
+     "per": 1,
+     "only": {
+      "bt_art": [
+       "psk"
+      ],
+      "bt_rahmen": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Tür; Maße und Öffnungsrichtung laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.bt_psk_alu",
+     "per": 1,
+     "only": {
+      "bt_art": [
+       "psk"
+      ],
+      "bt_rahmen": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element je Tür; Maße und Öffnungsrichtung laut Aufmaß"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.kompri",
+     "per": 6.2,
+     "factor": {
+      "bt_art": {
+       "zweifluegelig": 1.25,
+       "psk": 1.35
+      }
+     },
+     "basis": "rechnung",
+     "why": "Außen umlaufend: Tür 0,9 x 2,1 m hat 6 m Umfang; breitere Elemente mehr"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.folie_innen",
+     "per": 6.2,
+     "factor": {
+      "bt_art": {
+       "zweifluegelig": 1.25,
+       "psk": 1.35
+      }
+     },
+     "basis": "rechnung",
+     "why": "Innen umlaufend luftdicht anschließen"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.schaum",
+     "per": 0.7,
+     "factor": {
+      "bt_art": {
+       "zweifluegelig": 1.25,
+       "psk": 1.35
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Fuge rund 6 m: eine Dose reicht für eine Tür, bei mehreren Türen bleibt ein Rest für die nächste"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.rahmenschr",
+     "per": 10,
+     "factor": {
+      "bt_art": {
+       "zweifluegelig": 1.25,
+       "psk": 1.35
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Befestigung alle 70 cm, 15 cm aus den Ecken"
+    },
+    {
+     "op": "laibung",
+     "item": "fenster.haftputz",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Laibung dreiseitig beiputzen: rund 6 kg je Tür"
+    },
+    {
+     "op": "laibung",
+     "item": "fenster.apu",
+     "per": 5.5,
+     "factor": {
+      "bt_art": {
+       "zweifluegelig": 1.25,
+       "psk": 1.35
+      }
+     },
+     "basis": "rechnung",
+     "why": "Dreiseitig an den Rahmen: 2 x 2,1 m + 0,9 m, dazu Verschnitt"
+    },
+    {
+     "op": "laibung",
+     "item": "fenster.acryl",
+     "per": 0.6,
+     "basis": "schaetzung",
+     "why": "Anschlussfuge innen: rund 6 m je Tür"
+    },
+    {
+     "op": "schwelle",
+     "item": "fenster.schwelle",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Schwelle je Tür; am besten ab Werk mit dem Element bestellen"
+    },
+    {
+     "op": "schwelle",
+     "item": "fenster.schwellenband",
+     "per": 1.5,
+     "factor": {
+      "bt_art": {
+       "zweifluegelig": 1.25,
+       "psk": 1.35
+      }
+     },
+     "basis": "rechnung",
+     "why": "Schwelle unten und seitlich hochgezogen abdichten"
+    }
+   ],
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   }
+  },
+  "fenster.kastenfenster_sanieren": {
+   "no_item": {
+    "gangbar": "Schrauben, Schmiermittel und Kleinteile, pauschal"
+   },
+   "lines": [
+    {
+     "op": "dichtung",
+     "item": "fenster.nutdichtung",
+     "per": 8,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Zwei innere Flügel zu je rund 4 m Umfang"
+    },
+    {
+     "op": "isolierglas",
+     "item": "fenster.duennglas",
+     "per": 1.2,
+     "basis": "schaetzung",
+     "why": "Innere Flügel eines zweiflügeligen Kastenfensters: rund 1,2 m² Glas"
+    },
+    {
+     "op": "isolierglas",
+     "item": "fenster.vorlegeband",
+     "per": 8,
+     "basis": "rechnung",
+     "why": "Glasfalz der zwei inneren Flügel rundum: rund 2 x 4 m"
+    },
+    {
+     "op": "isolierglas",
+     "item": "fenster.glasleiste",
+     "per": 8,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Isolierglas wird mit Glasleisten gehalten, nicht gekittet: Falzumfang der zwei Flügel rund 8 m"
+    },
+    {
+     "op": "isolierglas",
+     "item": "fenster.verglasungssilikon",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Rund 16 m feine Versiegelung innen und außen: eine Kartusche; Leinölkitt greift den Randverbund an"
+    },
+    {
+     "op": "kitt",
+     "item": "fenster.kitt",
+     "per": 1.0,
+     "basis": "schaetzung",
+     "why": "Rund 16 m Kittfalz je Kastenfenster zu etwa 60 g je m"
+    },
+    {
+     "op": "holz",
+     "item": "fenster.holzspachtel",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Eine Dose je Fenster für ausgefräste Stellen"
+    },
+    {
+     "op": "anstrich",
+     "item": "fenster.holzgrund",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Rund 3 m² Lackfläche je Kastenfenster einmal grundieren"
+    },
+    {
+     "op": "anstrich",
+     "item": "fenster.fensterlack",
+     "per": 0.6,
+     "basis": "schaetzung",
+     "why": "Rund 3 m² Lackfläche zweimal zu je 0,1 l je m²"
+    }
+   ]
+  },
+  "fenster.sonnenschutz_reparatur": {
+   "lines": [
+    {
+     "op": "gurt",
+     "item": "fenster.gurt",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Etwa 5 m Gurt je Rollladen (Fensterhöhe mal 2,5); Gurtbreite am alten Gurt messen"
+    },
+    {
+     "op": "motor",
+     "item": "fenster.rohrmotor",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Rohrmotor je Rollladen; 10 Nm heben etwa 4 m² Kunststoffpanzer, Welle und Last prüfen"
+    },
+    {
+     "op": "lamellen",
+     "item": "fenster.lamellen",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Im Schnitt rund fünf Lamellen je beschädigtem Behang; Profil am Behang abnehmen"
+    },
+    {
+     "op": "schnur",
+     "item": "fenster.texband",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Zwei Aufzugsbänder je Behang zu je rund 3 m"
+    },
+    {
+     "op": "kurbel",
+     "item": "fenster.kurbelgetriebe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Getriebe je Behang; Untersetzung und Wellenaufnahme am alten Teil ablesen"
+    }
+   ]
+  },
+  "glaser.notverglasung": {
+   "lines": [
+    {
+     "op": "sichern",
+     "item": "fenster.osb12",
+     "per": 1.6,
+     "factor": {
+      "nv_groesse": {
+       "gross": 2.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Platte etwas größer als die Öffnung: rund 1,6 m² je Fenster, bis 4,2 m² bei Balkontür oder Auslage"
+    },
+    {
+     "op": "sichern",
+     "item": "fenster.gewebeband",
+     "per": 6,
+     "factor": {
+      "nv_groesse": {
+       "gross": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Platte rundum abkleben: rund 6 m, bei großer Öffnung 9 m"
+    }
+   ]
+  },
+  "glaser.duschwand": {
+   "lines": [
+    {
+     "op": "glas",
+     "item": "fenster.gd_walk_in",
+     "per": 1,
+     "only": {
+      "gd_art": [
+       "walk_in"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Duschwand; Aufmaß nach dem Verfliesen"
+    },
+    {
+     "op": "glas",
+     "item": "fenster.gd_tuer",
+     "per": 1,
+     "only": {
+      "gd_art": [
+       "tuer"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Duschwand; Aufmaß nach dem Verfliesen"
+    },
+    {
+     "op": "glas",
+     "item": "fenster.gd_ecke",
+     "per": 1,
+     "only": {
+      "gd_art": [
+       "ecke"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Duschwand; Aufmaß nach dem Verfliesen"
+    },
+    {
+     "op": "beschichtung",
+     "item": "fenster.gd_schicht",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Wird mit dem Glas bestellt, je Duschwand einmal"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.silikon",
+     "per": 1,
+     "factor": {
+      "gd_art": {
+       "ecke": 2.0
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Wand- und Bodenanschluss rund 4 m beidseitig: eine Kartusche, bei der Eckdusche zwei"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.duebel8_a2",
+     "per": 6,
+     "factor": {
+      "gd_art": {
+       "ecke": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Wandprofil oder Bänder: rund 6 Befestigungspunkte, bei Eckdusche 10"
+    }
+   ]
+  },
+  "glaser.spiegel_nach_mass": {
+   "lines": [
+    {
+     "op": "glas",
+     "item": "fenster.sp_spiegel",
+     "per": 1.0,
+     "only": {
+      "gs_art": [
+       "spiegel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Spiegel je m², auf Maß geschnitten"
+    },
+    {
+     "op": "glas",
+     "item": "fenster.sp_esg",
+     "per": 1.0,
+     "only": {
+      "gs_art": [
+       "esg"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Glas je m², auf Maß gefertigt"
+    },
+    {
+     "op": "glas",
+     "item": "fenster.sp_ablage",
+     "per": 1.0,
+     "only": {
+      "gs_art": [
+       "ablage"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Glas je m², auf Maß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.montagekleber",
+     "per": 0.5,
+     "only": {
+      "gs_art": [
+       "spiegel"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Kleberaupen alle 20 cm: rund eine halbe Kartusche je m²"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.spiegelband",
+     "per": 2,
+     "only": {
+      "gs_art": [
+       "spiegel"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Spiegelband als Sofortfixierung: rund 2 m je m²"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.glashalter",
+     "per": 4,
+     "only": {
+      "gs_art": [
+       "esg"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Vier Halter je Glasplatte bis 1 m²"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.glastraeger",
+     "per": 2,
+     "only": {
+      "gs_art": [
+       "ablage"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Zwei Paar Träger je Ablage bis 1 m²"
+    }
+   ],
+   "no_item": {
+    "bohrung": "Bearbeitung im Glaswerk, kein Einkauf"
+   }
+  },
+  "fenster.raffstore": {
+   "lines": [
+    {
+     "op": "element",
+     "item": "fenster.rs_motor",
+     "per": 1,
+     "only": {
+      "rs_antrieb": [
+       "motor",
+       "sensor",
+       "smart"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Raffstore je Fenster, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "element",
+     "item": "fenster.rs_kurbel",
+     "per": 1,
+     "only": {
+      "rs_antrieb": [
+       "kurbel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Raffstore je Fenster, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "element",
+     "item": "fenster.rs_sensor",
+     "per": 1,
+     "qty_from": "once",
+     "only": {
+      "rs_antrieb": [
+       "sensor"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Ein Sensor mit Steuerung je Auftrag; je Fassade mit eigener Windlast ein weiterer"
+    },
+    {
+     "op": "element",
+     "item": "fenster.rs_smart",
+     "per": 1,
+     "only": {
+      "rs_antrieb": [
+       "smart"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Aktor je Raffstore"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.duebel8_a2",
+     "per": 10,
+     "only": {
+      "rs_grund": [
+       "massiv"
+      ]
+     },
+     "factor": {
+      "rs_groesse": {
+       "gross": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Blendenhalter und Führungsschienen: rund 10 Befestigungspunkte, bei großen Fenstern 14"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.wdvs",
+     "per": 10,
+     "only": {
+      "rs_grund": [
+       "wdvs"
+      ]
+     },
+     "factor": {
+      "rs_groesse": {
+       "gross": 1.4
+      }
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Ein Abstandselement je Befestigungspunkt durch die Dämmung; nicht im Preis enthalten"
+    }
+   ]
+  },
+  "fenster.hebeschiebetuer": {
+   "lines": [
+    {
+     "op": "element",
+     "item": "fenster.hs_kunststoff",
+     "per": 1,
+     "only": {
+      "hs_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element; Breite, Höhe und Öffnungsschema laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.hs_alu",
+     "per": 1,
+     "only": {
+      "hs_material": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element; Breite, Höhe und Öffnungsschema laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.hs_holz",
+     "per": 1,
+     "only": {
+      "hs_material": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element; Breite, Höhe und Öffnungsschema laut Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fenster.hs_holz_alu",
+     "per": 1,
+     "only": {
+      "hs_material": [
+       "holz_alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Element; Breite, Höhe und Öffnungsschema laut Aufmaß"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.kompri",
+     "per": 7.5,
+     "factor": {
+      "hs_breite": {
+       "bis_4m": 1.2
+      }
+     },
+     "basis": "rechnung",
+     "why": "Außen dreiseitig: 2 x 2,2 m + 3 m Breite"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.folie_innen",
+     "per": 10.5,
+     "factor": {
+      "hs_breite": {
+       "bis_4m": 1.2
+      }
+     },
+     "basis": "rechnung",
+     "why": "Innen umlaufend luftdicht anschließen: rund 10,5 m bei 3 m Breite"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.schwellenband",
+     "per": 3.5,
+     "factor": {
+      "hs_breite": {
+       "bis_4m": 1.2
+      }
+     },
+     "basis": "rechnung",
+     "why": "Schwelle über die ganze Breite abdichten, seitlich hochziehen"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.schaum",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Fuge rund 10 m, bei tiefem Rahmen etwa 15 bis 20 l: zwei Dosen"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.rahmenduebel",
+     "per": 14,
+     "factor": {
+      "hs_breite": {
+       "bis_4m": 1.2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Befestigung alle 70 cm, bei 4 m Breite 17 Stück"
+    },
+    {
+     "op": "antrieb",
+     "item": "fenster.hs_antrieb",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Antrieb je Tür; nur vom Systemhersteller der Tür"
+    }
+   ],
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   }
+  },
+  "fenster.wartung": {
+   "lines": [
+    {
+     "op": "wartung",
+     "item": "fenster.fett",
+     "per": 0.05,
+     "basis": "schaetzung",
+     "why": "Eine Dose reicht für rund 20 Fenster"
+    },
+    {
+     "op": "wartung",
+     "item": "fenster.gummipflege",
+     "per": 0.05,
+     "basis": "schaetzung",
+     "why": "Eine Flasche reicht für rund 20 Fenster"
+    },
+    {
+     "op": "dichtung",
+     "item": "fenster.fensterdichtung",
+     "per": 5.5,
+     "basis": "rechnung",
+     "why": "Flügelumfang eines Fensters rund 5 m, dazu Verschnitt"
+    },
+    {
+     "op": "beschlag",
+     "item": "fenster.beschlagteil",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Ersatzteil je betroffenem Fenster; Hersteller und Nummer am alten Teil ablesen"
+    }
+   ]
+  },
+  "fenster.rollladen_motorisieren": {
+   "lines": [
+    {
+     "op": "motor",
+     "item": "fenster.rohrmotor",
+     "per": 1,
+     "only": {
+      "rm_art": [
+       "rohrmotor"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Ein Rohrmotor je Rollladen; 10 Nm heben etwa 4 m² Kunststoffpanzer, Welle und Last prüfen"
+    },
+    {
+     "op": "motor",
+     "item": "fenster.egurt",
+     "per": 1,
+     "only": {
+      "rm_art": [
+       "gurtwickler"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gurtwickler je Rollladen; Gurtbreite und Lochabstand prüfen"
+    },
+    {
+     "op": "motor",
+     "item": "fenster.nym",
+     "per": 15,
+     "only": {
+      "rm_strom": [
+       "False"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Ohne Anschluss am Fenster: Zuleitung vom Verteiler, Länge nach Leitungsweg; nicht im Preis"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.jalschalter",
+     "per": 1,
+     "only": {
+      "rm_art": [
+       "rohrmotor"
+      ],
+      "rm_steuerung": [
+       "schalter"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Schalter je Rollladen für Auf, Stopp und Ab"
+    },
+    {
+     "op": "montage",
+     "item": "fenster.gurtblende",
+     "per": 1,
+     "only": {
+      "rm_art": [
+       "rohrmotor"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Der alte Gurtwicklerkasten wird mit einer Abdeckplatte geschlossen"
+    },
+    {
+     "op": "funk",
+     "item": "fenster.funk",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Empfänger mit Handsender je Rollladen",
+     "only": {
+      "rm_art": [
+       "rohrmotor"
+      ]
+     }
+    },
+    {
+     "op": "funk",
+     "item": "fenster.egurt_funk",
+     "per": 1,
+     "basis": "rechnung",
+     "only": {
+      "rm_art": [
+       "gurtwickler"
+      ]
+     },
+     "why": "Gurtwickler in Funkausführung bestellen, dazu ein Handsender je Rollladen"
+    },
+    {
+     "op": "zeitschaltuhr",
+     "item": "fenster.zeituhr",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Zeitschaltuhr je Rollladen; beim Gurtwickler ist die Zeitautomatik eingebaut",
+     "only": {
+      "rm_art": [
+       "rohrmotor"
+      ]
+     }
+    }
+   ],
+   "no_item": {
+    "montage": "Beim Gurtwickler nur Klemmen und Schrauben, Kleinmaterial pauschal"
+   }
+  },
+  "garagentor.service": {
+   "lines": [
+    {
+     "op": "wartung",
+     "item": "fenster.silikonspray",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Laufrollen, Scharniere und Dichtungen: eine Dose je Tor"
+    },
+    {
+     "op": "federn",
+     "item": "fenster.feder",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Federn immer paarweise tauschen; Nummer steht auf der Feder"
+    },
+    {
+     "op": "dichtungen",
+     "item": "fenster.tordichtung",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Dichtungssatz je Tor; Torbreite und Profil prüfen"
+    },
+    {
+     "op": "antrieb",
+     "item": "fenster.gt_antrieb",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Antrieb je Tor; Zugkraft nach Torgröße wählen"
+    }
+   ]
+  },
+  "fenster.sicherheitstuer": {
+   "lines": [
+    {
+     "op": "tuer",
+     "item": "fenster.st_wk3_False",
+     "per": 1,
+     "only": {
+      "st_klasse": [
+       "wk3"
+      ],
+      "st_altbau": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Tür samt Zarge; Mauerlichte und DIN-Richtung laut Aufmaß"
+    },
+    {
+     "op": "tuer",
+     "item": "fenster.st_wk3_True",
+     "per": 1,
+     "only": {
+      "st_klasse": [
+       "wk3"
+      ],
+      "st_altbau": [
+       "True"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Tür samt Zarge; Mauerlichte und DIN-Richtung laut Aufmaß"
+    },
+    {
+     "op": "tuer",
+     "item": "fenster.st_wk4_False",
+     "per": 1,
+     "only": {
+      "st_klasse": [
+       "wk4"
+      ],
+      "st_altbau": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Tür samt Zarge; Mauerlichte und DIN-Richtung laut Aufmaß"
+    },
+    {
+     "op": "tuer",
+     "item": "fenster.st_wk4_True",
+     "per": 1,
+     "only": {
+      "st_klasse": [
+       "wk4"
+      ],
+      "st_altbau": [
+       "True"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Tür samt Zarge; Mauerlichte und DIN-Richtung laut Aufmaß"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.rahmenduebel",
+     "per": 10,
+     "factor": {
+      "st_altbau": {
+       "True": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Zarge je Seite vierfach, oben zweifach verankern; Anker laut Prüfzeugnis"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.zargenmoertel",
+     "per": 25,
+     "factor": {
+      "st_altbau": {
+       "True": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Stahlzarge voll hinterfüllen: rund ein Sack je Tür"
+    },
+    {
+     "op": "einbau",
+     "item": "fenster.acryl",
+     "per": 1,
+     "factor": {
+      "st_altbau": {
+       "True": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Fuge Zarge zur Wand beidseitig"
+    }
+   ],
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   }
+  },
+  "fenster.markise_bespannen": {
+   "lines": [
+    {
+     "op": "tuch",
+     "item": "fenster.tuch_std",
+     "per": 12,
+     "only": {
+      "mb_tuch": [
+       "standard"
+      ]
+     },
+     "factor": {
+      "mb_groesse": {
+       "klein": 0.6,
+       "gross": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Markise 3 bis 5 m mit 3 m Ausfall: rund 12 m² Tuch; bis 3 m rund 7 m², über 5 m rund 18 m²"
+    },
+    {
+     "op": "tuch",
+     "item": "fenster.tuch_prem",
+     "per": 12,
+     "only": {
+      "mb_tuch": [
+       "premium"
+      ]
+     },
+     "factor": {
+      "mb_groesse": {
+       "klein": 0.6,
+       "gross": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Markise 3 bis 5 m mit 3 m Ausfall: rund 12 m² Tuch; bis 3 m rund 7 m², über 5 m rund 18 m²"
+    }
+   ],
+   "no_item": {
+    "montage": "Keder, Endkappen und Schmiermittel, Kleinmaterial pauschal"
+   }
+  }
+ }
+}

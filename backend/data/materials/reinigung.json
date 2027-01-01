@@ -1,0 +1,1635 @@
+{
+ "trade": "reinigung",
+ "items": {
+  "reinigung.allzweck": {
+   "name": "Allzweckreiniger (Neutralreiniger), Konzentrat",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Neutralreiniger Konzentrat 10 l"
+  },
+  "reinigung.sanitaer": {
+   "name": "Sanitärreiniger sauer, Konzentrat",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Sanitärreiniger Konzentrat 10 l"
+  },
+  "reinigung.glas": {
+   "name": "Glasreiniger, Konzentrat",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Glasreiniger Konzentrat 1 l"
+  },
+  "reinigung.fett": {
+   "name": "Fettlöser alkalisch (Küchenreiniger), Konzentrat",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Fettlöser Konzentrat 10 l Küche"
+  },
+  "reinigung.desinf": {
+   "name": "Flächendesinfektionsmittel, gebrauchsfertig, VAH-gelistet",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Flächendesinfektion gebrauchsfertig VAH 1 l"
+  },
+  "reinigung.backofen": {
+   "name": "Backofen- und Grillreiniger 500 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Backofenreiniger Grillreiniger 500 ml"
+  },
+  "reinigung.klingen": {
+   "name": "Ersatzklingen für Glasschaber 10 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Glasschaber Ersatzklingen 10 cm 10 Stück"
+  },
+  "reinigung.zement": {
+   "name": "Zementschleierentferner, Konzentrat",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Zementschleierentferner 5 l"
+  },
+  "reinigung.filterbeutel": {
+   "name": "Vlies-Filterbeutel für Nass-/Trockensauger 30 l",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Packung"
+    }
+   ],
+   "search": "Vlies Filterbeutel Nass Trockensauger 30 l 5 Stück"
+  },
+  "reinigung.graffiti": {
+   "name": "Graffitientferner, flüssig oder Gel",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Graffitientferner 5 l"
+  },
+  "reinigung.schatten": {
+   "name": "Graffiti-Schattenentferner (alkalisch)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Graffiti Schattenentferner 1 l"
+  },
+  "reinigung.spruehex": {
+   "name": "Sprühextraktionsreiniger für Teppich und Polster, Konzentrat",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Sprühextraktionsreiniger Teppich 10 l"
+  },
+  "reinigung.flecken": {
+   "name": "Fleckenentferner für Teppich und Polster, 500 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Fleckenentferner Teppich Polster 500 ml"
+  },
+  "reinigung.impraeg": {
+   "name": "Faserschutz-Imprägnierung für Teppich und Polster",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Teppich Polster Imprägnierung Faserschutz 5 l"
+  },
+  "reinigung.milben": {
+   "name": "Milbenspray für Matratzen und Polster, 500 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Milbenspray Matratze 500 ml"
+  },
+  "reinigung.industrie": {
+   "name": "Industrie- und Garagenbodenreiniger alkalisch, für Scheuersaugmaschinen",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Industriereiniger Bodenreiniger Scheuersaugmaschine 10 l"
+  },
+  "reinigung.oelfleck": {
+   "name": "Ölfleckentferner für Beton und Pflaster",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Ölfleckentferner Beton 1 l"
+  },
+  "reinigung.muellbeutel": {
+   "name": "Müllbeutel 30 l",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Müllbeutel 30 l Rolle 50 Stück"
+  },
+  "reinigung.waschmittel": {
+   "name": "Vollwaschmittel Pulver",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Packung"
+    }
+   ],
+   "search": "Vollwaschmittel Pulver 5 kg"
+  },
+  "reinigung.wc_papier": {
+   "name": "Toilettenpapier 3-lagig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 8,
+     "label": "Packung"
+    }
+   ],
+   "search": "Toilettenpapier 3-lagig 8 Rollen"
+  },
+  "reinigung.spuelmittel": {
+   "name": "Handspülmittel 500 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Spülmittel 500 ml"
+  },
+  "reinigung.wespen": {
+   "name": "Wespenschaum oder Wespenspray (Biozid), 500 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Wespenschaum 500 ml"
+  },
+  "reinigung.schabengel": {
+   "name": "Schaben-Ködergel, Kartusche 30 g",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Schabengel Kartusche 30 g"
+  },
+  "reinigung.ameisengel": {
+   "name": "Ameisen-Ködergel, Kartusche 30 g",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Ameisen Ködergel Kartusche"
+  },
+  "reinigung.insektizid": {
+   "name": "Insektizid-Konzentrat für das Spritzverfahren (Pyrethroid)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Insektizid Konzentrat Schädlingsbekämpfer 1 l"
+  },
+  "reinigung.kieselgur": {
+   "name": "Kieselgur-Stäubemittel",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Packung"
+    }
+   ],
+   "search": "Kieselgur Stäubemittel 1 kg"
+  },
+  "reinigung.nagerkoeder": {
+   "name": "Nager-Pastenköder (Rodentizid, für geschulte Anwender)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 1,
+     "label": "Packung"
+    }
+   ],
+   "search": "Rattenköder Pastenköder 5 kg"
+  },
+  "reinigung.koederbox": {
+   "name": "Köderstation für Nager, verschließbar",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Köderstation Ratten verschließbar"
+  },
+  "reinigung.teppichwasch": {
+   "name": "Teppichwaschmittel, pH-neutral (woll- und seidengeeignet)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Teppichshampoo Konzentrat 10 l"
+  },
+  "reinigung.grund_elast": {
+   "name": "Grundreiniger für elastische Bodenbeläge (linoleumgeeignet)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Grundreiniger Linoleum PVC 10 l"
+  },
+  "reinigung.grund_stein": {
+   "name": "Intensivreiniger für Fliesen und Stein, alkalisch",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Intensivreiniger Feinsteinzeug Fliesen 10 l"
+  },
+  "reinigung.grund_parkett": {
+   "name": "Parkett-Intensivreiniger",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Parkett Intensivreiniger 5 l"
+  },
+  "reinigung.beschichtung": {
+   "name": "Bodenbeschichtung (Polymerdispersion), seidenglänzend",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Bodenbeschichtung Polymerdispersion 10 l"
+  },
+  "reinigung.steinimpraeg": {
+   "name": "Steinimprägnierung (Fleckschutz)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Steinimprägnierung Fleckstop 5 l"
+  },
+  "reinigung.parkettoel": {
+   "name": "Parkett-Pflegeöl",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Parkett Pflegeöl 1 l"
+  },
+  "reinigung.pad": {
+   "name": "Maschinenpad 17 Zoll (432 mm), schwarz",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Packung"
+    },
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Maschinenpad 17 Zoll schwarz 5 Stück"
+  },
+  "reinigung.padgruen": {
+   "name": "Maschinenpad 17 Zoll (432 mm), grün",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Packung"
+    },
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Maschinenpad 17 Zoll grün 5 Stück"
+  },
+  "reinigung.padbeige": {
+   "name": "Maschinenpad 17 Zoll (432 mm), beige",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Packung"
+    },
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Maschinenpad 17 Zoll beige 5 Stück"
+  },
+  "reinigung.wespenpuder": {
+   "name": "Wespen-Stäubemittel (Insektizidpuder, Biozid), Streuflasche",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Wespenpulver Stäubemittel Wespennest"
+  },
+  "reinigung.muellsack120": {
+   "name": "Müllsack 120 l, extra stark",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Müllsäcke 120 l extra stark Rolle 25"
+  }
+ },
+ "jobs": {
+  "reinigung.grundreinigung": {
+   "no_item": {
+    "kuehlschrank": "Kleinmenge Allzweckreiniger aus der Grundreinigung",
+    "balkon": "Kleinmenge Allzweckreiniger aus der Grundreinigung"
+   },
+   "lines": [
+    {
+     "op": "reinigung",
+     "item": "reinigung.allzweck",
+     "per": 0.005,
+     "basis": "schaetzung",
+     "why": "Etwa 0,5 l Konzentrat je 100 m² (Wischwasser 0,5 %, mehrfach gewechselt)"
+    },
+    {
+     "op": "reinigung",
+     "item": "reinigung.sanitaer",
+     "per": 0.003,
+     "factor": {
+      "bad_kalk": {
+       "True": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Bad und WC: etwa 0,3 l je Wohnung mit 100 m²; bei starkem Kalk das Doppelte"
+    },
+    {
+     "op": "reinigung",
+     "item": "reinigung.fett",
+     "per": 0.003,
+     "factor": {
+      "kueche_fett": {
+       "True": 2.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Küche: etwa 0,3 l je Wohnung mit 100 m²; stark verfettet das 2,5-Fache"
+    },
+    {
+     "op": "reinigung",
+     "item": "reinigung.glas",
+     "per": 0.002,
+     "only": {
+      "umfang": [
+       "mit_fenster",
+       "komplett"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fenster und Rahmen: etwa 0,2 l Konzentrat je 100 m² Wohnfläche"
+    },
+    {
+     "op": "reinigung",
+     "item": "reinigung.desinf",
+     "per": 0.01,
+     "only": {
+      "gr_desinfektion": [
+       "True"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Kontaktflächen in Bad und Küche: etwa 1 l gebrauchsfertig je 100 m² Wohnfläche"
+    },
+    {
+     "op": "reinigung",
+     "item": "reinigung.muellsack120",
+     "per": 0.03,
+     "basis": "schaetzung",
+     "why": "Etwa 3 Säcke je 100 m² für Kehricht und Abfall"
+    },
+    {
+     "op": "backofen",
+     "item": "reinigung.backofen",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Eine Flasche je Backofen mit Herd"
+    }
+   ]
+  },
+  "reinigung.fenster": {
+   "lines": [
+    {
+     "op": "fenster",
+     "item": "reinigung.glas",
+     "per": 0.002,
+     "basis": "schaetzung",
+     "why": "Etwa 2 ml Konzentrat je Flügel (10 ml je Eimer für 5 Flügel); Kleinstgebinde reicht weit"
+    },
+    {
+     "op": "fenster",
+     "item": "reinigung.klingen",
+     "per": 0.5,
+     "only": {
+      "bauschluss": [
+       "True"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Nach Bauarbeiten: etwa eine Klinge je 2 Flügel für Zement- und Farbreste"
+    }
+   ]
+  },
+  "reinigung.hausbetreuung": {
+   "lines": [
+    {
+     "op": "reinigung",
+     "item": "reinigung.allzweck",
+     "per": 0.03,
+     "factor": {
+      "geschosse": {
+       "bis_6": 2,
+       "ueber_6": 3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Ein Eimer Wischwasser (0,5 %) je 3 Geschosse und Besuch"
+    },
+    {
+     "op": "reinigung",
+     "item": "reinigung.glas",
+     "per": 0.005,
+     "only": {
+      "leistungen": [
+       "komplett",
+       "aussen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Eingangstür und Glasflächen bei Komplettreinigung"
+    }
+   ]
+  },
+  "reinigung.schaedlinge": {
+   "lines": [
+    {
+     "op": "behandlung",
+     "item": "reinigung.schabengel",
+     "per": 1,
+     "only": {
+      "schaedling": [
+       "schaben"
+      ],
+      "sb_methode": [
+       "koeder"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Eine Kartusche 30 g reicht bei 0,1 bis 0,3 g/m² für eine Wohnung; Gebäude: 4 Kartuschen"
+    },
+    {
+     "op": "behandlung",
+     "item": "reinigung.ameisengel",
+     "per": 1,
+     "only": {
+      "schaedling": [
+       "ameisen"
+      ],
+      "sb_methode": [
+       "koeder"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Eine Kartusche je Wohnung, Köderpunkte an den Laufstraßen; Gebäude: 4 Kartuschen"
+    },
+    {
+     "op": "behandlung",
+     "item": "reinigung.insektizid",
+     "per": 0.1,
+     "only": {
+      "schaedling": [
+       "ameisen",
+       "schaben"
+      ],
+      "sb_methode": [
+       "spritz"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "ein_raum": 0.4,
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 5 l Spritzbrühe (2 %) je Wohnung für Ritzen und Laufwege"
+    },
+    {
+     "op": "behandlung",
+     "item": "reinigung.insektizid",
+     "per": 0.15,
+     "only": {
+      "schaedling": [
+       "bettwanzen"
+      ],
+      "sb_methode": [
+       "koeder",
+       "spritz"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "ein_raum": 0.4,
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Bettwanzen: Betten, Fugen und Sockel spritzen, etwa 7 l Spritzbrühe (2 %) je Wohnung"
+    },
+    {
+     "op": "behandlung",
+     "item": "reinigung.kieselgur",
+     "per": 0.5,
+     "only": {
+      "schaedling": [
+       "bettwanzen"
+      ],
+      "sb_methode": [
+       "koeder",
+       "spritz"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Bettwanzen: Hohlräume und Steckdosen ausstäuben, etwa 0,5 kg je Wohnung"
+    },
+    {
+     "op": "behandlung",
+     "item": "reinigung.nagerkoeder",
+     "per": 0.5,
+     "only": {
+      "schaedling": [
+       "nager"
+      ],
+      "sb_methode": [
+       "koeder",
+       "spritz"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "ein_raum": 0.5,
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 6 Köderstellen zu je 80 g je Wohnung"
+    },
+    {
+     "op": "behandlung",
+     "item": "reinigung.koederbox",
+     "per": 6,
+     "only": {
+      "schaedling": [
+       "nager"
+      ],
+      "sb_methode": [
+       "koeder",
+       "spritz"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "ein_raum": 0.5,
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 6 Köderstationen je Wohnung, im Gebäude 24"
+    },
+    {
+     "op": "nachbehandlung",
+     "item": "reinigung.schabengel",
+     "per": 1,
+     "qty_from": "once",
+     "only": {
+      "schaedling": [
+       "schaben"
+      ],
+      "sb_methode": [
+       "koeder"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Eine Kartusche 30 g reicht bei 0,1 bis 0,3 g/m² für eine Wohnung; Gebäude: 4 Kartuschen"
+    },
+    {
+     "op": "nachbehandlung",
+     "item": "reinigung.ameisengel",
+     "per": 1,
+     "qty_from": "once",
+     "only": {
+      "schaedling": [
+       "ameisen"
+      ],
+      "sb_methode": [
+       "koeder"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Eine Kartusche je Wohnung, Köderpunkte an den Laufstraßen; Gebäude: 4 Kartuschen"
+    },
+    {
+     "op": "nachbehandlung",
+     "item": "reinigung.insektizid",
+     "per": 0.1,
+     "qty_from": "once",
+     "only": {
+      "schaedling": [
+       "ameisen",
+       "schaben"
+      ],
+      "sb_methode": [
+       "spritz"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "ein_raum": 0.4,
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 5 l Spritzbrühe (2 %) je Wohnung für Ritzen und Laufwege"
+    },
+    {
+     "op": "nachbehandlung",
+     "item": "reinigung.insektizid",
+     "per": 0.15,
+     "qty_from": "once",
+     "only": {
+      "schaedling": [
+       "bettwanzen"
+      ],
+      "sb_methode": [
+       "koeder",
+       "spritz"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "ein_raum": 0.4,
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Bettwanzen: Betten, Fugen und Sockel spritzen, etwa 7 l Spritzbrühe (2 %) je Wohnung"
+    },
+    {
+     "op": "nachbehandlung",
+     "item": "reinigung.kieselgur",
+     "per": 0.5,
+     "qty_from": "once",
+     "only": {
+      "schaedling": [
+       "bettwanzen"
+      ],
+      "sb_methode": [
+       "koeder",
+       "spritz"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Bettwanzen: Hohlräume und Steckdosen ausstäuben, etwa 0,5 kg je Wohnung"
+    },
+    {
+     "op": "nachbehandlung",
+     "item": "reinigung.nagerkoeder",
+     "per": 0.5,
+     "qty_from": "once",
+     "only": {
+      "schaedling": [
+       "nager"
+      ],
+      "sb_methode": [
+       "koeder",
+       "spritz"
+      ]
+     },
+     "factor": {
+      "befall": {
+       "ein_raum": 0.5,
+       "gebaeude": 4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 6 Köderstellen zu je 80 g je Wohnung"
+    }
+   ]
+  },
+  "reinigung.bauendreinigung": {
+   "lines": [
+    {
+     "op": "fein",
+     "item": "reinigung.allzweck",
+     "per": 0.005,
+     "basis": "schaetzung",
+     "why": "Etwa 0,5 l Konzentrat je 100 m² (Wischwasser 0,5 %, mehrfach gewechselt)"
+    },
+    {
+     "op": "fein",
+     "item": "reinigung.zement",
+     "per": 0.01,
+     "only": {
+      "estrich_zement": [
+       "True"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Zementschleier auf etwa einem Fünftel der Fläche, dort 50 ml/m²"
+    },
+    {
+     "op": "fein",
+     "item": "reinigung.filterbeutel",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "Baustaub: etwa ein Filterbeutel je 50 m²"
+    },
+    {
+     "op": "fein",
+     "item": "reinigung.muellsack120",
+     "per": 0.05,
+     "basis": "schaetzung",
+     "why": "Etwa 5 Säcke je 100 m² für Folien, Kehricht und Verpackung"
+    },
+    {
+     "op": "glas",
+     "item": "reinigung.glas",
+     "per": 0.001,
+     "basis": "schaetzung",
+     "why": "Etwa 0,1 l Konzentrat je 100 m² Wohnfläche für Fenster und Rahmen"
+    },
+    {
+     "op": "glas",
+     "item": "reinigung.klingen",
+     "per": 0.06,
+     "basis": "schaetzung",
+     "why": "Farb- und Putzspritzer: etwa eine Packung (10 Klingen) je 150 m²"
+    },
+    {
+     "op": "grob",
+     "item": "reinigung.muellsack120",
+     "per": 0.05,
+     "only": {
+      "bauphase": [
+       "grob"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Grobreinigung: etwa 5 Säcke je 100 m² für Folien, Kehricht und Verpackung; nicht im Preis"
+    },
+    {
+     "op": "grob",
+     "item": "reinigung.filterbeutel",
+     "per": 0.02,
+     "only": {
+      "bauphase": [
+       "grob"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Grobreinigung: etwa ein Filterbeutel je 50 m² Baustaub; nicht im Preis"
+    }
+   ]
+  },
+  "reinigung.graffiti": {
+   "lines": [
+    {
+     "op": "entfernung",
+     "item": "reinigung.graffiti",
+     "per": 0.2,
+     "factor": {
+      "untergrund": {
+       "glatt": 0.5
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_SCHEIDEL_m.a.c.s_Liquid_Graffitientferner.pdf",
+     "why": "Datenblatt: max. 100 ml/m² auf glatten, max. 200 ml/m² auf saugenden Untergründen"
+    },
+    {
+     "op": "entfernung",
+     "item": "reinigung.schatten",
+     "per": 0.15,
+     "only": {
+      "untergrund": [
+       "putz",
+       "klinker"
+      ],
+      "schutz": [
+       "nein",
+       "unbekannt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Farbschatten auf saugendem Untergrund nachbehandeln, etwa 150 ml/m²; entfällt mit Schutzschicht"
+    }
+   ]
+  },
+  "reinigung.polster": {
+   "lines": [
+    {
+     "op": "spruehex",
+     "item": "reinigung.spruehex",
+     "per": 0.01,
+     "basis": "schaetzung",
+     "why": "Etwa 0,5 l Lösung je m² bei 2 % Dosierung"
+    },
+    {
+     "op": "spruehex",
+     "item": "reinigung.flecken",
+     "per": 1,
+     "qty_from": "once",
+     "only": {
+      "flecken": [
+       "vereinzelt",
+       "stark"
+      ]
+     },
+     "factor": {
+      "flecken": {
+       "stark": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Eine Flasche für einzelne Flecken, zwei bei vielen"
+    },
+    {
+     "op": "spruehex",
+     "item": "reinigung.impraeg",
+     "per": 0.07,
+     "only": {
+      "impraegnierung": [
+       "True"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 70 ml je m² Teppich (1 l für 15 m²)"
+    }
+   ]
+  },
+  "reinigung.polstermoebel": {
+   "no_item": {
+    "geraet": "Geräteeinsatz (Sprühextraktionsgerät), kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "spruehex",
+     "item": "reinigung.spruehex",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "Etwa 1 l Lösung je Sitzplatz bei 2 % Dosierung"
+    },
+    {
+     "op": "spruehex",
+     "item": "reinigung.flecken",
+     "per": 1,
+     "qty_from": "once",
+     "only": {
+      "flecken": [
+       "vereinzelt",
+       "stark"
+      ]
+     },
+     "factor": {
+      "flecken": {
+       "stark": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Eine Flasche für einzelne Flecken, zwei bei vielen"
+    },
+    {
+     "op": "matratze",
+     "item": "reinigung.spruehex",
+     "per": 0.03,
+     "basis": "schaetzung",
+     "why": "Etwa 1,5 l Lösung je Matratze bei 2 % Dosierung"
+    },
+    {
+     "op": "impraegnierung",
+     "item": "reinigung.impraeg",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Etwa 2 m² Stoff je Sitzplatz zu 70 ml/m²"
+    }
+   ]
+  },
+  "reinigung.tiefgarage": {
+   "lines": [
+    {
+     "op": "maschine",
+     "item": "reinigung.industrie",
+     "per": 0.3,
+     "only": {
+      "verfahren": [
+       "nass"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Scheuersaugmaschine: etwa 10 l Lösung je 100 m² bei 3 % Dosierung"
+    },
+    {
+     "op": "maschine",
+     "item": "reinigung.industrie",
+     "per": 0.5,
+     "only": {
+      "verfahren": [
+       "hochdruck"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Vorsprühen vor dem Hochdruck: etwa 10 l Lösung je 100 m² bei 5 % Dosierung"
+    },
+    {
+     "op": "maschine",
+     "item": "reinigung.oelfleck",
+     "per": 0.3,
+     "only": {
+      "oel": [
+       "True"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Ölflecken auf etwa 2 % der Fläche, dort 150 ml/m²"
+    }
+   ]
+  },
+  "reinigung.unterhalt_buero": {
+   "no_item": {
+    "teekueche": "Kleinmenge Allzweckreiniger aus der Unterhaltsreinigung"
+   },
+   "lines": [
+    {
+     "op": "reinigung",
+     "item": "reinigung.allzweck",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "Etwa 20 ml Konzentrat je 100 m² und Einsatz (Wischwasser 0,25 %)"
+    },
+    {
+     "op": "reinigung",
+     "item": "reinigung.sanitaer",
+     "per": 0.03,
+     "qty_from": "once",
+     "only": {
+      "sanitaer_umfang": [
+       "eine",
+       "mehrere"
+      ]
+     },
+     "factor": {
+      "sanitaer_umfang": {
+       "mehrere": 3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 30 ml je Sanitäranlage und Einsatz"
+    },
+    {
+     "op": "reinigung",
+     "item": "reinigung.muellbeutel",
+     "per": 7,
+     "basis": "schaetzung",
+     "why": "Ein Beutel je Papierkorb, etwa 7 Papierkörbe je 100 m²"
+    }
+   ]
+  },
+  "reinigung.glasflaechen": {
+   "lines": [
+    {
+     "op": "glas",
+     "item": "reinigung.glas",
+     "per": 0.001,
+     "factor": {
+      "gd_seiten": {
+       "eine": 0.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 1 ml Konzentrat je m² Glas beidseitig; Kleinstgebinde reicht weit"
+    }
+   ]
+  },
+  "reinigung.matratze": {
+   "lines": [
+    {
+     "op": "geraet",
+     "item": "reinigung.spruehex",
+     "per": 0.03,
+     "factor": {
+      "mt_breite": {
+       "ab_160": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 1,5 l Lösung je Matratze bei 2 % Dosierung; breite Matratzen die Hälfte mehr"
+    },
+    {
+     "op": "flecken",
+     "item": "reinigung.flecken",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "Eine Flasche reicht für etwa 4 Matratzen"
+    },
+    {
+     "op": "milben",
+     "item": "reinigung.milben",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Etwa 250 ml je Matratze, beide Seiten"
+    }
+   ]
+  },
+  "reinigung.ordination": {
+   "lines": [
+    {
+     "op": "reinigung",
+     "item": "reinigung.allzweck",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "Etwa 20 ml Konzentrat je 100 m² und Einsatz (Wischwasser 0,25 %)"
+    },
+    {
+     "op": "reinigung",
+     "item": "reinigung.sanitaer",
+     "per": 0.03,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Etwa 30 ml je Sanitäranlage und Einsatz"
+    },
+    {
+     "op": "reinigung",
+     "item": "reinigung.muellbeutel",
+     "per": 7,
+     "basis": "schaetzung",
+     "why": "Ein Beutel je Papierkorb, etwa 7 Papierkörbe je 100 m²"
+    },
+    {
+     "op": "raeume",
+     "item": "reinigung.desinf",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Etwa 6 m² Kontaktflächen je Behandlungsraum zu 50 ml/m²"
+    }
+   ]
+  },
+  "reinigung.ferienwohnung": {
+   "lines": [
+    {
+     "op": "reinigung",
+     "item": "reinigung.allzweck",
+     "per": 0.002,
+     "basis": "schaetzung",
+     "why": "Etwa 0,1 l Konzentrat je 50 m² und Gästewechsel"
+    },
+    {
+     "op": "reinigung",
+     "item": "reinigung.sanitaer",
+     "per": 0.05,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Etwa 50 ml je Bad und Gästewechsel"
+    },
+    {
+     "op": "waesche",
+     "item": "reinigung.waschmittel",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Eine Maschine je Bett (Bettwäsche und Handtücher), etwa 100 g Pulver"
+    },
+    {
+     "op": "nachfuellen",
+     "item": "reinigung.wc_papier",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Etwa 4 Rollen je Gästewechsel"
+    },
+    {
+     "op": "nachfuellen",
+     "item": "reinigung.muellbeutel",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Etwa 5 Beutel je Gästewechsel"
+    },
+    {
+     "op": "nachfuellen",
+     "item": "reinigung.spuelmittel",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Eine Flasche reicht für etwa 2 Gästewechsel"
+    }
+   ]
+  },
+  "reinigung.muelltonnen": {
+   "lines": [
+    {
+     "op": "tonnen",
+     "item": "reinigung.desinf",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Nach dem Auswaschen etwa 100 ml je Tonne einsprühen"
+    },
+    {
+     "op": "container",
+     "item": "reinigung.desinf",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Nach dem Auswaschen etwa 300 ml je Container einsprühen"
+    }
+   ]
+  },
+  "reinigung.gastrokueche": {
+   "lines": [
+    {
+     "op": "flaechen",
+     "item": "reinigung.fett",
+     "per": 0.03,
+     "factor": {
+      "gk_fett": {
+       "stark": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Böden, Wände, Arbeitsflächen: etwa 30 ml Konzentrat je m² Küchenfläche"
+    },
+    {
+     "op": "geraete",
+     "item": "reinigung.fett",
+     "per": 0.15,
+     "factor": {
+      "gk_fett": {
+       "stark": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 150 ml Konzentrat je Großgerät, außen und dahinter"
+    },
+    {
+     "op": "haube",
+     "item": "reinigung.fett",
+     "per": 0.25,
+     "factor": {
+      "gk_fett": {
+       "stark": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Haube und Filter einweichen: etwa 250 ml Konzentrat je lfm"
+    }
+   ]
+  },
+  "hausmeister.pauschale_we": {
+   "none": "Kontrollgänge und Betreuung; Material wird nach Aufwand verrechnet"
+  },
+  "reinigung.haushalt_regelmaessig": {
+   "lines": [
+    {
+     "item": "reinigung.allzweck",
+     "per": 0.01,
+     "supply": "kunde",
+     "basis": "schaetzung",
+     "why": "Reinigungsmittel stellt der Haushalt: etwa 10 ml Konzentrat je Stunde"
+    },
+    {
+     "item": "reinigung.sanitaer",
+     "per": 0.01,
+     "supply": "kunde",
+     "basis": "schaetzung",
+     "why": "Reinigungsmittel stellt der Haushalt: etwa 10 ml je Stunde"
+    },
+    {
+     "item": "reinigung.glas",
+     "per": 0.005,
+     "supply": "kunde",
+     "basis": "schaetzung",
+     "why": "Reinigungsmittel stellt der Haushalt: etwa 5 ml je Stunde"
+    }
+   ]
+  },
+  "schaedlinge.wespennest": {
+   "lines": [
+    {
+     "op": "entfernen",
+     "item": "reinigung.wespen",
+     "per": 1,
+     "only": {
+      "wn_lage": [
+       "frei",
+       "geruest"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Frei hängendes Nest: eine Dose Schaum je Nest"
+    },
+    {
+     "op": "entfernen",
+     "item": "reinigung.wespenpuder",
+     "per": 1,
+     "only": {
+      "wn_lage": [
+       "rollladen",
+       "dach"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Nest im Rollladenkasten oder Dach: Puder in das Flugloch stäuben, die Tiere tragen ihn ein; eine Flasche je Nest"
+    }
+   ]
+  },
+  "reinigung.teppichwaesche": {
+   "lines": [
+    {
+     "op": "waesche",
+     "item": "reinigung.teppichwasch",
+     "per": 0.03,
+     "basis": "schaetzung",
+     "why": "Etwa 30 ml Konzentrat je m² Teppich"
+    }
+   ]
+  },
+  "reinigung.hartboden_grund": {
+   "lines": [
+    {
+     "op": "grundreinigung",
+     "item": "reinigung.grund_elast",
+     "per": 0.03,
+     "only": {
+      "hb_belag": [
+       "pvc",
+       "linoleum"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 150 ml Lösung je m² bei Verdünnung 1:5"
+    },
+    {
+     "op": "grundreinigung",
+     "item": "reinigung.beschichtung",
+     "per": 0.06,
+     "only": {
+      "hb_belag": [
+       "pvc",
+       "linoleum"
+      ]
+     },
+     "factor": {
+      "hb_belag": {
+       "linoleum": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "2 Aufträge zu je etwa 30 ml/m²; altes Linoleum saugt mehr"
+    },
+    {
+     "op": "grundreinigung",
+     "item": "reinigung.grund_stein",
+     "per": 0.03,
+     "only": {
+      "hb_belag": [
+       "stein",
+       "fliesen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 150 ml Lösung je m² bei Verdünnung 1:5"
+    },
+    {
+     "op": "grundreinigung",
+     "item": "reinigung.steinimpraeg",
+     "per": 0.07,
+     "only": {
+      "hb_belag": [
+       "stein"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Ein Auftrag, etwa 1 l für 15 m² Naturstein"
+    },
+    {
+     "op": "grundreinigung",
+     "item": "reinigung.grund_parkett",
+     "per": 0.02,
+     "only": {
+      "hb_belag": [
+       "parkett"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Nebelfeucht reinigen: etwa 100 ml Lösung je m² bei Verdünnung 1:5"
+    },
+    {
+     "op": "grundreinigung",
+     "item": "reinigung.parkettoel",
+     "per": 0.03,
+     "only": {
+      "hb_belag": [
+       "parkett"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Ein dünner Auftrag, etwa 1 l für 35 m² Parkett"
+    },
+    {
+     "op": "grundreinigung",
+     "item": "reinigung.pad",
+     "per": 0.01,
+     "only": {
+      "hb_belag": [
+       "pvc"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Etwa ein Pad je 100 m² Grundreinigung"
+    },
+    {
+     "op": "grundreinigung",
+     "item": "reinigung.padgruen",
+     "per": 0.01,
+     "only": {
+      "hb_belag": [
+       "linoleum",
+       "stein",
+       "fliesen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Etwa ein Pad je 100 m²; Linoleum und Stein vertragen das schwarze Pad nicht"
+    },
+    {
+     "op": "grundreinigung",
+     "item": "reinigung.padbeige",
+     "per": 0.01,
+     "only": {
+      "hb_belag": [
+       "parkett"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Etwa ein Pad je 100 m² zum Einpolieren"
+    }
+   ]
+  }
+ }
+}
