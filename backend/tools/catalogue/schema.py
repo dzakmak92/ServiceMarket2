@@ -100,6 +100,10 @@ class Operation:
     # No Notdienst factor on this line: the repair after a night's
     # make-safe is done on the next working day.
     weekday_rate: bool = False
+    # Garten audit: this line's hours come from their own sourced price, so the
+    # job's per-country `hours_factor` does not touch them (the stump beside a
+    # felled tree: daibau prices it apart from the felling).
+    sourced_hours: bool = False
 
 
 def op_qty(job, op, qty: float, answers: Optional[dict] = None) -> float:

@@ -218,7 +218,9 @@ stays = E.estimate("garten.hecke_schnitt", {"laenge": 30, "gruenschnitt": "verbl
 check(stays["disposal"][1] == 0 and away["disposal"][1] > 0,
       f"clippings left on site cost no tip fee "
       f"(€{away['disposal'][1]:.0f} → €{stays['disposal'][1]:.0f})")
-check(stays["hours"][1] == away["hours"][1],
+# Garten audit: what stays is not loaded and driven away either, so the hours
+# fall a little. The cutting and raking stay in.
+check(away["hours"][1] > stays["hours"][1] > 0.5 * away["hours"][1],
       "but somebody still cuts the hedge and rakes it up")
 
 # The ceiling holds even when every answer is the worst one.
@@ -274,7 +276,10 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "statik_enthalten",
           # Maler audit: printed only for the answers that add the sanding of
           # greyed wood and the damp barrier; note_claims checks both lines.
-          "holz_vorbereitung", "boden_feuchte"}
+          "holz_vorbereitung", "boden_feuchte",
+          # Garten audit: printed for the gate repair, whose line carries the
+          # small parts as material (tests/test_catalogue_audit_garten.py).
+          "tor_ersatzteile"}
 # This list only covers the plainest wording. The full check — every scope
 # note against the priced lines, in every answer state — is
 # tools/catalogue/note_claims.py, run by the export and by

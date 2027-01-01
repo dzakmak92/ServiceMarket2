@@ -23,7 +23,10 @@ def test_default_lands_in_its_band(job, country):
     # Austrian ones, the German pages for the others) has no band to land in
     # in the other country, and is not offered there.
     if not E.get_job(job).get(f"market_band_{country.lower()}"):
-        assert job not in {j["key"] for j in E.jobs(country=country)}
+        # Garten audit: or it is offered without a range (`offer_without_band`).
+        j = E.get_job(job)
+        offered = job in {x["key"] for x in E.jobs(country=country)}
+        assert offered == (country in (j.get("offer_without_band") or [])), job
         return
     r = E.band_check(job, country)
     assert r["ok"], r
@@ -82,10 +85,13 @@ def test_standby_is_a_season_fee_not_more_clearing():
     assert sb["hours"] == base["hours"]
 
 
-def test_winter_season_matches_daibau_projects():
-    # Wien 50 m2 225-375 EUR, Graz 500 m2 2,250-3,750 EUR per season.
-    assert 225 <= E.estimate("garten.winterdienst", {"flaeche": 50})["lines_net"] <= 375
-    assert 2250 <= E.estimate("garten.winterdienst", {"flaeche": 500})["lines_net"] <= 3750
+def test_winter_season_is_its_visits():
+    # Garten audit: 15 visits, each with its own stop. daibau's projects
+    # contradict each other for small areas (50 m2: 225-375 and 1,350-2,250),
+    # so these two anchor it: meister-job, 30 m2 with 15 visits 890 EUR, as a
+    # flat season 600; daibau Dröschitz, 400 m2 2,700-4,500 EUR.
+    assert 600 <= E.estimate("garten.winterdienst", {"flaeche": 30})["lines_net"] <= 890
+    assert 2700 <= E.estimate("garten.winterdienst", {"flaeche": 400})["lines_net"] <= 4500
 
 
 def test_tree_sizes_follow_daibau():
@@ -93,7 +99,7 @@ def test_tree_sizes_follow_daibau():
     big = E.estimate("garten.baumschnitt", {"anzahl": 1, "groesse": "gross"})
     assert 80 <= fruit["lines_net"] <= 250
     assert 700 <= big["lines_net"] <= 2000
-    assert "Hubarbeitsbühne, ein Miettag" in _lines(big)
+    assert "Hubarbeitsbühne, Miete je Tag" in _lines(big)
 
 
 def test_firewood_staying_drops_only_the_tip_fee():

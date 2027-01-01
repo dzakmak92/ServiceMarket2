@@ -181,7 +181,10 @@ NOTES = {
   "schallschutz": {"severity":"medium","de":"Einhaltung der Schallschutzgrenzwerte am Aufstellort ist zu prüfen."},
   "standzeit": {"severity":"medium","de":"Die Grundmiete umfasst vier Wochen Standzeit; darüber hinaus wird wochenweise verrechnet."},
   "grenzabstand": {"severity":"medium","de":"Grenzabstände und Zustimmung des Nachbarn sind bauseits zu klären."},
-  "vogelschutz_zeitraum": {"severity":"medium","de":"Radikalschnitt ist zwischen 1. März und 30. September gesetzlich eingeschränkt."},
+  # audit: the dates are § 39 Abs. 5 Nr. 2 BNatSchG (dejure.org), a German
+  # law; in Austria the Länder decide, so no date is printed there.
+  "vogelschutz_zeitraum": {"severity":"medium","de":"Ob für starke Rückschnitte in der Brutzeit Einschränkungen gelten, regelt das Landesrecht; bitte vor Auftrag prüfen.",
+                           "de_country":{"DE":"Zwischen 1. März und 30. September sind nur schonende Form- und Pflegeschnitte erlaubt; Hecken und Gebüsche dürfen nicht stark zurückgeschnitten werden (§ 39 BNatSchG)."}},
   "halteverbot": {"severity":"medium","de":"Halteverbotszonen sind bauseits zu beantragen; Kosten nicht enthalten."},
   # Wave C (svc-06): printed for the answer that orders the zone, which adds
   # its fee as a line.
@@ -398,9 +401,14 @@ NOTES = {
   # ── Garten & Außenbereich ────────────────────────────────────────────
   "baumschutz_satzung": {"severity":"critical","de":"Fällungen und starke Rückschnitte sind vielerorts genehmigungspflichtig (AT: Baumschutzgesetze der Länder und Gemeinden, DE: kommunale Baumschutzsatzungen). Die Genehmigung ist bauseits einzuholen und muss vor Arbeitsbeginn vorliegen."},
   # Since Wave C the answer that prints this also prices one day of lift.
-  "skt_erforderlich": {"severity":"high","de":"Arbeiten in der Krone erfolgen mit Seilklettertechnik oder Hubarbeitsbühne durch qualifiziertes Personal. Ein Miettag Hubarbeitsbühne ist kalkuliert; die Stellplatzgenehmigung ist bauseits einzuholen."},
-  "stueckfaellung": {"severity":"high","de":"Bei beengtem Fallraum wird der Baum in Stücken abgetragen und abgeseilt. Der Mehraufwand gegenüber einer Fällung im Ganzen wird nach tatsächlichem Aufwand verrechnet."},
-  "raeumpflicht_uebertragung": {"severity":"high","de":"Die Räum- und Streupflicht bleibt beim Eigentümer und wird durch diesen Vertrag vertraglich übertragen. Umfang, Zeitfenster und Dokumentation sind im Vertrag festzuhalten."},
+  "skt_erforderlich": {"severity":"high","de":"Arbeiten in der Krone erfolgen mit Seilklettertechnik oder Hubarbeitsbühne durch qualifiziertes Personal. Die angegebenen Miettage der Hubarbeitsbühne sind kalkuliert; die Stellplatzgenehmigung ist bauseits einzuholen."},
+  "stueckfaellung": {"severity":"high","de":"Bei beengtem Fallraum wird der Baum in Stücken abgetragen und abgeseilt. Der Mehraufwand gegenüber einer Fällung im Ganzen ist im Preis enthalten."},
+  # audit: § 93 Abs. 5 StVO (jusline.at): the contractor steps into the
+  # owner's place; in Germany the owner keeps the duty to check (lto.de on
+  # LG Köln 15 O 169/23, 04.01.2024).
+  "raeumpflicht_uebertragung": {"severity":"high","de":"Mit diesem Vertrag übernimmt der Auftragnehmer die Räum- und Streupflicht im vereinbarten Umfang.",
+                                "de_country":{"AT":"Mit diesem Vertrag übernimmt der Auftragnehmer die Räum- und Streupflicht nach § 93 StVO im vereinbarten Umfang; er tritt insoweit an die Stelle des Eigentümers.",
+                                              "DE":"Mit diesem Vertrag übernimmt der Auftragnehmer das Räumen und Streuen im vereinbarten Umfang. Die Pflicht zur Kontrolle bleibt beim Eigentümer."}},
   "wasseranschluss_bauseits": {"severity":"medium","de":"Wasseranschluss mit ausreichendem Druck und Durchfluss ist bauseits bereitzustellen. Druckerhöhung ist nicht enthalten."},
   "streumittel_vorgabe": {"severity":"medium","de":"Auftausalz ist in vielen Gemeinden auf Gehwegen untersagt. Die örtliche Vorgabe ist bauseits zu prüfen."},
   "bereitschaft_pauschale": {"severity":"medium","de":"Eine 24-Stunden-Bereitschaft wird als Saisonpauschale unabhängig von der Anzahl der Einsätze verrechnet."},
@@ -419,7 +427,7 @@ NOTES = {
   "rollrasen_sofort_verlegen": {"severity":"low","de":"Rollrasen muss innerhalb von 24 Stunden nach Lieferung verlegt und gewässert werden. Der Termin ist witterungs- und lieferabhängig."},
   # ── Garten, catalogue Wave C ──────────────────────────────────────────
   # Wave E P13-data-garten (garten-10): the drive is an answer now.
-  "tor_standard": {"severity":"low","de":"Das Tor ist als handbetätigtes Standardtor kalkuliert. Ein Antrieb für das zweiflügelige Tor ist als eigene Antwort wählbar; Antriebe für Schiebetore, Sondermaße und Sonderanfertigungen werden gesondert angeboten."},
+  "tor_standard": {"severity":"low","de":"Das Tor ist als handbetätigtes Standardtor kalkuliert. Tore mit Antrieb sind als eigene Antwort wählbar; Sondermaße und Sonderanfertigungen werden gesondert angeboten."},
   "holz_verbleibt": {"severity":"low","de":"Stammholz und Häckselgut verbleiben vor Ort; der Entsorgungsanteil entfällt."},
   "faellgenehmigung_auflagen": {"severity":"medium","de":"Die Fällgenehmigung liegt laut Auftraggeber vor. Auflagen aus dem Bescheid, etwa eine Ersatzpflanzung, sind nicht im Angebot enthalten."},
   # BDEW/DVGW Landesgruppe Berlin-Brandenburg, Leitfaden Gartenwasser
@@ -476,11 +484,11 @@ NOTES = {
 
   # Same note, on a pool. A GFK basin set into a garden touches no part of the
   # building; what decides whether it can be built as quoted is the ground.
-  "pool_untergrund": {"severity":"high","de":"Grubensohle, Magerbetonbett und Hinterfüllung erfolgen nach Herstellervorgabe. Bei drückendem Grundwasser, Hanglage oder nicht tragfähigem Boden ist eine gesonderte Bemessung erforderlich; sie ist nicht enthalten."},
+  "pool_untergrund": {"severity":"high","de":"Bodenplatte und Hinterfüllung sind für tragfähigen, ebenen Boden kalkuliert. Bei drückendem Grundwasser, Hanglage oder nicht tragfähigem Boden ist eine gesonderte Bemessung erforderlich; sie ist nicht enthalten."},
 
   # `versicherung` is a removals note: it insures the customer's belongings in
   # transit. On a felling the exposure is what the tree lands on.
-  "faellung_haftung": {"severity":"medium","de":"Für Schäden an Gebäuden, Leitungen und Bepflanzung im Fallbereich besteht Haftpflichtversicherung. Der Fallbereich ist vor Arbeitsbeginn zu räumen; nicht entfernte Gegenstände sind nicht gedeckt."},
+  "faellung_haftung": {"severity":"medium","de":"Der Fallbereich ist vor Arbeitsbeginn zu räumen."},
 
   # `anlage_entleeren` drains the heating system. That is what a plumber does
   # to change a radiator, not what a painter does to lacquer one.
@@ -846,6 +854,44 @@ SITE_VISIT |= {"elektrik.zaehlerschrank", "elektrik.erdung", "elektrik.erdkabel"
                "elektrik.pv_anschluss"}
 # ── end Elektrik audit ──
 
+# ── Garten audit ─────────────────────────────────────────────────────
+# Notes of the corrected jobs and of audit_garten.py. Opened 1 January 2027:
+# § 39 BNatSchG (dejure.org), § 12 TrinkwV (buzer.de).
+_AUDIT_GARTEN_NOTES = {
+  "leitungen_eingemessen": {"severity":"medium","de":"Die Lage der Leitungen im Boden ist laut Auftraggeber bekannt. Die Pläne sind vor Arbeitsbeginn zu übergeben."},
+  "winterdienst_werktags": {"severity":"high","de":"Der Dienst gilt nur an Werktagen. An Samstagen, Sonn- und Feiertagen bleibt die Pflicht beim Eigentümer."},
+  "holzpflege_intervall": {"severity":"low","de":"Holz im Freien vergraut mit der Zeit. Regelmäßiges Reinigen und Ölen hält die Farbe; die Pflege ist nicht enthalten."},
+  "treppe_gelaender": {"severity":"high","de":"Geländer und Handlauf sind nicht enthalten. Ob eine Absturzsicherung nötig ist, ist vor Ausführung zu klären."},
+  "gehoelz_beseitigen": {"severity":"high","countries":["DE"],"de":"Hecken, Gebüsche und andere Gehölze dürfen vom 1. März bis 30. September nicht beseitigt werden (§ 39 BNatSchG). Die Arbeit wird außerhalb dieser Zeit ausgeführt."},
+  "maehroboter_gross": {"severity":"medium","de":"Der Preis für Flächen über 800 m² ist eine Schätzung und wird nach der Besichtigung bestätigt."},
+  "zisterne_hausnutzung": {"severity":"high","de":"Das Leitungsnetz im Haus und die Nachspeisung mit Trinkwasser sind nicht enthalten. Regenwasser und Trinkwasser dürfen nicht verbunden sein.",
+                           "de_country":{"DE":"Das Leitungsnetz im Haus und die Nachspeisung mit Trinkwasser sind nicht enthalten. Die Anlage ist dem Gesundheitsamt spätestens vier Wochen vor Baubeginn anzuzeigen (§ 12 TrinkwV)."}},
+  # audit_garten.py
+  "platten_stelzlager": {"severity":"medium","de":"Stelzlager brauchen einen festen, ebenen Untergrund mit Gefälle, zum Beispiel Beton."},
+  "duengen_waessern": {"severity":"low","de":"Nach dem Düngen ist der Rasen bauseits zu wässern, wenn es nicht regnet."},
+  "duengen_herbst": {"severity":"low","de":"Herbstdünger wird im Herbst ausgebracht; der Termin richtet sich nach dem Wetter."},
+  "duengen_kalk": {"severity":"low","de":"Ob der Boden Kalk braucht, zeigt ein pH-Test. Er ist nicht enthalten."},
+  "bewaesserung_teile": {"severity":"medium","de":"Ersatzteile sind nicht enthalten und werden nach Verbrauch verrechnet."},
+  "tor_ersatzteile": {"severity":"medium","de":"Kleinteile sind kalkuliert. Größere Ersatzteile werden nach der Besichtigung gesondert angeboten."},
+  "pflaster_ursache": {"severity":"medium","de":"Zeigt sich beim Öffnen eine andere Ursache, etwa ein undichtes Rohr, wird deren Behebung gesondert angeboten."},
+  "pflaster_wurzeln": {"severity":"high","de":"Das Kappen von Wurzeln kann den Baum schwächen. Bei geschützten Bäumen ist vorher die Gemeinde zu fragen."},
+  "zaun_bestand": {"severity":"low","de":"Neue Teile können sich in Farbe und Maß vom bestehenden Zaun unterscheiden."},
+  "baumkontrolle_umfang": {"severity":"medium","de":"Die Kontrolle erfolgt mit freiem Auge vom Boden aus. Untersuchungen mit Geräten und ein Gutachten sind nicht enthalten."},
+  "baumkontrolle_gefahr": {"severity":"high","de":"Bis zur Kontrolle ist der Bereich unter dem Baum bauseits abzusperren."},
+  "planung_umfang": {"severity":"medium","de":"Einreichpläne, Vermessung und Genehmigungen sind nicht enthalten."},
+  "planung_anrechnung": {"severity":"low","de":"Wird der Garten danach durch uns gebaut, wird der Betrag der Planung bei der Schlussrechnung abgezogen."},
+  "boden_tragfaehig_garten": {"severity":"medium","de":"Der Preis gilt für normalen Boden ohne Fels, Bauschutt und Altlasten."},
+  "grab_ordnung": {"severity":"medium","de":"Die Ordnung des Friedhofs ist einzuhalten. Gebühren des Friedhofs sind nicht enthalten."},
+  "wiese_kontrolle": {"severity":"medium","de":"Die Fläche ist vor dem Mähen bauseits von Steinen, Draht und Müll zu befreien."},
+  "teich_tiere": {"severity":"medium","de":"Fische und andere Tiere werden vor Beginn bauseits umgesetzt, wenn das Wasser abgelassen wird."},
+}
+assert not set(_AUDIT_GARTEN_NOTES) & set(NOTES), "Garten audit note duplicates an existing note"
+NOTES.update(_AUDIT_GARTEN_NOTES)
+SITE_VISIT |= {"garten.platten_verlegen", "garten.gartentor", "garten.pflaster_reparatur",
+               "garten.zaun_reparatur", "garten.gartenplanung", "garten.gelaende_modellieren",
+               "garten.natursteinmauer", "garten.winterfest", "garten.teich_pflege"}
+# ── end Garten audit ──
+
 # ── Wave E P12-data-dach-bau ─────────────────────────────────────────
 # Site visits for the new jobs where what is behind the wall, under the
 # floor or in the ground decides the work (bau_gold.SITE_VISIT), and the
@@ -1171,6 +1217,7 @@ for j in JOBS:
             **({"qty_from": o.qty_from} if o.qty_from else {}),
             **({"rate_trade": o.rate_trade} if o.rate_trade else {}),
             **({"weekday_rate": True} if o.weekday_rate else {}),
+            **({"sourced_hours": True} if o.sourced_hours else {}),
         } for o in j.operations],
         **_words(j),
     })

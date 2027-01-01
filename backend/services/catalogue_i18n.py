@@ -420,9 +420,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Holz- oder WPC-Terrasse bauen': {
         "en": 'Build a timber or WPC deck', "tr": 'Ahşap veya WPC teras yapımı',
         "es": 'Construir tarima de madera o WPC'},
-    'Zaun setzen (Doppelstabmatte)': {
-        "en": 'Erect a fence (twin-wire mesh)', "tr": 'Çit kurulumu (çift telli panel)',
-        "es": 'Instalar valla (malla de doble varilla)'},
     'Sichtschutzwand montieren': {
         "en": 'Fit a privacy screen', "tr": 'Paravan montajı',
         "es": 'Montar panel de privacidad'},
@@ -933,15 +930,9 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Über 10 m, Hubarbeitsbühne oder Seilklettertechnik': {
         "en": 'Over 10 m, access platform or rope access', "tr": '10 m üzeri, platform veya halatla tırmanma',
         "es": 'Más de 10 m, plataforma elevadora o trepa con cuerda'},
-    'Hubarbeitsbühne, ein Miettag': {
-        "en": 'Access platform, one day hire', "tr": 'Platform, bir günlük kira',
-        "es": 'Plataforma elevadora, un día de alquiler'},
     'Bleibt als Brennholz vor Ort': {
         "en": 'Stays on site as firewood', "tr": 'Yakacak odun olarak yerinde kalır',
         "es": 'Se queda en la finca como leña'},
-    'Bereitschaftspauschale 24 h, November bis März': {
-        "en": '24-hour standby fee, November to March', "tr": '24 saat hazır bekleme ücreti, Kasım–Mart',
-        "es": 'Tarifa de guardia 24 h, de noviembre a marzo'},
     'Heckenpflanze': {
         "en": 'Hedge plant', "tr": 'Çit bitkisi',
         "es": 'Planta de seto'},
@@ -996,12 +987,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Asphalt oder Beton aufbrechen und entsorgen': {
         "en": 'Break out and dispose of asphalt or concrete', "tr": 'Asfalt veya betonu kırma ve bertaraf',
         "es": 'Romper y retirar asfalto u hormigón'},
-    'Erdreich, wird hergestellt': {
-        "en": 'Soil, base to be built', "tr": 'Toprak, zemin hazırlanacak',
-        "es": 'Tierra, se prepara la base'},
-    'Bestehende Betonplatte': {
-        "en": 'Existing concrete slab', "tr": 'Mevcut beton plaka',
-        "es": 'Losa de hormigón existente'},
     'Tor oder Gartentür': {
         "en": 'Gate or garden door', "tr": 'Kapı veya bahçe kapısı',
         "es": 'Portón o puerta de jardín'},
@@ -1047,9 +1032,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Anfahrt und Rüstzeit fallen je Einsatz unabhängig von der Flächengröße an; bei kleinen Flächen machen sie den Großteil des Preises aus.': {
         "en": 'Travel and set-up time arise on every visit whatever the size of the area; on small areas they make up most of the price.', "tr": 'Yol ve hazırlık süresi alan büyüklüğünden bağımsız olarak her ziyarette oluşur; küçük alanlarda fiyatın büyük kısmını oluşturur.',
         "es": 'El desplazamiento y la preparación se producen en cada visita, sea cual sea la superficie; en superficies pequeñas son la mayor parte del precio.'},
-    'Arbeiten in der Krone erfolgen mit Seilklettertechnik oder Hubarbeitsbühne durch qualifiziertes Personal. Ein Miettag Hubarbeitsbühne ist kalkuliert; die Stellplatzgenehmigung ist bauseits einzuholen.': {
-        "en": 'Crown work is carried out by qualified staff using rope access or an access platform. One day of platform hire is included; the client obtains any parking permit.', "tr": 'Taçtaki işler nitelikli personel tarafından halatla tırmanma veya platformla yapılır. Bir günlük platform kirası hesaba katılmıştır; park izni müşteri tarafından alınır.',
-        "es": 'Los trabajos en copa los realiza personal cualificado con trepa o plataforma elevadora. Se incluye un día de alquiler de plataforma; el permiso de ocupación lo gestiona el cliente.'},
     'Das Tor ist als handbetätigtes Standardtor kalkuliert; Antrieb, Sondermaße und Sonderanfertigung werden gesondert angeboten.': {
         "en": 'The gate is priced as a standard manual gate; a motor, non-standard sizes and custom builds are quoted separately.', "tr": 'Kapı, elle çalışan standart kapı olarak hesaplanmıştır; motor, özel ölçüler ve özel imalat ayrıca teklif edilir.',
         "es": 'El portón se calcula como portón estándar manual; motor, medidas especiales y fabricación a medida se ofertan aparte.'},
@@ -1728,9 +1710,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Entwässerung vorhanden': {
         "en": 'Drainage present', "tr": 'Drenaj mevcut',
         "es": 'Drenaje existente'},
-    'Erdleitungen im Bereich bekannt': {
-        "en": 'Buried services in the area known', "tr": 'Bölgedeki yeraltı hatları biliniyor',
-        "es": 'Se conocen las conducciones enterradas'},
     'Ersatzfliesen vorhanden': {
         "en": 'Spare tiles available', "tr": 'Yedek fayans mevcut',
         "es": 'Hay azulejos de repuesto'},
@@ -1869,9 +1848,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Mehr als 0,5 m² befallen': {
         "en": 'More than 0.5 m² affected', "tr": "0,5 m²'den fazla etkilenmiş",
         "es": 'Más de 0,5 m² afectados'},
-    'Mit Geländer': {
-        "en": 'With a balustrade', "tr": 'Korkuluklu',
-        "es": 'Con barandilla'},
     'Mit Motor und Funk': {
         "en": 'With motor and remote', "tr": 'Motorlu ve kumandalı',
         "es": 'Con motor y mando'},
@@ -2831,9 +2807,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Ja, > 12 cm': {
         "en": 'Yes, more than 12 cm', "tr": 'Evet, > 12 cm',
         "es": 'Sí, más de 12 cm'},
-    'Ja, eingemessen': {
-        "en": 'Yes, surveyed', "tr": 'Evet, ölçülmüş',
-        "es": 'Sí, replanteadas'},
     'Jalousieschalter': {
         "en": 'Blind switch', "tr": 'Panjur anahtarı',
         "es": 'Interruptor de persiana'},
@@ -2861,9 +2834,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Keine': {
         "en": 'None', "tr": 'Yok',
         "es": 'Ninguno'},
-    'Keine bekannt': {
-        "en": 'None known', "tr": 'Bilinen yok',
-        "es": 'Ninguna conocida'},
     'Keine besonderen': {
         "en": 'Nothing particular', "tr": 'Özel bir şey yok',
         "es": 'Ninguna en particular'},
@@ -3155,9 +3125,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Bis 1,5 m': {
         "en": 'Up to 1.5 m', "tr": "1,5 m'ye kadar",
         "es": 'Hasta 1,5 m'},
-    'Bis 10 m, Leiter oder Hubsteiger': {
-        "en": 'Up to 10 m, ladder or platform', "tr": "10 m'ye kadar, merdiven veya platform",
-        "es": 'Hasta 10 m, escalera o plataforma'},
     'Bis 100 cm': {
         "en": 'Up to 100 cm', "tr": "100 cm'ye kadar",
         "es": 'Hasta 100 cm'},
@@ -3573,9 +3540,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Räumen und tragen': {
         "en": 'Clear and carry', "tr": 'Boşaltma ve taşıma',
         "es": 'Vaciar y transportar'},
-    'Räumen über die Saison': {
-        "en": 'Clearing through the season', "tr": 'Sezon boyunca temizleme',
-        "es": 'Retirada durante la temporada'},
     'Saat ausbringen und walzen': {
         "en": 'Sow and roll', "tr": 'Tohum atma ve silindirleme',
         "es": 'Sembrar y rodillar'},
@@ -3654,9 +3618,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Steinplatte nach Maß': {
         "en": 'Made-to-measure stone slab', "tr": 'Ölçüye göre taş plaka',
         "es": 'Losa de piedra a medida'},
-    'Streuen über die Saison': {
-        "en": 'Gritting through the season', "tr": 'Sezon boyunca serpme',
-        "es": 'Esparcido durante la temporada'},
     'Stufen setzen und ausrichten': {
         "en": 'Set and align the steps', "tr": 'Basamakları yerleştirip hizalama',
         "es": 'Colocar y alinear los peldaños'},
@@ -3906,9 +3867,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Gräben ziehen und schließen': {
         "en": 'Cut and close the trenches', "tr": 'Hendek açma ve kapatma',
         "es": 'Abrir y cerrar zanjas'},
-    'Grünschnitt entsorgen': {
-        "en": 'Dispose of green waste', "tr": 'Yeşil atık bertarafı',
-        "es": 'Retirar restos vegetales'},
     'Haftgrund': {
         "en": 'Bonding primer', "tr": 'Aderans astarı',
         "es": 'Imprimación de agarre'},
@@ -3930,9 +3888,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Holzschutzlasur': {
         "en": 'Wood preservative stain', "tr": 'Ahşap koruyucu vernik',
         "es": 'Lasur protector para madera'},
-    'Häckseln und verladen': {
-        "en": 'Chip and load', "tr": 'Parçalama ve yükleme',
-        "es": 'Astillar y cargar'},
     'Inbetriebnahme und Einregulierung': {
         "en": 'Commissioning and balancing', "tr": 'Devreye alma ve ayar',
         "es": 'Puesta en marcha y equilibrado'},
@@ -4029,9 +3984,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Maschinell kehren und waschen': {
         "en": 'Machine sweep and wash', "tr": 'Makineyle süpürme ve yıkama',
         "es": 'Barrido y fregado mecánico'},
-    'Matten montieren': {
-        "en": 'Fit the mesh panels', "tr": 'Panelleri montaj',
-        "es": 'Montar los paneles'},
     'Mauerwerk herstellen': {
         "en": 'Build the masonry', "tr": 'Duvar örme',
         "es": 'Ejecutar la fábrica'},
@@ -4323,9 +4275,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Ausgleichsmasse auftragen': {
         "en": 'Apply levelling compound', "tr": 'Tesviye şapı uygulama',
         "es": 'Aplicar masa niveladora'},
-    'Aushub und Abtransport': {
-        "en": 'Excavate and cart away', "tr": 'Kazı ve nakliye',
-        "es": 'Excavar y retirar'},
     'Aushub und Planum': {
         "en": 'Excavation and formation level', "tr": 'Kazı ve zemin kotu',
         "es": 'Excavación y explanada'},
@@ -4700,12 +4649,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Eine Stützmauer nimmt Erddruck auf. Ab etwa 1 m Höhe, bei Hanglage oder bei Belastung der Geländeoberkante ist eine statische Bemessung erforderlich. Sie ist nicht im Angebot enthalten und muss vor Arbeitsbeginn vorliegen.': {
         "en": 'A retaining wall carries earth pressure. From roughly 1 m high, on a slope, or where the ground above it is loaded, a structural calculation is required. It is not part of the quote and must be available before work starts.', "tr": 'İstinat duvarı toprak basıncını taşır. Yaklaşık 1 m yükseklikten itibaren, eğimli arazide veya üst kotta yük olması hâlinde statik hesap gereklidir. Teklife dahil değildir ve işe başlamadan önce hazır olmalıdır.',
         "es": 'Un muro de contención soporta el empuje del terreno. A partir de aproximadamente 1 m de altura, en ladera o cuando la coronación soporta cargas, se requiere un cálculo estructural. No está incluido en la oferta y debe estar disponible antes del inicio de los trabajos.'},
-    'Grubensohle, Magerbetonbett und Hinterfüllung erfolgen nach Herstellervorgabe. Bei drückendem Grundwasser, Hanglage oder nicht tragfähigem Boden ist eine gesonderte Bemessung erforderlich; sie ist nicht enthalten.': {
-        "en": "The excavation base, lean-concrete bed and backfill follow the manufacturer's specification. Where there is groundwater under pressure, a slope, or unsound soil, a separate calculation is required; it is not included.", "tr": 'Kazı tabanı, grobeton yatağı ve geri dolgu üretici talimatına göre yapılır. Basınçlı yeraltı suyu, eğimli arazi veya taşıma gücü yetersiz zemin hâlinde ayrı bir hesap gereklidir; dahil değildir.',
-        "es": 'La base de la excavación, la cama de hormigón de limpieza y el relleno se ejecutan según las indicaciones del fabricante. Con agua freática a presión, en ladera o con suelo no portante se requiere un cálculo aparte; no está incluido.'},
-    'Für Schäden an Gebäuden, Leitungen und Bepflanzung im Fallbereich besteht Haftpflichtversicherung. Der Fallbereich ist vor Arbeitsbeginn zu räumen; nicht entfernte Gegenstände sind nicht gedeckt.': {
-        "en": 'Damage to buildings, services and planting within the felling zone is covered by liability insurance. The felling zone must be cleared before work starts; items left in place are not covered.', "tr": 'Devrilme alanındaki binalara, hatlara ve bitkilere verilecek zararlar sorumluluk sigortası kapsamındadır. Devrilme alanı işe başlamadan önce boşaltılmalıdır; kaldırılmayan eşyalar kapsam dışıdır.',
-        "es": 'Los daños a edificios, conducciones y plantaciones dentro de la zona de caída están cubiertos por el seguro de responsabilidad civil. La zona de caída debe despejarse antes de comenzar; los objetos no retirados no están cubiertos.'},
     'Beistellung der Tapete durch den Auftraggeber ist möglich; der Materialanteil entfällt dann. Für Maßhaltigkeit, Chargengleichheit und ausreichende Menge beigestellter Ware wird nicht gehaftet.': {
         "en": 'The client may supply the wallpaper, in which case the material element falls away. No liability is accepted for the dimensional accuracy, batch consistency or sufficiency of goods supplied by the client.', "tr": 'Duvar kâğıdının müşteri tarafından temin edilmesi mümkündür; bu durumda malzeme payı düşer. Müşteri tarafından temin edilen malın ölçü doğruluğu, parti aynılığı ve miktar yeterliliği için sorumluluk kabul edilmez.',
         "es": 'El cliente puede aportar el papel pintado, en cuyo caso se descuenta la parte de material. No se asume responsabilidad por la exactitud dimensional, la homogeneidad de lote ni la cantidad suficiente del material aportado.'},
@@ -4727,9 +4670,6 @@ NOTES: dict[str, dict[str, str]] = {
     'RDKS-Sensoren werden geprüft; Ersatz bei Defekt nach Aufwand.': {
         "en": 'TPMS sensors are checked; replacement of faulty ones is charged on a time-and-materials basis.', "tr": 'Lastik basınç sensörleri (TPMS) kontrol edilir; arızalı olanların değişimi sarf esasına göre faturalandırılır.',
         "es": 'Se comprueban los sensores TPMS; su sustitución en caso de avería se factura según el tiempo y el material empleados.'},
-    'Radikalschnitt ist zwischen 1. März und 30. September gesetzlich eingeschränkt.': {
-        "en": 'Hard cutting back is legally restricted between 1 March and 30 September.', "tr": 'Radikal budama, 1 Mart ile 30 Eylül arasında yasal olarak kısıtlıdır.',
-        "es": 'La poda radical está legalmente restringida entre el 1 de marzo y el 30 de septiembre.'},
     'Raumklima 18-24 °C und 45-65 % rel. Luftfeuchte sind bauseits sicherzustellen.': {
         "en": 'The client must ensure indoor conditions of 18-24 °C and 45-65 % relative humidity.', "tr": '18-24 °C oda sıcaklığı ve %45-65 bağıl nem koşullarının sağlanması mal sahibine aittir.',
         "es": 'La propiedad debe garantizar unas condiciones ambientales de 18-24 °C y 45-65 % de humedad relativa.'},
@@ -4922,9 +4862,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Die Koordination der Folgegewerke (Elektro, Maler) ist enthalten; deren Leistungen sind es nicht.': {
         "en": 'Coordinating the follow-on trades (electrical, painting) is included; their own work is not.', "tr": 'Takip eden meslek gruplarının (elektrik, boya) koordinasyonu dahildir; onların işleri dahil değildir.',
         "es": 'La coordinación de los gremios posteriores (electricidad, pintura) está incluida; sus trabajos no.'},
-    'Die Räum- und Streupflicht bleibt beim Eigentümer und wird durch diesen Vertrag vertraglich übertragen. Umfang, Zeitfenster und Dokumentation sind im Vertrag festzuhalten.': {
-        "en": 'The legal duty to clear and grit remains with the owner and is transferred by this contract. Scope, time windows and record-keeping must be set out in the contract.', "tr": 'Kar temizleme ve tuzlama yükümlülüğü mülk sahibinde kalır ve bu sözleşmeyle devredilir. Kapsam, zaman aralıkları ve belgeleme sözleşmede yazılı olmalıdır.',
-        "es": 'La obligación legal de despejar y esparcir sal recae en el propietario y se transfiere mediante este contrato. El alcance, las franjas horarias y la documentación deben fijarse en el contrato.'},
     'Die Räume sind während der Behandlung und der Nachwirkzeit nicht zu betreten.': {
         "en": 'The rooms must not be entered during treatment or the subsequent exposure period.', "tr": 'Uygulama ve etki süresi boyunca odalara girilmemelidir.',
         "es": 'No debe accederse a las estancias durante el tratamiento ni durante el tiempo de actuación posterior.'},
@@ -5078,9 +5015,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Bei Fußbodenheizung ist ein Aufheiz- bzw. Funktionsheizprotokoll erforderlich und vor Verlegebeginn vorzulegen. Erstellung ist nicht enthalten.': {
         "en": 'With underfloor heating a commissioning heat-up record is required and must be produced before laying starts. Producing it is not included.', "tr": 'Yerden ısıtmada ısıtma/işletme protokolü gerekir ve döşemeden önce sunulmalıdır. Hazırlanması dahil değildir.',
         "es": 'Con suelo radiante se exige un protocolo de puesta en marcha, a presentar antes de iniciar la colocación. Su emisión no está incluida.'},
-    'Bei beengtem Fallraum wird der Baum in Stücken abgetragen und abgeseilt. Der Mehraufwand gegenüber einer Fällung im Ganzen wird nach tatsächlichem Aufwand verrechnet.': {
-        "en": 'Where the fall zone is confined the tree is taken down in sections and lowered. The extra over a single fell is charged on time and material.', "tr": 'Devrilme alanı darsa ağaç parçalar halinde indirilir. Tek parça kesime göre ek iş harcamaya göre faturalanır.',
-        "es": 'Si la zona de caída es reducida, el árbol se desmonta por tramos y se desciende. El sobrecoste frente a la tala entera se factura por administración.'},
     'Bei mehreren Ladepunkten oder begrenztem Hausanschluss ist ein Lastmanagement erforderlich.': {
         "en": 'With several charge points, or a limited supply, load management is required.', "tr": 'Birden fazla şarj noktası veya sınırlı bağlantıda yük yönetimi gerekir.',
         "es": 'Con varios puntos de recarga o una acometida limitada se requiere gestión de carga.'},
@@ -12776,14 +12710,6 @@ _GARTEN_WAVE_E_P13: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Installing a robotic mower (boundary wire, charging station)',
             "tr": 'Robot çim biçme makinesi kurulumu (sınır teli, şarj istasyonu)',
             "es": 'Instalar un robot cortacésped (cable perimetral, estación de carga)'},
-        'Zisterne einbauen (Erdtank, 5.000 l)': {
-            "en": 'Installing a rainwater tank (underground, 5,000 l)',
-            "tr": 'Yağmur suyu sarnıcı kurulumu (yeraltı tankı, 5.000 l)',
-            "es": 'Instalar una cisterna (depósito enterrado, 5.000 l)'},
-        'Stützmauer bauen (Schalstein, verfüllt)': {
-            "en": 'Building a retaining wall (filled formwork blocks)',
-            "tr": 'İstinat duvarı yapımı (dolgulu kalıp blok)',
-            "es": 'Construir un muro de contención (bloques de encofrado rellenos)'},
         'Gartenteich anlegen (Folienteich)': {
             "en": 'Building a garden pond (lined pond)',
             "tr": 'Bahçe havuzu yapımı (folyolu havuz)',
@@ -12934,10 +12860,6 @@ _GARTEN_WAVE_E_P13: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Fence type',
             "tr": 'Çit türü',
             "es": 'Tipo de valla'},
-        'Sichtschutzstreifen einflechten (Doppelstabmatte)': {
-            "en": 'Weave in privacy strips (twin-wire panels)',
-            "tr": 'Gizlilik şeridi örme (çift telli panel)',
-            "es": 'Trenzar tiras de ocultación (paneles de doble varilla)'},
         'Fundament der Pfosten': {
             "en": 'Post foundations',
             "tr": 'Direk temeli',
@@ -13042,10 +12964,6 @@ _GARTEN_WAVE_E_P13: dict[str, dict[str, dict[str, str]]] = {
             "en": 'How big is the area (m²)?',
             "tr": 'Alan ne büyüklükte (m²)?',
             "es": '¿Qué tamaño tiene la superficie (m²)?'},
-        'Wie stark ist der Garten verwildert?': {
-            "en": 'How overgrown is the garden?',
-            "tr": 'Bahçe ne kadar yabanileşmiş?',
-            "es": '¿Qué tan abandonado está el jardín?'},
         'Wie viele Quadratmeter soll der Weg haben?': {
             "en": 'How many square metres will the path be?',
             "tr": 'Yol kaç metrekare olacak?',
@@ -13592,10 +13510,6 @@ _GARTEN_WAVE_E_P13: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Billing is per call-out: the price is for one call-out on the stated area. An agreed standby fee is charged for the season.',
             "tr": 'Faturalama müdahale başınadır: fiyat, belirtilen alanda tek bir müdahale içindir. Kararlaştırılan hazırbulunuşluk ücreti sezon için faturalandırılır.',
             "es": 'Se factura por servicio: el precio corresponde a un servicio en la superficie indicada. La tarifa de disponibilidad acordada se factura por temporada.'},
-        'Das Tor ist als handbetätigtes Standardtor kalkuliert. Ein Antrieb für das zweiflügelige Tor ist als eigene Antwort wählbar; Antriebe für Schiebetore, Sondermaße und Sonderanfertigungen werden gesondert angeboten.': {
-            "en": 'The gate is priced as a standard manual gate. A drive for the double gate can be chosen as its own answer; drives for sliding gates, special sizes and custom builds are quoted separately.',
-            "tr": 'Kapı, elle kullanılan standart kapı olarak hesaplanmıştır. Çift kanatlı kapı için motor ayrı bir cevap olarak seçilebilir; sürgülü kapı motorları, özel ölçüler ve özel imalatlar ayrıca teklif edilir.',
-            "es": 'La puerta está calculada como puerta manual estándar. El motor para la puerta de dos hojas se puede elegir como respuesta propia; los motores de puertas correderas, medidas especiales y fabricaciones a medida se presupuestan aparte.'},
     },
     'ESTIMATE_STRINGS': {
         'Den Baumstumpf gleich mit ausfräsen lassen.': {
@@ -16901,6 +16815,1985 @@ for _name, _rows in _AUDIT_ELEKTRIK.items():
     assert not set(_rows) & set(_table), "Elektrik audit row duplicates an existing row"
     _table.update(_rows)
 # ── end Elektrik audit ──
+
+# ── Garten audit (tools/catalogue/audit_garten.py and the corrected jobs) ──
+_AUDIT_GARTEN: dict[str, dict] = {
+    "JOB_TITLES": {
+        "Zaun setzen": {
+            "en": "Putting up a fence",
+            "tr": "Çit kurulumu",
+            "es": "Instalar una valla"},
+        "Gartenstiege anlegen": {
+            "en": "Building garden steps",
+            "tr": "Bahçe merdiveni yapımı",
+            "es": "Construir una escalera de jardín"},
+        "Gärtner nach Stunden (Regie)": {
+            "en": "Gardener by the hour",
+            "tr": "Saatlik bahçıvan",
+            "es": "Jardinero por horas"},
+        "Terrassen- oder Gehwegplatten verlegen": {
+            "en": "Laying patio or path slabs",
+            "tr": "Teras veya yol plakası döşeme",
+            "es": "Colocar losas de terraza o camino"},
+        "Rasen düngen (pro Einsatz)": {
+            "en": "Fertilising the lawn (per visit)",
+            "tr": "Çim gübreleme (ziyaret başına)",
+            "es": "Abonar el césped (por visita)"},
+        "Gartenbewässerung warten (einwintern, starten)": {
+            "en": "Servicing garden irrigation (winterising, start-up)",
+            "tr": "Bahçe sulama bakımı (kışa hazırlık, çalıştırma)",
+            "es": "Mantener el riego del jardín (invierno, puesta en marcha)"},
+        "Gartentor setzen, tauschen oder reparieren": {
+            "en": "Fitting, replacing or repairing a garden gate",
+            "tr": "Bahçe kapısı montajı, değişimi veya onarımı",
+            "es": "Instalar, cambiar o reparar una puerta de jardín"},
+        "Sträucher oder Stauden pflanzen": {
+            "en": "Planting shrubs or perennials",
+            "tr": "Çalı veya çok yıllık bitki dikimi",
+            "es": "Plantar arbustos o vivaces"},
+        "Randsteine oder Rasenkanten setzen": {
+            "en": "Setting kerbs or lawn edging",
+            "tr": "Bordür veya çim kenarı döşeme",
+            "es": "Colocar bordillos o bordes de césped"},
+        "Pflaster oder Platten reparieren": {
+            "en": "Repairing paving or slabs",
+            "tr": "Parke taşı veya plaka onarımı",
+            "es": "Reparar adoquines o losas"},
+        "Zaun reparieren oder entfernen": {
+            "en": "Repairing or removing a fence",
+            "tr": "Çit onarımı veya sökümü",
+            "es": "Reparar o retirar una valla"},
+        "Strauch ausgraben und entsorgen": {
+            "en": "Digging out and removing a shrub",
+            "tr": "Çalı sökümü ve atımı",
+            "es": "Arrancar y retirar un arbusto"},
+        "Baum kontrollieren mit Protokoll": {
+            "en": "Checking a tree with a report",
+            "tr": "Raporlu ağaç kontrolü",
+            "es": "Revisar un árbol con informe"},
+        "Garten planen (Entwurf und Plan)": {
+            "en": "Planning a garden (draft and plan)",
+            "tr": "Bahçe planlama (taslak ve plan)",
+            "es": "Planificar un jardín (boceto y plano)"},
+        "Gelände modellieren und Humus verteilen": {
+            "en": "Shaping the ground and spreading topsoil",
+            "tr": "Arazi şekillendirme ve humus serme",
+            "es": "Modelar el terreno y extender mantillo"},
+        "Natursteinmauer bauen": {
+            "en": "Building a natural stone wall",
+            "tr": "Doğal taş duvar yapımı",
+            "es": "Construir un muro de piedra natural"},
+        "Garten winterfest machen": {
+            "en": "Getting the garden ready for winter",
+            "tr": "Bahçeyi kışa hazırlama",
+            "es": "Preparar el jardín para el invierno"},
+        "Grab bepflanzen oder pflegen": {
+            "en": "Planting or tending a grave",
+            "tr": "Mezar çiçeklendirme veya bakımı",
+            "es": "Plantar o cuidar una tumba"},
+        "Wiese oder hohes Gras mähen": {
+            "en": "Mowing a meadow or tall grass",
+            "tr": "Çayır veya uzun ot biçme",
+            "es": "Segar un prado o hierba alta"},
+        "Gartenteich reinigen oder Folie erneuern": {
+            "en": "Cleaning a garden pond or renewing the liner",
+            "tr": "Bahçe havuzu temizliği veya folyo yenileme",
+            "es": "Limpiar un estanque o renovar la lámina"},
+        "Zisterne einbauen (Erdtank)": {
+            "en": "Installing a cistern (underground tank)",
+            "tr": "Sarnıç montajı (yeraltı tankı)",
+            "es": "Instalar una cisterna (depósito enterrado)"},
+        "Stützmauer bauen": {
+            "en": "Building a retaining wall",
+            "tr": "İstinat duvarı yapımı",
+            "es": "Construir un muro de contención"},
+    },
+    "QUESTIONS": {
+        "Miettage der Hubarbeitsbühne": {
+            "en": "Rental days for the work platform",
+            "tr": "Platform kiralama günü",
+            "es": "Días de alquiler de la plataforma"},
+        "Einsätze in der Saison (November bis März)": {
+            "en": "Visits per season (November to March)",
+            "tr": "Sezondaki ziyaret sayısı (Kasım–Mart)",
+            "es": "Visitas por temporada (noviembre a marzo)"},
+        "Erdleitungen im Bereich": {
+            "en": "Underground pipes and cables in the area",
+            "tr": "Bölgedeki yeraltı hatları",
+            "es": "Conducciones enterradas en la zona"},
+        "Mauerdicke": {
+            "en": "Wall thickness",
+            "tr": "Duvar kalınlığı",
+            "es": "Grosor del muro"},
+        "Anzahl Kontroll- und Spülschächte": {
+            "en": "Number of inspection shafts",
+            "tr": "Kontrol bacası sayısı",
+            "es": "Número de arquetas de registro"},
+        "Kran zum Einheben nötig": {
+            "en": "Crane needed to lift it in",
+            "tr": "Yerleştirmek için vinç gerekli",
+            "es": "Se necesita grúa para colocarlo"},
+        "Wie viele Personen": {
+            "en": "How many people",
+            "tr": "Kaç kişi",
+            "es": "Cuántas personas"},
+        "Geräte": {
+            "en": "Machines",
+            "tr": "Makineler",
+            "es": "Máquinas"},
+        "Grünschnitt mitnehmen": {
+            "en": "Take green waste away",
+            "tr": "Yeşil atığı götürme",
+            "es": "Llevarse los restos vegetales"},
+        "Platten": {
+            "en": "Slabs",
+            "tr": "Plakalar",
+            "es": "Losas"},
+        "Alten Plattenbelag entfernen": {
+            "en": "Remove old slabs",
+            "tr": "Eski plakaları sökme",
+            "es": "Retirar las losas viejas"},
+        "Randsteine": {
+            "en": "Kerbs",
+            "tr": "Bordürler",
+            "es": "Bordillos"},
+        "Fugen fest verfugen": {
+            "en": "Fill joints with mortar",
+            "tr": "Derzleri harçla doldurma",
+            "es": "Rellenar juntas con mortero"},
+        "Dünger": {
+            "en": "Fertiliser",
+            "tr": "Gübre",
+            "es": "Abono"},
+        "Kalken": {
+            "en": "Liming",
+            "tr": "Kireçleme",
+            "es": "Encalar"},
+        "Anzahl Anlagen": {
+            "en": "Number of systems",
+            "tr": "Sistem sayısı",
+            "es": "Número de instalaciones"},
+        "Bewässerungskreise": {
+            "en": "Irrigation zones",
+            "tr": "Sulama bölgeleri",
+            "es": "Sectores de riego"},
+        "Mit Druckluft ausblasen": {
+            "en": "Blow out with compressed air",
+            "tr": "Basınçlı havayla boşaltma",
+            "es": "Vaciar con aire comprimido"},
+        "Anzahl Tore": {
+            "en": "Number of gates",
+            "tr": "Kapı sayısı",
+            "es": "Número de puertas"},
+        "Was ist zu tun": {
+            "en": "What needs doing",
+            "tr": "Yapılacak iş",
+            "es": "Qué hay que hacer"},
+        "Tor ist schon vorhanden": {
+            "en": "The gate is already there",
+            "tr": "Kapı zaten mevcut",
+            "es": "La puerta ya está disponible"},
+        "Altes Tor ausbauen": {
+            "en": "Remove the old gate",
+            "tr": "Eski kapıyı sökme",
+            "es": "Retirar la puerta vieja"},
+        "Mit elektrischem Antrieb": {
+            "en": "With electric opener",
+            "tr": "Elektrikli motorlu",
+            "es": "Con motor eléctrico"},
+        "Anzahl Pflanzen": {
+            "en": "Number of plants",
+            "tr": "Bitki sayısı",
+            "es": "Número de plantas"},
+        "Was wird gepflanzt": {
+            "en": "What is planted",
+            "tr": "Ne dikilecek",
+            "es": "Qué se planta"},
+        "Pflanzen": {
+            "en": "Plants",
+            "tr": "Bitkiler",
+            "es": "Plantas"},
+        "Mit Rindenmulch abdecken": {
+            "en": "Cover with bark mulch",
+            "tr": "Ağaç kabuğuyla kaplama",
+            "es": "Cubrir con corteza"},
+        "Art der Kante": {
+            "en": "Type of edging",
+            "tr": "Kenar türü",
+            "es": "Tipo de borde"},
+        "Alte Randsteine entfernen": {
+            "en": "Remove old kerbs",
+            "tr": "Eski bordürleri sökme",
+            "es": "Retirar bordillos viejos"},
+        "Schadhafte Fläche": {
+            "en": "Damaged area",
+            "tr": "Hasarlı alan",
+            "es": "Superficie dañada"},
+        "Tragschicht erneuern": {
+            "en": "Renew the base layer",
+            "tr": "Taşıyıcı tabakayı yenileme",
+            "es": "Renovar la capa base"},
+        "Betroffene Pfosten": {
+            "en": "Posts affected",
+            "tr": "Etkilenen direkler",
+            "es": "Postes afectados"},
+        "Holz danach streichen": {
+            "en": "Coat the wood afterwards",
+            "tr": "Sonra ahşabı boyama",
+            "es": "Pintar la madera después"},
+        "Loch danach": {
+            "en": "The hole afterwards",
+            "tr": "Sonrasında çukur",
+            "es": "El hoyo después"},
+        "Baumhöhe": {
+            "en": "Tree height",
+            "tr": "Ağaç yüksekliği",
+            "es": "Altura del árbol"},
+        "Bäume nummerieren und in einen Plan eintragen": {
+            "en": "Number the trees and mark them on a plan",
+            "tr": "Ağaçları numaralandırıp plana işleme",
+            "es": "Numerar los árboles y marcarlos en un plano"},
+        "Anzahl Pläne": {
+            "en": "Number of plans",
+            "tr": "Plan sayısı",
+            "es": "Número de planos"},
+        "Gartengröße": {
+            "en": "Garden size",
+            "tr": "Bahçe büyüklüğü",
+            "es": "Tamaño del jardín"},
+        "3D-Ansicht dazu": {
+            "en": "Add a 3D view",
+            "tr": "3D görünüm ekle",
+            "es": "Añadir vista 3D"},
+        "Pflanzplan mit Liste": {
+            "en": "Planting plan with list",
+            "tr": "Listeli bitki planı",
+            "es": "Plan de plantación con lista"},
+        "Planung bei Auftrag anrechnen": {
+            "en": "Credit the planning fee if ordered",
+            "tr": "Sipariş verilirse planlamayı mahsup et",
+            "es": "Descontar la planificación si hay encargo"},
+        "Gelände": {
+            "en": "Terrain",
+            "tr": "Arazi",
+            "es": "Terreno"},
+        "Humus liefern": {
+            "en": "Deliver topsoil",
+            "tr": "Humus teslimi",
+            "es": "Suministrar mantillo"},
+        "Erde abfahren": {
+            "en": "Take soil away",
+            "tr": "Toprağı götürme",
+            "es": "Retirar tierra"},
+        "Feinplanum für Rasen": {
+            "en": "Fine levelling for lawn",
+            "tr": "Çim için ince tesviye",
+            "es": "Nivelado fino para césped"},
+        "Stein": {
+            "en": "Stone",
+            "tr": "Taş",
+            "es": "Piedra"},
+        "Anzahl Gärten": {
+            "en": "Number of gardens",
+            "tr": "Bahçe sayısı",
+            "es": "Número de jardines"},
+        "Kübelpflanzen einpacken": {
+            "en": "Wrap potted plants",
+            "tr": "Saksı bitkilerini sarma",
+            "es": "Envolver plantas en maceta"},
+        "Anzahl Gräber": {
+            "en": "Number of graves",
+            "tr": "Mezar sayısı",
+            "es": "Número de tumbas"},
+        "Grabgröße": {
+            "en": "Grave size",
+            "tr": "Mezar boyutu",
+            "es": "Tamaño de la tumba"},
+        "Zusätzlich gießen": {
+            "en": "Watering as well",
+            "tr": "Ayrıca sulama",
+            "es": "Regar también"},
+        "Gras": {
+            "en": "Grass",
+            "tr": "Ot",
+            "es": "Hierba"},
+        "Mähgut": {
+            "en": "Cut grass",
+            "tr": "Biçilen ot",
+            "es": "Hierba cortada"},
+        "Pflanzen auslichten": {
+            "en": "Thin out plants",
+            "tr": "Bitkileri seyreltme",
+            "es": "Aclarar plantas"},
+        "Schlamm": {
+            "en": "Sludge",
+            "tr": "Çamur",
+            "es": "Lodo"},
+        "Begrenzung": {
+            "en": "Boundary",
+            "tr": "Sınırlama",
+            "es": "Delimitación"},
+        "Bewuchs": {
+            "en": "Growth",
+            "tr": "Bitki örtüsü",
+            "es": "Vegetación"},
+        "Grundfläche": {
+            "en": "Floor area",
+            "tr": "Taban alanı",
+            "es": "Superficie de base"},
+        # the lead form of every garden job
+        "12 bis 20 m²": {
+            "en": "12 to 20 m²",
+            "tr": "12–20 m²",
+            "es": "De 12 a 20 m²"},
+        "Abgesunken": {
+            "en": "Sunken",
+            "tr": "Çökmüş",
+            "es": "Hundido"},
+        "An welchen Tagen soll geräumt werden?": {
+            "en": "On which days should snow be cleared?",
+            "tr": "Kar hangi günlerde temizlensin?",
+            "es": "¿Qué días hay que limpiar?"},
+        "Auch am Wochenende": {
+            "en": "At the weekend too",
+            "tr": "Hafta sonu da",
+            "es": "También el fin de semana"},
+        "Auch eine Heizung": {
+            "en": "Heating as well",
+            "tr": "Isıtma da",
+            "es": "También calefacción"},
+        "Auffällige Stellen am Stamm": {
+            "en": "Noticeable spots on the trunk",
+            "tr": "Gövdedeki dikkat çeken yerler",
+            "es": "Zonas llamativas del tronco"},
+        "Aus dem Haus": {
+            "en": "From the house",
+            "tr": "Evden",
+            "es": "De la casa"},
+        "Beton oder ein fester Unterbau": {
+            "en": "Concrete or a solid base",
+            "tr": "Beton veya sağlam altyapı",
+            "es": "Hormigón o una base firme"},
+        "Bis 10 m": {
+            "en": "Up to 10 m",
+            "tr": "10 m'ye kadar",
+            "es": "Hasta 10 m"},
+        "Blühende Stauden": {
+            "en": "Flowering perennials",
+            "tr": "Çiçekli çok yıllıklar",
+            "es": "Vivaces con flor"},
+        "Brauchen Sie ein Tor?": {
+            "en": "Do you need a gate?",
+            "tr": "Kapıya ihtiyacınız var mı?",
+            "es": "¿Necesita una puerta?"},
+        "Das Gelände im Ganzen": {
+            "en": "The whole terrain",
+            "tr": "Arazinin tamamı",
+            "es": "El terreno entero"},
+        "Das Grab im Ganzen": {
+            "en": "The whole grave",
+            "tr": "Mezarın tamamı",
+            "es": "La tumba entera"},
+        "Das Gras aus der Nähe": {
+            "en": "The grass close up",
+            "tr": "Ot, yakından",
+            "es": "La hierba de cerca"},
+        "Das Steuergerät": {
+            "en": "The controller",
+            "tr": "Kontrol ünitesi",
+            "es": "El controlador"},
+        "Das weiß ich nicht": {
+            "en": "I don't know",
+            "tr": "Bilmiyorum",
+            "es": "No lo sé"},
+        "Den Baum im Ganzen": {
+            "en": "The whole tree",
+            "tr": "Ağacın tamamı",
+            "es": "El árbol entero"},
+        "Den Baum im Ganzen mit dem Haus": {
+            "en": "The whole tree with the house",
+            "tr": "Ağacın tamamı, evle birlikte",
+            "es": "El árbol entero con la casa"},
+        "Den Garten von mehreren Seiten": {
+            "en": "The garden from several sides",
+            "tr": "Bahçe, birkaç yönden",
+            "es": "El jardín desde varios lados"},
+        "Den Höhenunterschied von der Seite": {
+            "en": "The height difference from the side",
+            "tr": "Yükseklik farkı, yandan",
+            "es": "El desnivel de lado"},
+        "Den Lageplan, falls vorhanden": {
+            "en": "The site plan, if you have one",
+            "tr": "Varsa vaziyet planı",
+            "es": "El plano de situación, si lo hay"},
+        "Den Teich im Ganzen": {
+            "en": "The whole pond",
+            "tr": "Havuzun tamamı",
+            "es": "El estanque entero"},
+        "Den Verlauf der Kante": {
+            "en": "The line of the edging",
+            "tr": "Kenarın hattı",
+            "es": "El trazado del borde"},
+        "Den Wasseranschluss außen": {
+            "en": "The outdoor water tap",
+            "tr": "Dıştaki su bağlantısı",
+            "es": "La toma de agua exterior"},
+        "Den Wasseranschluss der Anlage": {
+            "en": "The system's water connection",
+            "tr": "Sistemin su bağlantısı",
+            "es": "La toma de agua de la instalación"},
+        "Den Weg zum Grab": {
+            "en": "The path to the grave",
+            "tr": "Mezara giden yol",
+            "es": "El camino hasta la tumba"},
+        "Den Zaun entfernen": {
+            "en": "Remove the fence",
+            "tr": "Çiti kaldırmak",
+            "es": "Retirar la valla"},
+        "Den Zaun im Ganzen": {
+            "en": "The whole fence",
+            "tr": "Çitin tamamı",
+            "es": "La valla entera"},
+        "Den Zaun reparieren": {
+            "en": "Repair the fence",
+            "tr": "Çiti onarmak",
+            "es": "Reparar la valla"},
+        "Die Fläche im Ganzen": {
+            "en": "The whole area",
+            "tr": "Alanın tamamı",
+            "es": "La superficie entera"},
+        "Die Grundstücksgrenze in voller Länge": {
+            "en": "The full length of the boundary",
+            "tr": "Arsa sınırının tamamı",
+            "es": "Todo el límite de la parcela"},
+        "Die Kübelpflanzen": {
+            "en": "The potted plants",
+            "tr": "Saksı bitkileri",
+            "es": "Las plantas en maceta"},
+        "Die Linie, an der die Hecke stehen soll": {
+            "en": "The line where the hedge will stand",
+            "tr": "Çit bitkisinin olacağı hat",
+            "es": "La línea donde irá el seto"},
+        "Die Pfosten aus der Nähe": {
+            "en": "The posts close up",
+            "tr": "Direkler, yakından",
+            "es": "Los postes de cerca"},
+        "Die Stelle für das Beet": {
+            "en": "The spot for the bed",
+            "tr": "Tarhın yeri",
+            "es": "El lugar del arriate"},
+        "Die Stelle für den Pool": {
+            "en": "The spot for the pool",
+            "tr": "Havuzun yeri",
+            "es": "El lugar de la piscina"},
+        "Die Stelle für den Sichtschutz": {
+            "en": "The spot for the privacy screen",
+            "tr": "Paravanın yeri",
+            "es": "El lugar de la ocultación"},
+        "Die Stelle für die Terrasse": {
+            "en": "The spot for the terrace",
+            "tr": "Terasın yeri",
+            "es": "El lugar de la terraza"},
+        "Die Stelle oder das alte Tor": {
+            "en": "The spot or the old gate",
+            "tr": "Yer veya eski kapı",
+            "es": "El lugar o la puerta vieja"},
+        "Die Stelle, an der die Mauer stehen soll": {
+            "en": "The spot where the wall will stand",
+            "tr": "Duvarın olacağı yer",
+            "es": "El lugar donde irá el muro"},
+        "Die Stelle, an der gepflanzt werden soll": {
+            "en": "The spot to be planted",
+            "tr": "Dikim yapılacak yer",
+            "es": "El lugar donde se va a plantar"},
+        "Die Stellen, um die es geht": {
+            "en": "The places in question",
+            "tr": "Söz konusu yerler",
+            "es": "Los sitios en cuestión"},
+        "Die Wege und Flächen, die zu räumen sind": {
+            "en": "The paths and areas to be cleared",
+            "tr": "Temizlenecek yol ve alanlar",
+            "es": "Los caminos y superficies que hay que limpiar"},
+        "Die nasse Stelle im Garten": {
+            "en": "The wet spot in the garden",
+            "tr": "Bahçedeki ıslak yer",
+            "es": "La zona húmeda del jardín"},
+        "Die schadhafte Stelle aus der Nähe": {
+            "en": "The damaged spot close up",
+            "tr": "Hasarlı yer, yakından",
+            "es": "La zona dañada de cerca"},
+        "Ebene Erde": {
+            "en": "Level soil",
+            "tr": "Düz toprak",
+            "es": "Tierra llana"},
+        "Ein Schiebetor": {
+            "en": "A sliding gate",
+            "tr": "Sürgülü kapı",
+            "es": "Una puerta corredera"},
+        "Ein Tor mit zwei Flügeln": {
+            "en": "A gate with two leaves",
+            "tr": "Çift kanatlı kapı",
+            "es": "Una puerta de dos hojas"},
+        "Ein alter Rasen": {
+            "en": "An old lawn",
+            "tr": "Eski çim",
+            "es": "Un césped viejo"},
+        "Eine Baustelle": {
+            "en": "A building site",
+            "tr": "Şantiye",
+            "es": "Una obra"},
+        "Eine Betonplatte": {
+            "en": "A concrete slab",
+            "tr": "Beton plaka",
+            "es": "Una losa de hormigón"},
+        "Eine Gartentür": {
+            "en": "A garden gate",
+            "tr": "Bahçe kapısı",
+            "es": "Una puerta de jardín"},
+        "Einen Antrieb für mein Tor": {
+            "en": "An opener for my gate",
+            "tr": "Kapım için motor",
+            "es": "Un motor para mi puerta"},
+        "Einmal oder regelmäßig?": {
+            "en": "Once or regularly?",
+            "tr": "Bir kez mi, düzenli mi?",
+            "es": "¿Una vez o con regularidad?"},
+        "Etwas bauen oder anlegen": {
+            "en": "Build or lay out something",
+            "tr": "Bir şey yapmak veya düzenlemek",
+            "es": "Construir o crear algo"},
+        "Etwas funktioniert nicht": {
+            "en": "Something does not work",
+            "tr": "Bir şey çalışmıyor",
+            "es": "Algo no funciona"},
+        "Feinsteinzeug (Keramik)": {
+            "en": "Porcelain (ceramic)",
+            "tr": "Porselen (seramik)",
+            "es": "Gres porcelánico (cerámica)"},
+        "Fester Preis für den Winter": {
+            "en": "Fixed price for the winter",
+            "tr": "Kış için sabit fiyat",
+            "es": "Precio fijo para el invierno"},
+        "Für den Winter entleeren": {
+            "en": "Drain for the winter",
+            "tr": "Kış için boşaltmak",
+            "es": "Vaciar para el invierno"},
+        "Gibt es kahle Stellen im Rasen?": {
+            "en": "Are there bare patches in the lawn?",
+            "tr": "Çimde boş yerler var mı?",
+            "es": "¿Hay calvas en el césped?"},
+        "Haben Sie die Pflanzen schon?": {
+            "en": "Do you already have the plants?",
+            "tr": "Bitkiler sizde var mı?",
+            "es": "¿Ya tiene las plantas?"},
+        "Haben Sie die Steine schon?": {
+            "en": "Do you already have the stones?",
+            "tr": "Taşlar sizde var mı?",
+            "es": "¿Ya tiene las piedras?"},
+        "Heizung, Abdeckung und Gegenstrom": {
+            "en": "Heating, cover and counter-current",
+            "tr": "Isıtma, örtü ve ters akıntı",
+            "es": "Calefacción, cubierta y contracorriente"},
+        "Im Frühjahr einschalten": {
+            "en": "Switch on in spring",
+            "tr": "İlkbaharda çalıştırmak",
+            "es": "Poner en marcha en primavera"},
+        "Im Garten bergab": {
+            "en": "Downhill in the garden",
+            "tr": "Bahçede aşağı doğru",
+            "es": "Cuesta abajo en el jardín"},
+        "In den Kanal": {
+            "en": "Into the sewer",
+            "tr": "Kanalizasyona",
+            "es": "Al alcantarillado"},
+        "In einen Sickerschacht": {
+            "en": "Into a soakaway",
+            "tr": "Sızdırma kuyusuna",
+            "es": "A un pozo de infiltración"},
+        "Ist rund um den Baum Platz?": {
+            "en": "Is there space around the tree?",
+            "tr": "Ağacın çevresinde yer var mı?",
+            "es": "¿Hay espacio alrededor del árbol?"},
+        "Ist viel Moos im Rasen?": {
+            "en": "Is there a lot of moss in the lawn?",
+            "tr": "Çimde çok yosun var mı?",
+            "es": "¿Hay mucho musgo en el césped?"},
+        "Ja, er kann umfallen": {
+            "en": "Yes, it can fall over",
+            "tr": "Evet, devrilebilir",
+            "es": "Sí, puede caer"},
+        "Jeden Monat": {
+            "en": "Every month",
+            "tr": "Her ay",
+            "es": "Cada mes"},
+        "Kahle oder gelbe Stellen": {
+            "en": "Bare or yellow patches",
+            "tr": "Boş veya sarı yerler",
+            "es": "Calvas o zonas amarillas"},
+        "Liegt dort ein alter Belag, der weg soll?": {
+            "en": "Is there an old surface to be removed?",
+            "tr": "Sökülecek eski bir kaplama var mı?",
+            "es": "¿Hay un pavimento viejo que retirar?"},
+        "Liegt eine Genehmigung vor?": {
+            "en": "Do you have a permit?",
+            "tr": "İzin var mı?",
+            "es": "¿Hay permiso?"},
+        "Muss ein altes Tor weg?": {
+            "en": "Does an old gate have to go?",
+            "tr": "Eski bir kapı sökülecek mi?",
+            "es": "¿Hay que retirar una puerta vieja?"},
+        "Möchten Sie eine 3D-Ansicht?": {
+            "en": "Would you like a 3D view?",
+            "tr": "3D görünüm ister misiniz?",
+            "es": "¿Desea una vista 3D?"},
+        "Müssen alte Randsteine weg?": {
+            "en": "Do old kerbs have to go?",
+            "tr": "Eski bordürler sökülecek mi?",
+            "es": "¿Hay que retirar bordillos viejos?"},
+        "Nach einem Sturm oder Schaden": {
+            "en": "After a storm or damage",
+            "tr": "Fırtına veya hasar sonrası",
+            "es": "Tras una tormenta o un daño"},
+        "Nein, Granit": {
+            "en": "No, granite",
+            "tr": "Hayır, granit",
+            "es": "No, granito"},
+        "Nein, Haus oder Zaun sind nah": {
+            "en": "No, house or fence are close",
+            "tr": "Hayır, ev veya çit yakın",
+            "es": "No, la casa o la valla están cerca"},
+        "Nein, Sandstein oder Kalkstein": {
+            "en": "No, sandstone or limestone",
+            "tr": "Hayır, kumtaşı veya kireçtaşı",
+            "es": "No, arenisca o caliza"},
+        "Nein, auf einen Haufen": {
+            "en": "No, put it in a heap",
+            "tr": "Hayır, bir yığına",
+            "es": "No, en un montón"},
+        "Nein, es kann liegen bleiben": {
+            "en": "No, it can stay there",
+            "tr": "Hayır, yerinde kalabilir",
+            "es": "No, puede quedarse"},
+        "Niedrige Pflanzen": {
+            "en": "Low plants",
+            "tr": "Alçak bitkiler",
+            "es": "Plantas bajas"},
+        "Nur Filter und Pumpe": {
+            "en": "Filter and pump only",
+            "tr": "Yalnızca filtre ve pompa",
+            "es": "Solo filtro y bomba"},
+        "Nur an Werktagen": {
+            "en": "On working days only",
+            "tr": "Yalnızca iş günleri",
+            "es": "Solo en días laborables"},
+        "Pflegen und aufräumen": {
+            "en": "Upkeep and tidying",
+            "tr": "Bakım ve toplama",
+            "es": "Cuidar y ordenar"},
+        "Regelmäßig pflegen": {
+            "en": "Regular care",
+            "tr": "Düzenli bakım",
+            "es": "Cuidar con regularidad"},
+        "Reinigen und neue Folie": {
+            "en": "Clean and fit a new liner",
+            "tr": "Temizlik ve yeni folyo",
+            "es": "Limpiar y lámina nueva"},
+        "Sie ist nicht nötig": {
+            "en": "It is not needed",
+            "tr": "Gerekli değil",
+            "es": "No hace falta"},
+        "Soll danach nachgesät werden?": {
+            "en": "Should it be reseeded afterwards?",
+            "tr": "Sonra ek tohum ekilsin mi?",
+            "es": "¿Resembrar después?"},
+        "Soll das Gras mitgenommen werden?": {
+            "en": "Should the grass be taken away?",
+            "tr": "Ot götürülsün mü?",
+            "es": "¿Hay que llevarse la hierba?"},
+        "Soll das Tor elektrisch aufgehen?": {
+            "en": "Should the gate open electrically?",
+            "tr": "Kapı elektrikle mi açılsın?",
+            "es": "¿Debe abrirse con motor?"},
+        "Soll die Mauer einen Hang halten?": {
+            "en": "Does the wall have to hold a slope?",
+            "tr": "Duvar bir yamacı tutacak mı?",
+            "es": "¿Debe el muro sostener una pendiente?"},
+        "Steine sind gebrochen": {
+            "en": "Stones are broken",
+            "tr": "Taşlar kırılmış",
+            "es": "Hay piedras rotas"},
+        "Viel": {
+            "en": "A lot",
+            "tr": "Çok",
+            "es": "Mucho"},
+        "WPC (Verbundmaterial)": {
+            "en": "WPC (composite)",
+            "tr": "WPC (kompozit)",
+            "es": "WPC (material compuesto)"},
+        "Warum soll kontrolliert werden?": {
+            "en": "Why should it be checked?",
+            "tr": "Neden kontrol edilsin?",
+            "es": "¿Por qué hay que revisarlo?"},
+        "Was brauchen Sie?": {
+            "en": "What do you need?",
+            "tr": "Neye ihtiyacınız var?",
+            "es": "¿Qué necesita?"},
+        "Was für ein Grab ist es?": {
+            "en": "What kind of grave is it?",
+            "tr": "Nasıl bir mezar?",
+            "es": "¿Qué tipo de tumba es?"},
+        "Was soll dort wachsen?": {
+            "en": "What should grow there?",
+            "tr": "Orada ne yetişsin?",
+            "es": "¿Qué debe crecer ahí?"},
+        "Was soll gepflanzt werden?": {
+            "en": "What should be planted?",
+            "tr": "Ne dikilsin?",
+            "es": "¿Qué hay que plantar?"},
+        "Was wächst dort?": {
+            "en": "What grows there?",
+            "tr": "Orada ne yetişiyor?",
+            "es": "¿Qué crece ahí?"},
+        "Was wünschen Sie dazu?": {
+            "en": "What would you like with it?",
+            "tr": "Yanında ne istersiniz?",
+            "es": "¿Qué desea además?"},
+        "Welche Pflanze möchten Sie?": {
+            "en": "Which plant would you like?",
+            "tr": "Hangi bitkiyi istersiniz?",
+            "es": "¿Qué planta desea?"},
+        "Welche Platten möchten Sie?": {
+            "en": "Which slabs would you like?",
+            "tr": "Hangi plakaları istersiniz?",
+            "es": "¿Qué losas desea?"},
+        "Welcher Zaun soll es sein?": {
+            "en": "Which fence would you like?",
+            "tr": "Hangi çit olsun?",
+            "es": "¿Qué valla desea?"},
+        "Welches Material möchten Sie?": {
+            "en": "Which material would you like?",
+            "tr": "Hangi malzemeyi istersiniz?",
+            "es": "¿Qué material desea?"},
+        "Wie breit soll die Treppe werden?": {
+            "en": "How wide should the stairs be?",
+            "tr": "Merdiven ne kadar geniş olsun?",
+            "es": "¿Qué ancho debe tener la escalera?"},
+        "Wie groß ist das Gartenhaus?": {
+            "en": "How big is the shed?",
+            "tr": "Kulübe ne kadar büyük?",
+            "es": "¿Qué tamaño tiene la caseta?"},
+        "Wie groß ist der Garten?": {
+            "en": "How big is the garden?",
+            "tr": "Bahçe ne kadar büyük?",
+            "es": "¿Qué tamaño tiene el jardín?"},
+        "Wie groß ist der Rasen (m²)?": {
+            "en": "How big is the lawn (m²)?",
+            "tr": "Çim alanı ne kadar (m²)?",
+            "es": "¿Cuánto mide el césped (m²)?"},
+        "Wie groß ist der Teich (m²)?": {
+            "en": "How big is the pond (m²)?",
+            "tr": "Havuz ne kadar büyük (m²)?",
+            "es": "¿Cuánto mide el estanque (m²)?"},
+        "Wie groß ist die schadhafte Stelle (m²)?": {
+            "en": "How big is the damaged spot (m²)?",
+            "tr": "Hasarlı yer ne kadar büyük (m²)?",
+            "es": "¿Cuánto mide la zona dañada (m²)?"},
+        "Wie groß soll das Beet werden (m²)?": {
+            "en": "How big should the bed be (m²)?",
+            "tr": "Tarh ne kadar büyük olsun (m²)?",
+            "es": "¿Cuánto debe medir el arriate (m²)?"},
+        "Wie groß soll der Pool werden?": {
+            "en": "How big should the pool be?",
+            "tr": "Havuz ne kadar büyük olsun?",
+            "es": "¿Qué tamaño debe tener la piscina?"},
+        "Wie groß soll die Terrasse werden (m²)?": {
+            "en": "How big should the terrace be (m²)?",
+            "tr": "Teras ne kadar büyük olsun (m²)?",
+            "es": "¿Cuánto debe medir la terraza (m²)?"},
+        "Wie hoch ist das Gras?": {
+            "en": "How tall is the grass?",
+            "tr": "Ot ne kadar yüksek?",
+            "es": "¿Qué altura tiene la hierba?"},
+        "Wie hoch ist der Baum ungefähr?": {
+            "en": "Roughly how tall is the tree?",
+            "tr": "Ağaç yaklaşık ne kadar yüksek?",
+            "es": "¿Qué altura tiene el árbol aproximadamente?"},
+        "Wie hoch ist der Baum?": {
+            "en": "How tall is the tree?",
+            "tr": "Ağaç ne kadar yüksek?",
+            "es": "¿Qué altura tiene el árbol?"},
+        "Wie hoch sind sie?": {
+            "en": "How tall are they?",
+            "tr": "Ne kadar yüksekler?",
+            "es": "¿Qué altura tienen?"},
+        "Wie hoch soll der Zaun werden?": {
+            "en": "How high should the fence be?",
+            "tr": "Çit ne kadar yüksek olsun?",
+            "es": "¿Qué altura debe tener la valla?"},
+        "Wie hoch soll die Hecke gleich sein?": {
+            "en": "How tall should the hedge be from the start?",
+            "tr": "Çit bitkisi baştan ne kadar yüksek olsun?",
+            "es": "¿Qué altura debe tener el seto desde el principio?"},
+        "Wie hoch soll er werden?": {
+            "en": "How high should it be?",
+            "tr": "Ne kadar yüksek olsun?",
+            "es": "¿Qué altura debe tener?"},
+        "Wie ist das Gelände?": {
+            "en": "What is the terrain like?",
+            "tr": "Arazi nasıl?",
+            "es": "¿Cómo es el terreno?"},
+        "Wie kommt man mit Geräten in den Garten?": {
+            "en": "How can machines get into the garden?",
+            "tr": "Makineler bahçeye nasıl girer?",
+            "es": "¿Cómo entran las máquinas al jardín?"},
+        "Wie lang soll die Hecke werden (Meter)?": {
+            "en": "How long should the hedge be (metres)?",
+            "tr": "Çit bitkisi ne kadar uzun olsun (metre)?",
+            "es": "¿Qué longitud debe tener el seto (metros)?"},
+        "Wie möchten Sie zahlen?": {
+            "en": "How would you like to pay?",
+            "tr": "Nasıl ödemek istersiniz?",
+            "es": "¿Cómo desea pagar?"},
+        "Wie viel Laub liegt dort?": {
+            "en": "How many leaves are there?",
+            "tr": "Ne kadar yaprak var?",
+            "es": "¿Cuánta hojarasca hay?"},
+        "Wie viele Bäume sind es?": {
+            "en": "How many trees are there?",
+            "tr": "Kaç ağaç var?",
+            "es": "¿Cuántos árboles son?"},
+        "Wie viele Bäume sollen gefällt werden?": {
+            "en": "How many trees should be felled?",
+            "tr": "Kaç ağaç kesilecek?",
+            "es": "¿Cuántos árboles hay que talar?"},
+        "Wie viele Bäume sollen geschnitten werden?": {
+            "en": "How many trees should be pruned?",
+            "tr": "Kaç ağaç budanacak?",
+            "es": "¿Cuántos árboles hay que podar?"},
+        "Wie viele Kreise hat die Anlage?": {
+            "en": "How many zones does the system have?",
+            "tr": "Sistemin kaç bölgesi var?",
+            "es": "¿Cuántos sectores tiene la instalación?"},
+        "Wie viele Kübelpflanzen sollen eingepackt werden?": {
+            "en": "How many potted plants should be wrapped?",
+            "tr": "Kaç saksı bitkisi sarılacak?",
+            "es": "¿Cuántas plantas en maceta hay que envolver?"},
+        "Wie viele Meter Drainage brauchen Sie ungefähr?": {
+            "en": "Roughly how many metres of drainage do you need?",
+            "tr": "Yaklaşık kaç metre drenaj gerekiyor?",
+            "es": "¿Cuántos metros de drenaje necesita aproximadamente?"},
+        "Wie viele Meter Zaun brauchen Sie?": {
+            "en": "How many metres of fence do you need?",
+            "tr": "Kaç metre çit gerekiyor?",
+            "es": "¿Cuántos metros de valla necesita?"},
+        "Wie viele Meter sind es?": {
+            "en": "How many metres is it?",
+            "tr": "Kaç metre?",
+            "es": "¿Cuántos metros son?"},
+        "Wie viele Pflanzen sind es?": {
+            "en": "How many plants are there?",
+            "tr": "Kaç bitki var?",
+            "es": "¿Cuántas plantas son?"},
+        "Wie viele Pfosten sind betroffen?": {
+            "en": "How many posts are affected?",
+            "tr": "Kaç direk etkilenmiş?",
+            "es": "¿Cuántos postes están afectados?"},
+        "Wie viele Quadratmeter sind zu räumen?": {
+            "en": "How many square metres need clearing?",
+            "tr": "Kaç metrekare temizlenecek?",
+            "es": "¿Cuántos metros cuadrados hay que limpiar?"},
+        "Wie viele Quadratmeter sollen belegt werden?": {
+            "en": "How many square metres should be paved?",
+            "tr": "Kaç metrekare döşenecek?",
+            "es": "¿Cuántos metros cuadrados hay que pavimentar?"},
+        "Wie viele Sträucher sollen weg?": {
+            "en": "How many shrubs should go?",
+            "tr": "Kaç çalı sökülecek?",
+            "es": "¿Cuántos arbustos hay que quitar?"},
+        "Wie viele Stufen werden es?": {
+            "en": "How many steps will there be?",
+            "tr": "Kaç basamak olacak?",
+            "es": "¿Cuántos escalones serán?"},
+        "Woher kommt das Wasser?": {
+            "en": "Where does the water come from?",
+            "tr": "Su nereden geliyor?",
+            "es": "¿De dónde viene el agua?"},
+        "Wohin kann das Wasser fließen?": {
+            "en": "Where can the water drain to?",
+            "tr": "Su nereye akabilir?",
+            "es": "¿Adónde puede fluir el agua?"},
+        "Wurzeln drücken hoch": {
+            "en": "Roots push it up",
+            "tr": "Kökler yukarı itiyor",
+            "es": "Las raíces lo levantan"},
+        "Zur Sicherheit": {
+            "en": "For safety",
+            "tr": "Güvenlik için",
+            "es": "Por seguridad"},
+        "Über 10 m": {
+            "en": "Over 10 m",
+            "tr": "10 m üzeri",
+            "es": "Más de 10 m"},
+        "Über 800 m²": {
+            "en": "Over 800 m²",
+            "tr": "800 m² üzeri",
+            "es": "Más de 800 m²"},
+    },
+    "OPTIONS": {
+        "Bis 10 m, mit Leiter": {
+            "en": "Up to 10 m, by ladder",
+            "tr": "10 m'ye kadar, merdivenle",
+            "es": "Hasta 10 m, con escalera"},
+        "Nicht bekannt oder nicht eingemessen": {
+            "en": "Unknown or not surveyed",
+            "tr": "Bilinmiyor veya ölçülmemiş",
+            "es": "Desconocidas o sin localizar"},
+        "Bekannt und eingemessen": {
+            "en": "Known and surveyed",
+            "tr": "Biliniyor ve ölçülmüş",
+            "es": "Conocidas y localizadas"},
+        "Auf Erdreich, mit Stelzlagern": {
+            "en": "On soil, with pedestals",
+            "tr": "Toprak üzerinde, ayaklı",
+            "es": "Sobre tierra, con soportes"},
+        "Auf Erdreich, mit Punktfundamenten": {
+            "en": "On soil, with pad foundations",
+            "tr": "Toprak üzerinde, nokta temelli",
+            "es": "Sobre tierra, con zapatas"},
+        "Auf bestehender Betonplatte": {
+            "en": "On an existing concrete slab",
+            "tr": "Mevcut beton plaka üzerinde",
+            "es": "Sobre losa de hormigón existente"},
+        "Gartentür, einflügelig, mit Antrieb": {
+            "en": "Garden gate, single leaf, with opener",
+            "tr": "Bahçe kapısı, tek kanat, motorlu",
+            "es": "Puerta de jardín, una hoja, con motor"},
+        "Doppelstabmatte mit Sichtschutzstreifen": {
+            "en": "Double-bar panel with privacy strips",
+            "tr": "Görünmezlik şeritli çift çubuk panel",
+            "es": "Panel de doble varilla con tiras de ocultación"},
+        "Etwa 50 cm (Mauer)": {
+            "en": "About 50 cm (wall)",
+            "tr": "Yaklaşık 50 cm (duvar)",
+            "es": "Unos 50 cm (muro)"},
+        "Bis 25 cm (Gabionenzaun)": {
+            "en": "Up to 25 cm (gabion fence)",
+            "tr": "25 cm'ye kadar (gabyon çit)",
+            "es": "Hasta 25 cm (valla de gaviones)"},
+        "Pflege (jäten, schneiden, aufräumen)": {
+            "en": "Upkeep (weeding, cutting, tidying)",
+            "tr": "Bakım (ot temizliği, budama, toplama)",
+            "es": "Cuidado (desherbar, podar, ordenar)"},
+        "Bauen und Anlegen": {
+            "en": "Building and landscaping",
+            "tr": "Yapım ve düzenleme",
+            "es": "Construcción y creación"},
+        "Handwerkzeug": {
+            "en": "Hand tools",
+            "tr": "El aletleri",
+            "es": "Herramienta manual"},
+        "Motorsense, Heckenschere, Säge": {
+            "en": "Brush cutter, hedge trimmer, saw",
+            "tr": "Motorlu tırpan, çit makası, testere",
+            "es": "Desbrozadora, cortasetos, sierra"},
+        "Häcksler": {
+            "en": "Chipper",
+            "tr": "Dal öğütücü",
+            "es": "Trituradora"},
+        "Monatlich in der Saison": {
+            "en": "Monthly in season",
+            "tr": "Sezonda ayda bir",
+            "es": "Mensual en temporada"},
+        "Feinsteinzeug, 2 cm": {
+            "en": "Porcelain, 2 cm",
+            "tr": "Porselen, 2 cm",
+            "es": "Gres porcelánico, 2 cm"},
+        "Sind schon da": {
+            "en": "Already on site",
+            "tr": "Zaten mevcut",
+            "es": "Ya están disponibles"},
+        "Lose im Splittbett": {
+            "en": "Loose on a grit bed",
+            "tr": "Mıcır yatakta serbest",
+            "es": "Sueltas sobre gravilla"},
+        "Auf Stelzlagern": {
+            "en": "On pedestals",
+            "tr": "Ayaklar üzerinde",
+            "es": "Sobre soportes"},
+        "Fest im Mörtelbett": {
+            "en": "Fixed in a mortar bed",
+            "tr": "Harç yatakta sabit",
+            "es": "Fijas en lecho de mortero"},
+        "Erde, Unterbau wird hergestellt": {
+            "en": "Soil, base will be built",
+            "tr": "Toprak, altyapı yapılacak",
+            "es": "Tierra, se hará la base"},
+        "Fester Unterbau ist da": {
+            "en": "Solid base is there",
+            "tr": "Sağlam altyapı mevcut",
+            "es": "Hay una base firme"},
+        "Rasendünger": {
+            "en": "Lawn fertiliser",
+            "tr": "Çim gübresi",
+            "es": "Abono para césped"},
+        "Organischer Dünger": {
+            "en": "Organic fertiliser",
+            "tr": "Organik gübre",
+            "es": "Abono orgánico"},
+        "Herbstdünger": {
+            "en": "Autumn fertiliser",
+            "tr": "Sonbahar gübresi",
+            "es": "Abono de otoño"},
+        "Zweimal im Jahr": {
+            "en": "Twice a year",
+            "tr": "Yılda iki kez",
+            "es": "Dos veces al año"},
+        "Dreimal im Jahr": {
+            "en": "Three times a year",
+            "tr": "Yılda üç kez",
+            "es": "Tres veces al año"},
+        "Im Herbst einwintern": {
+            "en": "Winterise in autumn",
+            "tr": "Sonbaharda kışa hazırlama",
+            "es": "Preparar para el invierno en otoño"},
+        "Im Frühjahr starten": {
+            "en": "Start up in spring",
+            "tr": "İlkbaharda çalıştırma",
+            "es": "Poner en marcha en primavera"},
+        "Störung suchen und beheben": {
+            "en": "Find and fix a fault",
+            "tr": "Arıza bulma ve giderme",
+            "es": "Buscar y reparar una avería"},
+        "Funktioniert": {
+            "en": "Works",
+            "tr": "Çalışıyor",
+            "es": "Funciona"},
+        "Neu einstellen": {
+            "en": "Set up again",
+            "tr": "Yeniden ayarlama",
+            "es": "Volver a ajustar"},
+        "Nur Antrieb nachrüsten": {
+            "en": "Retrofit an opener only",
+            "tr": "Yalnızca motor ekleme",
+            "es": "Solo añadir motor"},
+        "Tor reparieren": {
+            "en": "Repair the gate",
+            "tr": "Kapıyı onarma",
+            "es": "Reparar la puerta"},
+        "Stahl, verzinkt": {
+            "en": "Steel, galvanised",
+            "tr": "Çelik, galvanizli",
+            "es": "Acero galvanizado"},
+        "Stauden und Gräser": {
+            "en": "Perennials and grasses",
+            "tr": "Çok yıllıklar ve süs otları",
+            "es": "Vivaces y gramíneas"},
+        "Große Solitärsträucher": {
+            "en": "Large specimen shrubs",
+            "tr": "Büyük soliter çalılar",
+            "es": "Arbustos grandes aislados"},
+        "Werden mitgeliefert": {
+            "en": "Supplied by us",
+            "tr": "Bizden",
+            "es": "Los traemos nosotros"},
+        "Sind vorhanden": {
+            "en": "Already available",
+            "tr": "Mevcut",
+            "es": "Ya disponibles"},
+        "Randstein aus Beton": {
+            "en": "Concrete kerb",
+            "tr": "Beton bordür",
+            "es": "Bordillo de hormigón"},
+        "Granitleiste oder Pflasterzeile": {
+            "en": "Granite edging or paver row",
+            "tr": "Granit bordür veya taş sırası",
+            "es": "Bordillo de granito o hilera de adoquines"},
+        "Rasenkante aus Metall": {
+            "en": "Metal lawn edging",
+            "tr": "Metal çim kenarı",
+            "es": "Borde metálico de césped"},
+        "Abgesunken oder Spurrinnen": {
+            "en": "Sunken or wheel ruts",
+            "tr": "Çökme veya tekerlek izi",
+            "es": "Hundido o con roderas"},
+        "Von Wurzeln angehoben": {
+            "en": "Lifted by roots",
+            "tr": "Kökler kaldırmış",
+            "es": "Levantado por raíces"},
+        "Steine gebrochen": {
+            "en": "Stones broken",
+            "tr": "Taşlar kırık",
+            "es": "Piedras rotas"},
+        "Zaun reparieren": {
+            "en": "Repair the fence",
+            "tr": "Çiti onarma",
+            "es": "Reparar la valla"},
+        "Metall oder Doppelstabmatte": {
+            "en": "Metal or double-bar panel",
+            "tr": "Metal veya çift çubuk panel",
+            "es": "Metal o panel de doble varilla"},
+        "Bis 1 m": {
+            "en": "Up to 1 m",
+            "tr": "1 m'ye kadar",
+            "es": "Hasta 1 m"},
+        "Über 2 m": {
+            "en": "Over 2 m",
+            "tr": "2 m üzeri",
+            "es": "Más de 2 m"},
+        "Mit Erde auffüllen": {
+            "en": "Fill with soil",
+            "tr": "Toprakla doldurma",
+            "es": "Rellenar con tierra"},
+        "Bleibt offen": {
+            "en": "Stays open",
+            "tr": "Açık kalacak",
+            "es": "Queda abierto"},
+        "Bis 15 m": {
+            "en": "Up to 15 m",
+            "tr": "15 m'ye kadar",
+            "es": "Hasta 15 m"},
+        "Regelmäßige Kontrolle": {
+            "en": "Regular check",
+            "tr": "Düzenli kontrol",
+            "es": "Revisión periódica"},
+        "Nach Sturm oder Schaden": {
+            "en": "After a storm or damage",
+            "tr": "Fırtına veya hasar sonrası",
+            "es": "Tras tormenta o daño"},
+        "Bis 500 m²": {
+            "en": "Up to 500 m²",
+            "tr": "500 m²'ye kadar",
+            "es": "Hasta 500 m²"},
+        "500 bis 1.000 m²": {
+            "en": "500 to 1,000 m²",
+            "tr": "500–1.000 m²",
+            "es": "De 500 a 1.000 m²"},
+        "Über 1.000 m²": {
+            "en": "Over 1,000 m²",
+            "tr": "1.000 m² üzeri",
+            "es": "Más de 1.000 m²"},
+        "Fast eben": {
+            "en": "Nearly level",
+            "tr": "Neredeyse düz",
+            "es": "Casi llano"},
+        "Hang oder Böschungen": {
+            "en": "Slope or banks",
+            "tr": "Yamaç veya şevler",
+            "es": "Pendiente o taludes"},
+        "Trockenmauer, ohne Mörtel": {
+            "en": "Dry stone wall, no mortar",
+            "tr": "Kuru duvar, harçsız",
+            "es": "Muro seco, sin mortero"},
+        "Gemauert, mit Mörtel": {
+            "en": "Built with mortar",
+            "tr": "Harçlı örme",
+            "es": "De obra, con mortero"},
+        "Sandstein oder Kalkstein": {
+            "en": "Sandstone or limestone",
+            "tr": "Kumtaşı veya kireçtaşı",
+            "es": "Arenisca o caliza"},
+        "Granit": {
+            "en": "Granite",
+            "tr": "Granit",
+            "es": "Granito"},
+        "Steine sind vorhanden": {
+            "en": "Stones are available",
+            "tr": "Taşlar mevcut",
+            "es": "Las piedras ya están"},
+        "Frei stehend oder Beeteinfassung": {
+            "en": "Free-standing or bed edging",
+            "tr": "Serbest duran veya tarh kenarı",
+            "es": "Exento o borde de arriate"},
+        "Hält einen Hang": {
+            "en": "Holds back a slope",
+            "tr": "Yamacı tutuyor",
+            "es": "Sostiene una pendiente"},
+        "Bis 200 m²": {
+            "en": "Up to 200 m²",
+            "tr": "200 m²'ye kadar",
+            "es": "Hasta 200 m²"},
+        "200 bis 500 m²": {
+            "en": "200 to 500 m²",
+            "tr": "200–500 m²",
+            "es": "De 200 a 500 m²"},
+        "Neu bepflanzen": {
+            "en": "Plant afresh",
+            "tr": "Yeniden bitkilendirme",
+            "es": "Plantar de nuevo"},
+        "Pflegen, je Besuch": {
+            "en": "Tend, per visit",
+            "tr": "Bakım, ziyaret başına",
+            "es": "Cuidar, por visita"},
+        "Etwa kniehoch": {
+            "en": "About knee-high",
+            "tr": "Yaklaşık diz boyu",
+            "es": "Hasta la rodilla"},
+        "Hüfthoch oder verfilzt": {
+            "en": "Waist-high or matted",
+            "tr": "Bel boyu veya keçeleşmiş",
+            "es": "Hasta la cintura o enmarañada"},
+        "Eben": {
+            "en": "Level",
+            "tr": "Düz",
+            "es": "Llano"},
+        "Hang oder Böschung": {
+            "en": "Slope or bank",
+            "tr": "Yamaç veya şev",
+            "es": "Pendiente o talud"},
+        "Auf einen Haufen am Grundstück": {
+            "en": "In a heap on the property",
+            "tr": "Arazide bir yığına",
+            "es": "En un montón en la parcela"},
+        "Bleibt liegen": {
+            "en": "Stays where it falls",
+            "tr": "Yerinde kalacak",
+            "es": "Se queda en el suelo"},
+        "Folie erneuern": {
+            "en": "Renew the liner",
+            "tr": "Folyoyu yenileme",
+            "es": "Renovar la lámina"},
+        "Wenig": {
+            "en": "A little",
+            "tr": "Az",
+            "es": "Poco"},
+        "Viel, jahrelang nicht gereinigt": {
+            "en": "A lot, not cleaned for years",
+            "tr": "Çok, yıllardır temizlenmemiş",
+            "es": "Mucho, años sin limpiar"},
+        "Über 800 m² (Richtwert, nach Besichtigung)": {
+            "en": "Over 800 m² (guide price, after a visit)",
+            "tr": "800 m² üzeri (tahmini, keşif sonrası)",
+            "es": "Más de 800 m² (orientativo, tras visita)"},
+        "Mit Begrenzungsdraht": {
+            "en": "With boundary wire",
+            "tr": "Sınır telli",
+            "es": "Con cable perimetral"},
+        "Ohne Draht (Kamera oder GPS)": {
+            "en": "Without wire (camera or GPS)",
+            "tr": "Telsiz (kamera veya GPS)",
+            "es": "Sin cable (cámara o GPS)"},
+        "Normal (Staub, leichter Belag)": {
+            "en": "Normal (dust, light film)",
+            "tr": "Normal (toz, hafif tabaka)",
+            "es": "Normal (polvo, capa ligera)"},
+        "Stark (Moos, Algen)": {
+            "en": "Heavy (moss, algae)",
+            "tr": "Yoğun (yosun, alg)",
+            "es": "Fuerte (musgo, algas)"},
+        "Sehr stark (jahrelang nicht gereinigt)": {
+            "en": "Very heavy (not cleaned for years)",
+            "tr": "Çok yoğun (yıllardır temizlenmemiş)",
+            "es": "Muy fuerte (años sin limpiar)"},
+        "Gestrüpp, Brombeeren, Unkraut": {
+            "en": "Scrub, brambles, weeds",
+            "tr": "Çalılık, böğürtlen, yabani ot",
+            "es": "Maleza, zarzas, malas hierbas"},
+        "Hohes Gras und Unkraut": {
+            "en": "Tall grass and weeds",
+            "tr": "Uzun ot ve yabani ot",
+            "es": "Hierba alta y malas hierbas"},
+        "Verholzt, mit vielen Wurzeln": {
+            "en": "Woody, with many roots",
+            "tr": "Odunlaşmış, çok köklü",
+            "es": "Leñoso, con muchas raíces"},
+        "Bis etwa 6 m²": {
+            "en": "Up to about 6 m²",
+            "tr": "Yaklaşık 6 m²'ye kadar",
+            "es": "Hasta unos 6 m²"},
+        "6 bis 12 m²": {
+            "en": "6 to 12 m²",
+            "tr": "6–12 m²",
+            "es": "De 6 a 12 m²"},
+        "12 bis 20 m² (Richtwert)": {
+            "en": "12 to 20 m² (guide price)",
+            "tr": "12–20 m² (tahmini)",
+            "es": "De 12 a 20 m² (orientativo)"},
+    },
+    "QUOTE_LINES": {
+        "Schnittgut zusammenrechen": {
+            "en": "Rake up cuttings",
+            "tr": "Kesilenleri tırmıklama",
+            "es": "Rastrillar los restos de poda"},
+        "Grünschnitt aufladen und entsorgen": {
+            "en": "Load and dispose of green waste",
+            "tr": "Yeşil atığı yükleme ve atma",
+            "es": "Cargar y desechar restos vegetales"},
+        "Schnittgut häckseln": {
+            "en": "Chip the cuttings",
+            "tr": "Kesilenleri öğütme",
+            "es": "Triturar los restos de poda"},
+        "Häckselgut aufladen und entsorgen": {
+            "en": "Load and dispose of chippings",
+            "tr": "Öğütülmüş atığı yükleme ve atma",
+            "es": "Cargar y desechar el triturado"},
+        "Hubarbeitsbühne, Miete je Tag": {
+            "en": "Work platform, rental per day",
+            "tr": "Çalışma platformu, günlük kira",
+            "es": "Plataforma elevadora, alquiler por día"},
+        "Anfahrt und Rüsten, je Einsatz": {
+            "en": "Travel and set-up, per visit",
+            "tr": "Yol ve hazırlık, ziyaret başına",
+            "es": "Desplazamiento y preparación, por visita"},
+        "Räumen (Fläche mal Einsätze)": {
+            "en": "Clearing (area times visits)",
+            "tr": "Kar kürüme (alan × ziyaret)",
+            "es": "Retirar nieve (superficie por visitas)"},
+        "Streuen (Fläche mal Einsätze)": {
+            "en": "Gritting (area times visits)",
+            "tr": "Serpme (alan × ziyaret)",
+            "es": "Esparcir (superficie por visitas)"},
+        "Doppelstabmatten montieren": {
+            "en": "Fit double-bar panels",
+            "tr": "Çift çubuk panel montajı",
+            "es": "Montar paneles de doble varilla"},
+        "Gartentür einflügelig mit Antrieb": {
+            "en": "Single garden gate with opener",
+            "tr": "Motorlu tek kanat bahçe kapısı",
+            "es": "Puerta de jardín de una hoja con motor"},
+        "Schiebetor mit Antrieb": {
+            "en": "Sliding gate with opener",
+            "tr": "Motorlu sürgülü kapı",
+            "es": "Puerta corredera con motor"},
+        "Maschendraht spannen und befestigen": {
+            "en": "Tension and fix wire mesh",
+            "tr": "Tel örgüyü germe ve sabitleme",
+            "es": "Tensar y fijar la malla metálica"},
+        "Zaunfelder aus Lärche montieren": {
+            "en": "Fit larch fence panels",
+            "tr": "Karaçam çit paneli montajı",
+            "es": "Montar paneles de alerce"},
+        "WPC-Zaunfelder montieren": {
+            "en": "Fit WPC fence panels",
+            "tr": "WPC çit paneli montajı",
+            "es": "Montar paneles de WPC"},
+        "Baugrube ausheben": {
+            "en": "Dig the pit",
+            "tr": "Temel çukuru kazma",
+            "es": "Excavar el foso"},
+        "Betonplatte unter dem Becken": {
+            "en": "Concrete slab under the pool",
+            "tr": "Havuz altı beton plaka",
+            "es": "Losa de hormigón bajo la piscina"},
+        "Hinterfüllen und verdichten": {
+            "en": "Backfill and compact",
+            "tr": "Arka dolgu ve sıkıştırma",
+            "es": "Rellenar y compactar"},
+        "Kran zum Einheben des Beckens": {
+            "en": "Crane to lift in the pool",
+            "tr": "Havuzu yerleştirmek için vinç",
+            "es": "Grúa para colocar la piscina"},
+        "Gartenpflege, Arbeitszeit": {
+            "en": "Garden upkeep, working time",
+            "tr": "Bahçe bakımı, çalışma süresi",
+            "es": "Cuidado del jardín, tiempo de trabajo"},
+        "Gartenbau, Arbeitszeit": {
+            "en": "Landscaping, working time",
+            "tr": "Bahçe yapımı, çalışma süresi",
+            "es": "Construcción de jardín, tiempo de trabajo"},
+        "Motorgeräte mit Treibstoff": {
+            "en": "Motor tools with fuel",
+            "tr": "Yakıt dahil motorlu aletler",
+            "es": "Máquinas de motor con combustible"},
+        "Häcksler, Einsatz": {
+            "en": "Chipper, per job",
+            "tr": "Dal öğütücü, kullanım",
+            "es": "Trituradora, uso"},
+        "Grünschnitt abfahren und entsorgen, je m³": {
+            "en": "Remove and dispose of green waste, per m³",
+            "tr": "Yeşil atığı götürme ve atma, m³ başına",
+            "es": "Retirar y desechar restos vegetales, por m³"},
+        "Boden ausheben und abfahren": {
+            "en": "Dig out and remove soil",
+            "tr": "Toprağı kazma ve götürme",
+            "es": "Excavar y retirar tierra"},
+        "Schotter einbauen und verdichten": {
+            "en": "Lay and compact gravel base",
+            "tr": "Çakıl serme ve sıkıştırma",
+            "es": "Colocar y compactar grava"},
+        "Bettung abziehen": {
+            "en": "Level the bedding",
+            "tr": "Yatağı mastarlama",
+            "es": "Nivelar el lecho"},
+        "Platten verlegen und schneiden": {
+            "en": "Lay and cut slabs",
+            "tr": "Plakaları döşeme ve kesme",
+            "es": "Colocar y cortar losas"},
+        "Betonplatten": {
+            "en": "Concrete slabs",
+            "tr": "Beton plakalar",
+            "es": "Losas de hormigón"},
+        "Drainagemörtel und Haftschlämme": {
+            "en": "Drainage mortar and bonding slurry",
+            "tr": "Drenaj harcı ve yapışma şerbeti",
+            "es": "Mortero drenante y lechada de adherencia"},
+        "Alte Platten aufnehmen und entsorgen": {
+            "en": "Lift and dispose of old slabs",
+            "tr": "Eski plakaları sökme ve atma",
+            "es": "Levantar y desechar losas viejas"},
+        "Randsteine in Beton setzen": {
+            "en": "Set kerbs in concrete",
+            "tr": "Bordürleri betona yerleştirme",
+            "es": "Colocar bordillos en hormigón"},
+        "Fugen mit Fugenmörtel schließen": {
+            "en": "Fill joints with jointing mortar",
+            "tr": "Derzleri derz harcıyla kapatma",
+            "es": "Cerrar juntas con mortero"},
+        "Feinsteinzeugplatten, 2 cm": {
+            "en": "Porcelain slabs, 2 cm",
+            "tr": "Porselen plakalar, 2 cm",
+            "es": "Losas de gres porcelánico, 2 cm"},
+        "Natursteinplatten": {
+            "en": "Natural stone slabs",
+            "tr": "Doğal taş plakalar",
+            "es": "Losas de piedra natural"},
+        "Rasen düngen": {
+            "en": "Fertilise the lawn",
+            "tr": "Çimi gübreleme",
+            "es": "Abonar el césped"},
+        "Vorhandenen Dünger ausbringen": {
+            "en": "Spread the fertiliser provided",
+            "tr": "Mevcut gübreyi serpme",
+            "es": "Esparcir el abono disponible"},
+        "Kahle Stellen nachsäen": {
+            "en": "Reseed bare patches",
+            "tr": "Boş yerlere tohum ekme",
+            "es": "Resembrar calvas"},
+        "Rasenkalk ausbringen": {
+            "en": "Spread lawn lime",
+            "tr": "Çim kireci serpme",
+            "es": "Esparcir cal para césped"},
+        "Wasser abstellen, Anlage entleeren": {
+            "en": "Shut off water, drain the system",
+            "tr": "Suyu kapatma, sistemi boşaltma",
+            "es": "Cerrar el agua y vaciar la instalación"},
+        "Anlage füllen, Dichtheit prüfen": {
+            "en": "Fill the system, check for leaks",
+            "tr": "Sistemi doldurma, sızdırmazlık kontrolü",
+            "es": "Llenar la instalación y comprobar fugas"},
+        "Störung suchen und beheben, Arbeitszeit": {
+            "en": "Find and fix the fault, working time",
+            "tr": "Arıza bulma ve giderme, çalışma süresi",
+            "es": "Buscar y reparar la avería, tiempo de trabajo"},
+        "Kreise prüfen, Regner einstellen": {
+            "en": "Check zones, adjust sprinklers",
+            "tr": "Bölgeleri kontrol, fıskiye ayarı",
+            "es": "Revisar sectores y ajustar aspersores"},
+        "Kompressor, Einsatz": {
+            "en": "Compressor, per job",
+            "tr": "Kompresör, kullanım",
+            "es": "Compresor, uso"},
+        "Steuergerät programmieren": {
+            "en": "Program the controller",
+            "tr": "Kontrol ünitesini programlama",
+            "es": "Programar el controlador"},
+        "Fundamente graben und betonieren": {
+            "en": "Dig and concrete foundations",
+            "tr": "Temel kazma ve beton dökme",
+            "es": "Excavar y hormigonar cimientos"},
+        "Gartentür einflügelig mit Pfosten": {
+            "en": "Single garden gate with posts",
+            "tr": "Direkli tek kanat bahçe kapısı",
+            "es": "Puerta de jardín de una hoja con postes"},
+        "Tor einhängen und einstellen": {
+            "en": "Hang and adjust the gate",
+            "tr": "Kapıyı takma ve ayarlama",
+            "es": "Colgar y ajustar la puerta"},
+        "Tor einstellen, Teile tauschen": {
+            "en": "Adjust the gate, replace parts",
+            "tr": "Kapıyı ayarlama, parça değişimi",
+            "es": "Ajustar la puerta y cambiar piezas"},
+        "Gartentor zweiflügelig mit Pfosten": {
+            "en": "Double garden gate with posts",
+            "tr": "Direkli çift kanat bahçe kapısı",
+            "es": "Puerta de jardín de dos hojas con postes"},
+        "Schiebetor mit Laufschiene und Pfosten": {
+            "en": "Sliding gate with track and posts",
+            "tr": "Raylı ve direkli sürgülü kapı",
+            "es": "Puerta corredera con carril y postes"},
+        "Pflanzloch ausheben, Pflanze setzen, angießen": {
+            "en": "Dig hole, plant and water in",
+            "tr": "Çukur kazma, dikme, can suyu",
+            "es": "Cavar el hoyo, plantar y regar"},
+        "Pflanzerde und Dünger": {
+            "en": "Planting soil and fertiliser",
+            "tr": "Bitki toprağı ve gübre",
+            "es": "Tierra de plantación y abono"},
+        "Sträucher": {
+            "en": "Shrubs",
+            "tr": "Çalılar",
+            "es": "Arbustos"},
+        "Rindenmulch aufbringen": {
+            "en": "Spread bark mulch",
+            "tr": "Ağaç kabuğu serme",
+            "es": "Extender corteza"},
+        "Solitärsträucher": {
+            "en": "Specimen shrubs",
+            "tr": "Soliter çalılar",
+            "es": "Arbustos aislados"},
+        "Graben für die Kante ausheben": {
+            "en": "Dig the trench for the edging",
+            "tr": "Kenar için kanal kazma",
+            "es": "Excavar la zanja para el borde"},
+        "Randstein in Beton setzen": {
+            "en": "Set kerb in concrete",
+            "tr": "Bordürü betona yerleştirme",
+            "es": "Colocar bordillo en hormigón"},
+        "Alte Randsteine ausbauen und entsorgen": {
+            "en": "Remove and dispose of old kerbs",
+            "tr": "Eski bordürleri sökme ve atma",
+            "es": "Retirar y desechar bordillos viejos"},
+        "Granitkante in Beton setzen": {
+            "en": "Set granite edging in concrete",
+            "tr": "Granit kenarı betona yerleştirme",
+            "es": "Colocar borde de granito en hormigón"},
+        "Rasenkante aus Metall setzen": {
+            "en": "Set metal lawn edging",
+            "tr": "Metal çim kenarı yerleştirme",
+            "es": "Colocar borde metálico de césped"},
+        "Steine aufnehmen und reinigen": {
+            "en": "Lift and clean the stones",
+            "tr": "Taşları sökme ve temizleme",
+            "es": "Levantar y limpiar las piedras"},
+        "Bettung ausgleichen und verdichten": {
+            "en": "Level and compact the bedding",
+            "tr": "Yatağı düzeltme ve sıkıştırma",
+            "es": "Nivelar y compactar el lecho"},
+        "Steine wieder verlegen und einsanden": {
+            "en": "Relay the stones and sand the joints",
+            "tr": "Taşları yeniden döşeme ve kumlama",
+            "es": "Recolocar las piedras y rellenar con arena"},
+        "Wurzeln kappen und entfernen": {
+            "en": "Cut and remove roots",
+            "tr": "Kökleri kesme ve çıkarma",
+            "es": "Cortar y retirar raíces"},
+        "Ersatzsteine": {
+            "en": "Replacement stones",
+            "tr": "Yedek taşlar",
+            "es": "Piedras de repuesto"},
+        "Tragschicht ausheben und neu einbauen": {
+            "en": "Dig out and relay the base layer",
+            "tr": "Taşıyıcı tabakayı kazma ve yenileme",
+            "es": "Excavar y rehacer la capa base"},
+        "Pfosten tauschen und neu betonieren": {
+            "en": "Replace posts and concrete them in",
+            "tr": "Direk değişimi ve yeniden betonlama",
+            "es": "Cambiar postes y hormigonar de nuevo"},
+        "Latten oder Zaunfeld erneuern": {
+            "en": "Renew slats or fence panel",
+            "tr": "Çıta veya çit paneli yenileme",
+            "es": "Renovar listones o panel"},
+        "Zaun abbauen und entsorgen": {
+            "en": "Take down and dispose of the fence",
+            "tr": "Çiti sökme ve atma",
+            "es": "Desmontar y desechar la valla"},
+        "Pfostenfundament ausgraben": {
+            "en": "Dig out the post foundation",
+            "tr": "Direk temelini çıkarma",
+            "es": "Extraer el cimiento del poste"},
+        "Holz lasieren, zweimal": {
+            "en": "Stain the wood, two coats",
+            "tr": "Ahşaba iki kat vernik",
+            "es": "Aplicar lasur a la madera, dos manos"},
+        "Strauch zurückschneiden": {
+            "en": "Cut back the shrub",
+            "tr": "Çalıyı budama",
+            "es": "Recortar el arbusto"},
+        "Wurzelballen ausgraben und entfernen": {
+            "en": "Dig out and remove the root ball",
+            "tr": "Kök topunu çıkarma ve kaldırma",
+            "es": "Extraer y retirar el cepellón"},
+        "Loch mit Erde auffüllen": {
+            "en": "Fill the hole with soil",
+            "tr": "Çukuru toprakla doldurma",
+            "es": "Rellenar el hoyo con tierra"},
+        "Baum vom Boden aus kontrollieren": {
+            "en": "Check the tree from the ground",
+            "tr": "Ağacı yerden kontrol etme",
+            "es": "Revisar el árbol desde el suelo"},
+        "Protokoll mit Fotos und Empfehlungen": {
+            "en": "Report with photos and recommendations",
+            "tr": "Fotoğraf ve önerilerle rapor",
+            "es": "Informe con fotos y recomendaciones"},
+        "Bäume nummerieren und einmessen": {
+            "en": "Number and locate the trees",
+            "tr": "Ağaçları numaralandırma ve ölçme",
+            "es": "Numerar y situar los árboles"},
+        "Gespräch und Aufmaß vor Ort": {
+            "en": "Meeting and measuring on site",
+            "tr": "Yerinde görüşme ve ölçüm",
+            "es": "Reunión y medición in situ"},
+        "Gartenplan in 2D zeichnen": {
+            "en": "Draw the garden plan in 2D",
+            "tr": "2D bahçe planı çizimi",
+            "es": "Dibujar el plano del jardín en 2D"},
+        "3D-Ansicht ausarbeiten": {
+            "en": "Prepare the 3D view",
+            "tr": "3D görünüm hazırlama",
+            "es": "Elaborar la vista 3D"},
+        "Pflanzplan mit Stückliste": {
+            "en": "Planting plan with parts list",
+            "tr": "Adet listeli bitki planı",
+            "es": "Plan de plantación con lista de plantas"},
+        "Boden lockern, Steine und Wurzeln absammeln": {
+            "en": "Loosen soil, pick out stones and roots",
+            "tr": "Toprağı gevşetme, taş ve kök toplama",
+            "es": "Aflojar la tierra y retirar piedras y raíces"},
+        "Erde abtragen und verteilen (Minibagger)": {
+            "en": "Move and spread soil (mini digger)",
+            "tr": "Toprağı kazma ve yayma (mini ekskavatör)",
+            "es": "Mover y repartir tierra (miniexcavadora)"},
+        "Feinplanum abziehen": {
+            "en": "Fine levelling",
+            "tr": "İnce tesviye",
+            "es": "Nivelado fino"},
+        "Humus liefern und einbauen": {
+            "en": "Deliver and spread topsoil",
+            "tr": "Humus teslimi ve serme",
+            "es": "Suministrar y extender mantillo"},
+        "Erde laden und abfahren": {
+            "en": "Load and remove soil",
+            "tr": "Toprağı yükleme ve götürme",
+            "es": "Cargar y retirar tierra"},
+        "Schotterfundament herstellen": {
+            "en": "Build a gravel foundation",
+            "tr": "Çakıl temel yapma",
+            "es": "Hacer un cimiento de grava"},
+        "Steine behauen und setzen": {
+            "en": "Dress and set the stones",
+            "tr": "Taşları yontma ve yerleştirme",
+            "es": "Labrar y colocar las piedras"},
+        "Mauersteine": {
+            "en": "Walling stones",
+            "tr": "Duvar taşları",
+            "es": "Piedras para muro"},
+        "Mauermörtel": {
+            "en": "Masonry mortar",
+            "tr": "Duvar harcı",
+            "es": "Mortero de albañilería"},
+        "Betonfundament herstellen": {
+            "en": "Build a concrete foundation",
+            "tr": "Beton temel yapma",
+            "es": "Hacer un cimiento de hormigón"},
+        "Stauden schneiden, Laub räumen, Beete abdecken": {
+            "en": "Cut perennials, clear leaves, cover beds",
+            "tr": "Bitkileri kesme, yaprak toplama, tarhları örtme",
+            "es": "Cortar vivaces, retirar hojas, cubrir arriates"},
+        "Kübelpflanze einpacken und umstellen": {
+            "en": "Wrap and move a potted plant",
+            "tr": "Saksı bitkisini sarma ve taşıma",
+            "es": "Envolver y mover una planta en maceta"},
+        "Außenwasserhahn abstellen und entleeren": {
+            "en": "Shut off and drain the outdoor tap",
+            "tr": "Dış musluğu kapatma ve boşaltma",
+            "es": "Cerrar y vaciar el grifo exterior"},
+        "Grab abräumen, vorbereiten und bepflanzen": {
+            "en": "Clear, prepare and plant the grave",
+            "tr": "Mezarı temizleme, hazırlama ve bitkilendirme",
+            "es": "Limpiar, preparar y plantar la tumba"},
+        "Graberde": {
+            "en": "Grave soil",
+            "tr": "Mezar toprağı",
+            "es": "Tierra para tumbas"},
+        "Pflanzen für das Grab": {
+            "en": "Plants for the grave",
+            "tr": "Mezar için bitkiler",
+            "es": "Plantas para la tumba"},
+        "Grab jäten, schneiden und säubern": {
+            "en": "Weed, trim and clean the grave",
+            "tr": "Mezarda ot temizliği, budama ve temizlik",
+            "es": "Desherbar, recortar y limpiar la tumba"},
+        "Grab gießen": {
+            "en": "Water the grave",
+            "tr": "Mezarı sulama",
+            "es": "Regar la tumba"},
+        "Wiese mähen (Motorsense oder Balkenmäher)": {
+            "en": "Mow the meadow (brush cutter or bar mower)",
+            "tr": "Çayır biçme (motorlu tırpan veya çayır biçme makinesi)",
+            "es": "Segar el prado (desbrozadora o barra segadora)"},
+        "Mähgut zusammenrechen und aufnehmen": {
+            "en": "Rake up and collect the cut grass",
+            "tr": "Biçilen otu tırmıklama ve toplama",
+            "es": "Rastrillar y recoger la hierba"},
+        "Teich absaugen, Algen und Schlamm entfernen": {
+            "en": "Vacuum the pond, remove algae and sludge",
+            "tr": "Havuzu vakumlama, alg ve çamur temizliği",
+            "es": "Aspirar el estanque y quitar algas y lodo"},
+        "Filter und Pumpe reinigen": {
+            "en": "Clean filter and pump",
+            "tr": "Filtre ve pompayı temizleme",
+            "es": "Limpiar filtro y bomba"},
+        "Wasserpflanzen auslichten": {
+            "en": "Thin out water plants",
+            "tr": "Su bitkilerini seyreltme",
+            "es": "Aclarar plantas acuáticas"},
+        "Alte Folie ausbauen und entsorgen": {
+            "en": "Remove and dispose of the old liner",
+            "tr": "Eski folyoyu sökme ve atma",
+            "es": "Retirar y desechar la lámina vieja"},
+        "Fläche einlernen, Grenzen und Sperrzonen anlegen": {
+            "en": "Map the lawn, set borders and no-go zones",
+            "tr": "Alanı tanıtma, sınır ve yasak bölge tanımlama",
+            "es": "Mapear el césped, definir límites y zonas excluidas"},
+        "Erdtank aus Kunststoff, bis 4.000 l": {
+            "en": "Plastic underground tank, up to 4,000 l",
+            "tr": "Plastik yeraltı tankı, 4.000 l'ye kadar",
+            "es": "Depósito enterrado de plástico, hasta 4.000 l"},
+        "Erdtank aus Kunststoff, etwa 8.000 l": {
+            "en": "Plastic underground tank, about 8,000 l",
+            "tr": "Plastik yeraltı tankı, yaklaşık 8.000 l",
+            "es": "Depósito enterrado de plástico, unos 8.000 l"},
+        "Filter, Hauswasserwerk und Anschlussteile": {
+            "en": "Filter, domestic waterworks and fittings",
+            "tr": "Filtre, hidrofor ve bağlantı parçaları",
+            "es": "Filtro, grupo de presión y piezas de conexión"},
+        "Mauer schalen, bewehren und betonieren": {
+            "en": "Shutter, reinforce and concrete the wall",
+            "tr": "Duvar kalıbı, donatı ve beton",
+            "es": "Encofrar, armar y hormigonar el muro"},
+        "Baum, bis 2 m": {
+            "en": "Tree, up to 2 m",
+            "tr": "Ağaç, 2 m'ye kadar",
+            "es": "Árbol, hasta 2 m"},
+        "Baum, über 4 m": {
+            "en": "Tree, over 4 m",
+            "tr": "Ağaç, 4 m üzeri",
+            "es": "Árbol, más de 4 m"},
+    },
+    "NOTES": {
+        "Ob für starke Rückschnitte in der Brutzeit Einschränkungen gelten, regelt das Landesrecht; bitte vor Auftrag prüfen.": {
+            "en": "Whether hard pruning is restricted in the nesting season is set by state law; please check before ordering.",
+            "tr": "Üreme döneminde sert budamaya kısıtlama olup olmadığını eyalet hukuku belirler; lütfen siparişten önce kontrol edin.",
+            "es": "Si hay restricciones para podas fuertes en época de cría lo regula la ley del estado federado; compruébelo antes del encargo."},
+        "Zwischen 1. März und 30. September sind nur schonende Form- und Pflegeschnitte erlaubt; Hecken und Gebüsche dürfen nicht stark zurückgeschnitten werden (§ 39 BNatSchG).": {
+            "en": "Between 1 March and 30 September only gentle shaping and maintenance cuts are allowed; hedges and bushes must not be cut back hard (§ 39 BNatSchG).",
+            "tr": "1 Mart–30 Eylül arasında yalnızca hafif şekil ve bakım budamasına izin verilir; çit ve çalılar sert budanamaz (§ 39 BNatSchG).",
+            "es": "Entre el 1 de marzo y el 30 de septiembre solo se permiten recortes suaves de forma y mantenimiento; setos y arbustos no pueden podarse con fuerza (§ 39 BNatSchG)."},
+        "Arbeiten in der Krone erfolgen mit Seilklettertechnik oder Hubarbeitsbühne durch qualifiziertes Personal. Die angegebenen Miettage der Hubarbeitsbühne sind kalkuliert; die Stellplatzgenehmigung ist bauseits einzuholen.": {
+            "en": "Work in the crown is done by qualified staff with ropes or a work platform. The platform rental days stated are included in the price; the client obtains the parking permit.",
+            "tr": "Taç bölgesindeki işler ip tekniği veya platformla kalifiye personel tarafından yapılır. Belirtilen platform kiralama günleri fiyata dahildir; park iznini müşteri alır.",
+            "es": "Los trabajos en la copa los hace personal cualificado con cuerdas o plataforma. Los días de alquiler indicados están calculados; el permiso de estacionamiento lo obtiene el cliente."},
+        "Bei beengtem Fallraum wird der Baum in Stücken abgetragen und abgeseilt. Der Mehraufwand gegenüber einer Fällung im Ganzen ist im Preis enthalten.": {
+            "en": "Where space is tight, the tree is taken down in sections and lowered by rope. The extra work compared with felling it whole is included in the price.",
+            "tr": "Dar alanda ağaç parça parça kesilip iple indirilir. Tek seferde kesmeye göre ek iş fiyata dahildir.",
+            "es": "Si hay poco espacio, el árbol se corta por partes y se baja con cuerdas. El trabajo adicional está incluido en el precio."},
+        "Mit diesem Vertrag übernimmt der Auftragnehmer die Räum- und Streupflicht im vereinbarten Umfang.": {
+            "en": "With this contract the contractor takes over the duty to clear and grit to the extent agreed.",
+            "tr": "Bu sözleşmeyle yüklenici, kararlaştırılan kapsamda kar temizleme ve serpme yükümlülüğünü üstlenir.",
+            "es": "Con este contrato, el contratista asume el deber de limpiar y esparcir en el alcance acordado."},
+        "Mit diesem Vertrag übernimmt der Auftragnehmer die Räum- und Streupflicht nach § 93 StVO im vereinbarten Umfang; er tritt insoweit an die Stelle des Eigentümers.": {
+            "en": "With this contract the contractor takes over the duty to clear and grit under § 93 StVO to the extent agreed and takes the owner's place to that extent.",
+            "tr": "Bu sözleşmeyle yüklenici, § 93 StVO uyarınca kar temizleme ve serpme yükümlülüğünü kararlaştırılan kapsamda üstlenir; bu ölçüde malikin yerine geçer.",
+            "es": "Con este contrato, el contratista asume el deber de limpiar y esparcir según el § 93 StVO en el alcance acordado y ocupa en esa medida el lugar del propietario."},
+        "Mit diesem Vertrag übernimmt der Auftragnehmer das Räumen und Streuen im vereinbarten Umfang. Die Pflicht zur Kontrolle bleibt beim Eigentümer.": {
+            "en": "With this contract the contractor takes over clearing and gritting to the extent agreed. The duty to check stays with the owner.",
+            "tr": "Bu sözleşmeyle yüklenici, kararlaştırılan kapsamda kar temizleme ve serpmeyi üstlenir. Denetim yükümlülüğü malikte kalır.",
+            "es": "Con este contrato, el contratista asume la limpieza y el esparcido en el alcance acordado. El deber de control sigue siendo del propietario."},
+        "Das Tor ist als handbetätigtes Standardtor kalkuliert. Tore mit Antrieb sind als eigene Antwort wählbar; Sondermaße und Sonderanfertigungen werden gesondert angeboten.": {
+            "en": "The gate is priced as a standard hand-operated gate. Gates with an opener can be chosen as a separate answer; special sizes and custom work are quoted separately.",
+            "tr": "Kapı, elle açılan standart kapı olarak hesaplanmıştır. Motorlu kapılar ayrı seçenek olarak seçilebilir; özel ölçü ve özel imalat ayrıca teklif edilir.",
+            "es": "La puerta está calculada como puerta estándar manual. Las puertas con motor se pueden elegir aparte; las medidas especiales y fabricaciones a medida se ofertan por separado."},
+        "Bodenplatte und Hinterfüllung sind für tragfähigen, ebenen Boden kalkuliert. Bei drückendem Grundwasser, Hanglage oder nicht tragfähigem Boden ist eine gesonderte Bemessung erforderlich; sie ist nicht enthalten.": {
+            "en": "The slab and backfill are priced for firm, level ground. With groundwater pressure, a slope or weak soil a separate structural design is needed; it is not included.",
+            "tr": "Zemin plakası ve arka dolgu, sağlam ve düz zemin için hesaplanmıştır. Basınçlı yeraltı suyu, yamaç veya zayıf zeminde ayrı bir hesap gerekir; dahil değildir.",
+            "es": "La losa y el relleno están calculados para suelo firme y llano. Con agua subterránea a presión, pendiente o suelo débil hace falta un cálculo aparte; no está incluido."},
+        "Der Fallbereich ist vor Arbeitsbeginn zu räumen.": {
+            "en": "The fall zone must be cleared before work starts.",
+            "tr": "Düşme alanı işe başlamadan boşaltılmalıdır.",
+            "es": "La zona de caída debe despejarse antes de empezar."},
+        "Die Lage der Leitungen im Boden ist laut Auftraggeber bekannt. Die Pläne sind vor Arbeitsbeginn zu übergeben.": {
+            "en": "According to the client, the position of the underground lines is known. The plans must be handed over before work starts.",
+            "tr": "Müşteriye göre yeraltı hatlarının yeri biliniyor. Planlar işe başlamadan teslim edilmelidir.",
+            "es": "Según el cliente, se conoce la posición de las conducciones enterradas. Los planos deben entregarse antes de empezar."},
+        "Der Dienst gilt nur an Werktagen. An Samstagen, Sonn- und Feiertagen bleibt die Pflicht beim Eigentümer.": {
+            "en": "The service covers working days only. On Saturdays, Sundays and public holidays the duty stays with the owner.",
+            "tr": "Hizmet yalnızca iş günlerinde geçerlidir. Cumartesi, pazar ve resmî tatillerde yükümlülük malikte kalır.",
+            "es": "El servicio es solo en días laborables. Los sábados, domingos y festivos el deber sigue siendo del propietario."},
+        "Holz im Freien vergraut mit der Zeit. Regelmäßiges Reinigen und Ölen hält die Farbe; die Pflege ist nicht enthalten.": {
+            "en": "Outdoor wood turns grey over time. Regular cleaning and oiling keeps the colour; this care is not included.",
+            "tr": "Dış mekândaki ahşap zamanla grileşir. Düzenli temizlik ve yağlama rengi korur; bu bakım dahil değildir.",
+            "es": "La madera exterior se vuelve gris con el tiempo. Limpiarla y aceitarla con regularidad mantiene el color; este cuidado no está incluido."},
+        "Geländer und Handlauf sind nicht enthalten. Ob eine Absturzsicherung nötig ist, ist vor Ausführung zu klären.": {
+            "en": "Railing and handrail are not included. Whether fall protection is needed must be settled before the work.",
+            "tr": "Korkuluk ve tutamak dahil değildir. Düşme koruması gerekip gerekmediği işe başlamadan netleştirilmelidir.",
+            "es": "La barandilla y el pasamanos no están incluidos. Si hace falta protección contra caídas debe aclararse antes de ejecutar."},
+        "Hecken, Gebüsche und andere Gehölze dürfen vom 1. März bis 30. September nicht beseitigt werden (§ 39 BNatSchG). Die Arbeit wird außerhalb dieser Zeit ausgeführt.": {
+            "en": "Hedges, bushes and other woody plants must not be removed from 1 March to 30 September (§ 39 BNatSchG). The work is done outside this period.",
+            "tr": "Çit, çalı ve diğer odunsu bitkiler 1 Mart–30 Eylül arasında kaldırılamaz (§ 39 BNatSchG). İş bu dönemin dışında yapılır.",
+            "es": "Setos, arbustos y otras leñosas no pueden eliminarse del 1 de marzo al 30 de septiembre (§ 39 BNatSchG). El trabajo se hace fuera de ese periodo."},
+        "Der Preis für Flächen über 800 m² ist eine Schätzung und wird nach der Besichtigung bestätigt.": {
+            "en": "The price for areas over 800 m² is an estimate and is confirmed after the visit.",
+            "tr": "800 m² üzeri alanların fiyatı tahminidir ve keşiften sonra onaylanır.",
+            "es": "El precio para más de 800 m² es una estimación y se confirma tras la visita."},
+        "Das Leitungsnetz im Haus und die Nachspeisung mit Trinkwasser sind nicht enthalten. Regenwasser und Trinkwasser dürfen nicht verbunden sein.": {
+            "en": "The pipe network in the house and the drinking water top-up are not included. Rainwater and drinking water must not be connected.",
+            "tr": "Evdeki boru hattı ve içme suyu takviyesi dahil değildir. Yağmur suyu ile içme suyu birbirine bağlanamaz.",
+            "es": "La red de tuberías de la casa y el rellenado con agua potable no están incluidos. El agua de lluvia y la potable no deben estar conectadas."},
+        "Das Leitungsnetz im Haus und die Nachspeisung mit Trinkwasser sind nicht enthalten. Die Anlage ist dem Gesundheitsamt spätestens vier Wochen vor Baubeginn anzuzeigen (§ 12 TrinkwV).": {
+            "en": "The pipe network in the house and the drinking water top-up are not included. The system must be reported to the health office at least four weeks before construction starts (§ 12 TrinkwV).",
+            "tr": "Evdeki boru hattı ve içme suyu takviyesi dahil değildir. Tesis, inşaattan en geç dört hafta önce sağlık dairesine bildirilmelidir (§ 12 TrinkwV).",
+            "es": "La red de tuberías de la casa y el rellenado con agua potable no están incluidos. La instalación debe notificarse a la autoridad sanitaria al menos cuatro semanas antes de la obra (§ 12 TrinkwV)."},
+        "Stelzlager brauchen einen festen, ebenen Untergrund mit Gefälle, zum Beispiel Beton.": {
+            "en": "Pedestals need a firm, even base with a fall, for example concrete.",
+            "tr": "Ayaklar, eğimli, sağlam ve düzgün bir zemin ister, örneğin beton.",
+            "es": "Los soportes necesitan una base firme y uniforme con pendiente, por ejemplo hormigón."},
+        "Nach dem Düngen ist der Rasen bauseits zu wässern, wenn es nicht regnet.": {
+            "en": "After fertilising, the client waters the lawn if it does not rain.",
+            "tr": "Gübrelemeden sonra yağmur yağmazsa çimi müşteri sular.",
+            "es": "Después de abonar, el cliente riega el césped si no llueve."},
+        "Herbstdünger wird im Herbst ausgebracht; der Termin richtet sich nach dem Wetter.": {
+            "en": "Autumn fertiliser is spread in autumn; the date depends on the weather.",
+            "tr": "Sonbahar gübresi sonbaharda atılır; tarih hava durumuna bağlıdır.",
+            "es": "El abono de otoño se aplica en otoño; la fecha depende del tiempo."},
+        "Ob der Boden Kalk braucht, zeigt ein pH-Test. Er ist nicht enthalten.": {
+            "en": "A pH test shows whether the soil needs lime. It is not included.",
+            "tr": "Toprağın kirece ihtiyacı olup olmadığını pH testi gösterir. Dahil değildir.",
+            "es": "Una prueba de pH muestra si el suelo necesita cal. No está incluida."},
+        "Ersatzteile sind nicht enthalten und werden nach Verbrauch verrechnet.": {
+            "en": "Spare parts are not included and are charged as used.",
+            "tr": "Yedek parçalar dahil değildir, kullanıma göre hesaplanır.",
+            "es": "Los repuestos no están incluidos y se cobran según consumo."},
+        "Kleinteile sind kalkuliert. Größere Ersatzteile werden nach der Besichtigung gesondert angeboten.": {
+            "en": "Small parts are included in the price. Larger spare parts are quoted separately after the visit.",
+            "tr": "Küçük parçalar fiyata dahildir. Büyük yedek parçalar keşiften sonra ayrıca teklif edilir.",
+            "es": "Las piezas pequeñas están calculadas. Los repuestos mayores se ofertan aparte tras la visita."},
+        "Zeigt sich beim Öffnen eine andere Ursache, etwa ein undichtes Rohr, wird deren Behebung gesondert angeboten.": {
+            "en": "If opening up reveals another cause, such as a leaking pipe, fixing it is quoted separately.",
+            "tr": "Açınca başka bir neden, örneğin sızdıran bir boru çıkarsa, giderilmesi ayrıca teklif edilir.",
+            "es": "Si al abrir aparece otra causa, como una tubería con fuga, su reparación se oferta aparte."},
+        "Das Kappen von Wurzeln kann den Baum schwächen. Bei geschützten Bäumen ist vorher die Gemeinde zu fragen.": {
+            "en": "Cutting roots can weaken the tree. For protected trees, ask the municipality first.",
+            "tr": "Kök kesmek ağacı zayıflatabilir. Korunan ağaçlarda önce belediyeye sorulmalıdır.",
+            "es": "Cortar raíces puede debilitar el árbol. En árboles protegidos hay que consultar antes al municipio."},
+        "Neue Teile können sich in Farbe und Maß vom bestehenden Zaun unterscheiden.": {
+            "en": "New parts may differ from the existing fence in colour and size.",
+            "tr": "Yeni parçalar renk ve ölçü olarak mevcut çitten farklı olabilir.",
+            "es": "Las piezas nuevas pueden diferir en color y medida de la valla existente."},
+        "Die Kontrolle erfolgt mit freiem Auge vom Boden aus. Untersuchungen mit Geräten und ein Gutachten sind nicht enthalten.": {
+            "en": "The check is done by eye from the ground. Tests with instruments and an expert report are not included.",
+            "tr": "Kontrol yerden, gözle yapılır. Cihazlı incelemeler ve bilirkişi raporu dahil değildir.",
+            "es": "La revisión se hace a simple vista desde el suelo. No se incluyen ensayos con aparatos ni un peritaje."},
+        "Bis zur Kontrolle ist der Bereich unter dem Baum bauseits abzusperren.": {
+            "en": "Until the check, the client closes off the area under the tree.",
+            "tr": "Kontrole kadar ağacın altındaki alanı müşteri kapatır.",
+            "es": "Hasta la revisión, el cliente debe cerrar la zona bajo el árbol."},
+        "Einreichpläne, Vermessung und Genehmigungen sind nicht enthalten.": {
+            "en": "Plans for submission, surveying and permits are not included.",
+            "tr": "Başvuru planları, ölçüm ve izinler dahil değildir.",
+            "es": "No se incluyen planos para la autoridad, topografía ni permisos."},
+        "Wird der Garten danach durch uns gebaut, wird der Betrag der Planung bei der Schlussrechnung abgezogen.": {
+            "en": "If we then build the garden, the planning fee is deducted from the final invoice.",
+            "tr": "Bahçeyi sonra biz yaparsak, planlama bedeli son faturadan düşülür.",
+            "es": "Si después construimos el jardín, el importe de la planificación se descuenta en la factura final."},
+        "Der Preis gilt für normalen Boden ohne Fels, Bauschutt und Altlasten.": {
+            "en": "The price applies to normal soil without rock, rubble or contamination.",
+            "tr": "Fiyat, kaya, moloz ve kirlilik içermeyen normal zemin içindir.",
+            "es": "El precio es para suelo normal sin roca, escombros ni contaminación."},
+        "Die Ordnung des Friedhofs ist einzuhalten. Gebühren des Friedhofs sind nicht enthalten.": {
+            "en": "The cemetery's rules apply. Cemetery fees are not included.",
+            "tr": "Mezarlık kurallarına uyulmalıdır. Mezarlık ücretleri dahil değildir.",
+            "es": "Hay que cumplir las normas del cementerio. Sus tasas no están incluidas."},
+        "Die Fläche ist vor dem Mähen bauseits von Steinen, Draht und Müll zu befreien.": {
+            "en": "Before mowing, the client clears the area of stones, wire and rubbish.",
+            "tr": "Biçmeden önce müşteri alanı taş, tel ve çöpten temizler.",
+            "es": "Antes de segar, el cliente retira piedras, alambre y basura."},
+        "Fische und andere Tiere werden vor Beginn bauseits umgesetzt, wenn das Wasser abgelassen wird.": {
+            "en": "If the water is drained, the client moves fish and other animals beforehand.",
+            "tr": "Su boşaltılacaksa balık ve diğer hayvanları önceden müşteri taşır.",
+            "es": "Si se vacía el agua, el cliente traslada antes los peces y demás animales."},
+    },
+    "ESTIMATE_STRINGS": {
+        "Garten-Jahrespflege": {
+            "en": "Garden care for a year",
+            "tr": "Yıllık bahçe bakımı",
+            "es": "Cuidado anual del jardín"},
+        "Beetfläche": {
+            "en": "Bed area",
+            "tr": "Tarh alanı",
+            "es": "Superficie de arriates"},
+        "Mähen, Einsätze im Jahr": {
+            "en": "Mowing, visits a year",
+            "tr": "Çim biçme, yıllık ziyaret",
+            "es": "Segar, visitas al año"},
+        "Hecke schneiden, Einsätze im Jahr": {
+            "en": "Hedge cutting, visits a year",
+            "tr": "Çit budama, yıllık ziyaret",
+            "es": "Recortar seto, visitas al año"},
+        "Beete pflegen, Einsätze im Jahr": {
+            "en": "Bed care, visits a year",
+            "tr": "Tarh bakımı, yıllık ziyaret",
+            "es": "Cuidar arriates, visitas al año"},
+        "Laub entfernen, Einsätze im Jahr": {
+            "en": "Leaf clearing, visits a year",
+            "tr": "Yaprak toplama, yıllık ziyaret",
+            "es": "Retirar hojas, visitas al año"},
+        "Düngen, Einsätze im Jahr": {
+            "en": "Fertilising, visits a year",
+            "tr": "Gübreleme, yıllık ziyaret",
+            "es": "Abonar, visitas al año"},
+        "Den Rasen danach düngen und nachsäen lassen.": {
+            "en": "Have the lawn fertilised and reseeded afterwards.",
+            "tr": "Sonrasında çimi gübreletin ve ek tohum ektirin.",
+            "es": "Abonar y resembrar el césped después."},
+        "Ein weiteres Gartentor dazu setzen lassen.": {
+            "en": "Have another garden gate fitted as well.",
+            "tr": "Ek bir bahçe kapısı daha taktırın.",
+            "es": "Instalar además otra puerta de jardín."},
+        "Den Weg rund um den Pool mit Platten belegen lassen.": {
+            "en": "Have the path around the pool laid with slabs.",
+            "tr": "Havuz çevresindeki yola plaka döşetin.",
+            "es": "Colocar losas alrededor de la piscina."},
+        "Die ganze Fläche danach reinigen lassen.": {
+            "en": "Have the whole area cleaned afterwards.",
+            "tr": "Sonrasında tüm alanı temizletin.",
+            "es": "Limpiar después toda la superficie."},
+        "An der Stelle neue Sträucher pflanzen lassen.": {
+            "en": "Have new shrubs planted in the same place.",
+            "tr": "Aynı yere yeni çalılar diktirin.",
+            "es": "Plantar arbustos nuevos en el mismo lugar."},
+        "Empfohlene Schnitte gleich ausführen lassen.": {
+            "en": "Have the recommended cuts done right away.",
+            "tr": "Önerilen budamaları hemen yaptırın.",
+            "es": "Hacer enseguida las podas recomendadas."},
+        "Die geplanten Beete anlegen lassen.": {
+            "en": "Have the planned beds laid out.",
+            "tr": "Planlanan tarhları yaptırın.",
+            "es": "Crear los arriates previstos."},
+        "Auf der fertigen Fläche Rasen säen lassen.": {
+            "en": "Have a lawn sown on the finished area.",
+            "tr": "Hazır alana çim ektirin.",
+            "es": "Sembrar césped en la superficie terminada."},
+        "Die Bewässerung im selben Termin einwintern lassen.": {
+            "en": "Have the irrigation winterised in the same visit.",
+            "tr": "Sulamayı aynı ziyarette kışa hazırlatın.",
+            "es": "Preparar el riego para el invierno en la misma visita."},
+        "Alte Sträucher im selben Termin ausgraben lassen.": {
+            "en": "Have old shrubs dug out in the same visit.",
+            "tr": "Eski çalıları aynı ziyarette söktürün.",
+            "es": "Arrancar arbustos viejos en la misma visita."},
+        "Statt der Hecke einen Zaun setzen lassen.": {
+            "en": "Have a fence put up in place of the hedge.",
+            "tr": "Çit bitkisi yerine çit yaptırın.",
+            "es": "Instalar una valla en lugar del seto."},
+        "Das Gelände an der Mauer angleichen lassen.": {
+            "en": "Have the ground levelled along the wall.",
+            "tr": "Duvar boyunca araziyi düzelttirin.",
+            "es": "Ajustar el terreno junto al muro."},
+        "Den Teich einmal im Jahr reinigen lassen.": {
+            "en": "Have the pond cleaned once a year.",
+            "tr": "Havuzu yılda bir temizletin.",
+            "es": "Limpiar el estanque una vez al año."},
+        "Einen Weg zum Gartenhaus legen lassen.": {
+            "en": "Have a path laid to the shed.",
+            "tr": "Kulübeye bir yol yaptırın.",
+            "es": "Hacer un camino hasta la caseta."},
+    },
+}
+for _name, _rows in _AUDIT_GARTEN.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Garten audit row duplicates an existing row"
+    _table.update(_rows)
+# ── end Garten audit ──
+
 
 
 # Every table in this module, in the order a lookup should try them. Split by

@@ -1887,7 +1887,8 @@ _P13_BUYER_QUESTIONS = {
          [("fraesen", "Ja, mit Wurzeln"), ("bleiben", "Nein, nur oberirdisch")]),
     ],
     "garten.maehroboter_installation": [
-        ("mr_flaeche", "Wie groß ist der Rasen?", [("bis_400", None), ("bis_800", None)]),
+        ("mr_flaeche", "Wie groß ist der Rasen?", [("bis_400", None), ("bis_800", None),
+                                               ("ueber_800", "Über 800 m²")]),
         ("mr_geraet", "Haben Sie den Mähroboter schon?",
          [("vorhanden", "Ja"), ("liefern", "Nein, bitte mitbringen")]),
     ],
@@ -1910,12 +1911,13 @@ _P13_BUYER_QUESTIONS = {
     "garten.pflaster_reinigung": [
         ("flaeche", "Wie viele Quadratmeter sollen gereinigt werden?", None),
         ("pr_versiegeln", "Soll die Fläche danach versiegelt werden?", None),
-        ("condition", "Wie stark ist die Fläche verschmutzt?", None),
+        ("pr_schmutz", "Wie stark ist die Fläche verschmutzt?",
+         [("normal", None), ("stark", None), ("extrem", None)]),
     ],
     "garten.erdarbeiten_regie": [
         ("stunden", "Wie viele Stunden brauchen Sie den Bagger ungefähr?", None),
         ("leitungen", "Wissen Sie, ob dort Leitungen im Boden liegen?",
-         [("keine", None), ("bekannt", None), ("unbekannt", None)]),
+         [("bekannt", "Ja"), ("unbekannt", "Nein")]),
     ],
     "garten.gruenschnitt_abholung": [
         ("gs_menge", "Wie viel Grünschnitt ist es ungefähr (m³)?", None),
@@ -1923,13 +1925,16 @@ _P13_BUYER_QUESTIONS = {
     ],
     "garten.garten_roden": [
         ("flaeche", "Wie groß ist die Fläche (m²)?", None),
-        ("condition", "Wie stark ist der Garten verwildert?", None),
+        ("gr_bewuchs", "Was wächst dort?",
+         [("wiese", None), ("gestruepp", None), ("verholzt", None)]),
     ],
     "garten.kiesweg": [
         ("flaeche", "Wie viele Quadratmeter soll der Weg haben?", None),
         ("kw_kante", "Wie viele Meter Randeinfassung braucht der Weg?", None),
     ],
     "garten.gartenhaus": [
+        ("gh_groesse", "Wie groß ist das Gartenhaus?",
+         [("bis_6", None), ("bis_12", None), ("bis_20", "12 bis 20 m²")]),
         ("gh_fundament", "Gibt es schon ein Fundament?",
          [("neu", "Nein, bitte mit herstellen"), ("vorhanden", "Ja")]),
         ("gh_strom", "Soll Strom ins Gartenhaus?", None),
@@ -2546,3 +2551,382 @@ assert not (set(_AUDIT_ELEKTRIK_PHOTOS) & set(PHOTO_REQUESTS))
 BUYER_QUESTIONS.update(_AUDIT_ELEKTRIK_BUYER)
 PHOTO_REQUESTS.update(_AUDIT_ELEKTRIK_PHOTOS)
 # ── end Elektrik audit ──
+
+
+# ── Garten audit (1 January 2027) ───────────────────────────────────────
+# Words for the eighteen new jobs of audit_garten.py, and the customer words
+# and buyer questions seventeen older garden jobs never had.
+_AUDIT_GARTEN_ALIASES = {
+    "garten.stunde": {
+        "both": ["Gärtner Stunde", "Gärtner Stundensatz", "Gartenarbeit", "Gartenhilfe",
+                 "Regiearbeit Garten", "Gartenpflege nach Stunden"],
+        "AT": ["Regiestunde Gärtner"], "DE": ["Stundenlohnarbeiten Garten"]},
+    "garten.platten_verlegen": {
+        "both": ["Terrassenplatten verlegen", "Platten verlegen", "Gehwegplatten",
+                 "Feinsteinzeug Terrasse", "Natursteinplatten", "Terrasse bauen",
+                 "Steinterrasse", "Platten auf Stelzlager"],
+        "AT": ["Waschbetonplatten tauschen"], "DE": ["Terrassenbau Platten"]},
+    "garten.rasen_duengen": {
+        "both": ["Rasen düngen", "Rasendünger", "Rasenpflege", "Nachsaat", "Rasen nachsäen",
+                 "Rasen kalken"],
+        "AT": ["Herbstdüngung Rasen"], "DE": ["Rasendüngung"]},
+    "garten.bewaesserung_wartung": {
+        "both": ["Bewässerung einwintern", "Bewässerung winterfest machen",
+                 "Bewässerungsanlage warten", "Beregnung reparieren", "Regner defekt",
+                 "Bewässerung in Betrieb nehmen"],
+        "AT": ["Gartenbewässerung ausblasen"], "DE": ["Beregnungsanlage ausblasen"]},
+    "garten.gartentor": {
+        "both": ["Gartentor einbauen", "Gartentor tauschen", "Gartentor reparieren",
+                 "Gartentür", "Einfahrtstor", "Hoftor", "Torantrieb nachrüsten",
+                 "Schiebetor einbauen"],
+        "AT": ["Gartentürl"], "DE": ["Gartenpforte", "Hoftorantrieb"]},
+    "garten.straeucher_pflanzen": {
+        "both": ["Sträucher pflanzen", "Stauden pflanzen", "Büsche pflanzen", "Rosen pflanzen",
+                 "Gräser pflanzen"],
+        "AT": ["Stauden setzen"], "DE": ["Ziersträucher pflanzen"]},
+    "garten.randsteine": {
+        "both": ["Randsteine setzen", "Rasenkante", "Rasenkantensteine", "Beeteinfassung",
+                 "Mähkante", "Bordsteine setzen"],
+        "AT": ["Leistensteine", "Gartenrandstein"], "DE": ["Tiefbord setzen", "Kantensteine"]},
+    "garten.pflaster_reparatur": {
+        "both": ["Pflaster reparieren", "Pflaster abgesunken", "Platten abgesunken",
+                 "Spurrinnen Einfahrt", "Pflaster neu verlegen", "Lose Platten"],
+        "AT": ["Pflastersteine richten"], "DE": ["Pflaster ausbessern"]},
+    "garten.zaun_reparatur": {
+        "both": ["Zaun reparieren", "Zaun entfernen", "Zaun abbauen", "Zaunpfosten tauschen",
+                 "Zaunlatten erneuern", "Zaun umgefallen"],
+        "AT": ["Zaunsteher tauschen"], "DE": ["Zaun demontieren"]},
+    "garten.strauch_roden": {
+        "both": ["Strauch entfernen", "Strauch ausgraben", "Busch entfernen", "Büsche roden",
+                 "Wurzeln entfernen"],
+        "AT": ["Stauden ausgraben"], "DE": ["Sträucher roden"]},
+    "garten.baumkontrolle": {
+        "both": ["Baumkontrolle", "Baum prüfen", "Standsicherheit Baum", "Baumkataster",
+                 "Baum nach Sturm prüfen"],
+        "AT": ["Baumüberprüfung"], "DE": ["Regelkontrolle Baum"]},
+    "garten.gartenplanung": {
+        "both": ["Gartenplanung", "Gartenplan", "Gartengestaltung", "Gartendesign",
+                 "Pflanzplan", "Garten neu gestalten"],
+        "AT": ["Gartenplaner"], "DE": ["Gartenarchitekt"]},
+    "garten.gelaende_modellieren": {
+        "both": ["Gelände modellieren", "Gelände begradigen", "Garten einebnen", "Böschung",
+                 "Humus verteilen", "Erde auffüllen"],
+        "AT": ["Planie", "Humusieren"], "DE": ["Mutterboden verteilen", "Planum herstellen"]},
+    "garten.natursteinmauer": {
+        "both": ["Natursteinmauer", "Trockenmauer", "Steinmauer", "Bruchsteinmauer",
+                 "Trockensteinmauer"],
+        "AT": ["Steinschlichtung"], "DE": ["Gartenmauer Naturstein"]},
+    "garten.winterfest": {
+        "both": ["Garten winterfest machen", "Herbstputz im Garten", "Kübelpflanzen einpacken",
+                 "Winterschutz Garten"],
+        "AT": ["Garten einwintern"], "DE": ["Garten auf den Winter vorbereiten"]},
+    "garten.grabpflege": {
+        "both": ["Grabpflege", "Grab bepflanzen", "Grabgestaltung", "Grabbepflanzung",
+                 "Urnengrab bepflanzen"],
+        "AT": ["Allerheiligen Grab"], "DE": ["Totensonntag Grab"]},
+    "garten.wiese_maehen": {
+        "both": ["Wiese mähen", "Hohes Gras mähen", "Böschung mähen", "Freischneiden",
+                 "Motorsense", "Grundstück mähen"],
+        "AT": ["Bauplatz mähen"], "DE": ["Wildwuchs freischneiden"]},
+    "garten.teich_pflege": {
+        "both": ["Teich reinigen", "Gartenteich reinigen", "Teichfolie erneuern", "Algen im Teich",
+                 "Teichpflege", "Teichschlamm absaugen"],
+        "AT": ["Biotop reinigen"], "DE": ["Teichreinigung"]},
+    # Older jobs without any German customer word.
+    "garten.vertikutieren": {"both": ["Rasen vertikutieren", "Moos im Rasen"]},
+    "garten.rasen_neu": {"both": ["Rasen säen", "Rasen neu anlegen", "Rasen ansäen"]},
+    "garten.beet_anlegen": {"both": ["Blumenbeet anlegen", "Staudenbeet"]},
+    "garten.hecke_pflanzen": {"both": ["Hecke setzen", "Thujen pflanzen", "Kirschlorbeer pflanzen"]},
+    "garten.bewaesserung": {"both": ["Bewässerungsanlage", "Rasensprenger einbauen",
+                                     "Automatische Gartenbewässerung"]},
+    "garten.mauer_gabione": {"both": ["Gabionen", "Steinkörbe", "Gabionenzaun"]},
+    "garten.drainage": {"both": ["Drainage verlegen", "Wasser im Garten", "Staunässe"]},
+    "garten.treppe_aussen": {"both": ["Außentreppe bauen", "Gartentreppe", "Stufen im Garten"],
+                             "AT": ["Gartenstiege"]},
+    "garten.pool": {"both": ["Pool bauen", "Schwimmbecken", "GFK-Pool"]},
+}
+for _k, _row in _AUDIT_GARTEN_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+
+_AUDIT_GARTEN_LABELS = {
+    ("garten.treppe_aussen", "job"): {"AT": "Gartenstiege anlegen"},
+}
+assert not set(_AUDIT_GARTEN_LABELS) & set(LABELS)
+LABELS.update(_AUDIT_GARTEN_LABELS)
+
+_WAY_IN = ("access", "Wie kommt man mit Geräten in den Garten?", None)
+_AUDIT_GARTEN_BUYER = {
+    "garten.stunde": [
+        ("gs_arbeit", "Worum geht es?",
+         [("pflege", "Pflegen und aufräumen"), ("bau", "Etwas bauen oder anlegen")]),
+        ("gs_stunden", "Wie viele Stunden schätzen Sie ungefähr?", None),
+        ("gs_rhythmus", "Einmal oder regelmäßig?",
+         [("einmalig", None), ("14_taegig", "Alle zwei Wochen"), ("monatlich", "Jeden Monat")]),
+    ],
+    "garten.platten_verlegen": [
+        ("flaeche", "Wie viele Quadratmeter sollen belegt werden?", None),
+        ("pv_unterbau", "Was ist jetzt dort?",
+         [("neu", "Erde oder Wiese"), ("vorhanden", "Beton oder ein fester Unterbau")]),
+        ("pv_material", "Welche Platten möchten Sie?",
+         [("beton", None), ("feinsteinzeug", "Feinsteinzeug (Keramik)"), ("naturstein", None),
+          ("bauseits", "Ich habe schon welche")]),
+        ("pv_altbelag", "Liegt dort ein alter Belag, der weg soll?", None),
+    ],
+    "garten.rasen_duengen": [
+        ("flaeche", "Wie groß ist der Rasen (m²)?", None),
+        ("rd_nachsaat", "Gibt es kahle Stellen im Rasen?", None),
+    ],
+    "garten.bewaesserung_wartung": [
+        ("bw_anlass", "Was soll gemacht werden?",
+         [("einwintern", "Für den Winter entleeren"), ("fruehjahr", "Im Frühjahr einschalten"),
+          ("stoerung", "Etwas funktioniert nicht")]),
+        ("bw_kreise", "Wie viele Kreise hat die Anlage?", None),
+    ],
+    "garten.gartentor": [
+        ("gt_art", "Was brauchen Sie?",
+         [("gehtuer", "Eine Gartentür"), ("zweifluegelig", "Ein Tor mit zwei Flügeln"),
+          ("schiebetor", "Ein Schiebetor"), ("nur_antrieb", "Einen Antrieb für mein Tor"),
+          ("reparatur", "Eine Reparatur")]),
+        ("gt_alt", "Muss ein altes Tor weg?", None),
+        ("gt_antrieb", "Soll das Tor elektrisch aufgehen?", None),
+    ],
+    "garten.straeucher_pflanzen": [
+        ("anzahl", "Wie viele Pflanzen sind es?", None),
+        ("sp_art", "Was soll gepflanzt werden?",
+         [("strauch", None), ("staude", None), ("gross", None)]),
+        ("sp_ware", "Haben Sie die Pflanzen schon?",
+         [("bauseits", "Ja"), ("liefern", "Nein, bitte mitbringen")]),
+    ],
+    "garten.randsteine": [
+        ("laenge", "Wie viele Meter sind es?", None),
+        ("rs_alt", "Müssen alte Randsteine weg?", None),
+    ],
+    "garten.pflaster_reparatur": [
+        ("flaeche", "Wie groß ist die schadhafte Stelle (m²)?", None),
+        ("pp_schaden", "Was ist passiert?",
+         [("gesunken", "Abgesunken"), ("wurzeln", "Wurzeln drücken hoch"),
+          ("gebrochen", "Steine sind gebrochen")]),
+    ],
+    "garten.zaun_reparatur": [
+        ("zr_art", "Was soll gemacht werden?",
+         [("reparieren", "Den Zaun reparieren"), ("entfernen", "Den Zaun entfernen")]),
+        ("laenge", "Wie viele Meter sind es?", None),
+        ("zr_pfosten", "Wie viele Pfosten sind betroffen?", None),
+    ],
+    "garten.strauch_roden": [
+        ("anzahl", "Wie viele Sträucher sollen weg?", None),
+        ("sr_groesse", "Wie hoch sind sie?",
+         [("klein", None), ("mittel", None), ("gross", None)]),
+        _WAY_IN,
+    ],
+    "garten.baumkontrolle": [
+        ("anzahl", "Wie viele Bäume sind es?", None),
+        ("bk_anlass", "Warum soll kontrolliert werden?",
+         [("regel", "Zur Sicherheit"), ("schaden", "Nach einem Sturm oder Schaden")]),
+    ],
+    "garten.gartenplanung": [
+        ("pl_groesse", "Wie groß ist der Garten?",
+         [("bis_500", None), ("bis_1000", None), ("ueber_1000", None)]),
+        ("pl_3d", "Möchten Sie eine 3D-Ansicht?", None),
+    ],
+    "garten.gelaende_modellieren": [
+        ("flaeche", "Wie groß ist die Fläche (m²)?", None),
+        ("gm_neigung", "Wie ist das Gelände?",
+         [("eben", None), ("haenge", None)]),
+        _WAY_IN,
+    ],
+    "garten.natursteinmauer": [
+        ("flaeche", "Wie lang und wie hoch soll die Mauer werden (m²)?", None),
+        ("nm_funktion", "Soll die Mauer einen Hang halten?",
+         [("frei", "Nein"), ("stuetz", "Ja")]),
+        ("nm_stein", "Haben Sie die Steine schon?",
+         [("vorhanden", "Ja"), ("sandstein", "Nein, Sandstein oder Kalkstein"),
+          ("granit", "Nein, Granit")]),
+    ],
+    "garten.winterfest": [
+        ("wf_groesse", "Wie groß ist der Garten?",
+         [("bis_200", None), ("bis_500", None), ("bis_1000", None)]),
+        ("wf_kuebel", "Wie viele Kübelpflanzen sollen eingepackt werden?", None),
+    ],
+    "garten.grabpflege": [
+        ("gp_art", "Was soll gemacht werden?",
+         [("bepflanzen", "Neu bepflanzen"), ("pflegen", "Regelmäßig pflegen")]),
+        ("gp_groesse", "Was für ein Grab ist es?",
+         [("einzel", None), ("doppel", None), ("urne", None)]),
+    ],
+    "garten.wiese_maehen": [
+        ("flaeche", "Wie groß ist die Fläche (m²)?", None),
+        ("wm_hoehe", "Wie hoch ist das Gras?", [("knie", None), ("hoch", None)]),
+        ("wm_gut", "Soll das Gras mitgenommen werden?",
+         [("abtransport", "Ja"), ("zusammen", "Nein, auf einen Haufen"),
+          ("liegen", "Nein, es kann liegen bleiben")]),
+    ],
+    "garten.teich_pflege": [
+        ("flaeche", "Wie groß ist der Teich (m²)?", None),
+        ("tp_arbeit", "Was soll gemacht werden?",
+         [("reinigen", "Reinigen"), ("folie", "Reinigen und neue Folie")]),
+    ],
+    # Older jobs that had no lead form.
+    "garten.baumfaellung": [
+        ("anzahl", "Wie viele Bäume sollen gefällt werden?", None),
+        ("groesse", "Wie hoch ist der Baum ungefähr?",
+         [("bis_8", None), ("bis_15", None), ("ueber_15", None)]),
+        ("umfeld", "Ist rund um den Baum Platz?",
+         [("frei", "Ja, er kann umfallen"), ("beengt", "Nein, Haus oder Zaun sind nah")]),
+        ("genehmigung", "Liegt eine Genehmigung vor?",
+         [("liegt_vor", "Ja"), ("nicht_noetig", "Sie ist nicht nötig"),
+          ("offen", "Das weiß ich nicht")]),
+    ],
+    "garten.baumschnitt": [
+        ("anzahl", "Wie viele Bäume sollen geschnitten werden?", None),
+        ("groesse", "Wie hoch ist der Baum?",
+         [("obstbaum", "Obstbaum, vom Boden erreichbar"), ("mittel", "Bis 10 m"),
+          ("gross", "Über 10 m")]),
+        _WAY_IN,
+    ],
+    "garten.vertikutieren": [
+        ("flaeche", "Wie groß ist der Rasen (m²)?", None),
+        ("moos", "Ist viel Moos im Rasen?", None),
+        ("nachsaat", "Soll danach nachgesät werden?", None),
+    ],
+    "garten.laub": [
+        ("flaeche", "Wie groß ist die Fläche (m²)?", None),
+        ("menge", "Wie viel Laub liegt dort?", [("leicht", "Wenig"), ("stark", "Viel")]),
+    ],
+    "garten.winterdienst": [
+        ("flaeche", "Wie viele Quadratmeter sind zu räumen?", None),
+        ("wd_abrechnung", "Wie möchten Sie zahlen?",
+         [("saison", "Fester Preis für den Winter"), ("pro_einsatz", "Je Einsatz")]),
+        ("bereitschaft", "An welchen Tagen soll geräumt werden?",
+         [("werktags", "Nur an Werktagen"), ("taeglich", "Auch am Wochenende")]),
+    ],
+    "garten.rasen_neu": [
+        ("flaeche", "Wie groß ist die Fläche (m²)?", None),
+        ("vorbereitung", "Was ist jetzt dort?",
+         [("erdplanum", "Ebene Erde"), ("altrasen", "Ein alter Rasen"),
+          ("bauland", "Eine Baustelle")]),
+        _WAY_IN,
+    ],
+    "garten.rollrasen": [
+        ("flaeche", "Wie groß ist die Fläche (m²)?", None),
+        ("vorbereitung", "Was ist jetzt dort?",
+         [("erdplanum", "Ebene Erde"), ("altrasen", "Ein alter Rasen"),
+          ("bauland", "Eine Baustelle")]),
+        _WAY_IN,
+    ],
+    "garten.beet_anlegen": [
+        ("flaeche", "Wie groß soll das Beet werden (m²)?", None),
+        ("bepflanzung", "Was soll dort wachsen?",
+         [("bodendecker", "Niedrige Pflanzen"), ("stauden", "Blühende Stauden"),
+          ("gehoelze", "Sträucher")]),
+    ],
+    "garten.hecke_pflanzen": [
+        ("laenge", "Wie lang soll die Hecke werden (Meter)?", None),
+        ("hoehe", "Wie hoch soll die Hecke gleich sein?",
+         [("bis_100", None), ("bis_175", None), ("ueber_175", None)]),
+        ("art", "Welche Pflanze möchten Sie?",
+         [("hainbuche", None), ("zypresse", None), ("kirschlorbeer", None), ("eibe", None)]),
+    ],
+    "garten.bewaesserung": [
+        ("flaeche", "Wie groß ist die Fläche (m²)?", None),
+        ("wasserquelle", "Woher kommt das Wasser?",
+         [("hausanschluss", "Aus dem Haus"), ("brunnen", None), ("zisterne", None)]),
+    ],
+    "garten.terrasse_holz": [
+        ("flaeche", "Wie groß soll die Terrasse werden (m²)?", None),
+        ("material", "Welches Material möchten Sie?",
+         [("laerche", None), ("bangkirai", None), ("wpc", "WPC (Verbundmaterial)")]),
+        ("unterkonstruktion", "Was ist jetzt dort?",
+         [("stelzlager", "Erde oder Wiese"), ("platte", "Eine Betonplatte")]),
+    ],
+    "garten.zaun": [
+        ("laenge", "Wie viele Meter Zaun brauchen Sie?", None),
+        ("za_typ", "Welcher Zaun soll es sein?",
+         [("dsm", None), ("dsm_streifen", None), ("maschendraht", None), ("holz", None),
+          ("wpc", None)]),
+        ("hoehe", "Wie hoch soll der Zaun werden?",
+         [("100", None), ("150", None), ("200", None)]),
+        ("tor", "Brauchen Sie ein Tor?",
+         [("kein", "Nein"), ("einfluegelig", "Eine Gartentür"),
+          ("zweifluegelig", "Ein Tor mit zwei Flügeln"), ("schiebetor", "Ein Schiebetor")]),
+    ],
+    "garten.sichtschutz": [
+        ("laenge", "Wie viele Meter sind es?", None),
+        ("material", "Welches Material möchten Sie?",
+         [("holz", None), ("wpc", "WPC (Verbundmaterial)"), ("glas_alu", None)]),
+        ("hoehe", "Wie hoch soll er werden?",
+         [("150", None), ("180", None), ("200", None)]),
+    ],
+    "garten.mauer_gabione": [
+        ("flaeche", "Wie lang und wie hoch soll die Mauer werden (m²)?", None),
+        ("funktion", "Soll die Mauer einen Hang halten?",
+         [("gestaltung", "Nein"), ("stuetz", "Ja")]),
+    ],
+    "garten.drainage": [
+        ("laenge", "Wie viele Meter Drainage brauchen Sie ungefähr?", None),
+        ("ableitung", "Wohin kann das Wasser fließen?",
+         [("gelaende", "Im Garten bergab"), ("kanal", "In den Kanal"),
+          ("sickerschacht", "In einen Sickerschacht")]),
+    ],
+    "garten.treppe_aussen": [
+        ("stufen", "Wie viele Stufen werden es?", None),
+        ("breite", "Wie breit soll die Treppe werden?",
+         [("bis_100", None), ("bis_150", None), ("ueber_150", None)]),
+        _WAY_IN,
+    ],
+    "garten.pool": [
+        ("groesse", "Wie groß soll der Pool werden?",
+         [("klein", None), ("mittel", None), ("gross", None)]),
+        ("technik", "Was wünschen Sie dazu?",
+         [("basis", "Nur Filter und Pumpe"), ("komfort", "Auch eine Heizung"),
+          ("premium", "Heizung, Abdeckung und Gegenstrom")]),
+        _WAY_IN,
+    ],
+}
+_AUDIT_GARTEN_PHOTOS = {
+    "garten.stunde": ["Den Garten im Ganzen", "Die Stellen, um die es geht"],
+    "garten.platten_verlegen": ["Die ganze Fläche", P_GARDEN_WAY],
+    "garten.rasen_duengen": ["Den Rasen im Ganzen", "Kahle oder gelbe Stellen"],
+    "garten.bewaesserung_wartung": ["Das Steuergerät", "Den Wasseranschluss der Anlage"],
+    "garten.gartentor": ["Die Stelle oder das alte Tor", "Die Pfosten aus der Nähe"],
+    "garten.straeucher_pflanzen": ["Die Stelle, an der gepflanzt werden soll", P_GARDEN_WAY],
+    "garten.randsteine": ["Den Verlauf der Kante", P_GARDEN_WAY],
+    "garten.pflaster_reparatur": ["Die schadhafte Stelle aus der Nähe", "Die ganze Fläche"],
+    "garten.zaun_reparatur": ["Die schadhafte Stelle aus der Nähe", "Den Zaun im Ganzen"],
+    "garten.strauch_roden": ["Die Sträucher im Ganzen", P_GARDEN_WAY],
+    "garten.baumkontrolle": ["Den Baum im Ganzen", "Auffällige Stellen am Stamm"],
+    "garten.gartenplanung": ["Den Garten von mehreren Seiten",
+                             "Den Lageplan, falls vorhanden"],
+    "garten.gelaende_modellieren": ["Das Gelände im Ganzen", P_GARDEN_WAY],
+    "garten.natursteinmauer": ["Die Stelle, an der die Mauer stehen soll", P_GARDEN_WAY],
+    "garten.winterfest": ["Den Garten im Ganzen", "Die Kübelpflanzen"],
+    "garten.grabpflege": ["Das Grab im Ganzen", "Den Weg zum Grab"],
+    "garten.wiese_maehen": ["Die Fläche im Ganzen", "Das Gras aus der Nähe"],
+    "garten.teich_pflege": ["Den Teich im Ganzen", "Filter und Pumpe"],
+    # Older jobs that had no lead form.
+    "garten.baumfaellung": ["Den Baum im Ganzen mit dem Haus", P_GARDEN_WAY],
+    "garten.baumschnitt": ["Den Baum im Ganzen", P_GARDEN_WAY],
+    "garten.vertikutieren": ["Den Rasen im Ganzen", P_GARDEN_WAY],
+    "garten.laub": ["Die Fläche im Ganzen"],
+    "garten.winterdienst": ["Die Wege und Flächen, die zu räumen sind"],
+    "garten.rasen_neu": ["Die Fläche im Ganzen", P_GARDEN_WAY],
+    "garten.rollrasen": ["Die Fläche im Ganzen", P_GARDEN_WAY],
+    "garten.beet_anlegen": ["Die Stelle für das Beet", P_GARDEN_WAY],
+    "garten.hecke_pflanzen": ["Die Linie, an der die Hecke stehen soll", P_GARDEN_WAY],
+    "garten.bewaesserung": ["Den Garten im Ganzen", "Den Wasseranschluss außen"],
+    "garten.terrasse_holz": ["Die Stelle für die Terrasse", P_GARDEN_WAY],
+    "garten.zaun": ["Die Grundstücksgrenze in voller Länge", P_GARDEN_WAY],
+    "garten.sichtschutz": ["Die Stelle für den Sichtschutz", P_GARDEN_WAY],
+    "garten.mauer_gabione": ["Die Stelle, an der die Mauer stehen soll", P_GARDEN_WAY],
+    "garten.drainage": ["Die nasse Stelle im Garten", P_GARDEN_WAY],
+    "garten.treppe_aussen": ["Den Höhenunterschied von der Seite", P_GARDEN_WAY],
+    "garten.pool": ["Die Stelle für den Pool", P_GARDEN_WAY],
+}
+assert not (set(_AUDIT_GARTEN_BUYER) & set(BUYER_QUESTIONS))
+assert not (set(_AUDIT_GARTEN_PHOTOS) & set(PHOTO_REQUESTS))
+BUYER_QUESTIONS.update(_AUDIT_GARTEN_BUYER)
+PHOTO_REQUESTS.update(_AUDIT_GARTEN_PHOTOS)
+# ── end Garten audit ──

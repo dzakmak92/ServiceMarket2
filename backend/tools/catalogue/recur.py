@@ -22,7 +22,6 @@ there is any.
 
 Not priced, no source (the note keeps saying "gesondert angeboten"):
   · maler.wohnung_komplett / maler.strukturputz — Musteranstrich
-  · garten.treppe_aussen — Geländer und Handlauf
   · garten.drainage — Sickerschacht
   · elektrik.verteiler_klein — Verteilererweiterung
   · heizung.waermepumpe — Öltank entleeren und entsorgen
@@ -69,7 +68,7 @@ def _abgleich():
 OPTIONAL_OPS = {
     "garten.baumfaellung": [
         Op("wurzelstock", "Wurzelstock fräsen bzw. entfernen", "Stk", (2.2, 3.7),
-           optional=True, uplift_exempt=True)],
+           optional=True, uplift_exempt=True, sourced_hours=True)],
     "sanitaer.therme_tausch": [_abgleich()],
     "heizung.heizkoerper": [_abgleich()],
 }
@@ -509,6 +508,31 @@ _P13_RECURRENCE = {
 for _k, _v in _P13_RECURRENCE.items():
     assert _k not in RECURRENCE, _k
     RECURRENCE[_k] = _v
+# Garten audit (audit_garten.py): no page states the cadence, so each one is
+# a suggestion and says so.
+_AUDIT_GARTEN_RECURRENCE = {
+    "garten.rasen_duengen": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Vorschlag: einmal im Jahr, im Frühjahr; bitte mit dem Kunden vereinbaren"},
+    "garten.bewaesserung_wartung": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Vorschlag: jeden Herbst vor dem ersten Frost, bitte mit dem Kunden "
+                    "vereinbaren"},
+    "garten.winterfest": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Vorschlag: einmal im Jahr im Herbst, bitte mit dem Kunden vereinbaren"},
+    "garten.baumkontrolle": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Vorschlag: einmal im Jahr; den Abstand legt der Kontrolleur je Baum fest"},
+    "garten.teich_pflege": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Vorschlag: einmal im Jahr, bitte mit dem Kunden vereinbaren"},
+}
+for _k, _v in _AUDIT_GARTEN_RECURRENCE.items():
+    assert _k not in RECURRENCE, _k
+    RECURRENCE[_k] = _v
+INSTALL_SERVICE["garten.bewaesserung"] = {"service_job": "garten.bewaesserung_wartung",
+                                          "first_after_months": 6}
 
 
 def _p04_recurrence(by_key, problems) -> dict:

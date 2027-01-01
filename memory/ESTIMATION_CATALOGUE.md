@@ -31,10 +31,11 @@ bill by tonne. Quoting by container size systematically underprices.
 
 ## Coverage
 
-**Count on 1 January 2027:** 313 job types, 302 with a guided form, 1136 questions,
-99 with a site visit, 34 of them Maler (ten added by the Maler audit,
-`tools/catalogue/audit_maler.py`) and 45 Elektrik (twelve added by the Elektrik
-audit, `tools/catalogue/audit_elektrik.py`). The figures further down describe the first
+**Count on 1 January 2027:** 331 job types, 320 with a guided form, 1238 questions,
+108 with a site visit, 34 of them Maler (ten added by the Maler audit,
+`tools/catalogue/audit_maler.py`), 45 Elektrik (twelve added by the Elektrik
+audit, `tools/catalogue/audit_elektrik.py`) and 54 Garten (eighteen added by the
+Garten audit, `tools/catalogue/audit_garten.py`). The figures further down describe the first
 version of the catalogue.
 
 **A job may be offered without a market range.** Where no page prices a job in
@@ -47,6 +48,14 @@ printed on an Austrian estimate (`estimator.notes_for`); a recurrence may carry
 `by_country` with the fields that differ (`recurring_offer.for_country`); and
 `tax_35a_by_answer` sets the § 35a class where an answer decides it, such as a
 lightning conductor on a new house (`estimate_links.tax_class`).
+
+**A line may keep its own sourced hours.** `hours_factor` fits a whole job to
+one country. A line with `sourced_hours` is left out of it, because its price
+comes from its own page (the stump beside a felled tree).
+
+**A package may hold work that comes back.** A position with `visits` or
+`visits_from` is one visit times that number, outside the merge, because two
+visits share no journey (`garten_jahrespflege`, `services/estimate_package.py`).
 
 **The quote line follows the answer.** `Question.op_labels` renames a line when
 the answer changes what the line is ("Latexfarbe" instead of

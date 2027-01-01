@@ -440,6 +440,54 @@ for _k, _rows in _P13_CROSS_SELL.items():
     assert _k not in CROSS_SELL, _k
     CROSS_SELL[_k] = _rows
 
+# Garten audit. BMF 9.11.2016, Anlage 1: Gartenpflegearbeiten (Rasenmähen,
+# Heckenschneiden) are haushaltsnah, Gartengestaltung is a Handwerkerleistung,
+# Entsorgung as the main service is not favoured at all. A grave is not in
+# the household, and a plan is no work in it.
+for _k, _v in {
+        "garten.vertikutieren": "haushaltsnah", "garten.baumschnitt": "haushaltsnah",
+        "garten.stunde": "haushaltsnah", "garten.rasen_duengen": "haushaltsnah",
+        "garten.winterfest": "haushaltsnah", "garten.wiese_maehen": "haushaltsnah",
+        "garten.grabpflege": "none", "garten.gartenplanung": "none",
+        "garten.gruenschnitt_abholung": "none"}.items():
+    assert _k not in TAX_35A_CLASS, _k
+    TAX_35A_CLASS[_k] = _v
+TAX_35A_BY_ANSWER["garten.stunde"] = {"gs_arbeit": {"bau": "handwerker"}}
+_AUDIT_GARTEN_CROSS_SELL = {
+    "garten.vertikutieren": [
+        _x("garten.rasen_duengen", "Den Rasen danach düngen und nachsäen lassen.")],
+    "garten.pool": [
+        _x("garten.platten_verlegen", "Den Weg rund um den Pool mit Platten belegen lassen.")],
+    "garten.teich": [
+        _x("garten.teich_pflege", "Den Teich einmal im Jahr reinigen lassen.")],
+    "garten.zaun": [
+        _x("garten.gartentor", "Ein weiteres Gartentor dazu setzen lassen.")],
+    "garten.stuetzmauer": [
+        _x("garten.gelaende_modellieren", "Das Gelände an der Mauer angleichen lassen.")],
+    "garten.gartenhaus": [
+        _x("garten.platten_verlegen", "Einen Weg zum Gartenhaus legen lassen.")],
+    "garten.stubbenfraesen": [
+        _x("garten.strauch_roden", "Alte Sträucher im selben Termin ausgraben lassen.")],
+    "garten.strauch_roden": [
+        _x("garten.straeucher_pflanzen", "An der Stelle neue Sträucher pflanzen lassen.")],
+    "garten.pflaster_reparatur": [
+        _x("garten.pflaster_reinigung", "Die ganze Fläche danach reinigen lassen.")],
+    "garten.gartenplanung": [
+        _x("garten.beet_anlegen", "Die geplanten Beete anlegen lassen.")],
+    "garten.baumkontrolle": [
+        _x("garten.baumschnitt", "Empfohlene Schnitte gleich ausführen lassen.")],
+    "garten.gelaende_modellieren": [
+        _x("garten.rasen_neu", "Auf der fertigen Fläche Rasen säen lassen.")],
+    "garten.winterfest": [
+        _x("garten.bewaesserung_wartung", "Die Bewässerung im selben Termin einwintern lassen.")],
+}
+assert not set(_AUDIT_GARTEN_CROSS_SELL) & set(CROSS_SELL)
+CROSS_SELL.update(_AUDIT_GARTEN_CROSS_SELL)
+CROSS_SELL["garten.hecke_roden"] = [
+    *CROSS_SELL["garten.hecke_roden"],
+    _x("garten.zaun", "Statt der Hecke einen Zaun setzen lassen.")]
+# ── end Garten audit ──
+
 
 def apply(jobs) -> None:
     """Write the job-level tables onto the jobs; fail on a name that is not a

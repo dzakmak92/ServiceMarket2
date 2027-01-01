@@ -98,6 +98,7 @@ PAGES = {
     "ah_zaun": ("https://www.aroundhome.de/zaun/preise-kosten", "2026-01-12", "unknown", "DE"),
     "ah_galabau": ("https://www.aroundhome.de/gartenbau-landschaftsbau/kosten-preise", "2025-10-10", "unknown", "DE"),
     "bp_blockstufe": ("https://www.bauprofessor.de/blockstufe", "2026-12", "net", "DE"),
+    "mj_winterdienst": ("https://meister-job.de/was-kosten-winterdienst/", "2026-09-02", "unknown", "DE"),
     "mj_drainage": ("https://meister-job.de/was-kosten-drainage-verlegen/", "2026-09-02", "unknown", "DE"),
     "hj_winterdienst": ("https://www.hausjournal.net/winterdienst-kosten", "2023-03-16", "unknown", "DE"),
     # Sanitär (review catalogue/sanitaer/jobs.md S1-S24)
@@ -431,11 +432,12 @@ JOB_SOURCES = {
         c("ci_garten", "großer Baum 250-800, Obstbaum 80-250", "Stk"),
         c("kalb_preise", "68/h Arbeitskraft + 36/h Nebenkosten, Hubarbeitsbühne 430/Tag", "h")],
     "garten.baumfaellung": [
-        c("daibau_hochbau", "Fällung ab 12 m 250-600 je Baum ohne Wurzel und Entsorgung; Lustenau 15 m 270-450", "Stk"),
+        c("daibau_hochbau", "Fällung ab 12 m 250-600 je Baum ohne Wurzel und Entsorgung; Abfuhr Grünschnitt 80-200; 2 Bäume 540-900, 3 Bäume mit Abfuhr 900-1.500", "Stk"),
         c("am_galabau", "Baumfällung ab 12 m 400-1.100", "Stk"),
         c("kalb_preise", "68/h Arbeitskraft + 36/h Nebenkosten, Hubarbeitsbühne 430/Tag", "h")],
     "garten.winterdienst": [
-        c("daibau_winterdienst", "Saison Wien 50 m² 225-375, Graz 500 m² 2.250-3.750", "psch"),
+        c("daibau_winterdienst", "Saison Salzburg 30 m² 445,50-742,50, Pottenstein 50 m² 1.350-2.250, Graz 500 m² 2.250-3.750, Wien 50 m² 225-375", "psch"),
+        c("mj_winterdienst", "30 m² Gehweg: 15 Einsätze 890 je Saison; Saisonpauschale 250-850", "psch"),
         c("hj_winterdienst", "je Einsatz 2-6", "m²")],
     "garten.rasen_neu": [
         c("daibau_gartnerei", "Rasen säen 4-8", "m²"),
@@ -468,14 +470,14 @@ JOB_SOURCES = {
         c("daibau_gabionen", "Wien 9 x 1,3 m 3.600-6.000 (≈308-513/m²); 6,5 x 1,8 m inkl. Montage 2.340-3.900", "psch"),
         c("ah_zaun", "Gabionenzaun 120-340", "lfm")],
     "garten.drainage": [
-        c("mj_drainage", "Drainage Fachbetrieb 50-150", "lfm")],
+        c("mj_drainage", "Drainage Fachbetrieb 50-150; Schacht 110 je Stück", "lfm")],
     "garten.treppe_aussen": [
         c("daibau_landschaftsbau", "Gartenstiege 5-6 Stufen Hörgas 1.350-2.250", "psch"),
         c("bp_blockstufe", "8 Beton-Blockstufen 80 cm inkl. Fundament 1.495,58-1.648,86, 13,02 h", "psch")],
     "garten.pool": [
         c("daibau_pool", "GFK inkl. Technik, Aushub, Einbau 300-600 je m² Wasserfläche; 3x6 Graz 8.100-13.500", "m²"),
         c("am_galabau", "Pool 300-500 je m²", "m²"),
-        c("ah_pool", "GFK inkl. Einbau 6x3 15.000-35.000, 8x4 20.000-50.000", "Stk")],
+        c("ah_pool", "GFK inkl. Einbau 6x3 15.000-35.000, 8x4 20.000-50.000; Betonplatte 2.400, Hinterfüllung 1.500, Kran 800", "Stk")],
     # Sanitär
     "sanitaer.notdienst_anfahrt": [
         c("werkflow_inst", "Notdienst-Einsatz (Anfahrt + 1 h) 190-320", "psch")],
@@ -1484,3 +1486,7 @@ def apply(jobs):
                             if (s["url"], s["figure"]) not in seen]
         if j.key in BAND_VAT_DECLARED:
             j.band_vat = {**BAND_VAT_DECLARED[j.key], **(j.band_vat or {})}
+
+# Garten audit: the new jobs carry their own pages (audit_garten.py).
+import audit_garten as _audit_garten  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_garten.JOBS})

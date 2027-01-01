@@ -348,9 +348,10 @@ PRICING: dict[str, dict] = {
     # ══ Garten ══════════════════════════════════════════════════════════
 
     # The note has always read "der Entsorgungsanteil entfällt". Now it does.
-    "gruenschnitt": _u(no_disposal={"verbleibt": ["schnittgut", "abrechen",
-                                                  "zusammen", "gruenschnitt",
-                                                  "haeckseln"]}),
+    # Garten audit: and nothing is loaded. Collecting clippings, loading
+    # leaves, cuttings and chippings are off too; raking and chipping stay.
+    "gruenschnitt": _u(drops={"verbleibt": ["schnittgut", "verladen", "gruenschnitt"]},
+                       no_disposal={"verbleibt": ["abrechen", "zusammen"]}),
     "aushub_abtransport": _u(no_disposal={"verbleibt": ["aushub"]}),
     # The trunk stays as firewood: the cutting happens, the tip fee does not
     # (S4: keeping the wood lowers the cost; gar-16).
@@ -423,12 +424,13 @@ PRICING: dict[str, dict] = {
     "garten.pflaster/altbelag": _u(adds={"pflaster": ["altpflaster"],
                                          "asphalt_beton": ["altasphalt"]}),
     "garten.pflaster/rand": _u(drops={"vorhanden": ["rand"]}),
-    "garten.terrasse_holz/untergrund": _u(drops={"platte": ["unterbau"]}),
     # gar-09, aroundhome Zaun 12.01.2026: manual gates from 550 / 1,000 /
     # 1,400 EUR, once per fence.
     "garten.zaun/tor": _u(adds={"einfluegelig": ["tor_einfluegelig"],
                                 "zweifluegelig": ["tor_zweifluegelig"],
-                                "schiebetor": ["tor_schiebetor"]}),
+                                "schiebetor": ["tor_schiebetor"],
+                                "einfluegelig_elektrisch": ["tor_einfluegelig_elektrisch"],
+                                "schiebetor_antrieb": ["tor_schiebetor_antrieb"]}),
     # Wider steps are more concrete and heavier to set. Reasoned from the
     # width alone (S18's example is 80 cm): 150 cm is about 1.5x the
     # material, over 150 about 1.8-2x.
@@ -446,7 +448,9 @@ PRICING: dict[str, dict] = {
         material={"betonstein": (-0.20, -0.10), "naturstein": (0.35, 0.80)}),
     "unterkonstruktion": _u(uplift={"splitt": (0.10, 0.20),
                                     "punktfundamente": (0.25, 0.45)},
-                            material={"punktfundamente": (0.10, 0.25)}),
+                            material={"punktfundamente": (0.10, 0.25)},
+                            # Nothing to dig on an existing slab.
+                            drops={"platte": ["unterbau"]}),
     # gar-12 (Wave D): the spoil follows the pit. Default 6 x 3 to 8 x 4 m at
     # 40-70 t; up to 6 x 3 is about 0.6x of that, over 8 x 4 x 1.5 m (50-65 m³
     # in situ, 100-125 t) about 1.8x — the review's factors.

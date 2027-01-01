@@ -33,6 +33,18 @@ one:
   · bad_teilsanierung — the aroundhome figure in the review (5,000-18,000
     EUR gross) was not re-opened, so no band.
   · mieterwechsel — no page prices the package as a whole.
+  · garten_jahrespflege (Garten audit, 1 January 2027) — clean-invoice.com
+    Gartenpflege (05.03.2026, DE, VAT not stated) prices a Jahresvertrag for
+    200-500 m² with "Rasen, Hecke, Beete, Düngen" at 2,400-4,800 EUR a year.
+    `band` has no country, so the figure is a source here and the package is
+    held against it in tests/test_catalogue_audit_garten.py. 14 mowing visits
+    a season: lokali.at (07.12.2026). The other visits are suggestions; each
+    number is an input the business changes.
+
+**Visits.** A position with `visits` (or `visits_from`, an input) is work that
+comes back: it is priced as one visit, with its own travel and minimum, times
+the number of visits. Nothing of it is shared with the other positions,
+because two visits on different days share no journey.
 """
 
 SRC_INFINA = {"url": "https://www.infina.at/ratgeber/kernsanierung/",
@@ -43,9 +55,24 @@ SRC_CI_KERN = {"url": "https://www.clean-invoice.com/wissen/allgemein/kernsanier
                "unit": "m2", "as_of": "2026-03-16", "vat": "unknown", "country": "DE"}
 
 
-def _pos(job_key, qty=None, qty_from="", factor=1.0, optional=False, answers=None):
-    return {"job_key": job_key, "qty": qty, "qty_from": qty_from, "factor": factor,
-            "optional": optional, "answers": dict(answers or {})}
+SRC_CI_JAHR = {"url": "https://www.clean-invoice.com/wissen/gewerke/gartenpflege-kosten",
+               "figure": "Jahresvertrag 200-500 m² (Rasen, Hecke, Beete, Düngen) "
+                         "2.400-4.800 € im Jahr",
+               "unit": "psch", "as_of": "2026-03-05", "vat": "unknown", "country": "DE"}
+SRC_LOKALI_JAHR = {"url": "https://lokali.at/at/ratgeber/gartenpflege-kosten-oesterreich",
+                   "figure": "14 Mäheinsätze je Saison", "unit": "Stk",
+                   "as_of": "2026-12-07", "vat": "unknown", "country": "AT"}
+
+
+def _pos(job_key, qty=None, qty_from="", factor=1.0, optional=False, answers=None,
+         visits=None, visits_from=""):
+    out = {"job_key": job_key, "qty": qty, "qty_from": qty_from, "factor": factor,
+           "optional": optional, "answers": dict(answers or {})}
+    if visits:
+        out["visits"] = visits
+    if visits_from:
+        out["visits_from"] = visits_from
+    return out
 
 
 BUNDLES = {
@@ -103,6 +130,37 @@ BUNDLES = {
                       "DE": {"per_m2": [1500, 2500], "source": SRC_CI_KERN},
                       "scope_de": "Kernsanierung inkl. Fassade, Dach, Fenster und Heizung"},
         "sources": [SRC_INFINA, SRC_CI_KERN]},
+    "garten_jahrespflege": {
+        "label_de": "Garten-Jahrespflege",
+        "aliases_de": ["Jahrespflege Garten", "Gartenpflege Jahresvertrag", "Gartenpflege Vertrag",
+                       "Gartenpflege Abo", "Garten Dauerpflege"],
+        "unit": "psch",
+        "inputs": [
+            {"key": "rasen", "label_de": "Rasenfläche", "unit": "m2", "default": 300, "zero": True},
+            {"key": "hecke", "label_de": "Heckenlänge", "unit": "lfm", "default": 20, "zero": True},
+            {"key": "beete", "label_de": "Beetfläche", "unit": "m2", "default": 15, "zero": True},
+            {"key": "maehen", "label_de": "Mähen, Einsätze im Jahr", "unit": "Stk",
+             "default": 14, "zero": True},
+            {"key": "heckenschnitte", "label_de": "Hecke schneiden, Einsätze im Jahr",
+             "unit": "Stk", "default": 1, "zero": True},
+            {"key": "beetgaenge", "label_de": "Beete pflegen, Einsätze im Jahr", "unit": "Stk",
+             "default": 7, "zero": True},
+            {"key": "laubgaenge", "label_de": "Laub entfernen, Einsätze im Jahr", "unit": "Stk",
+             "default": 2, "zero": True},
+            {"key": "duengen", "label_de": "Düngen, Einsätze im Jahr", "unit": "Stk",
+             "default": 2, "zero": True}],
+        "positions": [
+            _pos("garten.rasenmaehen", qty_from="rasen", visits_from="maehen",
+                 answers={"haeufigkeit": "14_taegig"}),
+            _pos("garten.hecke_schnitt", qty_from="hecke", visits_from="heckenschnitte"),
+            _pos("garten.beetpflege", qty_from="beete", visits_from="beetgaenge"),
+            _pos("garten.laub", qty_from="rasen", visits_from="laubgaenge",
+                 answers={"menge": "leicht"}),
+            _pos("garten.rasen_duengen", qty_from="rasen", visits_from="duengen"),
+            _pos("garten.vertikutieren", qty_from="rasen", visits=1, optional=True),
+            _pos("garten.winterdienst", qty=50, visits=1, optional=True),
+        ],
+        "band": None, "reference": None, "sources": [SRC_CI_JAHR, SRC_LOKALI_JAHR]},
 }
 
 
@@ -133,6 +191,8 @@ def table(jobs) -> dict:
             used = set(p["qty_from"].split("-")) - {""}
             if used - names or (not p["qty_from"] and p["qty"] is None):
                 problems.append(f"{key}/{p['job_key']}: quantity names no input")
+            if p.get("visits_from") and p["visits_from"] not in names:
+                problems.append(f"{key}/{p['job_key']}: visits name no input")
         if b["band"] and not b["sources"]:
             problems.append(f"{key}: a band needs a source")
     assert not problems, "bundles.py:\n  " + "\n  ".join(problems)

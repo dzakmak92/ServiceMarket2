@@ -198,7 +198,8 @@ def test_german_notes_stay_in_germany():
 def test_a_note_without_countries_is_printed_in_both():
     table = E.catalogue()["notes"]
     limited = {k for k, n in table.items() if n.get("countries")}
-    assert limited == {"uess_de", "wallbox_14a", "zs_14a", "pa_steuerung_at", "pa_steuer_de"}
+    assert limited == {"uess_de", "wallbox_14a", "zs_14a", "pa_steuerung_at", "pa_steuer_de",
+                       "gehoelz_beseitigen"}
     assert all(set(table[k]["countries"]) <= {"AT", "DE"} for k in limited)
 
 

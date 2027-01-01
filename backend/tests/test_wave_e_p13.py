@@ -62,7 +62,8 @@ def test_fence_types_follow_clean_invoice():
         return (_net("garten.zaun", {"laenge": 30, **a}) - base) / 30
     assert per_m({"za_typ": "maschendraht"}) < 0 < per_m({"za_typ": "holz"}) < per_m({"za_typ": "wpc"})
     # 6 EUR/lfm strips + 120 EUR einflechten for 30 lfm, gross: 8.40 net.
-    assert 7 <= per_m({"za_sichtschutz": True}) <= 10
+    # Garten audit: the strips fit a wire mesh fence only, so they are a type.
+    assert 7 <= per_m({"za_typ": "dsm_streifen"}) <= 10
     assert 32 <= per_m({"za_fundament": "streifen"}) <= 64
     # aroundhome: Drehtorantrieb 500-1,000 + Montage 200-1,000 on top of the gate.
     drive = (_net("garten.zaun", {"laenge": 30, "tor": "zweifluegelig_antrieb"})

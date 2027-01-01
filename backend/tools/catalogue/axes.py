@@ -446,6 +446,10 @@ _AUDIT_ELEKTRIK = {
     "elektrik.wlan": "gebaeude", "elektrik.treppenhauslicht": "gebaeude"}
 JOB_AXES.update({k: ("none", v) for k, v in _AUDIT_ELEKTRIK.items()})
 FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_ELEKTRIK)
+# Garten audit: the same for the new garden jobs (audit_garten.py).
+from audit_garten import ACCESS as _AUDIT_GARTEN  # noqa: E402
+JOB_AXES.update({k: ("none", v) for k, v in _AUDIT_GARTEN.items()})
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_GARTEN)
 # Wave E P09a (heizung_gold.py): service visits and a cellar tank have no
 # flat to be occupied; fitted with no hidden uplift like the Wave D jobs.
 JOB_AXES.update({

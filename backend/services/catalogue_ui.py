@@ -1212,6 +1212,62 @@ SECTION_SUBS.update({
                     "es": "Conexión, inversor, kit solar de balcón"},
 })
 
+# ── Garten audit (tools/catalogue/audit_garten.py) ───────────────────────
+# Eighteen new jobs. The gardener's hour opens the page, like the other
+# trades' hourly jobs; planning gets a group of its own before building.
+def _audit_garten_sections() -> None:
+    rows = SECTIONS["garten"]
+    season = ["garten.laub", "garten.winterfest", "garten.winterdienst"]
+    add = {
+        "pflege_flaechen": ["garten.rasen_duengen", "garten.wiese_maehen"],
+        "baeume": ["garten.baumkontrolle"],
+        "anlegen": ["garten.straeucher_pflanzen"],
+        "wege": ["garten.platten_verlegen", "garten.randsteine", "garten.pflaster_reparatur"],
+        "grenzen": ["garten.gartentor", "garten.zaun_reparatur", "garten.natursteinmauer"],
+        "wasser": ["garten.bewaesserung_wartung", "garten.teich_pflege"],
+        "raeumen": ["garten.strauch_roden", "garten.gelaende_modellieren"],
+    }
+    for i, (key, title, have) in enumerate(rows):
+        # Leaves and snow share a season, not a lawn, and nine in one group
+        # is more than a list should hold.
+        rows[i] = (key, title, [k for k in [*have, *add.pop(key, [])] if k not in season])
+    assert not add, f"Garten audit: unknown sections {sorted(add)}"
+    rows.insert(1, ("saison", "Herbst und Winter", season))
+    at = [k for k, _t, _j in rows].index("anlegen")
+    rows.insert(at, ("planen", "Garten planen", ["garten.gartenplanung"]))
+    rows.insert(0, ("klein", "Arbeit nach Stunden und Grabpflege", [
+        "garten.stunde", "garten.grabpflege"]))
+    zones = {k: secs for k, _t, secs in ZONES["garten"]}
+    zones["pflege"].insert(0, "klein")
+    zones["pflege"].insert(2, "saison")
+    zones["projekt"].insert(zones["projekt"].index("anlegen"), "planen")
+
+
+_audit_garten_sections()
+SECTION_LABELS.update({
+    "garten.klein": {"en": "Hourly work and grave care",
+                     "tr": "Saatlik çalışma ve mezar bakımı",
+                     "es": "Trabajo por horas y cuidado de tumbas"},
+    "garten.saison": {"en": "Autumn and winter", "tr": "Sonbahar ve kış",
+                      "es": "Otoño e invierno"},
+    "garten.planen": {"en": "Garden planning", "tr": "Bahçe planlama",
+                      "es": "Planificar el jardín"},
+})
+SECTION_SUBS.update({
+    "garten.klein": {"de": "Jäten, aufräumen, Grab bepflanzen",
+                     "en": "Weeding, tidying, planting a grave",
+                     "tr": "Ot temizliği, toplama, mezar çiçeklendirme",
+                     "es": "Desherbar, ordenar, plantar una tumba"},
+    "garten.saison": {"de": "Laub, winterfest machen, Winterdienst",
+                      "en": "Leaves, winter preparation, snow clearing",
+                      "tr": "Yaprak, kışa hazırlık, kar temizliği",
+                      "es": "Hojas, preparar para el invierno, retirar nieve"},
+    "garten.planen": {"de": "Entwurf, 3D-Ansicht, Pflanzplan",
+                      "en": "Draft, 3D view, planting plan",
+                      "tr": "Taslak, 3D görünüm, bitki planı",
+                      "es": "Boceto, vista 3D, plan de plantación"},
+})
+
 # ── Wave E P14-data-service ─────────────────────────────────────────────
 # Four new Reinigung templates would put nine in "Innen". The textiles and
 # the pests get their own groups inside the same zone; the Hausmeister
@@ -1568,6 +1624,21 @@ FIELD_HELP_I18N.update({
 })
 
 # Help lines of the Elektrik audit, by question key.
+# Garten audit.
+FIELD_HELP_I18N.update({
+    "buehne_tage": {
+        "en": "Only for tall trees: one day is enough for about two trees.",
+        "tr": "Yalnızca büyük ağaçlar için: bir gün yaklaşık iki ağaca yeter.",
+        "es": "Solo para árboles altos: un día basta para unos dos árboles."},
+    "wd_einsaetze": {
+        "en": "Expected number with daily clearing. The season price counts every visit with travel and area.",
+        "tr": "Her gün temizlikte beklenen sayı. Sezon fiyatı her ziyareti yol ve alanla hesaplar.",
+        "es": "Número previsto con limpieza diaria. El precio de temporada cuenta cada visita con desplazamiento y superficie."},
+    "dr_schaechte": {
+        "en": "One at every change of direction; two are usual for 20 m.",
+        "tr": "Her yön değişiminde bir tane; 20 m için iki adet olağandır.",
+        "es": "Una en cada cambio de dirección; para 20 m son habituales dos."},
+})
 FIELD_HELP_I18N.update({
     "sd_laenge": {
         "en": "From the nearest junction box or the distribution board to the new socket.",

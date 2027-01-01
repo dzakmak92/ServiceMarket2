@@ -309,6 +309,20 @@ NOTE_CLAIMS.update({
 })
 # end Wave E P12-data-dach-bau
 
+# Garten audit: the corrected notes and those of audit_garten.py.
+NOTE_CLAIMS.update({
+    "stueckfaellung": Claim(needs=r"abseilen"),
+    "holzpflege_intervall": Claim(forbids=r"[Öö]len|[Ll]asieren"),
+    "treppe_gelaender": Claim(forbids=r"[Gg]eländer"),
+    "zisterne_hausnutzung": Claim(forbids=r"Nachspeis|Leitungsnetz"),
+    "duengen_kalk": Claim(forbids=r"pH"),
+    "bewaesserung_teile": Claim(forbids=r"[Ee]rsatzteil"),
+    "tor_ersatzteile": Claim(needs=r"Teile tauschen"),
+    "baumkontrolle_umfang": Claim(forbids=r"[Gg]utachten|Bohr"),
+    "planung_umfang": Claim(forbids=r"Einreich|Vermess"),
+    "grab_ordnung": Claim(forbids=r"[Gg]ebühr"),
+})
+
 
 @dataclass(frozen=True)
 class _SetupLine:

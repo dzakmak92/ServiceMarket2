@@ -77,8 +77,15 @@ def test_the_axis_none_jobs_are_the_ones_measured():
         "elektrik.neubau_haus", "elektrik.blitzschutz", "elektrik.blitzschutz_pruefung",
         "elektrik.sat_anlage"}
     assert audit_e <= set(NO_COND)
-    assert (len(NO_COND) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11 + 1 + 4 + 12
-            and len(NO_ACC) == 7 + 2 + len(p12) + 1 + 12 + 2 + 2)
+    # Garten audit: see tests/test_catalogue_audit_garten.py for the new jobs;
+    # the surface cleaning and the clearing ask for the dirt and the growth
+    # themselves, and a load of cuttings has no ground.
+    import audit_garten
+    garten = {j.key for j in audit_garten.JOBS} | {
+        "garten.pflaster_reinigung", "garten.gruenschnitt_abholung", "garten.garten_roden"}
+    no_cond, no_acc = set(NO_COND) - garten, set(NO_ACC) - garten
+    assert (len(no_cond) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11 + 1 + 4 + 12
+            and len(no_acc) == 7 + 2 + len(p12) + 1 + 12 + 2 + 2)
 
 
 @pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))

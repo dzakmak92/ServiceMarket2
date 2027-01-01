@@ -24,6 +24,11 @@ FITTED = {
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools", "catalogue"))
 import de_fit  # noqa: E402
 
+# Garten audit: daibau's Austrian fence and felling prices sit far below the
+# German ones, so Austria works with fewer hours (bands checked in
+# tests/test_garten_catalogue.py).
+AT_FITTED = {"garten.zaun": 0.55, "garten.baumfaellung": 0.75}
+
 P05_FACTORS = {r["job"]: r["hours_factor"] for r in de_fit.FITS if r.get("hours_factor")}
 
 
@@ -33,7 +38,9 @@ def _job(key):
 
 def test_factor_exported_only_where_set():
     with_factor = {j["key"] for j in CAT["jobs"] if j.get("hours_factor")}
-    assert with_factor == set(FITTED) | set(P05_FACTORS)
+    assert with_factor == set(FITTED) | set(P05_FACTORS) | set(AT_FITTED)
+    for key, f in AT_FITTED.items():
+        assert _job(key)["hours_factor"] == {"AT": f}
     for key, (f, _) in FITTED.items():
         assert _job(key)["hours_factor"] == {"DE": f}
     for key, f in P05_FACTORS.items():
