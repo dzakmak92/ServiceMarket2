@@ -270,11 +270,26 @@ with TestClient(entry.app) as c:
     m = A.get(f"/api/jobs/{job}/materials").json()["materials"][0]
     check(float(m["planned_cost"]) == 7.2 and m["supplier"] == "Muster Großhandel", "nor does the job's material")
     sent = A.post(f"/api/quotes/{qid}/send", json={})
+
+    def numbers(v):
+        """Every number in the answer, also one written as text. Searching the
+        raw text for "7.2" also met timestamps such as 21:13:37.214."""
+        if isinstance(v, dict):
+            return [n for x in v.values() for n in numbers(x)]
+        if isinstance(v, list):
+            return [n for x in v for n in numbers(x)]
+        try:
+            return [] if isinstance(v, bool) else [round(float(v), 4)]
+        except (TypeError, ValueError):
+            return []
+
     tok = q(pg.fetchval, "select share_token from jobs where id = $1::uuid", job)
     c.cookies.clear()
     pub = c.get(f"/api/portal/{tok}") if tok else None
     check(sent.status_code < 300 and pub is not None and pub.status_code == 200 and x["name"] in pub.text
-          and "ek_net" not in pub.text and "7.2" not in pub.text, "the customer's page has the line, not its purchase price")
+          and "ek_net" not in pub.text and 7.2 not in numbers(pub.json()),
+          "the customer's page has the line, not its purchase price")
+    check(8.64 in numbers(pub.json()), "and the sales price is found by the same search")
 
     print("\n── an import given up ──")
     r = A.post(f"/api/catalogs/{cat}/imports", json={**start, "fingerprint": "giveup-0001"})
