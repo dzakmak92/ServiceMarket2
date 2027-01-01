@@ -426,6 +426,9 @@ def split_35a(lines: list, discount_pct=0) -> dict:
     Gross: the deduction is 20 % of the labour cost *including* VAT, so a net
     figure cost the household the VAT part of its claim. Each line is reduced
     by the document discount and rounded per line, as issue() does.
+
+    A line whose job has the class "none" (a grave, the demolition of a house,
+    a rental) never counts: its labour stands with the material.
     """
     from decimal import Decimal, ROUND_HALF_UP
     cent = Decimal("0.01")
@@ -435,7 +438,7 @@ def split_35a(lines: list, discount_pct=0) -> dict:
     for l in lines or []:
         net = (Decimal(str(l.get("net_amount") or 0)) * keep).quantize(cent, ROUND_HALF_UP)
         vat = (Decimal(str(l.get("vat_amount") or 0)) * keep).quantize(cent, ROUND_HALF_UP)
-        if l.get("kind") in KINDS_35A:
+        if l.get("kind") in KINDS_35A and l.get("tax_35a_class") != "none":
             out["deductible_gross"] += net + vat
             out["deductible_vat"] += vat
         else:

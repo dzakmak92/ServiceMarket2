@@ -972,6 +972,28 @@ def _json_list(v: Any) -> list:
     return []
 
 
+async def _add_35a_class(lines: list) -> None:
+    """Mark the lines whose catalogue job is no § 35a work (class "none").
+
+    An invoice line does not hold its job; the quote line it came from does.
+    Without this the invoice printed the § 35a hint for a gravestone, which
+    the quote for the same work rightly left out. A line typed by hand has no
+    job and stays as it is.
+    """
+    ids = sorted({str(l["source_quote_line_id"]) for l in lines or []
+                  if l.get("source_quote_line_id")})
+    if not ids:
+        return
+    from services import estimator
+    rows = await pg.fetch(
+        "select id, job_key from quote_lines where id = any($1::uuid[])", ids)
+    keys = {str(r["id"]): r["job_key"] for r in rows}
+    for l in lines:
+        job = keys.get(str(l.get("source_quote_line_id")))
+        if job and (estimator.get_job(job) or {}).get("tax_35a_class") == "none":
+            l["tax_35a_class"] = "none"
+
+
 async def get(pro_id: str, invoice_id: str) -> Optional[dict]:
     inv = await pg.fetchrow(
         "select * from invoices where id = $1 and pro_id = $2", invoice_id, pro_id)
@@ -994,6 +1016,7 @@ async def get(pro_id: str, invoice_id: str) -> Optional[dict]:
             inv["prior_abschlaege"] = _json_list(inv.get("prior_abschlaege"))
         inv["lines"] = await pg.fetch(
             "select * from invoice_lines where invoice_id = $1 order by position", invoice_id)
+        await _add_35a_class(inv["lines"])
         inv["payments"] = await pg.fetch(
             "select * from invoice_payments where invoice_id = $1 order by paid_on", invoice_id)
         inv["legal_notes"] = sorted({
