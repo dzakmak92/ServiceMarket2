@@ -31,6 +31,20 @@ bill by tonne. Quoting by container size systematically underprices.
 
 ## Coverage
 
+**Count on 1 January 2027:** 301 job types, 290 with a guided form, 1065 questions,
+92 with a site visit, 34 of them Maler (ten added by the Maler audit,
+`tools/catalogue/audit_maler.py`). The figures further down describe the first
+version of the catalogue.
+
+**A job may be offered without a market range.** Where no page prices a job in
+a country its band stays empty and its confidence is "low" there. Normally the
+job is then off that country's picker; a job that lists the country in
+`offer_without_band` stays on it, and the card shows no range.
+
+**The quote line follows the answer.** `Question.op_labels` renames a line when
+the answer changes what the line is ("Latexfarbe" instead of
+"Dispersionsfarbe"). It changes words only, never the price or the learned rate.
+
 136 job types across all 20 groups in `business_directory`, tagged with `group`
 and `segment` so a prospect and a template line up. 96 carry a guided form,
 417 questions in total.

@@ -34,6 +34,9 @@ def test_every_maler_job_opens_inside_its_band(job_key, country):
     if b is None and job_key in {"maler.mikrozement", "maler.metall_lackieren",
                                  "maler.dachuntersicht"}:
         return
+    # Maler audit: offered without a band where no page prices the job.
+    if b is None and country in (E.get_job(job_key).get("offer_without_band") or ()):
+        return
     assert b["ok"], b
 
 

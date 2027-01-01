@@ -48,6 +48,7 @@ SITE_VISIT = {
     "maler.risse_sanieren",                                        # structural or not
     "maler.bodenbeschichtung",                                     # substrate moisture
     "maler.holzfenster_streichen",                                 # rot under the paint
+    "maler.klimaplatten",                                          # cause of the damp, substrate
     "dach.ziegel_umdecken", "dach.flachdach", "dach.rinne",        # substructure
     "fenster.tausch", "fenster.rolladen", "fenster.markise",       # Aufmaß, anchorage
     "glaser.scheibe", "steinmetz.fensterbank",                     # Aufmaß
@@ -639,14 +640,52 @@ NOTES = {
 # Wave E P06-data-maler-geruest: the scaffold in the façade price, paint
 # systems, façade repairs, Stuck, and the new Maler jobs (maler_gold.py).
 NOTES.update({
-  "geruest_enthalten": {"severity":"medium","de":"Das Fassadengerüst ist im Preis enthalten: An- und Abtransport, Auf- und Abbau und vier Wochen Standzeit."},
+  "geruest_enthalten": {"severity":"medium","de":"Das Fassadengerüst ist im Preis enthalten: An- und Abtransport, Auf- und Abbau und die Standzeit laut Position „Gerüstmiete“."},
+  # Maler audit (audit_maler.py).
+  "leiter_grenze": {"severity":"high","de":"Dieses Angebot rechnet ohne Gerüst. Sind Flächen von der Leiter nicht sicher erreichbar, etwa ab dem dritten Geschoss, ist ein Gerüst nötig; es wird dann gesondert angeboten."},
+  "moebel_verruecken": {"severity":"low","de":"Verrücken und Abdecken der Möbel im Raum ist im Preis berücksichtigt. Kleinteile und Wertsachen räumt der Auftraggeber vorher weg."},
+  "anstrich_nach_spachteln": {"severity":"medium","de":"Der Anstrich nach dem Spachteln ist nicht enthalten und wird gesondert angeboten."},
+  "fenster_abkleben": {"severity":"low","de":"Beschläge, Glas und Dichtungen werden abgeklebt, nicht demontiert."},
+  "setzriss_ursache": {"severity":"high","de":"Die Ursache eines durchgehenden Risses ist vor der Sanierung fachlich zu klären. Diese Klärung ist nicht enthalten; arbeitet der Bauteil weiter, kann der Riss wiederkommen.",
+                       "de_country":{"DE":"Die Ursache eines durchgehenden Risses ist vor der Sanierung fachlich zu klären. Diese Klärung ist nicht enthalten; arbeitet das Bauteil weiter, kann der Riss wiederkommen."}},
+  "holz_vorbereitung": {"severity":"medium","de":"Reinigen und Anschleifen des vergrauten Holzes ist enthalten. Morsche Teile werden nicht ersetzt; ihr Austausch wird gesondert angeboten."},
+  "lasur_intervall": {"severity":"low","de":"Anstriche auf Holz im Freien müssen regelmäßig erneuert werden: Dünnschichtlasur etwa alle 2 bis 4 Jahre, Dickschichtlasur etwa alle 4 bis 6 Jahre, je nach Ausrichtung."},
+  "oel_intervall": {"severity":"low","de":"Geölte Terrassendielen im Freien brauchen etwa alle 1 bis 2 Jahre eine neue Ölschicht."},
+  "boden_trocken": {"severity":"medium","de":"Angebot gilt für einen trockenen, festen Boden. Große Ausbrüche und breite Risse werden gesondert angeboten."},
+  "boden_feuchte": {"severity":"high","de":"Die Feuchtigkeitssperre ist enthalten. Sie hält Feuchte unter der Beschichtung zurück, beseitigt aber nicht die Ursache; diese ist gesondert zu klären."},
+  "regie_material": {"severity":"medium","de":"Farbe und Material werden nach tatsächlichem Verbrauch zusätzlich abgerechnet."},
+  "farbe_beigestellt": {"severity":"low","de":"Farbe und Material stellt der Auftraggeber. Für Eignung und Menge beigestellter Ware wird nicht gehaftet."},
+  "ansatz_sichtbar": {"severity":"medium","de":"Wird nur die Stelle gestrichen, kann sie sich je nach Alter der Farbe und Lichteinfall leicht abzeichnen. Ein gleichmäßiges Bild gibt nur der Anstrich der ganzen Fläche."},
+  "wasser_ursache_offen": {"severity":"critical","de":"Die Wasserursache muss vor Beginn behoben und die Stelle trocken sein. Leckortung und Trocknung sind nicht enthalten; sonst kommt der Fleck wieder."},
+  "farbton_unbekannt": {"severity":"medium","de":"Der vorhandene Farbton wird nach Augenmaß oder Messung nachgestellt. Eine leichte Abweichung ist möglich."},
+  "versicherung_maler": {"severity":"low","de":"Die Schadstellen werden vor Beginn und nach Abschluss fotografiert. Die Zusage der Versicherung holt der Auftraggeber vorher ein."},
+  "fliesenlack_aushaerten": {"severity":"medium","de":"Fliesenlack härtet über mehrere Tage aus. Bis zur Freigabe laut Herstellerangabe bleiben die Flächen trocken und unbelastet."},
+  "fliesenlack_belastung": {"severity":"high","de":"Auf Böden und in der Dusche nutzt sich lackierte Fliese schneller ab als glasierte. Kratzer und Ablösungen durch Nutzung oder stehendes Wasser sind dort auf Dauer nicht zu vermeiden."},
+  "fliesen_lose": {"severity":"high","de":"Lose oder gerissene Fliesen müssen vor dem Lackieren befestigt oder ersetzt werden. Das ist nicht enthalten und wird gesondert angeboten."},
+  "miete_zustimmung": {"severity":"medium","de":"In einer Mietwohnung holt der Auftraggeber die Zustimmung des Vermieters vor Beginn ein."},
+  "lack_aushaerten": {"severity":"medium","de":"Der Lack ist nach dem Trocknen benutzbar, aber erst nach einigen Wochen voll belastbar. Bis dahin nur feucht und ohne Scheuermittel reinigen."},
+  "lack_haftprobe": {"severity":"high","de":"Auf dieser Oberfläche haftet Lack nicht von selbst. Vor Beginn wird eine Probefläche angelegt; haftet sie nicht, wird die Ausführung neu besprochen."},
+  "holz_inhaltsstoffe": {"severity":"medium","de":"Holz kann Harz und Farbstoffe abgeben. Der Isoliergrund hält sie zurück; an Ästen kann trotzdem eine leichte Verfärbung durchkommen."},
+  "tuer_offen": {"severity":"medium","de":"Die Tür muss während Anstrich und Trocknung mehrere Stunden offen stehen. Der Auftraggeber sorgt für die Aufsicht."},
+  "brandschutztuer_lack": {"severity":"high","de":"Eine Brandschutztür darf nur nach Angabe des Herstellers beschichtet werden. Die Angaben zur Tür (Typenschild) legt der Auftraggeber vor Beginn vor."},
+  "treppe_gesperrt": {"severity":"medium","de":"Die Treppe ist während Anstrich und Trocknung nicht begehbar. Auf Wunsch wird jede zweite Stufe lackiert; der Zusatzaufwand wird gesondert angeboten."},
+  "stuck_gips_besichtigung": {"severity":"medium","de":"Gipsleisten sind schwer und werden angesetzt oder gedübelt. Der Preis gilt vorbehaltlich einer Besichtigung der Decke."},
+  "led_elektriker": {"severity":"medium","de":"LED-Bänder, Netzteil und Anschluss sind nicht enthalten. Den Anschluss macht eine Elektrofachkraft."},
+  "leisten_beigestellt": {"severity":"low","de":"Die Leisten stellt der Auftraggeber. Etwa 10 % Verschnitt sind einzuplanen; für Menge und Maßhaltigkeit wird nicht gehaftet."},
+  "klimaplatten_anstrich": {"severity":"high","de":"Auf Klimaplatten gehört nur diffusionsoffene Farbe wie Silikat- oder Kalkfarbe. Dispersionsfarbe, Tapete und dicht gestellte Möbel heben die Wirkung auf."},
+  "klimaplatten_waermeschutz": {"severity":"medium","de":"Der Nachweis des Wärme- und Feuchteschutzes für die Außenwand ist nicht enthalten."},
+  "gipsputz_klimaplatten": {"severity":"high","de":"Gipsputz ist für den mineralischen Kleber nicht immer geeignet. Ob er grundiert oder entfernt werden muss, zeigt die Besichtigung; die Mehrarbeit wird gesondert angeboten."},
+  "schimmel_vorher": {"severity":"high","de":"Der Schimmel muss entfernt sein, bevor Platten an die Wand kommen. Die Schimmelsanierung ist nicht enthalten und wird gesondert angeboten."},
+  "klimaplatten_ursache": {"severity":"critical","de":"Klimaplatten helfen gegen Kondenswasser, nicht gegen Wasser aus Leitungen, Dach oder Erdreich. Die Ursache der Feuchte ist vor Beginn zu klären; die Klärung ist nicht enthalten."},
+  "holz_morsch": {"severity":"medium","de":"Morsche Teile werden nicht ersetzt; ihr Austausch wird gesondert angeboten."},
+  "laeden_montiert": {"severity":"medium","de":"Fensterläden, die hängen bleiben, werden nur an den zugänglichen Flächen gestrichen. Die Flächen hinter Bändern und Wandhaltern bleiben unbehandelt."},
   "silikat_untergrund": {"severity":"medium","de":"Silikatfarbe haftet nur auf mineralischem Untergrund wie Kalk-, Zement- oder Silikatputz. Auf Dispersionsanstrichen ist vorher eine Probefläche anzulegen."},
   "stuck_besichtigung": {"severity":"medium","de":"Stuckprofile und Rosetten sind nicht im Flächenpreis enthalten. Sie werden nach Besichtigung gesondert angeboten."},
   "fassade_risse_enthalten": {"severity":"medium","de":"Das Füllen von Haarrissen ist enthalten. Putzabplatzungen und breitere Risse sind nicht enthalten und werden nach Aufmaß gesondert angeboten."},
   "fassade_ausbesserung_enthalten": {"severity":"medium","de":"Das Ausbessern einzelner Putzabplatzungen ist für die angegebene Fläche enthalten. Weitere Schadstellen werden nach Aufmaß abgerechnet."},
   "fassade_putz_besichtigung": {"severity":"high","de":"Großflächige Putzschäden müssen vor dem Anstrich saniert werden. Die Putzsanierung ist nicht enthalten und wird nach Besichtigung gesondert angeboten."},
   "treppenhaus_nutzung": {"severity":"low","de":"Das Treppenhaus bleibt während der Arbeiten begehbar; Stufen und Podeste werden abgedeckt. Die Bewohner sind vorab von der Hausverwaltung zu informieren."},
-  "metall_rost": {"severity":"medium","de":"Bei starkem Rost oder abblätterndem Altlack ist eine Entrostung bis auf das blanke Metall nötig. Sie ist nicht enthalten und wird nach Besichtigung angeboten."},
+  "metall_rost": {"severity":"medium","de":"Loser Altlack und loser Rost werden entfernt. Eine Entrostung bis auf das blanke Metall, etwa durch Strahlen, ist nicht enthalten und wird nach Besichtigung angeboten."},
   "mikrozement_fliesen": {"severity":"medium","de":"Alte Fliesen müssen fest sitzen. Das Befestigen oder Entfernen loser Fliesen ist nicht enthalten."},
 })
 
@@ -977,6 +1016,9 @@ for j in JOBS:
         **_country_labels(j, "job"),
         "setup_hours": j.setup_hours, "typical_size": j.typical_size,
         "market_band_at": j.market_band_at, "market_band_de": j.market_band_de,
+        # Offered there without a market range (JobType.offer_without_band).
+        **({"offer_without_band": list(j.offer_without_band)}
+           if j.offer_without_band else {}),
         "band_basis": j.band_basis, "sources": j.sources,
         "confidence": j.confidence,
         # Wave D (E17, int-08, E18): what each country's sources earn (the
@@ -1032,6 +1074,9 @@ for j in JOBS:
             **({"adds": {str(k): v for k, v in q.adds.items()}} if q.adds else {}),
             **({"scales": _scales(j, q.key)} if _scales(j, q.key) else {}),
             **({"derive": q.derive} if q.derive else {}),
+            # The line texts an answer changes (Question.op_labels).
+            **({"op_labels": {str(k): v for k, v in q.op_labels.items()}}
+               if q.op_labels else {}),
             # Wave D (gar-12): what the answer does to the tonnage.
             **({"debris_uplift": {str(k): v for k, v in q.debris_uplift.items()}}
                if q.debris_uplift else {}),

@@ -116,7 +116,8 @@ def geruest_question() -> Q:
     lines, and each answer prints what is (not) in the price."""
     return replace(Q_GERUEST, affects="variant",
                    note_if={"noetig": "geruest_enthalten",
-                            "bauseits": "geruest_nicht_enthalten"},
+                            "bauseits": "geruest_nicht_enthalten",
+                            "nicht_noetig": "leiter_grenze"},
                    drops={"bauseits": list(GERUEST_OP_KEYS),
                           "nicht_noetig": list(GERUEST_OP_KEYS)})
 
@@ -134,7 +135,9 @@ def geruest_extras() -> list:
                    ("w8", "8 Wochen"), ("w12", "12 Wochen")],
           default="w4",
           material_uplift={"w6": (0.36, 1.24), "w8": (0.71, 2.49), "w12": (1.42, 4.98)},
-          material_uplift_ops={a: ["geruest_miete"] for a in ("w6", "w8", "w12")}),
+          material_uplift_ops={a: ["geruest_miete"] for a in ("w6", "w8", "w12")},
+          op_labels={f"w{n}": {"geruest_miete": f"Gerüstmiete {n} Wochen"}
+                     for n in (6, 8, 12)}),
     ]
 
 
@@ -153,7 +156,11 @@ Q_FARBSYSTEM = Q("farbsystem", "Farbsystem", "choice", affects="variant",
                  default="dispersion",
                  material_uplift={"latex": (1.70, 2.15), "silikat": (1.95, 2.45),
                                   "premium": (1.00, 2.00)},
-                 note_if={"silikat": "silikat_untergrund"})
+                 note_if={"silikat": "silikat_untergrund"},
+                 # The line names the paint that is priced.
+                 op_labels={"latex": {"farbe": "Latexfarbe, abwaschbar"},
+                            "silikat": {"farbe": "Silikatfarbe, mineralisch"},
+                            "premium": {"farbe": "Premium- oder Designfarbe"}})
 # Colour. AT (daibau, each incl. material): Pastell 6-9 (mit Grundierung
 # 6.80-14) against weiß 5.20-8 (6-13) = +8-15 %; intensiv 6.40-9.50
 # (7.10-14.50) = +12-23 %. DE
@@ -219,6 +226,8 @@ Q_FASSADENFARBE = Q("fassadenfarbe_system", "Fassadenfarbe", "choice", affects="
                     material_uplift={"silikonharz": (0.88, 1.67), "silikat": (1.25, 2.33)},
                     material_uplift_ops={"silikonharz": ["fassadenfarbe"],
                                          "silikat": ["fassadenfarbe"]},
+                    op_labels={"silikonharz": {"fassadenfarbe": "Silikonharzfarbe"},
+                               "silikat": {"fassadenfarbe": "Silikatfarbe"}},
                     note_if={"silikat": "silikat_untergrund"})
 # aroundhome: kleine Risse spachteln 3-8 EUR/m² (on the façade, "Zusatz");
 # at the DE mid rate with the default condition (67 EUR/h) 0.04-0.09 h/m²
@@ -262,7 +271,12 @@ Q_TAPETE_RAUFASER = Q("tapete_typ", "Tapete", "choice", affects="variant",
                                ("glasfaser", "Glasfasertapete")],
                       default="raufaser",
                       material_uplift={"raufaser_vlies": (0.20, 0.48),
-                                       "glasfaser": (0.62, 0.95)})
+                                       "glasfaser": (0.62, 0.95)},
+                      op_labels={
+                          "raufaser_vlies": {"tapezieren": "Raufaser-Vlies ansetzen und tapezieren",
+                                             "mat": "Raufaser-Vlies, Kleister und Farbe"},
+                          "glasfaser": {"tapezieren": "Glasfasertapete ansetzen und tapezieren",
+                                        "mat": "Glasfasertapete, Kleber und Farbe"}})
 Q_TAPETE_DESIGN = Q("tapete_typ", "Tapete", "choice", affects="variant",
                     options=[("vlies_uni", "Vliestapete uni"),
                              ("muster", "Vlies- oder Mustertapete"),
@@ -288,7 +302,10 @@ Q_HS_SYSTEM = Q("hs_system", "Anstrichsystem", "choice", affects="variant",
                 default="lasur",
                 material_uplift={"deckend": (0.20, 0.50)},
                 material_uplift_ops={"deckend": ["mat"]},
-                adds={"dickschicht_entfernen": ["altanstrich_entfernen"]})
+                adds={"dickschicht_entfernen": ["altanstrich_entfernen"]},
+                op_labels={"deckend": {"mat": "Dickschichtlasur oder deckende Holzfarbe"}},
+                help_de="Für Fassade, Zaun und Carport. Terrassendielen werden immer "
+                        "geschliffen und geölt; dort bitte „Lasur“ stehen lassen.")
 HOLZ_OPS = [
     Op("altanstrich_entfernen", "Alten Anstrich abschleifen bzw. abbeizen", "m2", (0.03, 0.07)),
     Op("dielen_schleifen", "Terrassendielen maschinell schleifen", "m2", (0.15, 0.30)),
@@ -311,7 +328,9 @@ Q_BB_SYSTEM = Q("bb_system", "Beschichtung", "choice", affects="variant",
                          ("betonfarbe", "Betonfarbe, zwei Anstriche")],
                 default="epoxid",
                 uplift={"betonfarbe": (-0.70, -0.62)},
+                uplift_ops={"betonfarbe": ["reinigen", "beschichten"]},
                 material_uplift={"betonfarbe": (-0.82, -0.78)},
+                material_uplift_ops={"betonfarbe": ["mat"]},
                 drops={"betonfarbe": ["grundieren", "schleifen"]},
                 adds={"betonfarbe": ["reinigen"]})
 BB_OPS = [Op("reinigen", "Boden reinigen und entfetten", "m2", (0.06, 0.10))]
@@ -391,15 +410,19 @@ NEW_JOBS = [
             default="gelaender",
             uplift={"zaun": (-0.26, -0.22)}, material_uplift={"zaun": (-0.26, -0.22)},
             material_uplift_ops={"zaun": ["grundierung", "mat"]}),
-          # No source prices derusting to bare metal: a note, priced after
-          # a visit.
-          Q("ml_zustand", "Zustand", "choice", affects="note",
+          # Loose old paint comes off by hand and is a line: daibau
+          # "Entfernen des Altanstrichs" 1.90-5 EUR/m² = 0.03-0.07 h at 73.5
+          # EUR/h (as on Holzschutz). No source prices derusting to bare
+          # metal: a note, priced after a visit.
+          Q("ml_zustand", "Zustand", "choice", affects="variant",
             options=[("leicht", "Leichter Flugrost, Altlack fest"),
                      ("stark", "Stark verrostet oder Lack blättert")],
-            default="leicht", note_if={"stark": "metall_rost"}),
+            default="leicht", note_if={"stark": "metall_rost"},
+            adds={"stark": ["altlack_entfernen"]}),
       ],
       operations=[
           Op("abdecken", "Umgebung abdecken und abkleben", "m2", (0.02, 0.04)),
+          Op("altlack_entfernen", "Losen Altlack und Rost abstoßen", "m2", (0.03, 0.07)),
           Op("entrosten", "Entrosten und anschleifen", "m2", (0.06, 0.12)),
           Op("grundierung", "Rostschutzgrundierung", "m2", (0.04, 0.08),
              material_per_unit=(3.00, 5.00), waste_factor=0.10),
@@ -430,7 +453,8 @@ NEW_JOBS = [
             material_uplift_ops={"putz_beton": ["mat"]}),
           replace(Q_GERUEST, affects="variant", default="nicht_noetig",
                   note_if={"noetig": "geruest_enthalten",
-                           "bauseits": "geruest_nicht_enthalten"},
+                           "bauseits": "geruest_nicht_enthalten",
+                           "nicht_noetig": "leiter_grenze"},
                   adds={"noetig": list(GERUEST_OP_KEYS)}),
           Q("geruest_flaeche", "Gerüstfläche", "number", unit="m2", affects="variant",
             default=60, help_de="Nur wenn ein Gerüst benötigt wird: Länge × Höhe "
@@ -511,6 +535,7 @@ def apply_forms(jobs) -> None:
     j = _job(by_key, "maler.fassade_reinigen")
     j.operations = list(j.operations) + geruest_ops(optional=True)
     j.guided_form = [replace(q, affects="variant",
+                             note_if={**q.note_if, "nicht_noetig": "leiter_grenze"},
                              drops={"bauseits": list(GERUEST_OP_KEYS),
                                     "nicht_noetig": list(GERUEST_OP_KEYS)})
                      if q.key == "geruest" else q for q in j.guided_form]
@@ -598,9 +623,9 @@ def apply_priced(jobs) -> None:
     q = _q(j, "untergrund_aussen")
     q.material_uplift_ops = {a: ["abdecken", "fassadenfarbe"] for a in q.material_uplift}
     j = _job(by_key, "maler.fassade_reinigen")
-    for qk in ("verschmutzung", "impraegnierung"):
-        q = _q(j, qk)
-        q.material_uplift_ops = {a: ["abdecken", "mat"] for a in q.material_uplift}
+    # Dirt scales the cleaner, not the film over the windows.
+    q = _q(j, "verschmutzung")
+    q.material_uplift_ops = {a: ["mat"] for a in q.material_uplift}
     j = _job(by_key, "maler.wdvs")
     for qk in ("daemmstoff", "staerke"):
         q = _q(j, qk)
@@ -615,6 +640,7 @@ def apply_priced(jobs) -> None:
     q.options = list(q.options) + [TERRASSE]
     q.drops = {**q.drops, TERRASSE[0]: ["vorbereiten", "lasieren", "mat"]}
     q.adds = {**q.adds, TERRASSE[0]: ["dielen_schleifen", "oelen", "oel_mat"]}
+    q.note_if = {**q.note_if, TERRASSE[0]: "oel_intervall"}
     q.material_uplift_ops = {a: ["mat"] for a in q.material_uplift}
     q.help_de = (q.help_de + " Terrassendielen: die begehbare Fläche.").strip()
     q = _q(j, "anstriche")

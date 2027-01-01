@@ -2258,3 +2258,121 @@ def validate(jobs) -> None:
         problems.append("BUYER_QUESTIONS and PHOTO_REQUESTS cover different jobs: "
                         f"{sorted(set(BUYER_QUESTIONS) ^ set(PHOTO_REQUESTS))}")
     assert not problems, "words.py:\n  " + "\n  ".join(problems)
+
+
+# ── Maler audit (audit_maler.py) ─────────────────────────────────────────
+_AUDIT_MALER_ALIASES = {
+    "maler.regie": {"both": ["Maler Stundenlohn", "Maler stundenweise", "Regiearbeit Maler",
+                             "Kleinauftrag Maler"]},
+    "maler.kleinreparatur": {"both": ["Wasserfleck überstreichen", "Wasserfleck Decke",
+                                      "Loch in der Wand", "Dübellöcher verschließen",
+                                      "Putz abgeplatzt", "Schönheitsreparatur"]},
+    "maler.fliesen_lackieren": {"both": ["Fliesen streichen", "Fliesenlack",
+                                         "Badfliesen überstreichen"]},
+    "maler.kuechenfronten": {"both": ["Küche lackieren", "Küchenfronten streichen",
+                                      "Möbel lackieren", "Schrank lackieren"]},
+    "maler.holzdecke": {"both": ["Holzdecke weiß streichen", "Paneele streichen",
+                                 "Holzvertäfelung streichen"]},
+    "maler.haustuer_lackieren": {"both": ["Haustür streichen", "Eingangstür lackieren"],
+                                 "DE": ["Wohnungseingangstür lackieren"]},
+    "maler.treppe_lackieren": {"both": ["Treppe streichen", "Treppe lackieren",
+                                        "Holztreppe abschleifen"],
+                               "AT": ["Stiege streichen", "Holzstiege lackieren"]},
+    "maler.stuckleisten": {"both": ["Zierleisten", "Stuck anbringen", "Deckenleisten",
+                                    "Rosette montieren"]},
+    "maler.klimaplatten": {"both": ["Kalziumsilikatplatten", "Innendämmung gegen Schimmel",
+                                    "Schimmelschutzplatten"]},
+    "maler.fensterlaeden": {"both": ["Fensterläden lackieren", "Klappläden streichen",
+                                     "Holzläden streichen"]},
+}
+assert not set(_AUDIT_MALER_ALIASES) & set(ALIASES)
+ALIASES.update(_AUDIT_MALER_ALIASES)
+LABELS[("maler.treppe_lackieren", "job")] = {"AT": "Holzstiege lackieren"}
+BUYER_QUESTIONS.update({
+    "maler.regie": [
+        ("rg_stunden", "Wie viele Stunden schätzen Sie?", None),
+        ("rg_material", "Wer besorgt Farbe und Material?",
+         [("betrieb", "Der Betrieb"), ("kunde", "Ich selbst")]),
+        ("rg_hoehe", "Wie hoch ist die Arbeit?", [("bis_3", None), ("darueber", None)]),
+    ],
+    "maler.kleinreparatur": [
+        ("kr_anzahl", "Wie viele Stellen sind es?", None),
+        ("kr_art", "Was ist beschädigt?",
+         [("wasserfleck", None), ("duebelloecher", "Dübellöcher"), ("loch", None),
+          ("putz", None)]),
+        ("kr_groesse", "Wie groß ist die größte Stelle?",
+         [("klein", None), ("mittel", None), ("gross", None)]),
+        ("kr_ort", "Ist es an der Wand oder an der Decke?", [("wand", None), ("decke", None)]),
+    ],
+    "maler.fliesen_lackieren": [
+        ("fl_flaeche", Q_AREA_M2, None),
+        ("fl_bereich", "Wo sind die Fliesen?",
+         [("kueche", None), ("bad", None), ("boden", None), ("dusche", None)]),
+        ("fl_zustand", "Sitzen alle Fliesen fest?", [("fest", None), ("lose", None)]),
+    ],
+    "maler.kuechenfronten": [
+        ("kf_flaeche", "Wie viele Quadratmeter Türen und Schubladen sind es ungefähr?", None),
+        ("kf_material", "Wie ist die Oberfläche jetzt?",
+         [("lackiert", None), ("holz", None), ("folie", None)]),
+        ("kf_seiten", "Sollen auch die Innenseiten lackiert werden?",
+         [("aussen", None), ("beide", None)]),
+    ],
+    "maler.holzdecke": [
+        ("hd_flaeche", "Wie viele Quadratmeter Holz sind es ungefähr?", None),
+        ("hd_ausfuehrung", "Wie soll es aussehen?", [("deckend", None), ("lasur", None)]),
+        ("hd_oberflaeche", "Wie ist das Holz jetzt behandelt?",
+         [("lasiert", None), ("roh", None), ("gewachst", None)]),
+        ("moebel", Q_FURNITURE, O_FURNITURE),
+    ],
+    "maler.haustuer_lackieren": [
+        ("ht_anzahl", Q_COUNT_DOORS, None),
+        ("ht_tuer", "Welche Tür ist es?", [("haustuer", None), ("wohnungstuer", None)]),
+        ("ht_seiten", "Welche Seiten sollen lackiert werden?",
+         [("eine", None), ("beide", None)]),
+        ("ht_zustand", "Hält der alte Anstrich noch?", [("fest", None), ("blaettert", None)]),
+    ],
+    "maler.treppe_lackieren": [
+        ("tl_stufen", "Wie viele Stufen hat die Treppe?", None),
+        ("tl_methode", "Was soll gemacht werden?",
+         [("schleifen", None), ("deckend", None)]),
+        ("tl_form", "Welche Form hat die Treppe?", [("gerade", None), ("gewendelt", None)]),
+        ("tl_gelaender", "Wie viele Meter Geländer sollen mitlackiert werden?", None),
+    ],
+    "maler.stuckleisten": [
+        ("sl_laenge", "Wie viele Laufmeter Leisten sind es ungefähr?", None),
+        ("sl_material", "Aus welchem Material sollen die Leisten sein?",
+         [("pu", None), ("styropor", None), ("gips", None)]),
+        ("sl_streichen", "Sollen die Leisten auch gestrichen werden?", None),
+    ],
+    "maler.klimaplatten": [
+        ("kp_flaeche", Q_WALL_M2, None),
+        ("kp_untergrund", "Was ist jetzt auf der Wand?",
+         [("putz", None), ("tapete", None), ("gips", None)]),
+        ("kp_schimmel", "Ist Schimmel an der Wand?", None),
+    ],
+    "maler.fensterlaeden": [
+        ("fd_anzahl", "Wie viele Flügel sind es? Bitte jeden einzeln zählen.", None),
+        ("fd_bauart", "Wie sehen die Läden aus?", [("glatt", None), ("lamellen", None)]),
+        ("fd_zustand", "Hält der alte Anstrich noch?", [("fest", None), ("blaettert", None)]),
+    ],
+})
+PHOTO_REQUESTS.update({
+    "maler.regie": [P_ROOM, P_DAMAGE],
+    "maler.kleinreparatur": [P_DAMAGE, "Die ganze Wand oder Decke mit der Stelle"],
+    "maler.fliesen_lackieren": ["Die ganze Fläche", P_SURFACE],
+    "maler.kuechenfronten": ["Die Küche oder das Möbel im Ganzen", "Eine Front aus der Nähe"],
+    "maler.holzdecke": [P_ROOM, P_WOOD],
+    "maler.haustuer_lackieren": ["Jede Tür ganz, von beiden Seiten", P_SURFACE],
+    "maler.treppe_lackieren": ["Die Treppe von unten und von oben", P_WOOD],
+    "maler.stuckleisten": [P_ROOM, "Eine Ecke zwischen Wand und Decke"],
+    "maler.klimaplatten": [P_ROOM, "Die Außenwand mit Fenster und Ecken"],
+    "maler.fensterlaeden": [P_FACADE, "Einen Fensterladen aus der Nähe"],
+})
+# The quantity has its own question on these jobs now.
+for _k, _q in (("maler.decke", "deckenflaeche"), ("maler.spachteln_q3", "wandflaeche"),
+               ("maler.spachteln_q4", "wandflaeche"), ("maler.tapete_entfernen", "wandflaeche"),
+               ("maler.tapezieren", "wandflaeche"), ("maler.designtapete", "wandflaeche"),
+               ("maler.strukturputz", "wandflaeche")):
+    BUYER_QUESTIONS[_k] = [((_q if row[0] == "qty" else row[0]), *row[1:])
+                           for row in BUYER_QUESTIONS[_k]]
+# ── end Maler audit ──

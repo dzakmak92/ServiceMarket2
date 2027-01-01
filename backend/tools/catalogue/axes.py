@@ -280,14 +280,19 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     # can answer; the Gerüst itself is asked by `geruest`.
     "maler.fassade":               ("umfeld", "none"),
     "maler.fassade_reinigen":      ("umfeld", "hoehe"),
-    "maler.wdvs":                  ("umfeld", "hoehe"),
+    # The scaffold is a priced line there too, and the storeys are a question
+    # of the job: "Nur über Gerüst erreichbar" charged it a second time.
+    "maler.wdvs":                  ("umfeld", "none"),
     "maler.holzfenster_streichen": ("umfeld", "hoehe"),
+    "maler.fensterlaeden":         ("umfeld", "hoehe"),
+    "maler.regie":                 ("none", "gebaeude"),
     # "Holzfassade oder Zaun lasieren" — a fence has no storeys and is not
     # broom-clean. It is reached from the ground, which is what `hoehe` says.
     "maler.holzschutz":            ("umfeld", "hoehe"),
     # Wave E P06-data-maler-geruest: outside work reached from the ground, a ladder or a lift.
     "maler.metall_lackieren":      ("umfeld", "hoehe"),
-    "maler.dachuntersicht":        ("umfeld", "hoehe"),
+    # Its Gerüst answer prices the scaffold, so the access axis is not asked.
+    "maler.dachuntersicht":        ("umfeld", "none"),
 
     # ── Fliesen: one of them is outdoors on the ground ──
     "fliesen.terrasse":            ("flaeche", "grundstueck"),
@@ -409,6 +414,8 @@ JOB_AXES.update({
 # condition uplift in the price, so there is nothing to fold into their hours
 # (`fold_none_axis_uplift` below). Wave D, Heizung und Klima.
 FITTED_WITHOUT_HIDDEN_UPLIFT = {
+    # Maler audit: an hour ordered is an hour billed, as on montage.stunde.
+    "maler.regie",
     "klima.split_montage", "klima.wartung", "heizung.notdienst_ausfall",
     "heizung.entlueften_check", "heizung.thermostatventile",
     "heizung.hydraulischer_abgleich", "boiler.entkalken",

@@ -42,6 +42,10 @@ ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKT
             + newbuild.NEW_JOBS
             # Wave E P06-data-maler-geruest: Treppenhaus, Metall, Dachuntersicht, Mikrozement.
             + maler_gold.NEW_JOBS)
+# Maler audit: ten new jobs (audit_maler.py), priced with the rest.
+import audit_maler  # noqa: E402
+audit_maler.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_maler.JOBS
 # Wave E P07-data-boden-fliesen: new floor jobs (boden_gold.py).
 import boden_gold  # noqa: E402
 ALL_JOBS = ALL_JOBS + boden_gold.NEW_JOBS

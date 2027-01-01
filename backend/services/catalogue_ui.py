@@ -1099,6 +1099,49 @@ SECTION_SUBS.update({
         "es": "Cimentación y montaje"},
 })
 
+# ── Maler audit (tools/catalogue/audit_maler.py) ─────────────────────────
+# Ten new jobs. Doors, stairs and furniture would put nine under "Lackieren",
+# so the joinery gets a group of its own; the hour and the small repair open
+# the page, because they are what a caller asks for first.
+def _audit_maler_sections() -> None:
+    have = {k: list(jobs) for k, _t, jobs in SECTIONS["maler"]}
+    title = {k: t for k, t, _jobs in SECTIONS["maler"]}
+    have["streichen"].append("maler.holzdecke")
+    have["wandbelag"].append("maler.stuckleisten")
+    have["lackieren"] += ["maler.fliesen_lackieren", "maler.kuechenfronten"]
+    have["sanieren"].append("maler.klimaplatten")
+    have["fassade"].append("maler.fensterlaeden")
+    have["klein"] = ["maler.kleinreparatur", "maler.regie"]
+    have["tueren"] = ["maler.haustuer_lackieren", "maler.tuer_lackieren",
+                      "maler.treppe_lackieren"]
+    have["lackieren"].remove("maler.tuer_lackieren")
+    title["klein"] = "Kleinauftrag und Regie"
+    title["tueren"] = "Türen und Treppen"
+    order = ["klein", "vorbereiten", "streichen", "wandbelag", "tueren", "lackieren",
+             "sanieren", "fassade"]
+    SECTIONS["maler"] = [(k, title[k], have[k]) for k in order]
+    ZONES["maler"] = [(k, t, order[:-1] if k == "innen" else secs)
+                      for k, t, secs in ZONES["maler"]]
+
+
+_audit_maler_sections()
+SECTION_LABELS.update({
+    "maler.klein": {"en": "Small jobs and hourly work", "tr": "Küçük işler ve saatlik çalışma",
+                    "es": "Trabajos pequeños y por horas"},
+    "maler.tueren": {"en": "Doors and stairs", "tr": "Kapılar ve merdivenler",
+                     "es": "Puertas y escaleras"},
+})
+SECTION_SUBS.update({
+    "maler.klein": {"de": "Flecken, Löcher, Arbeit nach Stunden",
+                    "en": "Stains, holes, work by the hour",
+                    "tr": "Lekeler, delikler, saatlik iş",
+                    "es": "Manchas, agujeros, trabajo por horas"},
+    "maler.tueren": {"de": "Haustür, Zimmertüren, Holztreppe",
+                     "en": "Entrance door, interior doors, wooden stairs",
+                     "tr": "Dış kapı, iç kapılar, ahşap merdiven",
+                     "es": "Puerta de entrada, puertas interiores, escalera de madera"},
+})
+
 # ── Wave E P14-data-service ─────────────────────────────────────────────
 # Four new Reinigung templates would put nine in "Innen". The textiles and
 # the pests get their own groups inside the same zone; the Hausmeister
@@ -1417,6 +1460,43 @@ FIELD_HELP_I18N: dict[str, dict[str, str]] = {
                 "tr": "Çitte bir yüzün görünen alanı sayılır (uzunluk × yükseklik).",
                 "es": "En una valla cuenta la superficie vista de una cara (largo × alto)."},
 }
+
+# Help lines of the Maler audit, by question key.
+FIELD_HELP_I18N.update({
+    "deckenflaeche": {
+        "en": "Length × width of the room. Sloping ceilings are extra.",
+        "tr": "Odanın boyu × eni. Eğimli tavanlar ayrıca sayılır.",
+        "es": "Largo × ancho de la habitación. Los techos inclinados se suman aparte."},
+    "hs_system": {
+        "en": "For façade, fence and carport. Decking is always sanded and oiled; leave “Lasur” selected there.",
+        "tr": "Cephe, çit ve araç sundurması için. Teras tahtaları her zaman zımparalanıp yağlanır; orada “Lasur” seçili kalsın.",
+        "es": "Para fachada, valla y cochera. La tarima siempre se lija y aceita; deje allí «Lasur»."},
+    "kr_ganze_flaeche": {
+        "en": "0 means: only the spot is painted.",
+        "tr": "0: yalnızca hasarlı yer boyanır.",
+        "es": "0 significa: solo se pinta la zona."},
+    "kf_flaeche": {
+        "en": "Doors, drawers and panels together. A kitchen usually has 6 to 8 m².",
+        "tr": "Kapak, çekmece ve panellerin toplamı. Bir mutfakta genelde 6-8 m² olur.",
+        "es": "Puertas, cajones y paneles juntos. Una cocina suele tener de 6 a 8 m²."},
+    "kf_griffe": {
+        "en": "Fitting only. The customer supplies the handles.",
+        "tr": "Yalnızca montaj. Kulpları müşteri sağlar.",
+        "es": "Solo el montaje. Los tiradores los aporta el cliente."},
+    "hd_flaeche": {
+        "en": "Length × width. Sloping ceilings and wall panelling count too.",
+        "tr": "Boy × en. Eğimli tavan ve duvar lambrisi de dahildir.",
+        "es": "Largo × ancho. Cuentan también techos inclinados y paneles de pared."},
+    "sl_laenge": {
+        "en": "Room perimeter: 2 × (length + width).",
+        "tr": "Oda çevresi: 2 × (boy + en).",
+        "es": "Perímetro de la habitación: 2 × (largo + ancho)."},
+    "fd_anzahl": {
+        "en": "Count each leaf: a window usually has two.",
+        "tr": "Her kanadı ayrı sayın: bir pencerede genelde iki kanat olur.",
+        "es": "Cuente cada hoja: una ventana suele tener dos."},
+})
+
 
 # What `affects` means, in words. The estimator already classifies every
 # answer this way; the screen has never said so, which is why a form with two

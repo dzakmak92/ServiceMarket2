@@ -271,7 +271,10 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "fassade_risse_enthalten",
           # Wave E P12: the Statiker is a priced flat-fee line on the
           # load-bearing opening (note_claims checks the line).
-          "statik_enthalten"}
+          "statik_enthalten",
+          # Maler audit: printed only for the answers that add the sanding of
+          # greyed wood and the damp barrier; note_claims checks both lines.
+          "holz_vorbereitung", "boden_feuchte"}
 # This list only covers the plainest wording. The full check — every scope
 # note against the priced lines, in every answer state — is
 # tools/catalogue/note_claims.py, run by the export and by

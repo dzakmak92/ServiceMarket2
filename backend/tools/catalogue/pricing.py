@@ -166,7 +166,12 @@ PRICING: dict[str, dict] = {
         uplift={"putz_kreidend": (0.15, 0.30), "wdvs_bestand": (0.05, 0.12),
                 "sichtbeton": (0.10, 0.25)},
         material={"putz_kreidend": (0.15, 0.30), "sichtbeton": (0.10, 0.20)}),
+    # Its own line (`impraegnieren`), not the percentage of the bare entry.
+    "maler.fassade_reinigen/impraegnierung": {},
     "maler.fassade/hoehe": _u(uplift={"bis_4": (0.08, 0.15), "ueber_4": (0.18, 0.32)}),
+    # The same storeys on the insulated façade, in place of the access axis
+    # that charged "Nur über Gerüst" on top of the priced scaffold.
+    "maler.wdvs/hoehe": _u(uplift={"bis_4": (0.08, 0.15), "ueber_4": (0.18, 0.32)}),
     # Wave C (mal-10): dust needs no biocide, so "Staub" drops that step and
     # most of the material instead of a blanket labour discount.
     "maler.fassade_reinigen/verschmutzung": _u(
@@ -179,7 +184,6 @@ PRICING: dict[str, dict] = {
     "untergrund_boden": _u(
         uplift={"beton_neu": (-0.10, -0.05), "estrich": (0.00, 0.08),
                 "beschichtet": (0.35, 0.70)}),
-    "feuchte": _u(uplift={"True": (0.15, 0.30)}, material={"True": (0.25, 0.50)}),
     # Default is True — the catalogue prices the containment case. Below the
     # threshold there is no Abschottung. Wave C (mal-07): the answer is now
     # derived from the area (`derive`), and "no" drops the step it means
@@ -895,12 +899,6 @@ PRICING: dict[str, dict] = {
                     material={"einmal": (-0.40, -0.30)}),
     "maler.fassade_reinigen/verfahren": _u(
         uplift={"hochdruck": (-0.10, -0.05), "heisswasser": (0.25, 0.50)}),
-    # Wave C (mal-10): default no. Yes adds the old application hours
-    # (0.03-0.055 h/m², about +18-32 % of the base labour) and 1.5-3 EUR/m² of
-    # product, which lands at 4-8 EUR/m² all-in (REPORT 4.2; aroundhome
-    # 04.08.2026: impregnation 5-20 EUR/m² extra).
-    "maler.fassade_reinigen/impraegnierung": _u(
-        uplift={"True": (0.18, 0.32)}, material={"True": (1.00, 2.00)}),
     "demontage": _u(uplift={"True": (0.30, 0.60)}),
     "maler.risse_sanieren/breite": _u(
         uplift={"bis_3": (0.25, 0.50), "ueber_3": (0.60, 1.20)},

@@ -2150,6 +2150,7 @@
     "maler.bodenbeschichtung",
     "maler.fassade",
     "maler.holzfenster_streichen",
+    "maler.klimaplatten",
     "maler.risse_sanieren",
     "maler.schimmel_putz",
     "maler.schimmelsanierung",
@@ -3303,7 +3304,161 @@
     },
     "geruest_enthalten": {
       "severity": "medium",
-      "de": "Das Fassadengerüst ist im Preis enthalten: An- und Abtransport, Auf- und Abbau und vier Wochen Standzeit."
+      "de": "Das Fassadengerüst ist im Preis enthalten: An- und Abtransport, Auf- und Abbau und die Standzeit laut Position „Gerüstmiete“."
+    },
+    "leiter_grenze": {
+      "severity": "high",
+      "de": "Dieses Angebot rechnet ohne Gerüst. Sind Flächen von der Leiter nicht sicher erreichbar, etwa ab dem dritten Geschoss, ist ein Gerüst nötig; es wird dann gesondert angeboten.",
+      "target_job_key": "geruest.standard"
+    },
+    "moebel_verruecken": {
+      "severity": "low",
+      "de": "Verrücken und Abdecken der Möbel im Raum ist im Preis berücksichtigt. Kleinteile und Wertsachen räumt der Auftraggeber vorher weg.",
+      "buyer_de": "Möbel verrücken und abdecken ist im Preis. Kleinteile und Wertsachen räumen Sie bitte vorher weg.",
+      "buyer_kind": "inkl"
+    },
+    "anstrich_nach_spachteln": {
+      "severity": "medium",
+      "de": "Der Anstrich nach dem Spachteln ist nicht enthalten und wird gesondert angeboten.",
+      "target_job_key": "maler.innenanstrich",
+      "buyer_de": "Das Streichen nach dem Spachteln ist nicht im Preis.",
+      "buyer_kind": "exkl"
+    },
+    "fenster_abkleben": {
+      "severity": "low",
+      "de": "Beschläge, Glas und Dichtungen werden abgeklebt, nicht demontiert."
+    },
+    "setzriss_ursache": {
+      "severity": "high",
+      "de": "Die Ursache eines durchgehenden Risses ist vor der Sanierung fachlich zu klären. Diese Klärung ist nicht enthalten; arbeitet der Bauteil weiter, kann der Riss wiederkommen.",
+      "de_country": {
+        "DE": "Die Ursache eines durchgehenden Risses ist vor der Sanierung fachlich zu klären. Diese Klärung ist nicht enthalten; arbeitet das Bauteil weiter, kann der Riss wiederkommen."
+      }
+    },
+    "holz_vorbereitung": {
+      "severity": "medium",
+      "de": "Reinigen und Anschleifen des vergrauten Holzes ist enthalten. Morsche Teile werden nicht ersetzt; ihr Austausch wird gesondert angeboten."
+    },
+    "lasur_intervall": {
+      "severity": "low",
+      "de": "Anstriche auf Holz im Freien müssen regelmäßig erneuert werden: Dünnschichtlasur etwa alle 2 bis 4 Jahre, Dickschichtlasur etwa alle 4 bis 6 Jahre, je nach Ausrichtung."
+    },
+    "oel_intervall": {
+      "severity": "low",
+      "de": "Geölte Terrassendielen im Freien brauchen etwa alle 1 bis 2 Jahre eine neue Ölschicht."
+    },
+    "boden_trocken": {
+      "severity": "medium",
+      "de": "Angebot gilt für einen trockenen, festen Boden. Große Ausbrüche und breite Risse werden gesondert angeboten."
+    },
+    "boden_feuchte": {
+      "severity": "high",
+      "de": "Die Feuchtigkeitssperre ist enthalten. Sie hält Feuchte unter der Beschichtung zurück, beseitigt aber nicht die Ursache; diese ist gesondert zu klären."
+    },
+    "regie_material": {
+      "severity": "medium",
+      "de": "Farbe und Material werden nach tatsächlichem Verbrauch zusätzlich abgerechnet."
+    },
+    "farbe_beigestellt": {
+      "severity": "low",
+      "de": "Farbe und Material stellt der Auftraggeber. Für Eignung und Menge beigestellter Ware wird nicht gehaftet."
+    },
+    "ansatz_sichtbar": {
+      "severity": "medium",
+      "de": "Wird nur die Stelle gestrichen, kann sie sich je nach Alter der Farbe und Lichteinfall leicht abzeichnen. Ein gleichmäßiges Bild gibt nur der Anstrich der ganzen Fläche."
+    },
+    "wasser_ursache_offen": {
+      "severity": "critical",
+      "de": "Die Wasserursache muss vor Beginn behoben und die Stelle trocken sein. Leckortung und Trocknung sind nicht enthalten; sonst kommt der Fleck wieder."
+    },
+    "farbton_unbekannt": {
+      "severity": "medium",
+      "de": "Der vorhandene Farbton wird nach Augenmaß oder Messung nachgestellt. Eine leichte Abweichung ist möglich."
+    },
+    "versicherung_maler": {
+      "severity": "low",
+      "de": "Die Schadstellen werden vor Beginn und nach Abschluss fotografiert. Die Zusage der Versicherung holt der Auftraggeber vorher ein."
+    },
+    "fliesenlack_aushaerten": {
+      "severity": "medium",
+      "de": "Fliesenlack härtet über mehrere Tage aus. Bis zur Freigabe laut Herstellerangabe bleiben die Flächen trocken und unbelastet."
+    },
+    "fliesenlack_belastung": {
+      "severity": "high",
+      "de": "Auf Böden und in der Dusche nutzt sich lackierte Fliese schneller ab als glasierte. Kratzer und Ablösungen durch Nutzung oder stehendes Wasser sind dort auf Dauer nicht zu vermeiden."
+    },
+    "fliesen_lose": {
+      "severity": "high",
+      "de": "Lose oder gerissene Fliesen müssen vor dem Lackieren befestigt oder ersetzt werden. Das ist nicht enthalten und wird gesondert angeboten."
+    },
+    "miete_zustimmung": {
+      "severity": "medium",
+      "de": "In einer Mietwohnung holt der Auftraggeber die Zustimmung des Vermieters vor Beginn ein."
+    },
+    "lack_aushaerten": {
+      "severity": "medium",
+      "de": "Der Lack ist nach dem Trocknen benutzbar, aber erst nach einigen Wochen voll belastbar. Bis dahin nur feucht und ohne Scheuermittel reinigen."
+    },
+    "lack_haftprobe": {
+      "severity": "high",
+      "de": "Auf dieser Oberfläche haftet Lack nicht von selbst. Vor Beginn wird eine Probefläche angelegt; haftet sie nicht, wird die Ausführung neu besprochen."
+    },
+    "holz_inhaltsstoffe": {
+      "severity": "medium",
+      "de": "Holz kann Harz und Farbstoffe abgeben. Der Isoliergrund hält sie zurück; an Ästen kann trotzdem eine leichte Verfärbung durchkommen."
+    },
+    "tuer_offen": {
+      "severity": "medium",
+      "de": "Die Tür muss während Anstrich und Trocknung mehrere Stunden offen stehen. Der Auftraggeber sorgt für die Aufsicht."
+    },
+    "brandschutztuer_lack": {
+      "severity": "high",
+      "de": "Eine Brandschutztür darf nur nach Angabe des Herstellers beschichtet werden. Die Angaben zur Tür (Typenschild) legt der Auftraggeber vor Beginn vor."
+    },
+    "treppe_gesperrt": {
+      "severity": "medium",
+      "de": "Die Treppe ist während Anstrich und Trocknung nicht begehbar. Auf Wunsch wird jede zweite Stufe lackiert; der Zusatzaufwand wird gesondert angeboten."
+    },
+    "stuck_gips_besichtigung": {
+      "severity": "medium",
+      "de": "Gipsleisten sind schwer und werden angesetzt oder gedübelt. Der Preis gilt vorbehaltlich einer Besichtigung der Decke."
+    },
+    "led_elektriker": {
+      "severity": "medium",
+      "de": "LED-Bänder, Netzteil und Anschluss sind nicht enthalten. Den Anschluss macht eine Elektrofachkraft."
+    },
+    "leisten_beigestellt": {
+      "severity": "low",
+      "de": "Die Leisten stellt der Auftraggeber. Etwa 10 % Verschnitt sind einzuplanen; für Menge und Maßhaltigkeit wird nicht gehaftet."
+    },
+    "klimaplatten_anstrich": {
+      "severity": "high",
+      "de": "Auf Klimaplatten gehört nur diffusionsoffene Farbe wie Silikat- oder Kalkfarbe. Dispersionsfarbe, Tapete und dicht gestellte Möbel heben die Wirkung auf."
+    },
+    "klimaplatten_waermeschutz": {
+      "severity": "medium",
+      "de": "Der Nachweis des Wärme- und Feuchteschutzes für die Außenwand ist nicht enthalten."
+    },
+    "gipsputz_klimaplatten": {
+      "severity": "high",
+      "de": "Gipsputz ist für den mineralischen Kleber nicht immer geeignet. Ob er grundiert oder entfernt werden muss, zeigt die Besichtigung; die Mehrarbeit wird gesondert angeboten."
+    },
+    "schimmel_vorher": {
+      "severity": "high",
+      "de": "Der Schimmel muss entfernt sein, bevor Platten an die Wand kommen. Die Schimmelsanierung ist nicht enthalten und wird gesondert angeboten.",
+      "target_job_key": "maler.schimmelsanierung"
+    },
+    "klimaplatten_ursache": {
+      "severity": "critical",
+      "de": "Klimaplatten helfen gegen Kondenswasser, nicht gegen Wasser aus Leitungen, Dach oder Erdreich. Die Ursache der Feuchte ist vor Beginn zu klären; die Klärung ist nicht enthalten."
+    },
+    "holz_morsch": {
+      "severity": "medium",
+      "de": "Morsche Teile werden nicht ersetzt; ihr Austausch wird gesondert angeboten."
+    },
+    "laeden_montiert": {
+      "severity": "medium",
+      "de": "Fensterläden, die hängen bleiben, werden nur an den zugänglichen Flächen gestrichen. Die Flächen hinter Bändern und Wandhaltern bleiben unbehandelt."
     },
     "silikat_untergrund": {
       "severity": "medium",
@@ -3331,7 +3486,7 @@
     },
     "metall_rost": {
       "severity": "medium",
-      "de": "Bei starkem Rost oder abblätterndem Altlack ist eine Entrostung bis auf das blanke Metall nötig. Sie ist nicht enthalten und wird nach Besichtigung angeboten."
+      "de": "Loser Altlack und loser Rost werden entfernt. Eine Entrostung bis auf das blanke Metall, etwa durch Strahlen, ist nicht enthalten und wird nach Besichtigung angeboten."
     },
     "mikrozement_fliesen": {
       "severity": "medium",
@@ -3738,11 +3893,11 @@
           "country": "AT"
         },
         {
-          "url": "https://www.energiesparhaus.at/forum/84053",
-          "figure": "Ausmalen inkl. Grundierung, 2 Anstriche, Abdecken 4,20 (Neubau)",
+          "url": "https://www.hausbau-magazin.at/malerkosten-oesterreich/",
+          "figure": "Wände ausmalen 8-16",
           "unit": "m²",
-          "as_of": "2025-10",
-          "vat": "net",
+          "as_of": "2026-03-21",
+          "vat": "unknown",
           "country": "AT"
         },
         {
@@ -4031,8 +4186,9 @@
           "affects": "note",
           "default": "leer",
           "note_if": {
-            "voll": "moebel_bauseits",
-            "teilweise": "moebel_bauseits"
+            "leer": "moebel_bauseits",
+            "voll": "moebel_verruecken",
+            "teilweise": "moebel_verruecken"
           },
           "help_de": "",
           "uplift": {
@@ -4160,6 +4316,17 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "latex": {
+              "farbe": "Latexfarbe, abwaschbar"
+            },
+            "silikat": {
+              "farbe": "Silikatfarbe, mineralisch"
+            },
+            "premium": {
+              "farbe": "Premium- oder Designfarbe"
+            }
+          },
           "material_uplift_ops": {
             "latex": [
               "farbe"
@@ -4255,7 +4422,6 @@
         }
       ],
       "note_keys": [
-        "moebel_bauseits",
         "trocknung_nutzung"
       ],
       "site_visit_required": false,
@@ -4483,6 +4649,14 @@
           "country": "AT"
         },
         {
+          "url": "https://www.hausbau-magazin.at/malerkosten-oesterreich/",
+          "figure": "Decke 10-20",
+          "unit": "m²",
+          "as_of": "2026-03-21",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
           "url": "https://www.aroundhome.de/maler/innenanstrich/kosten/",
           "figure": "Decken 10-20",
           "unit": "m²",
@@ -4532,6 +4706,21 @@
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
+        {
+          "key": "deckenflaeche",
+          "label_de": "Deckenfläche",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 26,
+          "note_if": {},
+          "help_de": "Länge × Breite des Raums. Dachschrägen zählen extra dazu.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
         {
           "key": "untergrund",
           "label_de": "Untergrund",
@@ -4699,8 +4888,9 @@
           "affects": "note",
           "default": "leer",
           "note_if": {
-            "voll": "moebel_bauseits",
-            "teilweise": "moebel_bauseits"
+            "leer": "moebel_bauseits",
+            "voll": "moebel_verruecken",
+            "teilweise": "moebel_verruecken"
           },
           "help_de": "",
           "uplift": {
@@ -4828,6 +5018,17 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "latex": {
+              "farbe": "Latexfarbe, abwaschbar"
+            },
+            "silikat": {
+              "farbe": "Silikatfarbe, mineralisch"
+            },
+            "premium": {
+              "farbe": "Premium- oder Designfarbe"
+            }
+          },
           "material_uplift_ops": {
             "latex": [
               "farbe"
@@ -5028,8 +5229,8 @@
       ],
       "buyer_questions": [
         {
-          "key": "qty",
-          "maps_to": "qty",
+          "key": "deckenflaeche",
+          "maps_to": "deckenflaeche",
           "label_de": "Wie viele Quadratmeter Decke sind es ungefähr?",
           "type": "number",
           "unit": "m2"
@@ -5119,6 +5320,14 @@
         {
           "url": "https://www.daibau.at/baukostenrechner/maler",
           "figure": "Wohnung ausmalen (Wände 2x) 17-25 je m² Wohnfläche",
+          "unit": "m²",
+          "as_of": "2026-06-08",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.daibau.at/baukostenrechner/maler",
+          "figure": "Wände und Decken 7-14 je m² gestrichener Fläche",
           "unit": "m²",
           "as_of": "2026-06-08",
           "vat": "unknown",
@@ -5413,8 +5622,9 @@
           "affects": "note",
           "default": "leer",
           "note_if": {
-            "voll": "moebel_bauseits",
-            "teilweise": "moebel_bauseits"
+            "leer": "moebel_bauseits",
+            "voll": "moebel_verruecken",
+            "teilweise": "moebel_verruecken"
           },
           "help_de": "",
           "uplift": {
@@ -5567,6 +5777,17 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "latex": {
+              "farbe": "Latexfarbe, abwaschbar"
+            },
+            "silikat": {
+              "farbe": "Silikatfarbe, mineralisch"
+            },
+            "premium": {
+              "farbe": "Premium- oder Designfarbe"
+            }
+          },
           "material_uplift_ops": {
             "latex": [
               "farbe"
@@ -5720,7 +5941,6 @@
         }
       ],
       "note_keys": [
-        "moebel_bauseits",
         "trocknung_nutzung",
         "musteranstrich"
       ],
@@ -6039,11 +6259,11 @@
           "country": "AT"
         },
         {
-          "url": "https://www.energiesparhaus.at/forum/84053",
-          "figure": "Q3 Spachteln und Schleifen 18,70",
+          "url": "https://www.hausbau-magazin.at/malerkosten-oesterreich/",
+          "figure": "Spachteln 10-20",
           "unit": "m²",
-          "as_of": "2025-10",
-          "vat": "net",
+          "as_of": "2026-03-21",
+          "vat": "unknown",
           "country": "AT"
         },
         {
@@ -6105,6 +6325,21 @@
       "vat_treatment_de": null,
       "guided_form": [
         {
+          "key": "wandflaeche",
+          "label_de": "Wandfläche (nicht Bodenfläche)",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 57.5,
+          "note_if": {},
+          "help_de": "Wandfläche, nicht Bodenfläche: Raumumfang × Raumhöhe. Wie Fenster und Türen gezählt werden, regeln DIN 18363 (DE) bzw. ÖNORM B 2230-1 (AT) oder Ihr Vertrag.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
           "key": "untergrund",
           "label_de": "Untergrund",
           "type": "choice",
@@ -6135,7 +6370,10 @@
           "default": "putz_gestrichen",
           "note_if": {
             "altbau_leimfarbe": "leimfarbe_altanstrich",
-            "schadhaft": "untergrund_ausbessern"
+            "schadhaft": "untergrund_ausbessern",
+            "gipskarton_neu": "untergrund_tragfaehig",
+            "putz_gestrichen": "untergrund_tragfaehig",
+            "raufaser": "untergrund_tragfaehig"
           },
           "help_de": "Was schon an der Wand ist, entscheidet über den Aufwand davor.",
           "uplift": {
@@ -6195,8 +6433,9 @@
           "affects": "note",
           "default": "leer",
           "note_if": {
-            "voll": "moebel_bauseits",
-            "teilweise": "moebel_bauseits"
+            "leer": "moebel_bauseits",
+            "voll": "moebel_verruecken",
+            "teilweise": "moebel_verruecken"
           },
           "help_de": "",
           "uplift": {
@@ -6260,8 +6499,8 @@
         }
       ],
       "note_keys": [
-        "untergrund_tragfaehig",
-        "staub"
+        "staub",
+        "anstrich_nach_spachteln"
       ],
       "site_visit_required": false,
       "operations": [
@@ -6391,8 +6630,8 @@
       ],
       "buyer_questions": [
         {
-          "key": "qty",
-          "maps_to": "qty",
+          "key": "wandflaeche",
+          "maps_to": "wandflaeche",
           "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
           "type": "number",
           "unit": "m2"
@@ -6527,6 +6766,21 @@
       "vat_treatment_de": null,
       "guided_form": [
         {
+          "key": "wandflaeche",
+          "label_de": "Wandfläche (nicht Bodenfläche)",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 45,
+          "note_if": {},
+          "help_de": "Wandfläche, nicht Bodenfläche: Raumumfang × Raumhöhe. Wie Fenster und Türen gezählt werden, regeln DIN 18363 (DE) bzw. ÖNORM B 2230-1 (AT) oder Ihr Vertrag.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
           "key": "untergrund",
           "label_de": "Untergrund",
           "type": "choice",
@@ -6557,7 +6811,10 @@
           "default": "putz_gestrichen",
           "note_if": {
             "altbau_leimfarbe": "leimfarbe_altanstrich",
-            "schadhaft": "untergrund_ausbessern"
+            "schadhaft": "untergrund_ausbessern",
+            "gipskarton_neu": "untergrund_tragfaehig",
+            "putz_gestrichen": "untergrund_tragfaehig",
+            "raufaser": "untergrund_tragfaehig"
           },
           "help_de": "Was schon an der Wand ist, entscheidet über den Aufwand davor.",
           "uplift": {
@@ -6617,8 +6874,9 @@
           "affects": "note",
           "default": "leer",
           "note_if": {
-            "voll": "moebel_bauseits",
-            "teilweise": "moebel_bauseits"
+            "leer": "moebel_bauseits",
+            "voll": "moebel_verruecken",
+            "teilweise": "moebel_verruecken"
           },
           "help_de": "",
           "uplift": {
@@ -6682,9 +6940,9 @@
         }
       ],
       "note_keys": [
-        "untergrund_tragfaehig",
         "staub",
-        "trocknung_nutzung"
+        "trocknung_nutzung",
+        "anstrich_nach_spachteln"
       ],
       "site_visit_required": false,
       "operations": [
@@ -6860,8 +7118,8 @@
       ],
       "buyer_questions": [
         {
-          "key": "qty",
-          "maps_to": "qty",
+          "key": "wandflaeche",
+          "maps_to": "wandflaeche",
           "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
           "type": "number",
           "unit": "m2"
@@ -7004,6 +7262,21 @@
       "vat_treatment_de": null,
       "guided_form": [
         {
+          "key": "wandflaeche",
+          "label_de": "Wandfläche (nicht Bodenfläche)",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 45,
+          "note_if": {},
+          "help_de": "Wandfläche, nicht Bodenfläche: Raumumfang × Raumhöhe. Wie Fenster und Türen gezählt werden, regeln DIN 18363 (DE) bzw. ÖNORM B 2230-1 (AT) oder Ihr Vertrag.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
           "key": "tapetenart",
           "label_de": "Art der Tapete",
           "type": "choice",
@@ -7112,8 +7385,9 @@
           "affects": "note",
           "default": "leer",
           "note_if": {
-            "voll": "moebel_bauseits",
-            "teilweise": "moebel_bauseits"
+            "leer": "moebel_bauseits",
+            "voll": "moebel_verruecken",
+            "teilweise": "moebel_verruecken"
           },
           "help_de": "",
           "uplift": {
@@ -7199,8 +7473,8 @@
       ],
       "buyer_questions": [
         {
-          "key": "qty",
-          "maps_to": "qty",
+          "key": "wandflaeche",
+          "maps_to": "wandflaeche",
           "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
           "type": "number",
           "unit": "m2"
@@ -7305,6 +7579,14 @@
           "country": "DE"
         },
         {
+          "url": "https://www.hausbau-magazin.at/malerkosten-oesterreich/",
+          "figure": "Tapezieren 10-25",
+          "unit": "m²",
+          "as_of": "2026-03-21",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
           "url": "https://www.daibau.at/baukostenrechner/maler",
           "figure": "",
           "unit": "",
@@ -7331,11 +7613,11 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "low",
+        "AT": "medium",
         "DE": "medium"
       },
       "band_source_country": {
-        "AT": "DE",
+        "AT": "AT",
         "DE": "DE"
       },
       "band_vat": {
@@ -7343,7 +7625,7 @@
         "DE": "net"
       },
       "band_as_of": {
-        "AT": "2026-11-09",
+        "AT": "2026-03-21",
         "DE": "2026-11-09"
       },
       "group": "Maler & Tapezierer",
@@ -7354,6 +7636,21 @@
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
+        {
+          "key": "wandflaeche",
+          "label_de": "Wandfläche (nicht Bodenfläche)",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 57.5,
+          "note_if": {},
+          "help_de": "Wandfläche, nicht Bodenfläche: Raumumfang × Raumhöhe. Wie Fenster und Türen gezählt werden, regeln DIN 18363 (DE) bzw. ÖNORM B 2230-1 (AT) oder Ihr Vertrag.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
         {
           "key": "untergrund",
           "label_de": "Untergrund",
@@ -7437,8 +7734,9 @@
           "affects": "note",
           "default": "leer",
           "note_if": {
-            "voll": "moebel_bauseits",
-            "teilweise": "moebel_bauseits"
+            "leer": "moebel_bauseits",
+            "voll": "moebel_verruecken",
+            "teilweise": "moebel_verruecken"
           },
           "help_de": "",
           "uplift": {
@@ -7460,6 +7758,45 @@
               "altbau_bewohnt"
             ]
           }
+        },
+        {
+          "key": "raumhoehe",
+          "label_de": "Raumhöhe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_2_60",
+              "Bis 2,60 m"
+            ],
+            [
+              "bis_3_20",
+              "Bis 3,20 m"
+            ],
+            [
+              "ueber_3_20",
+              "Über 3,20 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_2_60",
+          "note_if": {
+            "ueber_3_20": "hoehenarbeit_sicherung"
+          },
+          "help_de": "",
+          "uplift": {
+            "bis_3_20": [
+              0.08,
+              0.15
+            ],
+            "ueber_3_20": [
+              0.18,
+              0.32
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
         },
         {
           "key": "tapete_typ",
@@ -7496,7 +7833,17 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "op_labels": {
+            "raufaser_vlies": {
+              "tapezieren": "Raufaser-Vlies ansetzen und tapezieren",
+              "mat": "Raufaser-Vlies, Kleister und Farbe"
+            },
+            "glasfaser": {
+              "tapezieren": "Glasfasertapete ansetzen und tapezieren",
+              "mat": "Glasfasertapete, Kleber und Farbe"
+            }
+          }
         }
       ],
       "note_keys": [
@@ -7606,8 +7953,8 @@
       ],
       "buyer_questions": [
         {
-          "key": "qty",
-          "maps_to": "qty",
+          "key": "wandflaeche",
+          "maps_to": "wandflaeche",
           "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
           "type": "number",
           "unit": "m2"
@@ -7749,6 +8096,21 @@
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
       "guided_form": [
+        {
+          "key": "wandflaeche",
+          "label_de": "Wandfläche (nicht Bodenfläche)",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 22.5,
+          "note_if": {},
+          "help_de": "Wandfläche, nicht Bodenfläche: Raumumfang × Raumhöhe. Wie Fenster und Türen gezählt werden, regeln DIN 18363 (DE) bzw. ÖNORM B 2230-1 (AT) oder Ihr Vertrag.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
         {
           "key": "ansatz",
           "label_de": "Musteransatz",
@@ -7909,8 +8271,9 @@
           "affects": "note",
           "default": "leer",
           "note_if": {
-            "voll": "moebel_bauseits",
-            "teilweise": "moebel_bauseits"
+            "leer": "moebel_bauseits",
+            "voll": "moebel_verruecken",
+            "teilweise": "moebel_verruecken"
           },
           "help_de": "",
           "uplift": {
@@ -7932,6 +8295,45 @@
               "altbau_bewohnt"
             ]
           }
+        },
+        {
+          "key": "raumhoehe",
+          "label_de": "Raumhöhe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_2_60",
+              "Bis 2,60 m"
+            ],
+            [
+              "bis_3_20",
+              "Bis 3,20 m"
+            ],
+            [
+              "ueber_3_20",
+              "Über 3,20 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_2_60",
+          "note_if": {
+            "ueber_3_20": "hoehenarbeit_sicherung"
+          },
+          "help_de": "",
+          "uplift": {
+            "bis_3_20": [
+              0.08,
+              0.15
+            ],
+            "ueber_3_20": [
+              0.18,
+              0.32
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
         },
         {
           "key": "tapete_typ",
@@ -8059,8 +8461,8 @@
       ],
       "buyer_questions": [
         {
-          "key": "qty",
-          "maps_to": "qty",
+          "key": "wandflaeche",
+          "maps_to": "wandflaeche",
           "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
           "type": "number",
           "unit": "m2"
@@ -8256,7 +8658,15 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "op_labels": {
+            "abblaetternd": {
+              "mat": "Grundierung, Lack und Verbrauchsmaterial"
+            },
+            "furnier_roh": {
+              "mat": "Grundierung, Lack und Verbrauchsmaterial"
+            }
+          }
         },
         {
           "key": "seiten",
@@ -8419,7 +8829,7 @@
         },
         {
           "key": "mat",
-          "label_de": "Grundierung und Lack",
+          "label_de": "Lack und Verbrauchsmaterial",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -8758,7 +9168,7 @@
         },
         {
           "key": "mat",
-          "label_de": "Grundierung und Heizkörperlack",
+          "label_de": "Heizkörperlack und Verbrauchsmaterial",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -8971,7 +9381,15 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "op_labels": {
+            "verwittert": {
+              "mat": "Grundierung, Lack und Dichtstoff"
+            },
+            "schaeden": {
+              "mat": "Grundierung, Lack und Dichtstoff"
+            }
+          }
         },
         {
           "key": "fenstertyp",
@@ -9115,7 +9533,7 @@
       "note_keys": [
         "witterung",
         "holzschutz_intervall",
-        "lack_demontage"
+        "fenster_abkleben"
       ],
       "site_visit_required": true,
       "operations": [
@@ -9190,7 +9608,7 @@
         },
         {
           "key": "mat",
-          "label_de": "Grundierung, Lack und Dichtstoff",
+          "label_de": "Lack, Dichtstoff und Verbrauchsmaterial",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -9314,10 +9732,10 @@
           "country": "AT"
         }
       ],
-      "confidence": "medium",
+      "confidence": "low",
       "confidence_by_country": {
-        "AT": "medium",
-        "DE": "medium"
+        "AT": "low",
+        "DE": "low"
       },
       "band_source_country": {
         "AT": "AT",
@@ -9338,6 +9756,13 @@
       "condition_axis": "gebaeude",
       "access_axis": "gebaeude",
       "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "maler.klimaplatten",
+          "reason_de": "Klimaplatten an der kalten Außenwand gegen neuen Schimmel.",
+          "answers_preset": {}
+        }
+      ],
       "guided_form": [
         {
           "key": "flaeche",
@@ -9440,8 +9865,9 @@
           "affects": "note",
           "default": "leer",
           "note_if": {
-            "voll": "moebel_bauseits",
-            "teilweise": "moebel_bauseits"
+            "leer": "moebel_bauseits",
+            "voll": "moebel_verruecken",
+            "teilweise": "moebel_verruecken"
           },
           "help_de": "",
           "uplift": {
@@ -9674,7 +10100,7 @@
       "sources": [
         {
           "url": "https://www.aroundhome.de/maler/was-kostet-eine-schimmelsanierung",
-          "figure": "Putz entfernen und entsorgen 80-100, Entfernung 120-160",
+          "figure": "Entfernung 120-160 (neuer Putz nicht zwingend dabei); Putz entfernen 80-100",
           "unit": "m²",
           "as_of": "2026-12-04",
           "vat": "unknown",
@@ -9689,10 +10115,10 @@
           "country": "AT"
         }
       ],
-      "confidence": "medium",
+      "confidence": "low",
       "confidence_by_country": {
-        "AT": "medium",
-        "DE": "medium"
+        "AT": "low",
+        "DE": "low"
       },
       "band_source_country": {
         "AT": "AT",
@@ -9815,8 +10241,9 @@
           "affects": "note",
           "default": "leer",
           "note_if": {
-            "voll": "moebel_bauseits",
-            "teilweise": "moebel_bauseits"
+            "leer": "moebel_bauseits",
+            "voll": "moebel_verruecken",
+            "teilweise": "moebel_verruecken"
           },
           "help_de": "",
           "uplift": {
@@ -10138,6 +10565,21 @@
       },
       "guided_form": [
         {
+          "key": "wandflaeche",
+          "label_de": "Wandfläche (nicht Bodenfläche)",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 28.5,
+          "note_if": {},
+          "help_de": "Wandfläche, nicht Bodenfläche: Raumumfang × Raumhöhe. Wie Fenster und Türen gezählt werden, regeln DIN 18363 (DE) bzw. ÖNORM B 2230-1 (AT) oder Ihr Vertrag.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
           "key": "art",
           "label_de": "Art",
           "type": "choice",
@@ -10276,8 +10718,9 @@
           "affects": "note",
           "default": "leer",
           "note_if": {
-            "voll": "moebel_bauseits",
-            "teilweise": "moebel_bauseits"
+            "leer": "moebel_bauseits",
+            "voll": "moebel_verruecken",
+            "teilweise": "moebel_verruecken"
           },
           "help_de": "",
           "uplift": {
@@ -10299,6 +10742,45 @@
               "altbau_bewohnt"
             ]
           }
+        },
+        {
+          "key": "raumhoehe",
+          "label_de": "Raumhöhe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_2_60",
+              "Bis 2,60 m"
+            ],
+            [
+              "bis_3_20",
+              "Bis 3,20 m"
+            ],
+            [
+              "ueber_3_20",
+              "Über 3,20 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_2_60",
+          "note_if": {
+            "ueber_3_20": "hoehenarbeit_sicherung"
+          },
+          "help_de": "",
+          "uplift": {
+            "bis_3_20": [
+              0.08,
+              0.15
+            ],
+            "ueber_3_20": [
+              0.18,
+              0.32
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
         }
       ],
       "note_keys": [
@@ -10390,8 +10872,8 @@
       ],
       "buyer_questions": [
         {
-          "key": "qty",
-          "maps_to": "qty",
+          "key": "wandflaeche",
+          "maps_to": "wandflaeche",
           "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
           "type": "number",
           "unit": "m2"
@@ -10554,7 +11036,7 @@
           "affects": "variant",
           "default": "haarriss",
           "note_if": {
-            "setzriss": "statik_nicht_tragend"
+            "setzriss": "setzriss_ursache"
           },
           "help_de": "",
           "uplift": {
@@ -10619,7 +11101,6 @@
         }
       ],
       "note_keys": [
-        "statik_nicht_tragend",
         "anstrich_nach_rissen"
       ],
       "site_visit_required": true,
@@ -10807,9 +11288,9 @@
         },
         {
           "url": "https://www.hausbau-magazin.at/malerkosten-oesterreich/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
+          "figure": "Fassade 25-40",
+          "unit": "m²",
+          "as_of": "2026-03-21",
           "vat": "unknown",
           "country": "AT"
         },
@@ -11013,7 +11494,8 @@
           "default": "noetig",
           "note_if": {
             "noetig": "geruest_enthalten",
-            "bauseits": "geruest_nicht_enthalten"
+            "bauseits": "geruest_nicht_enthalten",
+            "nicht_noetig": "leiter_grenze"
           },
           "help_de": "",
           "uplift": {},
@@ -11103,6 +11585,17 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "w6": {
+              "geruest_miete": "Gerüstmiete 6 Wochen"
+            },
+            "w8": {
+              "geruest_miete": "Gerüstmiete 8 Wochen"
+            },
+            "w12": {
+              "geruest_miete": "Gerüstmiete 12 Wochen"
+            }
+          },
           "material_uplift_ops": {
             "w6": [
               "geruest_miete"
@@ -11153,6 +11646,14 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "silikonharz": {
+              "fassadenfarbe": "Silikonharzfarbe"
+            },
+            "silikat": {
+              "fassadenfarbe": "Silikatfarbe"
+            }
+          },
           "material_uplift_ops": {
             "silikonharz": [
               "fassadenfarbe"
@@ -11608,14 +12109,6 @@
           "as_of": "2026-08-04",
           "vat": "unknown",
           "country": "DE"
-        },
-        {
-          "url": "https://www.hausbau-magazin.at/malerkosten-oesterreich/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
-          "vat": "unknown",
-          "country": "AT"
         }
       ],
       "confidence": "low",
@@ -11694,13 +12187,20 @@
             ]
           },
           "drops_disposal": {},
+          "op_labels": {
+            "staub": {
+              "mat": "Reiniger"
+            },
+            "graffiti": {
+              "biozid": "Graffiti-Entferner auftragen und einwirken lassen",
+              "mat": "Reiniger und Graffiti-Entferner"
+            }
+          },
           "material_uplift_ops": {
             "staub": [
-              "abdecken",
               "mat"
             ],
             "graffiti": [
-              "abdecken",
               "mat"
             ]
           }
@@ -11728,7 +12228,8 @@
           "default": "noetig",
           "note_if": {
             "noetig": "geruest_erforderlich",
-            "bauseits": "geruest_nicht_enthalten"
+            "bauseits": "geruest_nicht_enthalten",
+            "nicht_noetig": "leiter_grenze"
           },
           "help_de": "",
           "uplift": {},
@@ -11784,7 +12285,15 @@
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "op_labels": {
+            "hochdruck": {
+              "reinigen": "Reinigen, Hochdruck"
+            },
+            "heisswasser": {
+              "reinigen": "Reinigen, Heißwasser oder Dampf"
+            }
+          }
         },
         {
           "key": "impraegnierung",
@@ -11796,24 +12305,13 @@
           "default": false,
           "note_if": {},
           "help_de": "",
-          "uplift": {
-            "True": [
-              0.18,
-              0.32
-            ]
-          },
-          "material_uplift": {
-            "True": [
-              1.0,
-              2.0
-            ]
-          },
+          "uplift": {},
+          "material_uplift": {},
           "drops": {},
           "drops_disposal": {},
-          "material_uplift_ops": {
+          "adds": {
             "True": [
-              "abdecken",
-              "mat"
+              "impraegnieren"
             ]
           }
         }
@@ -11883,6 +12381,29 @@
             0.0
           ],
           "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "impraegnieren",
+          "label_de": "Imprägnierung auftragen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.055
+          ],
+          "material_per_unit": [
+            1.5,
+            3.0
+          ],
+          "waste_factor": 0.08,
           "debris_kg_per_unit": [
             0.0,
             0.0
@@ -12104,28 +12625,12 @@
       "band_basis": "per_unit",
       "sources": [
         {
-          "url": "https://www.energiesparhaus.at/forum/85452",
-          "figure": "200 m² EPS 16 cm inkl. Gerüst ≈ 140 brutto",
-          "unit": "m²",
-          "as_of": "2026-05",
-          "vat": "gross",
-          "country": "AT"
-        },
-        {
           "url": "https://www.verbraucherzentrale.de/wissen/energie/energetische-sanierung/tipps-so-packen-sie-die-waermedaemmung-fuers-eigenheim-richtig-an-40001",
           "figure": "WDVS 150-200 inkl. Gerüst, Putz und Arbeit",
           "unit": "m²",
           "as_of": "2026-09-28",
           "vat": "unknown",
           "country": "DE"
-        },
-        {
-          "url": "https://www.hausbau-magazin.at/malerkosten-oesterreich/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
-          "vat": "unknown",
-          "country": "AT"
         },
         {
           "url": "https://meister-job.de/was-kosten-baugeruest-mieten/",
@@ -12150,15 +12655,15 @@
         "DE": "low"
       },
       "band_source_country": {
-        "AT": "AT",
+        "AT": "DE",
         "DE": "DE"
       },
       "band_vat": {
-        "AT": "net",
+        "AT": "unknown",
         "DE": "net"
       },
       "band_as_of": {
-        "AT": "2026-05",
+        "AT": "2026-12-23",
         "DE": "2026-12-23"
       },
       "group": "Maler & Tapezierer",
@@ -12166,7 +12671,7 @@
       "messy": true,
       "emergency_capable": false,
       "condition_axis": "umfeld",
-      "access_axis": "hoehe",
+      "access_axis": "none",
       "vat_treatment_de": null,
       "band_by_answer": {
         "geruest": {
@@ -12203,6 +12708,43 @@
         ]
       },
       "guided_form": [
+        {
+          "key": "hoehe",
+          "label_de": "Gebäudehöhe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_2",
+              "Bis 2 Geschosse"
+            ],
+            [
+              "bis_4",
+              "3 bis 4 Geschosse"
+            ],
+            [
+              "ueber_4",
+              "Mehr als 4 Geschosse"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_2",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "bis_4": [
+              0.08,
+              0.15
+            ],
+            "ueber_4": [
+              0.18,
+              0.32
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
         {
           "key": "daemmstoff",
           "label_de": "Dämmstoff",
@@ -12325,7 +12867,8 @@
           "default": "noetig",
           "note_if": {
             "noetig": "geruest_enthalten",
-            "bauseits": "geruest_nicht_enthalten"
+            "bauseits": "geruest_nicht_enthalten",
+            "nicht_noetig": "leiter_grenze"
           },
           "help_de": "",
           "uplift": {},
@@ -12415,6 +12958,17 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "w6": {
+              "geruest_miete": "Gerüstmiete 6 Wochen"
+            },
+            "w8": {
+              "geruest_miete": "Gerüstmiete 8 Wochen"
+            },
+            "w12": {
+              "geruest_miete": "Gerüstmiete 12 Wochen"
+            }
+          },
           "material_uplift_ops": {
             "w6": [
               "geruest_miete"
@@ -12772,14 +13326,6 @@
           "country": "AT"
         },
         {
-          "url": "https://www.hausbau-magazin.at/malerkosten-oesterreich/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
-          "vat": "unknown",
-          "country": "AT"
-        },
-        {
           "url": "https://www.clean-invoice.com/lexikon/oberflaechenbehandlung-holz",
           "figure": "Material Lasur Dünnschicht 2-5, Dickschicht 3-6, Hartöl 3-8; Schleifen maschinell 10-20; Öl außen alle 1-2 Jahre",
           "unit": "m²",
@@ -12854,7 +13400,7 @@
           "affects": "variant",
           "default": "vergraut",
           "note_if": {
-            "vergraut": "untergrund_tragfaehig"
+            "vergraut": "holz_vorbereitung"
           },
           "help_de": "",
           "uplift": {
@@ -12896,7 +13442,12 @@
           ],
           "affects": "variant",
           "default": "fassade",
-          "note_if": {},
+          "note_if": {
+            "zaun": "lasur_intervall",
+            "fassade": "lasur_intervall",
+            "carport": "lasur_intervall",
+            "terrassendielen": "oel_intervall"
+          },
           "help_de": "Beim Zaun zählt die Ansichtsfläche einer Seite (Länge × Höhe). Terrassendielen: die begehbare Fläche.",
           "uplift": {
             "zaun": [
@@ -12968,6 +13519,12 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "einmal": {
+              "lasieren": "Einmal streichen",
+              "oelen": "Einmal Hartöl auftragen"
+            }
+          },
           "material_uplift_ops": {
             "einmal": [
               "mat",
@@ -12997,7 +13554,7 @@
           "affects": "variant",
           "default": "lasur",
           "note_if": {},
-          "help_de": "",
+          "help_de": "Für Fassade, Zaun und Carport. Terrassendielen werden immer geschliffen und geölt; dort bitte „Lasur“ stehen lassen.",
           "uplift": {},
           "material_uplift": {
             "deckend": [
@@ -13012,6 +13569,11 @@
               "altanstrich_entfernen"
             ]
           },
+          "op_labels": {
+            "deckend": {
+              "mat": "Dickschichtlasur oder deckende Holzfarbe"
+            }
+          },
           "material_uplift_ops": {
             "deckend": [
               "mat"
@@ -13020,8 +13582,7 @@
         }
       ],
       "note_keys": [
-        "witterung",
-        "holzschutz_intervall"
+        "witterung"
       ],
       "site_visit_required": false,
       "operations": [
@@ -13050,7 +13611,7 @@
         },
         {
           "key": "lasieren",
-          "label_de": "Zweimal lasieren",
+          "label_de": "Zweimal streichen",
           "unit": "m2",
           "kind": "labor",
           "hours_per_unit": [
@@ -13285,14 +13846,6 @@
       "band_basis": "per_unit",
       "sources": [
         {
-          "url": "https://www.energiesparhaus.at/forum-epoxidharz-garage-kostenschaetzung/78881",
-          "figure": "Angebote Epoxid Garage 40-55",
-          "unit": "m²",
-          "as_of": "2024",
-          "vat": "unknown",
-          "country": "AT"
-        },
-        {
           "url": "https://www.clean-invoice.com/bodenbeschichtung/kosten-und-kalkulation-bodenbeschichtung",
           "figure": "Garage Epoxid 20-35, Kugelstrahlen 8-15",
           "unit": "m²",
@@ -13386,9 +13939,7 @@
           ],
           "affects": "variant",
           "default": "beton_alt",
-          "note_if": {
-            "beschichtet": "untergrund_tragfaehig"
-          },
+          "note_if": {},
           "help_de": "",
           "uplift": {
             "beton_neu": [
@@ -13414,26 +13965,22 @@
           "type": "bool",
           "unit": "",
           "options": [],
-          "affects": "note",
+          "affects": "variant",
           "default": false,
           "note_if": {
-            "True": "folgeschaeden"
+            "False": "boden_trocken",
+            "True": "boden_feuchte"
           },
           "help_de": "",
-          "uplift": {
-            "True": [
-              0.15,
-              0.3
-            ]
-          },
-          "material_uplift": {
-            "True": [
-              0.25,
-              0.5
-            ]
-          },
+          "uplift": {},
+          "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "feuchtesperre"
+            ]
+          }
         },
         {
           "key": "bb_system",
@@ -13477,11 +14024,21 @@
             "betonfarbe": [
               "reinigen"
             ]
+          },
+          "material_uplift_ops": {
+            "betonfarbe": [
+              "mat"
+            ]
+          },
+          "uplift_ops": {
+            "betonfarbe": [
+              "reinigen",
+              "beschichten"
+            ]
           }
         }
       ],
       "note_keys": [
-        "untergrund_tragfaehig",
         "trocknung_nutzung",
         "raumklima"
       ],
@@ -13524,6 +14081,29 @@
             0.0
           ],
           "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "feuchtesperre",
+          "label_de": "Feuchtigkeitssperre (Epoxidgrund, zusätzlicher Auftrag)",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.07
+          ],
+          "material_per_unit": [
+            4.0,
+            10.0
+          ],
+          "waste_factor": 0.1,
           "debris_kg_per_unit": [
             0.0,
             0.0
@@ -61181,6 +61761,17 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "latex": {
+              "farbe": "Latexfarbe, abwaschbar"
+            },
+            "silikat": {
+              "farbe": "Silikatfarbe, mineralisch"
+            },
+            "premium": {
+              "farbe": "Premium- oder Designfarbe"
+            }
+          },
           "material_uplift_ops": {
             "latex": [
               "farbe"
@@ -61640,7 +62231,7 @@
               "Stark verrostet oder Lack blättert"
             ]
           ],
-          "affects": "note",
+          "affects": "variant",
           "default": "leicht",
           "note_if": {
             "stark": "metall_rost"
@@ -61649,7 +62240,12 @@
           "uplift": {},
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "stark": [
+              "altlack_entfernen"
+            ]
+          }
         }
       ],
       "note_keys": [
@@ -61665,6 +62261,29 @@
           "hours_per_unit": [
             0.02,
             0.04
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "altlack_entfernen",
+          "label_de": "Losen Altlack und Rost abstoßen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.03,
+            0.07
           ],
           "material_per_unit": [
             0.0,
@@ -61884,7 +62503,7 @@
       "messy": true,
       "emergency_capable": false,
       "condition_axis": "umfeld",
-      "access_axis": "hoehe",
+      "access_axis": "none",
       "vat_treatment_de": null,
       "band_by_answer": {
         "du_material": {
@@ -61977,7 +62596,8 @@
           "default": "nicht_noetig",
           "note_if": {
             "noetig": "geruest_enthalten",
-            "bauseits": "geruest_nicht_enthalten"
+            "bauseits": "geruest_nicht_enthalten",
+            "nicht_noetig": "leiter_grenze"
           },
           "help_de": "",
           "uplift": {},
@@ -62594,6 +63214,4837 @@
       "photo_requests": [
         "Die ganze Fläche",
         "Die Oberfläche aus der Nähe"
+      ]
+    },
+    {
+      "key": "maler.regie",
+      "trade": "maler",
+      "label_de": "Malerarbeiten nach Stunden (Regie)",
+      "unit": "h",
+      "setup_hours": [
+        0.3,
+        0.6
+      ],
+      "typical_size": [
+        2,
+        6
+      ],
+      "market_band_at": [
+        54,
+        100
+      ],
+      "market_band_de": [
+        45,
+        90
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/preiseundprodukte/Handwerkerkosten_2026.pdf",
+          "figure": "Maler Facharbeiter 64,80–120,00 €/h (Ø 81,70), Facharbeiter mit Helfer 108,00–195,00 €/h (Ø 143,62); 15 Betriebe, 12.10.–4.11.2026",
+          "unit": "h",
+          "as_of": "2026-11",
+          "vat": "gross",
+          "country": "AT"
+        },
+        {
+          "url": "https://trustlocal.de/kosten/maler-kosten/",
+          "figure": "Maler Standard 45–70 €/h, Meisterbetrieb 65–90 €/h",
+          "unit": "h",
+          "as_of": "2026-12-31",
+          "vat": "net",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "net"
+      },
+      "band_as_of": {
+        "AT": "2026-11",
+        "DE": "2026-12-31"
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "rg_stunden",
+          "label_de": "Geschätzte Arbeitszeit",
+          "type": "number",
+          "unit": "h",
+          "options": [],
+          "affects": "qty",
+          "default": 4,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "rg_personen",
+          "label_de": "Wer arbeitet?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "einer",
+              "Ein Facharbeiter"
+            ],
+            [
+              "mit_helfer",
+              "Facharbeiter mit Helfer"
+            ]
+          ],
+          "affects": "variant",
+          "default": "einer",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "mit_helfer": [
+              "helfer"
+            ]
+          }
+        },
+        {
+          "key": "rg_material",
+          "label_de": "Farbe und Material",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "betrieb",
+              "Bringt der Betrieb mit, nach Verbrauch"
+            ],
+            [
+              "kunde",
+              "Stellt der Auftraggeber"
+            ]
+          ],
+          "affects": "note",
+          "default": "betrieb",
+          "note_if": {
+            "betrieb": "regie_material",
+            "kunde": "farbe_beigestellt"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "rg_hoehe",
+          "label_de": "Arbeitshöhe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_3",
+              "Bis 3 m"
+            ],
+            [
+              "darueber",
+              "Über 3 m"
+            ]
+          ],
+          "affects": "note",
+          "default": "bis_3",
+          "note_if": {
+            "darueber": "leiter_grenze"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "regie_abrechnung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "arbeit",
+          "label_de": "Facharbeiter, Arbeitszeit",
+          "unit": "h",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "helfer",
+          "label_de": "Helfer, Arbeitszeit",
+          "unit": "h",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.83,
+            0.83
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Maler Stundenlohn",
+        "Maler stundenweise",
+        "Regiearbeit Maler",
+        "Kleinauftrag Maler"
+      ],
+      "aliases_de_de": [
+        "Maler Stundenlohn",
+        "Maler stundenweise",
+        "Regiearbeit Maler",
+        "Kleinauftrag Maler"
+      ],
+      "buyer_questions": [
+        {
+          "key": "rg_stunden",
+          "maps_to": "rg_stunden",
+          "label_de": "Wie viele Stunden schätzen Sie?",
+          "type": "number",
+          "unit": "h"
+        },
+        {
+          "key": "rg_material",
+          "maps_to": "rg_material",
+          "label_de": "Wer besorgt Farbe und Material?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "betrieb",
+              "Der Betrieb"
+            ],
+            [
+              "kunde",
+              "Ich selbst"
+            ]
+          ]
+        },
+        {
+          "key": "rg_hoehe",
+          "maps_to": "rg_hoehe",
+          "label_de": "Wie hoch ist die Arbeit?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_3",
+              "Bis 3 m"
+            ],
+            [
+              "darueber",
+              "Über 3 m"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert",
+        "Schäden aus der Nähe (Risse, Flecken, abblätternde Farbe)"
+      ]
+    },
+    {
+      "key": "maler.kleinreparatur",
+      "trade": "maler",
+      "label_de": "Wasserfleck oder Wandschaden ausbessern",
+      "unit": "Stk",
+      "setup_hours": [
+        0.8,
+        1.5
+      ],
+      "typical_size": [
+        1,
+        5
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
+      "band_basis": "per_unit",
+      "sources": [],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "none",
+        "DE": "none"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "",
+        "DE": ""
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "kr_anzahl",
+          "label_de": "Anzahl Schadstellen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kr_art",
+          "label_de": "Was ist zu tun?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wasserfleck",
+              "Wasserfleck"
+            ],
+            [
+              "duebelloecher",
+              "Dübellöcher (bis etwa 10 Löcher je Stelle)"
+            ],
+            [
+              "loch",
+              "Loch oder Schlitz"
+            ],
+            [
+              "putz",
+              "Abgeplatzter Putz"
+            ]
+          ],
+          "affects": "variant",
+          "default": "wasserfleck",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "duebelloecher": [
+              -0.5,
+              -0.3
+            ],
+            "loch": [
+              0.3,
+              0.6
+            ]
+          },
+          "material_uplift": {},
+          "drops": {
+            "duebelloecher": [
+              "isoliergrund"
+            ],
+            "loch": [
+              "isoliergrund"
+            ],
+            "putz": [
+              "isoliergrund"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "putz": [
+              "putz"
+            ]
+          },
+          "uplift_ops": {
+            "duebelloecher": [
+              "spachteln"
+            ],
+            "loch": [
+              "spachteln"
+            ]
+          }
+        },
+        {
+          "key": "kr_groesse",
+          "label_de": "Größe je Stelle",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Bis 0,1 m² (etwa ein Blatt Papier)"
+            ],
+            [
+              "mittel",
+              "Bis 0,5 m²"
+            ],
+            [
+              "gross",
+              "Bis 1 m²"
+            ]
+          ],
+          "affects": "variant",
+          "default": "klein",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "mittel": [
+              0.25,
+              0.45
+            ],
+            "gross": [
+              0.6,
+              1.0
+            ]
+          },
+          "material_uplift": {
+            "mittel": [
+              0.5,
+              1.0
+            ],
+            "gross": [
+              1.0,
+              2.0
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "mittel": [
+              "mat"
+            ],
+            "gross": [
+              "mat"
+            ]
+          },
+          "uplift_ops": {
+            "mittel": [
+              "loesen",
+              "putz",
+              "spachteln",
+              "isoliergrund",
+              "anstrich"
+            ],
+            "gross": [
+              "loesen",
+              "putz",
+              "spachteln",
+              "isoliergrund",
+              "anstrich"
+            ]
+          }
+        },
+        {
+          "key": "kr_ort",
+          "label_de": "Wo ist der Schaden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wand",
+              "Wand"
+            ],
+            [
+              "decke",
+              "Decke"
+            ]
+          ],
+          "affects": "variant",
+          "default": "wand",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "decke": [
+              0.1,
+              0.2
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kr_ursache",
+          "label_de": "Ursache behoben und Stelle trocken",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": true,
+          "note_if": {
+            "False": "wasser_ursache_offen"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kr_ganze_flaeche",
+          "label_de": "Ganze Wand oder Decke mitstreichen",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "0 heißt: nur die Stelle wird gestrichen.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "flaeche"
+          ]
+        },
+        {
+          "key": "kr_farbton",
+          "label_de": "Farbton und Hersteller bekannt",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": true,
+          "note_if": {
+            "False": "farbton_unbekannt"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kr_versicherung",
+          "label_de": "Schaden wird der Versicherung gemeldet",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": false,
+          "note_if": {
+            "True": "versicherung_maler"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "ansatz_sichtbar"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "abdecken",
+          "label_de": "Boden und Umgebung abdecken",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "loesen",
+          "label_de": "Lose Teile entfernen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "putz",
+          "label_de": "Putz ergänzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.4
+          ],
+          "material_per_unit": [
+            1.0,
+            3.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "spachteln",
+          "label_de": "Zweimal spachteln und schleifen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.45
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "isoliergrund",
+          "label_de": "Isoliergrund gegen Flecken auftragen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.08,
+            0.15
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anstrich",
+          "label_de": "Stelle zweimal streichen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.12,
+            0.25
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "mat",
+          "label_de": "Spachtel, Grund und Farbe",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            3.0,
+            8.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "flaeche",
+          "label_de": "Ganze Fläche zweimal streichen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.055,
+            0.085
+          ],
+          "material_per_unit": [
+            1.2,
+            2.4
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "kr_ganze_flaeche"
+        }
+      ],
+      "aliases_de_at": [
+        "Wasserfleck überstreichen",
+        "Wasserfleck Decke",
+        "Loch in der Wand",
+        "Dübellöcher verschließen",
+        "Putz abgeplatzt",
+        "Schönheitsreparatur"
+      ],
+      "aliases_de_de": [
+        "Wasserfleck überstreichen",
+        "Wasserfleck Decke",
+        "Loch in der Wand",
+        "Dübellöcher verschließen",
+        "Putz abgeplatzt",
+        "Schönheitsreparatur"
+      ],
+      "buyer_questions": [
+        {
+          "key": "kr_anzahl",
+          "maps_to": "kr_anzahl",
+          "label_de": "Wie viele Stellen sind es?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "kr_art",
+          "maps_to": "kr_art",
+          "label_de": "Was ist beschädigt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wasserfleck",
+              "Wasserfleck"
+            ],
+            [
+              "duebelloecher",
+              "Dübellöcher"
+            ],
+            [
+              "loch",
+              "Loch oder Schlitz"
+            ],
+            [
+              "putz",
+              "Abgeplatzter Putz"
+            ]
+          ]
+        },
+        {
+          "key": "kr_groesse",
+          "maps_to": "kr_groesse",
+          "label_de": "Wie groß ist die größte Stelle?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Bis 0,1 m² (etwa ein Blatt Papier)"
+            ],
+            [
+              "mittel",
+              "Bis 0,5 m²"
+            ],
+            [
+              "gross",
+              "Bis 1 m²"
+            ]
+          ]
+        },
+        {
+          "key": "kr_ort",
+          "maps_to": "kr_ort",
+          "label_de": "Ist es an der Wand oder an der Decke?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "wand",
+              "Wand"
+            ],
+            [
+              "decke",
+              "Decke"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Schäden aus der Nähe (Risse, Flecken, abblätternde Farbe)",
+        "Die ganze Wand oder Decke mit der Stelle"
+      ]
+    },
+    {
+      "key": "maler.fliesen_lackieren",
+      "trade": "maler",
+      "label_de": "Fliesen lackieren",
+      "unit": "m2",
+      "setup_hours": [
+        0.8,
+        1.5
+      ],
+      "typical_size": [
+        6,
+        18
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        50,
+        70
+      ],
+      "offer_without_band": [
+        "AT"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.hausjournal.net/fliesen-streichen-kosten",
+          "figure": "Fliesen streichen lassen 50–70 €/m²; je weiterer Anstrich 10–20 €/m²; Beispiel Kreidefarbe mit Versiegelung 99 €/m²",
+          "unit": "m²",
+          "as_of": "2022-02-16",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2022-02-16",
+        "DE": "2022-02-16"
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "fl_flaeche",
+          "label_de": "Fliesenfläche",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 12,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fl_bereich",
+          "label_de": "Wo sind die Fliesen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kueche",
+              "Wand in der Küche"
+            ],
+            [
+              "bad",
+              "Wand im Bad"
+            ],
+            [
+              "boden",
+              "Boden"
+            ],
+            [
+              "dusche",
+              "In der Dusche"
+            ]
+          ],
+          "affects": "note",
+          "default": "bad",
+          "note_if": {
+            "boden": "fliesenlack_belastung",
+            "dusche": "fliesenlack_belastung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fl_zustand",
+          "label_de": "Sitzen die Fliesen fest?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fest",
+              "Alle fest"
+            ],
+            [
+              "lose",
+              "Einige lose oder gerissen"
+            ]
+          ],
+          "affects": "note",
+          "default": "fest",
+          "note_if": {
+            "lose": "fliesen_lose"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fl_system",
+          "label_de": "Beschichtung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "lack",
+              "2K-Fliesenlack"
+            ],
+            [
+              "kreide",
+              "Kreidefarbe mit Versiegelung"
+            ]
+          ],
+          "affects": "variant",
+          "default": "lack",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "kreide": [
+              0.3,
+              0.5
+            ]
+          },
+          "material_uplift": {
+            "kreide": [
+              0.8,
+              1.4
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "op_labels": {
+            "kreide": {
+              "lackieren": "Kreidefarbe und Versiegelung auftragen",
+              "mat": "Haftgrund, Kreidefarbe und Versiegelung"
+            }
+          },
+          "material_uplift_ops": {
+            "kreide": [
+              "mat"
+            ]
+          },
+          "uplift_ops": {
+            "kreide": [
+              "lackieren"
+            ]
+          }
+        },
+        {
+          "key": "fl_farbwechsel",
+          "label_de": "Von dunkel auf hell (ein Anstrich mehr)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "zusatzanstrich"
+            ]
+          }
+        },
+        {
+          "key": "fl_silikon",
+          "label_de": "Silikonfugen erneuern",
+          "type": "number",
+          "unit": "lfm",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "silikon"
+          ]
+        },
+        {
+          "key": "fl_miete",
+          "label_de": "Wohnung ist gemietet",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": false,
+          "note_if": {
+            "True": "miete_zustimmung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "fliesenlack_aushaerten"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "abdecken",
+          "label_de": "Abdecken und abkleben",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.06,
+            0.12
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anschleifen",
+          "label_de": "Entfetten und anschleifen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.18
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "haftgrund",
+          "label_de": "Haftgrund auftragen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.09
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "lackieren",
+          "label_de": "Zweimal lackieren",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.14,
+            0.26
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "mat",
+          "label_de": "Haftgrund und 2K-Fliesenlack",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            10.0,
+            18.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "zusatzanstrich",
+          "label_de": "Dritter Anstrich",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.07,
+            0.13
+          ],
+          "material_per_unit": [
+            5.0,
+            8.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "silikon",
+          "label_de": "Silikonfuge entfernen und neu ziehen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.14,
+            0.28
+          ],
+          "material_per_unit": [
+            0.8,
+            1.6
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "fl_silikon"
+        }
+      ],
+      "aliases_de_at": [
+        "Fliesen streichen",
+        "Fliesenlack",
+        "Badfliesen überstreichen"
+      ],
+      "aliases_de_de": [
+        "Fliesen streichen",
+        "Fliesenlack",
+        "Badfliesen überstreichen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "fl_flaeche",
+          "maps_to": "fl_flaeche",
+          "label_de": "Wie viele Quadratmeter sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "fl_bereich",
+          "maps_to": "fl_bereich",
+          "label_de": "Wo sind die Fliesen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "kueche",
+              "Wand in der Küche"
+            ],
+            [
+              "bad",
+              "Wand im Bad"
+            ],
+            [
+              "boden",
+              "Boden"
+            ],
+            [
+              "dusche",
+              "In der Dusche"
+            ]
+          ]
+        },
+        {
+          "key": "fl_zustand",
+          "maps_to": "fl_zustand",
+          "label_de": "Sitzen alle Fliesen fest?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fest",
+              "Alle fest"
+            ],
+            [
+              "lose",
+              "Einige lose oder gerissen"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Fläche",
+        "Die Oberfläche aus der Nähe"
+      ]
+    },
+    {
+      "key": "maler.kuechenfronten",
+      "trade": "maler",
+      "label_de": "Küchenfronten oder Möbel lackieren",
+      "unit": "m2",
+      "setup_hours": [
+        1.0,
+        2.0
+      ],
+      "typical_size": [
+        4,
+        10
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        80,
+        150
+      ],
+      "offer_without_band": [
+        "AT"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://leospardo.de/ratgeber/kueche-renovieren-kosten/",
+          "figure": "Küchenfronten lackieren 80–150 €/m² Frontfläche",
+          "unit": "m²",
+          "as_of": "2026-08-14",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-08-14",
+        "DE": "2026-08-14"
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "maler.fliesen_lackieren",
+          "reason_de": "Den Fliesenspiegel in der Küche gleich mit lackieren.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "kf_flaeche",
+          "label_de": "Frontfläche (eine Seite)",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 7,
+          "note_if": {},
+          "help_de": "Türen, Schubladen und Blenden zusammen. Eine Küche hat meist 6 bis 8 m².",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kf_material",
+          "label_de": "Oberfläche jetzt",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "lackiert",
+              "Lackiert"
+            ],
+            [
+              "holz",
+              "Holz oder Furnier"
+            ],
+            [
+              "folie",
+              "Folie oder Kunststoff"
+            ]
+          ],
+          "affects": "note",
+          "default": "lackiert",
+          "note_if": {
+            "folie": "lack_haftprobe"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kf_seiten",
+          "label_de": "Welche Seiten?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "aussen",
+              "Nur außen"
+            ],
+            [
+              "beide",
+              "Außen und innen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "aussen",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "beide": [
+              0.7,
+              0.9
+            ]
+          },
+          "material_uplift": {
+            "beide": [
+              0.8,
+              1.0
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "beide": [
+              "mat"
+            ]
+          },
+          "uplift_ops": {
+            "beide": [
+              "schleifen",
+              "haftgrund",
+              "lackieren"
+            ]
+          }
+        },
+        {
+          "key": "kf_verfahren",
+          "label_de": "Wie wird lackiert?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "rolle",
+              "Mit Rolle und Pinsel vor Ort"
+            ],
+            [
+              "spritzen",
+              "Gespritzt, vor Ort"
+            ],
+            [
+              "werkstatt",
+              "Gespritzt, in der Werkstatt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "rolle",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "spritzen": [
+              "spritzkabine"
+            ],
+            "werkstatt": [
+              "transport"
+            ]
+          },
+          "op_labels": {
+            "spritzen": {
+              "lackieren": "Zweimal lackieren, gespritzt"
+            },
+            "werkstatt": {
+              "lackieren": "Zweimal lackieren, gespritzt"
+            }
+          }
+        },
+        {
+          "key": "kf_rahmen",
+          "label_de": "Fronten mit Rahmen oder Profil",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.2,
+              0.35
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_ops": {
+            "True": [
+              "schleifen",
+              "haftgrund",
+              "lackieren"
+            ]
+          }
+        },
+        {
+          "key": "kf_griffe",
+          "label_de": "Neue Griffe montieren",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "Nur die Montage. Die Griffe stellt der Auftraggeber.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "griffe"
+          ]
+        }
+      ],
+      "note_keys": [
+        "lack_aushaerten"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "aushaengen",
+          "label_de": "Fronten aushängen und wieder einhängen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.45
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "schleifen",
+          "label_de": "Reinigen und anschleifen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.4
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "haftgrund",
+          "label_de": "Haftgrund auftragen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.25
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "lackieren",
+          "label_de": "Zweimal lackieren",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.35,
+            0.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "mat",
+          "label_de": "Haftgrund und Möbellack",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            12.0,
+            25.0
+          ],
+          "waste_factor": 0.15,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "spritzkabine",
+          "label_de": "Spritzbereich einrichten und abdichten",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            3.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "transport",
+          "label_de": "Fronten in die Werkstatt und zurück bringen",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            3.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "once"
+        },
+        {
+          "key": "griffe",
+          "label_de": "Griff montieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.08,
+            0.15
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "kf_griffe"
+        }
+      ],
+      "aliases_de_at": [
+        "Küche lackieren",
+        "Küchenfronten streichen",
+        "Möbel lackieren",
+        "Schrank lackieren"
+      ],
+      "aliases_de_de": [
+        "Küche lackieren",
+        "Küchenfronten streichen",
+        "Möbel lackieren",
+        "Schrank lackieren"
+      ],
+      "buyer_questions": [
+        {
+          "key": "kf_flaeche",
+          "maps_to": "kf_flaeche",
+          "label_de": "Wie viele Quadratmeter Türen und Schubladen sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "kf_material",
+          "maps_to": "kf_material",
+          "label_de": "Wie ist die Oberfläche jetzt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "lackiert",
+              "Lackiert"
+            ],
+            [
+              "holz",
+              "Holz oder Furnier"
+            ],
+            [
+              "folie",
+              "Folie oder Kunststoff"
+            ]
+          ]
+        },
+        {
+          "key": "kf_seiten",
+          "maps_to": "kf_seiten",
+          "label_de": "Sollen auch die Innenseiten lackiert werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "aussen",
+              "Nur außen"
+            ],
+            [
+              "beide",
+              "Außen und innen"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Küche oder das Möbel im Ganzen",
+        "Eine Front aus der Nähe"
+      ]
+    },
+    {
+      "key": "maler.holzdecke",
+      "trade": "maler",
+      "label_de": "Holzdecke oder Paneele streichen",
+      "unit": "m2",
+      "setup_hours": [
+        0.8,
+        1.5
+      ],
+      "typical_size": [
+        12,
+        28
+      ],
+      "market_band_at": [
+        23,
+        42
+      ],
+      "market_band_de": [
+        25,
+        40
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.daibau.at/baukostenrechner/maler",
+          "figure": "Holzelemente streichen: Lasur 23–38 €/m², Acryllack 27–42 €/m²",
+          "unit": "m²",
+          "as_of": "2026-06-08",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://meister-job.de/was-kosten-holzdecke-lackieren/",
+          "figure": "Holzdecke komplett deckend weiß inkl. Isoliergrund 25–40 €/m²; Abschleifen 40–90 €/m²; Lasur 12–20 €/m²",
+          "unit": "m²",
+          "as_of": "2026-10-18",
+          "vat": "net",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.hausjournal.net/holzdecke-streichen-kosten",
+          "figure": "Holzdecke streichen, ein Anstrich 15–25 €/m²",
+          "unit": "m²",
+          "as_of": "2022-02-05",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-06-08",
+        "DE": "2026-10-18"
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "hd_flaeche",
+          "label_de": "Holzfläche",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 20,
+          "note_if": {},
+          "help_de": "Länge × Breite. Dachschrägen und Wandpaneele zählen dazu.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hd_ausfuehrung",
+          "label_de": "Wie soll es werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "deckend",
+              "Deckend, zum Beispiel weiß"
+            ],
+            [
+              "lasur",
+              "Lasiert, Maserung bleibt sichtbar"
+            ]
+          ],
+          "affects": "variant",
+          "default": "deckend",
+          "note_if": {
+            "deckend": "holz_inhaltsstoffe"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "lasur": [
+              "isoliergrund"
+            ]
+          },
+          "drops_disposal": {},
+          "op_labels": {
+            "lasur": {
+              "streichen": "Zweimal lasieren"
+            }
+          }
+        },
+        {
+          "key": "hd_oberflaeche",
+          "label_de": "Oberfläche jetzt",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "lasiert",
+              "Lasiert oder lackiert"
+            ],
+            [
+              "roh",
+              "Roh"
+            ],
+            [
+              "gewachst",
+              "Gewachst oder geölt"
+            ]
+          ],
+          "affects": "note",
+          "default": "lasiert",
+          "note_if": {
+            "gewachst": "lack_haftprobe"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hd_zustand",
+          "label_de": "Alter Anstrich",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fest",
+              "Fest"
+            ],
+            [
+              "abschleifen",
+              "Muss ganz herunter"
+            ]
+          ],
+          "affects": "variant",
+          "default": "fest",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "abschleifen": [
+              "anschleifen"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "abschleifen": [
+              "abschleifen"
+            ]
+          }
+        },
+        {
+          "key": "hd_nut",
+          "label_de": "Tiefe Nuten oder Kassetten",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.15,
+              0.3
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_ops": {
+            "True": [
+              "isoliergrund",
+              "streichen"
+            ]
+          }
+        },
+        {
+          "key": "moebel",
+          "label_de": "Möblierung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise geräumt"
+            ],
+            [
+              "voll",
+              "Voll möbliert"
+            ]
+          ],
+          "affects": "note",
+          "default": "leer",
+          "note_if": {
+            "leer": "moebel_bauseits",
+            "voll": "moebel_verruecken",
+            "teilweise": "moebel_verruecken"
+          },
+          "help_de": "",
+          "uplift": {
+            "teilweise": [
+              0.06,
+              0.12
+            ],
+            "voll": [
+              0.15,
+              0.28
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_void_if": {
+            "condition": [
+              "renovierung_bewohnt",
+              "altbau_bewohnt"
+            ]
+          }
+        },
+        {
+          "key": "raumhoehe",
+          "label_de": "Raumhöhe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_2_60",
+              "Bis 2,60 m"
+            ],
+            [
+              "bis_3_20",
+              "Bis 3,20 m"
+            ],
+            [
+              "ueber_3_20",
+              "Über 3,20 m"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bis_2_60",
+          "note_if": {
+            "ueber_3_20": "hoehenarbeit_sicherung"
+          },
+          "help_de": "",
+          "uplift": {
+            "bis_3_20": [
+              0.08,
+              0.15
+            ],
+            "ueber_3_20": [
+              0.18,
+              0.32
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "baujahr",
+          "label_de": "Baujahr",
+          "type": "number",
+          "unit": "Jahr",
+          "options": [],
+          "affects": "note",
+          "default": null,
+          "note_if": {},
+          "help_de": "Vor 1960 kann der Altanstrich Blei enthalten.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "abdecken",
+          "label_de": "Abdecken und abkleben",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.02,
+            0.05
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anschleifen",
+          "label_de": "Reinigen und anschleifen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.11
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "abschleifen",
+          "label_de": "Alten Anstrich abschleifen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.8
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.2,
+            0.5
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "isoliergrund",
+          "label_de": "Isoliergrund auftragen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.07
+          ],
+          "material_per_unit": [
+            3.0,
+            6.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "streichen",
+          "label_de": "Zweimal streichen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.13,
+            0.23
+          ],
+          "material_per_unit": [
+            1.6,
+            3.8
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Holzdecke weiß streichen",
+        "Paneele streichen",
+        "Holzvertäfelung streichen"
+      ],
+      "aliases_de_de": [
+        "Holzdecke weiß streichen",
+        "Paneele streichen",
+        "Holzvertäfelung streichen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "hd_flaeche",
+          "maps_to": "hd_flaeche",
+          "label_de": "Wie viele Quadratmeter Holz sind es ungefähr?",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "hd_ausfuehrung",
+          "maps_to": "hd_ausfuehrung",
+          "label_de": "Wie soll es aussehen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "deckend",
+              "Deckend, zum Beispiel weiß"
+            ],
+            [
+              "lasur",
+              "Lasiert, Maserung bleibt sichtbar"
+            ]
+          ]
+        },
+        {
+          "key": "hd_oberflaeche",
+          "maps_to": "hd_oberflaeche",
+          "label_de": "Wie ist das Holz jetzt behandelt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "lasiert",
+              "Lasiert oder lackiert"
+            ],
+            [
+              "roh",
+              "Roh"
+            ],
+            [
+              "gewachst",
+              "Gewachst oder geölt"
+            ]
+          ]
+        },
+        {
+          "key": "moebel",
+          "maps_to": "moebel",
+          "label_de": "Stehen noch Möbel im Raum?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leer",
+              "Nein, der Raum ist leer"
+            ],
+            [
+              "teilweise",
+              "Teilweise"
+            ],
+            [
+              "voll",
+              "Ja, voll eingerichtet"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert",
+        "Das Holz aus der Nähe, mit verwitterten Stellen"
+      ]
+    },
+    {
+      "key": "maler.haustuer_lackieren",
+      "trade": "maler",
+      "label_de": "Haustür oder Wohnungstür lackieren",
+      "unit": "Stk",
+      "setup_hours": [
+        0.6,
+        1.2
+      ],
+      "typical_size": [
+        1,
+        3
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        210,
+        504
+      ],
+      "offer_without_band": [
+        "AT"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kosten-tuer-lackieren/",
+          "figure": "Haustür außen lackieren 250–600 €; Abbeizen +30–50 € (bis 150 €), Glas abkleben ca. 50 €",
+          "unit": "Stk",
+          "as_of": "2026-10-18",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "net"
+      },
+      "band_as_of": {
+        "AT": "2026-10-18",
+        "DE": "2026-10-18"
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "ht_anzahl",
+          "label_de": "Anzahl Türen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ht_tuer",
+          "label_de": "Welche Tür?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "haustuer",
+              "Haustür im Freien"
+            ],
+            [
+              "wohnungstuer",
+              "Wohnungstür innen im Haus"
+            ]
+          ],
+          "affects": "variant",
+          "default": "haustuer",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "wohnungstuer": [
+              -0.35,
+              -0.2
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_ops": {
+            "wohnungstuer": [
+              "schleifen",
+              "lackieren"
+            ]
+          }
+        },
+        {
+          "key": "ht_seiten",
+          "label_de": "Welche Seiten?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eine",
+              "Nur eine Seite"
+            ],
+            [
+              "beide",
+              "Beide Seiten"
+            ]
+          ],
+          "affects": "variant",
+          "default": "eine",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "beide": [
+              0.6,
+              0.8
+            ]
+          },
+          "material_uplift": {
+            "beide": [
+              0.6,
+              0.8
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "beide": [
+              "mat"
+            ]
+          },
+          "uplift_ops": {
+            "beide": [
+              "schleifen",
+              "grundieren",
+              "lackieren"
+            ]
+          }
+        },
+        {
+          "key": "ht_material",
+          "label_de": "Woraus ist die Tür?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "holz",
+              "Holz"
+            ],
+            [
+              "metall",
+              "Metall"
+            ],
+            [
+              "kunststoff",
+              "Kunststoff"
+            ]
+          ],
+          "affects": "note",
+          "default": "holz",
+          "note_if": {
+            "kunststoff": "lack_haftprobe"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ht_zustand",
+          "label_de": "Alter Anstrich",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fest",
+              "Fest"
+            ],
+            [
+              "blaettert",
+              "Blättert ab, muss herunter"
+            ]
+          ],
+          "affects": "variant",
+          "default": "fest",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "blaettert": [
+              "abbeizen"
+            ]
+          }
+        },
+        {
+          "key": "ht_system",
+          "label_de": "Anstrich",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "lack",
+              "Deckend lackiert"
+            ],
+            [
+              "lasur",
+              "Lasur, Maserung sichtbar"
+            ]
+          ],
+          "affects": "variant",
+          "default": "lack",
+          "note_if": {
+            "lasur": "lasur_intervall"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "op_labels": {
+            "lasur": {
+              "lackieren": "Zweimal lasieren",
+              "mat": "Holzgrund und Lasur"
+            }
+          }
+        },
+        {
+          "key": "ht_glas",
+          "label_de": "Glaseinsatz abkleben",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "glas"
+            ]
+          }
+        },
+        {
+          "key": "ht_brandschutz",
+          "label_de": "Brandschutztür",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": false,
+          "note_if": {
+            "True": "brandschutztuer_lack"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "baujahr",
+          "label_de": "Baujahr",
+          "type": "number",
+          "unit": "Jahr",
+          "options": [],
+          "affects": "note",
+          "default": null,
+          "note_if": {},
+          "help_de": "Vor 1960 kann der Altanstrich Blei enthalten.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "tuer_offen"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "beschlaege",
+          "label_de": "Beschläge abnehmen und wieder montieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.7
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "schleifen",
+          "label_de": "Schleifen und ausbessern",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.9,
+            1.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "abbeizen",
+          "label_de": "Alten Anstrich entfernen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            1.2
+          ],
+          "material_per_unit": [
+            5.0,
+            10.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "grundieren",
+          "label_de": "Grundieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.35,
+            0.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "lackieren",
+          "label_de": "Zweimal lackieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.8
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "glas",
+          "label_de": "Glaseinsatz abkleben",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.7
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "mat",
+          "label_de": "Grundierung und Lack",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            25.0,
+            50.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Haustür streichen",
+        "Eingangstür lackieren"
+      ],
+      "aliases_de_de": [
+        "Haustür streichen",
+        "Eingangstür lackieren",
+        "Wohnungseingangstür lackieren"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ht_anzahl",
+          "maps_to": "ht_anzahl",
+          "label_de": "Wie viele Türen sind es?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "ht_tuer",
+          "maps_to": "ht_tuer",
+          "label_de": "Welche Tür ist es?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "haustuer",
+              "Haustür im Freien"
+            ],
+            [
+              "wohnungstuer",
+              "Wohnungstür innen im Haus"
+            ]
+          ]
+        },
+        {
+          "key": "ht_seiten",
+          "maps_to": "ht_seiten",
+          "label_de": "Welche Seiten sollen lackiert werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eine",
+              "Nur eine Seite"
+            ],
+            [
+              "beide",
+              "Beide Seiten"
+            ]
+          ]
+        },
+        {
+          "key": "ht_zustand",
+          "maps_to": "ht_zustand",
+          "label_de": "Hält der alte Anstrich noch?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fest",
+              "Fest"
+            ],
+            [
+              "blaettert",
+              "Blättert ab, muss herunter"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jede Tür ganz, von beiden Seiten",
+        "Die Oberfläche aus der Nähe"
+      ]
+    },
+    {
+      "key": "maler.treppe_lackieren",
+      "trade": "maler",
+      "label_de": "Holztreppe lackieren",
+      "unit": "Stufe",
+      "label_de_country": {
+        "AT": "Holzstiege lackieren"
+      },
+      "setup_hours": [
+        1.0,
+        2.0
+      ],
+      "typical_size": [
+        10,
+        18
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        25,
+        130
+      ],
+      "offer_without_band": [
+        "AT"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kosten-treppe-renovieren/",
+          "figure": "Treppe abschleifen und lackieren 30–60 €/Stufe",
+          "unit": "Stufe",
+          "as_of": "2026-10-18",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/treppe-renovieren-kosten",
+          "figure": "Je Stufe: Schleifen 40–70 €, Grundierung 10–20 €, Lackieren oder Ölen 20–40 €; gewendelt +20–40 %",
+          "unit": "Stufe",
+          "as_of": "2026-03",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-10-18",
+        "DE": "2026-10-18"
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "maler.treppenhaus",
+          "reason_de": "Die Wände an der Treppe gleich mit streichen.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "tl_stufen",
+          "label_de": "Anzahl Stufen",
+          "type": "number",
+          "unit": "Stufe",
+          "options": [],
+          "affects": "qty",
+          "default": 14,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "tl_methode",
+          "label_de": "Was wird gemacht?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "schleifen",
+              "Ganz abschleifen und klar lackieren"
+            ],
+            [
+              "deckend",
+              "Anschleifen und deckend lackieren"
+            ]
+          ],
+          "affects": "variant",
+          "default": "schleifen",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "deckend": [
+              "schleifen"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "deckend": [
+              "anschleifen"
+            ]
+          },
+          "op_labels": {
+            "deckend": {
+              "lackieren": "Zweimal deckend lackieren"
+            }
+          }
+        },
+        {
+          "key": "tl_flaechen",
+          "label_de": "Welche Flächen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "tritt",
+              "Nur Trittstufen"
+            ],
+            [
+              "setz",
+              "Tritt- und Setzstufen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "tritt",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "setz": [
+              0.3,
+              0.5
+            ]
+          },
+          "material_uplift": {
+            "setz": [
+              0.4,
+              0.6
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "setz": [
+              "grundieren",
+              "lackieren"
+            ]
+          },
+          "uplift_ops": {
+            "setz": [
+              "schleifen",
+              "anschleifen",
+              "grundieren",
+              "lackieren"
+            ]
+          }
+        },
+        {
+          "key": "tl_form",
+          "label_de": "Treppenform",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gerade",
+              "Gerade"
+            ],
+            [
+              "gewendelt",
+              "Gewendelt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "gerade",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "gewendelt": [
+              0.2,
+              0.4
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "tl_gelaender",
+          "label_de": "Geländer mitlackieren",
+          "type": "number",
+          "unit": "lfm",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "gelaender"
+          ]
+        },
+        {
+          "key": "tl_gelaender_art",
+          "label_de": "Geländer aus",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "staebe",
+              "Holz mit geraden Stäben"
+            ],
+            [
+              "gedrechselt",
+              "Holz, gedrechselt oder verziert"
+            ]
+          ],
+          "affects": "variant",
+          "default": "staebe",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "gedrechselt": [
+              0.3,
+              0.6
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_ops": {
+            "gedrechselt": [
+              "gelaender"
+            ]
+          }
+        },
+        {
+          "key": "tl_rutsch",
+          "label_de": "Rutschhemmung gewünscht",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "rutschhemmung"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "treppe_gesperrt"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "schleifen",
+          "label_de": "Stufe abschleifen (3 Durchgänge)",
+          "unit": "Stufe",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.7
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anschleifen",
+          "label_de": "Stufe reinigen und anschleifen",
+          "unit": "Stufe",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "grundieren",
+          "label_de": "Grundieren",
+          "unit": "Stufe",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.2
+          ],
+          "material_per_unit": [
+            1.0,
+            2.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "lackieren",
+          "label_de": "Zweimal mit Treppenlack lackieren",
+          "unit": "Stufe",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.4
+          ],
+          "material_per_unit": [
+            3.0,
+            6.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "gelaender",
+          "label_de": "Geländer schleifen und zweimal lackieren",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.9
+          ],
+          "material_per_unit": [
+            3.0,
+            7.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "tl_gelaender"
+        },
+        {
+          "key": "rutschhemmung",
+          "label_de": "Rutschhemmenden Zusatz einarbeiten",
+          "unit": "Stufe",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.02,
+            0.05
+          ],
+          "material_per_unit": [
+            0.5,
+            1.5
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Treppe streichen",
+        "Treppe lackieren",
+        "Holztreppe abschleifen",
+        "Stiege streichen",
+        "Holzstiege lackieren"
+      ],
+      "aliases_de_de": [
+        "Treppe streichen",
+        "Treppe lackieren",
+        "Holztreppe abschleifen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "tl_stufen",
+          "maps_to": "tl_stufen",
+          "label_de": "Wie viele Stufen hat die Treppe?",
+          "type": "number",
+          "unit": "Stufe"
+        },
+        {
+          "key": "tl_methode",
+          "maps_to": "tl_methode",
+          "label_de": "Was soll gemacht werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "schleifen",
+              "Ganz abschleifen und klar lackieren"
+            ],
+            [
+              "deckend",
+              "Anschleifen und deckend lackieren"
+            ]
+          ]
+        },
+        {
+          "key": "tl_form",
+          "maps_to": "tl_form",
+          "label_de": "Welche Form hat die Treppe?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gerade",
+              "Gerade"
+            ],
+            [
+              "gewendelt",
+              "Gewendelt"
+            ]
+          ]
+        },
+        {
+          "key": "tl_gelaender",
+          "maps_to": "tl_gelaender",
+          "label_de": "Wie viele Meter Geländer sollen mitlackiert werden?",
+          "type": "number",
+          "unit": "lfm"
+        }
+      ],
+      "photo_requests": [
+        "Die Treppe von unten und von oben",
+        "Das Holz aus der Nähe, mit verwitterten Stellen"
+      ]
+    },
+    {
+      "key": "maler.stuckleisten",
+      "trade": "maler",
+      "label_de": "Stuckleisten montieren",
+      "unit": "lfm",
+      "setup_hours": [
+        0.5,
+        1.0
+      ],
+      "typical_size": [
+        10,
+        30
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        15,
+        40
+      ],
+      "offer_without_band": [
+        "AT"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/lexikon/stuckleisten",
+          "figure": "PU-Leisten 10–25 €/lfm + Montage 5–15 €/lfm; Styropor 3–8 €/lfm; Gips 15–50 €/lfm + Montage 15–30 €/lfm; Rosette 15–80 €/Stk; LED-Kanal +5–15 €/lfm",
+          "unit": "lfm",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-02-11",
+        "DE": "2026-02-11"
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "maler.decke",
+          "reason_de": "Die Decke nach der Montage streichen.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "sl_laenge",
+          "label_de": "Länge",
+          "type": "number",
+          "unit": "lfm",
+          "options": [],
+          "affects": "qty",
+          "default": 20,
+          "note_if": {},
+          "help_de": "Raumumfang: 2 × (Länge + Breite).",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "sl_material",
+          "label_de": "Material",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "pu",
+              "Hartschaum (PU)"
+            ],
+            [
+              "styropor",
+              "Styropor"
+            ],
+            [
+              "gips",
+              "Gips"
+            ]
+          ],
+          "affects": "variant",
+          "default": "pu",
+          "note_if": {
+            "gips": "stuck_gips_besichtigung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "styropor": [
+              -0.75,
+              -0.6
+            ],
+            "gips": [
+              0.7,
+              1.0
+            ]
+          },
+          "drops": {
+            "gips": [
+              "kleben"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "gips": [
+              "ansetzen"
+            ]
+          },
+          "op_labels": {
+            "styropor": {
+              "leiste": "Styroporleiste und Kleber"
+            },
+            "gips": {
+              "leiste": "Gipsleiste und Ansetzgips"
+            }
+          },
+          "material_uplift_ops": {
+            "styropor": [
+              "leiste"
+            ],
+            "gips": [
+              "leiste"
+            ]
+          }
+        },
+        {
+          "key": "sl_ecken",
+          "label_de": "Anzahl Ecken",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 4,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "ecke"
+          ]
+        },
+        {
+          "key": "sl_rosetten",
+          "label_de": "Rosetten",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "rosette"
+          ]
+        },
+        {
+          "key": "sl_streichen",
+          "label_de": "Leisten nach der Montage streichen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "streichen"
+            ]
+          }
+        },
+        {
+          "key": "sl_led",
+          "label_de": "Mit Lichtkanal (LED-Profil)",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "True": "led_elektriker"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "led_kanal"
+            ]
+          }
+        },
+        {
+          "key": "sl_beistellen",
+          "label_de": "Leisten stellt der Auftraggeber",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "True": "leisten_beigestellt"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "True": [
+              "leiste"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "kleber"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "anzeichnen",
+          "label_de": "Anzeichnen und Untergrund reinigen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.02,
+            0.04
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "kleben",
+          "label_de": "Zuschneiden und kleben",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.06,
+            0.11
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "ansetzen",
+          "label_de": "Zuschneiden und ansetzen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.13,
+            0.26
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "fugen",
+          "label_de": "Stöße und Fugen füllen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.02,
+            0.05
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "ecke",
+          "label_de": "Ecke auf Gehrung schneiden",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.05,
+            0.1
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "sl_ecken"
+        },
+        {
+          "key": "leiste",
+          "label_de": "PU-Leiste und Kleber",
+          "unit": "lfm",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            10.0,
+            25.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "kleber",
+          "label_de": "Kleber und Acryl",
+          "unit": "lfm",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            0.8,
+            1.6
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "rosette",
+          "label_de": "Rosette liefern und montieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.6
+          ],
+          "material_per_unit": [
+            15.0,
+            80.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "sl_rosetten"
+        },
+        {
+          "key": "streichen",
+          "label_de": "Leisten zweimal streichen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.04,
+            0.08
+          ],
+          "material_per_unit": [
+            0.3,
+            0.6
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "led_kanal",
+          "label_de": "Profil mit Lichtkanal, Aufpreis",
+          "unit": "lfm",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            5.0,
+            15.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Zierleisten",
+        "Stuck anbringen",
+        "Deckenleisten",
+        "Rosette montieren"
+      ],
+      "aliases_de_de": [
+        "Zierleisten",
+        "Stuck anbringen",
+        "Deckenleisten",
+        "Rosette montieren"
+      ],
+      "buyer_questions": [
+        {
+          "key": "sl_laenge",
+          "maps_to": "sl_laenge",
+          "label_de": "Wie viele Laufmeter Leisten sind es ungefähr?",
+          "type": "number",
+          "unit": "lfm"
+        },
+        {
+          "key": "sl_material",
+          "maps_to": "sl_material",
+          "label_de": "Aus welchem Material sollen die Leisten sein?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "pu",
+              "Hartschaum (PU)"
+            ],
+            [
+              "styropor",
+              "Styropor"
+            ],
+            [
+              "gips",
+              "Gips"
+            ]
+          ]
+        },
+        {
+          "key": "sl_streichen",
+          "maps_to": "sl_streichen",
+          "label_de": "Sollen die Leisten auch gestrichen werden?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert",
+        "Eine Ecke zwischen Wand und Decke"
+      ]
+    },
+    {
+      "key": "maler.klimaplatten",
+      "trade": "maler",
+      "label_de": "Klimaplatten innen anbringen (Kalziumsilikat)",
+      "unit": "m2",
+      "setup_hours": [
+        1.5,
+        3.0
+      ],
+      "typical_size": [
+        6,
+        24
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        100,
+        200
+      ],
+      "offer_without_band": [
+        "AT"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.hausjournal.net/innendaemmung-kosten",
+          "figure": "Diffusionsoffene Innendämmung 100–200 €/m²; Beispiel Kalziumsilikat 85 m²: Material 6.550 €, Arbeit 7.800 €",
+          "unit": "m²",
+          "as_of": "2022-04-23",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2022-04-23",
+        "DE": "2022-04-23"
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "gebaeude",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "kp_flaeche",
+          "label_de": "Wandfläche",
+          "type": "number",
+          "unit": "m2",
+          "options": [],
+          "affects": "qty",
+          "default": 15,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kp_staerke",
+          "label_de": "Plattenstärke",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "25",
+              "25 mm"
+            ],
+            [
+              "30",
+              "30 mm"
+            ],
+            [
+              "50",
+              "50 mm"
+            ]
+          ],
+          "affects": "variant",
+          "default": "30",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "25": [
+              -0.12,
+              -0.06
+            ],
+            "50": [
+              0.25,
+              0.45
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "25": [
+              "platte"
+            ],
+            "50": [
+              "platte"
+            ]
+          }
+        },
+        {
+          "key": "kp_untergrund",
+          "label_de": "Untergrund",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "putz",
+              "Putz, fest"
+            ],
+            [
+              "tapete",
+              "Tapete oder Dispersionsfarbe"
+            ],
+            [
+              "gips",
+              "Gipsputz"
+            ]
+          ],
+          "affects": "variant",
+          "default": "putz",
+          "note_if": {
+            "gips": "gipsputz_klimaplatten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "tapete": [
+              "altbelag"
+            ]
+          }
+        },
+        {
+          "key": "kp_laibungen",
+          "label_de": "Fensterlaibungen mitdämmen",
+          "type": "number",
+          "unit": "lfm",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "laibung"
+          ]
+        },
+        {
+          "key": "kp_oberflaeche",
+          "label_de": "Oberfläche",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "silikat",
+              "Mit Silikatfarbe gestrichen"
+            ],
+            [
+              "glatt",
+              "Nur gespachtelt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "silikat",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "glatt": [
+              "streichen"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "kp_schimmel",
+          "label_de": "Schimmel an der Wand",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": false,
+          "note_if": {
+            "True": "schimmel_vorher"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "kp_ursache",
+          "label_de": "Ursache der Feuchte geklärt",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": true,
+          "note_if": {
+            "False": "klimaplatten_ursache"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "klimaplatten_anstrich",
+        "klimaplatten_waermeschutz"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "altbelag",
+          "label_de": "Tapete oder Farbe entfernen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.12,
+            0.22
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.3,
+            1.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "reinigen",
+          "label_de": "Untergrund reinigen und ausgleichen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.1,
+            0.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "kleben",
+          "label_de": "Platten zuschneiden und vollflächig kleben",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.7
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.5,
+            1.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "armieren",
+          "label_de": "Kalkspachtel mit Gewebe auftragen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.22,
+            0.36
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "streichen",
+          "label_de": "Zweimal mit Silikatfarbe streichen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.07,
+            0.11
+          ],
+          "material_per_unit": [
+            2.0,
+            4.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "platte",
+          "label_de": "Kalziumsilikatplatte, Kleber und Spachtel",
+          "unit": "m2",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            55.0,
+            85.0
+          ],
+          "waste_factor": 0.08,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "laibung",
+          "label_de": "Laibungsplatte zuschneiden und kleben",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.45
+          ],
+          "material_per_unit": [
+            12.0,
+            20.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "kp_laibungen"
+        }
+      ],
+      "aliases_de_at": [
+        "Kalziumsilikatplatten",
+        "Innendämmung gegen Schimmel",
+        "Schimmelschutzplatten"
+      ],
+      "aliases_de_de": [
+        "Kalziumsilikatplatten",
+        "Innendämmung gegen Schimmel",
+        "Schimmelschutzplatten"
+      ],
+      "buyer_questions": [
+        {
+          "key": "kp_flaeche",
+          "maps_to": "kp_flaeche",
+          "label_de": "Wie viele Quadratmeter Wand sind es ungefähr? (Raumumfang mal Raumhöhe)",
+          "type": "number",
+          "unit": "m2"
+        },
+        {
+          "key": "kp_untergrund",
+          "maps_to": "kp_untergrund",
+          "label_de": "Was ist jetzt auf der Wand?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "putz",
+              "Putz, fest"
+            ],
+            [
+              "tapete",
+              "Tapete oder Dispersionsfarbe"
+            ],
+            [
+              "gips",
+              "Gipsputz"
+            ]
+          ]
+        },
+        {
+          "key": "kp_schimmel",
+          "maps_to": "kp_schimmel",
+          "label_de": "Ist Schimmel an der Wand?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert",
+        "Die Außenwand mit Fenster und Ecken"
+      ]
+    },
+    {
+      "key": "maler.fensterlaeden",
+      "trade": "maler",
+      "label_de": "Fensterläden streichen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.8,
+        1.5
+      ],
+      "typical_size": [
+        4,
+        12
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.hausjournal.net/fensterlaeden-streichen",
+          "figure": "",
+          "unit": "",
+          "as_of": "2024-12-28",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "none",
+        "DE": "none"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "",
+        "DE": ""
+      },
+      "group": "Maler & Tapezierer",
+      "segment": "Maler & Lackierer",
+      "messy": true,
+      "emergency_capable": false,
+      "condition_axis": "umfeld",
+      "access_axis": "hoehe",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "fd_anzahl",
+          "label_de": "Anzahl Flügel",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 8,
+          "note_if": {},
+          "help_de": "Jeden Flügel einzeln zählen: ein Fenster hat meist zwei.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "fd_bauart",
+          "label_de": "Bauart",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "glatt",
+              "Glatt oder mit Brettern"
+            ],
+            [
+              "lamellen",
+              "Mit Lamellen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "glatt",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "lamellen": [
+              0.6,
+              1.0
+            ]
+          },
+          "material_uplift": {
+            "lamellen": [
+              0.3,
+              0.6
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "lamellen": [
+              "mat"
+            ]
+          },
+          "uplift_ops": {
+            "lamellen": [
+              "schleifen",
+              "altanstrich",
+              "grundieren",
+              "streichen"
+            ]
+          }
+        },
+        {
+          "key": "fd_groesse",
+          "label_de": "Größe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fenster",
+              "Für ein Fenster"
+            ],
+            [
+              "tuer",
+              "Für eine Balkon- oder Terrassentür"
+            ]
+          ],
+          "affects": "variant",
+          "default": "fenster",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "tuer": [
+              0.4,
+              0.7
+            ]
+          },
+          "material_uplift": {
+            "tuer": [
+              0.5,
+              0.8
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "tuer": [
+              "mat"
+            ]
+          },
+          "uplift_ops": {
+            "tuer": [
+              "schleifen",
+              "altanstrich",
+              "grundieren",
+              "streichen"
+            ]
+          }
+        },
+        {
+          "key": "fd_zustand",
+          "label_de": "Alter Anstrich",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fest",
+              "Fest"
+            ],
+            [
+              "blaettert",
+              "Blättert ab"
+            ]
+          ],
+          "affects": "variant",
+          "default": "fest",
+          "note_if": {
+            "blaettert": "holz_morsch"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "blaettert": [
+              "altanstrich"
+            ]
+          }
+        },
+        {
+          "key": "fd_abnehmen",
+          "label_de": "Läden können abgenommen werden",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": true,
+          "note_if": {
+            "False": "laeden_montiert"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "False": [
+              "abnehmen"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "fd_anstrich",
+          "label_de": "Anstrich",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "deckend",
+              "Deckend, in Farbe"
+            ],
+            [
+              "lasur",
+              "Lasur, Maserung sichtbar"
+            ]
+          ],
+          "affects": "variant",
+          "default": "deckend",
+          "note_if": {
+            "lasur": "lasur_intervall"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "op_labels": {
+            "lasur": {
+              "streichen": "Zweimal lasieren",
+              "mat": "Holzgrund und Lasur"
+            }
+          }
+        },
+        {
+          "key": "baujahr",
+          "label_de": "Baujahr",
+          "type": "number",
+          "unit": "Jahr",
+          "options": [],
+          "affects": "note",
+          "default": null,
+          "note_if": {},
+          "help_de": "Vor 1960 kann der Altanstrich Blei enthalten.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "witterung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "abnehmen",
+          "label_de": "Fensterladen aushängen und wieder einhängen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.3
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "schleifen",
+          "label_de": "Reinigen und schleifen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.35,
+            0.7
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "altanstrich",
+          "label_de": "Losen Altanstrich entfernen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "grundieren",
+          "label_de": "Grundieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.35
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "streichen",
+          "label_de": "Zweimal streichen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.9
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "mat",
+          "label_de": "Grundierung und Lack",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0,
+            0
+          ],
+          "material_per_unit": [
+            8.0,
+            18.0
+          ],
+          "waste_factor": 0.1,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Fensterläden lackieren",
+        "Klappläden streichen",
+        "Holzläden streichen"
+      ],
+      "aliases_de_de": [
+        "Fensterläden lackieren",
+        "Klappläden streichen",
+        "Holzläden streichen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "fd_anzahl",
+          "maps_to": "fd_anzahl",
+          "label_de": "Wie viele Flügel sind es? Bitte jeden einzeln zählen.",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "fd_bauart",
+          "maps_to": "fd_bauart",
+          "label_de": "Wie sehen die Läden aus?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "glatt",
+              "Glatt oder mit Brettern"
+            ],
+            [
+              "lamellen",
+              "Mit Lamellen"
+            ]
+          ]
+        },
+        {
+          "key": "fd_zustand",
+          "maps_to": "fd_zustand",
+          "label_de": "Hält der alte Anstrich noch?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fest",
+              "Fest"
+            ],
+            [
+              "blaettert",
+              "Blättert ab"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jede Hausseite ganz, aus etwas Abstand",
+        "Einen Fensterladen aus der Nähe"
       ]
     },
     {

@@ -47,18 +47,15 @@ PAGES = {
     "ah_innenanstrich": ("https://www.aroundhome.de/maler/innenanstrich/kosten/", "2026-09", "unknown", "DE"),
     "ah_tapezieren": ("https://www.aroundhome.de/maler/tapezierarbeiten/preise-kosten", "2026-11-09", "unknown", "DE"),
     "ci_hw_tabelle": ("https://www.clean-invoice.com/wissen/allgemein/handwerker-kosten-tabelle", "2026", "net", "DE"),
-    "esh_84053": ("https://www.energiesparhaus.at/forum/84053", "2025-10", "net", "AT"),
     "hj_spachteln": ("https://www.hausjournal.net/waende-spachteln-kosten", "2022", "unknown", "DE"),
     "hj_holzfenster": ("https://www.hausjournal.net/holzfenster-streichen-kosten", "2024-07-14", "unknown", "DE"),
     "ah_schimmel": ("https://www.aroundhome.de/maler/was-kostet-eine-schimmelsanierung", "2026-12-04", "unknown", "DE"),
     "rs_schimmel": ("https://www.regionalsuche.at/schimmelbeseitigung-schimmelentfernung-at", "2026", "unknown", "AT"),
     "ah_fassade": ("https://www.aroundhome.de/fassadenanstrich/preise-kosten/", "2026-08-04", "unknown", "DE"),
     "ci_haus_aussen": ("https://www.clean-invoice.com/wissen/allgemein/haus-streichen-aussen-kosten", "2026-03", "unknown", "DE"),
-    "hbm_maler": ("https://www.hausbau-magazin.at/malerkosten-oesterreich/", "", "unknown", "AT"),
+    "hbm_maler": ("https://www.hausbau-magazin.at/malerkosten-oesterreich/", "2026-03-21", "unknown", "AT"),
     "vz_wdvs": ("https://www.verbraucherzentrale.de/wissen/energie/energetische-sanierung/tipps-so-packen-sie-die-waermedaemmung-fuers-eigenheim-richtig-an-40001", "2026-09-28", "unknown", "DE"),
-    "esh_85452": ("https://www.energiesparhaus.at/forum/85452", "2026-05", "gross", "AT"),
     "ci_bodenbeschichtung": ("https://www.clean-invoice.com/bodenbeschichtung/kosten-und-kalkulation-bodenbeschichtung", "2026-02-11", "unknown", "DE"),
-    "esh_78881": ("https://www.energiesparhaus.at/forum-epoxidharz-garage-kostenschaetzung/78881", "2024", "unknown", "AT"),
     "tl_innenputz": ("https://trustlocal.de/kosten/stuckateur-kosten/innenputz-kosten", "2026-12-11", "unknown", "DE"),
     "ci_verputzen": ("https://www.clean-invoice.com/wissen/allgemein/wand-verputzen-kosten", "2026-03", "gross", "DE"),
     # Fliesen (review catalogue/fliesen/jobs.md S1-S14)
@@ -251,22 +248,27 @@ JOB_SOURCES = {
     # Maler
     "maler.innenanstrich": [
         c("daibau_maler", "Wände weiß 2x inkl. Material 5,20-8, mit Grundierung 6-13", "m²"),
-        c("esh_84053", "Ausmalen inkl. Grundierung, 2 Anstriche, Abdecken 4,20 (Neubau)", "m²"),
+        c("hbm_maler", "Wände ausmalen 8-16", "m²"),
         c("ah_maler", "Wände 8-15 inkl. Material", "m²"),
         c("ah_innenanstrich", "Wände 2 Anstriche 10-15", "m²"),
         c("ci_hw_tabelle", "Wände 10-18", "m²"),
         c("profirechner_maler")],
     "maler.decke": [
         c("daibau_maler", "Wände und Decken inkl. Abdecken 7-14", "m²"),
+        c("hbm_maler", "Decke 10-20", "m²"),
         c("ah_innenanstrich", "Decken 10-20", "m²"),
         c("profirechner_maler")],
     "maler.wohnung_komplett": [
+        # Two readings of one page: 17-25 is walls only, per m² of floor; this
+        # job paints walls and ceilings, about 3.2 m² per m² of floor, so
+        # 7-14 per painted m² is 22-45 per m² of floor.
         c("daibau_maler", "Wohnung ausmalen (Wände 2x) 17-25 je m² Wohnfläche", "m²"),
+        c("daibau_maler", "Wände und Decken 7-14 je m² gestrichener Fläche", "m²"),
         c("ah_innenanstrich", "Wohnung 70 m² (Wände und Decken) 1.750-2.800", "psch"),
         c("profirechner_maler")],
     "maler.spachteln_q3": [
         c("daibau_maler", "Spachteln (Risse, Putz, 2 Gänge) 15-32", "m²"),
-        c("esh_84053", "Q3 Spachteln und Schleifen 18,70", "m²"),
+        c("hbm_maler", "Spachteln 10-20", "m²"),
         c("ah_maler", "Spachteln Q2-Q3 12-25", "m²"),
         c("hj_spachteln", "Q3 20-35 (Arbeit)", "m²"),
         c("profirechner_maler")],
@@ -281,6 +283,7 @@ JOB_SOURCES = {
         c("ah_maler", "Raufaser tapezieren und streichen 15-20", "m²"),
         c("ah_tapezieren", "Raufaser 10-18 (Arbeit), mit Streichen 15-20", "m²"),
         c("ci_hw_tabelle", "Raufaser 15-25", "m²"),
+        c("hbm_maler", "Tapezieren 10-25", "m²"),
         c("daibau_maler"), c("profirechner_maler")],
     "maler.designtapete": [
         c("ah_maler", "Vlies-/Mustertapete 22-50", "m²"),
@@ -306,7 +309,7 @@ JOB_SOURCES = {
         c("ah_schimmel", "Entfernung durch Fachbetrieb 120-160", "m²"),
         c("rs_schimmel", "120-160 im Schnitt", "m²")],
     "maler.schimmel_putz": [
-        c("ah_schimmel", "Putz entfernen und entsorgen 80-100, Entfernung 120-160", "m²"),
+        c("ah_schimmel", "Entfernung 120-160 (neuer Putz nicht zwingend dabei); Putz entfernen 80-100", "m²"),
         c("rs_schimmel", "120-160 im Schnitt", "m²")],
     "maler.strukturputz": [
         c("tl_innenputz", "Reibeputz 10-25, Dekorputz 25-50", "m²"),
@@ -319,19 +322,14 @@ JOB_SOURCES = {
         c("daibau_maler", "Fassade 2x Acryl ohne Gerüst 11,30-25 (mit Gerüst 18-44)", "m²"),
         c("ah_fassade", "Fassade inkl. Gerüst 31-72, Gerüst 8-16", "m²"),
         c("ci_haus_aussen", "Fassade 30-55 inkl. Gerüst, Gerüst 6-15", "m²"),
-        c("hbm_maler")],
+        c("hbm_maler", "Fassade 25-40", "m²")],
     "maler.fassade_reinigen": [
-        c("ah_fassade", "Reinigung als eigener Auftrag 8-25, Imprägnierung +5-20", "m²"),
-        c("hbm_maler")],
+        c("ah_fassade", "Reinigung als eigener Auftrag 8-25, Imprägnierung +5-20", "m²")],
     "maler.wdvs": [
-        c("esh_85452", "200 m² EPS 16 cm inkl. Gerüst ≈ 140 brutto", "m²"),
-        c("vz_wdvs", "WDVS 150-200 inkl. Gerüst, Putz und Arbeit", "m²"),
-        c("hbm_maler")],
+        c("vz_wdvs", "WDVS 150-200 inkl. Gerüst, Putz und Arbeit", "m²")],
     "maler.holzschutz": [
-        c("daibau_maler", "Holzfassade Lasur 15-30", "m²"),
-        c("hbm_maler")],
+        c("daibau_maler", "Holzfassade Lasur 15-30", "m²")],
     "maler.bodenbeschichtung": [
-        c("esh_78881", "Angebote Epoxid Garage 40-55", "m²"),
         c("ci_bodenbeschichtung", "Garage Epoxid 20-35, Kugelstrahlen 8-15", "m²"),
         c("daibau_maler"), c("profirechner_maler")],
     # Fliesen
@@ -1177,7 +1175,7 @@ _NET = {"AT": "net", "DE": "net"}
 BAND_VAT_DECLARED = {
     # Converted: the comment beside the band shows the gross figure divided
     # by 1.2 (AT) or 1.19 (DE), or the review's net figure for it.
-    "maler.wdvs": _NET,                       # ≈140 gross incl. Gerüst → 100-110 net
+    "maler.wdvs": _NET,                       # 110-170 net is the review's figure
     "sanitaer.armatur": _NET,                 # 250-600 gross = 210-504 net
     "sanitaer.badewanne_tausch": _NET,        # 2,000-4,500 gross = 1,681-3,782 net
     "sanitaer.wanne_zu_dusche": _NET,         # 4,000-7,000 gross = 3,361-5,882 net
@@ -1332,6 +1330,15 @@ BAND_VAT_DECLARED.update({
 
 
 # ── Checks and derivations ───────────────────────────────────────────────
+# Maler audit: the new jobs carry their own pages (audit_maler.py).
+JOB_SOURCES.update({k: [] for k in (
+    "maler.regie", "maler.kleinreparatur", "maler.fliesen_lackieren", "maler.kuechenfronten",
+    "maler.holzdecke", "maler.haustuer_lackieren", "maler.treppe_lackieren",
+    "maler.stuckleisten", "maler.klimaplatten", "maler.fensterlaeden")})
+# Gross in the survey and on the page, divided by 1.2 and 1.19 for the band.
+BAND_VAT_DECLARED.update({"maler.regie": _NET, "maler.haustuer_lackieren": _NET})
+
+
 def shape_errors(src):
     """What is wrong with one source dict (empty list = fine)."""
     if not isinstance(src, dict):

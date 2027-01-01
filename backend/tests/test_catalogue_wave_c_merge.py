@@ -67,8 +67,11 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     # Wave E P14-data-service added eleven service templates without one
     # (tools/catalogue/service_gold.py; Teppichwäsche keeps the soiling axis)
     # and twelve without an access axis.
-    assert (len(NO_COND) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11
-            and len(NO_ACC) == 7 + 2 + len(p12) + 1 + 12)
+    # Maler audit: the painter's Regie hour has no condition axis; WDVS and
+    # Dachuntersicht price their scaffold and lost the access axis that
+    # charged for it again.
+    assert (len(NO_COND) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11 + 1
+            and len(NO_ACC) == 7 + 2 + len(p12) + 1 + 12 + 2)
 
 
 @pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))

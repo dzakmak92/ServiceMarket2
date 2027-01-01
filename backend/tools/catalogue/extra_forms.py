@@ -208,21 +208,27 @@ EXTRA_FORMS: dict[str, list] = {
                    ("carport", "Carport oder Gartenhaus")],
           default="fassade",
           # Wave C (mal-15): the fence unit was undefined.
-          help_de="Beim Zaun zählt die Ansichtsfläche einer Seite (Länge × Höhe)."),
+          help_de="Beim Zaun zählt die Ansichtsfläche einer Seite (Länge × Höhe).",
+          note_if={"zaun": "lasur_intervall", "fassade": "lasur_intervall",
+                   "carport": "lasur_intervall"}),
         Q("anstriche", "Anstriche", "choice", affects="variant",
           options=[("einmal", "Einmal"), ("zweimal", "Zweimal")],
-          default="zweimal"),
+          default="zweimal",
+          op_labels={"einmal": {"lasieren": "Einmal streichen",
+                                "oelen": "Einmal Hartöl auftragen"}}),
     ],
     "maler.fassade_reinigen": [
         Q("verfahren", "Verfahren", "choice", affects="variant",
           options=[("niederdruck", "Niederdruck mit Reiniger"),
                    ("hochdruck", "Hochdruck"),
                    ("heisswasser", "Heißwasser oder Dampf")],
-          default="niederdruck"),
+          default="niederdruck",
+          op_labels={"hochdruck": {"reinigen": "Reinigen, Hochdruck"},
+                     "heisswasser": {"reinigen": "Reinigen, Heißwasser oder Dampf"}}),
         # Wave C (mal-10): default no. Hydrophobing does not follow an algae
         # clean on a painted render; it is an add-on when asked for.
         Q("impraegnierung", "Imprägnierung im Anschluss", "bool", affects="variant",
-          default=False),
+          default=False, adds={"True": ["impraegnieren"]}),
     ],
     "maler.heizkoerper_lackieren": [
         Q("demontage", "Heizkörper abnehmen", "bool", affects="variant", default=False,

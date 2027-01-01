@@ -163,6 +163,9 @@ NOTE_TARGETS = {
     "arbeitsbuehne": "geruest.standard",
     "nachspachteln_nicht_enthalten": "maler.spachteln_q3",
     "anstrich_nach_rissen": "maler.innenanstrich",
+    "anstrich_nach_spachteln": "maler.innenanstrich",
+    "leiter_grenze": "geruest.standard",
+    "schimmel_vorher": "maler.schimmelsanierung",
     "abdichtung_nicht_enthalten": "fliesen.abdichtung",
     "verteiler_erweiterung": "elektrik.verteiler",
     "fallstrang_verdacht": "sanitaer.kamerabefahrung",
@@ -247,6 +250,9 @@ BUYER_NOTES = {
                                            "das mit der Hausverwaltung ab."),
     "moebel_bauseits": ("vorbereitung", "Bitte räumen Sie die Möbel vorher aus oder stellen Sie "
                                         "sie in die Raummitte."),
+    "moebel_verruecken": ("inkl", "Möbel verrücken und abdecken ist im Preis. Kleinteile und "
+                                  "Wertsachen räumen Sie bitte vorher weg."),
+    "anstrich_nach_spachteln": ("exkl", "Das Streichen nach dem Spachteln ist nicht im Preis."),
     "raumklima": ("vorbereitung", "Die Räume müssen 18–24 °C warm sein, bei 45–65 % "
                                   "Luftfeuchte."),
     "wallbox_bauseits": ("exkl", "Die Wallbox selbst ist nicht im Preis. Sie kaufen sie selbst "
@@ -455,3 +461,17 @@ def apply_notes(notes: dict, jobs) -> None:
             notes[key]["buyer_de"] = text
             notes[key]["buyer_kind"] = kind
     assert not problems, "links_gold.py notes:\n  " + "\n  ".join(problems)
+
+# Maler audit: what usually follows, within the same trade.
+_AUDIT_MALER = {
+    "maler.kuechenfronten": [
+        _x("maler.fliesen_lackieren", "Den Fliesenspiegel in der Küche gleich mit lackieren.")],
+    "maler.schimmelsanierung": [
+        _x("maler.klimaplatten", "Klimaplatten an der kalten Außenwand gegen neuen Schimmel.")],
+    "maler.stuckleisten": [
+        _x("maler.decke", "Die Decke nach der Montage streichen.")],
+    "maler.treppe_lackieren": [
+        _x("maler.treppenhaus", "Die Wände an der Treppe gleich mit streichen.")],
+}
+assert not set(_AUDIT_MALER) & set(CROSS_SELL)
+CROSS_SELL.update(_AUDIT_MALER)
