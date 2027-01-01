@@ -394,8 +394,9 @@ def test_only_the_regiestunde_and_montage_floors_moved():
     moved = {   # job, country: (lines_net before P03, after)
         ("montage.stunde", "AT"): (303.4, 260.4), ("montage.stunde", "DE"): (309.95, 266.0),
         ("montage.regal", "AT"): (53.04, 90.0), ("montage.regal", "DE"): (53.91, 87.5),
-        ("montage.fliegengitter", "AT"): (85.3, 90.0),
-        ("montage.fliegengitter", "DE"): (86.35, 87.5),
+        # Montage audit: the screen itself is a line of its own, off at first.
+        ("montage.fliegengitter", "AT"): (54.3, 90.0),
+        ("montage.fliegengitter", "DE"): (55.35, 87.5),
         ("montage.rollladen", "AT"): (74.79, 90.0), ("montage.rollladen", "DE"): (76.09, 87.5),
     }
     for (key, country), (before, after) in moved.items():

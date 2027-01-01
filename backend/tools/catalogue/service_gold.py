@@ -161,13 +161,19 @@ WESPEN = J(
 # auf Fernstrecken ab etwa 420 (Klavier) bzw. 480 EUR (Flügel). Band DE
 # 101-180 (Pianino). herold.at (31.5.2022, AT): Klavier 120 EUR Erdgeschoss
 # zu Erdgeschoss, +25 EUR je Stockwerk; band AT 100-120, the date shown.
-# The grand pianos carry meister-job's ratios to the Pianino (mid 150):
-# Stutzflügel 365, Konzertflügel 550; on the labour share (the setup
-# is not scaled) that is +1.15 to +1.85 and +2.2 to +3.2.
-# Floors: 25-100 EUR at the umzug rate (DE mid 40) is 0.6-2.5 h a floor.
+# Montage audit: the grands are lines of their own. Their uplift was clamped
+# at MAX_UPLIFT and the Austrian price came out at the German level: 410 EUR
+# for a Konzertflügel against herold's 150 for a Flügel and 180 for a
+# Stutzflügel (2022; 120-200 on the 2025 page). DE: 280-450 and 400-700 less
+# the set-up, at 40 EUR: 5.3-10.7 and 7.8-16.9 h. AT: x 0.42 on the grand
+# and floor lines, so the Stutzflügel comes to about 150 and a floor to 25
+# (herold: +25 EUR je Stockwerk, 35-40 for a grand). The Pianino and the
+# set-up keep their own hours (`sourced_hours`, `setup_sourced`).
+# Floors DE: 25-100 EUR at 40 is 0.6-2.5 h a floor.
 # Fernstrecke: the Beiladung is quoted apart (note), not priced here.
 KLAVIER = J(
     key="umzug.klavier", trade="umzug", group=G_UMZ, segment="Umzugsunternehmen",
+    hours_factor={"AT": 0.42}, setup_sourced=True,
     label_de="Klaviertransport", unit="Stk", setup_hours=(0.45, 0.7),
     typical_size=(1, 1), market_band_at=(100, 120), market_band_de=(101, 180),
     band_basis="total", confidence="medium", messy=False,
@@ -177,20 +183,36 @@ KLAVIER = J(
           options=[("pianino", "Klavier (Pianino)"), ("stutzfluegel", "Stutzflügel"),
                    ("konzertfluegel", "Konzertflügel")],
           default="pianino",
-          uplift={"stutzfluegel": (1.15, 1.85), "konzertfluegel": (2.2, 3.2)}),
+          adds={"stutzfluegel": ["stutzfluegel", "etage_fluegel"],
+                "konzertfluegel": ["konzertfluegel", "etage_fluegel"]},
+          drops={"stutzfluegel": ["transport", "etage"],
+                 "konzertfluegel": ["transport", "etage"]},
+          note_if={"konzertfluegel": "fluegel_gewicht"}),
         Q("kl_etagen", "Stockwerke ohne Lift (beide Adressen zusammen)", "number",
           unit="Stk", affects="variant", default=0),
         Q("kl_stimmen", "Nach dem Transport stimmen", "bool", affects="variant",
-          default=False, adds={True: ["stimmen"]}),
+          default=False, adds={True: ["stimmen"]},
+          note_if={True: "stimmen_angebot"}),
         Q("kl_versicherung", "Höherversicherung (Instrument über etwa 2.000 €)",
-          "bool", affects="variant", default=False, adds={True: ["versicherung"]}),
+          "bool", affects="variant", default=False, adds={True: ["versicherung"]},
+          note_if={True: "versicherung_angebot"}),
     ],
+    band_by_answer={"kl_art": {
+        "stutzfluegel": {"AT": (125, 200), "DE": (235, 450)},
+        "konzertfluegel": {"AT": None, "DE": (336, 700)}}},
     operations=[
         # Sized so that the Pianino lands in the narrow AT band (herold) and
         # low in the DE one, with one set of hours (no per-country factor).
-        Op("transport", "Klavier tragen, sichern und transportieren", "Stk", (1.85, 2.7)),
+        Op("transport", "Klavier tragen, sichern und transportieren", "Stk", (1.85, 2.7),
+           sourced_hours=True),
+        Op("stutzfluegel", "Stutzflügel zerlegen, sichern und transportieren", "Stk",
+           (5.3, 10.7), optional=True),
+        Op("konzertfluegel", "Konzertflügel zerlegen, sichern und transportieren", "Stk",
+           (7.8, 16.9), optional=True),
         Op("etage", "Tragen je Stockwerk ohne Lift", "Stk", (0.6, 2.5),
            qty_from="kl_etagen"),
+        Op("etage_fluegel", "Flügel tragen je Stockwerk ohne Lift", "Stk", (1.6, 2.6),
+           qty_from="kl_etagen", optional=True),
         # No AT price for either: no line in AT.
         Op("stimmen", "Klavier stimmen", "psch", (0.0, 0.0), kind="material",
            optional=True, fee_net={"DE": [67, 120]}),
@@ -236,7 +258,7 @@ HELFER = J(
     segment="Umzugsunternehmen", label_de="Umzugshelfer (je Helferstunde)",
     unit="h", setup_hours=(0.0, 0.0), typical_size=(4, 16),
     market_band_at=None, market_band_de=(21, 45), confidence="medium", messy=False,
-    note_keys=[],
+    note_keys=["helfer_anfahrt"],
     guided_form=[
         Q("kh_stunden", "Helferstunden", "number", unit="h", affects="qty", default=10,
           help_de="Helfer mal Stunden: zwei Helfer für fünf Stunden sind zehn Helferstunden."),

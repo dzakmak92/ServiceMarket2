@@ -1175,6 +1175,43 @@ NOTES.update(_AUDIT_HOLZ_NOTES)
 SITE_VISIT |= _audit_holz.SITE_VISIT
 # ── end Holz audit ──
 
+# ── Montage audit (audit_montage.py): Montage and Umzug ──
+# Opened 1.1.2027: the removal firm's page (Halteverbot "mindestens 10
+# Werktage" before, two hours minimum, time from arrival) and meister-job on
+# the lift (up to the 6th to 8th floor). Register: Verbraucherzentrale
+# Niedersachsen, as on `bkw_anmeldung`.
+import audit_montage as _audit_montage  # noqa: E402
+_AUDIT_MONTAGE_NOTES = {
+  "versicherung_angebot": {"countries":["AT"],"severity":"medium","de":"Die zusätzliche Versicherung ist noch nicht im Preis. Sie wird nach dem Wert der Stücke gesondert angeboten."},
+  "stimmen_angebot": {"countries":["AT"],"severity":"low","de":"Das Stimmen nach dem Transport ist noch nicht im Preis und wird gesondert angeboten."},
+  "packmaterial_angebot": {"countries":["AT"],"severity":"low","de":"Kartons und Packmaterial sind noch nicht im Preis und werden nach Stückzahl gesondert angeboten."},
+  "fluegel_gewicht": {"severity":"medium","de":"Sehr schwere Konzertflügel werden oft nach Gewicht angeboten. Hersteller und Modell bitte vorab nennen."},
+  "helfer_anfahrt": {"severity":"low","de":"Anfahrt und Mindesteinsatz werden vor dem Termin vereinbart und gesondert angeboten."},
+  "hoehe_hilfsmittel_aussen": {"severity":"medium","de":"Gearbeitet wird von der Leiter. Gerüst und Hubsteiger sind nicht enthalten."},
+  "team_mindestdauer": {"severity":"low","de":"Die Zeit zählt ab dem Eintreffen an der ersten Adresse. Üblich ist ein Mindesteinsatz von zwei bis drei Stunden."},
+  "buero_it": {"severity":"medium","de":"Server, Netzwerk und Telefonanlage baut die IT-Betreuung des Auftraggebers ab und wieder auf."},
+  "packservice_umfang": {"severity":"medium","de":"Wertsachen, Dokumente und Medikamente packt der Auftraggeber selbst."},
+  "moebellift_stellplatz": {"severity":"medium","de":"Der Lift braucht vor dem Haus einen freien, festen Stellplatz. Halteverbotszone und Genehmigungen sind nicht enthalten."},
+  "moebellift_hoehe": {"severity":"medium","de":"Ob der Lift den 6. Stock oder höher erreicht, wird vorab geprüft."},
+  "halteverbot_frist": {"severity":"medium","de":"Die Zone ist rechtzeitig vor dem Termin zu beantragen.",
+                        "de_country":{"AT":"Die Zone ist rechtzeitig zu beantragen, in Wien mindestens zehn Werktage vor dem Termin."}},
+  "halteverbot_kurz": {"severity":"high","de":"Ob die Genehmigung so kurzfristig noch möglich ist, entscheidet die Behörde."},
+  "bausatz_zustand": {"severity":"low","de":"Ältere Möbel aus Spanplatten halten nicht immer einen zweiten Aufbau aus. Fehlende Beschläge werden gesondert verrechnet."},
+  "kueche_abklemmen": {"severity":"medium","de":"Wasser wird an den Eckventilen abgesperrt. Den Herd klemmt eine Elektrofachkraft ab; das ist nicht enthalten."},
+  "kueche_weiter": {"severity":"medium","de":"Verklebte oder verputzte Teile lassen sich nicht immer unbeschädigt ausbauen."},
+  "bild_gewicht": {"severity":"medium","de":"Bei schweren Stücken bestimmt die Wand die Befestigung. Maße und Gewicht bitte vorab nennen."},
+  "spiegel_strom": {"severity":"medium","de":"Den Stromanschluss für Licht oder Steckdose macht eine Elektrofachkraft; er ist nicht enthalten."},
+  "bausatz_anleitung": {"severity":"low","de":"Aufgebaut wird nach der Anleitung des Herstellers. Fehlende oder beschädigte Teile liefert der Verkäufer nach."},
+  "bausatz_behoerde": {"severity":"medium","de":"Ob das Gartenhaus gemeldet oder genehmigt werden muss, klärt der Auftraggeber vorab mit der Gemeinde."},
+  "bkw_voraussetzung": {"countries":["DE"],"severity":"medium","de":"Eine geeignete Steckdose am Aufstellort und ein tragfähiger Untergrund müssen vorhanden sein."},
+  "bkw_register": {"countries":["DE"],"severity":"medium","de":"Der Betreiber registriert das Balkonkraftwerk selbst im Marktstammdatenregister."},
+  "bkw_zustimmung": {"countries":["DE"],"severity":"high","de":"Vor der Montage ist die Zustimmung des Vermieters oder der Eigentümergemeinschaft einzuholen."},
+}
+assert not set(_AUDIT_MONTAGE_NOTES) & set(NOTES), "Montage audit note duplicates a note"
+NOTES.update(_AUDIT_MONTAGE_NOTES)
+SITE_VISIT |= _audit_montage.SITE_VISIT
+# ── end Montage audit ──
+
 # ── Wave E P14-data-service (wide3.py Umzug/Reinigung, service_gold.py) ──
 # Worded without the scope words of note_claims.py: none of these says what
 # a line contains, only what is offered apart, agreed or assumed.
@@ -1383,6 +1420,7 @@ for j in JOBS:
         **({"recurrence": j.recurrence} if j.recurrence else {}),
         # Written only where set (see JobType.hours_factor).
         **({"hours_factor": j.hours_factor} if j.hours_factor else {}),
+        **({"setup_sourced": True} if j.setup_sourced else {}),
         # Wave E P03: the band per answer (JobType.band_by_answer), only where set.
         **({"band_by_answer": {qk: {str(a): bands for a, bands in t.items()}
                                for qk, t in j.band_by_answer.items()}}

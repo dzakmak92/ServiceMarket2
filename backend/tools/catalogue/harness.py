@@ -288,7 +288,7 @@ RULES = {
 WORDS_ALLOW_NO_DE_ALIAS = frozenset({
     "boden.ausgleich", "dachfenster.einbau", "fliesen.entfernen_dickbett",
     "maurer.wand_mauern",
-    "montage.markise", "reinigung.graffiti", "reinigung.tiefgarage",
+    "reinigung.graffiti", "reinigung.tiefgarage",
     "steinmetz.fensterbank",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
 })
@@ -304,15 +304,12 @@ WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "fliesen.entfernen_dickbett", "fliesen.entfernen_duennbett", "fliesen.fugen_sanieren",
     "fliesen.grossformat", "fliesen.mosaik", "fliesen.sockelleisten", "fliesen.terrasse",
     "fliesen.treppe", "maurer.durchbruch", "maurer.wand_mauern",
-    "montage.fliegengitter", "montage.innentuer", "montage.kueche", "montage.markise",
-    "montage.moebel", "montage.regal", "montage.rollladen", "montage.schliesszylinder",
-    "montage.stunde", "montage.tv_wandhalterung", "reinigung.bauendreinigung",
+    "reinigung.bauendreinigung",
     "reinigung.fenster", "reinigung.graffiti", "reinigung.hausbetreuung",
     "reinigung.polster", "reinigung.polstermoebel", "reinigung.schaedlinge",
     "reinigung.tiefgarage", "reinigung.unterhalt_buero",
     "sanitaer.dichtheitspruefung",
     "sanitaer.kamerabefahrung", "sanitaer.notdienst_anfahrt",
-    "schluessel.tueroeffnung",
     "steinmetz.fensterbank",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
 })

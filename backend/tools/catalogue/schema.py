@@ -511,6 +511,9 @@ class JobType:
     # than the Austrian E-Befund after OVE E 8101. Only set where a dated
     # source of that country shows the price; default 1.0.
     hours_factor: dict = field(default_factory=dict)
+    # Montage audit: the factor leaves the setup alone. The drive to a grand
+    # piano is as long in Austria as in Germany; only the carrying differs.
+    setup_sourced: bool = False
     # E18: what the band numbers are, per country — "net", "gross" or
     # "unknown". Empty means: read it off the sources that back the band
     # (`sources.band_meta`). Declared where the band was converted from gross

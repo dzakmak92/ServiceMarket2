@@ -139,7 +139,8 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
         o_mf = (_op_range((1 + vm[0], 1 + vm[1]), s_mat, 0.0, None)
                 if s_mat else (mf_lo, mf_hi))
         ul, uh = exempt_up(op, s_up) if op.uplift_exempt else o_up
-        hf = (getattr(job, "hours_factor", None) or {}).get(country, 1.0)
+        hf = (1.0 if op.sourced_hours
+              else (getattr(job, "hours_factor", None) or {}).get(country, 1.0))
         wl = oq * op.hours_per_unit[0] * hf * ul
         wh = oq * op.hours_per_unit[1] * hf * uh
         if op.container and op.container in CONTAINER_FEE.get(country, {}) and any(op.debris_kg_per_unit):
@@ -162,6 +163,7 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
         lines.append((op, (wl, wh), (ml, mh)))
 
     hf = (getattr(job, "hours_factor", None) or {}).get(country, 1.0)
+    hf = 1.0 if getattr(job, "setup_sourced", False) else hf
     setup = (job.setup_hours[0] * hf + su_lo, job.setup_hours[1] * hf + su_hi)
     hours = (work_lo + setup[0], work_hi + setup[1])
     labour = ((hours[0] - alt_h[0]) * h_lo + alt_eur[0],
@@ -231,7 +233,8 @@ def lines_net(job, qty, *, country="AT", answers=None):
     h_mid = _mid(rates.get(rt) or rates[job.trade])
 
     hf = (getattr(job, "hours_factor", None) or {}).get(country, 1.0)
-    setup = (job.setup_hours[0] * hf + su[0], job.setup_hours[1] * hf + su[1])
+    shf = 1.0 if getattr(job, "setup_sourced", False) else hf
+    setup = (job.setup_hours[0] * shf + su[0], job.setup_hours[1] * shf + su[1])
     total = _r2(_mid(setup)) * _r2(h_mid)
     disp = [0.0, 0.0]
     containers = {}
@@ -268,7 +271,7 @@ def lines_net(job, qty, *, country="AT", answers=None):
                  if s_mat else mat_up)
         up = _mid(exempt_up(op, s_up)) if op.uplift_exempt else o_lab
         if any(op.hours_per_unit):
-            total += _r2(oq) * _r2(_mid(op.hours_per_unit) * hf * up * rate)
+            total += _r2(oq) * _r2(_mid(op.hours_per_unit) * (1.0 if op.sourced_hours else hf) * up * rate)
         if any(op.material_per_unit):
             total += _r2(oq) * (1 + op.waste_factor) * _r2(_mid(op.material_per_unit) * o_mat)
         d = ((0.0, 0.0) if op.key in no_disposal

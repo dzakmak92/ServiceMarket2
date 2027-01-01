@@ -2238,7 +2238,9 @@
     "tischler.stufen_belegen",
     "tischler.tuerblatt_tauschen",
     "ueberdachung.terrassendach",
+    "umzug.buero",
     "umzug.entruempelung",
+    "umzug.kueche",
     "umzug.wohnung"
   ],
   "notes": {
@@ -4941,6 +4943,150 @@
       "de": "Schäden am Gestell zeigen sich oft erst nach dem Öffnen. Sie werden vor der Reparatur gesondert angeboten.",
       "buyer_de": "Schäden am Gestell sieht man oft erst nach dem Öffnen.",
       "buyer_kind": "risiko"
+    },
+    "versicherung_angebot": {
+      "countries": [
+        "AT"
+      ],
+      "severity": "medium",
+      "de": "Die zusätzliche Versicherung ist noch nicht im Preis. Sie wird nach dem Wert der Stücke gesondert angeboten.",
+      "buyer_de": "Die zusätzliche Versicherung ist noch nicht im Preis.",
+      "buyer_kind": "exkl"
+    },
+    "stimmen_angebot": {
+      "countries": [
+        "AT"
+      ],
+      "severity": "low",
+      "de": "Das Stimmen nach dem Transport ist noch nicht im Preis und wird gesondert angeboten.",
+      "buyer_de": "Das Stimmen ist noch nicht im Preis.",
+      "buyer_kind": "exkl"
+    },
+    "packmaterial_angebot": {
+      "countries": [
+        "AT"
+      ],
+      "severity": "low",
+      "de": "Kartons und Packmaterial sind noch nicht im Preis und werden nach Stückzahl gesondert angeboten.",
+      "buyer_de": "Kartons und Packmaterial sind noch nicht im Preis.",
+      "buyer_kind": "exkl"
+    },
+    "fluegel_gewicht": {
+      "severity": "medium",
+      "de": "Sehr schwere Konzertflügel werden oft nach Gewicht angeboten. Hersteller und Modell bitte vorab nennen."
+    },
+    "helfer_anfahrt": {
+      "severity": "low",
+      "de": "Anfahrt und Mindesteinsatz werden vor dem Termin vereinbart und gesondert angeboten.",
+      "buyer_de": "Die Anfahrt ist nicht im Preis und wird vorher vereinbart.",
+      "buyer_kind": "exkl"
+    },
+    "hoehe_hilfsmittel_aussen": {
+      "severity": "medium",
+      "de": "Gearbeitet wird von der Leiter. Gerüst und Hubsteiger sind nicht enthalten.",
+      "buyer_de": "Gerüst und Hubsteiger sind nicht im Preis.",
+      "buyer_kind": "exkl"
+    },
+    "team_mindestdauer": {
+      "severity": "low",
+      "de": "Die Zeit zählt ab dem Eintreffen an der ersten Adresse. Üblich ist ein Mindesteinsatz von zwei bis drei Stunden.",
+      "buyer_de": "Bezahlt wird die Zeit vor Ort, mindestens zwei bis drei Stunden.",
+      "buyer_kind": "risiko"
+    },
+    "buero_it": {
+      "severity": "medium",
+      "de": "Server, Netzwerk und Telefonanlage baut die IT-Betreuung des Auftraggebers ab und wieder auf.",
+      "buyer_de": "Um Server und Netzwerk kümmert sich Ihre IT-Betreuung.",
+      "buyer_kind": "exkl"
+    },
+    "packservice_umfang": {
+      "severity": "medium",
+      "de": "Wertsachen, Dokumente und Medikamente packt der Auftraggeber selbst.",
+      "buyer_de": "Bitte Wertsachen, Dokumente und Medikamente selbst einpacken.",
+      "buyer_kind": "vorbereitung"
+    },
+    "moebellift_stellplatz": {
+      "severity": "medium",
+      "de": "Der Lift braucht vor dem Haus einen freien, festen Stellplatz. Halteverbotszone und Genehmigungen sind nicht enthalten.",
+      "target_job_key": "umzug.halteverbot",
+      "buyer_de": "Ein freier Platz vor dem Haus ist nötig; das Halteverbot ist nicht im Preis.",
+      "buyer_kind": "exkl"
+    },
+    "moebellift_hoehe": {
+      "severity": "medium",
+      "de": "Ob der Lift den 6. Stock oder höher erreicht, wird vorab geprüft."
+    },
+    "halteverbot_frist": {
+      "severity": "medium",
+      "de": "Die Zone ist rechtzeitig vor dem Termin zu beantragen.",
+      "de_country": {
+        "AT": "Die Zone ist rechtzeitig zu beantragen, in Wien mindestens zehn Werktage vor dem Termin."
+      },
+      "buyer_de": "Bitte früh bestellen: Die Behörde braucht Vorlauf.",
+      "buyer_kind": "vorbereitung"
+    },
+    "halteverbot_kurz": {
+      "severity": "high",
+      "de": "Ob die Genehmigung so kurzfristig noch möglich ist, entscheidet die Behörde."
+    },
+    "bausatz_zustand": {
+      "severity": "low",
+      "de": "Ältere Möbel aus Spanplatten halten nicht immer einen zweiten Aufbau aus. Fehlende Beschläge werden gesondert verrechnet."
+    },
+    "kueche_abklemmen": {
+      "severity": "medium",
+      "de": "Wasser wird an den Eckventilen abgesperrt. Den Herd klemmt eine Elektrofachkraft ab; das ist nicht enthalten.",
+      "buyer_de": "Das Abklemmen des Herds ist nicht im Preis.",
+      "buyer_kind": "exkl"
+    },
+    "kueche_weiter": {
+      "severity": "medium",
+      "de": "Verklebte oder verputzte Teile lassen sich nicht immer unbeschädigt ausbauen."
+    },
+    "bild_gewicht": {
+      "severity": "medium",
+      "de": "Bei schweren Stücken bestimmt die Wand die Befestigung. Maße und Gewicht bitte vorab nennen."
+    },
+    "spiegel_strom": {
+      "severity": "medium",
+      "de": "Den Stromanschluss für Licht oder Steckdose macht eine Elektrofachkraft; er ist nicht enthalten.",
+      "buyer_de": "Der Stromanschluss ist nicht im Preis.",
+      "buyer_kind": "exkl"
+    },
+    "bausatz_anleitung": {
+      "severity": "low",
+      "de": "Aufgebaut wird nach der Anleitung des Herstellers. Fehlende oder beschädigte Teile liefert der Verkäufer nach."
+    },
+    "bausatz_behoerde": {
+      "severity": "medium",
+      "de": "Ob das Gartenhaus gemeldet oder genehmigt werden muss, klärt der Auftraggeber vorab mit der Gemeinde.",
+      "buyer_de": "Bitte vorher bei der Gemeinde fragen, ob eine Meldung nötig ist.",
+      "buyer_kind": "vorbereitung"
+    },
+    "bkw_voraussetzung": {
+      "countries": [
+        "DE"
+      ],
+      "severity": "medium",
+      "de": "Eine geeignete Steckdose am Aufstellort und ein tragfähiger Untergrund müssen vorhanden sein."
+    },
+    "bkw_register": {
+      "countries": [
+        "DE"
+      ],
+      "severity": "medium",
+      "de": "Der Betreiber registriert das Balkonkraftwerk selbst im Marktstammdatenregister.",
+      "buyer_de": "Sie melden die Anlage selbst im Marktstammdatenregister an.",
+      "buyer_kind": "vorbereitung"
+    },
+    "bkw_zustimmung": {
+      "countries": [
+        "DE"
+      ],
+      "severity": "high",
+      "de": "Vor der Montage ist die Zustimmung des Vermieters oder der Eigentümergemeinschaft einzuholen.",
+      "buyer_de": "Bitte vorher die Zustimmung von Vermieter oder Eigentümergemeinschaft einholen.",
+      "buyer_kind": "vorbereitung"
     },
     "moebellift": {
       "severity": "low",
@@ -48675,6 +48821,11 @@
             "False": [
               "zylinder"
             ]
+          },
+          "op_labels": {
+            "False": {
+              "oeffnung": "Tür öffnen, Zylinder aufbohren"
+            }
           }
         }
       ],
@@ -48739,6 +48890,53 @@
         "Schlüsseldienst",
         "Tür zugefallen",
         "ausgesperrt"
+      ],
+      "buyer_questions": [
+        {
+          "key": "schloss",
+          "maps_to": "schloss",
+          "label_de": "Ist die Tür zugefallen oder abgesperrt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zugefallen",
+              "Nur zugefallen"
+            ],
+            [
+              "abgesperrt",
+              "Abgesperrt"
+            ],
+            [
+              "sicherheitsschloss",
+              "Sicherheitsschloss oder Mehrfachverriegelung"
+            ]
+          ]
+        },
+        {
+          "key": "zeit",
+          "maps_to": "zeit",
+          "label_de": "Wann soll jemand kommen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "regulaer",
+              "Werktag 7-17 Uhr"
+            ],
+            [
+              "abend",
+              "Abend oder Samstag"
+            ],
+            [
+              "nacht_sonntag",
+              "Nacht oder Sonn-/Feiertag"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das Türschloss von außen"
       ]
     },
     {
@@ -56416,8 +56614,10 @@
       "access_axis": "none",
       "vat_treatment_de": null,
       "hours_factor": {
-        "DE": 1.21
+        "DE": 1.21,
+        "AT": 0.72
       },
+      "tax_35a_class": "haushaltsnah",
       "cross_sell": [
         {
           "job_key": "umzug.entruempelung",
@@ -56442,6 +56642,11 @@
         {
           "job_key": "umzug.klavier",
           "reason_de": "Ein Klavier transportiert ein Fachbetrieb.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "umzug.kueche",
+          "reason_de": "Die Küche beim Umzug mitnehmen.",
           "answers_preset": {}
         }
       ],
@@ -56482,7 +56687,9 @@
           ],
           "affects": "variant",
           "default": "selbst",
-          "note_if": {},
+          "note_if": {
+            "selbst_material": "packmaterial_angebot"
+          },
           "help_de": "Einpacken durch die Firma kostet Arbeitszeit und Kartons zusätzlich.",
           "uplift": {},
           "material_uplift": {},
@@ -56529,7 +56736,8 @@
           "note_if": {
             "1_2": "kein_lift",
             "3_4": "kein_lift",
-            "ab_5": "kein_lift"
+            "ab_5": "kein_lift",
+            "moebellift": "moebellift"
           },
           "help_de": "",
           "uplift": {
@@ -56552,6 +56760,17 @@
           "adds": {
             "moebellift": [
               "moebellift_auszug"
+            ]
+          },
+          "uplift_ops": {
+            "1_2": [
+              "tragen"
+            ],
+            "3_4": [
+              "tragen"
+            ],
+            "ab_5": [
+              "tragen"
             ]
           }
         },
@@ -56587,7 +56806,8 @@
           "note_if": {
             "1_2": "kein_lift",
             "3_4": "kein_lift",
-            "ab_5": "kein_lift"
+            "ab_5": "kein_lift",
+            "moebellift": "moebellift"
           },
           "help_de": "",
           "uplift": {
@@ -56610,6 +56830,17 @@
           "adds": {
             "moebellift": [
               "moebellift_einzug"
+            ]
+          },
+          "uplift_ops": {
+            "1_2": [
+              "tragen"
+            ],
+            "3_4": [
+              "tragen"
+            ],
+            "ab_5": [
+              "tragen"
             ]
           }
         },
@@ -56692,6 +56923,24 @@
           }
         },
         {
+          "key": "wm_km",
+          "label_de": "Fahrtstrecke über 30 km hinaus",
+          "type": "number",
+          "unit": "km",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "Die ersten 30 km sind im Preis. Bei 100 km zwischen den Wohnungen bitte 70 eintragen.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "fernfahrt"
+          ]
+        },
+        {
           "key": "wm_moebel_stk",
           "label_de": "Möbel ab- und aufbauen",
           "type": "number",
@@ -56737,7 +56986,9 @@
           "options": [],
           "affects": "variant",
           "default": false,
-          "note_if": {},
+          "note_if": {
+            "True": "versicherung_angebot"
+          },
           "help_de": "Für wertvolle Möbel, Antiquitäten oder empfindliche Elektronik.",
           "uplift": {},
           "material_uplift": {},
@@ -56824,6 +57075,30 @@
           "tier_min": "basic",
           "note_keys": [],
           "uplift_exempt": true
+        },
+        {
+          "key": "fernfahrt",
+          "label_de": "Fahrtstrecke über die ersten 30 km hinaus",
+          "unit": "km",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.42,
+            2.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "wm_km"
         },
         {
           "key": "halteverbot_1",
@@ -56975,7 +57250,8 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": [],
-          "qty_from": "wm_moebel_stk"
+          "qty_from": "wm_moebel_stk",
+          "sourced_hours": true
         },
         {
           "key": "packmaterial",
@@ -57150,25 +57426,11 @@
           ]
         },
         {
-          "key": "halteverbot",
-          "maps_to": "halteverbot",
-          "label_de": "Soll die Firma die Halteverbotszone beantragen?",
-          "type": "choice",
-          "unit": "",
-          "options": [
-            [
-              "keine",
-              "Nicht nötig oder selbst beantragt"
-            ],
-            [
-              "eine",
-              "Die Firma beantragt sie an einer Adresse"
-            ],
-            [
-              "beide",
-              "Die Firma beantragt sie an beiden Adressen"
-            ]
-          ]
+          "key": "wm_km",
+          "maps_to": "wm_km",
+          "label_de": "Wie weit ist es über die ersten 30 km hinaus (km)?",
+          "type": "number",
+          "unit": "km"
         }
       ],
       "photo_requests": [
@@ -57254,9 +57516,10 @@
       "messy": true,
       "emergency_capable": false,
       "condition_axis": "fuellgrad",
-      "access_axis": "gebaeude",
+      "access_axis": "none",
       "vat_treatment_de": null,
       "setup_label_de": "Anfahrt und Bereitstellung des Fahrzeugs",
+      "tax_35a_class": "none",
       "cross_sell": [
         {
           "job_key": "reinigung.grundreinigung",
@@ -57313,13 +57576,83 @@
           "help_de": "",
           "uplift": {
             "keller": [
-              0.15,
-              0.15
+              0.38,
+              0.45
             ]
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_ops": {
+            "keller": [
+              "raeumen"
+            ]
+          }
+        },
+        {
+          "key": "ue_stock",
+          "label_de": "Stockwerk ohne Lift",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "1",
+              "1. Stock"
+            ],
+            [
+              "2",
+              "2. Stock"
+            ],
+            [
+              "ab_3",
+              "3. Stock oder höher"
+            ]
+          ],
+          "affects": "variant",
+          "default": "eg_lift",
+          "note_if": {
+            "1": "kein_lift",
+            "2": "kein_lift",
+            "ab_3": "kein_lift"
+          },
+          "help_de": "",
+          "uplift": {
+            "1": [
+              0.14,
+              0.28
+            ],
+            "2": [
+              0.28,
+              0.55
+            ],
+            "ab_3": [
+              0.42,
+              0.83
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "ignored_if": {
+            "ue_objekt": [
+              "keller"
+            ]
+          },
+          "uplift_ops": {
+            "1": [
+              "raeumen"
+            ],
+            "2": [
+              "raeumen"
+            ],
+            "ab_3": [
+              "raeumen"
+            ]
+          }
         },
         {
           "key": "ue_halteverbot",
@@ -57362,13 +57695,23 @@
           "help_de": "",
           "uplift": {
             "einige": [
-              -0.3,
-              -0.1
+              -0.8,
+              -0.28
             ]
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "op_labels": {
+            "einige": {
+              "raeumen": "Räumen und tragen, abzüglich Wertanrechnung"
+            }
+          },
+          "uplift_ops": {
+            "einige": [
+              "raeumen"
+            ]
+          }
         },
         {
           "key": "ue_besenrein",
@@ -57511,14 +57854,18 @@
         "Wohnungsräumung",
         "Sperrmüll abholen",
         "Kellerentrümpelung",
-        "Verlassenschaft räumen"
+        "Keller räumen",
+        "Verlassenschaft räumen",
+        "Dachboden räumen"
       ],
       "aliases_de_de": [
         "Haushaltsauflösung",
         "Wohnungsauflösung",
         "Wohnungsräumung",
         "Sperrmüll abholen",
-        "Kellerentrümpelung"
+        "Kellerentrümpelung",
+        "Keller räumen",
+        "Speicher entrümpeln"
       ],
       "buyer_questions": [
         {
@@ -57575,23 +57922,27 @@
           ]
         },
         {
-          "key": "access",
-          "maps_to": "access",
-          "label_de": "Wie kommt man zu den Räumen?",
+          "key": "ue_stock",
+          "maps_to": "ue_stock",
+          "label_de": "In welchem Stock sind die Räume?",
           "type": "choice",
           "unit": "",
           "options": [
             [
-              "eg_oder_lift",
-              "Erdgeschoss oder Lift"
+              "eg_lift",
+              "Erdgeschoss oder mit Lift"
             ],
             [
-              "og_ohne_lift",
-              "Obergeschoss ohne Lift"
+              "1",
+              "1. Stock"
             ],
             [
-              "enge_treppe",
-              "Enge Treppe"
+              "2",
+              "2. Stock"
+            ],
+            [
+              "ab_3",
+              "3. Stock oder höher"
             ]
           ]
         }
@@ -61204,6 +61555,25 @@
       "aliases_de_de": [
         "Kleinreparaturen",
         "Handwerker Stunde"
+      ],
+      "buyer_questions": [
+        {
+          "key": "stunden",
+          "maps_to": "stunden",
+          "label_de": "Wie viele Stunden ungefähr?",
+          "type": "number",
+          "unit": "h"
+        },
+        {
+          "key": "buehne",
+          "maps_to": "buehne",
+          "label_de": "Ist die Stelle höher als 3 Meter?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Die Stelle, an der gearbeitet wird"
       ]
     },
     {
@@ -61343,11 +61713,11 @@
             ],
             [
               "standard",
-              "Standardgeräte einbauen"
+              "Backofen und Kühlschrank einbauen"
             ],
             [
               "voll",
-              "Inkl. Kochfeld, Dunstabzug, Geschirrspüler"
+              "Dazu Kochfeld, Dunstabzug und Geschirrspüler"
             ]
           ],
           "affects": "variant",
@@ -61484,8 +61854,8 @@
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.6,
-            1.1
+            1.3,
+            2.0
           ],
           "material_per_unit": [
             0.0,
@@ -61576,12 +61946,48 @@
       ],
       "aliases_de_de": [
         "Küche aufbauen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "laenge",
+          "maps_to": "laenge",
+          "label_de": "Wie viele Meter Küche sind es?",
+          "type": "number",
+          "unit": "lfm"
+        },
+        {
+          "key": "lieferzustand",
+          "maps_to": "lieferzustand",
+          "label_de": "Wie kommen die Schränke?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bausatz",
+              "Als Bausatz, müssen aufgebaut werden"
+            ],
+            [
+              "montiert",
+              "Fertig montiert"
+            ]
+          ]
+        },
+        {
+          "key": "altkueche",
+          "maps_to": "altkueche",
+          "label_de": "Muss eine alte Küche weg?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den ganzen Raum, von der Tür aus fotografiert"
       ]
     },
     {
       "key": "montage.fliegengitter",
       "trade": "montage",
-      "label_de": "Fliegengitter montieren",
+      "label_de": "Fliegengitter montieren (Gitter wird beigestellt)",
       "unit": "Stk",
       "setup_hours": [
         0.15,
@@ -61591,13 +61997,11 @@
         1,
         6
       ],
-      "market_band_at": [
-        55,
-        170
-      ],
-      "market_band_de": [
-        60,
-        180
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
       ],
       "band_basis": "total",
       "sources": [
@@ -61610,12 +62014,12 @@
           "country": "DE"
         },
         {
-          "url": "https://www.energiesparhaus.at/forum-instektenschutzgitter-um-280-ok/64242",
-          "figure": "Warema Spannrahmen 120x170 280 + 15 Montage, Zustellung 50",
+          "url": "https://greenox-group.de/fliegengitter-fenster/",
+          "figure": "Spannrahmen 80-150, Rollosystem 150-300, ohne Montage",
           "unit": "Stk",
-          "as_of": "2021-06",
+          "as_of": "2026-12-29",
           "vat": "unknown",
-          "country": "AT"
+          "country": "DE"
         }
       ],
       "confidence": "low",
@@ -61624,7 +62028,7 @@
         "DE": "low"
       },
       "band_source_country": {
-        "AT": "AT",
+        "AT": "DE",
         "DE": "DE"
       },
       "band_vat": {
@@ -61632,8 +62036,8 @@
         "DE": "unknown"
       },
       "band_as_of": {
-        "AT": "2021-06",
-        "DE": "2022-02-16"
+        "AT": "2026-12-29",
+        "DE": "2026-12-29"
       },
       "group": "Montage & Allround",
       "segment": "Montageservice & Allroundhandwerker",
@@ -61702,7 +62106,15 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "drehrahmen": [
+              "gitter"
+            ],
+            "plissee": [
+              "gitter"
+            ]
+          }
         },
         {
           "key": "mass",
@@ -61738,7 +62150,35 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "sondermass": [
+              "gitter"
+            ]
+          }
+        },
+        {
+          "key": "fg_mitliefern",
+          "label_de": "Gitter soll mitgebracht werden",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "False": "element_bauseits",
+            "True": "element_enthalten"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "gitter"
+            ]
+          }
         }
       ],
       "note_keys": [],
@@ -61754,8 +62194,8 @@
             1.185
           ],
           "material_per_unit": [
-            18,
-            55
+            3,
+            8
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -61764,6 +62204,29 @@
           ],
           "debris_type": "bauschutt",
           "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "gitter",
+          "label_de": "Fliegengitter nach Maß, Lieferung",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            67,
+            150
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         }
@@ -61775,6 +62238,46 @@
       "aliases_de_de": [
         "Insektenschutz",
         "Insektengitter"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Fenster oder Türen?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "bauart",
+          "maps_to": "bauart",
+          "label_de": "Welche Art von Gitter?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "spannrahmen",
+              "Spannrahmen im Fensterfalz"
+            ],
+            [
+              "drehrahmen",
+              "Drehrahmen für Türen"
+            ],
+            [
+              "plissee",
+              "Plissee oder Rollo"
+            ]
+          ]
+        },
+        {
+          "key": "fg_mitliefern",
+          "maps_to": "fg_mitliefern",
+          "label_de": "Soll das Gitter mitgebracht werden?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Das ganze Fenster von innen und von außen"
       ]
     },
     {
@@ -61902,6 +62405,11 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "bestand": {
+              "einbau": "Türblatt anpassen und einhängen"
+            }
+          },
           "material_uplift_ops": {
             "bestand": [
               "einbau"
@@ -61910,6 +62418,28 @@
               "einbau"
             ]
           }
+        },
+        {
+          "key": "it_alttuer",
+          "label_de": "Alte Tür ausbauen und entsorgen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": true,
+          "note_if": {
+            "True": "altbauteil_entsorgung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "False": [
+              "demontage",
+              "entsorgung"
+            ]
+          },
+          "drops_disposal": {}
         },
         {
           "key": "mass",
@@ -61984,8 +62514,7 @@
         }
       ],
       "note_keys": [
-        "element_bauseits",
-        "altbauteil_entsorgung"
+        "element_bauseits"
       ],
       "site_visit_required": false,
       "operations": [
@@ -62060,10 +62589,54 @@
         }
       ],
       "aliases_de_at": [
-        "Türstock tauschen"
+        "Innentür einbauen",
+        "Türstock tauschen",
+        "Tür einsetzen"
       ],
       "aliases_de_de": [
-        "Türzarge tauschen"
+        "Innentür einbauen",
+        "Türzarge tauschen",
+        "Zimmertür einbauen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Türen sind es?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "it_alttuer",
+          "maps_to": "it_alttuer",
+          "label_de": "Muss die alte Tür ausgebaut werden?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "zarge",
+          "maps_to": "zarge",
+          "label_de": "Kommt auch ein neuer Türrahmen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bestand",
+              "Bestandszarge bleibt, nur Türblatt"
+            ],
+            [
+              "neu_holz",
+              "Neue Holzzarge"
+            ],
+            [
+              "neu_stahl",
+              "Stahlzarge, einputzen"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Tür mit dem Rahmen"
       ]
     },
     {
@@ -62304,7 +62877,8 @@
         }
       ],
       "note_keys": [
-        "element_bauseits"
+        "element_bauseits",
+        "hoehe_hilfsmittel_aussen"
       ],
       "site_visit_required": true,
       "operations": [
@@ -62331,6 +62905,67 @@
           "tier_min": "basic",
           "note_keys": []
         }
+      ],
+      "aliases_de_at": [
+        "Markise montieren"
+      ],
+      "aliases_de_de": [
+        "Markise montieren",
+        "Markise anbringen lassen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "breite",
+          "maps_to": "breite",
+          "label_de": "Wie breit ist die Markise?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_300",
+              "Bis 3 m"
+            ],
+            [
+              "bis_500",
+              "3 bis 5 m"
+            ],
+            [
+              "ueber_500",
+              "Über 5 m"
+            ]
+          ]
+        },
+        {
+          "key": "befestigung",
+          "maps_to": "befestigung",
+          "label_de": "Woran wird sie befestigt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "massiv",
+              "Massivwand"
+            ],
+            [
+              "wdvs",
+              "Wand mit Wärmedämmung"
+            ],
+            [
+              "sparren",
+              "Dachsparren oder Balkonplatte"
+            ]
+          ]
+        },
+        {
+          "key": "motor",
+          "maps_to": "motor",
+          "label_de": "Hat die Markise einen Motor?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Die Hauswand, ganz im Bild"
       ]
     },
     {
@@ -62505,6 +63140,39 @@
       "aliases_de_de": [
         "Schrank aufbauen",
         "Möbel aufbauen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Möbelstücke?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "groesse",
+          "maps_to": "groesse",
+          "label_de": "Wie groß sind sie?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Kommode, Nachttisch, Stuhl"
+            ],
+            [
+              "mittel",
+              "Kleiderschrank, 2 bis 3 Türen"
+            ],
+            [
+              "gross",
+              "Schrankwand oder Eckschrank"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Karton mit dem Namen des Produkts"
       ]
     },
     {
@@ -62604,7 +63272,7 @@
             "hohlwand": "untergrund_tragfaehig",
             "porenbeton": "untergrund_tragfaehig"
           },
-          "help_de": "Entscheidet über Dübel und Bohrzeit — Beton ist die teure Antwort.",
+          "help_de": "Entscheidet über Dübel und Bohrzeit. Hohlwand und Altbauputz brauchen besondere Dübel.",
           "uplift": {
             "hohlwand": [
               0.1,
@@ -62711,6 +63379,60 @@
       "aliases_de_de": [
         "Regal aufhängen",
         "Hängeschrank aufhängen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Regale oder Schränke?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "traglast",
+          "maps_to": "traglast",
+          "label_de": "Was kommt hinein?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "leicht",
+              "Dekoration"
+            ],
+            [
+              "mittel",
+              "Bücher oder Geschirr"
+            ],
+            [
+              "schwer",
+              "Hängeschrank oder schwere Last"
+            ]
+          ]
+        },
+        {
+          "key": "wand",
+          "maps_to": "wand",
+          "label_de": "Woraus ist die Wand?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "ziegel",
+              "Ziegel oder Beton"
+            ],
+            [
+              "hohlwand",
+              "Gipskarton oder Hohlwand"
+            ],
+            [
+              "porenbeton",
+              "Porenbeton oder Altbauputz"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Stelle, an der montiert wird"
       ]
     },
     {
@@ -62857,7 +63579,35 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "wickler": [
+              "reparatur"
+            ],
+            "welle": [
+              "reparatur"
+            ],
+            "panzer": [
+              "reparatur"
+            ],
+            "motor": [
+              "reparatur"
+            ]
+          },
+          "uplift_ops": {
+            "wickler": [
+              "reparatur"
+            ],
+            "welle": [
+              "reparatur"
+            ],
+            "panzer": [
+              "reparatur"
+            ],
+            "motor": [
+              "reparatur"
+            ]
+          }
         },
         {
           "key": "zugang_kasten",
@@ -62886,20 +63636,26 @@
           "note_if": {
             "zugeputzt": "oeffnung_wand"
           },
-          "help_de": "Ein zugeputzter Kasten ist der Unterschied zwischen 30 Minuten und einem halben Tag.",
+          "help_de": "Ein zugeputzter Kasten wird geöffnet und wieder geschlossen; das dauert oft länger als die Reparatur.",
           "uplift": {
             "aussen": [
               0.15,
               0.35
-            ],
-            "zugeputzt": [
-              0.6,
-              1.2
             ]
           },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "zugeputzt": [
+              "kasten"
+            ]
+          },
+          "uplift_ops": {
+            "aussen": [
+              "reparatur"
+            ]
+          }
         }
       ],
       "note_keys": [],
@@ -62927,6 +63683,32 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "kasten",
+          "label_de": "Rollladenkasten öffnen und wieder schließen",
+          "unit": "Stk",
+          "kind": "labor",
+          "label_de_country": {
+            "AT": "Rollbalkenkasten öffnen und wieder schließen"
+          },
+          "hours_per_unit": [
+            1.5,
+            3.0
+          ],
+          "material_per_unit": [
+            10,
+            25
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
         }
       ],
       "aliases_de_at": [
@@ -62939,6 +63721,48 @@
         "Rolladen",
         "Rolladen reparieren",
         "Rolladengurt gerissen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Rollläden?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "fehler",
+          "maps_to": "fehler",
+          "label_de": "Was ist kaputt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "gurt",
+              "Gurt gerissen"
+            ],
+            [
+              "wickler",
+              "Gurtwickler defekt"
+            ],
+            [
+              "welle",
+              "Welle oder Lager"
+            ],
+            [
+              "panzer",
+              "Panzer beschädigt"
+            ],
+            [
+              "motor",
+              "Motor defekt"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das ganze Fenster von innen und von außen",
+        "Den Schaden aus der Nähe"
       ]
     },
     {
@@ -63134,6 +63958,43 @@
       "aliases_de_de": [
         "Schloss tauschen",
         "Zylinder tauschen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "anzahl",
+          "maps_to": "anzahl",
+          "label_de": "Wie viele Zylinder sollen getauscht werden?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "art",
+          "maps_to": "art",
+          "label_de": "Welchen Zylinder brauchen Sie?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "standard",
+              "Standardzylinder"
+            ],
+            [
+              "sicherheit",
+              "Sicherheitszylinder mit Karte"
+            ],
+            [
+              "knauf",
+              "Knaufzylinder"
+            ],
+            [
+              "schliessanlage",
+              "Teil einer Schließanlage"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das Schloss von beiden Seiten"
       ]
     },
     {
@@ -63241,7 +64102,7 @@
             "hohlwand": "untergrund_tragfaehig",
             "porenbeton": "untergrund_tragfaehig"
           },
-          "help_de": "Entscheidet über Dübel und Bohrzeit — Beton ist die teure Antwort.",
+          "help_de": "Entscheidet über Dübel und Bohrzeit. Hohlwand und Altbauputz brauchen besondere Dübel.",
           "uplift": {
             "hohlwand": [
               0.1,
@@ -63397,6 +64258,74 @@
       "aliases_de_de": [
         "Fernseher aufhängen",
         "TV an die Wand"
+      ],
+      "buyer_questions": [
+        {
+          "key": "halterung",
+          "maps_to": "halterung",
+          "label_de": "Welche Halterung ist es?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "fix",
+              "Starr"
+            ],
+            [
+              "neigbar",
+              "Neigbar"
+            ],
+            [
+              "schwenkarm",
+              "Schwenkarm"
+            ]
+          ]
+        },
+        {
+          "key": "kabel",
+          "maps_to": "kabel",
+          "label_de": "Wohin mit den Kabeln?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "sichtbar",
+              "Sichtbar"
+            ],
+            [
+              "kanal",
+              "Im Kabelkanal"
+            ],
+            [
+              "unterputz",
+              "Unterputz, Wand aufstemmen"
+            ]
+          ]
+        },
+        {
+          "key": "wand",
+          "maps_to": "wand",
+          "label_de": "Woraus ist die Wand?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "ziegel",
+              "Ziegel oder Beton"
+            ],
+            [
+              "hohlwand",
+              "Gipskarton oder Hohlwand"
+            ],
+            [
+              "porenbeton",
+              "Porenbeton oder Altbauputz"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Stelle, an der montiert wird"
       ]
     },
     {
@@ -109914,6 +110843,17 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "edelstahl_glas": {
+              "vordach": "Vordach aus Edelstahl mit Glas, Lieferung"
+            },
+            "holz": {
+              "vordach": "Vordach aus Holz, Lieferung"
+            },
+            "alu": {
+              "vordach": "Vordach aus Aluminium, Lieferung"
+            }
+          },
           "material_uplift_ops": {
             "edelstahl_glas": [
               "vordach"
@@ -109973,7 +110913,7 @@
       "operations": [
         {
           "key": "vordach",
-          "label_de": "Vordach liefern",
+          "label_de": "Vordach aus Glas (VSG), Lieferung",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -138538,6 +139478,5672 @@
       ]
     },
     {
+      "key": "umzug.team_stunde",
+      "trade": "umzug",
+      "label_de": "Umzugsteam mit Lkw (Abrechnung nach Stunden)",
+      "unit": "h",
+      "setup_hours": [
+        0.0,
+        0.0
+      ],
+      "typical_size": [
+        2,
+        8
+      ],
+      "market_band_at": [
+        50,
+        120
+      ],
+      "market_band_de": null,
+      "offer_without_band": [
+        "DE"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.regionalsuche.at/wie-viel-kostet-eine-umzugsfirma-in-oesterreich/",
+          "figure": "Team aus zwei Personen 80–120 €/h inkl. Transporter; Halteverbotszone 50–150 €",
+          "unit": "h",
+          "as_of": "2025-07-22",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.herold.at/gelbe-seiten/wien/lPcvn/nomaden-umzug-wien/",
+          "figure": "Zwei Personen mit Lkw 60, drei 90, vier 120 €/h, mindestens zwei Stunden, Zeit ab Eintreffen; Halteverbotszone 140 € für eine, 270 € für zwei Adressen inkl. Schilder und Gebühr (inkl. MwSt.)",
+          "unit": "h",
+          "as_of": "2026-10-06",
+          "vat": "gross",
+          "country": "AT"
+        },
+        {
+          "url": "https://meister-job.de/was-kostet-umzugsunternehmen/",
+          "figure": "Drei Personen mit 7,5-t-Lkw 90–180 €/h, Helfer 25–45 €/h; Halteverbotszone 60–120 € je Adresse; Kartons und Packmaterial rund 150 €",
+          "unit": "h",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://trustlocal.de/kosten/umzugsunternehmen-kosten/",
+          "figure": "Lkw mit Fahrer 80, Transporter mit Fahrer 75, Team aus drei Personen 105 €/h; Möbel ab- und aufbauen 50–150 €/Stk; 0,50–1,50 €/km",
+          "unit": "h",
+          "as_of": "2026-12-31",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-10-06",
+        "DE": "2026-12-31"
+      },
+      "group": "Umzug & Transport",
+      "segment": "Umzugsunternehmen",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "band_by_answer": {
+        "ts_team": {
+          "drei": {
+            "AT": null,
+            "DE": [
+              75.63,
+              180
+            ]
+          },
+          "vier": {
+            "AT": null,
+            "DE": null
+          }
+        }
+      },
+      "tax_35a_class": "haushaltsnah",
+      "cross_sell": [
+        {
+          "job_key": "umzug.halteverbot",
+          "reason_de": "Platz für den Lkw direkt vor dem Haus.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "umzug.einpackservice",
+          "reason_de": "Den Hausrat vorher einpacken lassen.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "ts_stunden",
+          "label_de": "Geschätzte Stunden",
+          "type": "number",
+          "unit": "h",
+          "options": [],
+          "affects": "qty",
+          "default": 5,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ts_team",
+          "label_de": "Größe des Teams",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zwei",
+              "Zwei Personen"
+            ],
+            [
+              "drei",
+              "Drei Personen"
+            ],
+            [
+              "vier",
+              "Vier Personen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "zwei",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "drei": [
+              "team2"
+            ],
+            "vier": [
+              "team2"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "drei": [
+              "team3"
+            ],
+            "vier": [
+              "team4"
+            ]
+          }
+        },
+        {
+          "key": "ts_fahrzeug",
+          "label_de": "Fahrzeug",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "lkw",
+              "Umzugs-Lkw"
+            ],
+            [
+              "transporter",
+              "Transporter"
+            ],
+            [
+              "ohne",
+              "Kein Fahrzeug nötig"
+            ]
+          ],
+          "affects": "variant",
+          "default": "lkw",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {
+            "transporter": [
+              -0.55,
+              -0.35
+            ]
+          },
+          "drops": {
+            "ohne": [
+              "fahrzeug"
+            ]
+          },
+          "drops_disposal": {},
+          "op_labels": {
+            "transporter": {
+              "fahrzeug": "Transporter"
+            }
+          },
+          "material_uplift_ops": {
+            "transporter": [
+              "fahrzeug"
+            ]
+          }
+        },
+        {
+          "key": "ts_tag",
+          "label_de": "Tag",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "werktag",
+              "Montag bis Freitag"
+            ],
+            [
+              "samstag",
+              "Samstag"
+            ],
+            [
+              "sonntag",
+              "Sonn- oder Feiertag"
+            ]
+          ],
+          "affects": "variant",
+          "default": "werktag",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "samstag": [
+              0.25,
+              0.5
+            ],
+            "sonntag": [
+              0.5,
+              1.0
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "regie_abrechnung",
+        "team_mindestdauer"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "team2",
+          "label_de": "Umzugsteam, zwei Personen",
+          "unit": "h",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.0,
+            2.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "team3",
+          "label_de": "Umzugsteam, drei Personen",
+          "unit": "h",
+          "kind": "labor",
+          "hours_per_unit": [
+            3.0,
+            3.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "team4",
+          "label_de": "Umzugsteam, vier Personen",
+          "unit": "h",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            4.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "fahrzeug",
+          "label_de": "Umzugs-Lkw",
+          "unit": "h",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            15,
+            35
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Umzug nach Stunden",
+        "zwei Mann mit Lkw",
+        "Umzugsteam stundenweise",
+        "Umzugswagen mit Fahrer",
+        "Übersiedlung nach Stunden",
+        "Lastentaxi"
+      ],
+      "aliases_de_de": [
+        "Umzug nach Stunden",
+        "zwei Mann mit Lkw",
+        "Umzugsteam stundenweise",
+        "Umzugswagen mit Fahrer",
+        "Umzugswagen mit Helfern"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ts_stunden",
+          "maps_to": "ts_stunden",
+          "label_de": "Wie viele Stunden ungefähr?",
+          "type": "number",
+          "unit": "h"
+        },
+        {
+          "key": "ts_team",
+          "maps_to": "ts_team",
+          "label_de": "Wie viele Personen sollen kommen?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "zwei",
+              "Zwei Personen"
+            ],
+            [
+              "drei",
+              "Drei Personen"
+            ],
+            [
+              "vier",
+              "Vier Personen"
+            ]
+          ]
+        },
+        {
+          "key": "ts_tag",
+          "maps_to": "ts_tag",
+          "label_de": "An welchem Tag?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "werktag",
+              "Montag bis Freitag"
+            ],
+            [
+              "samstag",
+              "Samstag"
+            ],
+            [
+              "sonntag",
+              "Sonn- oder Feiertag"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die vollsten Räume, je ein Foto",
+        "Treppenhaus und Hauseingang"
+      ]
+    },
+    {
+      "key": "umzug.einzeltransport",
+      "trade": "umzug",
+      "label_de": "Einzelne Möbel transportieren",
+      "unit": "Stk",
+      "setup_hours": [
+        0.0,
+        0.0
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        66.39,
+        200
+      ],
+      "offer_without_band": [
+        "AT"
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kostet-sofa-transportieren/",
+          "figure": "Pauschale im Stadtgebiet 79–200 €, Ecksofa 120–249 €, je Etage oft 25 €",
+          "unit": "Stk",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-09-02",
+        "DE": "2026-09-02"
+      },
+      "group": "Umzug & Transport",
+      "segment": "Umzugsunternehmen",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "tax_35a_class": "none",
+      "cross_sell": [
+        {
+          "job_key": "umzug.moebel_ab_aufbau",
+          "reason_de": "Große Möbel zerlegen und wieder aufbauen.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "et_stueck",
+          "label_de": "Anzahl der Stücke",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "et_art",
+          "label_de": "Was wird transportiert?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "normal",
+              "Sofa, Waschmaschine oder Kommode"
+            ],
+            [
+              "gross",
+              "Ecksofa oder großer Schrank"
+            ]
+          ],
+          "affects": "variant",
+          "default": "normal",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "gross": [
+              0.4,
+              0.9
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_ops": {
+            "gross": [
+              "tragen"
+            ]
+          }
+        },
+        {
+          "key": "et_etagen",
+          "label_de": "Stockwerke ohne Lift (beide Adressen zusammen)",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "etage"
+          ]
+        },
+        {
+          "key": "et_km",
+          "label_de": "Fahrtstrecke über 30 km hinaus",
+          "type": "number",
+          "unit": "km",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "Die ersten 30 km sind im Preis. Bei 100 km zwischen den Wohnungen bitte 70 eintragen.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "fernfahrt"
+          ]
+        },
+        {
+          "key": "et_zerlegen",
+          "label_de": "Zerlegen und wieder aufbauen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "zerlegen"
+            ]
+          }
+        },
+        {
+          "key": "et_alt",
+          "label_de": "Alte Möbel mitnehmen und entsorgen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "alt"
+          ]
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "fahrt",
+          "label_de": "Anfahrt und Transport mit zwei Personen",
+          "unit": "psch",
+          "kind": "travel",
+          "hours_per_unit": [
+            1.0,
+            2.0
+          ],
+          "material_per_unit": [
+            8,
+            20
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "once"
+        },
+        {
+          "key": "tragen",
+          "label_de": "Stück tragen, verladen und sichern",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.8
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "etage",
+          "label_de": "Tragen je Stockwerk ohne Lift",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.9
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "et_etagen"
+        },
+        {
+          "key": "fernfahrt",
+          "label_de": "Fahrtstrecke über die ersten 30 km hinaus",
+          "unit": "km",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.42,
+            2.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "et_km"
+        },
+        {
+          "key": "zerlegen",
+          "label_de": "Möbel zerlegen und wieder aufbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.7,
+            1.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "alt",
+          "label_de": "Altes Möbelstück mitnehmen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            30,
+            60
+          ],
+          "debris_type": "sperrmuell",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "et_alt"
+        }
+      ],
+      "aliases_de_at": [
+        "Sofa transportieren",
+        "Waschmaschine transportieren",
+        "Möbeltransport",
+        "Schrank transportieren",
+        "Möbeltaxi",
+        "Kasten transportieren"
+      ],
+      "aliases_de_de": [
+        "Sofa transportieren",
+        "Waschmaschine transportieren",
+        "Möbeltransport",
+        "Schrank transportieren",
+        "Möbeltaxi",
+        "Kleintransport"
+      ],
+      "buyer_questions": [
+        {
+          "key": "et_stueck",
+          "maps_to": "et_stueck",
+          "label_de": "Wie viele Stücke sollen transportiert werden?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "et_art",
+          "maps_to": "et_art",
+          "label_de": "Was soll transportiert werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "normal",
+              "Sofa, Waschmaschine oder Kommode"
+            ],
+            [
+              "gross",
+              "Ecksofa oder großer Schrank"
+            ]
+          ]
+        },
+        {
+          "key": "et_etagen",
+          "maps_to": "et_etagen",
+          "label_de": "Wie viele Stockwerke ohne Lift, beide Adressen zusammen?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "et_km",
+          "maps_to": "et_km",
+          "label_de": "Wie weit ist es über die ersten 30 km hinaus (km)?",
+          "type": "number",
+          "unit": "km"
+        }
+      ],
+      "photo_requests": [
+        "Die Möbelstücke, um die es geht",
+        "Treppenhaus und Hauseingang"
+      ]
+    },
+    {
+      "key": "umzug.buero",
+      "trade": "umzug",
+      "label_de": "Büroumzug (je Arbeitsplatz)",
+      "unit": "Stk",
+      "setup_hours": [
+        1.5,
+        3.0
+      ],
+      "typical_size": [
+        5,
+        15
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        126.05,
+        200
+      ],
+      "offer_without_band": [
+        "AT"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.buero-kaizen.de/bueroumzug/",
+          "figure": "Bis 15 Mitarbeitende 6 m³ und etwa 150 € je Person, darüber 8 m³ und etwa 200 €; 25 €/m³ bis 100 km",
+          "unit": "Stk",
+          "as_of": "2027-01",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/umzug-service/kosten-und-kalkulation-umzug-service",
+          "figure": "Möbelpacker 30–50 €/h netto, Packer 25–40 €/h, Möbelmontage 30–50 €/h; Halteverbotszone 80–150 €",
+          "unit": "h",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2027-01",
+        "DE": "2027-01"
+      },
+      "group": "Umzug & Transport",
+      "segment": "Umzugsunternehmen",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "tax_35a_class": "none",
+      "cross_sell": [
+        {
+          "job_key": "umzug.halteverbot",
+          "reason_de": "Platz für den Lkw direkt vor dem Haus.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "umzug.entruempelung",
+          "reason_de": "Alte Büromöbel gleich entsorgen.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "bu_plaetze",
+          "label_de": "Anzahl Arbeitsplätze",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 10,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "bu_umfang",
+          "label_de": "Umfang",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "normal",
+              "Schreibtisch, Stuhl und Schrank je Platz"
+            ],
+            [
+              "viel",
+              "Dazu Archiv, Besprechungsraum oder Küche"
+            ]
+          ],
+          "affects": "variant",
+          "default": "normal",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "viel": [
+              0.28,
+              0.42
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_ops": {
+            "viel": [
+              "tragen"
+            ]
+          }
+        },
+        {
+          "key": "bu_stock",
+          "label_de": "Stockwerk ohne Lift",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "1_2",
+              "1. oder 2. Stock"
+            ],
+            [
+              "ab_3",
+              "3. Stock oder höher"
+            ]
+          ],
+          "affects": "variant",
+          "default": "eg_lift",
+          "note_if": {
+            "1_2": "kein_lift",
+            "ab_3": "kein_lift"
+          },
+          "help_de": "",
+          "uplift": {
+            "1_2": [
+              0.12,
+              0.24
+            ],
+            "ab_3": [
+              0.28,
+              0.55
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_ops": {
+            "1_2": [
+              "tragen"
+            ],
+            "ab_3": [
+              "tragen"
+            ]
+          }
+        },
+        {
+          "key": "bu_moebel",
+          "label_de": "Schreibtische oder Schränke zerlegen und aufbauen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "moebel"
+          ]
+        },
+        {
+          "key": "bu_packen",
+          "label_de": "Ordner und Inhalt einpacken",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "packen"
+            ]
+          }
+        },
+        {
+          "key": "bu_tag",
+          "label_de": "Tag",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "werktag",
+              "Montag bis Freitag"
+            ],
+            [
+              "samstag",
+              "Samstag"
+            ],
+            [
+              "sonntag",
+              "Sonn- oder Feiertag"
+            ]
+          ],
+          "affects": "variant",
+          "default": "werktag",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "samstag": [
+              0.25,
+              0.5
+            ],
+            "sonntag": [
+              0.5,
+              1.0
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "bu_km",
+          "label_de": "Fahrtstrecke über 30 km hinaus",
+          "type": "number",
+          "unit": "km",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "Die ersten 30 km sind im Preis. Bei 100 km zwischen den Wohnungen bitte 70 eintragen.",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "fernfahrt"
+          ]
+        }
+      ],
+      "note_keys": [
+        "buero_it"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "tragen",
+          "label_de": "Ausräumen, verladen und am neuen Platz aufstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.3,
+            3.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "transport",
+          "label_de": "Transport",
+          "unit": "Stk",
+          "kind": "travel",
+          "hours_per_unit": [
+            0.3,
+            0.6
+          ],
+          "material_per_unit": [
+            8,
+            20
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true
+        },
+        {
+          "key": "moebel",
+          "label_de": "Büromöbel zerlegen und wieder aufbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "bu_moebel"
+        },
+        {
+          "key": "packen",
+          "label_de": "Ordner und Inhalt in Kisten packen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.6
+          ],
+          "material_per_unit": [
+            5,
+            12
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "fernfahrt",
+          "label_de": "Fahrtstrecke über die ersten 30 km hinaus",
+          "unit": "km",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.42,
+            2.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "bu_km"
+        }
+      ],
+      "aliases_de_at": [
+        "Büroumzug",
+        "Firmenumzug",
+        "Büroübersiedlung"
+      ],
+      "aliases_de_de": [
+        "Büroumzug",
+        "Firmenumzug",
+        "Betriebsumzug"
+      ],
+      "buyer_questions": [
+        {
+          "key": "bu_plaetze",
+          "maps_to": "bu_plaetze",
+          "label_de": "Wie viele Arbeitsplätze ziehen um?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "bu_umfang",
+          "maps_to": "bu_umfang",
+          "label_de": "Was kommt alles mit?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "normal",
+              "Schreibtisch, Stuhl und Schrank je Platz"
+            ],
+            [
+              "viel",
+              "Dazu Archiv, Besprechungsraum oder Küche"
+            ]
+          ]
+        },
+        {
+          "key": "bu_stock",
+          "maps_to": "bu_stock",
+          "label_de": "In welchem Stock liegt das Büro?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eg_lift",
+              "Erdgeschoss oder mit Lift"
+            ],
+            [
+              "1_2",
+              "1. oder 2. Stock"
+            ],
+            [
+              "ab_3",
+              "3. Stock oder höher"
+            ]
+          ]
+        },
+        {
+          "key": "bu_tag",
+          "maps_to": "bu_tag",
+          "label_de": "An welchem Tag?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "werktag",
+              "Montag bis Freitag"
+            ],
+            [
+              "samstag",
+              "Samstag"
+            ],
+            [
+              "sonntag",
+              "Sonn- oder Feiertag"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Jeden Raum einmal, von der Tür aus fotografiert",
+        "Treppenhaus und Hauseingang"
+      ]
+    },
+    {
+      "key": "umzug.kueche",
+      "trade": "umzug",
+      "label_de": "Küche beim Umzug ab- und wieder aufbauen",
+      "unit": "lfm",
+      "setup_hours": [
+        1.5,
+        3.0
+      ],
+      "typical_size": [
+        2,
+        6
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kosten-kueche-einbauen/",
+          "figure": "Montage durch Monteure 150–300 €/lfm, Demontage ca. 119 €/lfm oder 150–500 € pauschal",
+          "unit": "lfm",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/gewerke/kuechenmontage",
+          "figure": "Montage 100–200 €/lfm, Ausschnitt 50–150 €/Stk, Elektrogerät anschließen 50–100, Altküche demontieren und entsorgen 200–500 €",
+          "unit": "Stk",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-09-02",
+        "DE": "2026-09-02"
+      },
+      "group": "Umzug & Transport",
+      "segment": "Umzugsunternehmen",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "rate_trade": "kueche",
+      "cross_sell": [
+        {
+          "job_key": "montage.kueche_abbau",
+          "reason_de": "Kommt die Küche nicht mit, abbauen und entsorgen.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "ku_laenge",
+          "label_de": "Länge der Küche",
+          "type": "number",
+          "unit": "lfm",
+          "options": [],
+          "affects": "qty",
+          "default": 4,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ku_transport",
+          "label_de": "Transport in die neue Wohnung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "betrieb",
+              "Übernimmt der Betrieb"
+            ],
+            [
+              "kunde",
+              "Übernimmt der Kunde"
+            ]
+          ],
+          "affects": "variant",
+          "default": "betrieb",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kunde": [
+              "transport"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "ku_platte",
+          "label_de": "Neue Arbeitsplatte (Schichtstoff)",
+          "type": "number",
+          "unit": "lfm",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "platte_neu"
+          ]
+        },
+        {
+          "key": "ku_geraete",
+          "label_de": "Elektrogeräte ab- und anschließen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 3,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "geraete"
+          ]
+        }
+      ],
+      "note_keys": [
+        "kueche_umzug_masse",
+        "kueche_anschluss"
+      ],
+      "site_visit_required": true,
+      "operations": [
+        {
+          "key": "abbau",
+          "label_de": "Küche abbauen und verpacken",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.3
+          ],
+          "material_per_unit": [
+            2,
+            5
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "transport",
+          "label_de": "Transport mit zwei Personen",
+          "unit": "psch",
+          "kind": "travel",
+          "hours_per_unit": [
+            4.0,
+            8.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "uplift_exempt": true,
+          "qty_from": "once"
+        },
+        {
+          "key": "aufbau",
+          "label_de": "Schränke aufbauen, ausrichten und befestigen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.6,
+            2.6
+          ],
+          "material_per_unit": [
+            5,
+            12
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "platte_alt",
+          "label_de": "Arbeitsplatte anpassen und montieren",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.8
+          ],
+          "material_per_unit": [
+            5,
+            12
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "platte_neu",
+          "label_de": "Arbeitsplatte Schichtstoff",
+          "unit": "lfm",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            42,
+            150
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "ku_platte"
+        },
+        {
+          "key": "geraete",
+          "label_de": "Gerät anschließen und prüfen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            1.0
+          ],
+          "material_per_unit": [
+            5,
+            12
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "ku_geraete"
+        }
+      ],
+      "aliases_de_at": [
+        "Küche mitnehmen",
+        "Küche ab- und aufbauen",
+        "Küche übersiedeln"
+      ],
+      "aliases_de_de": [
+        "Küche mitnehmen",
+        "Küche ab- und aufbauen",
+        "Küchenumzug"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ku_laenge",
+          "maps_to": "ku_laenge",
+          "label_de": "Wie viele Meter Küche sind es?",
+          "type": "number",
+          "unit": "lfm"
+        },
+        {
+          "key": "ku_geraete",
+          "maps_to": "ku_geraete",
+          "label_de": "Wie viele Elektrogeräte gehören dazu?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "ku_transport",
+          "maps_to": "ku_transport",
+          "label_de": "Wer transportiert die Küche?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "betrieb",
+              "Übernimmt der Betrieb"
+            ],
+            [
+              "kunde",
+              "Übernimmt der Kunde"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Küche",
+        "Die neue Küche, leer"
+      ]
+    },
+    {
+      "key": "umzug.einpackservice",
+      "trade": "umzug",
+      "label_de": "Einpackservice",
+      "unit": "m3",
+      "setup_hours": [
+        0.3,
+        0.6
+      ],
+      "typical_size": [
+        10,
+        30
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/umzug-service/kosten-und-kalkulation-umzug-service",
+          "figure": "Möbelpacker 30–50 €/h netto, Packer 25–40 €/h, Möbelmontage 30–50 €/h; Halteverbotszone 80–150 €",
+          "unit": "h",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://meister-job.de/was-kostet-umzugsunternehmen/",
+          "figure": "Drei Personen mit 7,5-t-Lkw 90–180 €/h, Helfer 25–45 €/h; Halteverbotszone 60–120 € je Adresse; Kartons und Packmaterial rund 150 €",
+          "unit": "h",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-09-02",
+        "DE": "2026-09-02"
+      },
+      "group": "Umzug & Transport",
+      "segment": "Umzugsunternehmen",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "tax_35a_class": "haushaltsnah",
+      "guided_form": [
+        {
+          "key": "ep_volumen",
+          "label_de": "Umzugsgut",
+          "type": "number",
+          "unit": "m3",
+          "options": [],
+          "affects": "qty",
+          "default": 20,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ep_kartons",
+          "label_de": "Kartons sind schon vorhanden",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "True": [
+              "kartons"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "True": []
+          }
+        },
+        {
+          "key": "ep_auspacken",
+          "label_de": "In der neuen Wohnung auspacken",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "auspacken"
+            ]
+          }
+        },
+        {
+          "key": "ep_empfindlich",
+          "label_de": "Bilder, Lampen und Glas einzeln verpacken",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "empfindlich"
+          ]
+        }
+      ],
+      "note_keys": [
+        "packservice_umfang"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "einpacken",
+          "label_de": "Hausrat einpacken und beschriften",
+          "unit": "m3",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.296,
+            0.593
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "kartons",
+          "label_de": "Kartons und Packmaterial",
+          "unit": "m3",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            2.5,
+            6.25
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "auspacken",
+          "label_de": "Kartons auspacken und Material mitnehmen",
+          "unit": "m3",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.4
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "empfindlich",
+          "label_de": "Einzelstück polstern und verpacken",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.4
+          ],
+          "material_per_unit": [
+            3,
+            8
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "ep_empfindlich"
+        }
+      ],
+      "aliases_de_at": [
+        "Einpackservice",
+        "Umzugskartons packen",
+        "Auspackservice"
+      ],
+      "aliases_de_de": [
+        "Einpackservice",
+        "Umzugskartons packen",
+        "Auspackservice",
+        "Packservice"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ep_volumen",
+          "maps_to": "ep_volumen",
+          "label_de": "Wie viel Umzugsgut ungefähr (m³)?",
+          "type": "number",
+          "unit": "m3"
+        },
+        {
+          "key": "ep_kartons",
+          "maps_to": "ep_kartons",
+          "label_de": "Haben Sie schon Kartons?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "ep_auspacken",
+          "maps_to": "ep_auspacken",
+          "label_de": "Soll auch ausgepackt werden?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Jeden Raum einmal, von der Tür aus fotografiert"
+      ]
+    },
+    {
+      "key": "umzug.moebellift",
+      "trade": "umzug",
+      "label_de": "Möbellift mit Bedienung mieten",
+      "unit": "h",
+      "setup_hours": [
+        0.4,
+        0.8
+      ],
+      "typical_size": [
+        1,
+        5
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        45.17,
+        126.05
+      ],
+      "offer_without_band": [
+        "AT"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kostet-umzugslift-mieten/",
+          "figure": "Mit Bedienung 1 h etwa 150, 2 h 170, 3 h 295 €, halber Tag 280–450, ganzer Tag 430–750 €; bis zum 6. bis 8. Stock (inkl. MwSt.)",
+          "unit": "h",
+          "as_of": "2026-09-02",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "net"
+      },
+      "band_as_of": {
+        "AT": "2026-09-02",
+        "DE": "2026-09-02"
+      },
+      "group": "Umzug & Transport",
+      "segment": "Umzugsunternehmen",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "tax_35a_class": "none",
+      "cross_sell": [
+        {
+          "job_key": "umzug.halteverbot",
+          "reason_de": "Der Lift braucht einen freien Platz vor dem Haus.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "ml_stunden",
+          "label_de": "Dauer",
+          "type": "number",
+          "unit": "h",
+          "options": [],
+          "affects": "qty",
+          "default": 3,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ml_stock",
+          "label_de": "Welches Stockwerk?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_5",
+              "Bis zum 5. Stock"
+            ],
+            [
+              "ab_6",
+              "6. Stock oder höher"
+            ]
+          ],
+          "affects": "note",
+          "default": "bis_5",
+          "note_if": {
+            "ab_6": "moebellift_hoehe"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ml_zweite",
+          "label_de": "Zweite Adresse am selben Tag",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "umsetzen"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "moebellift_stellplatz"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "grund",
+          "label_de": "Möbellift anliefern und aufstellen",
+          "unit": "psch",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            30,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "bedienung",
+          "label_de": "Möbellift mit Bedienung",
+          "unit": "h",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.0,
+            1.0
+          ],
+          "material_per_unit": [
+            10,
+            25
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "umsetzen",
+          "label_de": "Möbellift an die zweite Adresse umsetzen",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.4
+          ],
+          "material_per_unit": [
+            5,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "Möbellift",
+        "Außenaufzug",
+        "Umzugslift"
+      ],
+      "aliases_de_de": [
+        "Möbellift",
+        "Außenaufzug",
+        "Umzugslift",
+        "Möbelaufzug mieten"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ml_stunden",
+          "maps_to": "ml_stunden",
+          "label_de": "Wie viele Stunden brauchen Sie den Lift?",
+          "type": "number",
+          "unit": "h"
+        },
+        {
+          "key": "ml_stock",
+          "maps_to": "ml_stock",
+          "label_de": "In welches Stockwerk?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bis_5",
+              "Bis zum 5. Stock"
+            ],
+            [
+              "ab_6",
+              "6. Stock oder höher"
+            ]
+          ]
+        },
+        {
+          "key": "ml_zweite",
+          "maps_to": "ml_zweite",
+          "label_de": "Wird der Lift auch an der zweiten Adresse gebraucht?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Die Hauswand mit dem Fenster oder Balkon",
+        "Den Platz vor dem Haus"
+      ]
+    },
+    {
+      "key": "umzug.halteverbot",
+      "trade": "umzug",
+      "label_de": "Halteverbotszone beantragen und aufstellen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.0,
+        0.0
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": [
+        41.67,
+        150
+      ],
+      "market_band_de": [
+        50.42,
+        150
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.herold.at/gelbe-seiten/wien/lPcvn/nomaden-umzug-wien/",
+          "figure": "Zwei Personen mit Lkw 60, drei 90, vier 120 €/h, mindestens zwei Stunden, Zeit ab Eintreffen; Halteverbotszone 140 € für eine, 270 € für zwei Adressen inkl. Schilder und Gebühr (inkl. MwSt.)",
+          "unit": "h",
+          "as_of": "2026-10-06",
+          "vat": "gross",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.regionalsuche.at/wie-viel-kostet-eine-umzugsfirma-in-oesterreich/",
+          "figure": "Team aus zwei Personen 80–120 €/h inkl. Transporter; Halteverbotszone 50–150 €",
+          "unit": "h",
+          "as_of": "2025-07-22",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://www.herold.at/blog/umzug-wien-gute-umzugsfirma/",
+          "figure": "Gebühr der MA 46 für das Halteverbot 52,08 €; Monteur etwa 40 €/h",
+          "unit": "Stk",
+          "as_of": "2025-10-20",
+          "vat": "unknown",
+          "country": "AT"
+        },
+        {
+          "url": "https://meister-job.de/was-kostet-umzugsunternehmen/",
+          "figure": "Drei Personen mit 7,5-t-Lkw 90–180 €/h, Helfer 25–45 €/h; Halteverbotszone 60–120 € je Adresse; Kartons und Packmaterial rund 150 €",
+          "unit": "h",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/umzug-service/kosten-und-kalkulation-umzug-service",
+          "figure": "Möbelpacker 30–50 €/h netto, Packer 25–40 €/h, Möbelmontage 30–50 €/h; Halteverbotszone 80–150 €",
+          "unit": "h",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "medium",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-10-06",
+        "DE": "2026-09-02"
+      },
+      "group": "Umzug & Transport",
+      "segment": "Umzugsunternehmen",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "tax_35a_class": "none",
+      "guided_form": [
+        {
+          "key": "hv_adressen",
+          "label_de": "Anzahl Adressen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hv_kurzfristig",
+          "label_de": "Termin in weniger als zwei Wochen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": false,
+          "note_if": {
+            "True": "halteverbot_kurz"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "halteverbot_frist"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "zone",
+          "label_de": "Zone beantragen, Schilder aufstellen und abholen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.2,
+            1.9
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "gebuehr",
+          "label_de": "Gebühr der Behörde und Schilder",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            30,
+            55
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Halteverbot Umzug",
+        "Halteverbotszone",
+        "Halteverbotsschilder",
+        "Halte- und Parkverbot Umzug"
+      ],
+      "aliases_de_de": [
+        "Halteverbot Umzug",
+        "Halteverbotszone",
+        "Halteverbotsschilder",
+        "Parkverbot Umzug"
+      ],
+      "buyer_questions": [
+        {
+          "key": "hv_adressen",
+          "maps_to": "hv_adressen",
+          "label_de": "An wie vielen Adressen?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "hv_kurzfristig",
+          "maps_to": "hv_kurzfristig",
+          "label_de": "Ist der Termin in weniger als zwei Wochen?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Die Straße vor dem Haus"
+      ]
+    },
+    {
+      "key": "umzug.moebel_ab_aufbau",
+      "trade": "umzug",
+      "label_de": "Möbel beim Umzug ab- und aufbauen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.3,
+        0.6
+      ],
+      "typical_size": [
+        1,
+        3
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        42.02,
+        150
+      ],
+      "offer_without_band": [
+        "AT"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://trustlocal.de/kosten/umzugsunternehmen-kosten/",
+          "figure": "Lkw mit Fahrer 80, Transporter mit Fahrer 75, Team aus drei Personen 105 €/h; Möbel ab- und aufbauen 50–150 €/Stk; 0,50–1,50 €/km",
+          "unit": "h",
+          "as_of": "2026-12-31",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.clean-invoice.com/umzug-service/kosten-und-kalkulation-umzug-service",
+          "figure": "Möbelpacker 30–50 €/h netto, Packer 25–40 €/h, Möbelmontage 30–50 €/h; Halteverbotszone 80–150 €",
+          "unit": "h",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.herold.at/blog/umzug-wien-gute-umzugsfirma/",
+          "figure": "Gebühr der MA 46 für das Halteverbot 52,08 €; Monteur etwa 40 €/h",
+          "unit": "Stk",
+          "as_of": "2025-10-20",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2025-10-20",
+        "DE": "2026-12-31"
+      },
+      "group": "Umzug & Transport",
+      "segment": "Umzugsunternehmen",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "umzug.kueche",
+          "reason_de": "Die Küche gleich mit ab- und aufbauen.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "mu_anzahl",
+          "label_de": "Anzahl Möbelstücke",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 2,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "mu_groesse",
+          "label_de": "Größe",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Regal oder Kommode"
+            ],
+            [
+              "mittel",
+              "Bett oder Kleiderschrank"
+            ],
+            [
+              "gross",
+              "Schrankwand oder Schiebetürenschrank"
+            ]
+          ],
+          "affects": "variant",
+          "default": "mittel",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "klein": [
+              -0.55,
+              -0.4
+            ],
+            "gross": [
+              0.5,
+              0.9
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_ops": {
+            "klein": [
+              "abbau",
+              "aufbau"
+            ],
+            "gross": [
+              "abbau",
+              "aufbau"
+            ]
+          }
+        },
+        {
+          "key": "mu_umfang",
+          "label_de": "Was ist zu tun?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "beides",
+              "Abbauen und aufbauen"
+            ],
+            [
+              "ab",
+              "Nur abbauen"
+            ],
+            [
+              "auf",
+              "Nur aufbauen"
+            ]
+          ],
+          "affects": "variant",
+          "default": "beides",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "ab": [
+              "aufbau"
+            ],
+            "auf": [
+              "abbau"
+            ]
+          },
+          "drops_disposal": {}
+        },
+        {
+          "key": "mu_wand",
+          "label_de": "An der Wand sichern",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "sichern"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "bausatz_zustand"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "abbau",
+          "label_de": "Möbelstück abbauen und verpacken",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "aufbau",
+          "label_de": "Möbelstück aufbauen und ausrichten",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            2.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "sichern",
+          "label_de": "Möbelstück an der Wand sichern",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.3
+          ],
+          "material_per_unit": [
+            2,
+            6
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Schrank abbauen und aufbauen",
+        "Bett zerlegen",
+        "Möbel zerlegen",
+        "Kasten zerlegen"
+      ],
+      "aliases_de_de": [
+        "Schrank abbauen und aufbauen",
+        "Bett zerlegen",
+        "Möbel zerlegen",
+        "Möbeldemontage"
+      ],
+      "buyer_questions": [
+        {
+          "key": "mu_anzahl",
+          "maps_to": "mu_anzahl",
+          "label_de": "Wie viele Möbelstücke?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "mu_groesse",
+          "maps_to": "mu_groesse",
+          "label_de": "Wie groß sind sie?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "klein",
+              "Regal oder Kommode"
+            ],
+            [
+              "mittel",
+              "Bett oder Kleiderschrank"
+            ],
+            [
+              "gross",
+              "Schrankwand oder Schiebetürenschrank"
+            ]
+          ]
+        },
+        {
+          "key": "mu_umfang",
+          "maps_to": "mu_umfang",
+          "label_de": "Abbauen, aufbauen oder beides?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "beides",
+              "Abbauen und aufbauen"
+            ],
+            [
+              "ab",
+              "Nur abbauen"
+            ],
+            [
+              "auf",
+              "Nur aufbauen"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Möbelstücke, um die es geht"
+      ]
+    },
+    {
+      "key": "montage.plissee_rollo",
+      "trade": "montage",
+      "label_de": "Plissee, Rollo oder Jalousie montieren",
+      "unit": "Stk",
+      "setup_hours": [
+        0.3,
+        0.6
+      ],
+      "typical_size": [
+        1,
+        5
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://toom.de/service/mobiler-montageprofi/",
+          "figure": "Jalousie, Plissee oder Rollo 45 € je Element, Gartenmöbel 90, Grill 100, Pavillon ab 340 €, zuzüglich Anfahrt und Material (Bruttopreise)",
+          "unit": "Stk",
+          "as_of": "2027-01",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
+          "url": "https://trustlocal.de/kosten/raumausstatter-kosten/",
+          "figure": "Plissee ab 100, Rollo ab 85, Jalousie ab 81 €",
+          "unit": "Stk",
+          "as_of": "2026-12-31",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2027-01",
+        "DE": "2027-01"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "montage.fliegengitter",
+          "reason_de": "Fliegengitter beim selben Termin montieren.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "pl_anzahl",
+          "label_de": "Anzahl Fenster",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 3,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "pl_befestigung",
+          "label_de": "Befestigung",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bohren",
+              "Geschraubt"
+            ],
+            [
+              "klemmen",
+              "Ohne Bohren, geklemmt"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bohren",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "klemmen": [
+              -0.35,
+              -0.2
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_ops": {
+            "klemmen": [
+              "montage"
+            ]
+          }
+        },
+        {
+          "key": "pl_gross",
+          "label_de": "Dachfenster oder Balkontür",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.15,
+              0.35
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": []
+          },
+          "uplift_ops": {
+            "True": [
+              "montage"
+            ]
+          }
+        },
+        {
+          "key": "pl_mitliefern",
+          "label_de": "Sonnenschutz soll mitgebracht werden",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "False": "element_bauseits",
+            "True": "aufmass_vor_fertigung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "produkt"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "produkt",
+          "label_de": "Sonnenschutz nach Maß",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            84,
+            210
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Anzeichnen, montieren und einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.9
+          ],
+          "material_per_unit": [
+            2,
+            5
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Plissee montieren",
+        "Rollo montieren",
+        "Jalousie anbringen",
+        "Dachfensterrollo"
+      ],
+      "aliases_de_de": [
+        "Plissee montieren",
+        "Rollo montieren",
+        "Jalousie anbringen",
+        "Dachfensterrollo"
+      ],
+      "buyer_questions": [
+        {
+          "key": "pl_anzahl",
+          "maps_to": "pl_anzahl",
+          "label_de": "An wie vielen Fenstern?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "pl_mitliefern",
+          "maps_to": "pl_mitliefern",
+          "label_de": "Soll der Sonnenschutz mitgebracht werden?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "pl_befestigung",
+          "maps_to": "pl_befestigung",
+          "label_de": "Darf gebohrt werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bohren",
+              "Ja, schrauben ist in Ordnung"
+            ],
+            [
+              "klemmen",
+              "Nein, bitte klemmen"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Das ganze Fenster von innen und von außen"
+      ]
+    },
+    {
+      "key": "montage.kueche_abbau",
+      "trade": "montage",
+      "label_de": "Alte Küche abbauen und entsorgen",
+      "unit": "lfm",
+      "setup_hours": [
+        0.5,
+        1.0
+      ],
+      "typical_size": [
+        2,
+        6
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        100,
+        150
+      ],
+      "offer_without_band": [
+        "AT"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/wissen/allgemein/kueche-montieren-kosten",
+          "figure": "Alte Küche abbauen und entsorgen 120–150 €/lfm",
+          "unit": "lfm",
+          "as_of": "2026-02",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
+          "url": "https://meister-job.de/was-kosten-kueche-einbauen/",
+          "figure": "Demontage etwa 119 €/lfm inkl. Entsorgung oder 150–500 € pauschal",
+          "unit": "lfm",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-09-02",
+        "DE": "2026-09-02"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "montage.kueche",
+          "reason_de": "Die neue Küche gleich montieren.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "ka_laenge",
+          "label_de": "Länge der Küche",
+          "type": "number",
+          "unit": "lfm",
+          "options": [],
+          "affects": "qty",
+          "default": 4,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ka_ziel",
+          "label_de": "Was passiert mit der Küche?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "entsorgen",
+              "Wird entsorgt"
+            ],
+            [
+              "bleibt",
+              "Bleibt zerlegt in der Wohnung"
+            ],
+            [
+              "weiter",
+              "Soll woanders wieder aufgebaut werden"
+            ]
+          ],
+          "affects": "variant",
+          "default": "entsorgen",
+          "note_if": {
+            "weiter": "kueche_weiter"
+          },
+          "help_de": "",
+          "uplift": {
+            "weiter": [
+              0.2,
+              0.45
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {
+            "bleibt": [
+              "abbau"
+            ],
+            "weiter": [
+              "abbau"
+            ]
+          },
+          "uplift_ops": {
+            "weiter": [
+              "abbau"
+            ]
+          }
+        },
+        {
+          "key": "ka_geraete",
+          "label_de": "Alte Elektrogeräte mitnehmen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "geraete"
+          ]
+        },
+        {
+          "key": "ka_stein",
+          "label_de": "Arbeitsplatte aus Stein",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "stein"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "kueche_abklemmen"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "abbau",
+          "label_de": "Alte Küche abbauen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.3,
+            2.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            55,
+            110
+          ],
+          "debris_type": "sperrmuell",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "geraete",
+          "label_de": "Altes Elektrogerät ausbauen und abgeben",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.7
+          ],
+          "material_per_unit": [
+            0,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "ka_geraete"
+        },
+        {
+          "key": "stein",
+          "label_de": "Steinplatte zu zweit abnehmen",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            40,
+            60
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Küche abbauen",
+        "Küche entsorgen",
+        "alte Küche entfernen",
+        "Küche abbauen und wegbringen"
+      ],
+      "aliases_de_de": [
+        "Küche abbauen",
+        "Küche entsorgen",
+        "alte Küche entfernen",
+        "Küchendemontage"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ka_laenge",
+          "maps_to": "ka_laenge",
+          "label_de": "Wie viele Meter Küche sind es?",
+          "type": "number",
+          "unit": "lfm"
+        },
+        {
+          "key": "ka_ziel",
+          "maps_to": "ka_ziel",
+          "label_de": "Was soll mit der Küche passieren?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "entsorgen",
+              "Wird entsorgt"
+            ],
+            [
+              "bleibt",
+              "Bleibt zerlegt in der Wohnung"
+            ],
+            [
+              "weiter",
+              "Soll woanders wieder aufgebaut werden"
+            ]
+          ]
+        },
+        {
+          "key": "ka_geraete",
+          "maps_to": "ka_geraete",
+          "label_de": "Wie viele alte Elektrogeräte sollen mit?",
+          "type": "number",
+          "unit": "Stk"
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Küche"
+      ]
+    },
+    {
+      "key": "montage.bilder_spiegel",
+      "trade": "montage",
+      "label_de": "Bilder oder Spiegel aufhängen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.3,
+        0.5
+      ],
+      "typical_size": [
+        1,
+        7
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://toom.de/service/handwerksservice/baeder/spiegelschrank-montieren/",
+          "figure": "Spiegelschrank montieren ab 129 €, ohne Anfahrt (inkl. MwSt.)",
+          "unit": "Stk",
+          "as_of": "2027-01",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "net"
+      },
+      "band_as_of": {
+        "AT": "2027-01",
+        "DE": "2027-01"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "montage.regal",
+          "reason_de": "Regale beim selben Termin montieren.",
+          "answers_preset": {}
+        },
+        {
+          "job_key": "montage.gardinen_sonnenschutz",
+          "reason_de": "Vorhangstangen beim selben Termin.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "bs_anzahl",
+          "label_de": "Anzahl",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 4,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "bs_art",
+          "label_de": "Was wird aufgehängt?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bild",
+              "Bild oder leichter Spiegel"
+            ],
+            [
+              "schwer",
+              "Großer oder schwerer Spiegel"
+            ],
+            [
+              "spiegelschrank",
+              "Spiegelschrank"
+            ]
+          ],
+          "affects": "variant",
+          "default": "bild",
+          "note_if": {
+            "schwer": "bild_gewicht",
+            "spiegelschrank": "spiegel_strom"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "schwer": [
+              "bild"
+            ],
+            "spiegelschrank": [
+              "bild"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "schwer": [
+              "schwer"
+            ],
+            "spiegelschrank": [
+              "spiegelschrank"
+            ]
+          }
+        },
+        {
+          "key": "bs_wand",
+          "label_de": "Wand",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "massiv",
+              "Ziegel oder Beton"
+            ],
+            [
+              "hohlwand",
+              "Gipskarton"
+            ],
+            [
+              "fliesen",
+              "Geflieste Wand"
+            ]
+          ],
+          "affects": "variant",
+          "default": "massiv",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "hohlwand": [
+              0.1,
+              0.25
+            ],
+            "fliesen": [
+              0.15,
+              0.35
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "bs_gruppe",
+          "label_de": "Als Gruppe nach Plan ausrichten",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.2,
+              0.45
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": []
+          }
+        }
+      ],
+      "note_keys": [
+        "leitungsortung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "bild",
+          "label_de": "Bild ausrichten, bohren und aufhängen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.3
+          ],
+          "material_per_unit": [
+            1,
+            3
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "schwer",
+          "label_de": "Schweren Spiegel zu zweit befestigen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            1.0
+          ],
+          "material_per_unit": [
+            4,
+            12
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "spiegelschrank",
+          "label_de": "Spiegelschrank aufhängen und ausrichten",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.3,
+            2.1
+          ],
+          "material_per_unit": [
+            5,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Bilder aufhängen",
+        "Spiegel aufhängen",
+        "Spiegelschrank montieren",
+        "Bilderwand"
+      ],
+      "aliases_de_de": [
+        "Bilder aufhängen",
+        "Spiegel aufhängen",
+        "Spiegelschrank montieren",
+        "Bilderwand"
+      ],
+      "buyer_questions": [
+        {
+          "key": "bs_anzahl",
+          "maps_to": "bs_anzahl",
+          "label_de": "Wie viele Stücke sollen aufgehängt werden?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "bs_art",
+          "maps_to": "bs_art",
+          "label_de": "Was soll aufgehängt werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "bild",
+              "Bild oder leichter Spiegel"
+            ],
+            [
+              "schwer",
+              "Großer oder schwerer Spiegel"
+            ],
+            [
+              "spiegelschrank",
+              "Spiegelschrank"
+            ]
+          ]
+        },
+        {
+          "key": "bs_wand",
+          "maps_to": "bs_wand",
+          "label_de": "Woraus ist die Wand?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "massiv",
+              "Ziegel oder Beton"
+            ],
+            [
+              "hohlwand",
+              "Gipskarton"
+            ],
+            [
+              "fliesen",
+              "Geflieste Wand"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die Wand und die Stücke"
+      ]
+    },
+    {
+      "key": "montage.gartenbausatz",
+      "trade": "montage",
+      "label_de": "Gartenhaus oder Pavillon aus Bausatz aufbauen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        1.0
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://toom.de/service/handwerksservice/garten-und-aussenbereich/gartenpavillon-montieren/",
+          "figure": "Gartenpavillon aufbauen ab 399 €, ohne Anfahrt (inkl. MwSt.)",
+          "unit": "Stk",
+          "as_of": "2027-01",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
+          "url": "https://toom.de/service/handwerksservice/garten-und-aussenbereich/gewaechshaus-montieren/",
+          "figure": "Gewächshaus bis 5 m² aufbauen ab 629 €, ohne Anfahrt (inkl. MwSt.)",
+          "unit": "Stk",
+          "as_of": "2027-01",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
+          "url": "https://toom.de/service/handwerksservice/garten-und-aussenbereich/holz-und-gartenhaeuser-montieren/",
+          "figure": "Gartenhaus aufbauen ab 699 €, ohne Anfahrt (inkl. MwSt.)",
+          "unit": "Stk",
+          "as_of": "2027-01",
+          "vat": "gross",
+          "country": "DE"
+        },
+        {
+          "url": "https://meister-job.de/was-kosten-gartenhaus-bauen/",
+          "figure": "Montage durch einen Fachbetrieb 500–2.000 €, Beispiel mit 5 m² 800 €",
+          "unit": "Stk",
+          "as_of": "2026-09-02",
+          "vat": "unknown",
+          "country": "DE"
+        },
+        {
+          "url": "https://www.regionalsuche.at/wie-viel-kostet-es-ein-gartenhaus-zu-bauen-anbieter-firmen/",
+          "figure": "Einfacher Aufbau 300–600, aufwendiger 600–1.200 €",
+          "unit": "Stk",
+          "as_of": "2025-04-01",
+          "vat": "unknown",
+          "country": "AT"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2025-04-01",
+        "DE": "2027-01"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "grundstueck",
+      "vat_treatment_de": null,
+      "band_by_answer": {
+        "gb_art": {
+          "gartenhaus": {
+            "AT": [
+              250,
+              1200
+            ],
+            "DE": [
+              420.17,
+              2000
+            ]
+          },
+          "gewaechshaus": {
+            "AT": null,
+            "DE": null
+          }
+        }
+      },
+      "cross_sell": [
+        {
+          "job_key": "montage.garten_klein",
+          "reason_de": "Gartenmöbel und Grill gleich mit aufbauen.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "gb_art",
+          "label_de": "Was wird aufgebaut?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "pavillon",
+              "Pavillon"
+            ],
+            [
+              "gewaechshaus",
+              "Gewächshaus bis etwa 5 m²"
+            ],
+            [
+              "gartenhaus",
+              "Gartenhaus bis etwa 6 m²"
+            ]
+          ],
+          "affects": "variant",
+          "default": "pavillon",
+          "note_if": {
+            "gartenhaus": "bausatz_behoerde"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "gewaechshaus": [
+              "pavillon"
+            ],
+            "gartenhaus": [
+              "pavillon"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "gewaechshaus": [
+              "gewaechshaus"
+            ],
+            "gartenhaus": [
+              "gartenhaus"
+            ]
+          }
+        },
+        {
+          "key": "gb_gross",
+          "label_de": "Größer als 6 m²",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "True": [
+              0.5,
+              1.0
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": []
+          },
+          "uplift_ops": {
+            "True": [
+              "pavillon",
+              "gewaechshaus",
+              "gartenhaus"
+            ]
+          }
+        },
+        {
+          "key": "gb_anker",
+          "label_de": "Im Boden verankern",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "anker"
+            ]
+          }
+        },
+        {
+          "key": "gb_dach",
+          "label_de": "Dachpappe oder Schindeln verlegen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "dach"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "element_bauseits",
+        "fundament_bauseits",
+        "bausatz_anleitung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "pavillon",
+          "label_de": "Pavillon aufbauen und ausrichten",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            5.0,
+            8.0
+          ],
+          "material_per_unit": [
+            5,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "gewaechshaus",
+          "label_de": "Gewächshaus aufbauen und verglasen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            9.0,
+            13.0
+          ],
+          "material_per_unit": [
+            5,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "gartenhaus",
+          "label_de": "Gartenhaus aufbauen, Tür und Fenster einsetzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            10.0,
+            15.0
+          ],
+          "material_per_unit": [
+            10,
+            30
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anker",
+          "label_de": "Verankerung setzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            1.2
+          ],
+          "material_per_unit": [
+            15,
+            40
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "dach",
+          "label_de": "Dachpappe oder Schindeln verlegen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            2.5
+          ],
+          "material_per_unit": [
+            40,
+            90
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Gartenhaus aufbauen",
+        "Pavillon aufbauen",
+        "Gewächshaus aufbauen",
+        "Gerätehaus aufbauen",
+        "Gartenhütte aufbauen",
+        "Glashaus aufbauen"
+      ],
+      "aliases_de_de": [
+        "Gartenhaus aufbauen",
+        "Pavillon aufbauen",
+        "Gewächshaus aufbauen",
+        "Gerätehaus aufbauen",
+        "Gartenlaube aufbauen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "gb_art",
+          "maps_to": "gb_art",
+          "label_de": "Was soll aufgebaut werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "pavillon",
+              "Pavillon"
+            ],
+            [
+              "gewaechshaus",
+              "Gewächshaus bis etwa 5 m²"
+            ],
+            [
+              "gartenhaus",
+              "Gartenhaus bis etwa 6 m²"
+            ]
+          ]
+        },
+        {
+          "key": "gb_gross",
+          "maps_to": "gb_gross",
+          "label_de": "Ist es größer als 6 m²?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "gb_anker",
+          "maps_to": "gb_anker",
+          "label_de": "Soll es im Boden verankert werden?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Platz im Garten",
+        "Den Karton mit dem Namen des Produkts"
+      ]
+    },
+    {
+      "key": "montage.badmoebel",
+      "trade": "montage",
+      "label_de": "Badmöbel montieren",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        0.8
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.ikea.com/at/de/customer-service/services/assembly/",
+          "figure": "Badmontage 149 € je Badezimmer, alten Waschtisch abbauen +50 €; Elektrogerät ab 49 €",
+          "unit": "Stk",
+          "as_of": "2027-01",
+          "vat": "gross",
+          "country": "AT"
+        },
+        {
+          "url": "https://toom.de/service/handwerksservice/baeder/badmoebel-montieren/",
+          "figure": "Badmöbel montieren ab 349 €, vormontiert, ohne Anfahrt (inkl. MwSt.)",
+          "unit": "Stk",
+          "as_of": "2027-01",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "net"
+      },
+      "band_as_of": {
+        "AT": "2027-01",
+        "DE": "2027-01"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "cross_sell": [
+        {
+          "job_key": "montage.bilder_spiegel",
+          "reason_de": "Spiegel und Bilder gleich aufhängen.",
+          "answers_preset": {}
+        }
+      ],
+      "guided_form": [
+        {
+          "key": "bm_anzahl",
+          "label_de": "Anzahl Waschplätze",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "bm_zustand",
+          "label_de": "Möbel kommen",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "montiert",
+              "Fertig montiert"
+            ],
+            [
+              "bausatz",
+              "Als Bausatz"
+            ]
+          ],
+          "affects": "variant",
+          "default": "montiert",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "bausatz": [
+              "bausatz"
+            ]
+          }
+        },
+        {
+          "key": "bm_schraenke",
+          "label_de": "Weitere Schränke (Hochschrank, Hängeschrank)",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "variant",
+          "default": 0,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "scales": [
+            "schrank"
+          ]
+        },
+        {
+          "key": "bm_spiegel",
+          "label_de": "Spiegelschrank montieren",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {
+            "True": "spiegel_strom"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "spiegel"
+            ]
+          }
+        },
+        {
+          "key": "bm_alt",
+          "label_de": "Alten Waschtisch ausbauen und entsorgen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "alt"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "element_bauseits",
+        "kueche_anschluss",
+        "leitungsortung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "alt",
+          "label_de": "Alten Waschtisch mit Möbel ausbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.7,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            25,
+            50
+          ],
+          "debris_type": "sperrmuell",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "bausatz",
+          "label_de": "Möbel aus dem Bausatz aufbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.5
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "waschplatz",
+          "label_de": "Unterschrank und Waschbecken montieren und anschließen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.4,
+            4.2
+          ],
+          "material_per_unit": [
+            10,
+            30
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "schrank",
+          "label_de": "Schrank aufhängen und ausrichten",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            1.1
+          ],
+          "material_per_unit": [
+            3,
+            8
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "bm_schraenke"
+        },
+        {
+          "key": "spiegel",
+          "label_de": "Spiegelschrank aufhängen und ausrichten",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.3,
+            2.1
+          ],
+          "material_per_unit": [
+            5,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Badmöbel montieren",
+        "Waschtischunterschrank montieren",
+        "Hochschrank Bad",
+        "Badkasten montieren"
+      ],
+      "aliases_de_de": [
+        "Badmöbel montieren",
+        "Waschtischunterschrank montieren",
+        "Hochschrank Bad",
+        "Badezimmerschrank montieren"
+      ],
+      "buyer_questions": [
+        {
+          "key": "bm_zustand",
+          "maps_to": "bm_zustand",
+          "label_de": "Sind die Möbel schon zusammengebaut?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "montiert",
+              "Fertig montiert"
+            ],
+            [
+              "bausatz",
+              "Als Bausatz"
+            ]
+          ]
+        },
+        {
+          "key": "bm_schraenke",
+          "maps_to": "bm_schraenke",
+          "label_de": "Wie viele weitere Schränke?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "bm_alt",
+          "maps_to": "bm_alt",
+          "label_de": "Muss ein alter Waschtisch weg?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Das ganze Bad, von der Tür aus fotografiert",
+        "Die Anschlüsse unter dem Waschbecken"
+      ]
+    },
+    {
+      "key": "montage.hausgeraet",
+      "trade": "montage",
+      "label_de": "Hausgerät aufstellen und anschließen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.4,
+        0.7
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://www.ikea.com/at/de/customer-service/services/assembly/",
+          "figure": "Badmontage 149 € je Badezimmer, alten Waschtisch abbauen +50 €; Elektrogerät ab 49 €",
+          "unit": "Stk",
+          "as_of": "2027-01",
+          "vat": "gross",
+          "country": "AT"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "AT",
+        "DE": "AT"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "net"
+      },
+      "band_as_of": {
+        "AT": "2027-01",
+        "DE": "2027-01"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "hg_anzahl",
+          "label_de": "Anzahl Geräte",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "hg_geraet",
+          "label_de": "Welches Gerät?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "waschmaschine",
+              "Waschmaschine"
+            ],
+            [
+              "trockner",
+              "Wäschetrockner"
+            ],
+            [
+              "geschirrspueler",
+              "Geschirrspüler, freistehend"
+            ],
+            [
+              "kuehlschrank",
+              "Kühl- oder Gefrierschrank, freistehend"
+            ]
+          ],
+          "affects": "variant",
+          "default": "waschmaschine",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "trockner": [
+              -0.35,
+              -0.15
+            ],
+            "kuehlschrank": [
+              -0.45,
+              -0.25
+            ],
+            "geschirrspueler": [
+              0.1,
+              0.3
+            ]
+          },
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "uplift_ops": {
+            "trockner": [
+              "anschluss"
+            ],
+            "kuehlschrank": [
+              "anschluss"
+            ],
+            "geschirrspueler": [
+              "anschluss"
+            ]
+          }
+        },
+        {
+          "key": "hg_saeule",
+          "label_de": "Trockner auf die Waschmaschine setzen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "saeule"
+            ]
+          }
+        },
+        {
+          "key": "hg_altgeraet",
+          "label_de": "Altgerät mitnehmen und entsorgen",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "altgeraet"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "geraet_kunde"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "anschluss",
+          "label_de": "Gerät aufstellen, anschließen und Probelauf",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.7,
+            1.2
+          ],
+          "material_per_unit": [
+            2,
+            8
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "saeule",
+          "label_de": "Geräte mit Zwischenrahmen stapeln",
+          "unit": "psch",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.7
+          ],
+          "material_per_unit": [
+            20,
+            50
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "altgeraet",
+          "label_de": "Altgerät abtransportieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.5
+          ],
+          "material_per_unit": [
+            0,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Waschmaschine anschließen",
+        "Geschirrspüler anschließen",
+        "Trockner aufstellen",
+        "Kühlschrank aufstellen"
+      ],
+      "aliases_de_de": [
+        "Waschmaschine anschließen",
+        "Geschirrspüler anschließen",
+        "Trockner aufstellen",
+        "Kühlschrank aufstellen",
+        "Spülmaschine anschließen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "hg_geraet",
+          "maps_to": "hg_geraet",
+          "label_de": "Welches Gerät soll angeschlossen werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "waschmaschine",
+              "Waschmaschine"
+            ],
+            [
+              "trockner",
+              "Wäschetrockner"
+            ],
+            [
+              "geschirrspueler",
+              "Geschirrspüler, freistehend"
+            ],
+            [
+              "kuehlschrank",
+              "Kühl- oder Gefrierschrank, freistehend"
+            ]
+          ]
+        },
+        {
+          "key": "hg_altgeraet",
+          "maps_to": "hg_altgeraet",
+          "label_de": "Soll das alte Gerät mitgenommen werden?",
+          "type": "bool",
+          "unit": ""
+        }
+      ],
+      "photo_requests": [
+        "Den Platz und die Anschlüsse",
+        "Das Typenschild des Geräts"
+      ]
+    },
+    {
+      "key": "montage.tuer_reparatur",
+      "trade": "montage",
+      "label_de": "Tür einstellen, kürzen oder reparieren",
+      "unit": "Stk",
+      "setup_hours": [
+        0.5,
+        1.0
+      ],
+      "typical_size": [
+        1,
+        5
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
+      "band_basis": "per_unit",
+      "sources": [
+        {
+          "url": "https://www.clean-invoice.com/tischler/kosten-und-kalkulation-tischler",
+          "figure": "Tischler 55–85 € netto je Stunde",
+          "unit": "h",
+          "as_of": "2026-02-11",
+          "vat": "unknown",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "unknown",
+        "DE": "unknown"
+      },
+      "band_as_of": {
+        "AT": "2026-02-11",
+        "DE": "2026-02-11"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "gebaeude",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "ir_anzahl",
+          "label_de": "Anzahl Türen",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "ir_art",
+          "label_de": "Was ist zu tun?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "einstellen",
+              "Tür schleift oder schließt nicht"
+            ],
+            [
+              "kuerzen",
+              "Türblatt kürzen, z. B. wegen neuem Boden"
+            ],
+            [
+              "schloss",
+              "Schloss oder Türdrücker tauschen"
+            ],
+            [
+              "ausbessern",
+              "Türblatt oder Zarge ausbessern"
+            ]
+          ],
+          "affects": "variant",
+          "default": "einstellen",
+          "note_if": {
+            "kuerzen": "tuer_sondertuer"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "kuerzen": [
+              "einstellen"
+            ],
+            "schloss": [
+              "einstellen"
+            ],
+            "ausbessern": [
+              "einstellen"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "kuerzen": [
+              "kuerzen"
+            ],
+            "schloss": [
+              "schloss"
+            ],
+            "ausbessern": [
+              "ausbessern"
+            ]
+          }
+        },
+        {
+          "key": "ir_dichtung",
+          "label_de": "Neue Türdichtung",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "dichtung"
+            ]
+          }
+        }
+      ],
+      "note_keys": [],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "einstellen",
+          "label_de": "Bänder und Schließblech einstellen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.3,
+            0.6
+          ],
+          "material_per_unit": [
+            0,
+            5
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "kuerzen",
+          "label_de": "Türblatt aushängen, kürzen und wieder einhängen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.5,
+            0.9
+          ],
+          "material_per_unit": [
+            2,
+            6
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "schloss",
+          "label_de": "Schloss und Drückergarnitur tauschen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.4,
+            0.7
+          ],
+          "material_per_unit": [
+            25,
+            75
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "ausbessern",
+          "label_de": "Schadstelle spachteln, schleifen und lackieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.8,
+            1.5
+          ],
+          "material_per_unit": [
+            10,
+            25
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "dichtung",
+          "label_de": "Türdichtung einziehen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.2,
+            0.3
+          ],
+          "material_per_unit": [
+            8,
+            20
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Tür schleift",
+        "Tür kürzen",
+        "Türschloss klemmt",
+        "Tür einstellen",
+        "Türschnalle tauschen"
+      ],
+      "aliases_de_de": [
+        "Tür schleift",
+        "Tür kürzen",
+        "Türschloss klemmt",
+        "Tür einstellen",
+        "Türklinke tauschen"
+      ],
+      "buyer_questions": [
+        {
+          "key": "ir_anzahl",
+          "maps_to": "ir_anzahl",
+          "label_de": "Wie viele Türen sind es?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "ir_art",
+          "maps_to": "ir_art",
+          "label_de": "Was ist zu tun?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "einstellen",
+              "Tür schleift oder schließt nicht"
+            ],
+            [
+              "kuerzen",
+              "Türblatt kürzen, z. B. wegen neuem Boden"
+            ],
+            [
+              "schloss",
+              "Schloss oder Türdrücker tauschen"
+            ],
+            [
+              "ausbessern",
+              "Türblatt oder Zarge ausbessern"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Die ganze Tür mit dem Rahmen",
+        "Den Schaden aus der Nähe"
+      ]
+    },
+    {
+      "key": "montage.garten_klein",
+      "trade": "montage",
+      "label_de": "Gartenmöbel, Grill oder Spielgerät aufbauen",
+      "unit": "Stk",
+      "setup_hours": [
+        0.4,
+        0.7
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://toom.de/service/mobiler-montageprofi/",
+          "figure": "Jalousie, Plissee oder Rollo 45 € je Element, Gartenmöbel 90, Grill 100, Pavillon ab 340 €, zuzüglich Anfahrt und Material (Bruttopreise)",
+          "unit": "Stk",
+          "as_of": "2027-01",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "low",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "low"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "net"
+      },
+      "band_as_of": {
+        "AT": "2027-01",
+        "DE": "2027-01"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "grundstueck",
+      "vat_treatment_de": null,
+      "guided_form": [
+        {
+          "key": "gk_anzahl",
+          "label_de": "Anzahl",
+          "type": "number",
+          "unit": "Stk",
+          "options": [],
+          "affects": "qty",
+          "default": 1,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        },
+        {
+          "key": "gk_art",
+          "label_de": "Was wird aufgebaut?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "moebel",
+              "Gartenmöbel"
+            ],
+            [
+              "grill",
+              "Grill"
+            ],
+            [
+              "trampolin",
+              "Trampolin"
+            ],
+            [
+              "spielturm",
+              "Schaukel oder Spielturm"
+            ]
+          ],
+          "affects": "variant",
+          "default": "moebel",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
+            "grill": [
+              "moebel"
+            ],
+            "trampolin": [
+              "moebel"
+            ],
+            "spielturm": [
+              "moebel"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "grill": [
+              "grill"
+            ],
+            "trampolin": [
+              "trampolin"
+            ],
+            "spielturm": [
+              "spielturm"
+            ]
+          }
+        },
+        {
+          "key": "gk_anker",
+          "label_de": "Im Boden verankern",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "anker"
+            ]
+          }
+        }
+      ],
+      "note_keys": [
+        "element_bauseits",
+        "bausatz_anleitung"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "moebel",
+          "label_de": "Gartenmöbel aufbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.2,
+            2.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "grill",
+          "label_de": "Grill aufbauen und prüfen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.4,
+            2.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "trampolin",
+          "label_de": "Trampolin mit Netz aufbauen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.5,
+            3.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "spielturm",
+          "label_de": "Spielgerät aufbauen und ausrichten",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            4.0,
+            7.0
+          ],
+          "material_per_unit": [
+            5,
+            15
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "anker",
+          "label_de": "Verankerung setzen",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            1.2
+          ],
+          "material_per_unit": [
+            15,
+            40
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        }
+      ],
+      "aliases_de_at": [
+        "Gartenmöbel aufbauen",
+        "Grill aufbauen",
+        "Trampolin aufbauen",
+        "Schaukel aufbauen",
+        "Spielturm"
+      ],
+      "aliases_de_de": [
+        "Gartenmöbel aufbauen",
+        "Grill aufbauen",
+        "Trampolin aufbauen",
+        "Schaukel aufbauen",
+        "Spielturm"
+      ],
+      "buyer_questions": [
+        {
+          "key": "gk_anzahl",
+          "maps_to": "gk_anzahl",
+          "label_de": "Wie viele Stücke?",
+          "type": "number",
+          "unit": "Stk"
+        },
+        {
+          "key": "gk_art",
+          "maps_to": "gk_art",
+          "label_de": "Was soll aufgebaut werden?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "moebel",
+              "Gartenmöbel"
+            ],
+            [
+              "grill",
+              "Grill"
+            ],
+            [
+              "trampolin",
+              "Trampolin"
+            ],
+            [
+              "spielturm",
+              "Schaukel oder Spielturm"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Karton mit dem Namen des Produkts"
+      ]
+    },
+    {
+      "key": "montage.balkonkraftwerk",
+      "trade": "montage",
+      "label_de": "Balkonkraftwerk montieren",
+      "unit": "Stk",
+      "setup_hours": [
+        0.4,
+        0.7
+      ],
+      "typical_size": [
+        1,
+        1
+      ],
+      "market_band_at": null,
+      "market_band_de": [
+        126.05,
+        350
+      ],
+      "band_basis": "total",
+      "sources": [
+        {
+          "url": "https://meister-job.de/was-kosten-balkonkraftwerk-installieren-lassen/",
+          "figure": "Montage einfach 150–350, aufwendig 300–1.000 €, Fassade ab 200, Ziegeldach ab 250 €; Halterung 60–150, für Ziegeldach etwa 195 €; Elektro-Check 120–250 €",
+          "unit": "Stk",
+          "as_of": "2026-09-02",
+          "vat": "gross",
+          "country": "DE"
+        }
+      ],
+      "confidence": "medium",
+      "confidence_by_country": {
+        "AT": "low",
+        "DE": "medium"
+      },
+      "band_source_country": {
+        "AT": "DE",
+        "DE": "DE"
+      },
+      "band_vat": {
+        "AT": "net",
+        "DE": "net"
+      },
+      "band_as_of": {
+        "AT": "2026-09-02",
+        "DE": "2026-09-02"
+      },
+      "group": "Montage & Allround",
+      "segment": "Montageservice & Allroundhandwerker",
+      "messy": false,
+      "emergency_capable": false,
+      "condition_axis": "none",
+      "access_axis": "none",
+      "vat_treatment_de": "pv_zero",
+      "band_by_answer": {
+        "bk_ort": {
+          "fassade": {
+            "DE": [
+              168.07,
+              1000
+            ]
+          },
+          "ziegeldach": {
+            "DE": [
+              210.08,
+              1000
+            ]
+          }
+        }
+      },
+      "guided_form": [
+        {
+          "key": "bk_ort",
+          "label_de": "Wo kommt die Anlage hin?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "balkon",
+              "Balkongeländer"
+            ],
+            [
+              "flach",
+              "Terrasse, Garten oder Flachdach"
+            ],
+            [
+              "fassade",
+              "Hauswand"
+            ],
+            [
+              "ziegeldach",
+              "Ziegeldach"
+            ]
+          ],
+          "affects": "variant",
+          "default": "balkon",
+          "note_if": {},
+          "help_de": "",
+          "uplift": {
+            "flach": [
+              -0.3,
+              -0.15
+            ],
+            "fassade": [
+              0.25,
+              0.6
+            ],
+            "ziegeldach": [
+              0.7,
+              1.8
+            ]
+          },
+          "material_uplift": {
+            "ziegeldach": [
+              0.6,
+              0.9
+            ]
+          },
+          "drops": {},
+          "drops_disposal": {},
+          "material_uplift_ops": {
+            "ziegeldach": [
+              "halterung"
+            ]
+          },
+          "uplift_ops": {
+            "flach": [
+              "montage"
+            ],
+            "fassade": [
+              "montage"
+            ],
+            "ziegeldach": [
+              "montage"
+            ]
+          }
+        },
+        {
+          "key": "bk_halterung",
+          "label_de": "Halterung soll mitgebracht werden",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "halterung"
+            ]
+          }
+        },
+        {
+          "key": "bk_check",
+          "label_de": "Elektro-Check durch eine Elektrofachkraft",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "variant",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "adds": {
+            "True": [
+              "check"
+            ]
+          }
+        },
+        {
+          "key": "bk_miete",
+          "label_de": "Wem gehört die Wohnung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eigen",
+              "Eigenes Haus"
+            ],
+            [
+              "miete",
+              "Miete oder Eigentumswohnung"
+            ]
+          ],
+          "affects": "note",
+          "default": "eigen",
+          "note_if": {
+            "miete": "bkw_zustimmung"
+          },
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {}
+        }
+      ],
+      "note_keys": [
+        "element_bauseits",
+        "bkw_voraussetzung",
+        "bkw_register"
+      ],
+      "site_visit_required": false,
+      "operations": [
+        {
+          "key": "halterung",
+          "label_de": "Geprüfte Halterung",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            50,
+            150
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "montage",
+          "label_de": "Module befestigen, verkabeln und einstecken",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            2.6,
+            4.4
+          ],
+          "material_per_unit": [
+            3,
+            10
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "check",
+          "label_de": "Elektro-Check durch eine Elektrofachkraft",
+          "unit": "psch",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "fee_net": {
+            "DE": [
+              101,
+              250
+            ]
+          },
+          "qty_from": "once"
+        }
+      ],
+      "aliases_de_at": [
+        "Balkonkraftwerk",
+        "Balkonkraftwerk montieren",
+        "Mini-PV Balkon"
+      ],
+      "aliases_de_de": [
+        "Balkonkraftwerk",
+        "Balkonkraftwerk montieren",
+        "Mini-PV Balkon",
+        "Steckersolar",
+        "Balkonsolar"
+      ],
+      "buyer_questions": [
+        {
+          "key": "bk_ort",
+          "maps_to": "bk_ort",
+          "label_de": "Wo soll die Anlage hin?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "balkon",
+              "Balkongeländer"
+            ],
+            [
+              "flach",
+              "Terrasse, Garten oder Flachdach"
+            ],
+            [
+              "fassade",
+              "Hauswand"
+            ],
+            [
+              "ziegeldach",
+              "Ziegeldach"
+            ]
+          ]
+        },
+        {
+          "key": "bk_halterung",
+          "maps_to": "bk_halterung",
+          "label_de": "Soll die Halterung mitgebracht werden?",
+          "type": "bool",
+          "unit": ""
+        },
+        {
+          "key": "bk_miete",
+          "maps_to": "bk_miete",
+          "label_de": "Wem gehört die Wohnung?",
+          "type": "choice",
+          "unit": "",
+          "options": [
+            [
+              "eigen",
+              "Eigenes Haus"
+            ],
+            [
+              "miete",
+              "Miete oder Eigentumswohnung"
+            ]
+          ]
+        }
+      ],
+      "photo_requests": [
+        "Den Platz für die Module",
+        "Die Steckdose"
+      ]
+    },
+    {
       "key": "estrich.verlegen",
       "trade": "boden",
       "label_de": "Estrich verlegen (Zementestrich)",
@@ -156792,7 +163398,7 @@
     {
       "key": "vordach.montage",
       "trade": "montage",
-      "label_de": "Vordach liefern und montieren (Glas)",
+      "label_de": "Vordach liefern und montieren",
       "unit": "Stk",
       "setup_hours": [
         0.5,
@@ -156912,7 +163518,18 @@
             ]
           },
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "op_labels": {
+            "edelstahl_glas": {
+              "vordach": "Vordach aus Edelstahl mit Glas, Lieferung"
+            },
+            "holz": {
+              "vordach": "Vordach aus Holz, Lieferung"
+            },
+            "alu": {
+              "vordach": "Vordach aus Aluminium, Lieferung"
+            }
+          }
         },
         {
           "key": "vd_wdvs",
@@ -156933,13 +163550,14 @@
         }
       ],
       "note_keys": [
-        "element_enthalten"
+        "element_enthalten",
+        "hoehe_hilfsmittel_aussen"
       ],
       "site_visit_required": false,
       "operations": [
         {
           "key": "vordach",
-          "label_de": "Vordach liefern",
+          "label_de": "Vordach aus Glas (VSG), Lieferung",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -163554,6 +170172,32 @@
       "condition_axis": "none",
       "access_axis": "none",
       "vat_treatment_de": null,
+      "hours_factor": {
+        "AT": 0.42
+      },
+      "setup_sourced": true,
+      "band_by_answer": {
+        "kl_art": {
+          "stutzfluegel": {
+            "AT": [
+              125,
+              200
+            ],
+            "DE": [
+              235,
+              450
+            ]
+          },
+          "konzertfluegel": {
+            "AT": null,
+            "DE": [
+              336,
+              700
+            ]
+          }
+        }
+      },
+      "tax_35a_class": "haushaltsnah",
       "cross_sell": [
         {
           "job_key": "umzug.wohnung",
@@ -163583,21 +170227,33 @@
           ],
           "affects": "variant",
           "default": "pianino",
-          "note_if": {},
+          "note_if": {
+            "konzertfluegel": "fluegel_gewicht"
+          },
           "help_de": "",
-          "uplift": {
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {
             "stutzfluegel": [
-              1.15,
-              1.85
+              "transport",
+              "etage"
             ],
             "konzertfluegel": [
-              2.2,
-              3.2
+              "transport",
+              "etage"
             ]
           },
-          "material_uplift": {},
-          "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "adds": {
+            "stutzfluegel": [
+              "stutzfluegel",
+              "etage_fluegel"
+            ],
+            "konzertfluegel": [
+              "konzertfluegel",
+              "etage_fluegel"
+            ]
+          }
         },
         {
           "key": "kl_etagen",
@@ -163614,7 +170270,8 @@
           "drops": {},
           "drops_disposal": {},
           "scales": [
-            "etage"
+            "etage",
+            "etage_fluegel"
           ]
         },
         {
@@ -163625,7 +170282,9 @@
           "options": [],
           "affects": "variant",
           "default": false,
-          "note_if": {},
+          "note_if": {
+            "True": "stimmen_angebot"
+          },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
@@ -163645,7 +170304,9 @@
           "options": [],
           "affects": "variant",
           "default": false,
-          "note_if": {},
+          "note_if": {
+            "True": "versicherung_angebot"
+          },
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
@@ -163684,6 +170345,53 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
+          "note_keys": [],
+          "sourced_hours": true
+        },
+        {
+          "key": "stutzfluegel",
+          "label_de": "Stutzflügel zerlegen, sichern und transportieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            5.3,
+            10.7
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "konzertfluegel",
+          "label_de": "Konzertflügel zerlegen, sichern und transportieren",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            7.8,
+            16.9
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
           "note_keys": []
         },
         {
@@ -163706,6 +170414,30 @@
           ],
           "debris_type": "bauschutt",
           "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "kl_etagen"
+        },
+        {
+          "key": "etage_fluegel",
+          "label_de": "Flügel tragen je Stockwerk ohne Lift",
+          "unit": "Stk",
+          "kind": "labor",
+          "hours_per_unit": [
+            1.6,
+            2.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
           "tier_min": "basic",
           "note_keys": [],
           "qty_from": "kl_etagen"
@@ -163886,6 +170618,7 @@
         "billing": "monthly",
         "basis_de": "Monatliche Lagermiete je m² Lagerfläche (hausjournal.net 2023)"
       },
+      "tax_35a_class": "none",
       "guided_form": [
         {
           "key": "el_wohnflaeche",
@@ -164020,6 +170753,7 @@
       "condition_axis": "none",
       "access_axis": "none",
       "vat_treatment_de": null,
+      "tax_35a_class": "haushaltsnah",
       "guided_form": [
         {
           "key": "kh_stunden",
@@ -164063,7 +170797,9 @@
           "drops_disposal": {}
         }
       ],
-      "note_keys": [],
+      "note_keys": [
+        "helfer_anfahrt"
+      ],
       "site_visit_required": false,
       "operations": [
         {
@@ -166934,7 +173670,7 @@
     {
       "key": "barrierefrei.treppenlift",
       "trade": "montage",
-      "label_de": "Treppenlift einbauen (Sitzlift, gerade Treppe)",
+      "label_de": "Treppenlift liefern und einbauen",
       "unit": "Stk",
       "setup_hours": [
         1.0,
@@ -167032,6 +173768,14 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "stehlift": {
+              "lift": "Stehlift mit Fahrschiene, Lieferung"
+            },
+            "plattformlift": {
+              "lift": "Plattformlift für Rollstuhl mit Fahrschiene, Lieferung"
+            }
+          },
           "material_uplift_ops": {
             "stehlift": [
               "lift"
@@ -167086,7 +173830,7 @@
       "operations": [
         {
           "key": "lift",
-          "label_de": "Treppenlift mit Fahrschiene, Lieferung",
+          "label_de": "Sitzlift mit Fahrschiene, Lieferung",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -167543,17 +174287,16 @@
               -0.4
             ]
           },
-          "material_uplift": {
-            "schwelle": [
-              -0.85,
-              -0.7
-            ]
-          },
-          "drops": {},
-          "drops_disposal": {},
-          "material_uplift_ops": {
+          "material_uplift": {},
+          "drops": {
             "schwelle": [
               "rampe"
+            ]
+          },
+          "drops_disposal": {},
+          "adds": {
+            "schwelle": [
+              "schwellenrampe"
             ]
           },
           "uplift_ops": {
@@ -167614,6 +174357,29 @@
           ],
           "debris_type": "bauschutt",
           "optional": false,
+          "tier_min": "basic",
+          "note_keys": []
+        },
+        {
+          "key": "schwellenrampe",
+          "label_de": "Schwellenrampe aus Gummi, Lieferung",
+          "unit": "Stk",
+          "kind": "material",
+          "hours_per_unit": [
+            0.0,
+            0.0
+          ],
+          "material_per_unit": [
+            40,
+            100
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
           "tier_min": "basic",
           "note_keys": []
         },
@@ -168256,6 +175022,20 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "griff": {
+              "satz": "Abschließbarer Fenstergriff",
+              "montage": "Fenstergriff tauschen und prüfen"
+            },
+            "zusatzschloss": {
+              "satz": "Zusatzschloss mit Schließblech",
+              "montage": "Zusatzschloss an der Tür montieren"
+            },
+            "panzerriegel": {
+              "satz": "Panzerriegel mit Schließkästen",
+              "montage": "Panzerriegel an der Tür montieren und einstellen"
+            }
+          },
           "material_uplift_ops": {
             "griff": [
               "satz"
@@ -168383,7 +175163,7 @@
     {
       "key": "montage.arbeitsplatte_tauschen",
       "trade": "montage",
-      "label_de": "Küchenarbeitsplatte tauschen (Schichtstoff, inkl. Platte)",
+      "label_de": "Küchenarbeitsplatte tauschen (inkl. Platte)",
       "unit": "lfm",
       "setup_hours": [
         0.5,
@@ -168496,6 +175276,11 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "massivholz": {
+              "platte": "Arbeitsplatte Massivholz"
+            }
+          },
           "material_uplift_ops": {
             "massivholz": [
               "platte"
@@ -168548,7 +175333,7 @@
             15,
             30
           ],
-          "debris_type": "bauschutt",
+          "debris_type": "sperrmuell",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -168675,7 +175460,7 @@
     {
       "key": "montage.kuechenfronten_tauschen",
       "trade": "montage",
-      "label_de": "Küchenfronten tauschen (Melamin, inkl. Fronten)",
+      "label_de": "Küchenfronten tauschen (inkl. Fronten)",
       "unit": "Stk",
       "setup_hours": [
         0.5,
@@ -168796,6 +175581,20 @@
           },
           "drops": {},
           "drops_disposal": {},
+          "op_labels": {
+            "folie": {
+              "front": "Front nach Maß, Hochglanz-Folie"
+            },
+            "lack": {
+              "front": "Front nach Maß, Lack matt"
+            },
+            "furnier": {
+              "front": "Front nach Maß, Echtholzfurnier"
+            },
+            "massiv": {
+              "front": "Front nach Maß, Massivholz"
+            }
+          },
           "material_uplift_ops": {
             "folie": [
               "front"
@@ -168839,7 +175638,7 @@
       "operations": [
         {
           "key": "front",
-          "label_de": "Front nach Maß",
+          "label_de": "Front nach Maß, Melamin",
           "unit": "Stk",
           "kind": "material",
           "hours_per_unit": [
@@ -168875,10 +175674,10 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            0.0,
-            0.0
+            3,
+            7
           ],
-          "debris_type": "bauschutt",
+          "debris_type": "sperrmuell",
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
@@ -169074,19 +175873,29 @@
               "An der Decke"
             ]
           ],
-          "affects": "note",
+          "affects": "variant",
           "default": "wand",
-          "note_if": {
-            "decke": "leitungsortung"
-          },
+          "note_if": {},
           "help_de": "",
-          "uplift": {},
+          "uplift": {
+            "decke": [
+              0.1,
+              0.25
+            ]
+          },
           "material_uplift": {},
           "drops": {},
-          "drops_disposal": {}
+          "drops_disposal": {},
+          "uplift_ops": {
+            "decke": [
+              "montage"
+            ]
+          }
         }
       ],
-      "note_keys": [],
+      "note_keys": [
+        "leitungsortung"
+      ],
       "site_visit_required": false,
       "operations": [
         {

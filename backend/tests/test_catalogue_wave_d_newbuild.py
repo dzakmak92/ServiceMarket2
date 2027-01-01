@@ -134,7 +134,24 @@ DRIVERS.update({
     "tischler.stufen_belegen": ["sb_stufen", "sb_art", "sb_form", "sb_altbelag", "sb_kantenprofil"],
     "tischler.fensterbank_holz": ["fb_laenge", "fb_holz", "fb_alt"],
 })
+# Montage audit (audit_montage.py): the new Umzug jobs, and the floor of a
+# clearance and the distance of a move.
+DRIVERS["umzug.wohnung"] += ["wm_km"]
+DRIVERS["umzug.entruempelung"] += ["ue_stock"]
+DRIVERS.update({
+    "umzug.team_stunde": ["ts_stunden", "ts_team", "ts_fahrzeug", "ts_tag"],
+    "umzug.einzeltransport": ["et_stueck", "et_art", "et_etagen", "et_km", "et_zerlegen", "et_alt"],
+    "umzug.buero": ["bu_plaetze", "bu_umfang", "bu_stock", "bu_moebel", "bu_packen", "bu_tag", "bu_km"],
+    "umzug.kueche": ["ku_laenge", "ku_transport", "ku_platte", "ku_geraete"],
+    "umzug.einpackservice": ["ep_volumen", "ep_kartons", "ep_auspacken", "ep_empfindlich"],
+    "umzug.moebellift": ["ml_stunden", "ml_zweite"],
+    "umzug.halteverbot": ["hv_adressen"],
+    "umzug.moebel_ab_aufbau": ["mu_anzahl", "mu_groesse", "mu_umfang", "mu_wand"],
+})
 ONE_RATE_DE_ONLY = {"umzug.einlagerung", "umzug.helfer_kleintransport"}
+# Montage audit: every page prices a no-parking zone per address; the short
+# notice is a note, because the authority decides.
+ONE_RATE = ONE_RATE_DE_ONLY | {"umzug.halteverbot"}
 
 
 def _defaults(job):
@@ -205,7 +222,7 @@ def test_every_driver_moves_the_price(job_key):
 
 def test_every_offered_job_of_an_unhidden_trade_has_two_drivers_and_a_source():
     for key in UNHIDDEN_JOBS:
-        assert len(DRIVERS.get(key, [])) >= 2 or key in ONE_RATE_DE_ONLY, key
+        assert len(DRIVERS.get(key, [])) >= 2 or key in ONE_RATE, key
         assert E.get_job(key)["sources"], key
 
 
@@ -358,6 +375,9 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     # P14-data-service: four service templates with only a DE source.
     de_only |= {"hausmeister.pauschale_we", "reinigung.haushalt_regelmaessig",
                 "umzug.einlagerung", "umzug.helfer_kleintransport"}
+    # Montage audit: WKO (6.11.2025) holds plug-in solar units not permitted
+    # in Austria.
+    de_only |= {"montage.balkonkraftwerk"}
     assert de - at == de_only
     assert at - de - P12_JOBS == at_only
     count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}

@@ -1270,6 +1270,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     alt_eur = [0.0, 0.0]
     material = [0.0, 0.0]
     debris_kg = [0.0, 0.0]
+    debris_types: set[str] = set()
     disposal = [0.0, 0.0]
     lines: list[dict] = []
     op_notes: list[str] = []
@@ -1299,8 +1300,9 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # Setup first: it is the position pros most often forget, and putting it at
     # the top of the quote is the point of separating it out at all.
     hf = hours_factor(job, country)
-    setup = (float(job["setup_hours"][0]) * hf + setup_add[0],
-             float(job["setup_hours"][1]) * hf + setup_add[1])
+    setup_hf = 1.0 if job.get("setup_sourced") else hf
+    setup = (float(job["setup_hours"][0]) * setup_hf + setup_add[0],
+             float(job["setup_hours"][1]) * setup_hf + setup_add[1])
     refused: list[str] = []
     # The pro's own hourly for this estimate ("Mein Stundensatz", E12) is the
     # Stundensatz, so it prices the setup line ahead of a learned one: the
@@ -1423,6 +1425,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
                             oq * dpu[1] * debris_factor[1]))
         debris_kg[0] += d_lo
         debris_kg[1] += d_hi
+        if d_hi:
+            debris_types.add(op.get("debris_type", "bauschutt"))
         # Not all debris costs the same to be rid of: excavated soil is a
         # fraction of Bauschutt, Sperrmüll is a multiple of it.
         # `disposal.type` names the waste stream where the catalogue states
@@ -1556,11 +1560,14 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     total = (labour[0] + material[0] + disposal[0],
              labour[1] + material[1] + disposal[1])
 
+    container = (None if debris_types == {"sperrmuell"} and volume_m3 <= 3
+                 and debris_kg[1] <= BULKY_BY_VAN_KG
+                 else _container(debris_kg[1], volume_m3))
     if disposal[1] > 0:
         _line(kind="other",
               description=(DISPOSAL_WEIGHT_LABEL if containers
                            else DISPOSAL_SMALL_LABEL
-                           if _container(debris_kg[1], volume_m3) is None
+                           if container is None
                            else DISPOSAL_LABEL),
               qty=1, unit="psch",
               unit_price=_mid(disposal), rate_key=disposal_rate_key(job),
@@ -1782,7 +1789,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         "labour": [round(labour[0], 2), round(labour[1], 2)],
         "material": [round(material[0], 2), round(material[1], 2)],
         "debris_kg": [round(debris_kg[0]), round(debris_kg[1])],
-        "container": _container(debris_kg[1], volume_m3),
+        "container": container,
         "disposal": [round(disposal[0], 2), round(disposal[1], 2)],
         "total_net": [round(total[0], 2), round(total[1], 2)],
         "lines_net": round(lines_net, 2),
@@ -2120,6 +2127,11 @@ def _skips_by_volume(cat: dict, country: str, size: str, op: dict, qty: float) -
     if not cap or norm_unit(op.get("unit")) != "m3" or qty <= 0:
         return 1
     return max(1, math.ceil(qty / cap - 1e-9))
+
+
+# An old worktop or a few cabinet doors go to the tip in the firm's van
+# (Montage audit). Wording only: the disposal is priced by weight either way.
+BULKY_BY_VAN_KG = 150
 
 
 def _container(kg_high: float, volume_m3: float = 0.0) -> Optional[str]:

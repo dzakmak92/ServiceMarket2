@@ -4228,3 +4228,234 @@ PHOTO_REQUESTS.update({
     "polster.vorhaenge": ["Jedes Fenster ganz, mit der Wand darüber"],
 })
 # ── end Holz audit ──
+
+# ── Montage audit (1 January 2027): Montage and Umzug ──
+LABELS[("montage.rollladen", "op:kasten")] = {"AT": "Rollbalkenkasten öffnen und wieder schließen"}
+for _k, _at, _de, _both in (
+    ("montage.markise", [], ["Markise anbringen lassen"], ["Markise montieren"]),
+    ("montage.innentuer", ["Tür einsetzen"], ["Zimmertür einbauen"], ["Innentür einbauen"]),
+    ("umzug.entruempelung", ["Dachboden räumen"], ["Speicher entrümpeln"], ["Keller räumen"]),
+    ("vordach.montage", [], [], ["Vordach Haustür"]),
+):
+    _row = ALIASES.setdefault(_k, {})
+    for _c, _w in (("AT", _at), ("DE", _de), ("both", _both)):
+        _have = _row.get(_c, [])
+        _row[_c] = [*_have, *(w for w in _w if w not in _have)]
+_AUDIT_MONTAGE_ALIASES = {
+    "umzug.team_stunde": {"both": ["Umzug nach Stunden", "zwei Mann mit Lkw",
+                                   "Umzugsteam stundenweise", "Umzugswagen mit Fahrer"],
+                          "AT": ["Übersiedlung nach Stunden", "Lastentaxi"],
+                          "DE": ["Umzugswagen mit Helfern"]},
+    "umzug.einzeltransport": {"both": ["Sofa transportieren", "Waschmaschine transportieren",
+                                       "Möbeltransport", "Schrank transportieren"],
+                              "AT": ["Möbeltaxi", "Kasten transportieren"],
+                              "DE": ["Möbeltaxi", "Kleintransport"]},
+    "umzug.buero": {"both": ["Büroumzug", "Firmenumzug"], "AT": ["Büroübersiedlung"],
+                    "DE": ["Betriebsumzug"]},
+    "umzug.kueche": {"both": ["Küche mitnehmen", "Küche ab- und aufbauen"],
+                     "AT": ["Küche übersiedeln"], "DE": ["Küchenumzug"]},
+    "umzug.einpackservice": {"both": ["Einpackservice", "Umzugskartons packen",
+                                      "Auspackservice"], "DE": ["Packservice"]},
+    "umzug.moebellift": {"both": ["Möbellift", "Außenaufzug", "Umzugslift"],
+                         "DE": ["Möbelaufzug mieten"]},
+    "umzug.halteverbot": {"both": ["Halteverbot Umzug", "Halteverbotszone", "Halteverbotsschilder"],
+                          "AT": ["Halte- und Parkverbot Umzug"], "DE": ["Parkverbot Umzug"]},
+    "umzug.moebel_ab_aufbau": {"both": ["Schrank abbauen und aufbauen", "Bett zerlegen",
+                                        "Möbel zerlegen"],
+                               "AT": ["Kasten zerlegen"], "DE": ["Möbeldemontage"]},
+    "montage.plissee_rollo": {"both": ["Plissee montieren", "Rollo montieren",
+                                       "Jalousie anbringen", "Dachfensterrollo"]},
+    "montage.kueche_abbau": {"both": ["Küche abbauen", "Küche entsorgen", "alte Küche entfernen"],
+                             "AT": ["Küche abbauen und wegbringen"], "DE": ["Küchendemontage"]},
+    "montage.bilder_spiegel": {"both": ["Bilder aufhängen", "Spiegel aufhängen",
+                                        "Spiegelschrank montieren", "Bilderwand"]},
+    "montage.gartenbausatz": {"both": ["Gartenhaus aufbauen", "Pavillon aufbauen",
+                                       "Gewächshaus aufbauen", "Gerätehaus aufbauen"],
+                              "AT": ["Gartenhütte aufbauen", "Glashaus aufbauen"],
+                              "DE": ["Gartenlaube aufbauen"]},
+    "montage.badmoebel": {"both": ["Badmöbel montieren", "Waschtischunterschrank montieren",
+                                   "Hochschrank Bad"],
+                          "AT": ["Badkasten montieren"], "DE": ["Badezimmerschrank montieren"]},
+    "montage.hausgeraet": {"both": ["Waschmaschine anschließen", "Geschirrspüler anschließen",
+                                    "Trockner aufstellen", "Kühlschrank aufstellen"],
+                           "DE": ["Spülmaschine anschließen"]},
+    "montage.tuer_reparatur": {"both": ["Tür schleift", "Tür kürzen", "Türschloss klemmt",
+                                        "Tür einstellen"],
+                               "AT": ["Türschnalle tauschen"], "DE": ["Türklinke tauschen"]},
+    "montage.garten_klein": {"both": ["Gartenmöbel aufbauen", "Grill aufbauen",
+                                      "Trampolin aufbauen", "Schaukel aufbauen", "Spielturm"]},
+    "montage.balkonkraftwerk": {"both": ["Balkonkraftwerk", "Balkonkraftwerk montieren",
+                                         "Mini-PV Balkon"],
+                                "DE": ["Steckersolar", "Balkonsolar"]},
+}
+assert not set(_AUDIT_MONTAGE_ALIASES) & set(ALIASES)
+ALIASES.update(_AUDIT_MONTAGE_ALIASES)
+
+
+def _am(*pairs):
+    return [p if isinstance(p, tuple) else (p, None) for p in pairs]
+
+
+_AM_FLOOR = "Wie viele Stockwerke ohne Lift, beide Adressen zusammen?"
+_AM_KM = "Wie weit ist es über die ersten 30 km hinaus (km)?"
+_AM_DAY = _am("werktag", "samstag", "sonntag")
+_AM_BUILD = "Was soll aufgebaut werden?"
+_AM_WALL = "Woraus ist die Wand?"
+_AUDIT_MONTAGE_BUYER = {
+    "umzug.team_stunde": [
+        ("ts_stunden", "Wie viele Stunden ungefähr?", None),
+        ("ts_team", "Wie viele Personen sollen kommen?", _am("zwei", "drei", "vier")),
+        ("ts_tag", "An welchem Tag?", _AM_DAY)],
+    "umzug.einzeltransport": [
+        ("et_stueck", "Wie viele Stücke sollen transportiert werden?", None),
+        ("et_art", "Was soll transportiert werden?", _am("normal", "gross")),
+        ("et_etagen", _AM_FLOOR, None),
+        ("et_km", _AM_KM, None)],
+    "umzug.buero": [
+        ("bu_plaetze", "Wie viele Arbeitsplätze ziehen um?", None),
+        ("bu_umfang", "Was kommt alles mit?", _am("normal", "viel")),
+        ("bu_stock", "In welchem Stock liegt das Büro?", _am("eg_lift", "1_2", "ab_3")),
+        ("bu_tag", "An welchem Tag?", _AM_DAY)],
+    "umzug.kueche": [
+        ("ku_laenge", "Wie viele Meter Küche sind es?", None),
+        ("ku_geraete", "Wie viele Elektrogeräte gehören dazu?", None),
+        ("ku_transport", "Wer transportiert die Küche?", _am("betrieb", "kunde"))],
+    "umzug.einpackservice": [
+        ("ep_volumen", "Wie viel Umzugsgut ungefähr (m³)?", None),
+        ("ep_kartons", "Haben Sie schon Kartons?", None),
+        ("ep_auspacken", "Soll auch ausgepackt werden?", None)],
+    "umzug.moebellift": [
+        ("ml_stunden", "Wie viele Stunden brauchen Sie den Lift?", None),
+        ("ml_stock", "In welches Stockwerk?", _am("bis_5", "ab_6")),
+        ("ml_zweite", "Wird der Lift auch an der zweiten Adresse gebraucht?", None)],
+    "umzug.halteverbot": [
+        ("hv_adressen", "An wie vielen Adressen?", None),
+        ("hv_kurzfristig", "Ist der Termin in weniger als zwei Wochen?", None)],
+    "umzug.moebel_ab_aufbau": [
+        ("mu_anzahl", "Wie viele Möbelstücke?", None),
+        ("mu_groesse", "Wie groß sind sie?", _am("klein", "mittel", "gross")),
+        ("mu_umfang", "Abbauen, aufbauen oder beides?", _am("beides", "ab", "auf"))],
+    "montage.plissee_rollo": [
+        ("pl_anzahl", "An wie vielen Fenstern?", None),
+        ("pl_mitliefern", "Soll der Sonnenschutz mitgebracht werden?", None),
+        ("pl_befestigung", "Darf gebohrt werden?",
+         [("bohren", "Ja, schrauben ist in Ordnung"), ("klemmen", "Nein, bitte klemmen")])],
+    "montage.kueche_abbau": [
+        ("ka_laenge", "Wie viele Meter Küche sind es?", None),
+        ("ka_ziel", "Was soll mit der Küche passieren?", _am("entsorgen", "bleibt", "weiter")),
+        ("ka_geraete", "Wie viele alte Elektrogeräte sollen mit?", None)],
+    "montage.bilder_spiegel": [
+        ("bs_anzahl", "Wie viele Stücke sollen aufgehängt werden?", None),
+        ("bs_art", "Was soll aufgehängt werden?", _am("bild", "schwer", "spiegelschrank")),
+        ("bs_wand", _AM_WALL, _am("massiv", "hohlwand", "fliesen"))],
+    "montage.gartenbausatz": [
+        ("gb_art", _AM_BUILD, _am("pavillon", "gewaechshaus", "gartenhaus")),
+        ("gb_gross", "Ist es größer als 6 m²?", None),
+        ("gb_anker", "Soll es im Boden verankert werden?", None)],
+    "montage.badmoebel": [
+        ("bm_zustand", "Sind die Möbel schon zusammengebaut?", _am("montiert", "bausatz")),
+        ("bm_schraenke", "Wie viele weitere Schränke?", None),
+        ("bm_alt", "Muss ein alter Waschtisch weg?", None)],
+    "montage.hausgeraet": [
+        ("hg_geraet", "Welches Gerät soll angeschlossen werden?",
+         _am("waschmaschine", "trockner", "geschirrspueler", "kuehlschrank")),
+        ("hg_altgeraet", "Soll das alte Gerät mitgenommen werden?", None)],
+    "montage.tuer_reparatur": [
+        ("ir_anzahl", "Wie viele Türen sind es?", None),
+        ("ir_art", "Was ist zu tun?", _am("einstellen", "kuerzen", "schloss", "ausbessern"))],
+    "montage.garten_klein": [
+        ("gk_anzahl", "Wie viele Stücke?", None),
+        ("gk_art", _AM_BUILD, _am("moebel", "grill", "trampolin", "spielturm"))],
+    "montage.balkonkraftwerk": [
+        ("bk_ort", "Wo soll die Anlage hin?", _am("balkon", "flach", "fassade", "ziegeldach")),
+        ("bk_halterung", "Soll die Halterung mitgebracht werden?", None),
+        ("bk_miete", "Wem gehört die Wohnung?", _am("eigen", "miete"))],
+    # The older jobs of the trade had no lead form.
+    "montage.stunde": [
+        ("stunden", "Wie viele Stunden ungefähr?", None),
+        ("buehne", "Ist die Stelle höher als 3 Meter?", None)],
+    "montage.moebel": [
+        ("anzahl", "Wie viele Möbelstücke?", None),
+        ("groesse", "Wie groß sind sie?", _am("klein", "mittel", "gross"))],
+    "montage.regal": [
+        ("anzahl", "Wie viele Regale oder Schränke?", None),
+        ("traglast", "Was kommt hinein?", _am("leicht", "mittel", "schwer")),
+        ("wand", _AM_WALL, _am("ziegel", "hohlwand", "porenbeton"))],
+    "montage.tv_wandhalterung": [
+        ("halterung", "Welche Halterung ist es?", _am("fix", "neigbar", "schwenkarm")),
+        ("kabel", "Wohin mit den Kabeln?", _am("sichtbar", "kanal", "unterputz")),
+        ("wand", _AM_WALL, _am("ziegel", "hohlwand", "porenbeton"))],
+    "montage.innentuer": [
+        ("anzahl", "Wie viele Türen sind es?", None),
+        ("it_alttuer", "Muss die alte Tür ausgebaut werden?", None),
+        ("zarge", "Kommt auch ein neuer Türrahmen?", _am("bestand", "neu_holz", "neu_stahl"))],
+    "montage.markise": [
+        ("breite", "Wie breit ist die Markise?", _am("bis_300", "bis_500", "ueber_500")),
+        ("befestigung", "Woran wird sie befestigt?", _am("massiv", "wdvs", "sparren")),
+        ("motor", "Hat die Markise einen Motor?", None)],
+    "montage.kueche": [
+        ("laenge", "Wie viele Meter Küche sind es?", None),
+        ("lieferzustand", "Wie kommen die Schränke?", _am("bausatz", "montiert")),
+        ("altkueche", "Muss eine alte Küche weg?", None)],
+    "montage.fliegengitter": [
+        ("anzahl", "Wie viele Fenster oder Türen?", None),
+        ("bauart", "Welche Art von Gitter?", _am("spannrahmen", "drehrahmen", "plissee")),
+        ("fg_mitliefern", "Soll das Gitter mitgebracht werden?", None)],
+    "montage.rollladen": [
+        ("anzahl", "Wie viele Rollläden?", None),
+        ("fehler", "Was ist kaputt?", _am("gurt", "wickler", "welle", "panzer", "motor"))],
+    "montage.schliesszylinder": [
+        ("anzahl", "Wie viele Zylinder sollen getauscht werden?", None),
+        ("art", "Welchen Zylinder brauchen Sie?",
+         _am("standard", "sicherheit", "knauf", "schliessanlage"))],
+    "schluessel.tueroeffnung": [
+        ("schloss", "Ist die Tür zugefallen oder abgesperrt?",
+         _am("zugefallen", "abgesperrt", "sicherheitsschloss")),
+        ("zeit", "Wann soll jemand kommen?", _am("regulaer", "abend", "nacht_sonntag"))],
+}
+assert not set(_AUDIT_MONTAGE_BUYER) & set(BUYER_QUESTIONS)
+BUYER_QUESTIONS.update(_AUDIT_MONTAGE_BUYER)
+# The floor is the job's own question now.
+BUYER_QUESTIONS["umzug.entruempelung"] = [
+    row if row[0] != "access" else
+    ("ue_stock", "In welchem Stock sind die Räume?", _am("eg_lift", "1", "2", "ab_3"))
+    for row in BUYER_QUESTIONS["umzug.entruempelung"]]
+# Four questions are the limit; the distance moves the price more than the
+# Halteverbotszone, which stays in the firm's own form.
+BUYER_QUESTIONS["umzug.wohnung"] = [
+    ("wm_km", _AM_KM, None) if row[0] == "halteverbot" else row
+    for row in BUYER_QUESTIONS["umzug.wohnung"]]
+_AM_PIECES = "Die Möbelstücke, um die es geht"
+_AM_STAIRS = "Treppenhaus und Hauseingang"
+_AM_PLACE = "Die Stelle, an der montiert wird"
+_AM_PACKET = "Den Karton mit dem Namen des Produkts"
+PHOTO_REQUESTS.update({
+    "umzug.team_stunde": ["Die vollsten Räume, je ein Foto", _AM_STAIRS],
+    "umzug.einzeltransport": [_AM_PIECES, _AM_STAIRS],
+    "umzug.buero": [P_ROOMS, _AM_STAIRS],
+    "umzug.kueche": [_AH_KITCHEN, "Die neue Küche, leer"],
+    "umzug.einpackservice": [P_ROOMS],
+    "umzug.moebellift": ["Die Hauswand mit dem Fenster oder Balkon", "Den Platz vor dem Haus"],
+    "umzug.halteverbot": ["Die Straße vor dem Haus"],
+    "umzug.moebel_ab_aufbau": [_AM_PIECES],
+    "montage.plissee_rollo": [_AH_WINDOW],
+    "montage.kueche_abbau": [_AH_KITCHEN],
+    "montage.bilder_spiegel": ["Die Wand und die Stücke"],
+    "montage.gartenbausatz": ["Den Platz im Garten", _AM_PACKET],
+    "montage.badmoebel": [P_BATH, "Die Anschlüsse unter dem Waschbecken"],
+    "montage.hausgeraet": ["Den Platz und die Anschlüsse", P_PLATE],
+    "montage.tuer_reparatur": ["Die ganze Tür mit dem Rahmen", _AH_DAMAGE],
+    "montage.garten_klein": [_AM_PACKET],
+    "montage.balkonkraftwerk": ["Den Platz für die Module", "Die Steckdose"],
+})
+for _k, _row in {
+    "montage.moebel": [_AM_PACKET], "montage.regal": [_AM_PLACE],
+    "montage.tv_wandhalterung": [_AM_PLACE], "montage.innentuer": ["Die ganze Tür mit dem Rahmen"],
+    "montage.markise": ["Die Hauswand, ganz im Bild"], "montage.kueche": [P_ROOM],
+    "montage.fliegengitter": [_AH_WINDOW], "montage.rollladen": [_AH_WINDOW, _AH_DAMAGE],
+    "montage.schliesszylinder": ["Das Schloss von beiden Seiten"],
+    "montage.stunde": ["Die Stelle, an der gearbeitet wird"],
+    "schluessel.tueroeffnung": ["Das Türschloss von außen"],
+}.items():
+    PHOTO_REQUESTS.setdefault(_k, _row)
+# ── end Montage audit ──

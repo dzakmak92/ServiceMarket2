@@ -168,7 +168,7 @@ PAGES = {
     "ci_kueche": ("https://www.clean-invoice.com/wissen/allgemein/kueche-montieren-kosten", "2026-03", "gross", "DE"),
     "ikea_at_kueche": ("https://www.ikea.com/at/de/customer-service/services/kitchen-installation/", "2026", "gross", "AT"),
     "mj_moebelmontage": ("https://meister-job.de/was-kosten-moebelmontage/", "2026-09", "gross", "DE"),
-    "esh_fliegengitter": ("https://www.energiesparhaus.at/forum-instektenschutzgitter-um-280-ok/64242", "2021-06", "unknown", "AT"),
+    "am_greenox": ("https://greenox-group.de/fliegengitter-fenster/", "2026-12-29", "unknown", "DE"),
     "hj_fliegengitter": ("https://hausjournal.net/fliegengitter-einbauen-lassen-kosten", "2022-02-16", "unknown", "DE"),
     "toom_innentuer": ("https://toom.de/service/handwerksservice/wohnraeume/innentuer-einbauen/", "2026", "gross", "DE"),
     "toom_markise": ("https://toom.de/service/handwerksservice/garten-und-aussenbereich/gelenkarm-markise-montieren/", "2026", "gross", "DE"),
@@ -754,7 +754,7 @@ JOB_SOURCES = {
         c("ikea_at_kueche", "99 je METOD-Korpus", "Stk")],
     "montage.fliegengitter": [
         c("hj_fliegengitter", "Spannrahmen 100x100 120-250 je Fenster; 4 Fenster mit Montage 880", "Stk"),
-        c("esh_fliegengitter", "Warema Spannrahmen 120x170 280 + 15 Montage, Zustellung 50", "Stk")],
+        c("am_greenox", "Spannrahmen 80-150, Rollosystem 150-300, ohne Montage", "Stk")],
     "montage.innentuer": [
         c("ci_tuer", "nur Montage 120-200 je Tür, mit Demontage und Entsorgung 150-280", "Stk"),
         c("toom_innentuer", "ab 139 je Tür, ab 4 Türen, ohne Anfahrt und Demontage", "Stk")],
@@ -1562,6 +1562,20 @@ BAND_VAT_DECLARED.update({
         "tischler.schiebetuer_innen", "kueche.auffrischen", "kueche.arbeitsplatte_stein",
         "kueche.planung", "fenster.reparatur", "polster.stuhl", "polster.sessel",
         "polster.auffrischen")}})
+
+# Montage audit: the same (audit_montage.py).
+import audit_montage as _audit_montage  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_montage.JOBS})
+BAND_VAT_DECLARED.update({
+    "umzug.team_stunde": {"AT": "unknown", "DE": "net"},
+    "umzug.halteverbot": {"AT": "net", "DE": "net"},
+    **{k: {"DE": "net"} for k in (
+        "umzug.einzeltransport", "umzug.buero", "umzug.moebel_ab_aufbau",
+        "montage.kueche_abbau")},
+    **{k: {"AT": "net", "DE": "net"} for k in (
+        "umzug.moebellift", "montage.gartenbausatz", "montage.bilder_spiegel",
+        "montage.badmoebel", "montage.hausgeraet", "montage.garten_klein",
+        "montage.balkonkraftwerk")}})
 
 # Dach audit: the same (audit_dach.py), and the pages behind what changed on
 # the existing roof jobs. daibau.at was read by the audit's market study.

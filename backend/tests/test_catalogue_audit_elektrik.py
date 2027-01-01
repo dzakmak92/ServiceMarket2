@@ -209,7 +209,11 @@ def test_a_note_without_countries_is_printed_in_both():
                        # Bau audit: § 35c EStG, and ÖNORM B 3151.
                        "estg_35c_daemmwert", "rueckbau_750t",
                        # Holz audit: the Vienna grant and the BAFA condition.
-                       "foerderung_sonnenschutz_wien", "foerderung_sonnenschutz_de"}
+                       "foerderung_sonnenschutz_wien", "foerderung_sonnenschutz_de",
+                       # Montage audit: what Austria has no price for yet, and
+                       # the German rules for a plug-in solar unit.
+                       "versicherung_angebot", "stimmen_angebot", "packmaterial_angebot",
+                       "bkw_voraussetzung", "bkw_register", "bkw_zustimmung"}
     assert all(set(table[k]["countries"]) <= {"AT", "DE"} for k in limited)
 
 

@@ -791,6 +791,69 @@ BUYER_NOTES.update({
 NOTE_TARGETS.update({"notverglasung_vorlaeufig": "glaser.scheibe"})
 # ── end Holz audit ──
 
+# ── Montage audit (audit_montage.py): Montage and Umzug ──
+# BMF 9.11.2016, Anlage 1: "Umzugsdienstleistungen für Privatpersonen" are
+# favoured (Rdnr. 3: haushaltsnahe Dienstleistung); Sperrmüllabfuhr is not,
+# and Rdnr. 12 leaves out work whose point is the disposal. Storage, rent, an
+# authority's fee and an office are no work in the household. A piece of
+# furniture moved on its own is not a removal, so it claims nothing.
+TAX_35A_CLASS.update({k: "haushaltsnah" for k in (
+    "umzug.wohnung", "umzug.klavier", "umzug.helfer_kleintransport", "umzug.team_stunde",
+    "umzug.einpackservice")})
+TAX_35A_CLASS.update({k: "none" for k in (
+    "umzug.entruempelung", "umzug.einlagerung", "umzug.buero", "umzug.halteverbot",
+    "umzug.moebellift", "umzug.einzeltransport")})
+for _k, _rows in {
+    "umzug.team_stunde": [
+        _x("umzug.halteverbot", "Platz für den Lkw direkt vor dem Haus."),
+        _x("umzug.einpackservice", "Den Hausrat vorher einpacken lassen.")],
+    "umzug.einzeltransport": [
+        _x("umzug.moebel_ab_aufbau", "Große Möbel zerlegen und wieder aufbauen.")],
+    "umzug.buero": [
+        _x("umzug.halteverbot", "Platz für den Lkw direkt vor dem Haus."),
+        _x("umzug.entruempelung", "Alte Büromöbel gleich entsorgen.")],
+    "umzug.kueche": [
+        _x("montage.kueche_abbau", "Kommt die Küche nicht mit, abbauen und entsorgen.")],
+    "umzug.moebellift": [
+        _x("umzug.halteverbot", "Der Lift braucht einen freien Platz vor dem Haus.")],
+    "umzug.moebel_ab_aufbau": [
+        _x("umzug.kueche", "Die Küche gleich mit ab- und aufbauen.")],
+    "montage.kueche_abbau": [
+        _x("montage.kueche", "Die neue Küche gleich montieren.")],
+    "montage.badmoebel": [
+        _x("montage.bilder_spiegel", "Spiegel und Bilder gleich aufhängen.")],
+    "montage.bilder_spiegel": [
+        _x("montage.regal", "Regale beim selben Termin montieren."),
+        _x("montage.gardinen_sonnenschutz", "Vorhangstangen beim selben Termin.")],
+    "montage.plissee_rollo": [
+        _x("montage.fliegengitter", "Fliegengitter beim selben Termin montieren.")],
+    "montage.gartenbausatz": [
+        _x("montage.garten_klein", "Gartenmöbel und Grill gleich mit aufbauen.")],
+}.items():
+    assert _k not in CROSS_SELL, _k
+    CROSS_SELL[_k] = _rows
+CROSS_SELL["umzug.wohnung"] = CROSS_SELL["umzug.wohnung"] + [
+    _x("umzug.kueche", "Die Küche beim Umzug mitnehmen.")]
+BUYER_NOTES.update({
+    "versicherung_angebot": ("exkl", "Die zusätzliche Versicherung ist noch nicht im Preis."),
+    "stimmen_angebot": ("exkl", "Das Stimmen ist noch nicht im Preis."),
+    "packmaterial_angebot": ("exkl", "Kartons und Packmaterial sind noch nicht im Preis."),
+    "helfer_anfahrt": ("exkl", "Die Anfahrt ist nicht im Preis und wird vorher vereinbart."),
+    "hoehe_hilfsmittel_aussen": ("exkl", "Gerüst und Hubsteiger sind nicht im Preis."),
+    "team_mindestdauer": ("risiko", "Bezahlt wird die Zeit vor Ort, mindestens zwei bis drei Stunden."),
+    "buero_it": ("exkl", "Um Server und Netzwerk kümmert sich Ihre IT-Betreuung."),
+    "packservice_umfang": ("vorbereitung", "Bitte Wertsachen, Dokumente und Medikamente selbst einpacken."),
+    "moebellift_stellplatz": ("exkl", "Ein freier Platz vor dem Haus ist nötig; das Halteverbot ist nicht im Preis."),
+    "halteverbot_frist": ("vorbereitung", "Bitte früh bestellen: Die Behörde braucht Vorlauf."),
+    "kueche_abklemmen": ("exkl", "Das Abklemmen des Herds ist nicht im Preis."),
+    "spiegel_strom": ("exkl", "Der Stromanschluss ist nicht im Preis."),
+    "bausatz_behoerde": ("vorbereitung", "Bitte vorher bei der Gemeinde fragen, ob eine Meldung nötig ist."),
+    "bkw_zustimmung": ("vorbereitung", "Bitte vorher die Zustimmung von Vermieter oder Eigentümergemeinschaft einholen."),
+    "bkw_register": ("vorbereitung", "Sie melden die Anlage selbst im Marktstammdatenregister an."),
+})
+NOTE_TARGETS.update({"moebellift_stellplatz": "umzug.halteverbot"})
+# ── end Montage audit ──
+
 
 def apply(jobs) -> None:
     """Write the job-level tables onto the jobs; fail on a name that is not a

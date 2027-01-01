@@ -46,6 +46,10 @@ BEFORE_AT["montage.stunde"] = 52.08
 # Wave E P05 (service-14): the Türöffnung's AT hours fitted to AK Wien's
 # Werktag-zugefallen mean (133.22 gross / 1.2 = 111).
 BEFORE_AT["schluessel.tueroeffnung"] = 111.18
+# Montage audit: the Austrian hours of a move fitted to regionalsuche.at
+# (22.7.2025: four rooms and more 1,200-1,800 EUR), which the old price
+# of 1,810 EUR net for 40 m³ was above; now 1,359 EUR net.
+BEFORE_AT["umzug.wohnung"] = 33.97
 
 
 def test_the_axis_none_jobs_are_the_ones_measured():
@@ -96,8 +100,13 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     # Holz audit: 33 more (test_catalogue_audit_holz.py); a front door and a
     # garage door stand at ground level and ask for no floor.
     import audit_holz
+    # Montage audit: 17 more (test_catalogue_audit_montage.py); a clearance
+    # asks for the floor itself and lost the access axis.
+    import audit_montage
     new = garten | {j.key for j in (audit_sanitaer.JOBS + audit_heizung.JOBS
-                                    + audit_dach.JOBS + audit_bau.JOBS + audit_holz.JOBS)} | {
+                                    + audit_dach.JOBS + audit_bau.JOBS + audit_holz.JOBS
+                                    + audit_montage.JOBS)} | {
+        "umzug.entruempelung",
         "haustuer.tausch", "garagentor.tausch", "garagentor.service",
         "solar.pv_reinigung", "dach.rinne_reinigen", "dach.wartung"}
     no_cond, no_acc = set(NO_COND) - new, set(NO_ACC) - new
@@ -161,7 +170,8 @@ def test_the_harness_prices_an_axis_none_job_without_the_uplift():
     a = engine.estimate(job, 40, condition="renovierung_leer")
     b = engine.estimate(job, 40, condition="altbau_bewohnt", access="enge_treppe")
     assert a["total"] == b["total"]
-    assert a["setup"] == tuple(job.setup_hours)
+    factor = job.hours_factor["AT"]   # Montage audit
+    assert a["setup"] == pytest.approx([h * factor for h in job.setup_hours])
 
 
 # ── b) yes/no answers ────────────────────────────────────────────────────

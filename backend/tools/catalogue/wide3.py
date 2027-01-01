@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 from schema import JobType as J, Operation as Op, Question as Q
 from gebaeude_forms import GEBAEUDE_FORMS as GF
 
@@ -23,7 +25,7 @@ Q_WANDAUFBAU = Q("wand", "Wandaufbau", "choice", affects="variant",
                  default="ziegel",
                  note_if={"hohlwand": "untergrund_tragfaehig",
                           "porenbeton": "untergrund_tragfaehig"},
-                 help_de="Entscheidet über Dübel und Bohrzeit — Beton ist die teure Antwort.")
+                 help_de="Entscheidet über Dübel und Bohrzeit. Hohlwand und Altbauputz brauchen besondere Dübel.")
 Q_SONDERMASS = Q("mass", "Maße", "choice", affects="variant",
                  options=[("standard", "Standardmaß ab Lager"),
                           ("sondermass", "Sondermaß, muss angepasst werden")],
@@ -214,8 +216,8 @@ MONTAGE_FORMS = {
                    ("u_form", "U-Form"), ("insel", "Mit Kochinsel")],
           default="zeile"),
         Q("geraete", "Elektrogeräte", "choice", affects="variant",
-          options=[("keine", "Keine"), ("standard", "Standardgeräte einbauen"),
-                   ("voll", "Inkl. Kochfeld, Dunstabzug, Geschirrspüler")],
+          options=[("keine", "Keine"), ("standard", "Backofen und Kühlschrank einbauen"),
+                   ("voll", "Dazu Kochfeld, Dunstabzug und Geschirrspüler")],
           default="standard",
           # mon-12: who connects a 400 V cooker, not an E-Befund.
           note_if={"standard": "herd_elektrofachkraft",
@@ -243,8 +245,13 @@ MONTAGE_FORMS = {
           options=[("spannrahmen", "Spannrahmen im Fensterfalz"),
                    ("drehrahmen", "Drehrahmen für Türen"),
                    ("plissee", "Plissee oder Rollo")],
-          default="spannrahmen"),
-        Q_SONDERMASS,
+          default="spannrahmen",
+          material_uplift_ops={a: ["gitter"] for a in ("drehrahmen", "plissee")}),
+        replace(Q_SONDERMASS, material_uplift_ops={"sondermass": ["gitter"]}),
+        # Montage audit: the price never said whether the screen was in it.
+        Q("fg_mitliefern", "Gitter soll mitgebracht werden", "bool", affects="variant",
+          default=False, adds={True: ["gitter"]},
+          note_if={False: "element_bauseits", True: "element_enthalten"}),
     ],
     "montage.innentuer": [
         Q("anzahl", "Anzahl Türen", "number", unit="Stk", affects="qty", default=2),
@@ -252,7 +259,12 @@ MONTAGE_FORMS = {
           options=[("bestand", "Bestandszarge bleibt, nur Türblatt"),
                    ("neu_holz", "Neue Holzzarge"),
                    ("neu_stahl", "Stahlzarge, einputzen")],
-          default="neu_holz"),
+          default="neu_holz",
+          op_labels={"bestand": {"einbau": "Türblatt anpassen und einhängen"}}),
+        # clean-invoice: Montage 120-200, with Demontage and Entsorgung 150-280.
+        Q("it_alttuer", "Alte Tür ausbauen und entsorgen", "bool", affects="variant",
+          default=True, drops={False: ["demontage", "entsorgung"]},
+          note_if={True: "altbauteil_entsorgung"}),
         Q_SONDERMASS,
         Q("beschlag", "Neue Beschläge und Drücker", "bool", affects="variant",
           default=True),
@@ -300,12 +312,17 @@ MONTAGE_FORMS = {
           options=[("gurt", "Gurt gerissen"), ("wickler", "Gurtwickler defekt"),
                    ("welle", "Welle oder Lager"), ("panzer", "Panzer beschädigt"),
                    ("motor", "Motor defekt")],
-          default="gurt"),
+          default="gurt",
+          # On the repair only, not on opening the box (Montage audit).
+          uplift_ops={a: ["reparatur"] for a in ("wickler", "welle", "panzer", "motor")},
+          material_uplift_ops={a: ["reparatur"] for a in ("wickler", "welle", "panzer",
+                                                          "motor")}),
         Q("zugang_kasten", "Rollladenkasten", "choice", affects="variant",
           options=[("innen", "Von innen zugänglich"), ("aussen", "Nur von außen"),
                    ("zugeputzt", "Zugeputzt oder verbaut")],
-          default="innen", note_if={"zugeputzt": "oeffnung_wand"},
-          help_de="Ein zugeputzter Kasten ist der Unterschied zwischen 30 Minuten und einem halben Tag."),
+          default="innen", uplift_ops={"aussen": ["reparatur"]},
+          note_if={"zugeputzt": "oeffnung_wand"},
+          help_de="Ein zugeputzter Kasten wird geöffnet und wieder geschlossen; das dauert oft länger als die Reparatur."),
     ],
     "montage.schliesszylinder": [
         Q("anzahl", "Anzahl Zylinder", "number", unit="Stk", affects="qty", default=1),
@@ -349,6 +366,7 @@ MONTAGE_FORMS = {
         # cylinder has to be replaced, so the answer adds the new cylinder.
         Q("beschaedigung", "Öffnung ohne Beschädigung erforderlich", "bool",
           affects="variant", default=True,
+          op_labels={"False": {"oeffnung": "Tür öffnen, Zylinder aufbohren"}},
           help_de="Darf der Zylinder aufgebohrt werden, kommt ein neuer Zylinder dazu."),
     ],
 }
@@ -572,6 +590,12 @@ UMZUG = [
           Op("tragen", "Aus- und Einladen", "m3", (0.55, 0.85)),
           Op("transport", "Transport", "m3", (0.10, 0.20),
              material_per_unit=(3.00, 7.00)),
+          # Montage audit: a long move cost what a move next door costs.
+          # trustlocal.de (31.12.2026): 0,50-1,50 EUR je km; meister-job.de
+          # (2.9.2026): Zuschlag ab etwa 30 km, 400 km etwa 740 EUR = 2 EUR
+          # je km. VAT not stated: 0.42-2.00. No AT page: same figures.
+          Op("fernfahrt", "Fahrtstrecke über die ersten 30 km hinaus", "km", (0.0, 0.0),
+             kind="material", material_per_unit=(0.42, 2.00), qty_from="wm_km"),
           # A fixed fee per location, ordered by the `halteverbot` answer.
           Op("halteverbot_1", "Halteverbotszone (erste Adresse)", "psch", (0.0, 0.0),
              kind="material", optional=True,
@@ -595,8 +619,9 @@ UMZUG = [
           # -aufbau 50-150 EUR je Möbelstück. As hours at the umzug rate
           # (DE 30-50, mid 40): 1.25-3.75 h a piece, entered ÷ 1.185 because
           # this job's hours carry the folded condition share (axes.py).
+          # Its own source per piece, so no country factor (Montage audit).
           Op("moebelmontage", "Möbel ab- und wieder aufbauen", "Stk", (1.05, 3.16),
-             qty_from="wm_moebel_stk"),
+             qty_from="wm_moebel_stk", sourced_hours=True),
           # meister-job.de: "Packmaterial-Pauschale von rund 150 Euro für
           # Kartons, Klebeband und Luftpolsterfolie" (60 m²), VAT not
           # stated: 126-150 net. Ordered when the customer packs but takes the
@@ -656,12 +681,26 @@ UMZUG_FORMS = {
           derive={"qty_from_area": {"neubau": 0.2, "renovierung_leer": 0.3,
                                     "renovierung_bewohnt": 0.5, "altbau_bewohnt": 0.8}},
           help_de="Ohne Angabe in m³ wird die Menge aus Wohnfläche und Füllgrad geschätzt."),
-        # rechner-portal.de: "Keller +15 %" (Tragen über die Kellertreppe).
-        # The floors are the shared access axis, not a second uplift here.
+        # rechner-portal.de: "Keller +15 %" of the whole price. Montage audit:
+        # an uplift reaches the clearing line only, a third of the price, so
+        # +15 % of the job is +38-45 % of that line (it was 15 %).
         Q("ue_objekt", "Was wird geräumt?", "choice", affects="variant",
           options=[("wohnung", "Wohnung"), ("haus", "Haus"),
                    ("keller", "Keller oder Dachboden")],
-          default="wohnung", uplift={"keller": (0.15, 0.15)}),
+          default="wohnung", uplift={"keller": (0.38, 0.45)},
+          uplift_ops={"keller": ["raeumen"]}),
+        # clean-invoice.com (11.2.2026): +5-10 % of the price per floor
+        # without a lift, i.e. 14-28 % of the clearing line a floor. It
+        # replaces the shared access question, whose one answer "upper floor"
+        # cost the same on the first and the fifth floor.
+        Q("ue_stock", "Stockwerk ohne Lift", "choice", affects="variant",
+          options=[("eg_lift", "Erdgeschoss oder mit Lift"), ("1", "1. Stock"),
+                   ("2", "2. Stock"), ("ab_3", "3. Stock oder höher")],
+          default="eg_lift",
+          uplift={"1": (0.14, 0.28), "2": (0.28, 0.55), "ab_3": (0.42, 0.83)},
+          uplift_ops={"1": ["raeumen"], "2": ["raeumen"], "ab_3": ["raeumen"]},
+          note_if={"1": "kein_lift", "2": "kein_lift", "ab_3": "kein_lift"},
+          ignored_if={"ue_objekt": ["keller"]}),
         Q("ue_halteverbot", "Halteverbotszone durch die Firma", "bool",
           affects="variant", default=False, adds={True: ["halteverbot"]},
           help_de="Damit der Lkw direkt vor dem Haus parken darf."),
@@ -674,7 +713,7 @@ UMZUG_FORMS = {
                    ("firma", "Die Umzugsfirma packt ein"),
                    # Wave E P14-data-service
                    ("selbst_material", "Ich packe selbst, Kartons von der Firma")],
-          default="selbst",
+          default="selbst", note_if={"selbst_material": "packmaterial_angebot"},
           help_de="Einpacken durch die Firma kostet Arbeitszeit und Kartons zusätzlich."),
         Q("stockwerk_auszug", "Auszug: Stockwerk ohne Lift", "choice", affects="variant",
           options=[("eg_lift", "Erdgeschoss oder mit Lift"), ("1_2", "1. oder 2. Stock"),
@@ -682,14 +721,22 @@ UMZUG_FORMS = {
                    # Wave E P14-data-service: the lift instead of the stairs.
                    ("moebellift", "Über einen Möbellift (Außenaufzug)")],
           default="eg_lift", note_if={"1_2": "kein_lift", "3_4": "kein_lift",
-                                      "ab_5": "kein_lift"}),
+                                      "ab_5": "kein_lift",
+                                      "moebellift": "moebellift"},
+          # Montage audit: the stairs slow the carrying, not the packing, the
+          # drive or the furniture assembly.
+          uplift_ops={a: ["tragen"] for a in ("1_2", "3_4", "ab_5")}),
         Q("stockwerk_einzug", "Einzug: Stockwerk ohne Lift", "choice", affects="variant",
           options=[("eg_lift", "Erdgeschoss oder mit Lift"), ("1_2", "1. oder 2. Stock"),
                    ("3_4", "3. oder 4. Stock"), ("ab_5", "5. Stock oder höher"),
                    # Wave E P14-data-service: the lift instead of the stairs.
                    ("moebellift", "Über einen Möbellift (Außenaufzug)")],
           default="eg_lift", note_if={"1_2": "kein_lift", "3_4": "kein_lift",
-                                      "ab_5": "kein_lift"}),
+                                      "ab_5": "kein_lift",
+                                      "moebellift": "moebellift"},
+          # Montage audit: the stairs slow the carrying, not the packing, the
+          # drive or the furniture assembly.
+          uplift_ops={a: ["tragen"] for a in ("1_2", "3_4", "ab_5")}),
         Q("umzugstag", "Umzugstag", "choice", affects="variant",
           options=[("werktag", "Montag bis Freitag"), ("samstag", "Samstag"),
                    ("sonntag", "Sonn- oder Feiertag")],
@@ -702,6 +749,10 @@ UMZUG_FORMS = {
           note_if={"keine": "halteverbot", "eine": "halteverbot_enthalten",
                    "beide": "halteverbot_enthalten"},
           help_de="Damit der Lkw direkt vor dem Haus parken darf."),
+        Q("wm_km", "Fahrtstrecke über 30 km hinaus", "number", unit="km",
+          affects="variant", default=0,
+          help_de="Die ersten 30 km sind im Preis. Bei 100 km zwischen den Wohnungen bitte "
+                  "70 eintragen."),
         # Wave E P14-data-service: lines ordered on the move (sources beside
         # the operations above). Defaults order nothing.
         Q("wm_moebel_stk", "Möbel ab- und aufbauen", "number", unit="Stk",
@@ -711,6 +762,7 @@ UMZUG_FORMS = {
           default=False, adds={True: ["klavier"]}),
         Q("wm_versicherung", "Zusätzliche Transportversicherung", "bool",
           affects="variant", default=False, adds={True: ["versicherung"]},
+          note_if={True: "versicherung_angebot"},
           help_de="Für wertvolle Möbel, Antiquitäten oder empfindliche Elektronik."),
     ],
 }
@@ -1015,12 +1067,14 @@ MONTAGE = [
       note_keys=["element_bauseits"],
       # mon-12: the carcasses arrive flat-packed by default (1.2-2.0 h/lfm,
       # the review's figure; IKEA charges the fit per carcass), and the old
-      # kitchen's tear-out is kueche.demontage's 0.6-1.1 h/lfm with 55-110
+      # kitchen's tear-out is 1.3-2.0 h/lfm with 55-110
       # kg/lfm of Sperrmüll, priced only on "Alte Küche muss zuerst raus" (`adds`).
       # Default about 193 EUR/lfm AT, 196 DE (126-210 net from clean-invoice;
       # IKEA AT about 210-250 net).
       operations=[
-          Op("abbau", "Alte Küche abbauen", "lfm", (0.6, 1.1),
+          # Montage audit: 0.6-1.1 h came to about 60 EUR a metre with the
+          # Sperrmüll; clean-invoice asks 120-150 gross, meister-job 119.
+          Op("abbau", "Alte Küche abbauen", "lfm", (1.3, 2.0),
              debris_kg_per_unit=(55, 110), debris_type="sperrmuell",
              optional=True),
           Op("aufbau", "Korpusse aus dem Bausatz aufbauen", "lfm", (1.2, 2.0)),
@@ -1029,17 +1083,23 @@ MONTAGE = [
              material_per_unit=(12, 35)),
       ]),
     J(key="montage.fliegengitter", messy=False, trade="montage", group="Montage & Allround",
-      segment="Montageservice & Allroundhandwerker", label_de="Fliegengitter montieren",
+      segment="Montageservice & Allroundhandwerker", label_de="Fliegengitter montieren (Gitter wird beigestellt)",
       unit="Stk", setup_hours=(0.15, 0.3), typical_size=(1, 6),
-      # mon-09 is open: the only anchors are from 2021/2022, so the
-      # made-to-measure and Drehrahmen prices are not re-set from them, and
-      # the job says how far to trust it.
-      market_band_at=(55, 170), market_band_de=(60, 180), band_basis="total",
-      confidence="low",
+      # Montage audit: fitting only, as for the door and the awning beside it.
+      # The one page that prices the fitting with the screen (hausjournal,
+      # 2022) does not split it, and the Austrian figure was a forum post, so
+      # the job has no band. Hours are estimated.
+      market_band_at=None, market_band_de=None, band_basis="total",
+      offer_without_band=["AT", "DE"], confidence="low",
       note_keys=[],
       operations=[
           Op("montage", "Rahmen anpassen und einsetzen", "Stk", (0.4, 1),
-             material_per_unit=(18, 55)),
+             material_per_unit=(3, 8)),
+          # greenox-group.de: Spannrahmen 80-150 EUR ohne Montage, VAT not
+          # stated (67-150 net); Rollosystem 150-300 is about the factor of
+          # the `bauart` answers.
+          Op("gitter", "Fliegengitter nach Maß, Lieferung", "Stk", (0.0, 0.0),
+             kind="material", material_per_unit=(67, 150), optional=True),
       ]),
     J(key="montage.innentuer", trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker",
@@ -1052,7 +1112,7 @@ MONTAGE = [
       # estimate; now net, at 20 % / 19 %: AT 100-250, DE 105-235.
       market_band_at=(100, 250), market_band_de=(105, 235), band_basis="total",
       confidence="medium",
-      note_keys=["element_bauseits", "altbauteil_entsorgung"],
+      note_keys=["element_bauseits"],
       operations=[
           Op("demontage", "Alte Tür ausbauen", "Stk", (0.3, 0.6),
              debris_kg_per_unit=(18, 35), debris_type="bauschutt"),
@@ -1065,7 +1125,7 @@ MONTAGE = [
       unit="Stk", setup_hours=(0.4, 0.7), typical_size=(1, 1),
       market_band_at=(250, 700), market_band_de=(265, 750), band_basis="total",
       confidence="medium",
-      note_keys=["element_bauseits"],
+      note_keys=["element_bauseits", "hoehe_hilfsmittel_aussen"],
       # mon-13: an awning is a two-person lift, so at least 2 x 2 h.
       operations=[
           Op("montage", "Bohren, dübeln, ausrichten (zwei Monteure)", "Stk",
@@ -1107,6 +1167,9 @@ MONTAGE = [
       operations=[
           Op("reparatur", "Fehler suchen und beheben", "Stk", (0.5, 1.2),
              material_per_unit=(8, 20)),
+          # Montage audit: hours estimated, no page prices the opening alone.
+          Op("kasten", "Rollladenkasten öffnen und wieder schließen", "Stk", (1.5, 3.0),
+             material_per_unit=(10, 25), optional=True),
       ]),
     J(key="montage.schliesszylinder", messy=False, trade="montage", group="Montage & Allround",
       segment="Montageservice & Allroundhandwerker", label_de="Schließzylinder tauschen",

@@ -520,14 +520,18 @@ FORMS: dict[str, list] = {
           uplift={"ueber_25": (0.05, 0.15)}),
     ],
     # clean-invoice (Entrümpelung, 11.02.2026): usable furniture and
-    # appliances reduce the price by 10-30 %; an Endreinigung (example
+    # appliances reduce the price by 10-30 % (of the whole price: 28-80 % of the
+    # clearing line, the only one the answer may move; Montage audit); an Endreinigung (example
     # 75 m²) 200 €. How full the flat is is the `fuellgrad` axis, the floor
-    # the shared access question.
+    # is `ue_stock` (wide3.py).
     "umzug.entruempelung": [
         Q("ue_wert", "Verwertbare Möbel und Geräte", "choice", affects="variant",
           options=[("keine", "Keine nennenswerten"),
                    ("einige", "Einige, werden angerechnet")],
-          default="keine", uplift={"einige": (-0.30, -0.10)}),
+          default="keine", uplift={"einige": (-0.80, -0.28)},
+          uplift_ops={"einige": ["raeumen"]},
+          op_labels={"einige": {
+              "raeumen": "Räumen und tragen, abzüglich Wertanrechnung"}}),
         Q("ue_besenrein", "Besenreine Übergabe", "bool", affects="variant",
           default=False, adds={True: ["besenrein"]}),
     ],

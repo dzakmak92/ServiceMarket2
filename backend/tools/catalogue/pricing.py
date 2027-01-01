@@ -737,7 +737,9 @@ PRICING: dict[str, dict] = {
         # absolute (meister-job 09/2026: Motor 100-160, up to 200).
         material={"wickler": (0.59, 1.37), "welle": (1.57, 3.14),
                   "panzer": (2.36, 4.71), "motor": (9.00, 9.50)}),
-    "zugang_kasten": _u(uplift={"aussen": (0.15, 0.35), "zugeputzt": (0.60, 1.20)}),
+    # A plastered-in box is the line `kasten` (wide3.py).
+    "zugang_kasten": _u(uplift={"aussen": (0.15, 0.35)},
+                        adds={"zugeputzt": ["kasten"]}),
     "montage.schliesszylinder/art": _u(
         uplift={"sicherheit": (0.05, 0.15), "knauf": (0.00, 0.10),
                 "schliessanlage": (0.25, 0.55)},

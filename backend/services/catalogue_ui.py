@@ -1624,6 +1624,56 @@ SECTION_SUBS.update({
 })
 # ── end Holz audit ──
 
+# ── Montage audit (tools/catalogue/audit_montage.py) ─────────────────────
+def _audit_montage_sections() -> None:
+    by_key = {k: jobs for k, _, jobs in SECTIONS["montage"]}
+    by_key["moebel"] += ["montage.bilder_spiegel", "montage.badmoebel", "montage.hausgeraet"]
+    by_key["tueren"] += ["montage.tuer_reparatur"]
+    by_key["fenster"] += ["montage.plissee_rollo"]
+    by_key["kueche"] += ["montage.kueche_abbau"]
+    at = [k for k, _, _ in SECTIONS["montage"]].index("aussen") + 1
+    SECTIONS["montage"].insert(at, ("garten", "Garten und Balkon", [
+        "montage.gartenbausatz", "montage.garten_klein", "montage.balkonkraftwerk"]))
+    SECTIONS["umzug"] = [
+        ("umzug", "Umziehen", ["umzug.wohnung", "umzug.team_stunde", "umzug.buero",
+                               "umzug.helfer_kleintransport"]),
+        ("einzeln", "Einzelne Stücke", [
+            "umzug.einzeltransport", "umzug.klavier", "umzug.moebel_ab_aufbau", "umzug.kueche"]),
+        ("dazu", "Rund um den Umzug", [
+            "umzug.einpackservice", "umzug.halteverbot", "umzug.moebellift",
+            "umzug.einlagerung"]),
+        ("raeumen", "Räumen", ["umzug.entruempelung"])]
+
+
+_audit_montage_sections()
+SECTION_LABELS.update({
+    "montage.garten": {"en": "Garden and balcony", "tr": "Bahçe ve balkon",
+                       "es": "Jardín y balcón"},
+    "umzug.umzug": {"en": "Moving", "tr": "Taşınma", "es": "Mudanza"},
+    "umzug.einzeln": {"en": "Single pieces", "tr": "Tek parçalar", "es": "Piezas sueltas"},
+    "umzug.dazu": {"en": "Around the move", "tr": "Taşınmanın yanında",
+                   "es": "En torno a la mudanza"},
+    "umzug.raeumen": {"en": "Clearing", "tr": "Boşaltma", "es": "Vaciado"},
+})
+SECTION_SUBS.update({
+    "montage.garten": {"de": "Gartenhaus, Grill, Balkonkraftwerk",
+                       "en": "Shed, barbecue, balcony solar unit",
+                       "tr": "Bahçe evi, mangal, balkon güneş paneli",
+                       "es": "Caseta, barbacoa, kit solar"},
+    "umzug.umzug": {"de": "Wohnung, Büro, Team nach Stunden",
+                    "en": "Home, office, team by the hour",
+                    "tr": "Ev, ofis, saat başı ekip", "es": "Vivienda, oficina, equipo por horas"},
+    "umzug.einzeln": {"de": "Möbel, Klavier, Küche", "en": "Furniture, piano, kitchen",
+                      "tr": "Mobilya, piyano, mutfak", "es": "Muebles, piano, cocina"},
+    "umzug.dazu": {"de": "Einpacken, Halteverbot, Möbellift, Lager",
+                   "en": "Packing, no-parking zone, furniture lift, storage",
+                   "tr": "Paketleme, park yasağı, mobilya asansörü, depo",
+                   "es": "Embalaje, zona reservada, montamuebles, almacén"},
+    "umzug.raeumen": {"de": "Wohnung, Keller, Dachboden", "en": "Home, cellar, attic",
+                      "tr": "Ev, bodrum, çatı katı", "es": "Vivienda, sótano, desván"},
+})
+# ── end Montage audit ──
+
 # ── Heizung audit (tools/catalogue/audit_heizung.py) ─────────────────────
 # Heating gets "check and clean" and "stove and chimney" of their own; solar
 # and the chimney sweep were one flat list and are grouped for the first time.
@@ -2307,6 +2357,63 @@ FIELD_HELP_I18N.update({  # Holz audit
         "es": "Para unos buenos pliegues, unas dos veces el ancho de la ventana, más dobladillo y dibujo."},
 })
 
+# Montage audit. Keyed by the German line: one question key has different help
+# lines in different trades (`wand`), and three keys share the distance line.
+FIELD_HELP_I18N.update({
+    "Die ersten 30 km sind im Preis. Bei 100 km zwischen den Wohnungen bitte 70 eintragen.": {
+        "en": "The first 30 km are in the price. For 100 km between the homes, enter 70.",
+        "tr": "İlk 30 km fiyata dahildir. Evler arası 100 km ise 70 yazın.",
+        "es": "Los primeros 30 km están en el precio. Si hay 100 km entre las viviendas, ponga 70."},
+    "Entscheidet über Dübel und Bohrzeit. Hohlwand und Altbauputz brauchen besondere Dübel.": {
+        "en": "Decides the plugs and the drilling time. Hollow walls and old plaster need special plugs.",
+        "tr": "Dübeli ve delme süresini belirler. Boşluklu duvar ve eski sıva özel dübel ister.",
+        "es": "Decide los tacos y el tiempo de taladro. Las paredes huecas y el revoque viejo piden tacos especiales."},
+    "Ein zugeputzter Kasten wird geöffnet und wieder geschlossen; das dauert oft länger als die Reparatur.": {
+        "en": "A plastered-over box is opened and closed again; that often takes longer than the repair.",
+        "tr": "Sıvanmış kutu açılıp yeniden kapatılır; bu çoğu zaman onarımdan uzun sürer.",
+        "es": "Un cajón revocado se abre y se vuelve a cerrar; suele llevar más que la reparación."},
+    "Faustregel: rund 0,4 m³ je m² Wohnfläche, eine 60-m²-Wohnung hat etwa 24 m³.": {
+        "en": "Rule of thumb: about 0.4 m³ per m² of floor area; a 60 m² flat has about 24 m³.",
+        "tr": "Genel kural: m² başına yaklaşık 0,4 m³; 60 m²'lik daire yaklaşık 24 m³ eder.",
+        "es": "Regla general: unos 0,4 m³ por m²; un piso de 60 m² tiene unos 24 m³."},
+    "Einpacken durch die Firma kostet Arbeitszeit und Kartons zusätzlich.": {
+        "en": "Packing by the firm costs extra working time and boxes.",
+        "tr": "Firmanın paketlemesi ek iş süresi ve koli demektir.",
+        "es": "Si embala la empresa, se suman horas de trabajo y cajas."},
+    "Damit der Lkw direkt vor dem Haus parken darf.": {
+        "en": "So that the truck may park right in front of the house.",
+        "tr": "Kamyonun evin hemen önüne park edebilmesi için.",
+        "es": "Para que el camión pueda aparcar justo ante la casa."},
+    "Schränke, Betten und Regale, die die Firma zerlegt und wieder aufbaut.": {
+        "en": "Wardrobes, beds and shelves that the firm takes apart and rebuilds.",
+        "tr": "Firmanın söküp yeniden kurduğu dolap, yatak ve raflar.",
+        "es": "Armarios, camas y estanterías que la empresa desmonta y vuelve a montar."},
+    "Für wertvolle Möbel, Antiquitäten oder empfindliche Elektronik.": {
+        "en": "For valuable furniture, antiques or delicate electronics.",
+        "tr": "Değerli mobilya, antika veya hassas elektronik için.",
+        "es": "Para muebles valiosos, antigüedades o electrónica delicada."},
+    "Ohne Angabe in m³ wird die Menge aus Wohnfläche und Füllgrad geschätzt.": {
+        "en": "Without a figure in m³, the volume is estimated from floor area and fill level.",
+        "tr": "m³ verilmezse miktar, alan ve doluluktan tahmin edilir.",
+        "es": "Sin dato en m³, la cantidad se estima por superficie y grado de ocupación."},
+    "Ohne Angabe der Lagerfläche wird sie mit 20 % der Wohnfläche geschätzt.": {
+        "en": "Without a storage area, it is estimated at 20 % of the floor area.",
+        "tr": "Depo alanı verilmezse konut alanının %20'si alınır.",
+        "es": "Sin superficie de almacén, se estima en un 20 % de la vivienda."},
+    "Helfer mal Stunden: zwei Helfer für fünf Stunden sind zehn Helferstunden.": {
+        "en": "Helpers times hours: two helpers for five hours are ten helper hours.",
+        "tr": "Yardımcı çarpı saat: beş saat iki yardımcı on yardımcı saati eder.",
+        "es": "Ayudantes por horas: dos ayudantes durante cinco horas son diez horas."},
+    "Zugefallen ist eine Minutensache. Abgesperrt ist eine andere Arbeit.": {
+        "en": "A door that fell shut takes minutes. A locked one is a different job.",
+        "tr": "Çekilip kapanan kapı dakikalar sürer. Kilitli kapı başka bir iştir.",
+        "es": "Una puerta cerrada de golpe es cosa de minutos. Cerrada con llave es otro trabajo."},
+    "Darf der Zylinder aufgebohrt werden, kommt ein neuer Zylinder dazu.": {
+        "en": "If the cylinder may be drilled out, a new cylinder is added.",
+        "tr": "Silindir delinebilirse yeni silindir eklenir.",
+        "es": "Si se puede taladrar el bombín, se añade uno nuevo."},
+})
+
 # `condition` and `access` no longer have one help line between them. They are
 # asked in whichever vocabulary the job's trade uses — see
 # `tools/catalogue/axes.py` — and the sentence under the field has to describe
@@ -2438,7 +2545,8 @@ def decorate_question(q: dict, lang: str = "de") -> dict:
         if not out.get("help_de"):
             out["help_de"] = FIELD_HELP.get(key, "")
         if lang != "de":
-            table = AXIS_HELP_I18N.get(key) or FIELD_HELP_I18N.get(key) or {}
+            table = (AXIS_HELP_I18N.get(key) or FIELD_HELP_I18N.get(key)
+                     or FIELD_HELP_I18N.get(out["help_de"]) or {})
             out["help"] = table.get(lang) or out.get("help_de") or ""
         else:
             out["help"] = out.get("help_de") or ""

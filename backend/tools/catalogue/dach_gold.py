@@ -625,11 +625,11 @@ MONTAGE_BAUSATZ = J(
 VORDACH = J(
     key="vordach.montage", trade="montage", group="Dacharbeiten",
     segment="Montageservice & Allroundhandwerker",
-    label_de="Vordach liefern und montieren (Glas)", unit="Stk",
+    label_de="Vordach liefern und montieren", unit="Stk",
     messy=False, setup_hours=(0.5, 1.0), typical_size=(1, 1), band_basis="total",
     market_band_at=None, market_band_de=(500, 1600), confidence="medium",
     sources=[CI_VORDACH],
-    note_keys=["element_enthalten"],
+    note_keys=["element_enthalten", "hoehe_hilfsmittel_aussen"],
     band_by_answer={"vd_material": {
         "edelstahl_glas": {"AT": None, "DE": (700, 2200)},
         "holz": {"AT": None, "DE": (350, 1150)},
@@ -644,12 +644,15 @@ VORDACH = J(
           # Edelstahl-Glas 500-1,800, Holz 200-800 (+ Montage 150-350),
           # Alu 300-1,200 against Glas 300-1,200 + 200-400.
           uplift={"holz": (-0.25, -0.10)},
-          material_uplift={"edelstahl_glas": (0.40, 0.60), "holz": (-0.40, -0.25)}),
+          material_uplift={"edelstahl_glas": (0.40, 0.60), "holz": (-0.40, -0.25)},
+          op_labels={"edelstahl_glas": {"vordach": "Vordach aus Edelstahl mit Glas, Lieferung"},
+                     "holz": {"vordach": "Vordach aus Holz, Lieferung"},
+                     "alu": {"vordach": "Vordach aus Aluminium, Lieferung"}}),
         Q("vd_wdvs", "Gedämmte Fassade (WDVS)", "bool", affects="variant", default=False,
           note_if={True: "vordach_wdvs"}),
     ],
     operations=[
-        Op("vordach", "Vordach liefern", "Stk", (0.0, 0.0), kind="material",
+        Op("vordach", "Vordach aus Glas (VSG), Lieferung", "Stk", (0.0, 0.0), kind="material",
            material_per_unit=(300, 1200)),
         Op("montage", "Bohren, Wandhalter setzen, Vordach montieren und abdichten", "Stk",
            (4.0, 6.0)),

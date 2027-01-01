@@ -591,9 +591,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Allround-Handwerker (Regiestunde)': {
         "en": 'General handyman (by the hour)', "tr": 'Çok yönlü usta (saat başı)',
         "es": 'Manitas general (por horas)'},
-    'Fliegengitter montieren': {
-        "en": 'Fit insect screens', "tr": 'Sineklik montajı',
-        "es": 'Instalar mosquiteras'},
     'Möbel montieren (Schrank, Kommode)': {
         "en": 'Assemble furniture (wardrobe, chest)', "tr": 'Mobilya kurulumu (dolap, komodin)',
         "es": 'Montar muebles (armario, cómoda)'},
@@ -2585,9 +2582,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Standardfenster': {
         "en": 'Standard window', "tr": 'Standart pencere',
         "es": 'Ventana estándar'},
-    'Standardgeräte einbauen': {
-        "en": 'Fit standard appliances', "tr": 'Standart cihazları takmak',
-        "es": 'Instalar electrodomésticos estándar'},
     'Standardmaß ab Lager': {
         "en": 'Standard size from stock', "tr": 'Stoktan standart ölçü',
         "es": 'Medida estándar de almacén'},
@@ -2765,9 +2759,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Indirekt über Heizung': {
         "en": 'Indirect from the heating', "tr": 'Isıtmadan dolaylı',
         "es": 'Indirecto por la calefacción'},
-    'Inkl. Kochfeld, Dunstabzug, Geschirrspüler': {
-        "en": 'Incl. hob, extractor, dishwasher', "tr": 'Ocak, davlumbaz, bulaşık makinesi dahil',
-        "es": 'Incl. placa, campana, lavavajillas'},
     'Intakt, nur anschleifen': {
         "en": 'Sound, just needs a sand', "tr": 'Sağlam, sadece zımpara',
         "es": 'En buen estado, solo lijar'},
@@ -10537,15 +10528,12 @@ _P11_WAVE_E: dict[str, dict[str, tuple[str, str, str]]] = {
         "Haltegriffe montieren (Bad und WC)": ("Fitting grab bars (bathroom and WC)", "Tutunma barı montajı (banyo ve WC)", "Montar asideros (baño y WC)"),
         "Hebeschiebetür einbauen (2-flügelig, inkl. Element)": ("Installing a lift-and-slide door (2 leaves, unit included)", "Kaldır-kaydır kapı montajı (2 kanatlı, ünite dahil)", "Instalar una puerta elevadora corredera (2 hojas, elemento incluido)"),
         "Katzennetz am Balkon anbringen": ("Fitting a cat net on the balcony", "Balkona kedi filesi takmak", "Colocar una red para gatos en el balcón"),
-        "Küchenarbeitsplatte tauschen (Schichtstoff, inkl. Platte)": ("Replacing a kitchen worktop (laminate, worktop included)", "Mutfak tezgahını değiştirmek (laminat, tezgah dahil)", "Cambiar la encimera de cocina (laminado, encimera incluida)"),
-        "Küchenfronten tauschen (Melamin, inkl. Fronten)": ("Replacing kitchen fronts (melamine, fronts included)", "Mutfak kapaklarını değiştirmek (melamin, kapaklar dahil)", "Cambiar los frentes de cocina (melamina, frentes incluidos)"),
         "Markise neu bespannen (Tuch tauschen)": ("Re-covering an awning (replacing the fabric)", "Tenteyi yeniden kaplamak (kumaş değişimi)", "Retapizar un toldo (cambiar la lona)"),
         "Raffstore (Außenjalousie) nachrüsten, elektrisch": ("Retrofitting external venetian blinds, electric", "Dış jaluzi sonradan eklemek, elektrikli", "Instalar persianas venecianas exteriores, eléctricas"),
         "Rampe für Rollstuhl oder Rollator liefern und anpassen": ("Supplying and fitting a ramp for a wheelchair or rollator", "Tekerlekli sandalye veya yürüteç için rampa teslimi ve uyarlanması", "Suministrar y ajustar una rampa para silla de ruedas o andador"),
         "Rollbalken auf Motor umrüsten": ("Converting a roller shutter to a motor", "Panjuru motora dönüştürmek", "Motorizar una persiana enrollable"),
         "Rollladen auf Motor umrüsten": ("Converting a roller shutter to a motor", "Panjuru motora dönüştürmek", "Motorizar una persiana enrollable"),
         "Sicherheitstür einbauen (Wohnungseingangstür, WK3)": ("Installing a security door (flat entrance door, RC3)", "Çelik kapı montajı (daire giriş kapısı, RC3)", "Instalar una puerta de seguridad (puerta de entrada del piso, RC3)"),
-        "Treppenlift einbauen (Sitzlift, gerade Treppe)": ("Installing a stairlift (seat lift, straight staircase)", "Merdiven asansörü montajı (oturmalı, düz merdiven)", "Instalar un salvaescaleras (de silla, escalera recta)"),
         "Türöffnung verbreitern (barrierefrei)": ("Widening a door opening (step-free)", "Kapı açıklığını genişletmek (engelsiz)", "Ensanchar el hueco de una puerta (accesible)"),
     },
     "QUESTIONS": {
@@ -10736,7 +10724,6 @@ _P11_WAVE_E: dict[str, dict[str, tuple[str, str, str]]] = {
         "Sturz setzen": ("Fit lintel", "Lento yerleştirmek", "Colocar el dintel"),
         "Tor prüfen, schmieren, Federspannung und Antrieb einstellen": ("Check and lubricate door, adjust spring tension and opener", "Kapıyı kontrol etmek, yağlamak, yay gerginliğini ve motoru ayarlamak", "Revisar y lubricar la puerta, ajustar la tensión de muelles y el motor"),
         "Torsionsfedern beidseitig tauschen": ("Replace torsion springs on both sides", "Burulma yaylarını iki tarafta değiştirmek", "Cambiar los muelles de torsión de ambos lados"),
-        "Treppenlift mit Fahrschiene, Lieferung": ("Stairlift with rail, delivery", "Raylı merdiven asansörü, teslimat", "Salvaescaleras con raíl, entrega"),
         "Zarge verankern, Tür einhängen, einstellen": ("Anchor frame, hang door, adjust", "Kasayı sabitlemek, kapıyı takmak, ayarlamak", "Anclar el marco, colgar la puerta, ajustar"),
         "Zuschneiden, Kanten versiegeln, verschrauben, Wandabschluss": ("Cut to size, seal edges, screw down, wall trim", "Ölçüye kesmek, kenarları yalıtmak, vidalamak, duvar bitişi", "Cortar a medida, sellar cantos, atornillar, remate de pared"),
         "Öffnung aufweiten, Zarge ausbauen": ("Widen opening, remove frame", "Açıklığı genişletmek, kasayı sökmek", "Ensanchar el hueco, desmontar el marco"),
@@ -10860,10 +10847,6 @@ _P12_ROWS: dict[str, dict[str, tuple[str, str, str]]] = {
             'Retrofit snow guards',
             'Kar tutucu ızgara ekleme',
             'Instalar paranieves'),
-        'Vordach liefern und montieren (Glas)': (
-            'Supply and install a door canopy (glass)',
-            'Giriş saçağı teslimi ve montajı (cam)',
-            'Suministrar e instalar una marquesina (vidrio)'),
         'Wohnung oder Haus entkernen': (
             'Strip out a flat or house',
             'Daire veya evin iç sökümü',
@@ -12270,10 +12253,6 @@ _P12_ROWS: dict[str, dict[str, tuple[str, str, str]]] = {
             'On-site visit, survey, calculation and renovation roadmap',
             'Yerinde ziyaret, mevcut durum tespiti, hesaplama ve yenileme yol haritası',
             'Visita in situ, levantamiento, cálculo y hoja de ruta de rehabilitación'),
-        'Vordach liefern': (
-            'Supply the canopy',
-            'Saçak teslimi',
-            'Suministrar la marquesina'),
         'Wand reinigen, Fehlstellen schließen': (
             'Clean the wall, fill defects',
             'Duvarı temizleme, kusurlu yerleri kapatma',
@@ -13556,10 +13535,6 @@ _SERVICE_WAVE_E_P14: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Should the instrument be tuned afterwards?',
             "tr": 'Enstrüman sonrasında akort edilsin mi?',
             "es": '¿Hay que afinar el instrumento después?'},
-        'Soll die Firma die Halteverbotszone beantragen?': {
-            "en": 'Should the firm apply for the no-parking zone?',
-            "tr": 'Park yasağı bölgesi için başvuruyu firma mı yapsın?',
-            "es": '¿Debe la empresa solicitar la zona de prohibido aparcar?'},
         'Sollen auch Garten und Winterdienst übernommen werden?': {
             "en": 'Should garden care and winter service be included too?',
             "tr": 'Bahçe bakımı ve kış hizmeti de üstlenilsin mi?',
@@ -13608,10 +13583,6 @@ _SERVICE_WAVE_E_P14: dict[str, dict[str, dict[str, str]]] = {
             "en": 'How big is the flat whose furniture is being stored (m²)?',
             "tr": 'Mobilyaları depolanacak daire ne büyüklükte (m²)?',
             "es": '¿Qué superficie tiene la vivienda cuyos muebles se guardan (m²)?'},
-        'Wie kommt man zu den Räumen?': {
-            "en": 'How do you get to the rooms?',
-            "tr": 'Odalara nasıl ulaşılıyor?',
-            "es": '¿Cómo se llega a las habitaciones?'},
         'Wie oft soll geputzt werden?': {
             "en": 'How often should cleaning be done?',
             "tr": 'Ne sıklıkla temizlik yapılsın?',
@@ -28282,6 +28253,1231 @@ for _name, _rows in _AUDIT_HOLZ.items():
     assert not set(_rows) & set(_table), "Holz audit row duplicates an existing row"
     _table.update(_rows)
 # ── end Holz audit ──
+
+# ── Montage audit (tools/catalogue/audit_montage.py): Montage and Umzug ──
+_AUDIT_MONTAGE: dict[str, dict] = {
+    "JOB_TITLES": {
+        "Fliegengitter montieren (Gitter wird beigestellt)": {
+            "en": "Fit insect screens (screen supplied by you)",
+            "tr": "Sineklik montajı (sineklik sizden)",
+            "es": "Montar mosquiteras (mosquitera aportada por usted)"},
+        "Umzugsteam mit Lkw (Abrechnung nach Stunden)": {
+            "en": "Moving team with truck (billed by the hour)",
+            "tr": "Kamyonlu nakliye ekibi (saat başı hesap)",
+            "es": "Equipo de mudanza con camión (por horas)"},
+        "Einzelne Möbel transportieren": {
+            "en": "Transport single pieces of furniture",
+            "tr": "Tek parça mobilya taşıma",
+            "es": "Transportar muebles sueltos"},
+        "Büroumzug (je Arbeitsplatz)": {
+            "en": "Office move (per workplace)",
+            "tr": "Ofis taşıma (çalışma yeri başına)",
+            "es": "Mudanza de oficina (por puesto)"},
+        "Küche beim Umzug ab- und wieder aufbauen": {
+            "en": "Take down and rebuild the kitchen when moving",
+            "tr": "Taşınmada mutfağın sökülüp kurulması",
+            "es": "Desmontar y montar la cocina en la mudanza"},
+        "Einpackservice": {
+            "en": "Packing service",
+            "tr": "Paketleme hizmeti",
+            "es": "Servicio de embalaje"},
+        "Möbellift mit Bedienung mieten": {
+            "en": "Hire a furniture lift with operator",
+            "tr": "Operatörlü mobilya asansörü kiralama",
+            "es": "Alquilar montamuebles con operario"},
+        "Halteverbotszone beantragen und aufstellen": {
+            "en": "Apply for and set up a no-parking zone",
+            "tr": "Park yasağı alanı başvurusu ve kurulumu",
+            "es": "Solicitar y señalizar zona de prohibido aparcar"},
+        "Möbel beim Umzug ab- und aufbauen": {
+            "en": "Take down and rebuild furniture when moving",
+            "tr": "Taşınmada mobilya sökme ve kurma",
+            "es": "Desmontar y montar muebles en la mudanza"},
+        "Plissee, Rollo oder Jalousie montieren": {
+            "en": "Fit pleated, roller or venetian blinds",
+            "tr": "Plise, stor veya jaluzi montajı",
+            "es": "Montar plisados, estores o persianas venecianas"},
+        "Bilder oder Spiegel aufhängen": {
+            "en": "Hang pictures or mirrors",
+            "tr": "Resim veya ayna asma",
+            "es": "Colgar cuadros o espejos"},
+        "Gartenhaus oder Pavillon aus Bausatz aufbauen": {
+            "en": "Assemble a garden shed or gazebo from a kit",
+            "tr": "Hazır setten bahçe evi veya çardak kurulumu",
+            "es": "Montar caseta o cenador de jardín en kit"},
+        "Badmöbel montieren": {
+            "en": "Fit bathroom furniture",
+            "tr": "Banyo mobilyası montajı",
+            "es": "Montar muebles de baño"},
+        "Hausgerät aufstellen und anschließen": {
+            "en": "Set up and connect an appliance",
+            "tr": "Ev aleti yerleştirme ve bağlama",
+            "es": "Instalar y conectar un electrodoméstico"},
+        "Tür einstellen, kürzen oder reparieren": {
+            "en": "Adjust, shorten or repair a door",
+            "tr": "Kapı ayarı, kısaltma veya onarım",
+            "es": "Ajustar, recortar o reparar una puerta"},
+        "Gartenmöbel, Grill oder Spielgerät aufbauen": {
+            "en": "Assemble garden furniture, a barbecue or play equipment",
+            "tr": "Bahçe mobilyası, mangal veya oyun aleti kurulumu",
+            "es": "Montar muebles de jardín, barbacoa o juegos infantiles"},
+        "Balkonkraftwerk montieren": {
+            "en": "Fit a balcony solar unit",
+            "tr": "Balkon güneş paneli montajı",
+            "es": "Montar un kit solar de balcón"},
+        "Treppenlift liefern und einbauen": {
+            "en": "Supply and install a stairlift",
+            "tr": "Merdiven asansörü temini ve montajı",
+            "es": "Suministrar e instalar una silla salvaescaleras"},
+        "Küchenarbeitsplatte tauschen (inkl. Platte)": {
+            "en": "Replace kitchen worktop (worktop included)",
+            "tr": "Mutfak tezgâhı değişimi (tezgâh dahil)",
+            "es": "Cambiar la encimera (encimera incluida)"},
+        "Küchenfronten tauschen (inkl. Fronten)": {
+            "en": "Replace kitchen fronts (fronts included)",
+            "tr": "Mutfak kapaklarının değişimi (kapaklar dahil)",
+            "es": "Cambiar los frentes de cocina (frentes incluidos)"},
+    },
+    "QUESTIONS": {
+        "Fahrtstrecke über 30 km hinaus": {
+            "en": "Distance beyond 30 km",
+            "tr": "30 km üzerindeki mesafe",
+            "es": "Distancia más allá de 30 km"},
+        "Stockwerk ohne Lift": {
+            "en": "Floor without a lift",
+            "tr": "Asansörsüz kat",
+            "es": "Piso sin ascensor"},
+        "Gitter soll mitgebracht werden": {
+            "en": "Screen to be supplied",
+            "tr": "Sineklik getirilsin",
+            "es": "Traer la mosquitera"},
+        "Alte Tür ausbauen und entsorgen": {
+            "en": "Remove and dispose of the old door",
+            "tr": "Eski kapının sökülüp atılması",
+            "es": "Retirar y desechar la puerta vieja"},
+        "Größe des Teams": {
+            "en": "Size of the team",
+            "tr": "Ekip büyüklüğü",
+            "es": "Tamaño del equipo"},
+        "Tag": {
+            "en": "Day",
+            "tr": "Gün",
+            "es": "Día"},
+        "Anzahl der Stücke": {
+            "en": "Number of pieces",
+            "tr": "Parça sayısı",
+            "es": "Número de piezas"},
+        "Was wird transportiert?": {
+            "en": "What is being transported?",
+            "tr": "Ne taşınacak?",
+            "es": "¿Qué se transporta?"},
+        "Zerlegen und wieder aufbauen": {
+            "en": "Take apart and reassemble",
+            "tr": "Sökme ve yeniden kurma",
+            "es": "Desmontar y volver a montar"},
+        "Alte Möbel mitnehmen und entsorgen": {
+            "en": "Take away and dispose of old furniture",
+            "tr": "Eski mobilyaların alınıp atılması",
+            "es": "Llevarse y desechar muebles viejos"},
+        "Anzahl Arbeitsplätze": {
+            "en": "Number of workplaces",
+            "tr": "Çalışma yeri sayısı",
+            "es": "Número de puestos de trabajo"},
+        "Schreibtische oder Schränke zerlegen und aufbauen": {
+            "en": "Take apart and rebuild desks or cabinets",
+            "tr": "Masa veya dolap sökme ve kurma",
+            "es": "Desmontar y montar mesas o armarios"},
+        "Ordner und Inhalt einpacken": {
+            "en": "Pack folders and contents",
+            "tr": "Klasör ve içeriğin paketlenmesi",
+            "es": "Embalar archivadores y contenido"},
+        "Kartons sind schon vorhanden": {
+            "en": "Boxes are already there",
+            "tr": "Koliler zaten var",
+            "es": "Ya hay cajas"},
+        "In der neuen Wohnung auspacken": {
+            "en": "Unpack in the new home",
+            "tr": "Yeni evde kolilerin açılması",
+            "es": "Desembalar en la vivienda nueva"},
+        "Bilder, Lampen und Glas einzeln verpacken": {
+            "en": "Wrap pictures, lamps and glass one by one",
+            "tr": "Resim, lamba ve camların tek tek paketlenmesi",
+            "es": "Embalar cuadros, lámparas y cristal por separado"},
+        "Welches Stockwerk?": {
+            "en": "Which floor?",
+            "tr": "Hangi kat?",
+            "es": "¿Qué piso?"},
+        "Zweite Adresse am selben Tag": {
+            "en": "Second address on the same day",
+            "tr": "Aynı gün ikinci adres",
+            "es": "Segunda dirección el mismo día"},
+        "Anzahl Adressen": {
+            "en": "Number of addresses",
+            "tr": "Adres sayısı",
+            "es": "Número de direcciones"},
+        "Termin in weniger als zwei Wochen": {
+            "en": "Date in less than two weeks",
+            "tr": "İki haftadan kısa süre içinde",
+            "es": "Fecha en menos de dos semanas"},
+        "An der Wand sichern": {
+            "en": "Secure to the wall",
+            "tr": "Duvara sabitleme",
+            "es": "Fijar a la pared"},
+        "Dachfenster oder Balkontür": {
+            "en": "Roof window or balcony door",
+            "tr": "Çatı penceresi veya balkon kapısı",
+            "es": "Ventana de tejado o puerta de balcón"},
+        "Sonnenschutz soll mitgebracht werden": {
+            "en": "Blind to be supplied",
+            "tr": "Güneşlik getirilsin",
+            "es": "Traer la protección solar"},
+        "Was passiert mit der Küche?": {
+            "en": "What happens to the kitchen?",
+            "tr": "Mutfağa ne olacak?",
+            "es": "¿Qué se hace con la cocina?"},
+        "Alte Elektrogeräte mitnehmen": {
+            "en": "Take away old appliances",
+            "tr": "Eski cihazların alınması",
+            "es": "Llevarse los electrodomésticos viejos"},
+        "Arbeitsplatte aus Stein": {
+            "en": "Stone worktop",
+            "tr": "Taş tezgâh",
+            "es": "Encimera de piedra"},
+        "Was wird aufgehängt?": {
+            "en": "What is being hung?",
+            "tr": "Ne asılacak?",
+            "es": "¿Qué se cuelga?"},
+        "Als Gruppe nach Plan ausrichten": {
+            "en": "Arrange as a group to a plan",
+            "tr": "Plana göre grup halinde hizalama",
+            "es": "Alinear en grupo según un plano"},
+        "Was wird aufgebaut?": {
+            "en": "What is being assembled?",
+            "tr": "Ne kurulacak?",
+            "es": "¿Qué se monta?"},
+        "Größer als 6 m²": {
+            "en": "Larger than 6 m²",
+            "tr": "6 m²'den büyük",
+            "es": "Más de 6 m²"},
+        "Im Boden verankern": {
+            "en": "Anchor to the ground",
+            "tr": "Zemine sabitleme",
+            "es": "Anclar al suelo"},
+        "Anzahl Waschplätze": {
+            "en": "Number of washbasins",
+            "tr": "Lavabo sayısı",
+            "es": "Número de lavabos"},
+        "Möbel kommen": {
+            "en": "Furniture arrives",
+            "tr": "Mobilya nasıl gelecek",
+            "es": "Los muebles llegan"},
+        "Weitere Schränke (Hochschrank, Hängeschrank)": {
+            "en": "More cabinets (tall or wall cabinet)",
+            "tr": "Ek dolaplar (boy dolabı, asma dolap)",
+            "es": "Más armarios (columna, colgante)"},
+        "Spiegelschrank montieren": {
+            "en": "Fit a mirror cabinet",
+            "tr": "Aynalı dolap montajı",
+            "es": "Montar armario con espejo"},
+        "Alten Waschtisch ausbauen und entsorgen": {
+            "en": "Remove and dispose of the old washbasin",
+            "tr": "Eski lavabonun sökülüp atılması",
+            "es": "Retirar y desechar el lavabo viejo"},
+        "Trockner auf die Waschmaschine setzen": {
+            "en": "Stack the dryer on the washing machine",
+            "tr": "Kurutucuyu çamaşır makinesinin üstüne koyma",
+            "es": "Poner la secadora sobre la lavadora"},
+        "Wo kommt die Anlage hin?": {
+            "en": "Where will the unit go?",
+            "tr": "Sistem nereye kurulacak?",
+            "es": "¿Dónde se coloca la instalación?"},
+        "Halterung soll mitgebracht werden": {
+            "en": "Mounting bracket to be supplied",
+            "tr": "Askı aparatı getirilsin",
+            "es": "Traer el soporte"},
+        "Wem gehört die Wohnung?": {
+            "en": "Who owns the home?",
+            "tr": "Konut kime ait?",
+            "es": "¿De quién es la vivienda?"},
+    },
+    "OPTIONS": {
+        "1. Stock": {
+            "en": "1st floor",
+            "tr": "1. kat",
+            "es": "1.er piso"},
+        "2. Stock": {
+            "en": "2nd floor",
+            "tr": "2. kat",
+            "es": "2.º piso"},
+        "3. Stock oder höher": {
+            "en": "3rd floor or higher",
+            "tr": "3. kat veya üstü",
+            "es": "3.er piso o más alto"},
+        "Backofen und Kühlschrank einbauen": {
+            "en": "Fit oven and fridge",
+            "tr": "Fırın ve buzdolabı montajı",
+            "es": "Instalar horno y frigorífico"},
+        "Dazu Kochfeld, Dunstabzug und Geschirrspüler": {
+            "en": "Plus hob, extractor and dishwasher",
+            "tr": "Ayrıca ocak, davlumbaz ve bulaşık makinesi",
+            "es": "Además placa, campana y lavavajillas"},
+        "Zwei Personen": {
+            "en": "Two people",
+            "tr": "İki kişi",
+            "es": "Dos personas"},
+        "Drei Personen": {
+            "en": "Three people",
+            "tr": "Üç kişi",
+            "es": "Tres personas"},
+        "Vier Personen": {
+            "en": "Four people",
+            "tr": "Dört kişi",
+            "es": "Cuatro personas"},
+        "Transporter": {
+            "en": "Van",
+            "tr": "Panelvan",
+            "es": "Furgoneta"},
+        "Sofa, Waschmaschine oder Kommode": {
+            "en": "Sofa, washing machine or chest of drawers",
+            "tr": "Kanepe, çamaşır makinesi veya şifonyer",
+            "es": "Sofá, lavadora o cómoda"},
+        "Ecksofa oder großer Schrank": {
+            "en": "Corner sofa or large wardrobe",
+            "tr": "Köşe koltuk veya büyük dolap",
+            "es": "Sofá rinconero o armario grande"},
+        "Schreibtisch, Stuhl und Schrank je Platz": {
+            "en": "Desk, chair and cabinet per place",
+            "tr": "Her yer için masa, sandalye ve dolap",
+            "es": "Mesa, silla y armario por puesto"},
+        "Dazu Archiv, Besprechungsraum oder Küche": {
+            "en": "Plus archive, meeting room or kitchen",
+            "tr": "Ayrıca arşiv, toplantı odası veya mutfak",
+            "es": "Además archivo, sala de reuniones o cocina"},
+        "Bis zum 5. Stock": {
+            "en": "Up to the 5th floor",
+            "tr": "5. kata kadar",
+            "es": "Hasta el 5.º piso"},
+        "6. Stock oder höher": {
+            "en": "6th floor or higher",
+            "tr": "6. kat veya üstü",
+            "es": "6.º piso o más alto"},
+        "Regal oder Kommode": {
+            "en": "Shelf or chest of drawers",
+            "tr": "Raf veya şifonyer",
+            "es": "Estantería o cómoda"},
+        "Bett oder Kleiderschrank": {
+            "en": "Bed or wardrobe",
+            "tr": "Yatak veya gardırop",
+            "es": "Cama o armario"},
+        "Schrankwand oder Schiebetürenschrank": {
+            "en": "Wall unit or sliding-door wardrobe",
+            "tr": "Duvar ünitesi veya sürgülü gardırop",
+            "es": "Mueble de pared o armario de puertas correderas"},
+        "Abbauen und aufbauen": {
+            "en": "Take down and rebuild",
+            "tr": "Sökme ve kurma",
+            "es": "Desmontar y montar"},
+        "Nur abbauen": {
+            "en": "Take down only",
+            "tr": "Yalnız sökme",
+            "es": "Solo desmontar"},
+        "Nur aufbauen": {
+            "en": "Rebuild only",
+            "tr": "Yalnız kurma",
+            "es": "Solo montar"},
+        "Wird entsorgt": {
+            "en": "Will be disposed of",
+            "tr": "Atılacak",
+            "es": "Se desecha"},
+        "Bleibt zerlegt in der Wohnung": {
+            "en": "Stays in the home, dismantled",
+            "tr": "Sökülmüş halde evde kalacak",
+            "es": "Se queda desmontada en la vivienda"},
+        "Soll woanders wieder aufgebaut werden": {
+            "en": "To be rebuilt elsewhere",
+            "tr": "Başka yerde yeniden kurulacak",
+            "es": "Se volverá a montar en otro lugar"},
+        "Bild oder leichter Spiegel": {
+            "en": "Picture or light mirror",
+            "tr": "Resim veya hafif ayna",
+            "es": "Cuadro o espejo ligero"},
+        "Großer oder schwerer Spiegel": {
+            "en": "Large or heavy mirror",
+            "tr": "Büyük veya ağır ayna",
+            "es": "Espejo grande o pesado"},
+        "Spiegelschrank": {
+            "en": "Mirror cabinet",
+            "tr": "Aynalı dolap",
+            "es": "Armario con espejo"},
+        "Geflieste Wand": {
+            "en": "Tiled wall",
+            "tr": "Fayans duvar",
+            "es": "Pared alicatada"},
+        "Pavillon": {
+            "en": "Gazebo",
+            "tr": "Çardak",
+            "es": "Cenador"},
+        "Gewächshaus bis etwa 5 m²": {
+            "en": "Greenhouse up to about 5 m²",
+            "tr": "Yaklaşık 5 m²'ye kadar sera",
+            "es": "Invernadero hasta unos 5 m²"},
+        "Gartenhaus bis etwa 6 m²": {
+            "en": "Garden shed up to about 6 m²",
+            "tr": "Yaklaşık 6 m²'ye kadar bahçe evi",
+            "es": "Caseta hasta unos 6 m²"},
+        "Als Bausatz": {
+            "en": "As a kit",
+            "tr": "Demonte",
+            "es": "En kit"},
+        "Wäschetrockner": {
+            "en": "Tumble dryer",
+            "tr": "Kurutma makinesi",
+            "es": "Secadora"},
+        "Kühl- oder Gefrierschrank, freistehend": {
+            "en": "Fridge or freezer, freestanding",
+            "tr": "Buzdolabı veya derin dondurucu, solo",
+            "es": "Frigorífico o congelador, independiente"},
+        "Gartenmöbel": {
+            "en": "Garden furniture",
+            "tr": "Bahçe mobilyası",
+            "es": "Muebles de jardín"},
+        "Grill": {
+            "en": "Barbecue",
+            "tr": "Mangal",
+            "es": "Barbacoa"},
+        "Trampolin": {
+            "en": "Trampoline",
+            "tr": "Trambolin",
+            "es": "Cama elástica"},
+        "Schaukel oder Spielturm": {
+            "en": "Swing or climbing frame",
+            "tr": "Salıncak veya oyun kulesi",
+            "es": "Columpio o torre de juegos"},
+        "Balkongeländer": {
+            "en": "Balcony railing",
+            "tr": "Balkon korkuluğu",
+            "es": "Barandilla del balcón"},
+        "Terrasse, Garten oder Flachdach": {
+            "en": "Patio, garden or flat roof",
+            "tr": "Teras, bahçe veya düz çatı",
+            "es": "Terraza, jardín o cubierta plana"},
+        "Hauswand": {
+            "en": "House wall",
+            "tr": "Ev duvarı",
+            "es": "Pared de la casa"},
+        "Ziegeldach": {
+            "en": "Tiled roof",
+            "tr": "Kiremit çatı",
+            "es": "Tejado de tejas"},
+        "Eigenes Haus": {
+            "en": "Own house",
+            "tr": "Kendi evi",
+            "es": "Casa propia"},
+        "Miete oder Eigentumswohnung": {
+            "en": "Rented or owner-occupied flat",
+            "tr": "Kira veya kat mülkiyeti",
+            "es": "Alquiler o piso en propiedad"},
+    },
+    "QUOTE_LINES": {
+        "Tür öffnen, Zylinder aufbohren": {
+            "en": "Open door, drill out cylinder",
+            "tr": "Kapı açma, silindir delme",
+            "es": "Abrir puerta, taladrar el bombín"},
+        "Fahrtstrecke über die ersten 30 km hinaus": {
+            "en": "Distance beyond the first 30 km",
+            "tr": "İlk 30 km'nin üzerindeki mesafe",
+            "es": "Distancia más allá de los primeros 30 km"},
+        "Räumen und tragen, abzüglich Wertanrechnung": {
+            "en": "Clear and carry, less credit for valuables",
+            "tr": "Boşaltma ve taşıma, değerli eşya bedeli düşülmüş",
+            "es": "Vaciar y cargar, menos el valor de los objetos"},
+        "Fliegengitter nach Maß, Lieferung": {
+            "en": "Made-to-measure insect screen, supply",
+            "tr": "Ölçüye göre sineklik, temin",
+            "es": "Mosquitera a medida, suministro"},
+        "Türblatt anpassen und einhängen": {
+            "en": "Trim and hang door leaf",
+            "tr": "Kapı kanadını uyarlama ve asma",
+            "es": "Ajustar y colgar la hoja"},
+        "Rollladenkasten öffnen und wieder schließen": {
+            "en": "Open and close the shutter box",
+            "tr": "Panjur kutusunu açma ve kapatma",
+            "es": "Abrir y cerrar el cajón de la persiana"},
+        "Rollbalkenkasten öffnen und wieder schließen": {
+            "en": "Open and close the shutter box",
+            "tr": "Panjur kutusunu açma ve kapatma",
+            "es": "Abrir y cerrar el cajón de la persiana"},
+        "Umzugsteam, zwei Personen": {
+            "en": "Moving team, two people",
+            "tr": "Nakliye ekibi, iki kişi",
+            "es": "Equipo de mudanza, dos personas"},
+        "Umzugsteam, drei Personen": {
+            "en": "Moving team, three people",
+            "tr": "Nakliye ekibi, üç kişi",
+            "es": "Equipo de mudanza, tres personas"},
+        "Umzugsteam, vier Personen": {
+            "en": "Moving team, four people",
+            "tr": "Nakliye ekibi, dört kişi",
+            "es": "Equipo de mudanza, cuatro personas"},
+        "Umzugs-Lkw": {
+            "en": "Moving truck",
+            "tr": "Nakliye kamyonu",
+            "es": "Camión de mudanza"},
+        "Anfahrt und Transport mit zwei Personen": {
+            "en": "Travel and transport with two people",
+            "tr": "İki kişiyle geliş ve taşıma",
+            "es": "Desplazamiento y transporte con dos personas"},
+        "Stück tragen, verladen und sichern": {
+            "en": "Carry, load and secure the piece",
+            "tr": "Parçayı taşıma, yükleme ve sabitleme",
+            "es": "Llevar, cargar y asegurar la pieza"},
+        "Möbel zerlegen und wieder aufbauen": {
+            "en": "Take furniture apart and reassemble",
+            "tr": "Mobilya sökme ve kurma",
+            "es": "Desmontar y volver a montar el mueble"},
+        "Altes Möbelstück mitnehmen": {
+            "en": "Take away an old piece of furniture",
+            "tr": "Eski mobilyanın alınması",
+            "es": "Llevarse un mueble viejo"},
+        "Ausräumen, verladen und am neuen Platz aufstellen": {
+            "en": "Clear, load and set up at the new place",
+            "tr": "Boşaltma, yükleme ve yeni yerde kurma",
+            "es": "Vaciar, cargar y colocar en el nuevo lugar"},
+        "Büromöbel zerlegen und wieder aufbauen": {
+            "en": "Take office furniture apart and reassemble",
+            "tr": "Ofis mobilyası sökme ve kurma",
+            "es": "Desmontar y volver a montar muebles de oficina"},
+        "Ordner und Inhalt in Kisten packen": {
+            "en": "Pack folders and contents into boxes",
+            "tr": "Klasör ve içeriği kutulama",
+            "es": "Embalar archivadores y contenido en cajas"},
+        "Hausrat einpacken und beschriften": {
+            "en": "Pack and label household goods",
+            "tr": "Ev eşyasını paketleme ve etiketleme",
+            "es": "Embalar y etiquetar los enseres"},
+        "Kartons und Packmaterial": {
+            "en": "Boxes and packing material",
+            "tr": "Koli ve ambalaj malzemesi",
+            "es": "Cajas y material de embalaje"},
+        "Kartons auspacken und Material mitnehmen": {
+            "en": "Unpack boxes and take the material away",
+            "tr": "Kolileri açma ve malzemeyi geri alma",
+            "es": "Desembalar cajas y llevarse el material"},
+        "Einzelstück polstern und verpacken": {
+            "en": "Pad and wrap a single item",
+            "tr": "Tek parçayı koruyarak paketleme",
+            "es": "Proteger y embalar una pieza suelta"},
+        "Möbellift anliefern und aufstellen": {
+            "en": "Deliver and set up the furniture lift",
+            "tr": "Mobilya asansörünü getirme ve kurma",
+            "es": "Traer y colocar el montamuebles"},
+        "Möbellift mit Bedienung": {
+            "en": "Furniture lift with operator",
+            "tr": "Operatörlü mobilya asansörü",
+            "es": "Montamuebles con operario"},
+        "Möbellift an die zweite Adresse umsetzen": {
+            "en": "Move the furniture lift to the second address",
+            "tr": "Mobilya asansörünü ikinci adrese taşıma",
+            "es": "Trasladar el montamuebles a la segunda dirección"},
+        "Zone beantragen, Schilder aufstellen und abholen": {
+            "en": "Apply for the zone, put up and collect the signs",
+            "tr": "Alan başvurusu, tabela kurma ve toplama",
+            "es": "Solicitar la zona, colocar y recoger las señales"},
+        "Gebühr der Behörde und Schilder": {
+            "en": "Authority fee and signs",
+            "tr": "Resmî harç ve tabelalar",
+            "es": "Tasa municipal y señales"},
+        "Möbelstück abbauen und verpacken": {
+            "en": "Take down and wrap the piece",
+            "tr": "Mobilyayı sökme ve paketleme",
+            "es": "Desmontar y embalar el mueble"},
+        "Möbelstück aufbauen und ausrichten": {
+            "en": "Assemble and align the piece",
+            "tr": "Mobilyayı kurma ve hizalama",
+            "es": "Montar y nivelar el mueble"},
+        "Möbelstück an der Wand sichern": {
+            "en": "Secure the piece to the wall",
+            "tr": "Mobilyayı duvara sabitleme",
+            "es": "Fijar el mueble a la pared"},
+        "Anzeichnen, montieren und einstellen": {
+            "en": "Mark, fit and adjust",
+            "tr": "İşaretleme, montaj ve ayar",
+            "es": "Marcar, montar y ajustar"},
+        "Altes Elektrogerät ausbauen und abgeben": {
+            "en": "Remove old appliance and hand it in",
+            "tr": "Eski cihazı sökme ve teslim etme",
+            "es": "Retirar y entregar el electrodoméstico viejo"},
+        "Steinplatte zu zweit abnehmen": {
+            "en": "Take off the stone worktop with two people",
+            "tr": "Taş tezgâhı iki kişiyle sökme",
+            "es": "Retirar la encimera de piedra entre dos"},
+        "Bild ausrichten, bohren und aufhängen": {
+            "en": "Align, drill and hang the picture",
+            "tr": "Resmi hizalama, delme ve asma",
+            "es": "Alinear, taladrar y colgar el cuadro"},
+        "Schweren Spiegel zu zweit befestigen": {
+            "en": "Fix a heavy mirror with two people",
+            "tr": "Ağır aynayı iki kişiyle sabitleme",
+            "es": "Fijar un espejo pesado entre dos"},
+        "Spiegelschrank aufhängen und ausrichten": {
+            "en": "Hang and align the mirror cabinet",
+            "tr": "Aynalı dolabı asma ve hizalama",
+            "es": "Colgar y nivelar el armario con espejo"},
+        "Pavillon aufbauen und ausrichten": {
+            "en": "Assemble and align the gazebo",
+            "tr": "Çardağı kurma ve hizalama",
+            "es": "Montar y nivelar el cenador"},
+        "Gewächshaus aufbauen und verglasen": {
+            "en": "Assemble and glaze the greenhouse",
+            "tr": "Serayı kurma ve camlama",
+            "es": "Montar y acristalar el invernadero"},
+        "Gartenhaus aufbauen, Tür und Fenster einsetzen": {
+            "en": "Assemble the shed, fit door and window",
+            "tr": "Bahçe evini kurma, kapı ve pencere takma",
+            "es": "Montar la caseta, colocar puerta y ventana"},
+        "Verankerung setzen": {
+            "en": "Set ground anchors",
+            "tr": "Ankraj yapma",
+            "es": "Colocar anclajes"},
+        "Dachpappe oder Schindeln verlegen": {
+            "en": "Lay roofing felt or shingles",
+            "tr": "Çatı örtüsü veya şıngıl döşeme",
+            "es": "Colocar tela asfáltica o tejas asfálticas"},
+        "Alten Waschtisch mit Möbel ausbauen": {
+            "en": "Remove the old washbasin and unit",
+            "tr": "Eski lavabo ve dolabını sökme",
+            "es": "Retirar el lavabo viejo con su mueble"},
+        "Möbel aus dem Bausatz aufbauen": {
+            "en": "Assemble furniture from the kit",
+            "tr": "Demonte mobilyayı kurma",
+            "es": "Montar el mueble en kit"},
+        "Unterschrank und Waschbecken montieren und anschließen": {
+            "en": "Fit and connect vanity unit and basin",
+            "tr": "Lavabo dolabı ve lavaboyu takma ve bağlama",
+            "es": "Montar y conectar mueble y lavabo"},
+        "Schrank aufhängen und ausrichten": {
+            "en": "Hang and align the cabinet",
+            "tr": "Dolabı asma ve hizalama",
+            "es": "Colgar y nivelar el armario"},
+        "Gerät aufstellen, anschließen und Probelauf": {
+            "en": "Set up and connect the appliance, test run",
+            "tr": "Cihazı yerleştirme, bağlama ve deneme",
+            "es": "Colocar y conectar el aparato, prueba"},
+        "Geräte mit Zwischenrahmen stapeln": {
+            "en": "Stack appliances with a stacking kit",
+            "tr": "Cihazları ara çerçeveyle üst üste koyma",
+            "es": "Apilar aparatos con kit de unión"},
+        "Gartenmöbel aufbauen": {
+            "en": "Assemble garden furniture",
+            "tr": "Bahçe mobilyası kurma",
+            "es": "Montar muebles de jardín"},
+        "Grill aufbauen und prüfen": {
+            "en": "Assemble and check the barbecue",
+            "tr": "Mangalı kurma ve kontrol",
+            "es": "Montar y comprobar la barbacoa"},
+        "Trampolin mit Netz aufbauen": {
+            "en": "Assemble the trampoline with net",
+            "tr": "Ağlı trambolin kurma",
+            "es": "Montar la cama elástica con red"},
+        "Spielgerät aufbauen und ausrichten": {
+            "en": "Assemble and align play equipment",
+            "tr": "Oyun aletini kurma ve hizalama",
+            "es": "Montar y nivelar el juego infantil"},
+        "Geprüfte Halterung": {
+            "en": "Tested mounting bracket",
+            "tr": "Test edilmiş askı aparatı",
+            "es": "Soporte certificado"},
+        "Module befestigen, verkabeln und einstecken": {
+            "en": "Fix, wire and plug in the panels",
+            "tr": "Panelleri sabitleme, kablolama ve takma",
+            "es": "Fijar, cablear y enchufar los módulos"},
+        "Elektro-Check durch eine Elektrofachkraft": {
+            "en": "Electrical check by an electrician",
+            "tr": "Elektrikçi tarafından elektrik kontrolü",
+            "es": "Revisión eléctrica por un electricista"},
+        "Vordach aus Glas (VSG), Lieferung": {
+            "en": "Glass canopy (laminated), supply",
+            "tr": "Cam saçak (lamine), temin",
+            "es": "Marquesina de vidrio laminado, suministro"},
+        "Vordach aus Edelstahl mit Glas, Lieferung": {
+            "en": "Stainless steel canopy with glass, supply",
+            "tr": "Camlı paslanmaz çelik saçak, temin",
+            "es": "Marquesina de acero inoxidable con vidrio, suministro"},
+        "Vordach aus Holz, Lieferung": {
+            "en": "Timber canopy, supply",
+            "tr": "Ahşap saçak, temin",
+            "es": "Marquesina de madera, suministro"},
+        "Vordach aus Aluminium, Lieferung": {
+            "en": "Aluminium canopy, supply",
+            "tr": "Alüminyum saçak, temin",
+            "es": "Marquesina de aluminio, suministro"},
+        "Stutzflügel zerlegen, sichern und transportieren": {
+            "en": "Dismantle, secure and transport a baby grand",
+            "tr": "Kısa kuyruklu piyanoyu sökme, sabitleme ve taşıma",
+            "es": "Desmontar, asegurar y transportar un piano de media cola"},
+        "Konzertflügel zerlegen, sichern und transportieren": {
+            "en": "Dismantle, secure and transport a concert grand",
+            "tr": "Konser piyanosunu sökme, sabitleme ve taşıma",
+            "es": "Desmontar, asegurar y transportar un piano de cola"},
+        "Flügel tragen je Stockwerk ohne Lift": {
+            "en": "Carry grand piano per floor without a lift",
+            "tr": "Asansörsüz her kat için kuyruklu piyano taşıma",
+            "es": "Subir el piano de cola por piso sin ascensor"},
+        "Sitzlift mit Fahrschiene, Lieferung": {
+            "en": "Seated stairlift with rail, supply",
+            "tr": "Raylı koltuklu asansör, temin",
+            "es": "Silla salvaescaleras con raíl, suministro"},
+        "Stehlift mit Fahrschiene, Lieferung": {
+            "en": "Standing stairlift with rail, supply",
+            "tr": "Raylı ayakta asansör, temin",
+            "es": "Salvaescaleras de pie con raíl, suministro"},
+        "Plattformlift für Rollstuhl mit Fahrschiene, Lieferung": {
+            "en": "Wheelchair platform lift with rail, supply",
+            "tr": "Raylı tekerlekli sandalye platformu, temin",
+            "es": "Plataforma salvaescaleras con raíl, suministro"},
+        "Schwellenrampe aus Gummi, Lieferung": {
+            "en": "Rubber threshold ramp, supply",
+            "tr": "Kauçuk eşik rampası, temin",
+            "es": "Rampa de goma para umbral, suministro"},
+        "Fenstergriff tauschen und prüfen": {
+            "en": "Replace and check window handle",
+            "tr": "Pencere kolunu değiştirme ve kontrol",
+            "es": "Cambiar y comprobar la manilla"},
+        "Zusatzschloss mit Schließblech": {
+            "en": "Additional lock with strike plate",
+            "tr": "Karşılıklı ek kilit",
+            "es": "Cerradura adicional con cerradero"},
+        "Zusatzschloss an der Tür montieren": {
+            "en": "Fit additional lock to the door",
+            "tr": "Kapıya ek kilit takma",
+            "es": "Montar cerradura adicional en la puerta"},
+        "Panzerriegel mit Schließkästen": {
+            "en": "Security bar with strike boxes",
+            "tr": "Kilit kutulu zırhlı sürgü",
+            "es": "Cerrojo de seguridad con cajas"},
+        "Panzerriegel an der Tür montieren und einstellen": {
+            "en": "Fit and adjust the security bar on the door",
+            "tr": "Zırhlı sürgüyü kapıya takma ve ayarlama",
+            "es": "Montar y ajustar el cerrojo de seguridad"},
+        "Arbeitsplatte Massivholz": {
+            "en": "Solid wood worktop",
+            "tr": "Masif ahşap tezgâh",
+            "es": "Encimera de madera maciza"},
+        "Front nach Maß, Melamin": {
+            "en": "Made-to-measure front, melamine",
+            "tr": "Ölçüye göre kapak, melamin",
+            "es": "Frente a medida, melamina"},
+        "Front nach Maß, Hochglanz-Folie": {
+            "en": "Made-to-measure front, high-gloss foil",
+            "tr": "Ölçüye göre kapak, parlak folyo",
+            "es": "Frente a medida, lámina alto brillo"},
+        "Front nach Maß, Lack matt": {
+            "en": "Made-to-measure front, matt lacquer",
+            "tr": "Ölçüye göre kapak, mat lake",
+            "es": "Frente a medida, lacado mate"},
+        "Front nach Maß, Echtholzfurnier": {
+            "en": "Made-to-measure front, real wood veneer",
+            "tr": "Ölçüye göre kapak, ahşap kaplama",
+            "es": "Frente a medida, chapa de madera"},
+        "Front nach Maß, Massivholz": {
+            "en": "Made-to-measure front, solid wood",
+            "tr": "Ölçüye göre kapak, masif ahşap",
+            "es": "Frente a medida, madera maciza"},
+    },
+    "NOTES": {
+        "Die zusätzliche Versicherung ist noch nicht im Preis. Sie wird nach dem Wert der Stücke gesondert angeboten.": {
+            "en": "The additional insurance is not in the price yet. It is quoted separately by the value of the items.",
+            "tr": "Ek sigorta henüz fiyata dahil değildir. Eşyaların değerine göre ayrıca teklif edilir.",
+            "es": "El seguro adicional aún no está en el precio. Se presupuesta aparte según el valor de las piezas."},
+        "Das Stimmen nach dem Transport ist noch nicht im Preis und wird gesondert angeboten.": {
+            "en": "Tuning after transport is not in the price yet and is quoted separately.",
+            "tr": "Taşıma sonrası akort henüz fiyata dahil değildir ve ayrıca teklif edilir.",
+            "es": "La afinación tras el transporte aún no está en el precio y se presupuesta aparte."},
+        "Kartons und Packmaterial sind noch nicht im Preis und werden nach Stückzahl gesondert angeboten.": {
+            "en": "Boxes and packing material are not in the price yet and are quoted separately by quantity.",
+            "tr": "Koli ve ambalaj malzemesi henüz fiyata dahil değildir ve adede göre ayrıca teklif edilir.",
+            "es": "Las cajas y el material de embalaje aún no están en el precio y se presupuestan aparte por cantidad."},
+        "Sehr schwere Konzertflügel werden oft nach Gewicht angeboten. Hersteller und Modell bitte vorab nennen.": {
+            "en": "Very heavy concert grands are often quoted by weight. Please state the make and model beforehand.",
+            "tr": "Çok ağır konser piyanoları çoğu zaman ağırlığa göre fiyatlanır. Lütfen marka ve modeli önceden bildirin.",
+            "es": "Los pianos de concierto muy pesados suelen presupuestarse por peso. Indique antes la marca y el modelo."},
+        "Anfahrt und Mindesteinsatz werden vor dem Termin vereinbart und gesondert angeboten.": {
+            "en": "Travel and the minimum booking are agreed before the date and quoted separately.",
+            "tr": "Yol ücreti ve asgari süre randevudan önce kararlaştırılır ve ayrıca teklif edilir.",
+            "es": "El desplazamiento y el servicio mínimo se acuerdan antes de la cita y se presupuestan aparte."},
+        "Gearbeitet wird von der Leiter. Gerüst und Hubsteiger sind nicht enthalten.": {
+            "en": "The work is done from a ladder. Scaffolding and a lifting platform are not included.",
+            "tr": "Çalışma merdivenden yapılır. İskele ve sepetli platform dahil değildir.",
+            "es": "Se trabaja desde escalera. El andamio y la plataforma elevadora no están incluidos."},
+        "Die Zeit zählt ab dem Eintreffen an der ersten Adresse. Üblich ist ein Mindesteinsatz von zwei bis drei Stunden.": {
+            "en": "Time counts from arrival at the first address. A minimum of two to three hours is usual.",
+            "tr": "Süre ilk adrese varışla başlar. Genelde asgari iki ila üç saat çalışılır.",
+            "es": "El tiempo cuenta desde la llegada a la primera dirección. Lo habitual es un mínimo de dos a tres horas."},
+        "Server, Netzwerk und Telefonanlage baut die IT-Betreuung des Auftraggebers ab und wieder auf.": {
+            "en": "The client's IT support takes down and sets up servers, network and phone system.",
+            "tr": "Sunucu, ağ ve telefon sistemini müşterinin bilişim desteği söker ve kurar.",
+            "es": "El servicio informático del cliente desmonta y monta servidores, red y centralita."},
+        "Wertsachen, Dokumente und Medikamente packt der Auftraggeber selbst.": {
+            "en": "The client packs valuables, documents and medicines themselves.",
+            "tr": "Değerli eşya, belge ve ilaçları müşteri kendisi paketler.",
+            "es": "El cliente embala los objetos de valor, documentos y medicamentos."},
+        "Der Lift braucht vor dem Haus einen freien, festen Stellplatz. Halteverbotszone und Genehmigungen sind nicht enthalten.": {
+            "en": "The lift needs a clear, firm space in front of the house. No-parking zone and permits are not included.",
+            "tr": "Asansör için evin önünde boş ve sağlam bir yer gerekir. Park yasağı alanı ve izinler dahil değildir.",
+            "es": "El montamuebles necesita un espacio libre y firme ante la casa. La zona reservada y los permisos no están incluidos."},
+        "Ob der Lift den 6. Stock oder höher erreicht, wird vorab geprüft.": {
+            "en": "Whether the lift reaches the 6th floor or higher is checked beforehand.",
+            "tr": "Asansörün 6. kata veya üstüne ulaşıp ulaşmadığı önceden kontrol edilir.",
+            "es": "Se comprueba antes si el montamuebles llega al 6.º piso o más arriba."},
+        "Die Zone ist rechtzeitig vor dem Termin zu beantragen.": {
+            "en": "The zone must be applied for in good time before the date.",
+            "tr": "Alan için tarihten yeterince önce başvurulmalıdır.",
+            "es": "La zona debe solicitarse con antelación suficiente."},
+        "Die Zone ist rechtzeitig zu beantragen, in Wien mindestens zehn Werktage vor dem Termin.": {
+            "en": "The zone must be applied for in good time, in Vienna at least ten working days before the date.",
+            "tr": "Alan için zamanında, Viyana'da tarihten en az on iş günü önce başvurulmalıdır.",
+            "es": "La zona debe solicitarse a tiempo, en Viena al menos diez días laborables antes."},
+        "Ob die Genehmigung so kurzfristig noch möglich ist, entscheidet die Behörde.": {
+            "en": "The authority decides whether a permit is still possible at such short notice.",
+            "tr": "İznin bu kadar kısa sürede mümkün olup olmadığına makam karar verir.",
+            "es": "La autoridad decide si el permiso aún es posible con tan poca antelación."},
+        "Ältere Möbel aus Spanplatten halten nicht immer einen zweiten Aufbau aus. Fehlende Beschläge werden gesondert verrechnet.": {
+            "en": "Older chipboard furniture does not always survive a second assembly. Missing fittings are charged separately.",
+            "tr": "Eski sunta mobilyalar ikinci kurulumu her zaman kaldırmaz. Eksik bağlantı parçaları ayrıca hesaplanır.",
+            "es": "Los muebles viejos de aglomerado no siempre aguantan un segundo montaje. Los herrajes que falten se cobran aparte."},
+        "Wasser wird an den Eckventilen abgesperrt. Den Herd klemmt eine Elektrofachkraft ab; das ist nicht enthalten.": {
+            "en": "Water is shut off at the angle valves. An electrician disconnects the cooker; that is not included.",
+            "tr": "Su ara musluklardan kapatılır. Ocağı elektrikçi ayırır; bu dahil değildir.",
+            "es": "El agua se cierra en las llaves de escuadra. Un electricista desconecta la cocina; no está incluido."},
+        "Verklebte oder verputzte Teile lassen sich nicht immer unbeschädigt ausbauen.": {
+            "en": "Glued or plastered-in parts cannot always be removed undamaged.",
+            "tr": "Yapıştırılmış veya sıvanmış parçalar her zaman hasarsız sökülemez.",
+            "es": "Las piezas pegadas o empotradas no siempre se pueden retirar sin daños."},
+        "Bei schweren Stücken bestimmt die Wand die Befestigung. Maße und Gewicht bitte vorab nennen.": {
+            "en": "For heavy pieces the wall decides the fixing. Please state size and weight beforehand.",
+            "tr": "Ağır parçalarda bağlantıyı duvar belirler. Lütfen ölçü ve ağırlığı önceden bildirin.",
+            "es": "En piezas pesadas la pared determina la fijación. Indique antes medidas y peso."},
+        "Den Stromanschluss für Licht oder Steckdose macht eine Elektrofachkraft; er ist nicht enthalten.": {
+            "en": "An electrician makes the power connection for light or socket; it is not included.",
+            "tr": "Işık veya priz bağlantısını elektrikçi yapar; dahil değildir.",
+            "es": "La conexión eléctrica para luz o enchufe la hace un electricista; no está incluida."},
+        "Aufgebaut wird nach der Anleitung des Herstellers. Fehlende oder beschädigte Teile liefert der Verkäufer nach.": {
+            "en": "Assembly follows the manufacturer's instructions. The seller supplies missing or damaged parts.",
+            "tr": "Kurulum üreticinin kılavuzuna göre yapılır. Eksik veya hasarlı parçaları satıcı gönderir.",
+            "es": "Se monta según las instrucciones del fabricante. El vendedor repone las piezas que falten o estén dañadas."},
+        "Ob das Gartenhaus gemeldet oder genehmigt werden muss, klärt der Auftraggeber vorab mit der Gemeinde.": {
+            "en": "The client checks with the municipality beforehand whether the shed must be notified or approved.",
+            "tr": "Bahçe evinin bildirim veya izne tabi olup olmadığını müşteri önceden belediyeye sorar.",
+            "es": "El cliente consulta antes con el municipio si la caseta debe comunicarse o autorizarse."},
+        "Eine geeignete Steckdose am Aufstellort und ein tragfähiger Untergrund müssen vorhanden sein.": {
+            "en": "A suitable socket on site and a base that can carry the load must be there.",
+            "tr": "Kurulum yerinde uygun bir priz ve taşıyıcı bir zemin bulunmalıdır.",
+            "es": "Debe haber un enchufe adecuado en el lugar y una base resistente."},
+        "Der Betreiber registriert das Balkonkraftwerk selbst im Marktstammdatenregister.": {
+            "en": "The operator registers the unit in the German Marktstammdatenregister themselves.",
+            "tr": "İşletmeci sistemi Marktstammdatenregister'e kendisi kaydeder.",
+            "es": "El titular registra él mismo el equipo en el Marktstammdatenregister."},
+        "Vor der Montage ist die Zustimmung des Vermieters oder der Eigentümergemeinschaft einzuholen.": {
+            "en": "The landlord's or owners' association's consent must be obtained before fitting.",
+            "tr": "Montajdan önce ev sahibinin veya kat malikleri topluluğunun onayı alınmalıdır.",
+            "es": "Antes del montaje hay que obtener el consentimiento del arrendador o de la comunidad."},
+    },
+    "ESTIMATE_STRINGS": {
+        "Die Küche beim Umzug mitnehmen.": {
+            "en": "Take the kitchen along when moving.",
+            "tr": "Taşınırken mutfağı da götürün.",
+            "es": "Llevarse la cocina en la mudanza."},
+        "Platz für den Lkw direkt vor dem Haus.": {
+            "en": "Space for the truck right in front of the house.",
+            "tr": "Evin hemen önünde kamyona yer.",
+            "es": "Sitio para el camión justo ante la casa."},
+        "Den Hausrat vorher einpacken lassen.": {
+            "en": "Have the household goods packed beforehand.",
+            "tr": "Eşyaları önceden paketletin.",
+            "es": "Hacer embalar antes los enseres."},
+        "Große Möbel zerlegen und wieder aufbauen.": {
+            "en": "Take large furniture apart and reassemble it.",
+            "tr": "Büyük mobilyaları sökün ve yeniden kurun.",
+            "es": "Desmontar y volver a montar muebles grandes."},
+        "Alte Büromöbel gleich entsorgen.": {
+            "en": "Dispose of old office furniture at the same time.",
+            "tr": "Eski ofis mobilyalarını hemen atın.",
+            "es": "Desechar a la vez los muebles de oficina viejos."},
+        "Kommt die Küche nicht mit, abbauen und entsorgen.": {
+            "en": "If the kitchen stays behind, take it down and dispose of it.",
+            "tr": "Mutfak gelmiyorsa sökülüp atılır.",
+            "es": "Si la cocina no se lleva, desmontarla y desecharla."},
+        "Der Lift braucht einen freien Platz vor dem Haus.": {
+            "en": "The lift needs a clear space in front of the house.",
+            "tr": "Asansör için evin önünde boş yer gerekir.",
+            "es": "El montamuebles necesita un espacio libre ante la casa."},
+        "Die Küche gleich mit ab- und aufbauen.": {
+            "en": "Take down and rebuild the kitchen at the same time.",
+            "tr": "Mutfağı da aynı anda söküp kurun.",
+            "es": "Desmontar y montar también la cocina."},
+        "Fliegengitter beim selben Termin montieren.": {
+            "en": "Fit insect screens at the same visit.",
+            "tr": "Sineklikleri aynı randevuda taktırın.",
+            "es": "Montar mosquiteras en la misma visita."},
+        "Die neue Küche gleich montieren.": {
+            "en": "Fit the new kitchen straight away.",
+            "tr": "Yeni mutfağı hemen kurun.",
+            "es": "Montar enseguida la cocina nueva."},
+        "Regale beim selben Termin montieren.": {
+            "en": "Fit shelves at the same visit.",
+            "tr": "Rafları aynı randevuda taktırın.",
+            "es": "Montar estanterías en la misma visita."},
+        "Vorhangstangen beim selben Termin.": {
+            "en": "Curtain rods at the same visit.",
+            "tr": "Perde kornişleri aynı randevuda.",
+            "es": "Barras de cortina en la misma visita."},
+        "Gartenmöbel und Grill gleich mit aufbauen.": {
+            "en": "Assemble garden furniture and barbecue at the same time.",
+            "tr": "Bahçe mobilyası ve mangalı da kurdurun.",
+            "es": "Montar también los muebles de jardín y la barbacoa."},
+        "Spiegel und Bilder gleich aufhängen.": {
+            "en": "Hang mirrors and pictures at the same time.",
+            "tr": "Ayna ve resimleri de astırın.",
+            "es": "Colgar a la vez espejos y cuadros."},
+        "Ist die Tür zugefallen oder abgesperrt?": {
+            "en": "Has the door fallen shut or is it locked?",
+            "tr": "Kapı çekilip mi kapandı, yoksa kilitli mi?",
+            "es": "¿La puerta se ha cerrado de golpe o está con llave?"},
+        "Das Türschloss von außen": {
+            "en": "The door lock from outside",
+            "tr": "Kapı kilidi, dışarıdan",
+            "es": "La cerradura desde fuera"},
+        "Wie weit ist es über die ersten 30 km hinaus (km)?": {
+            "en": "How far is it beyond the first 30 km (km)?",
+            "tr": "İlk 30 km'den sonra ne kadar yol var (km)?",
+            "es": "¿Cuántos km hay más allá de los primeros 30?"},
+        "In welchem Stock sind die Räume?": {
+            "en": "On which floor are the rooms?",
+            "tr": "Odalar hangi katta?",
+            "es": "¿En qué piso están las habitaciones?"},
+        "Wie viele Stunden ungefähr?": {
+            "en": "About how many hours?",
+            "tr": "Yaklaşık kaç saat?",
+            "es": "¿Cuántas horas aproximadamente?"},
+        "Ist die Stelle höher als 3 Meter?": {
+            "en": "Is the spot higher than 3 metres?",
+            "tr": "Yer 3 metreden yüksek mi?",
+            "es": "¿Está a más de 3 metros de altura?"},
+        "Die Stelle, an der gearbeitet wird": {
+            "en": "The spot where the work is done",
+            "tr": "Çalışılacak yer",
+            "es": "El lugar donde se trabaja"},
+        "Wie viele Meter Küche sind es?": {
+            "en": "How many metres of kitchen?",
+            "tr": "Mutfak kaç metre?",
+            "es": "¿Cuántos metros de cocina son?"},
+        "Wie kommen die Schränke?": {
+            "en": "How do the cabinets arrive?",
+            "tr": "Dolaplar nasıl geliyor?",
+            "es": "¿Cómo llegan los armarios?"},
+        "Wie viele Fenster oder Türen?": {
+            "en": "How many windows or doors?",
+            "tr": "Kaç pencere veya kapı?",
+            "es": "¿Cuántas ventanas o puertas?"},
+        "Welche Art von Gitter?": {
+            "en": "What kind of screen?",
+            "tr": "Hangi tür sineklik?",
+            "es": "¿Qué tipo de mosquitera?"},
+        "Soll das Gitter mitgebracht werden?": {
+            "en": "Should the screen be supplied?",
+            "tr": "Sineklik getirilsin mi?",
+            "es": "¿Hay que traer la mosquitera?"},
+        "Kommt auch ein neuer Türrahmen?": {
+            "en": "Is there a new door frame too?",
+            "tr": "Yeni kapı kasası da var mı?",
+            "es": "¿También hay marco nuevo?"},
+        "Hat die Markise einen Motor?": {
+            "en": "Does the awning have a motor?",
+            "tr": "Tentenin motoru var mı?",
+            "es": "¿El toldo tiene motor?"},
+        "Wie viele Möbelstücke?": {
+            "en": "How many pieces of furniture?",
+            "tr": "Kaç parça mobilya?",
+            "es": "¿Cuántos muebles?"},
+        "Wie groß sind sie?": {
+            "en": "How big are they?",
+            "tr": "Ne kadar büyükler?",
+            "es": "¿De qué tamaño son?"},
+        "Den Karton mit dem Namen des Produkts": {
+            "en": "The box with the product name",
+            "tr": "Ürün adının yazdığı kutu",
+            "es": "La caja con el nombre del producto"},
+        "Wie viele Regale oder Schränke?": {
+            "en": "How many shelves or cabinets?",
+            "tr": "Kaç raf veya dolap?",
+            "es": "¿Cuántas estanterías o armarios?"},
+        "Was kommt hinein?": {
+            "en": "What goes in them?",
+            "tr": "İçine ne konacak?",
+            "es": "¿Qué se va a guardar?"},
+        "Die Stelle, an der montiert wird": {
+            "en": "The spot where it will be fitted",
+            "tr": "Montaj yapılacak yer",
+            "es": "El lugar del montaje"},
+        "Wie viele Rollläden?": {
+            "en": "How many shutters?",
+            "tr": "Kaç panjur?",
+            "es": "¿Cuántas persianas?"},
+        "Wie viele Zylinder sollen getauscht werden?": {
+            "en": "How many cylinders need replacing?",
+            "tr": "Kaç silindir değişecek?",
+            "es": "¿Cuántos bombines hay que cambiar?"},
+        "Welchen Zylinder brauchen Sie?": {
+            "en": "Which cylinder do you need?",
+            "tr": "Hangi silindir gerekiyor?",
+            "es": "¿Qué bombín necesita?"},
+        "Das Schloss von beiden Seiten": {
+            "en": "The lock from both sides",
+            "tr": "Kilit, iki taraftan",
+            "es": "La cerradura por ambos lados"},
+        "Welche Halterung ist es?": {
+            "en": "Which bracket is it?",
+            "tr": "Hangi askı aparatı?",
+            "es": "¿Qué soporte es?"},
+        "Wohin mit den Kabeln?": {
+            "en": "Where should the cables go?",
+            "tr": "Kablolar nereye?",
+            "es": "¿Por dónde van los cables?"},
+        "Wie viele Personen sollen kommen?": {
+            "en": "How many people should come?",
+            "tr": "Kaç kişi gelsin?",
+            "es": "¿Cuántas personas deben venir?"},
+        "An welchem Tag?": {
+            "en": "On which day?",
+            "tr": "Hangi gün?",
+            "es": "¿Qué día?"},
+        "Treppenhaus und Hauseingang": {
+            "en": "Stairwell and house entrance",
+            "tr": "Merdiven boşluğu ve bina girişi",
+            "es": "Escalera y portal"},
+        "Wie viele Stücke sollen transportiert werden?": {
+            "en": "How many pieces are to be transported?",
+            "tr": "Kaç parça taşınacak?",
+            "es": "¿Cuántas piezas hay que transportar?"},
+        "Was soll transportiert werden?": {
+            "en": "What is to be transported?",
+            "tr": "Ne taşınsın?",
+            "es": "¿Qué hay que transportar?"},
+        "Die Möbelstücke, um die es geht": {
+            "en": "The pieces of furniture in question",
+            "tr": "Söz konusu mobilyalar",
+            "es": "Los muebles en cuestión"},
+        "Wie viele Arbeitsplätze ziehen um?": {
+            "en": "How many workplaces are moving?",
+            "tr": "Kaç çalışma yeri taşınıyor?",
+            "es": "¿Cuántos puestos se trasladan?"},
+        "Was kommt alles mit?": {
+            "en": "What is coming along?",
+            "tr": "Neler taşınacak?",
+            "es": "¿Qué se lleva todo?"},
+        "In welchem Stock liegt das Büro?": {
+            "en": "On which floor is the office?",
+            "tr": "Ofis hangi katta?",
+            "es": "¿En qué piso está la oficina?"},
+        "Wie viele Elektrogeräte gehören dazu?": {
+            "en": "How many appliances belong to it?",
+            "tr": "Kaç elektrikli cihaz var?",
+            "es": "¿Cuántos electrodomésticos incluye?"},
+        "Haben Sie schon Kartons?": {
+            "en": "Do you already have boxes?",
+            "tr": "Koliniz var mı?",
+            "es": "¿Ya tiene cajas?"},
+        "Soll auch ausgepackt werden?": {
+            "en": "Should we unpack too?",
+            "tr": "Koliler de açılsın mı?",
+            "es": "¿También hay que desembalar?"},
+        "Wie viele Stunden brauchen Sie den Lift?": {
+            "en": "How many hours do you need the lift?",
+            "tr": "Asansör kaç saat gerekli?",
+            "es": "¿Cuántas horas necesita el montamuebles?"},
+        "In welches Stockwerk?": {
+            "en": "To which floor?",
+            "tr": "Hangi kata?",
+            "es": "¿A qué piso?"},
+        "Wird der Lift auch an der zweiten Adresse gebraucht?": {
+            "en": "Is the lift needed at the second address too?",
+            "tr": "Asansör ikinci adreste de gerekli mi?",
+            "es": "¿Se necesita también en la segunda dirección?"},
+        "Die Hauswand mit dem Fenster oder Balkon": {
+            "en": "The house wall with the window or balcony",
+            "tr": "Pencere veya balkonun olduğu cephe",
+            "es": "La fachada con la ventana o el balcón"},
+        "Den Platz vor dem Haus": {
+            "en": "The space in front of the house",
+            "tr": "Evin önündeki alan",
+            "es": "El espacio ante la casa"},
+        "An wie vielen Adressen?": {
+            "en": "At how many addresses?",
+            "tr": "Kaç adreste?",
+            "es": "¿En cuántas direcciones?"},
+        "Ist der Termin in weniger als zwei Wochen?": {
+            "en": "Is the date in less than two weeks?",
+            "tr": "Tarih iki haftadan yakın mı?",
+            "es": "¿La fecha es en menos de dos semanas?"},
+        "Die Straße vor dem Haus": {
+            "en": "The street in front of the house",
+            "tr": "Evin önündeki sokak",
+            "es": "La calle ante la casa"},
+        "Abbauen, aufbauen oder beides?": {
+            "en": "Take down, rebuild or both?",
+            "tr": "Sökme, kurma veya ikisi?",
+            "es": "¿Desmontar, montar o ambas cosas?"},
+        "Soll der Sonnenschutz mitgebracht werden?": {
+            "en": "Should the blind be supplied?",
+            "tr": "Güneşlik getirilsin mi?",
+            "es": "¿Hay que traer la protección solar?"},
+        "Ja, schrauben ist in Ordnung": {
+            "en": "Yes, screws are fine",
+            "tr": "Evet, vidalanabilir",
+            "es": "Sí, se puede atornillar"},
+        "Was soll mit der Küche passieren?": {
+            "en": "What should happen to the kitchen?",
+            "tr": "Mutfağa ne yapılsın?",
+            "es": "¿Qué hay que hacer con la cocina?"},
+        "Wie viele alte Elektrogeräte sollen mit?": {
+            "en": "How many old appliances should be taken?",
+            "tr": "Kaç eski cihaz alınsın?",
+            "es": "¿Cuántos electrodomésticos viejos hay que llevarse?"},
+        "Wie viele Stücke sollen aufgehängt werden?": {
+            "en": "How many pieces are to be hung?",
+            "tr": "Kaç parça asılacak?",
+            "es": "¿Cuántas piezas hay que colgar?"},
+        "Was soll aufgehängt werden?": {
+            "en": "What is to be hung?",
+            "tr": "Ne asılsın?",
+            "es": "¿Qué hay que colgar?"},
+        "Die Wand und die Stücke": {
+            "en": "The wall and the pieces",
+            "tr": "Duvar ve parçalar",
+            "es": "La pared y las piezas"},
+        "Ist es größer als 6 m²?": {
+            "en": "Is it larger than 6 m²?",
+            "tr": "6 m²'den büyük mü?",
+            "es": "¿Mide más de 6 m²?"},
+        "Soll es im Boden verankert werden?": {
+            "en": "Should it be anchored to the ground?",
+            "tr": "Zemine sabitlensin mi?",
+            "es": "¿Hay que anclarlo al suelo?"},
+        "Den Platz im Garten": {
+            "en": "The place in the garden",
+            "tr": "Bahçedeki yer",
+            "es": "El lugar en el jardín"},
+        "Sind die Möbel schon zusammengebaut?": {
+            "en": "Is the furniture already assembled?",
+            "tr": "Mobilyalar kurulu mu?",
+            "es": "¿Los muebles ya están montados?"},
+        "Wie viele weitere Schränke?": {
+            "en": "How many more cabinets?",
+            "tr": "Kaç dolap daha?",
+            "es": "¿Cuántos armarios más?"},
+        "Muss ein alter Waschtisch weg?": {
+            "en": "Does an old washbasin have to go?",
+            "tr": "Eski lavabo sökülecek mi?",
+            "es": "¿Hay que retirar un lavabo viejo?"},
+        "Die Anschlüsse unter dem Waschbecken": {
+            "en": "The connections under the basin",
+            "tr": "Lavabo altındaki bağlantılar",
+            "es": "Las conexiones bajo el lavabo"},
+        "Soll das alte Gerät mitgenommen werden?": {
+            "en": "Should the old appliance be taken away?",
+            "tr": "Eski cihaz alınsın mı?",
+            "es": "¿Hay que llevarse el aparato viejo?"},
+        "Den Platz und die Anschlüsse": {
+            "en": "The place and the connections",
+            "tr": "Yer ve bağlantılar",
+            "es": "El sitio y las conexiones"},
+        "Wie viele Stücke?": {
+            "en": "How many pieces?",
+            "tr": "Kaç parça?",
+            "es": "¿Cuántas piezas?"},
+        "Wo soll die Anlage hin?": {
+            "en": "Where should the unit go?",
+            "tr": "Sistem nereye konsun?",
+            "es": "¿Dónde va la instalación?"},
+        "Soll die Halterung mitgebracht werden?": {
+            "en": "Should the bracket be supplied?",
+            "tr": "Askı aparatı getirilsin mi?",
+            "es": "¿Hay que traer el soporte?"},
+        "Den Platz für die Module": {
+            "en": "The place for the panels",
+            "tr": "Panellerin yeri",
+            "es": "El lugar para los módulos"},
+        "Die Steckdose": {
+            "en": "The socket",
+            "tr": "Priz",
+            "es": "El enchufe"},
+        "Die zusätzliche Versicherung ist noch nicht im Preis.": {
+            "en": "The additional insurance is not in the price yet.",
+            "tr": "Ek sigorta henüz fiyata dahil değildir.",
+            "es": "El seguro adicional aún no está en el precio."},
+        "Das Stimmen ist noch nicht im Preis.": {
+            "en": "Tuning is not in the price yet.",
+            "tr": "Akort henüz fiyata dahil değildir.",
+            "es": "La afinación aún no está en el precio."},
+        "Kartons und Packmaterial sind noch nicht im Preis.": {
+            "en": "Boxes and packing material are not in the price yet.",
+            "tr": "Koli ve ambalaj henüz fiyata dahil değildir.",
+            "es": "Las cajas y el embalaje aún no están en el precio."},
+        "Die Anfahrt ist nicht im Preis und wird vorher vereinbart.": {
+            "en": "Travel is not in the price and is agreed beforehand.",
+            "tr": "Yol ücreti fiyata dahil değildir ve önceden kararlaştırılır.",
+            "es": "El desplazamiento no está en el precio y se acuerda antes."},
+        "Gerüst und Hubsteiger sind nicht im Preis.": {
+            "en": "Scaffolding and lifting platform are not in the price.",
+            "tr": "İskele ve sepetli platform fiyata dahil değildir.",
+            "es": "El andamio y la plataforma elevadora no están en el precio."},
+        "Bezahlt wird die Zeit vor Ort, mindestens zwei bis drei Stunden.": {
+            "en": "You pay for the time on site, at least two to three hours.",
+            "tr": "Yerinde geçen süre ödenir, en az iki ila üç saat.",
+            "es": "Se paga el tiempo en el lugar, mínimo de dos a tres horas."},
+        "Um Server und Netzwerk kümmert sich Ihre IT-Betreuung.": {
+            "en": "Your IT support takes care of servers and network.",
+            "tr": "Sunucu ve ağ ile bilişim desteğiniz ilgilenir.",
+            "es": "De los servidores y la red se ocupa su servicio informático."},
+        "Bitte Wertsachen, Dokumente und Medikamente selbst einpacken.": {
+            "en": "Please pack valuables, documents and medicines yourself.",
+            "tr": "Lütfen değerli eşya, belge ve ilaçları kendiniz paketleyin.",
+            "es": "Embale usted mismo los objetos de valor, documentos y medicamentos."},
+        "Ein freier Platz vor dem Haus ist nötig; das Halteverbot ist nicht im Preis.": {
+            "en": "A clear space in front of the house is needed; the no-parking zone is not in the price.",
+            "tr": "Evin önünde boş yer gerekir; park yasağı alanı fiyata dahil değildir.",
+            "es": "Hace falta un espacio libre ante la casa; la zona reservada no está en el precio."},
+        "Bitte früh bestellen: Die Behörde braucht Vorlauf.": {
+            "en": "Please order early: the authority needs lead time.",
+            "tr": "Lütfen erken sipariş verin: makamın zamana ihtiyacı var.",
+            "es": "Pida con antelación: la autoridad necesita tiempo."},
+        "Das Abklemmen des Herds ist nicht im Preis.": {
+            "en": "Disconnecting the cooker is not in the price.",
+            "tr": "Ocağın bağlantısını ayırma fiyata dahil değildir.",
+            "es": "Desconectar la cocina no está en el precio."},
+        "Der Stromanschluss ist nicht im Preis.": {
+            "en": "The power connection is not in the price.",
+            "tr": "Elektrik bağlantısı fiyata dahil değildir.",
+            "es": "La conexión eléctrica no está en el precio."},
+        "Bitte vorher bei der Gemeinde fragen, ob eine Meldung nötig ist.": {
+            "en": "Please ask the municipality beforehand whether a notification is needed.",
+            "tr": "Lütfen bildirimin gerekli olup olmadığını önceden belediyeye sorun.",
+            "es": "Pregunte antes en el municipio si hace falta una comunicación."},
+        "Sie melden die Anlage selbst im Marktstammdatenregister an.": {
+            "en": "You register the unit in the Marktstammdatenregister yourself.",
+            "tr": "Sistemi Marktstammdatenregister'e kendiniz kaydedersiniz.",
+            "es": "Usted mismo registra el equipo en el Marktstammdatenregister."},
+        "Bitte vorher die Zustimmung von Vermieter oder Eigentümergemeinschaft einholen.": {
+            "en": "Please get the consent of the landlord or owners' association beforehand.",
+            "tr": "Lütfen önceden ev sahibinin veya kat malikleri topluluğunun onayını alın.",
+            "es": "Obtenga antes el consentimiento del arrendador o de la comunidad."},
+    },
+}
+for _name, _rows in _AUDIT_MONTAGE.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Montage audit row duplicates an existing row"
+    _table.update(_rows)
+# ── end Montage audit ──
 
 
 

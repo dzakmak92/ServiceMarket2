@@ -31,7 +31,9 @@ import de_fit  # noqa: E402
 # Garten audit: daibau's Austrian fence and felling prices sit far below the
 # German ones, so Austria works with fewer hours (bands checked in
 # tests/test_garten_catalogue.py).
-AT_FITTED = {"garten.zaun": 0.55, "garten.baumfaellung": 0.75}
+# Montage audit: herold.at's Austrian piano prices (120-180 EUR) sit below the
+# German ones as well.
+AT_FITTED = {"garten.zaun": 0.55, "garten.baumfaellung": 0.75, "umzug.klavier": 0.42}
 
 P05_FACTORS = {r["job"]: r["hours_factor"] for r in de_fit.FITS if r.get("hours_factor")}
 

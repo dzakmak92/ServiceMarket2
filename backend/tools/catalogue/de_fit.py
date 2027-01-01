@@ -159,7 +159,10 @@ FITS = [
     # the job sat at 46.28. The band was already the page's 40-80.
     {"job": "umzug.wohnung", "finding": "service-17",
      "ops": ("tragen", "transport"),
-     "hours_factor": {"DE": 1.21},
+     # Montage audit: one set of hours put a 3-room move (30 m³) at 1,370 EUR
+     # in Austria against regionalsuche's 800-1,100; 0.72 puts 24, 30 and
+     # 40 m³ at about 870, 1,060 and 1,390 (600-900, 800-1,100, 1,200-1,800).
+     "hours_factor": {"DE": 1.21, "AT": 0.72},
      "source_mid": {"DE": 55.0}},
     # meister-job Fensterreinigung (Stand 2.9.2026): "Standardfenster,
     # 1-flügelig 2,50 € – 6,00 €" beidseitig inkl. Rahmen, the unit of this

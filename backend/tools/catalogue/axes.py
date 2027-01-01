@@ -348,7 +348,7 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     # at two addresses, so the form asks the floor of each (svc-06) and the
     # one shared access question would ask it a third time.
     "umzug.wohnung":               ("none", "none"),
-    "umzug.entruempelung":         ("fuellgrad", "gebaeude"),
+    "umzug.entruempelung":         ("fuellgrad", "none"),   # asks the floor itself
 
     # ── Reinigung: three of the nine are not a dwelling ──
     "reinigung.tiefgarage":        ("verschmutzung", "grundstueck"),
@@ -484,6 +484,10 @@ FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_bau.AXES)
 import audit_holz as _audit_holz  # noqa: E402
 JOB_AXES.update(_audit_holz.AXES)
 FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_holz.AXES)
+# Montage audit: the same for Montage and Umzug.
+import audit_montage as _audit_montage  # noqa: E402
+JOB_AXES.update(_audit_montage.AXES)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_montage.AXES)
 # `fenster_gold.AXES` holds the same for the jobs that are added later.
 JOB_AXES["fenster.rolladen"] = ("umfeld", "hoehe")
 JOB_AXES.update({k: ("gebaeude", "none") for k in ("haustuer.tausch", "garagentor.tausch")})
