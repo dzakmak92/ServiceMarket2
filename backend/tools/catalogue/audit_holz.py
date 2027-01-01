@@ -29,6 +29,10 @@ TRADES = {"fenster": ("Fenster & Türen", "Türen- & Fensterbau"),
           "kueche": ("Küche", "Küchenbau"),
           "polster": ("Polsterarbeiten", "Polsterei")}
 
+TO_MONTAGE = {f"kueche.{k}" for k in (
+    "geraet_tauschen", "uebersiedeln", "rueckwand", "spuele_tauschen", "reparatur",
+    "arbeitsplatte_stein", "planung")}
+
 
 def _job(family, key, label, unit, **kw):
     kw.setdefault("messy", False)
@@ -39,7 +43,14 @@ def _job(family, key, label, unit, **kw):
         kw.setdefault("band_basis", "total")
     at, de = kw.pop("at", None), kw.pop("de", None)
     group, seg = TRADES[family]
-    return J(key=f"{family}.{key}", trade="fenster" if family == "glaser" else family,
+    trade = "fenster" if family == "glaser" else family
+    # The Küche trade is not offered and each trade sees only its own jobs, so
+    # the owner moved its jobs to Montage, which fits kitchens. The keys stay:
+    # an estimate that cites one still finds it. `kueche.auffrischen` is the
+    # exception: Montage sells its two halves as jobs of their own.
+    if f"{family}.{key}" in TO_MONTAGE:
+        trade, group = "montage", "Montage & Allround"
+    return J(key=f"{family}.{key}", trade=trade,
              group=group, segment=kw.pop("segment", seg),
              label_de=label, unit=unit, market_band_at=at, market_band_de=de,
              offer_without_band=[c for c, b in (("AT", at), ("DE", de)) if b is None], **kw)
@@ -464,8 +475,8 @@ FENSTERBANK = _job(
 
 # ══ Küche ════════════════════════════════════════════════════════════════
 
-# leospardo (net): Geschirrspüler 80-150, Dunstabzug 80-200 €. 38 + 79 + 10 =
-# about 127 €.
+# leospardo (net): Geschirrspüler 80-150, Dunstabzug 80-200 €. At Montage's
+# rate 31 + 64 + 10 = about 105 €.
 GERAET = _job(
     "kueche", "geraet_tauschen", "Einbaugerät in der Küche tauschen", "Stk",
     setup_hours=(0.5, 0.8), typical_size=(1, 3), de=(80, 150),
@@ -559,7 +570,7 @@ RUECKWAND = _job(
 )
 
 # leospardo: Spülenanschluss 150-300 € net, material included; toom: 190 €
-# gross for the swap. 38 + 111 + 25 = about 175 €.
+# gross for the swap. At Montage's rate 31 + 100 + 25 = about 156 €.
 SPUELE = _job(
     "kueche", "spuele_tauschen", "Spüle und Küchenarmatur tauschen", "Stk",
     setup_hours=(0.5, 0.8), de=(150, 300),
@@ -583,7 +594,7 @@ SPUELE = _job(
     operations=[
         Op("ausbau", "Alte Spüle und Armatur ausbauen", "Stk", (0.3, 0.5)),
         Op("einbau", "Spüle einsetzen, Armatur und Siphon anschließen, prüfen", "Stk",
-           (1.2, 1.8), material_per_unit=(15, 35)),
+           (1.4, 2.0), material_per_unit=(15, 35)),
         Op("nur_armatur", "Armatur tauschen und prüfen", "Stk", (0.5, 0.8),
            material_per_unit=(3, 8)),
         _mat("spuele", "Einbauspüle mit Ablauf", "Stk", (90, 250)),

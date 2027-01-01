@@ -20,17 +20,17 @@ cannot back.
 ### The catalogue
 
 `backend/data/estimation_catalogue.json` holds **526 job types across 25
-trades**, priced for **two countries (AT and DE)**. A business can open 453 of
-them in 19 trades (414 in Austria, 440 in Germany); six trades are not on the
-picker yet (`OFFERED_TRADES`), so public copy counts only the 453.
+trades**, priced for **two countries (AT and DE)**. A business can open 460 of
+them in 19 trades (421 in Austria, 447 in Germany); six trades are not on the
+picker yet (`OFFERED_TRADES`), so public copy counts only the 460.
 
 | trade | jobs | trade | jobs | trade | jobs |
 |---|---|---|---|---|---|
 | Sanitär | 55 | Fenster | 22 | Rauchfangkehrer | 12 |
-| Garten | 54 | Boden | 21 | Küche | 10 |
+| Garten | 54 | Boden | 21 | Küche | 3 |
 | Elektrik | 45 | Fliesen | 18 | Gutachter | 10 |
 | Maler | 34 | Kfz | 17 | Photovoltaik | 9 |
-| Montage | 31 | Trockenbau | 14 | Gerüst | 8 |
+| Montage | 38 | Trockenbau | 14 | Gerüst | 8 |
 | Heizung | 31 | Metallbau | 13 | Fahrrad | 8 |
 | Maurer | 23 | Tischler | 13 | Polster | 7 |
 | Dach | 23 | Umzug | 13 |  |  |
@@ -176,8 +176,8 @@ Sanieren und beschichten 2, Fassade streichen und dämmen 5.
 
 **The number that lands.** A counter rolls up beside it:
 
-> **453 Leistungen. 19 Gewerke. Österreich und Deutschland.**
-> *453 job types. 19 trades. Austria and Germany.*
+> **460 Leistungen. 19 Gewerke. Österreich und Deutschland.**
+> *460 job types. 19 trades. Austria and Germany.*
 
 **The motion.** The wedge count is read from the catalogue at build time, so
 the figures on the homepage cannot drift from the catalogue the app ships.
@@ -214,9 +214,9 @@ sits under the title holding both fields, empty:
 card slides up — `Rohrbruch orten und reparieren`, unit `psch` — and instead
 of a price it shows the red `Besichtigung` flag:
 
-> **140 von 453 Leistungen schätzt die App nicht aus der Ferne. Ein Rohrbruch
+> **142 von 460 Leistungen schätzt die App nicht aus der Ferne. Ein Rohrbruch
 > wird besichtigt, nicht geraten.**
-> *140 of the 453 are not estimated remotely. A burst pipe gets a site visit,
+> *142 of the 460 are not estimated remotely. A burst pipe gets a site visit,
 > not a guess.*
 
 ---

@@ -759,7 +759,7 @@ for _k, _rows in {
     "kueche.auffrischen": [
         _x("kueche.rueckwand", "Eine neue Rückwand gleich mit montieren.")],
     "kueche.reparatur": [
-        _x("kueche.auffrischen", "Sind die Fronten verschlissen, neue montieren.")],
+        _x("montage.kuechenfronten_tauschen", "Sind die Fronten verschlissen, neue montieren.")],
     "polster.stuhl": [
         _x("polster.sessel", "Den Sessel im selben Stoff beziehen.")],
     "polster.sessel": [

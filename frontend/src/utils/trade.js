@@ -22,7 +22,7 @@ export const PRO_TRADES = [
   { cat: 'plumbing', key: 'sanitaer', n: 45 },
   { cat: 'gardening', key: 'garten', n: 46 },
   { cat: 'home_cleaning', key: 'reinigung', n: 19 },
-  { cat: 'handyman', key: 'montage', n: 27 },
+  { cat: 'handyman', key: 'montage', n: 34 },
   { cat: 'flooring', key: 'boden', n: 18 },
   { cat: 'windows', key: 'fenster', n: 22 },
   { cat: 'roofing', key: 'dach', n: 23 },
