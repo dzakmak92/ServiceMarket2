@@ -424,8 +424,9 @@ async def _own_vat(pro_id: str) -> dict[str, Any]:
 def _job_vat(own: dict[str, Any], result: dict) -> dict[str, Any]:
     """The business's VAT, corrected for a job that is taxed differently.
 
-    Only one case today: a German PV installation at 0 % (§ 12 Abs. 3 UStG),
-    which the estimator marks as `vat_treatment = "zero"`. A Kleinunternehmer
+    Two cases: a German PV installation at 0 % (§ 12 Abs. 3 UStG), which the
+    estimator marks as `vat_treatment = "zero"`, and an Austrian bicycle
+    repair at 10 % ("reduced"). A Kleinunternehmer
     charges nothing anyway and keeps its own label. The catalogue-wide figure
     in `/catalogue` stays the business's standard rate; this one is per
     estimate, so the card can show the price the customer will pay.
@@ -433,6 +434,11 @@ def _job_vat(own: dict[str, Any], result: dict) -> dict[str, Any]:
     if (result.get("vat_treatment") == "zero" and own.get("treatment") == "standard"
             and own.get("country") == "DE"):
         return {**own, "rate": 0.0, "treatment": "zero", "basis": "§ 12 Abs. 3 UStG"}
+    # Service audit: an Austrian bicycle repair at 10 %.
+    if (result.get("vat_treatment") == "reduced" and own.get("treatment") == "standard"
+            and own.get("country") == "AT"):
+        return {**own, "rate": tax_rules.vat_rate("reduced", "AT"), "treatment": "reduced",
+                "basis": "§ 10 Abs. 2 Z 10 UStG"}
     return own
 
 
@@ -482,13 +488,14 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
         result["calibration_note"] = calib.explain(cal)
     own = await _own_vat(pro_id)
     result["vat"] = _job_vat(own, result)
-    if result.get("vat_treatment") == "zero" and own.get("country") != "DE":
+    special = result.get("vat_treatment")
+    if special and own.get("country") != {"zero": "DE", "reduced": "AT"}.get(special):
         # The German zero rate is for a German invoice. A business invoicing
         # from Austria that prices a job at German rates keeps its own
         # treatment; the quote resolves it against the customer.
         result["vat_treatment"] = None
         for ln in result.get("lines") or []:
-            if ln.get("tax_treatment") == "zero":
+            if ln.get("tax_treatment") == special:
                 ln.pop("tax_treatment")
 
     # How it adds up, and what the other options would cost. Computed by

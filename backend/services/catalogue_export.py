@@ -84,6 +84,8 @@ def _vat(job: dict, country: str) -> dict:
     if country == "DE" and job.get("vat_treatment_de") == "pv_zero":
         return {"rate": 0.0, "basis": "§ 12 Abs. 3 UStG",
                 "up_to_qty": estimator.PV_ZERO_MAX_KWP, "unit": job["unit"]}
+    if country == "AT" and job.get("vat_treatment_at") == "bike_repair":
+        return {"rate": tax_rules.vat_rate("reduced", "AT"), "basis": "§ 10 Abs. 2 Z 10 UStG"}
     return {"rate": tax_rules.vat_rate("standard", country), "basis": "standard"}
 
 

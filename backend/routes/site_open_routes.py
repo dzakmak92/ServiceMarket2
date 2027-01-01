@@ -395,6 +395,8 @@ async def _price(ctx: _Ctx, job: dict, answers: dict, lang: str) -> dict:
     rng = cp.gross_range(result.get("total_net"), vat.get("rate") or 0)
     if not cp.plausible(rng):
         return {"result": result, "range": None, "vat": vat, "includes": [], "implausible": True}
+    if cp.after_visit(job, answers):
+        return {"result": result, "range": None, "vat": vat, "includes": []}
     shown = catalogue_ui.localise_estimate(result, lang)
     return {"result": result, "range": rng, "vat": vat, "includes": cp.includes(shown.get("lines"))}
 

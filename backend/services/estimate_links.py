@@ -77,9 +77,12 @@ def note_targets(notes: list[dict], country: str, lang: str = "de") -> list[dict
 
 def gross_of(result: dict) -> float:
     """The estimate's printed net with the VAT the job carries in its
-    country (0 % for a German PV system up to 30 kWp)."""
+    country (0 % for a German PV system up to 30 kWp, 10 % for an Austrian
+    bicycle repair)."""
     country = result.get("country") or "AT"
-    rate = 0.0 if result.get("vat_treatment") == "zero" else tax_rules.vat_rate("standard", country)
+    special = result.get("vat_treatment")
+    rate = (0.0 if special == "zero" else
+            tax_rules.vat_rate("reduced" if special == "reduced" else "standard", country))
     return round(float(result.get("lines_net") or 0) * (1 + rate / 100.0), 2)
 
 

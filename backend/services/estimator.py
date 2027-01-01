@@ -1726,6 +1726,19 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
                 ln["tax_treatment"] = "zero"
         else:
             vat_note = "pv_ust_pruefen"
+    # Service audit: Austria taxes the repair of a bicycle at 10 % (§ 10 Abs.
+    # 2 Z 10 UStG). The BMF's FAQ sets the limit: the material has to stay
+    # under half of what the repair costs; above it the sale of the parts
+    # leads and the standard rate stands.
+    if country == "AT" and job.get("vat_treatment_at") == "bike_repair":
+        parts = sum(printed_cents(ln) for ln in lines if ln.get("kind") == "material")
+        if parts * 2 < sum(printed_cents(ln) for ln in lines):
+            vat_treatment = "reduced"
+            vat_note = "fahrrad_ust"
+            for ln in lines + optional_lines:
+                ln["tax_treatment"] = "reduced"
+        else:
+            vat_note = "fahrrad_ust_pruefen"
 
     notes = notes_for(job, answers,
                       extra_keys=op_notes + ([vat_note] if vat_note else []),
