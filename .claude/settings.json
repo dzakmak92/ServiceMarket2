@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Treg__call",
+      "mcp__Treg__call_result",
+      "mcp__Treg__catalog_get",
+      "mcp__Treg__catalog_search",
+      "mcp__Treg__balance"
+    ]
+  }
+}
