@@ -60,3 +60,44 @@ def by_answer(qtype: Optional[str], table: Optional[dict], given: Any):
     if hit is None and qtype == "bool" and key in ("True", "False"):
         hit = table.get(key == "True")
     return hit
+
+
+def _field(q: Any, name: str):
+    return q.get(name) if isinstance(q, dict) else getattr(q, name, None)
+
+
+def ignored_questions(form, answers: Optional[dict]) -> set:
+    """The keys of the questions another answer makes meaningless
+    (`Question.ignored_if`, Sanitär audit).
+
+    A wall-hung conversion has its own cistern, so the question about the
+    cistern has nothing left to ask; a freestanding bath has no apron. Priced
+    next to each other the two answers charged the cistern twice. An ignored
+    question prices and notes nothing: as if it had not been on the form.
+    `form` is the exported form (dicts) or the generator's questions.
+    """
+    out: set = set()
+    by_key = {_field(q, "key"): q for q in form or []}
+    asked = [q for q in form or [] if _field(q, "ignored_if")]
+    # Those that hang on a question which can itself be void come last: a
+    # void answer voids nothing.
+    asked.sort(key=lambda q: any(_field(by_key.get(o), "ignored_if")
+                                 for o in _field(q, "ignored_if") if o in by_key))
+    for q in asked:
+        for other, values in _field(q, "ignored_if").items():
+            ctrl = by_key.get(other)
+            if ctrl is None or other in out:
+                continue
+            given = (answers or {}).get(other)
+            if given is None:
+                given = _field(ctrl, "default")
+            if answer_key(_field(ctrl, "type"), given) in {str(v) for v in values}:
+                out.add(_field(q, "key"))
+    return out
+
+
+def without_ignored(form, answers: dict) -> dict:
+    """`answers` without those of ignored questions; the same object when
+    nothing is ignored, so every other job takes its old path."""
+    gone = ignored_questions(form, answers) & set(answers)
+    return {k: v for k, v in answers.items() if k not in gone} if gone else answers

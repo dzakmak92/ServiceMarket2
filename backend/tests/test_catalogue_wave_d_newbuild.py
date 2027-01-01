@@ -284,6 +284,8 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
                 "sanitaer.gaeste_wc"}
     at_only |= {"sanitaer.eckventil", "sanitaer.siphon", "sanitaer.armatur_reparatur",
                 "sanitaer.bidet", "sanitaer.kuechenanschluss"}
+    # Sanitär audit: gas water heaters in flats are an Austrian job.
+    at_only |= {"sanitaer.gas_durchlauferhitzer"}
     # P09a: three heat jobs with a German page only.
     de_only |= {"heizung.pelletheizung", "heizung.fbh_fraesen", "heizung.heizungspruefung"}
     # P09b: the PV-Anlagencheck is priced for Germany only, and so are the

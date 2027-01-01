@@ -200,7 +200,8 @@ def test_a_night_quote_teaches_the_weekday_rates():
             # at night (`only_if="notdienst"`); every line both quotes share
             # teaches the same weekday rate.
             assert day.keys() <= night.keys()
-            assert night.keys() - day.keys() <= {"sanitaer.rohrbruch.absichern"}
+            assert night.keys() - day.keys() <= {"sanitaer.rohrbruch.absichern",
+                                                 "sanitaer.rohrbruch.zweite_anfahrt"}
             for k in day:
                 assert close(night[k], day[k], tol=0.002), (job, country, k, night[k], day[k])
 
@@ -223,7 +224,8 @@ def test_catalogue_priced_night_quotes_do_not_move():
     # line at x2.1. At night the plumber makes safe (a night-only line at the
     # factor); locating, opening and the repair follow on a working day and
     # keep the weekday rate.
-    assert est["lines_net"] == 1504.95 and est["total_net"] == [904.72, 2150.78]
+    # Sanitär audit: + 65.65, the second trip for the repair on a working day.
+    assert est["lines_net"] == 1570.6 and est["total_net"] == [955.22, 2231.57]
     by = {ln["rate_key"].rsplit(".", 1)[-1]: ln for ln in est["lines"]}
     assert by["absichern"]["uplift"] >= 2.1
     assert all(by[k]["uplift"] < 1.3 for k in ("ortung", "oeffnen", "reparatur"))

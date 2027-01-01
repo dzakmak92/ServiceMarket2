@@ -83,7 +83,10 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     import audit_garten
     garten = {j.key for j in audit_garten.JOBS} | {
         "garten.pflaster_reinigung", "garten.gruenschnitt_abholung", "garten.garten_roden"}
-    no_cond, no_acc = set(NO_COND) - garten, set(NO_ACC) - garten
+    # Sanitär audit: seventeen new jobs, tests/test_catalogue_audit_sanitaer.py.
+    import audit_sanitaer
+    new = garten | {j.key for j in audit_sanitaer.JOBS}
+    no_cond, no_acc = set(NO_COND) - new, set(NO_ACC) - new
     assert (len(no_cond) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11 + 1 + 4 + 12
             and len(no_acc) == 7 + 2 + len(p12) + 1 + 12 + 2 + 2)
 

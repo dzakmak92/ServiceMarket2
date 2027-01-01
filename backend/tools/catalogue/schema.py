@@ -222,6 +222,12 @@ class Question:
     # ("Latexfarbe" instead of "Dispersionsfarbe", "6 Wochen" instead of "4").
     # Words only; the default answer uses the operation's own label.
     op_labels: dict = field(default_factory=dict)
+    # Sanitär audit: {other question: [answers]}. While the other question
+    # has one of these answers this one means nothing (the cistern of a WC
+    # being rebuilt as a wall-hung one, the apron of a freestanding bath):
+    # its answer is neither priced nor noted and the card does not show it.
+    # Read by `services/answer_match.ignored_questions`.
+    ignored_if: dict = field(default_factory=dict)
 
 
 def validate_questions(jobs) -> None:
@@ -321,6 +327,18 @@ def validate_questions(jobs) -> None:
                         elif not any(getattr(op, attr)):
                             problems.append(f"{j.key}/{q.key}: {name} names {k!r}, "
                                             f"which has no {attr}")
+            # `ignored_if` names another question of this job and answers it
+            # offers, never on a quantity, and at most two deep.
+            for other, values in q.ignored_if.items():
+                ctrl = next((x for x in j.guided_form if x.key == other), None)
+                deep = ctrl is not None and any(
+                    x.ignored_if for x in j.guided_form if x.key in ctrl.ignored_if)
+                if ctrl is None or ctrl is q or deep or q.affects == "qty":
+                    problems.append(f"{j.key}/{q.key}: ignored_if cannot use {other!r}")
+                    continue
+                known = {str(v) for v, _ in ctrl.options} or {"True", "False"}
+                if not values or not {str(v) for v in values} <= known:
+                    problems.append(f"{j.key}/{q.key}: ignored_if {other} {values!r} unoffered")
             # A line text names an offered answer, an operation of this job
             # and something other than the default; two questions may not
             # rename the same line (the form's order would decide).

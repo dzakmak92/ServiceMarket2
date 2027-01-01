@@ -132,7 +132,8 @@ ALIASES = {
                                           "barrierefreie Dusche"]},
     "sanitaer.bad_komplett": {"both": ["Bad renovieren", "Badsanierung", "Badezimmer sanieren"]},
     "sanitaer.duschkabine": {"both": ["Duschwand", "Duschtrennwand"]},
-    "sanitaer.waschmaschinenanschluss": {"both": ["Waschmaschine anschließen"]},
+    "sanitaer.waschmaschinenanschluss": {"both": ["Waschmaschinenanschluss herstellen",
+                                                  "Waschmaschinenanschluss verlegen"]},
     "sanitaer.kamerabefahrung": {"both": ["Kanal-TV", "Rohrkamera"]},
     "sanitaer.steigleitung": {"both": ["Steigleitung erneuern", "Wasserleitung tauschen"],
                               "DE": ["Strangsanierung"]},
@@ -451,6 +452,7 @@ BUYER_QUESTIONS = {
     "sanitaer.rohrreinigung_waschbecken": [
         ("art", "Was ist verstopft?", [("waschbecken", None), ("dusche", None), ("kueche", None)]),
         ("dauer", "Seit wann?", [("akut", None), ("wiederkehrend", None)]),
+        ("zeit", Q_WHEN, [("regulaer", None), ("abend", None), ("nacht_sonntag", None)]),
     ],
     "sanitaer.rohrreinigung_wc": [
         ("umfang", "Laufen auch andere Abflüsse schlecht ab?",
@@ -470,7 +472,8 @@ BUYER_QUESTIONS = {
         ("liter", "Wie viele Liter fasst der Speicher? (steht am Typenschild)",
          [("bis_30", None), ("80_120", None), ("150_200", None)]),
         ("energie", "Wie wird das Wasser erwärmt?",
-         [("elektro", None), ("indirekt", None), ("waermepumpe", None)]),
+         [("elektro", None), ("indirekt", None),
+          ("waermepumpe", "Mit einer eigenen Wärmepumpe")]),
         ("montage", "Hängt der Speicher an der Wand oder steht er am Boden?",
          [("wand", "An der Wand"), ("stand", "Am Boden")]),
     ],
@@ -899,7 +902,7 @@ _P08_ALIASES = {
                                             "Wasserhahn reparieren", "Armatur undicht"]},
     "sanitaer.bidet": {"both": ["Bidet montieren", "Bidet tauschen", "Bidet einbauen"]},
     "sanitaer.kuechenanschluss": {"both": ["Spüle anschließen", "Küchenspüle tauschen",
-                                           "Küchenarmatur tauschen", "Spülbecken anschließen"]},
+                                           "Spülbecken anschließen"]},
     "sanitaer.duschwanne_tausch": {"both": ["Duschwanne tauschen", "Duschtasse tauschen",
                                             "Duschwanne erneuern"],
                                    "AT": ["Duschtasse erneuern"]},
@@ -911,6 +914,8 @@ for _k, _row in _P08_ALIASES.items():
     ALIASES[_k] = _row
 # The tap repair has its own job now; the tap swap keeps "Wasserhahn tauschen".
 ALIASES["sanitaer.armatur"]["both"].remove("Wasserhahn tropft")
+# Sanitär audit: a kitchen tap is this job, not the sink's connection.
+ALIASES["sanitaer.armatur"]["both"].append("Küchenarmatur tauschen")
 # sanitaer-09 (DE): the lead ban makes the Strang renewal a search of its own.
 ALIASES["sanitaer.steigleitung"]["DE"] = [*ALIASES["sanitaer.steigleitung"]["DE"],
                                           "Bleileitung austauschen", "Bleirohre tauschen"]
@@ -2930,3 +2935,241 @@ assert not (set(_AUDIT_GARTEN_PHOTOS) & set(PHOTO_REQUESTS))
 BUYER_QUESTIONS.update(_AUDIT_GARTEN_BUYER)
 PHOTO_REQUESTS.update(_AUDIT_GARTEN_PHOTOS)
 # ── end Garten audit ──
+
+
+# ── Sanitär audit (1 January 2027) ──────────────────────────────────────
+# Words for the seventeen new jobs of audit_sanitaer.py, and the buyer
+# questions eleven older Sanitär jobs never had. The legionella duty is
+# German law: its jobs keep no Austrian search word.
+_AUDIT_SANITAER_ALIASES = {
+    "sanitaer.regie": {
+        "both": ["Installateur Stunde", "Installateur Stundensatz", "Regiearbeit Installateur",
+                 "Installateur nach Aufwand", "Sanitär kleine Arbeiten"],
+        "AT": ["Regiestunde Installateur"], "DE": ["Klempner Stundenlohn", "Stundenlohnarbeiten Sanitär"]},
+    "sanitaer.druckminderer": {
+        "both": ["Druckminderer tauschen", "Druckminderer defekt", "Wasserdruck zu hoch",
+                 "Hauswasserstation", "Hauswasserfilter einbauen"],
+        "AT": ["Druckreduzierventil"], "DE": ["Druckreduzierer"]},
+    "sanitaer.aussenhahn": {
+        "both": ["Außenwasserhahn", "Gartenwasserhahn", "Wasserhahn außen", "Wasseranschluss Garten",
+                 "Frostsicherer Wasserhahn"],
+        "AT": ["Außenauslauf"], "DE": ["Außenzapfstelle"]},
+    "sanitaer.gaspruefung": {
+        "both": ["Gasleitung prüfen", "Gasprüfung", "Gasbefund", "Dichtheitsprüfung Gas",
+                 "Gasgeruch"],
+        "AT": ["G10 Überprüfung", "Gasüberprüfung"], "DE": ["Gasleitungsprüfung", "Gas-Check"]},
+    "sanitaer.kanalreinigung": {
+        "both": ["Kanal verstopft", "Kanalreinigung", "Grundleitung verstopft",
+                 "Fallrohr verstopft", "Hochdruckspülung", "Wurzeln im Kanal"],
+        "AT": ["Kanalräumung"], "DE": ["Rohrreinigung Keller"]},
+    "sanitaer.aufputz_spuelkasten": {
+        "both": ["Aufputzspülkasten", "Spülkasten tauschen", "Spülkasten erneuern",
+                 "Neuer Spülkasten"],
+        "AT": ["Aufputz-Spülkasten wechseln"], "DE": ["AP-Spülkasten"]},
+    "sanitaer.geraet_anschliessen": {
+        "both": ["Waschmaschine anschließen", "Geschirrspüler anschließen",
+                 "Waschmaschine aufstellen", "Geschirrspüler einbauen"],
+        "AT": ["Geschirrspüler anstecken"], "DE": ["Spülmaschine anschließen"]},
+    "sanitaer.rohinstallation": {
+        "both": ["Rohinstallation Bad", "Wasserleitungen Bad erneuern", "Leitungen Küche neu",
+                 "Sanitärinstallation Neubau", "Rohre im Bad erneuern"],
+        "AT": ["Installationen Bad neu"], "DE": ["Sanitär-Rohinstallation"]},
+    "sanitaer.anschluss_versetzen": {
+        "both": ["Wasseranschluss versetzen", "Abfluss versetzen", "Küchenanschluss verlegen",
+                 "Wasserleitung versetzen", "Spüle versetzen"],
+        "AT": ["Wasseranschluss umlegen"], "DE": ["Abwasseranschluss verlegen"]},
+    "sanitaer.fallstrang": {
+        "both": ["Fallstrang erneuern", "Abwasserrohr tauschen", "Abflussrohr undicht",
+                 "Fallrohr tauschen", "Gussrohr tauschen"],
+        "AT": ["Abfallstrang"], "DE": ["Fallleitung erneuern"]},
+    "sanitaer.trocknung": {
+        "both": ["Wasserschaden trocknen", "Estrich trocknen", "Dämmschichttrocknung",
+                 "Entfeuchter mieten", "Wände trocknen"],
+        "AT": ["Bautrocknung"], "DE": ["Technische Trocknung", "Estrichtrocknung"]},
+    "sanitaer.gas_durchlauferhitzer": {
+        "both": ["Gasdurchlauferhitzer", "Gas-Durchlauferhitzer tauschen"],
+        "AT": ["Gasdurchlauferhitzer defekt", "Badetherme"], "DE": ["Gas-Durchlauferhitzer"]},
+    "sanitaer.gasherd": {
+        "both": ["Gasherd anschließen", "Gasleitung Küche", "Gaskochfeld anschließen"],
+        "AT": ["Gasherd Anschluss"], "DE": ["Gasherdanschluss"]},
+    "sanitaer.wasserzaehler": {
+        "both": ["Wasserzähler tauschen", "Gartenwasserzähler", "Wohnungswasserzähler",
+                 "Wasserzähler einbauen"],
+        "AT": ["Wasseruhr tauschen"], "DE": ["Wasseruhr wechseln", "Zwischenzähler Garten"]},
+    "sanitaer.dusch_wc": {
+        "both": ["Dusch-WC", "Dusch-WC Aufsatz", "WC mit Wasserstrahl", "Washlet"],
+        "AT": ["Dusch-WC nachrüsten"], "DE": ["Dusch-WC einbauen"]},
+    "sanitaer.wandpaneele": {
+        "both": ["Duschrückwand", "Wandpaneele Bad", "Dusche ohne Fliesen", "Fliesen verkleiden"],
+        "AT": ["Duschpaneele"], "DE": ["Duschrückwand montieren"]},
+    "sanitaer.wasserfilter_wartung": {
+        "both": ["Wasserfilter wechseln", "Hauswasserfilter reinigen", "Filterpatrone tauschen"],
+        "AT": ["Wasserfilter Wartung"], "DE": ["Hauswasserfilter Wartung"]},
+}
+for _k, _row in _AUDIT_SANITAER_ALIASES.items():
+    assert _k not in ALIASES, _k
+    ALIASES[_k] = _row
+ALIASES["sanitaer.legionellenpruefung"] = {
+    "DE": [*ALIASES["sanitaer.legionellenpruefung"]["both"],
+           *ALIASES["sanitaer.legionellenpruefung"].get("DE", [])]}
+ALIASES["sanitaer.bad_basis"] = {"both": ["Bad teilweise erneuern", "WC und Waschtisch tauschen"],
+                                 "DE": ["Teilsanierung Bad"], "AT": ["Bad auffrischen"]}
+
+_AUDIT_SANITAER_BUYER = {
+    "sanitaer.regie": [
+        ("rg_arbeit", "Worum geht es?",
+         [("reparatur", "Etwas ist kaputt"), ("umbau", "Etwas soll umgebaut werden"),
+          ("sonstiges", None)]),
+        ("zeit", Q_WHEN, [("regulaer", None), ("abend", None), ("nacht_sonntag", None)])],
+    "sanitaer.druckminderer": [
+        ("dm_geraet", "Was brauchen Sie?",
+         [("druckminderer", "Einen Druckminderer"), ("station", "Filter und Druckminderer"),
+          ("filter", "Nur einen Wasserfilter")]),
+        ("dm_alt", "Ist schon ein altes Gerät eingebaut?", None)],
+    "sanitaer.aussenhahn": [
+        ("ah_art", "Gibt es dort schon einen Wasserhahn?",
+         [("neu", "Nein"), ("tausch", "Ja, er soll getauscht werden")]),
+        ("ah_wand", "Woraus ist die Außenwand?",
+         [("ziegel", None), ("beton", None), ("daemmung", None)])],
+    "sanitaer.gaspruefung": [
+        ("gp_anlass", "Warum soll geprüft werden?",
+         [("routine", "Die Prüfung ist fällig"), ("wohnungswechsel", "Neue Mieter ziehen ein"),
+          ("neuanmeldung", None), ("geruch", None)]),
+        ("gp_geraete", "Wie viele Gasgeräte haben Sie (Therme, Herd)?", None)],
+    "sanitaer.kanalreinigung": [
+        ("kr_leitung", "Wo staut es sich?",
+         [("grundleitung", "Im Keller oder im ganzen Haus"),
+          ("fallstrang", "In mehreren Wohnungen übereinander")]),
+        ("zeit", Q_WHEN, [("regulaer", None), ("abend", None), ("nacht_sonntag", None)])],
+    "sanitaer.aufputz_spuelkasten": [
+        ("as_hoehe", "Wo hängt der Spülkasten?",
+         [("tief", "Direkt über dem WC"), ("hoch", "Hoch oben, mit Kette")]),
+        ("as_liefert", Q_SUPPLY_PRODUCT, O_SUPPLY_PRODUCT)],
+    "sanitaer.geraet_anschliessen": [
+        ("ga_geraet", "Welches Gerät soll angeschlossen werden?",
+         [("waschmaschine", None), ("geschirrspueler", None), ("einbau", None)]),
+        ("ga_alt", "Ist noch ein altes Gerät angeschlossen?", None)],
+    "sanitaer.rohinstallation": [
+        ("ri_raum", "Um welchen Raum geht es?",
+         [("bad", "Ein normales Bad"), ("bad_gross", None), ("gaeste_wc", None),
+          ("kueche", None)]),
+        ("ri_verlegung", "Dürfen die Wände aufgestemmt werden?",
+         [("unterputz", "Ja"), ("vorwand", "Nein, lieber davor bauen")])],
+    "sanitaer.anschluss_versetzen": [
+        ("av_art", "Was soll versetzt werden?",
+         [("beides", None), ("wasser", None), ("abwasser", None)]),
+        ("av_mehr", "Wie viele Meter über zwei Meter hinaus?", None)],
+    "sanitaer.fallstrang": [
+        ("fs_laenge", "Wie lang ist die Leitung ungefähr (Meter)?", None),
+        ("fs_alt", "Woraus ist das alte Rohr?",
+         [("kunststoff", "Kunststoff, meist grau"), ("guss", "Metall, sehr schwer"),
+          ("faserzement", None), ("unbekannt", "Weiß ich nicht")])],
+    "sanitaer.trocknung": [
+        ("tt_raeume", "Wie viele Räume sind nass?", None),
+        ("tt_art", "Ist Wasser unter den Boden gelaufen?",
+         [("raum", "Nein, nur Wände oder Decke"), ("daemmschicht", "Ja, unter den Boden")])],
+    "sanitaer.gas_durchlauferhitzer": [
+        ("gd_geraet", "Wofür macht das Gerät warmes Wasser?",
+         [("bad", None), ("klein", "Nur für ein Waschbecken")]),
+        ("gd_liefert", Q_SUPPLY_PRODUCT, O_SUPPLY_PRODUCT)],
+    "sanitaer.gasherd": [
+        ("gh_leitung", "Gibt es in der Küche schon einen Gasanschluss?",
+         [("vorhanden", "Ja"), ("neu", "Nein")]),
+        ("gh_alt", "Ist noch ein alter Gasherd angeschlossen?", None)],
+    "sanitaer.wasserzaehler": [
+        ("wz_art", "Was soll gemacht werden?",
+         [("tausch", "Alten Zähler tauschen"), ("garten", "Zähler für den Garten"),
+          ("neu", "Zähler neu einbauen")]),
+        ("wz_anzahl", "Wie viele Zähler sind es?", None)],
+    "sanitaer.dusch_wc": [
+        ("dc_art", "Was möchten Sie?",
+         [("aufsatz", "Nur einen neuen Sitz mit Dusche"),
+          ("aufsatz_kunde", "Den Sitz habe ich schon"), ("komplett", "Ein ganz neues WC"),
+          ("komplett_kunde", "Das neue WC habe ich schon")]),
+        ("dc_ventil", "Fehlt neben dem WC ein Wasseranschluss?", None)],
+    "sanitaer.wandpaneele": [
+        ("wp_flaeche", "Wie viele Quadratmeter Wand sind es?", None),
+        ("wp_untergrund", "Was ist jetzt an der Wand?",
+         [("fliesen", "Fliesen"), ("putz", "Putz oder Farbe")])],
+    "sanitaer.wasserfilter_wartung": [
+        ("wf_art", "Wie funktioniert Ihr Filter?",
+         [("patrone", "Die Patrone wird getauscht"), ("rueckspuel", "Er wird mit Wasser gespült")]),
+        ("wf_anzahl", "Wie viele Filter sind es?", None)],
+    # Older jobs that had no lead form.
+    "sanitaer.bad_basis": [
+        ("leitungen", "Sollen auch die Rohre im Bad erneuert werden?", None),
+        ("baujahr", Q_BUILT, None)],
+    "sanitaer.badewanne_tausch": [
+        ("wanne_typ", "Welche Wanne möchten Sie?",
+         [("stahl", None), ("acryl", None), ("freistehend", "Eine frei stehende Wanne")]),
+        ("fliesen", "Sollen die Fliesen danach ausgebessert werden?", None)],
+    "sanitaer.duschkabine": [
+        ("bauart", "Wie soll die Dusche aussehen?",
+         [("nische", "Tür zwischen zwei Wänden"), ("eckeinstieg", "Einstieg über Eck"),
+          ("walk_in", "Offen, nur eine Glaswand"), ("rund", "Rund")]),
+        ("liefert", Q_SUPPLY_PRODUCT, O_SUPPLY_PRODUCT)],
+    "sanitaer.rohrbruch": [
+        ("ort", "Wo ist das undichte Rohr?",
+         [("sichtbar", "Man sieht es"), ("wand", "In der Wand"), ("boden", "Im Boden"),
+          ("unbekannt", "Weiß ich nicht")]),
+        ("wasser_ab", "Ist das Wasser abgedreht?", None),
+        ("zeit", Q_WHEN, [("regulaer", None), ("abend", None), ("nacht_sonntag", None)])],
+    "sanitaer.spuelkasten": [
+        ("defekt", "Was ist das Problem?",
+         [("fuellventil", "Wasser läuft ständig nach"), ("spuelventil", "Spülung geht nicht richtig"),
+          ("undicht", "Es tropft"), ("druckerplatte", "Die Taste ist kaputt")]),
+        ("hersteller", "Steht eine Marke auf der Taste?", None)],
+    "sanitaer.steigleitung": [
+        ("verlegung", "Dürfen die Wände aufgestemmt werden?",
+         [("unterputz", "Ja"), ("aufputz", "Nein, lieber sichtbar")]),
+        ("baujahr", Q_BUILT, None)],
+    "sanitaer.therme_tausch": [
+        ("standort", "Wo hängt die Therme?",
+         [("bad_kueche", None), ("keller", None), ("dachboden", None)]),
+        ("abgas", "Hat der Rauchfangkehrer oder Schornsteinfeger etwas beanstandet?",
+         [("bestand_nutzbar", "Nein"), ("neu_erforderlich", "Ja"),
+          ("ungeklaert", "Weiß ich nicht")])],
+    "sanitaer.waschmaschinenanschluss": [
+        ("abfluss", "Gibt es dort schon einen Abfluss?",
+         [("vorhanden", "Ja"), ("anschluss_neu", "Nein")]),
+        ("montage", "Dürfen die Rohre sichtbar sein?",
+         [("unterputz", "Nein, in der Wand"), ("aufputz", "Ja")])],
+    "sanitaer.waschtisch": [
+        ("typ", "Welcher Waschtisch soll es werden?",
+         [("standard", None), ("moebel", "Mit Unterschrank"), ("aufsatz", None)]),
+        ("liefert", Q_SUPPLY_PRODUCT, O_SUPPLY_PRODUCT)],
+}
+_AUDIT_SANITAER_PHOTOS = {
+    "sanitaer.regie": ["Die Stelle, um die es geht"],
+    "sanitaer.druckminderer": ["Die Leitung beim Wasserzähler mit dem alten Gerät"],
+    "sanitaer.aussenhahn": ["Die Wand außen", "Dieselbe Wand innen mit der Wasserleitung"],
+    "sanitaer.gaspruefung": ["Den Gaszähler und die Leitung", P_PLATE],
+    "sanitaer.kanalreinigung": ["Das Putzstück oder den Schachtdeckel"],
+    "sanitaer.aufputz_spuelkasten": ["Den Spülkasten und das WC"],
+    "sanitaer.geraet_anschliessen": ["Den Wasseranschluss und den Abfluss", P_PLATE],
+    "sanitaer.rohinstallation": [P_ROOM],
+    "sanitaer.anschluss_versetzen": ["Den Anschluss jetzt", "Die Stelle, an die er soll"],
+    "sanitaer.fallstrang": ["Das alte Rohr aus der Nähe", P_ROOM],
+    "sanitaer.trocknung": ["Die nassen Stellen", P_ROOM],
+    "sanitaer.gas_durchlauferhitzer": [P_DEVICE, P_PLATE],
+    "sanitaer.gasherd": ["Den Gasanschluss in der Küche", P_PLATE],
+    "sanitaer.wasserzaehler": ["Den Wasserzähler mit den Ventilen"],
+    "sanitaer.dusch_wc": ["Das WC von vorne und von der Seite", "Die nächste Steckdose"],
+    "sanitaer.wandpaneele": ["Alle Wände, die verkleidet werden sollen"],
+    "sanitaer.wasserfilter_wartung": [P_DEVICE],
+    # Older jobs that had no lead form.
+    "sanitaer.bad_basis": [P_BATH],
+    "sanitaer.badewanne_tausch": ["Die Wanne mit der Wand dahinter"],
+    "sanitaer.duschkabine": ["Die Dusche im Ganzen"],
+    "sanitaer.rohrbruch": ["Die nasse Stelle", "Den Wasserzähler"],
+    "sanitaer.spuelkasten": ["Den Spülkasten oder die Taste"],
+    "sanitaer.steigleitung": ["Die Wand oder den Schacht mit der Leitung"],
+    "sanitaer.therme_tausch": [P_DEVICE, P_PLATE],
+    "sanitaer.waschmaschinenanschluss": ["Die Stelle für die Waschmaschine"],
+    "sanitaer.waschtisch": ["Den Waschtisch mit den Rohren darunter"],
+}
+assert not (set(_AUDIT_SANITAER_BUYER) & set(BUYER_QUESTIONS))
+assert not (set(_AUDIT_SANITAER_PHOTOS) & set(PHOTO_REQUESTS))
+BUYER_QUESTIONS.update(_AUDIT_SANITAER_BUYER)
+PHOTO_REQUESTS.update(_AUDIT_SANITAER_PHOTOS)
+# ── end Sanitär audit ──

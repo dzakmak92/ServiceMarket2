@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, 'estimateCardLogic.js'), 'utf8');
-const { cardFields, seedAnswers, optionSurcharges, bandReading, bandText, isLever,
+const { cardFields, isIgnored, seedAnswers, optionSurcharges, bandReading, bandText, isLever,
         positionLines, mergeQuote, perUnitEdits, shareQty, lineNet, ROLE,
         workTimeCents, workTimeSuggestion, sellFromEk,
         printedCents, priceKey, priceStatus, answersCurrent, stableKey,
@@ -657,6 +657,35 @@ AUF.forEach(([a, tr], i) => {
   ok(keys.every((k) => js[k] === py[k]) && js.unit === py.unit,
      `Aufmaß ${i + 1} (${a.basis}, ${tr}): card and Aufmaßblatt agree (${js.qty} ${js.unit})`);
 });
+
+/* Sanitär audit: a question another answer makes void is not on the card, and
+   the card and the estimator agree on which those are, for every answer. */
+console.log('\n── void questions ──');
+const voidCases = [];
+for (const { form, country } of cases) {
+  if (country !== 'AT' || !form.some((q) => q.ignored_if)) continue;
+  voidCases.push([form, {}]);
+  for (const q of form) {
+    for (const [v] of q.options || []) {
+      voidCases.push([form, { [q.key]: v }]);
+      for (const r of form.filter((x) => x.ignored_if && x !== q)) {
+        for (const [w] of r.options || []) voidCases.push([form, { [q.key]: v, [r.key]: w }]);
+      }
+    }
+  }
+}
+const pyVoid = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from services import answer_match as M
+print(json.dumps([sorted(M.ignored_questions(f, a)) for f, a in json.loads(sys.stdin.read())]))
+`], { input: JSON.stringify(voidCases), maxBuffer: 64 * 1024 * 1024 }).toString());
+ok(voidCases.length > 100 && pyVoid.some((v) => v.length), `${voidCases.length} answers checked`);
+ok(voidCases.every(([form, a], i) => JSON.stringify(
+  form.filter((q) => isIgnored(q, form, a)).map((q) => q.key).sort()) === JSON.stringify(pyVoid[i])),
+   'card and estimator void the same questions');
+ok(voidCases.every(([form, a], i) => cardFields(form, a).every((q) => !pyVoid[i].includes(q.key))),
+   'a void question is not drawn');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -56,7 +56,7 @@ SANITAER = [
         # and ends at aroundhome 02/2026's wall-hung WC including fitting,
         # 1,800 gross = 1,513 net: the same scope without the Vorwand.
         market_band_at=(600, 1513), market_band_de=(176, 840),
-        band_basis="total", note_keys=["absperrventil", "altgeraet_entsorgung"],
+        band_basis="total", note_keys=["altgeraet_entsorgung"],
         confidence="medium",
         guided_form=[
             Q("anzahl", "Anzahl WCs", "number", unit="Stk", affects="qty", default=1),
@@ -65,13 +65,22 @@ SANITAER = [
                        ("stand", "Stand-WC gegen Stand-WC"),
                        ("umbau_wandhaengend", "Stand-WC auf wandhängend umbauen")],
               default="wandhaengend_bestand",
+              uplift={"stand": (-0.15, -0.08)},
+              adds={"umbau_wandhaengend": ["vorwandelement", "betaetigungsplatte",
+                                           "vorwand_montage", "anschluss_umbau"]},
               note_if={"umbau_wandhaengend": "vorwand_erforderlich"}),
+            # Audit: a new concealed cistern is the three lines daibau prices
+            # (sanitaer_gold_a.WC_VORWAND_OPS), not 35-65 % on everything. The
+            # conversion brings its own, so the question is void there.
             Q("spuelkasten", "Spülkasten", "choice", affects="variant",
               options=[("unterputz_bleibt", "Unterputz, bleibt"),
                        ("unterputz_neu", "Unterputz, wird getauscht"),
-                       ("aufputz", "Aufputz")],
+                       ("aufputz", "Aufputz, bleibt")],
               default="unterputz_bleibt",
-              note_if={"unterputz_neu": "oeffnung_wand"}),
+              adds={"unterputz_neu": ["vorwandelement", "betaetigungsplatte",
+                                      "vorwand_montage"]},
+              ignored_if={"montageart": ["umbau_wandhaengend"]},
+              note_if={"unterputz_neu": "vorwand_tausch"}),
             Q_LIEFERT,
             Q_ABSPERR, Q_BAUJAHR],
         operations=[
@@ -103,12 +112,20 @@ SANITAER = [
               options=[("standard", "Standard-Waschtisch"),
                        ("moebel", "Möbelwaschtisch mit Unterschrank"),
                        ("aufsatz", "Aufsatzbecken")],
-              default="standard"),
+              default="standard",
+              # A Möbelwaschtisch is 350-1,000 against 120-450 (the review,
+              # jobs.md); audit: on the basin, not on the tap and the valves.
+              uplift={"moebel": (0.15, 0.30), "aufsatz": (0.10, 0.25)},
+              material_uplift={"moebel": (1.22, 1.53), "aufsatz": (0.27, 0.63)},
+              uplift_ops={"moebel": ["montage"], "aufsatz": ["montage"]},
+              material_uplift_ops={"moebel": ["waschtisch"], "aufsatz": ["waschtisch"]}),
             Q("anschluesse", "Anschlüsse", "choice", affects="variant",
               options=[("passend", "Vorhanden und passend"),
                        ("versetzen", "Müssen versetzt werden"),
                        ("neu", "Neu herzustellen")],
               default="passend",
+              # Audit: lines instead of 35-100 % on the whole job.
+              adds={"versetzen": ["anschluss_versetzen"], "neu": ["anschluss_neu"]},
               note_if={"versetzen": "oeffnung_wand", "neu": "oeffnung_wand"}),
             Q_LIEFERT,
             Q_ABSPERR, Q_BAUJAHR],
@@ -123,7 +140,18 @@ SANITAER = [
             # aroundhome: Waschtischarmatur 250-600 gross including fitting.
             Op("armatur", "Waschtischarmatur", "Stk", (0.0, 0.0),
                kind="material", material_per_unit=(60, 250)),
+            # daibau 03/2026: moving a water or waste pipe by up to 2 m incl.
+            # chasing and debris 600-1,200 EUR (AT).
+            Op("anschluss_versetzen", "Wasser- und Abwasseranschluss versetzen (bis 2 m), "
+               "Wand öffnen und schließen", "Stk", (4.5, 9.0), material_per_unit=(40, 90),
+               optional=True),
+            # listando 08/2026: a new concealed connection 600-1,000 EUR (DE).
+            Op("anschluss_neu", "Wasser- und Abwasseranschluss neu herstellen, Wand öffnen "
+               "und schließen", "Stk", (4.5, 8.5), material_per_unit=(60, 130), optional=True),
         ],
+        # The swap plus that line, in the country whose page prices it.
+        band_by_answer={"anschluesse": {"versetzen": {"AT": (750, 2250), "DE": None},
+                                        "neu": {"AT": None, "DE": (1000, 1800)}}},
     ),
     JobType(
         key="sanitaer.therme_tausch", trade="sanitaer",
@@ -138,25 +166,25 @@ SANITAER = [
         band_basis="total", confidence="low",
         # san-18: the hydraulic balancing is not part of a 1:1 swap here;
         # say so rather than price an unverified figure.
-        note_keys=["rauchfangkehrer", "gasleitung_normgerecht", "foerderung",
-                   "hydraulischer_abgleich"],
+        note_keys=["rauchfangkehrer", "foerderung", "hydraulischer_abgleich",
+                   "gas_gmodg_de"],
         guided_form=[
             Q("abgas", "Abgasführung", "choice", affects="variant",
               options=[("bestand_nutzbar", "Bestand weiter nutzbar"),
                        ("neu_erforderlich", "Neu erforderlich"),
                        ("ungeklaert", "Noch zu klären")],
               default="bestand_nutzbar",
-              note_if={"neu_erforderlich": "rauchfangkehrer",
-                       "ungeklaert": "rauchfangkehrer"}),
+              # Audit: a new flue is a line (reduco 12/2026: 600-2,500), it
+              # does not make the boiler dearer.
+              uplift={"ungeklaert": (0.10, 0.25)}, uplift_ops={"ungeklaert": ["montage"]},
+              adds={"neu_erforderlich": ["abgasanlage"]},
+              note_if={"bestand_nutzbar": "gasleitung_normgerecht",
+                       "neu_erforderlich": "gasleitung_ohne_abgas",
+                       "ungeklaert": "abgas_ungeklaert"}),
             Q("standort", "Standort", "choice", affects="variant",
               options=[("bad_kueche", "Bad oder Küche"), ("keller", "Keller"),
                        ("dachboden", "Dachboden")],
-              default="bad_kueche"),
-            Q("baujahr_anlage", "Baujahr der Altanlage", "number", unit="Jahr",
-              affects="note",
-              help_de="Über 20 Jahre: Ersatzteile oft nicht mehr verfügbar"),
-            Q("umstellung", "Wechsel des Energieträgers geplant", "bool",
-              affects="note", default=False, note_if={"True": "foerderung"})],
+              default="bad_kueche")],
         operations=[
             Op("demontage", "Altgerät demontieren, Anlage entleeren", "Stk", (1.5, 2.5),
                debris_kg_per_unit=(35, 60)),
@@ -168,6 +196,8 @@ SANITAER = [
             Op("kondensat", "Kondensatanschluss und Neutralisation", "Stk", (0.5, 1.0),
                material_per_unit=(40, 120)),
             Op("inbetriebnahme", "Inbetriebnahme und Einregulierung", "Stk", (1.2, 2.0)),
+            Op("abgasanlage", "Abgasanlage erneuern bzw. Rauchfang sanieren", "Stk", (0.0, 0.0),
+               kind="other", material_per_unit=(600, 2500), optional=True),
         ],
     ),
     JobType(
@@ -178,7 +208,7 @@ SANITAER = [
         # clean-invoice 03/2026 Leckortung 200-600 plus a repair in wall or
         # floor 500-2,000 = 700-2,600 (not re-opened; the default prices both).
         market_band_at=(250, 2150), market_band_de=(700, 2600),
-        # `oeffnung_wand` rides on the opening line: a visible leak drops it.
+        # The note about the wall rides on the opening line: a visible leak drops it.
         band_basis="total", note_keys=["folgeschaeden"],
         confidence="medium",
         # The one job in this file that is sold at night. Notdienst is a
@@ -190,7 +220,7 @@ SANITAER = [
                        ("wand", "In der Wand"), ("boden", "Im Boden oder Estrich"),
                        ("unbekannt", "Unbekannt")],
               default="unbekannt",
-              note_if={"boden": "leitungsortung", "unbekannt": "leitungsortung"}),
+              note_if={"boden": "leck_ort_unbekannt", "unbekannt": "leck_ort_unbekannt"}),
             # san-07: "nicht abgestellt" printed the note about a missing
             # valve, which says something else.
             Q("wasser_ab", "Wasser ist abgestellt", "bool", affects="note",
@@ -200,7 +230,7 @@ SANITAER = [
                        ("nacht_sonntag", "Nacht oder Sonn-/Feiertag")],
               default="regulaer", note_if={"nacht_sonntag": "nacht_zuschlag"}),
             Q("folgeschaden", "Bereits Wasserschaden sichtbar", "bool",
-              affects="note", default=True, note_if={"True": "folgeschaeden"}),
+              affects="note", default=True, note_if={"True": "wasserschaden_trocknung"}),
             Q_BAUJAHR],
         # san-07: out of hours a Meister makes safe — shuts off, secures,
         # fits a temporary seal — and repairs on the next working day. The
@@ -210,10 +240,14 @@ SANITAER = [
         operations=[
             Op("absichern", "Absichern und Provisorium (Notdienst)", "psch", (1.0, 2.0),
                only_if="notdienst", note_keys=["reparatur_werktag"]),
+            # Audit: the repair on the next working day is a second trip.
+            Op("zweite_anfahrt", "Zweite Anfahrt zur Reparatur (Werktag)", "psch", (0.5, 0.8),
+               only_if="notdienst", weekday_rate=True, uplift_exempt=True),
             Op("ortung", "Leckortung", "psch", (1.0, 2.5), weekday_rate=True),
             Op("oeffnen", "Wand/Boden öffnen", "psch", (1.0, 2.5),
                debris_kg_per_unit=(30, 90), weekday_rate=True,
-               note_keys=["oeffnung_wand"]),
+               # daibau's Rohrbruch covers opening the wall, not closing it.
+               note_keys=["oeffnung_ohne_schliessen"]),
             Op("reparatur", "Rohr reparieren, Dichtheitsprüfung", "psch", (1.5, 3.5),
                weekday_rate=True),
             Op("material", "Rohrmaterial, Fittings", "psch", (0.0, 0.0),

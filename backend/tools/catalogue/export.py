@@ -226,23 +226,23 @@ NOTES = {
   # "Mehraufwand … nicht enthalten" was printed for an answer that carries a
   # 15-35 % surcharge for exactly that Mehraufwand.
   "kein_absperrventil": {"severity":"high","de":"Ohne funktionierendes Absperrventil muss der Steigstrang abgesperrt werden. Die Abstimmung mit der Hausverwaltung erfolgt bauseits."},
-  "fallstrang_verdacht": {"severity":"high","de":"Sind mehrere Abläufe betroffen, liegt die Ursache meist im Fallstrang. Fallstrangreinigung und ggf. Kamerabefahrung werden gesondert verrechnet."},
-  "aufbauhoehe_kritisch": {"severity":"high","de":"Für eine bodengleiche Dusche ist eine ausreichende Aufbauhöhe erforderlich. Ist sie nicht gegeben, sind Ablaufvariante oder Aufbau anzupassen; Mehraufwand nach Aufwand."},
+  "fallstrang_verdacht": {"severity": "high", "de": "Sind mehrere Abläufe betroffen, liegt die Ursache meist im Fallstrang. Das Lösen ist bis zum kalkulierten Aufwand enthalten; weiterer Aufwand und eine Kamerabefahrung werden gesondert verrechnet."},
+  "aufbauhoehe_kritisch": {"severity": "high", "de": "Das Öffnen des Bodens für den Ablauf ist enthalten. Liegen dort Träger oder Leitungen, die umgelegt werden müssen, wird das nach Aufwand verrechnet."},
   "abstimmung_hausgemeinschaft": {"severity":"high","de":"Arbeiten am Steigstrang erfordern Abstimmung mit Hausverwaltung und Miteigentümern sowie eine Wasserabschaltung."},
   "koordination_gewerke": {"severity":"high","de":"Die Koordination der Folgegewerke (Elektro, Maler) ist enthalten; deren Leistungen sind es nicht."},
   "elektro_anschluss": {"severity":"high","de":"Ein normgerechter Elektroanschluss mit ausreichender Absicherung wird vorausgesetzt; Anpassungen durch einen Elektriker sind nicht enthalten."},
   "gefaelle_ablauf": {"severity":"medium","de":"Das erforderliche Gefälle zum Ablauf muss herstellbar sein; andernfalls ist eine Pumpenlösung nötig."},
-  "fliesen_anschluss": {"severity":"medium","de":"Beim Wannentausch werden angrenzende Fliesen beschädigt. Fliesenarbeiten sind nicht enthalten."},
+  "fliesen_anschluss": {"severity": "medium", "de": "Beim Wannentausch können angrenzende Fliesen beschädigt werden. Das Ausbessern der Wandfliesen ist nicht enthalten."},
   "fliesen_folgt": {"severity":"medium","de":"Fliesen- und Malerarbeiten erfolgen durch das Folgegewerk und sind nicht enthalten."},
   "fliesen_nicht_enthalten": {"severity":"medium","de":"Fliesen-, Maler- und Elektroarbeiten sind nicht enthalten."},
-  "steigleitung_zusatz": {"severity":"medium","de":"Die Erneuerung der Zuleitungen ist als Zusatzposition kalkuliert."},
+  "steigleitung_zusatz": {"severity": "medium", "de": "Die neuen Leitungen im Bad sind als eigene Position kalkuliert. Die Steigleitung im Haus ist nicht enthalten."},
   "bad_nicht_nutzbar": {"severity":"medium","de":"Das Bad ist während der Arbeiten nicht nutzbar. Ohne zweites WC ist eine Ersatzlösung bauseits zu organisieren."},
   "ersatzteil_verfuegbarkeit": {"severity":"medium","de":"Bei unbekanntem Hersteller kann die Ersatzteilbeschaffung Mehraufwand verursachen oder einen Komplettaustausch erfordern."},
   "kamera_empfohlen": {"severity":"medium","de":"Bei wiederkehrenden Verstopfungen wird eine Kamerabefahrung empfohlen, um die Ursache zu finden."},
   "fremdkoerper": {"severity":"medium","de":"Schäden durch Fremdkörper (Feuchttücher, Hygieneartikel) sind nicht vom Angebot gedeckt."},
   "wartungsstau": {"severity":"medium","de":"Bei länger zurückliegender Wartung ist mit zusätzlichem Reinigungs- und Teileaufwand zu rechnen. Ein üblicher Mehraufwand ist im Preis berücksichtigt; größere Reparaturen werden nach Aufwand verrechnet."},
   "protokoll_versicherung": {"severity":"low","de":"Das Protokoll ist für die Vorlage bei Versicherung oder Hausverwaltung geeignet."},
-  "notdienst_pauschale": {"severity":"low","de":"Die Anfahrtspauschale wird bei Auftragserteilung angerechnet."},
+  "notdienst_pauschale": {"severity": "low", "de": "Der Preis umfasst Anfahrt und Erstdiagnose. Die Reparatur wird gesondert verrechnet."},
   # Wave D (gar-21): promised "reduzierte Sätze" that nothing priced; a
   # contract is now offered after acceptance (recur.py, /recurring/suggest).
   "wartungsvertrag": {"severity":"low","de":"Diese Leistung kann als Wartungsvertrag mit festen Terminen vereinbart werden."},
@@ -563,7 +563,7 @@ NOTES = {
   # ── Wave C, Sanitär (san-02, san-07) ─────────────────────────────────
   # The customer supplies the WC, basin, tap or screen ("Wer liefert?").
   # The wording follows `stoff_bauseits` and `tapete_bauseits_moeglich`.
-  "produkt_bauseits": {"severity":"medium","de":"Das Produkt wird vom Auftraggeber beigestellt; der Produktpreis entfällt. Der Preis umfasst Montage sowie Anschluss- und Dichtmaterial. Für Eignung und Mängel beigestellter Ware wird nicht gehaftet."},
+  "produkt_bauseits": {"severity": "medium", "de": "Das Produkt wird vom Auftraggeber beigestellt; der Produktpreis entfällt. Der Preis umfasst Montage sowie Anschluss- und Dichtmaterial. Ob das Produkt passt, wird vor der Montage geprüft. Für Mängel des Produkts selbst ist dessen Verkäufer zuständig."},
   # Rohrbruch, "Wasser ist abgestellt": nein. It used to print the note about
   # a missing shut-off valve, which says something else.
   "wasser_nicht_abgestellt": {"severity":"high","de":"Das Wasser ist noch nicht abgestellt. Bitte schließen Sie bis zum Eintreffen den Haupt- oder Wohnungsabsperrhahn, sofern er erreichbar ist."},
@@ -721,8 +721,8 @@ _P08_NOTES = {
   "rueckstau_intervall": {"severity":"low","de":"Nach DIN EN 13564 ist die Rückstausicherung zweimal im Jahr zu warten (Erftverband, Rückstauhandbuch, Stand 11/2020). Der Preis gilt je Termin."},
   "rueckstau_boden": {"severity":"medium","de":"Der Bodenbelag über der Öffnung wird nicht wiederhergestellt; Fliesen- und Belagsarbeiten sind nicht enthalten."},
   "salz_betrieb": {"severity":"low","de":"Regeneriersalz für den Betrieb (etwa 30–80 € im Jahr) ist nicht enthalten."},
-  "legionellen_pflicht": {"severity":"medium","de":"Untersuchungspflicht nach Trinkwasserverordnung für Großanlagen zur Trinkwassererwärmung (ab 400 Liter Speicher oder mehr als 3 Liter Leitungsinhalt): in vermieteten Wohngebäuden mindestens alle drei Jahre (Stand 12/2026, bitte prüfen)."},
-  "legionellen_gewerbe": {"severity":"low","de":"Bei gewerblicher oder öffentlicher Nutzung ist die Untersuchung mindestens jährlich vorgesehen (Stand 12/2026, bitte prüfen)."},
+  "legionellen_pflicht": {"countries": ["DE"], "severity": "medium", "de": "Untersuchungspflicht nach § 31 TrinkwV bei gewerblicher oder öffentlicher Abgabe, wenn es Duschen gibt und der Speicher mehr als 400 Liter oder eine Leitung mehr als 3 Liter fasst: bei Vermietung mindestens alle drei Jahre. Ein- und Zweifamilienhäuser sind ausgenommen (Stand 01/2027, bitte prüfen)."},
+  "legionellen_gewerbe": {"countries": ["DE"], "severity": "low", "de": "Bei öffentlicher Nutzung ist die Untersuchung mindestens jährlich vorgesehen, sofern das Gesundheitsamt keinen längeren Abstand festlegt; bei rein gewerblicher Nutzung mindestens alle drei Jahre (§ 31 TrinkwV, Stand 01/2027, bitte prüfen)."},
   "leckortung_oeffnen": {"severity":"medium","de":"Das Öffnen von Wand oder Boden und die Reparatur der Leitung sind nicht enthalten."},
   "armatur_reparatur_tausch": {"severity":"low","de":"Sind für die Armatur keine Ersatzteile mehr erhältlich, wird ein Tausch gesondert angeboten."},
   "kueche_ausschnitt": {"severity":"medium","de":"Ein neuer oder vergrößerter Ausschnitt in der Arbeitsplatte ist nicht enthalten."},
@@ -891,6 +891,64 @@ SITE_VISIT |= {"garten.platten_verlegen", "garten.gartentor", "garten.pflaster_r
                "garten.zaun_reparatur", "garten.gartenplanung", "garten.gelaende_modellieren",
                "garten.natursteinmauer", "garten.winterfest", "garten.teich_pflege"}
 # ── end Garten audit ──
+
+# ── Sanitär audit ────────────────────────────────────────────────────
+# Opened 1 January 2027: § 43 GModG (haufe.de, buzer.de), §§ 31 and 51
+# TrinkwV (buzer.de), § 19 Abs. 2 NAV (gesetze.legal, ra.de), Notruf 128
+# (oesterreich.gv.at), § 9 KSchG (jusline.at: a consumer's warranty cannot be
+# excluded, which is why no note here says it is).
+_AUDIT_SANITAER_NOTES = {
+  "blei_strang": {"severity":"critical","de":"Bleileitungen sind gesundheitsschädlich. Der Ersatz des angebotenen Strangs ist enthalten, weitere Bleileitungen im Gebäude nicht.",
+                  "de_country":{"DE":"Bleileitungen sind gesundheitsschädlich und in der Trinkwasser-Installation seit dem 12. Januar 2026 verboten (Verbraucherzentrale, Stand 02.02.2026, bitte prüfen). Der Ersatz des angebotenen Strangs ist enthalten, weitere Bleileitungen im Gebäude nicht."}},
+  "vorwand_tausch": {"severity":"high","de":"Für den neuen Unterputz-Spülkasten wird die Vorwand geöffnet. Fliesen-, Trockenbau- und Malerarbeiten sind nicht enthalten."},
+  "gasleitung_ohne_abgas": {"severity":"high","de":"Bestehende Gasleitung und Elektroanschluss werden als normgerecht und weiterverwendbar angenommen. Die neue Abgasanlage ist als eigene Position kalkuliert; der Preis gilt vorbehaltlich der Prüfung vor Ort."},
+  "abgas_ungeklaert": {"severity":"high","de":"Bestehende Gasleitung und Elektroanschluss werden als normgerecht angenommen. Ob die Abgasführung bleiben kann, ist vor der Bestellung zu klären; eine neue Abgasanlage ist nicht enthalten."},
+  "gas_gmodg_de": {"severity":"high","countries":["DE"],"de":"Gasheizungen, die nach dem 29. Juli 2026 in ein bestehendes Gebäude eingebaut werden, müssen einen wachsenden Anteil klimaneutraler Brennstoffe nutzen: 10 % ab 2029, 15 % ab 2030, 30 % ab 2035 und 60 % ab 2040 (§ 43 GModG, Stand 01/2027, bitte prüfen)."},
+  "leck_ort_unbekannt": {"severity":"medium","de":"Der Preis gilt für eine Schadensstelle. Wo sie liegt, zeigt erst die Leckortung; weitere undichte Stellen werden nach Aufwand verrechnet."},
+  "oeffnung_ohne_schliessen": {"severity":"medium","de":"Das Öffnen von Wand oder Boden ist enthalten. Schließen, Verputzen, Fliesen und Malen sind nicht enthalten."},
+  "wannenarmatur_bestand": {"severity":"low","de":"Die vorhandene Wannenarmatur wird weiterverwendet. Eine neue ist nicht enthalten."},
+  "wand_schief": {"severity":"medium","de":"Die Wände sind nicht gerade. Der übliche Ausgleich mit Profilen ist kalkuliert; größere Abweichungen werden nach Aufwand verrechnet."},
+  "silikonfuge_pflege": {"severity":"low","de":"Silikonfugen sind Wartungsfugen. Sie sind regelmäßig zu prüfen und bei Bedarf zu erneuern."},
+  "hebeanlage_grauwasser": {"severity":"medium","de":"Die Kleinhebeanlage ist nur für Wasser ohne Fäkalien. Sie braucht eine Steckdose in der Nähe und regelmäßige Wartung; beides ist nicht enthalten."},
+  "legionellen_stelle": {"severity":"medium","countries":["DE"],"de":"Probennahme und Untersuchung erfolgen durch eine zugelassene Untersuchungsstelle."},
+  "dh_netzbetreiber": {"severity":"high","countries":["DE"],"de":"Ein zusätzlicher Durchlauferhitzer erhöht die benötigte Leistung und ist dem Netzbetreiber mitzuteilen (§ 19 Abs. 2 NAV). Je nach dessen Anschlussbedingungen ist eine Zustimmung nötig."},
+  # audit_sanitaer.py
+  "regie_stoerung": {"severity":"medium","de":"Die Fehlersuche wird nach Zeit verrechnet, auch wenn sich die Ursache nicht gleich findet."},
+  "regie_material_sanitaer": {"severity":"low","de":"Material und Ersatzteile werden nach Verbrauch verrechnet und sind nicht enthalten."},
+  "regie_material_kunde": {"severity":"low","de":"Das Material stellt der Auftraggeber. Für Mängel des Materials ist dessen Verkäufer zuständig."},
+  "druckminderer_wartung": {"severity":"low","de":"Druckminderer und Filter brauchen regelmäßige Wartung. Sie ist nicht enthalten."},
+  "hws_platz": {"severity":"medium","de":"Der Preis gilt für eine gut zugängliche Leitung nach dem Wasserzähler mit genug Platz."},
+  "aussenhahn_winter": {"severity":"medium","de":"Auch ein frostsicherer Hahn friert ein, wenn im Winter ein Schlauch oder eine Kupplung daran bleibt. Bitte vor dem ersten Frost abnehmen."},
+  "aussenhahn_fassade": {"severity":"medium","de":"Die Bohrung wird abgedichtet. Arbeiten an Putz, Farbe oder Wärmedämmung der Fassade sind nicht enthalten."},
+  "gasgeruch": {"severity":"critical","de":"Bei Gasgeruch: nichts einschalten, Fenster öffnen, Gashahn schließen, Haus verlassen und von draußen den Notdienst des Gasnetzbetreibers rufen.",
+                "de_country":{"AT":"Bei Gasgeruch: nichts einschalten, Fenster öffnen, Gashahn schließen, Haus verlassen und von draußen den Gasnotruf 128 rufen."}},
+  "gas_reparatur": {"severity":"high","de":"Der Preis umfasst die Prüfung und den Befund. Mängel werden im Befund genannt; ihre Behebung wird gesondert angeboten."},
+  "gas_intervall": {"severity":"low","de":"Die Abstände der Überprüfung richten sich nach dem Landesrecht; in Wien sind es höchstens 15 Jahre (MA 36, bitte prüfen).",
+                    "de_country":{"DE":"Die Gebrauchsfähigkeit der Gasleitung ist alle 12 Jahre zu prüfen (DVGW-TRGI 2018, laut Netzbetreiber; bitte prüfen)."}},
+  "kanal_grenze": {"severity":"medium","de":"Der Preis gilt bis zum kalkulierten Aufwand. Lässt sich die Leitung nicht frei machen, wird das weitere Vorgehen vorher abgestimmt."},
+  "kanal_zugang": {"severity":"medium","de":"Ein Putzstück oder Schacht muss zugänglich sein. Freilegen ist nicht enthalten."},
+  "geraet_bestand": {"severity":"low","de":"Das Gerät steht bereit und der Wasser-, Abfluss- und Stromanschluss ist vorhanden. Am Ende wird ein Probelauf gemacht."},
+  "rohinst_umfang": {"severity":"high","de":"Enthalten sind die Leitungen im Raum bis zu den Anschlüssen. Sanitärobjekte, Armaturen, Fliesen und die Steigleitung im Haus sind nicht enthalten."},
+  "versetzen_umfang": {"severity":"medium","de":"Fliesen-, Putz- und Malerarbeiten nach dem Schließen der Wand sind nicht enthalten."},
+  "fallstrang_faserzement": {"severity":"critical","de":"Alte Abwasserrohre aus Faserzement können Asbest enthalten. Sie werden erst nach einer Probe und durch einen dafür befugten Betrieb ausgebaut; das ist nicht enthalten."},
+  "fallstrang_bewohner": {"severity":"medium","de":"Während der Arbeiten können alle Wohnungen am Strang WC und Abflüsse nicht benutzen. Die Abstimmung erfolgt bauseits."},
+  "trocknung_strom": {"severity":"medium","de":"Der Strom der Trocknungsgeräte kommt vom Auftraggeber und ist nicht enthalten."},
+  "trocknung_dauer": {"severity":"medium","de":"Die Trocknungsdauer ist geschätzt. Abgerechnet werden die tatsächlichen Gerätetage bis zur Freimessung."},
+  "trocknung_ursache": {"severity":"high","de":"Das Leck muss behoben sein, bevor getrocknet wird. Die Reparatur ist nicht enthalten."},
+  "gasgeraet_befund": {"severity":"high","de":"Ob das Gerät am vorhandenen Abgasweg betrieben werden darf, bestätigt der Rauchfangkehrer. Sein Befund ist nicht enthalten."},
+  "gasherd_duesen": {"severity":"medium","de":"Der Gasherd muss für die vorhandene Gasart geeignet sein. Ein Umbau der Düsen ist nicht enthalten."},
+  "wasserzaehler_eichung": {"severity":"low","de":"Wasserzähler müssen regelmäßig getauscht werden. In Österreich ist ein Abstand von fünf Jahren üblich (Stadtwerk Bregenz, 2024).",
+                            "de_country":{"DE":"Die Eichfrist für Wasserzähler beträgt sechs Jahre (ista, bitte prüfen)."}},
+  "wasserzaehler_versorger": {"severity":"medium","de":"Den Hauptzähler tauscht meist der Wasserversorger. Ein Gartenwasserzähler ist vorab mit ihm abzustimmen."},
+  "duschwc_strom": {"severity":"high","de":"Ein Dusch-WC braucht Strom neben dem WC. Die Zuleitung durch einen Elektriker ist nicht enthalten."},
+  "paneele_untergrund": {"severity":"medium","de":"Die Wand muss trocken, fest und eben sein. Ausgleich oder Abbruch loser Fliesen ist nicht enthalten."},
+  "filter_hygiene": {"severity":"low","de":"Nicht rückspülbare Filter werden etwa alle sechs Monate getauscht, rückspülbare etwa alle zwei Monate gespült."},
+}
+assert not set(_AUDIT_SANITAER_NOTES) & set(NOTES), "Sanitär audit note duplicates a note"
+NOTES.update(_AUDIT_SANITAER_NOTES)
+SITE_VISIT |= {"sanitaer.rohinstallation", "sanitaer.fallstrang", "sanitaer.trocknung",
+               "sanitaer.anschluss_versetzen", "sanitaer.wandpaneele"}
+# ── end Sanitär audit ──
 
 # ── Wave E P12-data-dach-bau ─────────────────────────────────────────
 # Site visits for the new jobs where what is behind the wall, under the
@@ -1181,6 +1239,9 @@ for j in JOBS:
             **({"adds": {str(k): v for k, v in q.adds.items()}} if q.adds else {}),
             **({"scales": _scales(j, q.key)} if _scales(j, q.key) else {}),
             **({"derive": q.derive} if q.derive else {}),
+            # Sanitär audit: answers of another question that void this one.
+            **({"ignored_if": {k: [str(v) for v in vs] for k, vs in q.ignored_if.items()}}
+               if q.ignored_if else {}),
             # The line texts an answer changes (Question.op_labels).
             **({"op_labels": {str(k): v for k, v in q.op_labels.items()}}
                if q.op_labels else {}),

@@ -132,6 +132,8 @@ FOLD_DISPOSAL = (
     "boden.parkett_schleifen",
     "sanitaer.wc_tauschen", "sanitaer.waschtisch", "sanitaer.rohrbruch",
     "sanitaer.badewanne_tausch", "sanitaer.waschmaschinenanschluss",
+    # Sanitär audit: one basin, tray or sink, a tip fee of 2 to 7 EUR.
+    "sanitaer.bidet", "sanitaer.kuechenanschluss", "sanitaer.duschwanne_tausch",
     "elektrik.steckdose", "elektrik.aussensteckdose",
 )
 FOLD_LIMIT_EUR = 10.0

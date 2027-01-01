@@ -29,6 +29,9 @@ def test_every_sanitaer_job_lands_in_its_sourced_band(job, country):
     # band (and is not offered) in the other.
     if bc is None and job not in {j["key"] for j in E.jobs(country=country)}:
         pytest.skip(f"{job} has no {country} band")
+    # Sanitär audit: offered without a range where no page prices it.
+    if bc is None and country in (E.get_job(job).get("offer_without_band") or []):
+        pytest.skip(f"{job} is offered without a {country} band")
     assert bc and bc["ok"], bc
 
 
@@ -122,9 +125,10 @@ def test_rohrbruch_at_night_makes_safe_and_repairs_at_the_weekday_rate():
 def test_a_visible_leak_is_not_located_or_opened():
     est = E.estimate("sanitaer.rohrbruch", {"ort": "sichtbar"}, country="AT")
     assert "ortung" not in keys(est) and "oeffnen" not in keys(est)
-    assert "oeffnung_wand" not in [n["key"] for n in est["notes"]]
+    assert "oeffnung_ohne_schliessen" not in [n["key"] for n in est["notes"]]
     wall = E.estimate("sanitaer.rohrbruch", {"ort": "wand"}, country="AT")
-    assert "oeffnung_wand" in [n["key"] for n in wall["notes"]]
+    # Sanitär audit: the opening is priced, closing the wall is not.
+    assert "oeffnung_ohne_schliessen" in [n["key"] for n in wall["notes"]]
 
 
 def test_water_still_on_prints_its_own_note():

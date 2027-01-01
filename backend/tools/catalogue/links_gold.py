@@ -258,8 +258,8 @@ BUYER_NOTES = {
                                  "oder lassen sie extra anbieten."),
     "stromanschluss_bauseits": ("vorbereitung", "Ein Stromanschluss in der Nähe muss vorhanden sein."),
     "produkt_bauseits": ("exkl", "Sie kaufen das Produkt selbst; der Preis umfasst Montage und "
-                                 "Anschlussmaterial. Für selbst gekaufte Ware haftet der Betrieb "
-                                 "nicht."),
+                                 "Anschlussmaterial. Bei einem Mangel am Produkt selbst "
+                                 "wenden Sie sich an den Verkäufer."),
     "belag_nicht_enthalten": ("exkl", "Fliesen bzw. Bodenbelag sind nicht im Preis, nur das "
                                       "Verlegen und das Verlegematerial."),
     "fliesen_folgt": ("exkl", "Fliesen- und Malerarbeiten danach sind nicht im Preis."),
@@ -487,6 +487,48 @@ CROSS_SELL["garten.hecke_roden"] = [
     *CROSS_SELL["garten.hecke_roden"],
     _x("garten.zaun", "Statt der Hecke einen Zaun setzen lassen.")]
 # ── end Garten audit ──
+
+# ── Sanitär audit ──
+# § 35a EStG: the trade's default (Handwerkerleistung) fits every new job.
+_AUDIT_SANITAER_CROSS_SELL = {
+    "sanitaer.druckminderer": [
+        _x("sanitaer.wasserfilter_wartung", "Den Filter zweimal im Jahr warten lassen."),
+        _x("sanitaer.enthaertung", "Bei hartem Wasser zusätzlich eine Enthärtungsanlage einbauen.")],
+    "sanitaer.kanalreinigung": [
+        _x("sanitaer.rueckstausicherung", "Den Keller vor Rückstau aus dem Kanal schützen.")],
+    "sanitaer.gaspruefung": [
+        _x("sanitaer.therme_wartung", "Die Therme im selben Termin warten lassen.")],
+    "sanitaer.trocknung": [
+        _x("sanitaer.leckortung", "Ist die Ursache noch offen, zuerst das Leck orten lassen.")],
+    "sanitaer.rohrbruch": [
+        _x("sanitaer.trocknung", "Nasse Wände und Böden nach der Reparatur trocknen lassen.")],
+}
+assert not set(_AUDIT_SANITAER_CROSS_SELL) & set(CROSS_SELL)
+CROSS_SELL.update(_AUDIT_SANITAER_CROSS_SELL)
+NOTE_TARGETS.update({"leck_ort_unbekannt": "sanitaer.leckortung",
+                     "hebeanlage_grauwasser": "sanitaer.hebeanlage_wartung"})
+BUYER_NOTES.update({
+    "vorwand_tausch": ("exkl", "Die Wand hinter dem WC wird geöffnet. Fliesen und Malen danach "
+                               "sind nicht im Preis."),
+    "oeffnung_ohne_schliessen": ("exkl", "Die Wand oder der Boden wird geöffnet. Schließen, "
+                                         "Fliesen und Malen sind nicht im Preis."),
+    "gasgeruch": ("risiko", "Bei Gasgeruch: kein Licht schalten, Fenster öffnen, Haus verlassen "
+                            "und von draußen den Gasnotdienst rufen. In Österreich: 128."),
+    "gas_reparatur": ("exkl", "Im Preis sind Prüfung und Befund. Eine Reparatur wird extra "
+                              "angeboten."),
+    "rohinst_umfang": ("exkl", "Im Preis sind die Leitungen. WC, Waschbecken, Armaturen und "
+                               "Fliesen kommen extra."),
+    "versetzen_umfang": ("exkl", "Fliesen und Malen danach sind nicht im Preis."),
+    "trocknung_strom": ("vorbereitung", "Die Geräte laufen mit Ihrem Strom; er ist nicht im "
+                                        "Preis."),
+    "trocknung_ursache": ("vorbereitung", "Das Leck muss vorher repariert sein. Die Reparatur "
+                                          "ist nicht im Preis."),
+    "duschwc_strom": ("vorbereitung", "Neben dem WC muss eine Steckdose sein. Eine neue Leitung "
+                                      "ist nicht im Preis."),
+    "fallstrang_faserzement": ("risiko", "In sehr alten Rohren kann Asbest sein. Dann ist vorher "
+                                         "eine Probe nötig; der Ausbau ist nicht im Preis."),
+})
+# ── end Sanitär audit ──
 
 
 def apply(jobs) -> None:

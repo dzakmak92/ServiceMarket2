@@ -84,10 +84,7 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "terrasse_abdichtung": Claim(needs=r"Abdichtung"),
     "altgeraet_entsorgung": Claim(needs=r"[Dd]emont|[Ee]ntfern|[Aa]bbau|[Aa]usbau|[Ee]ntsorg|[Tt]ausch"),
     "oeffnung_wand": Claim(
-        needs=r"[Öö]ffn|[Ss]chließ|[Ss]chlitz|[Dd]urchbruch|[Ss]temm|[Ff]räs", or_priced=True,
-        except_jobs={"sanitaer.waschmaschinenanschluss":
-                     "Unterputz is the baseline; Aufputz carries the -20..-30 % "
-                     "discount, so the chase is in the base hours."}),
+        needs=r"[Öö]ffn|[Ss]chließ|[Ss]chlitz|[Dd]urchbruch|[Ss]temm|[Ff]räs", or_priced=True),
     "abtransport": Claim(debris=True),
     "gruenschnitt_entsorgung": Claim(debris=True),
     "netzanmeldung": Claim(needs=r"Anmeldung"),
@@ -107,7 +104,7 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "altbauteil_entsorgung": Claim(needs=r"[Ee]ntsorg"),
     "elektro_festanschluss": Claim(forbids=r"Zuleitung|Festanschluss|Elektriker"),
     "herd_elektrofachkraft": Claim(forbids=r"400 V|Drehstrom|Herd"),
-    "steigleitung_zusatz": Claim(priced=True),
+    "steigleitung_zusatz": Claim(needs=r"leitungen im Bad", forbids=r"Steigleitung"),
     "neue_leitung_noetig": Claim(priced=True),
     "neue_zuleitung_enthalten": Claim(priced=True),
     "wartungsstau": Claim(priced=True),
@@ -321,6 +318,39 @@ NOTE_CLAIMS.update({
     "baumkontrolle_umfang": Claim(forbids=r"[Gg]utachten|Bohr"),
     "planung_umfang": Claim(forbids=r"Einreich|Vermess"),
     "grab_ordnung": Claim(forbids=r"[Gg]ebühr"),
+})
+# Sanitär audit: the corrected notes and those of audit_sanitaer.py.
+_DONE_BY_OTHERS = r"Fliesen (verlegen|kleben)|[Vv]erfliesen|Maler|[Aa]nstrich"
+NOTE_CLAIMS.update({
+    "blei_strang": Claim(needs=r"Rohr verlegen"),
+    "vorwand_tausch": Claim(needs=r"Vorwand", forbids=_DONE_BY_OTHERS),
+    "gasleitung_ohne_abgas": Claim(needs=r"Abgasanlage"),
+    "abgas_ungeklaert": Claim(forbids=r"Abgasanlage"),
+    "oeffnung_ohne_schliessen": Claim(needs=r"[Öö]ffn", forbids=r"(Wand|Boden|Schacht).* schließen|" + _DONE_BY_OTHERS),
+    "wand_schief": N("how crooked a wall the base price covers, no line"),
+    "regie_material_sanitaer": Claim(forbids=r"Material"),
+    "wannenarmatur_bestand": Claim(forbids=r"[Aa]rmatur"),
+    "silikonfuge_pflege": Claim(forbids=r"Wartung"),
+    "hebeanlage_grauwasser": Claim(needs=r"Kleinhebeanlage", forbids=r"Steckdose|Wartung"),
+    "aufbauhoehe_kritisch": Claim(needs=r"Gefälle|Ablauf"),
+    "fallstrang_verdacht": Claim(forbids=r"[Kk]amera"),
+    "notdienst_pauschale": Claim(forbids=r"[Rr]eparatur"),
+    "druckminderer_wartung": Claim(forbids=r"Wartung"),
+    "aussenhahn_fassade": Claim(needs=r"Außenwand", forbids=_DONE_BY_OTHERS),
+    "gas_reparatur": Claim(needs=r"Befund", forbids=r"[Rr]eparatur|Mängel"),
+    "kanal_zugang": Claim(forbids=r"[Ff]reileg"),
+    "kanal_grenze": N("how far the offer goes, no line"),
+    "rohinst_umfang": Claim(needs=r"leitungen verlegen",
+                            forbids=r"Estrich|Steigleitung|WC montieren|" + _DONE_BY_OTHERS),
+    "versetzen_umfang": Claim(forbids=_DONE_BY_OTHERS),
+    "fallstrang_faserzement": Claim(forbids=r"Asbest|Probe nehmen"),
+    "trocknung_strom": Claim(forbids=r"Strom"),
+    "trocknung_dauer": Claim(needs=r"je Tag"),
+    "trocknung_ursache": Claim(forbids=r"[Rr]eparatur|[Ll]eck"),
+    "gasgeraet_befund": Claim(forbids=r"Befund|Rauchfangkehrer"),
+    "gasherd_duesen": Claim(forbids=r"[Dd]üse"),
+    "duschwc_strom": Claim(forbids=r"Zuleitung|Elektr"),
+    "paneele_untergrund": Claim(forbids=r"[Aa]usgleich|abschlagen"),
 })
 
 

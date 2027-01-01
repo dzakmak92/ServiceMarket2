@@ -31,11 +31,12 @@ bill by tonne. Quoting by container size systematically underprices.
 
 ## Coverage
 
-**Count on 1 January 2027:** 331 job types, 320 with a guided form, 1238 questions,
-108 with a site visit, 34 of them Maler (ten added by the Maler audit,
+**Count on 1 January 2027:** 348 job types, 337 with a guided form, 1315 questions,
+113 with a site visit, 34 of them Maler (ten added by the Maler audit,
 `tools/catalogue/audit_maler.py`), 45 Elektrik (twelve added by the Elektrik
-audit, `tools/catalogue/audit_elektrik.py`) and 54 Garten (eighteen added by the
-Garten audit, `tools/catalogue/audit_garten.py`). The figures further down describe the first
+audit, `tools/catalogue/audit_elektrik.py`), 54 Garten (eighteen added by the
+Garten audit, `tools/catalogue/audit_garten.py`) and 55 Sanitär (seventeen added by
+the Sanitär audit, `tools/catalogue/audit_sanitaer.py`). The figures further down describe the first
 version of the catalogue.
 
 **A job may be offered without a market range.** Where no page prices a job in
@@ -56,6 +57,13 @@ comes from its own page (the stump beside a felled tree).
 **A package may hold work that comes back.** A position with `visits` or
 `visits_from` is one visit times that number, outside the merge, because two
 visits share no journey (`garten_jahrespflege`, `services/estimate_package.py`).
+
+**An answer can make another question void.** `Question.ignored_if` names a
+question and the answers under which this one does not count: a freestanding
+bath has no apron, a heat pump brings its own tank. The card hides the field
+(`estimateCardLogic.isIgnored`) and the engine skips its effects, notes and
+band (`services/answer_match.without_ignored`), so a stale answer cannot move
+the price.
 
 **The quote line follows the answer.** `Question.op_labels` renames a line when
 the answer changes what the line is ("Latexfarbe" instead of

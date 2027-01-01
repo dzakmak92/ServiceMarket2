@@ -1099,7 +1099,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
   /* Fields other than the quantity — Zustand and Zugang first, because they
      move the price most (see `cardFields`). They used to be filtered out here,
      so every card was priced as an empty flat with a lift. */
-  const fields = cardFields(form);
+  const fields = cardFields(form, state?.answers || {});
 
   return (
     <div data-testid={`estimate-card-${tid}`}

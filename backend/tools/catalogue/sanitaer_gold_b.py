@@ -81,9 +81,10 @@ CI_WS = S("https://www.clean-invoice.com/wissen/allgemein/wasserschaden-kosten",
           "Leckortung nicht-invasiv (Thermografie, Tracergas, Feuchtemessung) 200–600 €",
           "Stk", "2026-03-19", "unknown", "DE")
 CI_DLE = S("https://www.clean-invoice.com/lexikon/durchlauferhitzer",
-           "Klein-Durchlauferhitzer 80–150 €, Kompakt 11 kW 150–300 €, Komfort 21–27 kW "
-           "300–700 €; Installation 200–500 €; Elektriker (Drehstrom) 100–300 €",
-           "Stk", "2026-01-28", "unknown", "DE")
+           "Klein-Durchlauferhitzer 110–210 €, Kompakt 11 kW 150–300 €, Komfort 18–27 kW "
+           "200–510 €; Installation 200–500 €; Elektriker (Drehstrom) 100–300 €; gesamt "
+           "400–1.010 €",
+           "Stk", "2026-12-25", "unknown", "DE")
 
 
 def _letzte(key):
@@ -107,7 +108,7 @@ HEBEANLAGE = J(
     # no Austrian page opened prices one.
     market_band_de=(2000, 4000), confidence="low",
     sources=[HJ_HEBE, HJ_HEBE_WARTUNG],
-    note_keys=["hebeanlage_wartung"],
+    note_keys=["hebeanlage_wartung", "stromanschluss_bauseits"],
     guided_form=[
         # hausjournal: Grauwasser (no toilet) small 300-500 against
         # Schwarzwasser 1,500-3,000; the Einbau stays.
@@ -278,7 +279,7 @@ LEGIONELLEN = J(
     setup_hours=(0.0, 0.0), typical_size=(2, 6), band_basis="per_unit",
     market_band_de=(65, 150), confidence="medium",
     sources=[TUEV_LEGIO, EE_LEGIO],
-    note_keys=["legionellen_pflicht"],
+    note_keys=["legionellen_pflicht", "legionellen_stelle"],
     guided_form=[
         Q("lg_stellen", "Anzahl Probenahmestellen", "number", unit="Stk", affects="qty",
           default=4, help_de="Am Speicheraustritt, an der Zirkulation und an entfernten "
@@ -289,7 +290,7 @@ LEGIONELLEN = J(
           default="wohnen", note_if={"gewerbe": "legionellen_gewerbe"}),
         # ee-experten: Gefährdungsanalyse nach § 51 TrinkwV 700-1,600 € net,
         # only once the technical measure value is exceeded.
-        Q("lg_befund", "Maßnahmenwert überschritten, Gefährdungsanalyse nötig", "bool",
+        Q("lg_befund", "Maßnahmenwert überschritten, Risikoabschätzung nötig", "bool",
           affects="variant", default=False, adds={True: ["gefaehrdung"]}),
     ],
     # Per point at four: (4 x 65 + 700) / 4 = 240 to (4 x 150 + 1,600) / 4 = 550.
@@ -302,7 +303,7 @@ LEGIONELLEN = J(
         # Sampling time plus the accredited laboratory's analysis.
         Op("probe", "Probenahme nach DIN EN ISO 19458 mit Laboranalyse", "Stk", (0.25, 0.45),
            material_per_unit=(30, 70)),
-        Op("gefaehrdung", "Gefährdungsanalyse nach § 51 TrinkwV", "psch", (0.0, 0.0),
+        Op("gefaehrdung", "Risikoabschätzung nach § 51 TrinkwV (früher Gefährdungsanalyse)", "psch", (0.0, 0.0),
            kind="material", material_per_unit=(700, 1600), optional=True, qty_from="once"),
     ],
 )
@@ -349,18 +350,19 @@ DURCHLAUFERHITZER = J(
     label_de="Durchlauferhitzer tauschen", unit="Stk",
     setup_hours=(0.4, 0.6), typical_size=(1, 1), band_basis="total",
     # Default: a 21-27 kW Komfort unit swapped where one hangs today.
-    # clean-invoice: 300-700 + Installation 200-500 = 500-1,200. DE only.
-    market_band_de=(500, 1200), confidence="medium",
+    # clean-invoice (25.12.2026): 200-510 + Installation 200-500, gesamt
+    # 400-1,010. DE only.
+    market_band_de=(400, 1010), confidence="medium",
     sources=[CI_DLE],
     note_keys=["altgeraet_entsorgung"],
     guided_form=[
         Q("dh_leistung", "Gerät", "choice", affects="variant",
           options=[("klein", "Klein-Durchlauferhitzer (Waschbecken)"),
                    ("kompakt", "Kompakt, etwa 11 kW"),
-                   ("komfort", "Komfort, 21 bis 27 kW (Dusche, Bad)")],
+                   ("komfort", "Komfort, 18 bis 27 kW (Dusche, Bad)")],
           default="komfort",
-          # clean-invoice: 80-150 and 150-300 against 300-700 €.
-          material_uplift={"klein": (-0.84, -0.70), "kompakt": (-0.66, -0.40)},
+          # clean-invoice: 110-210 and 150-300 against 200-510 €.
+          material_uplift={"klein": (-0.59, -0.45), "kompakt": (-0.41, -0.25)},
           material_uplift_ops={"klein": ["geraet"], "kompakt": ["geraet"]}),
         Q("dh_liefert", "Wer liefert das Gerät?", "choice", affects="variant",
           options=[("installateur", "Installateur liefert"), ("kunde", "Kunde stellt bei")],
@@ -369,9 +371,11 @@ DURCHLAUFERHITZER = J(
         # clean-invoice: Elektriker (Drehstrom) 100-300 € where no
         # Durchlauferhitzer was connected before.
         Q("dh_neu", "Neuer Starkstromanschluss nötig (bisher kein Durchlauferhitzer)", "bool",
-          affects="variant", default=False, adds={True: ["zuleitung"]}),
+          affects="variant", default=False, adds={True: ["zuleitung"]},
+          # The small one runs on a 230-V socket (same page).
+          ignored_if={"dh_leistung": ["klein"]}, note_if={True: "dh_netzbetreiber"}),
     ],
-    band_by_answer={"dh_leistung": {"klein": {"DE": (280, 650)}, "kompakt": {"DE": (350, 800)}},
+    band_by_answer={"dh_leistung": {"klein": {"DE": (310, 710)}, "kompakt": {"DE": (350, 800)}},
                     "dh_liefert": {"kunde": {"DE": (200, 500)}}},
     operations=[
         # Installation 200-500 € = about 2.2-5.5 h with the old unit out.
@@ -379,7 +383,7 @@ DURCHLAUFERHITZER = J(
         Op("entsorgung", "Entsorgung Altgerät", "Stk", (0.0, 0.0), kind="disposal",
            material_per_unit=(10, 25)),
         Op("geraet", "Elektronischer Durchlauferhitzer", "Stk", (0.0, 0.0), kind="material",
-           material_per_unit=(300, 700)),
+           material_per_unit=(200, 510)),
         Op("montage", "Montage, Wasser- und Elektroanschluss, Inbetriebnahme", "Stk",
            (1.6, 3.4), material_per_unit=(10, 30)),
         Op("zuleitung", "Drehstrom-Zuleitung und Absicherung (Elektriker)", "Stk", (1.0, 2.5),

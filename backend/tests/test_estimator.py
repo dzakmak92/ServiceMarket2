@@ -154,9 +154,12 @@ check(not any(n["key"] == "bleifarbe_vor_1960"
       "and 1975 paint does not")
 check(not any(n["key"] == "bleirohre_vor_1970" for n in asb["notes"]),
       "lead pipes are a plumbing note, not an electrician's")
-check(any(n["key"] == "bleirohre_vor_1970"
-          for n in E.estimate("sanitaer.steigleitung", {"baujahr": 1955})["notes"]),
-      "but a pre-1970 riser replacement gets it")
+# Sanitär audit: the riser job replaces the lead pipe, so its note says what of
+# it is included instead of excluding the work quoted.
+_riser = [n["key"] for n in E.estimate("sanitaer.steigleitung", {
+    "baujahr": 1955, "material_alt": "kupfer"})["notes"]]
+check("blei_strang" in _riser and "bleirohre_vor_1970" not in _riser,
+      "but a pre-1970 riser replacement gets its own lead note")
 check(E.estimate(elec, {"qty": 75, "baujahr": "nonsense"}) is not None,
       "an unparseable Baujahr does not raise")
 check(asb["assumptions"].startswith("•"), "assumptions render as a bullet block")
@@ -279,7 +282,9 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "holz_vorbereitung", "boden_feuchte",
           # Garten audit: printed for the gate repair, whose line carries the
           # small parts as material (tests/test_catalogue_audit_garten.py).
-          "tor_ersatzteile"}
+          "tor_ersatzteile",
+          # Sanitär audit: each is checked against its line in note_claims.
+          "aufbauhoehe_kritisch", "blei_strang", "oeffnung_ohne_schliessen", "wand_schief"}
 # This list only covers the plainest wording. The full check — every scope
 # note against the priced lines, in every answer state — is
 # tools/catalogue/note_claims.py, run by the export and by

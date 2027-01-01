@@ -188,7 +188,7 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
             # Wave D: the Austrian word for the hot-water cylinder.
             "boiler.entkalken",
         ]),
-        ("bad", "Bad und Leitungen erneuern", [
+        ("bad", "Bad erneuern", [
             "sanitaer.wanne_zu_dusche", "sanitaer.bad_basis",
             "sanitaer.bad_komplett", "sanitaer.steigleitung",
         ]),
@@ -438,9 +438,9 @@ SECTION_LABELS: dict[str, dict[str, str]] = {
                         "es": "Sustituir un aparato"},
     "sanitaer.waerme": {"en": "Heat and hot water", "tr": "Isı ve sıcak su",
                         "es": "Calefacción y agua caliente"},
-    "sanitaer.bad": {"en": "Renewing a bathroom or pipework",
-                     "tr": "Banyo ve tesisat yenileme",
-                     "es": "Renovar baño o instalación"},
+    "sanitaer.bad": {"en": "Renewing a bathroom",
+                     "tr": "Banyo yenileme",
+                     "es": "Renovar el baño"},
     "sanitaer.pruefen": {"en": "Testing and certifying",
                          "tr": "Kontrol ve belgeleme",
                          "es": "Comprobar y certificar"},
@@ -1022,7 +1022,7 @@ for _sec, _keys in _P08_SECTIONS.items():
     assert not set(_keys) & set(_row[2]), _sec
     _row[2].extend(_keys)
 _P08_NEW_SECTIONS = [
-    ("anschliessen", "Spüle, Bidet und Duschwanne", [
+    ("anschliessen", "Spüle, Geräte und Dusche", [
         "sanitaer.kuechenanschluss", "sanitaer.bidet", "sanitaer.duschwanne_tausch"]),
     ("haustechnik", "Hebeanlage, Rückstau und Enthärtung", [
         "sanitaer.hebeanlage", "sanitaer.hebeanlage_wartung", "sanitaer.rueckstausicherung",
@@ -1266,6 +1266,97 @@ SECTION_SUBS.update({
                       "en": "Draft, 3D view, planting plan",
                       "tr": "Taslak, 3D görünüm, bitki planı",
                       "es": "Boceto, vista 3D, plan de plantación"},
+})
+
+# ── Sanitär audit (tools/catalogue/audit_sanitaer.py) ────────────────────
+# Seventeen new jobs. The plumber's hour opens the page; gas, the house water
+# supply, toilets, water damage and the pipes get groups of their own, so that
+# none grows past seven (tests/test_sections.py).
+def _audit_sanitaer_sections() -> None:
+    rows = SECTIONS["sanitaer"]
+    add = {
+        "verstopfung": ["sanitaer.kanalreinigung"],
+        "anschliessen": ["sanitaer.geraet_anschliessen", "sanitaer.wandpaneele"],
+        "waerme": ["sanitaer.gas_durchlauferhitzer"],
+    }
+    moved = {"sanitaer.leckortung", "sanitaer.wc_tauschen", "sanitaer.steigleitung"}
+    for key, _title, have in rows:
+        have[:] = [j for j in have if j not in moved]
+        have.extend(add.pop(key, []))
+    assert not add, f"Sanitär audit: unknown sections {sorted(add)}"
+
+    def after(key: str) -> int:
+        return [k for k, _t, _j in rows].index(key) + 1
+
+    rows.insert(after("leck"), ("wasserschaden", "Leck suchen und trocknen", [
+        "sanitaer.leckortung", "sanitaer.trocknung"]))
+    rows.insert(after("geraet"), ("wc", "WC und Spülkasten", [
+        "sanitaer.wc_tauschen", "sanitaer.aufputz_spuelkasten", "sanitaer.dusch_wc"]))
+    rows.insert(after("bad"), ("leitungen", "Leitungen und Anschlüsse", [
+        "sanitaer.steigleitung", "sanitaer.fallstrang", "sanitaer.rohinstallation",
+        "sanitaer.anschluss_versetzen"]))
+    at = after("haustechnik")
+    rows[at:at] = [
+        ("wasser", "Wasserzähler, Filter und Außenhahn", [
+            "sanitaer.druckminderer", "sanitaer.wasserfilter_wartung", "sanitaer.wasserzaehler",
+            "sanitaer.aussenhahn"]),
+        ("gas", "Gas", ["sanitaer.gaspruefung", "sanitaer.gasherd"])]
+    rows.insert(0, ("stunde", "Arbeit nach Stunden", ["sanitaer.regie"]))
+    zones = {k: secs for k, _t, secs in ZONES["sanitaer"]}
+    zones["stoerung"][:] = ["stunde", *zones["stoerung"], "wasserschaden"]
+    for key, new in (("geraet", ["wc"]), ("haustechnik", ["wasser", "gas"]),
+                     ("bad", ["leitungen"])):
+        i = zones["geplant"].index(key) + 1
+        zones["geplant"][i:i] = new
+
+
+_audit_sanitaer_sections()
+SECTION_LABELS.update({
+    "sanitaer.stunde": {"en": "Hourly work", "tr": "Saatlik çalışma", "es": "Trabajo por horas"},
+    "sanitaer.wasser": {"en": "Water meter, filter and outside tap",
+                        "tr": "Su sayacı, filtre ve dış musluk",
+                        "es": "Contador de agua, filtro y grifo exterior"},
+    "sanitaer.gas": {"en": "Gas", "tr": "Gaz", "es": "Gas"},
+    "sanitaer.wasserschaden": {"en": "Find a leak and dry out",
+                               "tr": "Kaçak bulma ve kurutma",
+                               "es": "Buscar fugas y secar"},
+    "sanitaer.wc": {"en": "Toilet and cistern", "tr": "Klozet ve rezervuar",
+                    "es": "Inodoro y cisterna"},
+    "sanitaer.leitungen": {"en": "Pipes and connections", "tr": "Borular ve bağlantılar",
+                           "es": "Tuberías y conexiones"},
+    "sanitaer.anschliessen": {"en": "Sink, appliances and shower",
+                              "tr": "Evye, cihazlar ve duş",
+                              "es": "Fregadero, aparatos y ducha"},
+})
+SECTION_SUBS.update({
+    "sanitaer.stunde": {"de": "Kleine Arbeiten und Fehlersuche",
+                        "en": "Small jobs and fault finding",
+                        "tr": "Küçük işler ve arıza arama",
+                        "es": "Trabajos pequeños y búsqueda de averías"},
+    "sanitaer.wasser": {"de": "Druckminderer, Filter, Zähler, Gartenwasser",
+                        "en": "Pressure reducer, filter, meter, garden water",
+                        "tr": "Basınç düşürücü, filtre, sayaç, bahçe suyu",
+                        "es": "Reductor de presión, filtro, contador, agua del jardín"},
+    "sanitaer.wasserschaden": {"de": "Ortung, Trocknung nach Wasserschaden",
+                               "en": "Leak detection, drying after water damage",
+                               "tr": "Kaçak tespiti, su hasarından sonra kurutma",
+                               "es": "Localización, secado tras daños por agua"},
+    "sanitaer.wc": {"de": "WC tauschen, Spülkasten, Dusch-WC",
+                    "en": "Replace a toilet, cistern, shower toilet",
+                    "tr": "Klozet değişimi, rezervuar, duşlu klozet",
+                    "es": "Cambiar inodoro, cisterna, inodoro con ducha"},
+    "sanitaer.leitungen": {"de": "Steigleitung, Fallstrang, Rohinstallation",
+                           "en": "Riser, soil stack, first fix",
+                           "tr": "Kolon hattı, pis su kolonu, kaba tesisat",
+                           "es": "Montante, bajante, preinstalación"},
+    "sanitaer.gas": {"de": "Anlage prüfen, Herd anschließen",
+                     "en": "Check the system, connect a cooker",
+                     "tr": "Tesisatı kontrol et, ocak bağla",
+                     "es": "Revisar la instalación, conectar la cocina"},
+    "sanitaer.anschliessen": {"de": "Küchenspüle, Waschmaschine, Bidet, Dusche",
+                              "en": "Kitchen sink, washing machine, bidet, shower",
+                              "tr": "Mutfak evyesi, çamaşır makinesi, bide, duş",
+                              "es": "Fregadero, lavadora, bidé, ducha"},
 })
 
 # ── Wave E P14-data-service ─────────────────────────────────────────────

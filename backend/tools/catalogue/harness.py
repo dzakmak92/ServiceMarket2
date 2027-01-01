@@ -134,9 +134,7 @@ def _baujahr_live(j):
 
 # Questions that are asked and change nothing; the family owners' to fix
 # (int-12 / cov-17), listed so no new one slips in.
-DEAD_KNOWN = {
-    "sanitaer.therme_tausch/baujahr_anlage", "sanitaer.bad_basis/groesse",
-}
+DEAD_KNOWN: set[str] = set()
 
 
 def dead_questions(jobs):
@@ -241,15 +239,6 @@ UNSCOPED_MATERIAL_UPLIFT = {
     "heizung.waermepumpe/wp_leistung", "heizung.waermepumpe/wp_zaehler",
     "maler.schimmel_putz/umfang_gross",
     "maurer.durchbruch/md_breite", "maurer.wand_mauern/mw_dicke",
-    "sanitaer.armatur/art", "sanitaer.bad_basis/leitungen",
-    "sanitaer.badewanne_tausch/verkleidung", "sanitaer.badewanne_tausch/wanne_typ",
-    "sanitaer.boiler/energie", "sanitaer.boiler/liter", "sanitaer.boiler/montage",
-    "sanitaer.duschkabine/bauart", "sanitaer.duschkabine/glas",
-    "sanitaer.steigleitung/verlegung", "sanitaer.therme_tausch/abgas",
-    "sanitaer.wanne_zu_dusche/ablauf_art", "sanitaer.wanne_zu_dusche/aufbauhoehe",
-    "sanitaer.waschmaschinenanschluss/abfluss", "sanitaer.waschtisch/anschluesse",
-    "sanitaer.waschtisch/typ",
-    "sanitaer.wc_tauschen/spuelkasten",
     "trockenbau.decke_abhaengen/tbd_hoehe", "trockenbau.staenderwand/beplankung",
     "trockenbau.vorsatzschale/tbv_feuchtraum",
 }
@@ -306,7 +295,7 @@ RULES = {
 WORDS_ALLOW_NO_DE_ALIAS = frozenset({
     "boden.ausgleich", "dachfenster.einbau", "fenster.markise", "fliesen.entfernen_dickbett",
     "maurer.wand_mauern",
-    "montage.markise", "reinigung.graffiti", "reinigung.tiefgarage", "sanitaer.bad_basis",
+    "montage.markise", "reinigung.graffiti", "reinigung.tiefgarage",
     "steinmetz.fensterbank", "tischler.einbauschrank",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
 })
@@ -332,11 +321,10 @@ WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "montage.stunde", "montage.tv_wandhalterung", "reinigung.bauendreinigung",
     "reinigung.fenster", "reinigung.graffiti", "reinigung.hausbetreuung",
     "reinigung.polster", "reinigung.polstermoebel", "reinigung.schaedlinge",
-    "reinigung.tiefgarage", "reinigung.unterhalt_buero", "sanitaer.bad_basis",
-    "sanitaer.badewanne_tausch", "sanitaer.dichtheitspruefung", "sanitaer.duschkabine",
-    "sanitaer.kamerabefahrung", "sanitaer.notdienst_anfahrt", "sanitaer.rohrbruch",
-    "sanitaer.spuelkasten", "sanitaer.steigleitung", "sanitaer.therme_tausch",
-    "sanitaer.waschmaschinenanschluss", "sanitaer.waschtisch", "schluessel.tueroeffnung",
+    "reinigung.tiefgarage", "reinigung.unterhalt_buero",
+    "sanitaer.dichtheitspruefung",
+    "sanitaer.kamerabefahrung", "sanitaer.notdienst_anfahrt",
+    "schluessel.tueroeffnung",
     "steinmetz.fensterbank", "tischler.einbauschrank", "tischler.innentuer",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
 })

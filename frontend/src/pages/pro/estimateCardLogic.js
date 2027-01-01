@@ -13,6 +13,19 @@ export function qtyQuestion(form) {
 /** The shared price levers: building condition and access. */
 export const isLever = (q) => q.affects === 'condition' || q.affects === 'access';
 
+/** A question another answer makes meaningless (`ignored_if`): the estimator
+    does not price it, so the card does not ask it. A question that is itself
+    void voids nothing (`services/answer_match.ignored_questions`). */
+export function isIgnored(q, form, answers) {
+  return Object.entries(q.ignored_if || {}).some(([other, values]) => {
+    const ctrl = (form || []).find((x) => x.key === other);
+    if (ctrl && isIgnored(ctrl, form, answers)) return false;
+    const given = (answers || {})[other] ?? ctrl?.default;
+    const key = given === true ? 'True' : given === false ? 'False' : String(given);
+    return !!ctrl && values.includes(key);
+  });
+}
+
 /**
  * The questions drawn under the quantity, Zustand and Zugang first.
  *
@@ -22,9 +35,9 @@ export const isLever = (q) => q.affects === 'condition' || q.affects === 'access
  * a narrow stair came out ×1.37–1.48 too cheap. They lead because they move
  * the price more than any other answer on the form.
  */
-export function cardFields(form) {
+export function cardFields(form, answers) {
   const qq = qtyQuestion(form);
-  const rest = (form || []).filter((q) => q !== qq);
+  const rest = (form || []).filter((q) => q !== qq && !(answers && isIgnored(q, form, answers)));
   return [...rest.filter(isLever), ...rest.filter((q) => !isLever(q))];
 }
 

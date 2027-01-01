@@ -132,7 +132,13 @@ ASBEST_UNLESS_NEWER: dict[str, Optional[tuple]] = {
     "fliesen.entfernen_dickbett": None,
     "boden.belag_entfernen": ("belagsart", {"teppich_geklebt", "pvc_geklebt",
                                             "parkett_geklebt"}),
+    # Sanitär audit: the full bathroom asks the year too.
+    "sanitaer.bad_komplett": None,
 }
+
+# Sanitär audit: the general lead note says that replacing a lead pipe is not
+# in the quote. On the job that replaces the pipe it excluded the work quoted.
+LEAD_NOTE_BY_JOB = {"sanitaer.steigleitung": "blei_strang"}
 
 # Sanding or burning back old paint. `bleifarbe_vor_1960` was written for this
 # and then never attached to anything — the only note in the catalogue that no
@@ -1163,6 +1169,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     qty, qty_source = resolve_qty_detail(job, answers)
     posted = answers
     answers = derive_answers(job, answers, qty)
+    # Sanitär audit: an answer another answer makes meaningless is not priced.
+    answers = answer_match.without_ignored(job.get("guided_form"), answers)
 
     cond_up = _rng(mods["condition_uplift"][condition]) if has_cond else (0.0, 0.0)
     acc_up = _rng(mods["access_uplift"][access]) if has_acc else (0.0, 0.0)
@@ -1302,12 +1310,16 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         job, country, want_tier, inactive) else notdienst)
     # A job may name its own setup wording (geb-18): a workshop, a desk or a
     # drained heating system is not "Schutzmaßnahmen".
-    _line(kind="labor", description=job.get("setup_label_de") or SETUP_LABEL,
-          qty=_mid(setup), unit="h",
-          unit_price=(setup_rate if setup_rate is not None else h_mid) * setup_factor,
-          uplift=setup_factor, rate_key=setup_rate_key(job),
-          rate_source="pro" if setup_rate is not None else rate_basis,
-          line_role=ROLE_SETUP)
+    # Sanitär audit: a job whose visit is a line of its own (a flat fee for
+    # the drive) has no setup hours, and "0 h" is not a position on a quote.
+    if _mid(setup) > 0:
+        _line(
+            kind="labor", description=job.get("setup_label_de") or SETUP_LABEL,
+            qty=_mid(setup), unit="h",
+            unit_price=(setup_rate if setup_rate is not None else h_mid) * setup_factor,
+            uplift=setup_factor, rate_key=setup_rate_key(job),
+            rate_source="pro" if setup_rate is not None else rate_basis,
+            line_role=ROLE_SETUP)
 
     for op in job["operations"]:
         if TIER_ORDER.get(op.get("tier_min", "basic"), 0) > want_tier:
@@ -1925,6 +1937,7 @@ def band_answer(job: dict, answers: Optional[dict]) -> Optional[tuple]:
     table = job.get("band_by_answer") or {}
     if not table or not answers:
         return None
+    answers = answer_match.without_ignored(job.get("guided_form"), answers)
     form = {q["key"]: q for q in job.get("guided_form") or []}
     for qk, rows in table.items():
         if qk not in answers or qk not in form:
@@ -2135,7 +2148,10 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
     answers = answers or {}
     keys: list[str] = list(job.get("note_keys") or []) + list(extra_keys or [])
 
+    ignored = answer_match.ignored_questions(job.get("guided_form"), answers)
     for q in job.get("guided_form") or []:
+        if q["key"] in ignored:      # no price, so no term about it either
+            continue
         # An unanswered question is priced at its default — that is what the
         # market bands were validated at — so it is noted at its default too.
         # Otherwise the same request carried the default's price without the
@@ -2174,7 +2190,7 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
         if baujahr < 1960 and job["key"] in BLEIFARBE_JOBS:
             keys.append("bleifarbe_vor_1960")
         if baujahr < 1970 and job["trade"] == "sanitaer":
-            keys.append("bleirohre_vor_1970")
+            keys.append(LEAD_NOTE_BY_JOB.get(job["key"], "bleirohre_vor_1970"))
 
     if job["key"] in ASBEST_UNLESS_NEWER and not (baujahr and baujahr >= 1990):
         only = ASBEST_UNLESS_NEWER[job["key"]]

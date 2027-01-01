@@ -265,6 +265,7 @@ def test_notdienst_anfahrt_fee_once_at_night_never_by_day_or_in_de():
         # every line both quotes share teaches the same one.
         n_rates = learned(night["lines"])
         n_rates.pop("sanitaer.rohrbruch.absichern", None)
+        n_rates.pop("sanitaer.rohrbruch.zweite_anfahrt", None)
         same_rates(n_rates, learned(
             E.estimate("sanitaer.rohrbruch", {"zeit": "regulaer"})["lines"]))
         # the range carries it, learning never does

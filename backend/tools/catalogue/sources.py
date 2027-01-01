@@ -1490,3 +1490,10 @@ def apply(jobs):
 # Garten audit: the new jobs carry their own pages (audit_garten.py).
 import audit_garten as _audit_garten  # noqa: E402
 JOB_SOURCES.update({j.key: [] for j in _audit_garten.JOBS})
+
+# Sanitär audit: the same (audit_sanitaer.py). Austrian bands that were
+# divided by 1.2 and German ones divided by 1.19 are declared net.
+import audit_sanitaer as _audit_sanitaer  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_sanitaer.JOBS})
+BAND_VAT_DECLARED.update({"sanitaer.regie": {"AT": "net"},
+                          "sanitaer.kanalreinigung": {"AT": "net", "DE": "net"}})

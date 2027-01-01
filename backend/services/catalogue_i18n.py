@@ -654,9 +654,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Armatur tauschen': {
         "en": 'Replace a tap', "tr": 'Armatür değişimi',
         "es": 'Sustituir un grifo'},
-    'Spülkasten reparieren (UP)': {
-        "en": 'Repair a cistern (concealed)', "tr": 'Rezervuar onarımı (gömme)',
-        "es": 'Reparar cisterna (empotrada)'},
     'Badewanne tauschen': {
         "en": 'Replace a bath', "tr": 'Küvet değişimi',
         "es": 'Sustituir bañera'},
@@ -746,9 +743,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Alte Duschabtrennung ausbauen': {
         "en": 'Remove the old shower screen', "tr": 'Eski duş kabinini sökme',
         "es": 'Desmontar la mampara antigua'},
-    'Duschabtrennung (Standardmaß)': {
-        "en": 'Shower screen (standard size)', "tr": 'Duş kabini (standart ölçü)',
-        "es": 'Mampara de ducha (medida estándar)'},
     'Bis 30 l (Kleinspeicher)': {
         "en": 'Up to 30 l (small heater)', "tr": "30 l'ye kadar (küçük termosifon)",
         "es": 'Hasta 30 l (termo pequeño)'},
@@ -770,9 +764,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Brandschutz-Abschottung Deckendurchführung': {
         "en": 'Fire-stopping at a floor penetration', "tr": 'Döşeme geçişinde yangın yalıtımı',
         "es": 'Sellado cortafuegos en paso de forjado'},
-    'Das Produkt wird vom Auftraggeber beigestellt; der Produktpreis entfällt. Der Preis umfasst Montage sowie Anschluss- und Dichtmaterial. Für Eignung und Mängel beigestellter Ware wird nicht gehaftet.': {
-        "en": 'The customer supplies the product, so its price is not included. The price covers fitting plus connection and sealing material. No liability is accepted for the suitability or defects of goods the customer supplies.', "tr": 'Ürün iş sahibi tarafından temin edilir; ürün bedeli fiyata dahil değildir. Fiyat montajı ve bağlantı ile sızdırmazlık malzemesini kapsar. Müşterinin temin ettiği ürünün uygunluğu ve kusurları için sorumluluk kabul edilmez.',
-        "es": 'El cliente aporta el producto; su precio no está incluido. El precio comprende el montaje y el material de conexión y sellado. No se asume responsabilidad por la idoneidad ni los defectos de la mercancía aportada por el cliente.'},
     'Das Wasser ist noch nicht abgestellt. Bitte schließen Sie bis zum Eintreffen den Haupt- oder Wohnungsabsperrhahn, sofern er erreichbar ist.': {
         "en": 'The water is not yet shut off. Until we arrive, please close the main or flat stopcock if you can reach it.', "tr": 'Su henüz kapatılmadı. Ekip gelene kadar, erişilebiliyorsa lütfen ana vanayı veya daire vanasını kapatın.',
         "es": 'El agua aún no está cortada. Hasta nuestra llegada, cierre la llave de paso general o de la vivienda si está accesible.'},
@@ -1389,9 +1380,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Wasserquelle': {
         "en": 'Water source', "tr": 'Su kaynağı',
         "es": 'Fuente de agua'},
-    'Wechsel des Energieträgers geplant': {
-        "en": 'Change of fuel planned', "tr": 'Enerji kaynağı değişimi planlı',
-        "es": 'Se plantea cambiar de combustible'},
     'Wohnfläche': {
         "en": 'Floor area', "tr": 'Konut alanı',
         "es": 'Superficie habitable'},
@@ -1608,9 +1596,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Baujahr': {
         "en": 'Year built', "tr": 'Yapım yılı',
         "es": 'Año de construcción'},
-    'Baujahr der Altanlage': {
-        "en": 'Year the old unit was built', "tr": 'Eski cihazın yılı',
-        "es": 'Año del equipo antiguo'},
     'Baujahr des Gebäudes': {
         "en": 'Year the building was built', "tr": 'Binanın yapım yılı',
         "es": 'Año del edificio'},
@@ -2171,9 +2156,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Wandmontage': {
         "en": 'Wall mounted', "tr": 'Duvara montaj',
         "es": 'De pared'},
-    'Warmwasser-Wärmepumpe': {
-        "en": 'Hot water heat pump', "tr": 'Sıcak su ısı pompası',
-        "es": 'Bomba de calor para ACS'},
     'Waschbecken': {
         "en": 'Basin', "tr": 'Lavabo',
         "es": 'Lavabo'},
@@ -3765,9 +3747,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Wanne und Fliesen entfernen': {
         "en": 'Remove bath and tiles', "tr": 'Küvet ve fayans sökümü',
         "es": 'Retirar bañera y azulejos'},
-    'Wartung, Reinigung, Abgasmessung': {
-        "en": 'Service, clean, flue gas test', "tr": 'Bakım, temizlik, baca gazı ölçümü',
-        "es": 'Mantenimiento, limpieza y medición de gases'},
     'Waschtisch und Armatur montieren': {
         "en": 'Fit basin and tap', "tr": 'Lavabo ve armatür montajı',
         "es": 'Montar lavabo y grifo'},
@@ -3783,9 +3762,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Zarge setzen, Tür einhängen, justieren': {
         "en": 'Set the frame, hang and adjust the door', "tr": 'Kasayı takma, kapıyı asma, ayarlama',
         "es": 'Colocar marco, colgar y ajustar la puerta'},
-    'Zu- und Ablauf herstellen': {
-        "en": 'Form the supply and waste', "tr": 'Giriş ve çıkış yapımı',
-        "es": 'Ejecutar acometida y desagüe'},
     'Zuleitung verlegen': {
         "en": 'Run the supply cable', "tr": 'Besleme hattı çekme',
         "es": 'Tender la alimentación'},
@@ -4682,9 +4658,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Schäden durch Fremdkörper (Feuchttücher, Hygieneartikel) sind nicht vom Angebot gedeckt.': {
         "en": 'Damage caused by foreign objects (wet wipes, sanitary products) is not covered by this quote.', "tr": 'Yabancı cisimlerin (ıslak mendil, hijyen ürünleri) yol açtığı hasarlar bu teklif kapsamında değildir.',
         "es": 'Los daños causados por cuerpos extraños (toallitas, productos de higiene) no están cubiertos por esta oferta.'},
-    'Sind mehrere Abläufe betroffen, liegt die Ursache meist im Fallstrang. Fallstrangreinigung und ggf. Kamerabefahrung werden gesondert verrechnet.': {
-        "en": 'If several drains are affected, the cause usually lies in the soil stack. Cleaning the stack and, where needed, a camera survey are charged separately.', "tr": 'Birden fazla gider etkilenmişse, sorunun kaynağı genellikle ana düşey borudur. Düşey borunun temizliği ve gerekirse kamera ile inceleme ayrıca faturalandırılır.',
-        "es": 'Si hay varios desagües afectados, la causa suele estar en la bajante. La limpieza de la bajante y, en su caso, la inspección con cámara se facturan aparte.'},
     'Sockelausbildung, Laibungen, Rollladenkästen, Fensterbänke und Dachanschluss sind gesondert zu bewerten. Sie bestimmen die Bauphysik des Systems und sind hier nur pauschal berücksichtigt.': {
         "en": 'The plinth detail, reveals, roller-shutter boxes, window sills and the roof junction have to be assessed separately. They govern the building physics of the system and are only allowed for as a lump sum here.', "tr": 'Sokel detayı, pervaz yüzeyleri, panjur kutuları, denizlikler ve çatı bağlantısı ayrıca değerlendirilmelidir. Bunlar sistemin yapı fiziğini belirler ve burada yalnızca götürü olarak dikkate alınmıştır.',
         "es": 'El detalle de zócalo, las mochetas, las cajas de persiana, los vierteaguas y el encuentro con la cubierta deben valorarse por separado. Determinan la física constructiva del sistema y aquí solo se consideran a tanto alzado.'},
@@ -4769,9 +4742,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Für diese Arbeiten ist ein Gerüst erforderlich; es ist nicht im Angebot enthalten.': {
         "en": 'Scaffolding is required for this work; it is not included in the quote.', "tr": 'Bu işler için iskele gereklidir; teklife dahil değildir.',
         "es": 'Estos trabajos requieren andamio, que no está incluido en la oferta.'},
-    'Für eine bodengleiche Dusche ist eine ausreichende Aufbauhöhe erforderlich. Ist sie nicht gegeben, sind Ablaufvariante oder Aufbau anzupassen; Mehraufwand nach Aufwand.': {
-        "en": 'A level-access shower needs sufficient build-up height. If it is not available, either the drain type or the build-up must be adapted; the extra work is charged on a time-and-materials basis.', "tr": 'Zemine sıfır duş için yeterli yapı yüksekliği gereklidir. Yoksa gider tipi veya yapı katmanı uyarlanmalıdır; ek işler sarf esasına göre faturalandırılır.',
-        "es": 'Una ducha a ras de suelo requiere una altura de montaje suficiente. Si no la hay, debe adaptarse el tipo de desagüe o la composición del suelo; el sobrecoste se factura según el tiempo y el material empleados.'},
     'Für kleine Flächen gilt eine Mindestpauschale je Einsatz — Anfahrt und Rüstzeit fallen unabhängig von der Größe an.': {
         "en": 'A minimum flat rate applies per visit for small areas — travel and set-up time arise regardless of size.', "tr": 'Küçük alanlar için her müdahalede asgari bir götürü ücret geçerlidir — yol ve hazırlık süresi alandan bağımsız olarak oluşur.',
         "es": 'En superficies pequeñas se aplica una tarifa mínima por intervención: el desplazamiento y el tiempo de preparación se producen con independencia del tamaño.'},
@@ -4838,18 +4808,12 @@ NOTES: dict[str, dict[str, str]] = {
     'Der tatsächliche Zeitaufwand ist modellabhängig und richtet sich nach den Herstellervorgaben (Arbeitswerte).': {
         "en": "The actual time required depends on the model and follows the manufacturer's flat-rate labour times.", "tr": 'Gerçek çalışma süresi modele bağlıdır ve üreticinin belirlediği iş değerlerine göre hesaplanır.',
         "es": 'El tiempo real necesario depende del modelo y se rige por los baremos de trabajo del fabricante.'},
-    'Die Anfahrtspauschale wird bei Auftragserteilung angerechnet.': {
-        "en": 'The call-out fee is credited against the invoice if the job is awarded.', "tr": 'Yol ücreti, iş verilmesi hâlinde faturadan düşülür.',
-        "es": 'El importe del desplazamiento se descuenta de la factura si se adjudica el trabajo.'},
     'Die Auswahl bindet an ein Hersteller-Ökosystem; ein späterer Wechsel bedeutet Austausch der Aktoren.': {
         "en": "This choice ties you to one manufacturer's ecosystem; switching later means replacing the actuators.", "tr": 'Bu seçim sizi tek bir üreticinin ekosistemine bağlar; sonradan değiştirmek aktüatörlerin de değişmesi anlamına gelir.',
         "es": 'Esta elección le vincula al ecosistema de un fabricante; cambiar más adelante implica sustituir los actuadores.'},
     'Die Einleitung von Drainagewasser in den Kanal ist genehmigungspflichtig und vielerorts unzulässig. Die Klärung erfolgt bauseits.': {
         "en": "Discharging drainage water into the sewer requires a permit and is prohibited in many places. Clarifying this is the client's responsibility.", "tr": 'Drenaj suyunun kanalizasyona verilmesi izne tabidir ve birçok yerde yasaktır. Bunun açıklığa kavuşturulması mal sahibine aittir.',
         "es": 'El vertido de agua de drenaje a la red de alcantarillado requiere autorización y está prohibido en muchos lugares. Su aclaración corresponde a la propiedad.'},
-    'Die Erneuerung der Zuleitungen ist als Zusatzposition kalkuliert.': {
-        "en": 'Renewing the supply lines is costed as a separate item.', "tr": 'Besleme hatlarının yenilenmesi ayrı bir kalem olarak hesaplanmıştır.',
-        "es": 'La renovación de las acometidas está presupuestada como partida aparte.'},
     'Die Erstmaßnahme umfasst Eingrenzung und Sofortbehebung. Weitergehende Instandsetzung wird nach Aufwand verrechnet.': {
         "en": 'The initial call covers containment and an immediate fix. Any further repair is charged on a time-and-materials basis.', "tr": 'İlk müdahale, sorunun sınırlandırılmasını ve acil giderilmesini kapsar. Daha kapsamlı onarım sarf esasına göre faturalandırılır.',
         "es": 'La primera intervención cubre la contención y la reparación inmediata. Cualquier reparación posterior se factura según el tiempo y el material empleados.'},
@@ -5027,9 +4991,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Bei wiederkehrenden Verstopfungen wird eine Kamerabefahrung empfohlen, um die Ursache zu finden.': {
         "en": 'Where blockages recur, a camera survey is recommended to find the cause.', "tr": 'Tekrarlayan tıkanıklıklarda nedeni bulmak için kamera incelemesi önerilir.',
         "es": 'Si los atascos se repiten, se recomienda una inspección con cámara para hallar la causa.'},
-    'Beim Wannentausch werden angrenzende Fliesen beschädigt. Fliesenarbeiten sind nicht enthalten.': {
-        "en": 'Replacing the bath damages the tiles around it. Tiling work is not included.', "tr": 'Küvet değişiminde çevredeki fayanslar zarar görür. Fayans işleri dahil değildir.',
-        "es": 'Al sustituir la bañera se dañan los azulejos contiguos. Los trabajos de alicatado no están incluidos.'},
     'Beistellung des Bezugsstoffs durch den Auftraggeber ist möglich; Materialanteil entfällt dann.': {
         "en": 'The customer may supply the cover fabric; the material share is then omitted.', "tr": 'Kılıf kumaşını müşteri temin edebilir; bu durumda malzeme payı düşer.',
         "es": 'El cliente puede aportar la tela; en ese caso se descuenta la parte de material.'},
@@ -6930,10 +6891,6 @@ _LINKS_WAVE_E_P04: dict[str, dict[str, dict[str, str]]] = {
             "en": 'There must be a power connection nearby.',
             "tr": 'Yakında bir elektrik bağlantısı olmalıdır.',
             "es": 'Debe haber una toma de corriente cerca.'},
-        'Sie kaufen das Produkt selbst; der Preis umfasst Montage und Anschlussmaterial. Für selbst gekaufte Ware haftet der Betrieb nicht.': {
-            "en": 'You buy the product yourself; the price covers fitting and connection material. The business is not liable for goods you supplied.',
-            "tr": 'Ürünü kendiniz alırsınız; fiyat montaj ve bağlantı malzemesini kapsar. Kendi aldığınız ürünlerden firma sorumlu değildir.',
-            "es": 'Usted compra el producto; el precio incluye el montaje y el material de conexión. La empresa no responde de la mercancía aportada por usted.'},
         'Fliesen bzw. Bodenbelag sind nicht im Preis, nur das Verlegen und das Verlegematerial.': {
             "en": 'Tiles or floor covering are not in the price, only the laying and the laying materials.',
             "tr": 'Fayans veya zemin kaplaması fiyata dahil değildir; yalnızca döşeme ve döşeme malzemesi dahildir.',
@@ -8312,10 +8269,6 @@ _SANITAER_WAVE_E_P08: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Appliance',
             "tr": 'Cihaz',
             "es": 'Aparato'},
-        'Maßnahmenwert überschritten, Gefährdungsanalyse nötig': {
-            "en": 'Action value exceeded, risk assessment needed',
-            "tr": 'Önlem değeri aşıldı, risk analizi gerekli',
-            "es": 'Valor de acción superado, hace falta un análisis de riesgos'},
         'Neuer Starkstromanschluss nötig (bisher kein Durchlauferhitzer)': {
             "en": 'New three-phase supply needed (no water heater there so far)',
             "tr": 'Yeni trifaze bağlantı gerekli (şimdiye kadar ani ısıtıcı yok)',
@@ -8464,10 +8417,6 @@ _SANITAER_WAVE_E_P08: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Who supplies the sink and tap?',
             "tr": 'Evyeyi ve bataryayı kim temin ediyor?',
             "es": '¿Quién suministra el fregadero y el grifo?'},
-        'Wer liefert das Bidet?': {
-            "en": 'Who supplies the bidet?',
-            "tr": 'Bideyi kim temin ediyor?',
-            "es": '¿Quién suministra el bidé?'},
         'Wer liefert die Duschwanne?': {
             "en": 'Who supplies the shower tray?',
             "tr": 'Duş teknesini kim temin ediyor?',
@@ -8546,10 +8495,6 @@ _SANITAER_WAVE_E_P08: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Small instantaneous heater (washbasin)',
             "tr": 'Küçük ani ısıtıcı (lavabo)',
             "es": 'Calentador instantáneo pequeño (lavabo)'},
-        'Komfort, 21 bis 27 kW (Dusche, Bad)': {
-            "en": 'Comfort, 21 to 27 kW (shower, bathroom)',
-            "tr": 'Konfor, 21–27 kW (duş, banyo)',
-            "es": 'Confort, de 21 a 27 kW (ducha, baño)'},
         'Kompakt, etwa 11 kW': {
             "en": 'Compact, about 11 kW',
             "tr": 'Kompakt, yaklaşık 11 kW',
@@ -8680,10 +8625,6 @@ _SANITAER_WAVE_E_P08: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Disposal of old appliance',
             "tr": 'Eski cihazın bertarafı',
             "es": 'Retirada del aparato antiguo'},
-        'Gefährdungsanalyse nach § 51 TrinkwV': {
-            "en": 'Risk assessment under § 51 TrinkwV',
-            "tr": '§ 51 TrinkwV uyarınca risk analizi',
-            "es": 'Análisis de riesgos según el § 51 TrinkwV'},
         'Hebeanlage': {
             "en": 'Lifting unit',
             "tr": 'Pompa istasyonu',
@@ -8850,10 +8791,6 @@ _SANITAER_WAVE_E_P08: dict[str, dict[str, dict[str, str]]] = {
             "es": 'Cortar el agua, cambiar la llave de escuadra, comprobar la estanqueidad'},
     },
     "NOTES": {
-        'Bei gewerblicher oder öffentlicher Nutzung ist die Untersuchung mindestens jährlich vorgesehen (Stand 12/2026, bitte prüfen).': {
-            "en": 'For commercial or public use the test is due at least once a year (as of 12/2026, please check).',
-            "tr": 'Ticari veya kamusal kullanımda test en az yılda bir öngörülür (12/2026 itibarıyla, lütfen kontrol edin).',
-            "es": 'En uso comercial o público el control está previsto al menos una vez al año (a 12/2026, compruébelo).'},
         'Das Öffnen von Wand oder Boden und die Reparatur der Leitung sind nicht enthalten.': {
             "en": 'Opening the wall or floor and repairing the pipe are not included.',
             "tr": 'Duvarın veya zeminin açılması ve borunun onarımı dahil değildir.',
@@ -8886,10 +8823,6 @@ _SANITAER_WAVE_E_P08: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Under DIN EN 13564 backflow protection must be serviced twice a year (Erftverband, backflow handbook, as of 11/2020). Servicing is not included.',
             "tr": "DIN EN 13564'e göre geri akış korumalarının bakımı yılda iki kez yapılmalıdır (Erftverband, geri akış el kitabı, 11/2020 itibarıyla). Bakım dahil değildir.",
             "es": 'Según la DIN EN 13564 las protecciones contra reflujo deben mantenerse dos veces al año (Erftverband, manual de reflujo, a 11/2020). El mantenimiento no está incluido.'},
-        'Untersuchungspflicht nach Trinkwasserverordnung für Großanlagen zur Trinkwassererwärmung (ab 400 Liter Speicher oder mehr als 3 Liter Leitungsinhalt): in vermieteten Wohngebäuden mindestens alle drei Jahre (Stand 12/2026, bitte prüfen).': {
-            "en": 'Testing duty under the German Drinking Water Ordinance for large water heating systems (tank of 400 litres or more, or more than 3 litres in the pipes): in rented residential buildings at least every three years (as of 12/2026, please check).',
-            "tr": "Büyük sıcak su sistemleri için Alman İçme Suyu Yönetmeliği'ne göre test yükümlülüğü (400 litre ve üzeri depo veya borularda 3 litreden fazla su): kiralık konut binalarında en az üç yılda bir (12/2026 itibarıyla, lütfen kontrol edin).",
-            "es": 'Obligación de control según el reglamento alemán de agua potable para grandes instalaciones de agua caliente (depósito desde 400 litros o más de 3 litros en las tuberías): en edificios residenciales en alquiler al menos cada tres años (a 12/2026, compruébelo).'},
         'Beim Wechsel der Duschwanne können angrenzende Fliesen beschädigt werden. Fliesenarbeiten sind nicht enthalten.': {
             "en": 'Adjacent tiles can be damaged when the shower tray is changed. Tiling work is not included.',
             "tr": 'Duş teknesi değiştirilirken bitişik fayanslar zarar görebilir. Fayans işleri dahil değildir.',
@@ -18793,6 +18726,1764 @@ for _name, _rows in _AUDIT_GARTEN.items():
     assert not set(_rows) & set(_table), "Garten audit row duplicates an existing row"
     _table.update(_rows)
 # ── end Garten audit ──
+
+# ── Sanitär audit (tools/catalogue/audit_sanitaer.py and the corrected jobs) ──
+_AUDIT_SANITAER: dict[str, dict] = {
+    "JOB_TITLES": {
+        "Spülkasten reparieren": {
+            "en": "Repair the cistern",
+            "tr": "Rezervuarı onar",
+            "es": "Reparar la cisterna"},
+        "Installateur nach Stunden (Regie)": {
+            "en": "Plumber by the hour",
+            "tr": "Saatlik tesisatçı",
+            "es": "Fontanero por horas"},
+        "Druckminderer oder Hauswasserstation tauschen": {
+            "en": "Replace a pressure reducer or house water station",
+            "tr": "Basınç düşürücü veya ev su istasyonunu değiştir",
+            "es": "Cambiar el reductor de presión o la estación de agua"},
+        "Frostsicheren Außenwasserhahn einbauen oder tauschen": {
+            "en": "Fit or replace a frost-proof outside tap",
+            "tr": "Dona dayanıklı dış musluk tak veya değiştir",
+            "es": "Instalar o cambiar un grifo exterior antiheladas"},
+        "Gasanlage überprüfen mit Befund": {
+            "en": "Gas system check with a report",
+            "tr": "Raporlu gaz tesisatı kontrolü",
+            "es": "Revisión de la instalación de gas con informe"},
+        "Kanal oder Grundleitung reinigen": {
+            "en": "Clean a sewer or underground drain",
+            "tr": "Kanal veya ana gider borusunu temizle",
+            "es": "Limpiar el alcantarillado o la tubería enterrada"},
+        "Aufputz-Spülkasten tauschen": {
+            "en": "Replace a surface-mounted cistern",
+            "tr": "Dıştan takma rezervuarı değiştir",
+            "es": "Cambiar una cisterna vista"},
+        "Waschmaschine oder Geschirrspüler anschließen": {
+            "en": "Connect a washing machine or dishwasher",
+            "tr": "Çamaşır veya bulaşık makinesi bağla",
+            "es": "Conectar una lavadora o un lavavajillas"},
+        "Rohinstallation für Bad, WC oder Küche": {
+            "en": "First-fix pipework for a bathroom, toilet or kitchen",
+            "tr": "Banyo, tuvalet veya mutfak için kaba tesisat",
+            "es": "Instalación de tuberías para baño, aseo o cocina"},
+        "Wasser- oder Abwasseranschluss versetzen": {
+            "en": "Move a water or waste connection",
+            "tr": "Su veya gider bağlantısının yerini değiştir",
+            "es": "Desplazar una toma de agua o de desagüe"},
+        "Abwasserleitung oder Fallstrang erneuern": {
+            "en": "Renew a waste pipe or soil stack",
+            "tr": "Atık su borusunu veya ana kolonu yenile",
+            "es": "Renovar una tubería de desagüe o una bajante"},
+        "Wasserschaden trocknen (technische Trocknung)": {
+            "en": "Dry out water damage (technical drying)",
+            "tr": "Su hasarını kurut (teknik kurutma)",
+            "es": "Secar daños por agua (secado técnico)"},
+        "Gas-Durchlauferhitzer tauschen": {
+            "en": "Replace a gas instantaneous water heater",
+            "tr": "Gazlı şofbeni değiştir",
+            "es": "Cambiar un calentador de gas instantáneo"},
+        "Gasherd anschließen": {
+            "en": "Connect a gas cooker",
+            "tr": "Gazlı ocak bağla",
+            "es": "Conectar una cocina de gas"},
+        "Wasserzähler tauschen oder einbauen": {
+            "en": "Replace or fit a water meter",
+            "tr": "Su sayacını değiştir veya tak",
+            "es": "Cambiar o instalar un contador de agua"},
+        "Dusch-WC montieren": {
+            "en": "Fit a shower toilet",
+            "tr": "Duşlu klozet montajı",
+            "es": "Montar un inodoro con ducha"},
+        "Wandpaneele in Dusche oder Bad montieren": {
+            "en": "Fit wall panels in a shower or bathroom",
+            "tr": "Duş veya banyoya duvar paneli monte et",
+            "es": "Montar paneles de pared en la ducha o el baño"},
+        "Hauswasserfilter warten": {
+            "en": "Service the house water filter",
+            "tr": "Ev su filtresi bakımı",
+            "es": "Mantenimiento del filtro de agua de la casa"},
+    },
+    "QUESTIONS": {
+        "Neue Wannenarmatur?": {
+            "en": "New bath tap?",
+            "tr": "Yeni küvet bataryası?",
+            "es": "¿Grifo de bañera nuevo?"},
+        "Leitungen nebeneinander (kalt, warm, Zirkulation)": {
+            "en": "Pipes side by side (cold, hot, circulation)",
+            "tr": "Yan yana borular (soğuk, sıcak, sirkülasyon)",
+            "es": "Tuberías en paralelo (fría, caliente, recirculación)"},
+        "Was wird eingebaut?": {
+            "en": "What is being fitted?",
+            "tr": "Ne takılacak?",
+            "es": "¿Qué se instala?"},
+        "Altes Gerät ausbauen": {
+            "en": "Remove the old unit",
+            "tr": "Eski cihazı sök",
+            "es": "Desmontar el aparato viejo"},
+        "Leitung muss angepasst werden": {
+            "en": "The pipe has to be adapted",
+            "tr": "Borunun uyarlanması gerekiyor",
+            "es": "Hay que adaptar la tubería"},
+        "Funktioniert das Absperrventil nach dem Wasserzähler?": {
+            "en": "Does the stop valve after the water meter work?",
+            "tr": "Su sayacından sonraki kesme vanası çalışıyor mu?",
+            "es": "¿Funciona la llave de paso después del contador?"},
+        "Anzahl Wasserhähne": {
+            "en": "Number of taps",
+            "tr": "Musluk sayısı",
+            "es": "Número de grifos"},
+        "Neu oder Tausch?": {
+            "en": "New or replacement?",
+            "tr": "Yeni mi, değişim mi?",
+            "es": "¿Nuevo o cambio?"},
+        "Neue Leitung im Haus bis zum Hahn": {
+            "en": "New pipe indoors up to the tap",
+            "tr": "Musluğa kadar evdeki yeni boru",
+            "es": "Tubería nueva en la casa hasta el grifo"},
+        "Außenwand": {
+            "en": "Outside wall",
+            "tr": "Dış duvar",
+            "es": "Pared exterior"},
+        "Absperrventil innen gleich mit einbauen": {
+            "en": "Fit a stop valve indoors at the same time",
+            "tr": "İçeriye kesme vanası da tak",
+            "es": "Instalar también una llave de paso interior"},
+        "Anzahl Gasgeräte": {
+            "en": "Number of gas appliances",
+            "tr": "Gazlı cihaz sayısı",
+            "es": "Número de aparatos de gas"},
+        "Umfang der Leitung": {
+            "en": "Extent of the pipework",
+            "tr": "Tesisatın kapsamı",
+            "es": "Extensión de la instalación"},
+        "Abgasmessung an den Geräten": {
+            "en": "Flue gas measurement on the appliances",
+            "tr": "Cihazlarda baca gazı ölçümü",
+            "es": "Medición de gases en los aparatos"},
+        "Welche Leitung?": {
+            "en": "Which pipe?",
+            "tr": "Hangi boru?",
+            "es": "¿Qué tubería?"},
+        "Länge über 20 m hinaus": {
+            "en": "Length beyond 20 m",
+            "tr": "20 m üzerindeki uzunluk",
+            "es": "Longitud por encima de 20 m"},
+        "Wurzeln oder harte Ablagerungen fräsen": {
+            "en": "Cut out roots or hard deposits",
+            "tr": "Kökleri veya sert birikintileri frezele",
+            "es": "Fresar raíces o depósitos duros"},
+        "Danach mit der Kamera prüfen": {
+            "en": "Check with the camera afterwards",
+            "tr": "Sonra kamerayla kontrol et",
+            "es": "Comprobar después con cámara"},
+        "Anzahl Spülkästen": {
+            "en": "Number of cisterns",
+            "tr": "Rezervuar sayısı",
+            "es": "Número de cisternas"},
+        "Wo hängt der Kasten?": {
+            "en": "Where does the cistern hang?",
+            "tr": "Rezervuar nerede asılı?",
+            "es": "¿Dónde cuelga la cisterna?"},
+        "Wer liefert den Spülkasten?": {
+            "en": "Who supplies the cistern?",
+            "tr": "Rezervuarı kim temin ediyor?",
+            "es": "¿Quién suministra la cisterna?"},
+        "Eckventil mit erneuern": {
+            "en": "Renew the angle valve too",
+            "tr": "Ara musluğu da yenile",
+            "es": "Renovar también la llave de escuadra"},
+        "Welches Gerät?": {
+            "en": "Which appliance?",
+            "tr": "Hangi cihaz?",
+            "es": "¿Qué aparato?"},
+        "Geräteventil oder Abfluss-Anschluss fehlt": {
+            "en": "Appliance valve or drain connection is missing",
+            "tr": "Cihaz musluğu veya gider bağlantısı yok",
+            "es": "Falta la llave del aparato o la conexión al desagüe"},
+        "Altes Gerät abschließen": {
+            "en": "Disconnect the old appliance",
+            "tr": "Eski cihazın bağlantısını sök",
+            "es": "Desconectar el aparato viejo"},
+        "Längere Schläuche nötig": {
+            "en": "Longer hoses needed",
+            "tr": "Daha uzun hortum gerekli",
+            "es": "Se necesitan mangueras más largas"},
+        "Welcher Raum?": {
+            "en": "Which room?",
+            "tr": "Hangi oda?",
+            "es": "¿Qué habitación?"},
+        "Wo liegen die Leitungen?": {
+            "en": "Where do the pipes run?",
+            "tr": "Borular nereden geçecek?",
+            "es": "¿Por dónde van las tuberías?"},
+        "Vorwandelemente setzen": {
+            "en": "Set pre-wall frames",
+            "tr": "Ön duvar elemanı yerleştir",
+            "es": "Colocar bastidores empotrables"},
+        "Anzahl Anschlussstellen": {
+            "en": "Number of connection points",
+            "tr": "Bağlantı noktası sayısı",
+            "es": "Número de puntos de conexión"},
+        "Was wird versetzt?": {
+            "en": "What is being moved?",
+            "tr": "Neyin yeri değişecek?",
+            "es": "¿Qué se desplaza?"},
+        "Strecke über 2 m hinaus": {
+            "en": "Distance beyond 2 m",
+            "tr": "2 m üzerindeki mesafe",
+            "es": "Distancia por encima de 2 m"},
+        "Länge der Leitung": {
+            "en": "Length of the pipe",
+            "tr": "Borunun uzunluğu",
+            "es": "Longitud de la tubería"},
+        "Tausch oder neu?": {
+            "en": "Replacement or new?",
+            "tr": "Değişim mi, yeni mi?",
+            "es": "¿Cambio o nuevo?"},
+        "Altes Rohr": {
+            "en": "Old pipe",
+            "tr": "Eski boru",
+            "es": "Tubo viejo"},
+        "Abzweige (WC, Bad, Küche)": {
+            "en": "Branches (toilet, bathroom, kitchen)",
+            "tr": "Branşmanlar (tuvalet, banyo, mutfak)",
+            "es": "Derivaciones (WC, baño, cocina)"},
+        "Deckendurchführungen": {
+            "en": "Passages through ceilings",
+            "tr": "Döşeme geçişleri",
+            "es": "Pasos de forjado"},
+        "Rohr": {
+            "en": "Pipe",
+            "tr": "Boru",
+            "es": "Tubo"},
+        "Was ist nass?": {
+            "en": "What is wet?",
+            "tr": "Ne ıslak?",
+            "es": "¿Qué está mojado?"},
+        "Trocknung in Tagen": {
+            "en": "Drying time in days",
+            "tr": "Kurutma süresi (gün)",
+            "es": "Días de secado"},
+        "Bohrungen im Boden je Raum": {
+            "en": "Holes in the floor per room",
+            "tr": "Oda başına zemindeki delik",
+            "es": "Perforaciones en el suelo por habitación"},
+        "Raumgröße": {
+            "en": "Room size",
+            "tr": "Oda büyüklüğü",
+            "es": "Tamaño de la habitación"},
+        "Kontrollmessungen": {
+            "en": "Check measurements",
+            "tr": "Kontrol ölçümleri",
+            "es": "Mediciones de control"},
+        "Bericht für die Versicherung": {
+            "en": "Report for the insurer",
+            "tr": "Sigorta için rapor",
+            "es": "Informe para el seguro"},
+        "Gasleitung in der Küche": {
+            "en": "Gas pipe in the kitchen",
+            "tr": "Mutfaktaki gaz borusu",
+            "es": "Tubería de gas en la cocina"},
+        "Länge der neuen Leitung": {
+            "en": "Length of the new pipe",
+            "tr": "Yeni borunun uzunluğu",
+            "es": "Longitud de la tubería nueva"},
+        "Gashahn mit erneuern": {
+            "en": "Renew the gas tap too",
+            "tr": "Gaz vanasını da yenile",
+            "es": "Renovar también la llave de gas"},
+        "Anzahl Zähler": {
+            "en": "Number of meters",
+            "tr": "Sayaç sayısı",
+            "es": "Número de contadores"},
+        "Welche Arbeit?": {
+            "en": "Which work?",
+            "tr": "Hangi iş?",
+            "es": "¿Qué trabajo?"},
+        "Wer liefert den Zähler?": {
+            "en": "Who supplies the meter?",
+            "tr": "Sayacı kim temin ediyor?",
+            "es": "¿Quién suministra el contador?"},
+        "Welche Lösung?": {
+            "en": "Which solution?",
+            "tr": "Hangi çözüm?",
+            "es": "¿Qué solución?"},
+        "Eckventil mit T-Stück nötig": {
+            "en": "Angle valve with a T-piece needed",
+            "tr": "T parçalı ara musluk gerekli",
+            "es": "Se necesita llave de escuadra con pieza en T"},
+        "Was ist jetzt an der Wand?": {
+            "en": "What is on the wall now?",
+            "tr": "Duvarda şu an ne var?",
+            "es": "¿Qué hay ahora en la pared?"},
+        "Ausschnitte für Armaturen und Steckdosen": {
+            "en": "Cut-outs for taps and sockets",
+            "tr": "Batarya ve priz kesimleri",
+            "es": "Recortes para grifos y enchufes"},
+        "Armaturen abbauen und wieder montieren": {
+            "en": "Remove and refit the taps",
+            "tr": "Bataryaları söküp yeniden tak",
+            "es": "Desmontar y volver a montar la grifería"},
+        "Anzahl Filter": {
+            "en": "Number of filters",
+            "tr": "Filtre sayısı",
+            "es": "Número de filtros"},
+        "Art des Filters": {
+            "en": "Type of filter",
+            "tr": "Filtre türü",
+            "es": "Tipo de filtro"},
+        "Druckminderer mitprüfen und einstellen": {
+            "en": "Check and adjust the pressure reducer too",
+            "tr": "Basınç düşürücüyü de kontrol et ve ayarla",
+            "es": "Revisar y ajustar también el reductor de presión"},
+        "Wer liefert Bidet und Armatur?": {
+            "en": "Who supplies the bidet and tap?",
+            "tr": "Bide ve bataryayı kim temin ediyor?",
+            "es": "¿Quién suministra el bidé y el grifo?"},
+        "Maßnahmenwert überschritten, Risikoabschätzung nötig": {
+            "en": "Action level exceeded, risk assessment needed",
+            "tr": "Eylem değeri aşıldı, risk değerlendirmesi gerekli",
+            "es": "Valor de intervención superado, se necesita evaluación de riesgos"},
+    },
+    "OPTIONS": {
+        "Aufputz, bleibt": {
+            "en": "Surface-mounted, stays",
+            "tr": "Dıştan takma, kalıyor",
+            "es": "Vista, se queda"},
+        "250 bis 300 l": {
+            "en": "250 to 300 l",
+            "tr": "250 ila 300 l",
+            "es": "250 a 300 l"},
+        "Warmwasser-Wärmepumpe, 110 l": {
+            "en": "Hot-water heat pump, 110 l",
+            "tr": "Sıcak su ısı pompası, 110 l",
+            "es": "Bomba de calor para agua caliente, 110 l"},
+        "Warmwasser-Wärmepumpe, 150 l": {
+            "en": "Hot-water heat pump, 150 l",
+            "tr": "Sıcak su ısı pompası, 150 l",
+            "es": "Bomba de calor para agua caliente, 150 l"},
+        "Warmwasser-Wärmepumpe, 200 l": {
+            "en": "Hot-water heat pump, 200 l",
+            "tr": "Sıcak su ısı pompası, 200 l",
+            "es": "Bomba de calor para agua caliente, 200 l"},
+        "Warmwasser-Wärmepumpe, 300 l": {
+            "en": "Hot-water heat pump, 300 l",
+            "tr": "Sıcak su ısı pompası, 300 l",
+            "es": "Bomba de calor para agua caliente, 300 l"},
+        "Ein Monteur": {
+            "en": "One fitter",
+            "tr": "Bir montajcı",
+            "es": "Un instalador"},
+        "Monteur mit Helfer": {
+            "en": "Fitter with a helper",
+            "tr": "Montajcı ve yardımcı",
+            "es": "Instalador con ayudante"},
+        "Spezialmonteur (Gas, Heizung, Störung)": {
+            "en": "Specialist fitter (gas, heating, faults)",
+            "tr": "Uzman montajcı (gaz, ısıtma, arıza)",
+            "es": "Instalador especialista (gas, calefacción, averías)"},
+        "Störung suchen": {
+            "en": "Find a fault",
+            "tr": "Arıza arama",
+            "es": "Buscar una avería"},
+        "Nur der Druckminderer": {
+            "en": "Only the pressure reducer",
+            "tr": "Yalnızca basınç düşürücü",
+            "es": "Solo el reductor de presión"},
+        "Hauswasserstation mit Filter und Druckminderer": {
+            "en": "House water station with filter and pressure reducer",
+            "tr": "Filtreli ve basınç düşürücülü ev su istasyonu",
+            "es": "Estación de agua con filtro y reductor de presión"},
+        "Nur ein Hauswasserfilter": {
+            "en": "Only a house water filter",
+            "tr": "Yalnızca ev su filtresi",
+            "es": "Solo un filtro de agua"},
+        "Neu, Bohrung durch die Außenwand": {
+            "en": "New, drilled through the outside wall",
+            "tr": "Yeni, dış duvar delinecek",
+            "es": "Nuevo, con perforación de la pared exterior"},
+        "Alter Hahn wird getauscht": {
+            "en": "The old tap is replaced",
+            "tr": "Eski musluk değişiyor",
+            "es": "Se cambia el grifo viejo"},
+        "Mit Wärmedämmung": {
+            "en": "With thermal insulation",
+            "tr": "Isı yalıtımlı",
+            "es": "Con aislamiento térmico"},
+        "Regelmäßige Überprüfung": {
+            "en": "Regular check",
+            "tr": "Düzenli kontrol",
+            "es": "Revisión periódica"},
+        "Mieterwechsel": {
+            "en": "Change of tenant",
+            "tr": "Kiracı değişimi",
+            "es": "Cambio de inquilino"},
+        "Gas wird wieder aufgedreht": {
+            "en": "Gas is being turned on again",
+            "tr": "Gaz yeniden açılıyor",
+            "es": "Se vuelve a abrir el gas"},
+        "Es riecht nach Gas": {
+            "en": "There is a smell of gas",
+            "tr": "Gaz kokusu var",
+            "es": "Huele a gas"},
+        "Grundleitung oder Hauskanal": {
+            "en": "Underground drain or house sewer",
+            "tr": "Ana gider borusu veya bina kanalı",
+            "es": "Tubería enterrada o colector de la casa"},
+        "Fallstrang": {
+            "en": "Soil stack",
+            "tr": "Ana kolon",
+            "es": "Bajante"},
+        "Leitung ist verstopft": {
+            "en": "The pipe is blocked",
+            "tr": "Boru tıkalı",
+            "es": "La tubería está atascada"},
+        "Vorbeugende Reinigung": {
+            "en": "Preventive cleaning",
+            "tr": "Önleyici temizlik",
+            "es": "Limpieza preventiva"},
+        "Direkt über dem WC": {
+            "en": "Directly above the toilet",
+            "tr": "Klozetin hemen üstünde",
+            "es": "Justo encima del inodoro"},
+        "Hoch an der Wand, mit Zugkette": {
+            "en": "High on the wall, with a pull chain",
+            "tr": "Duvarda yüksekte, zincirli",
+            "es": "Alta en la pared, con cadena"},
+        "Waschmaschine": {
+            "en": "Washing machine",
+            "tr": "Çamaşır makinesi",
+            "es": "Lavadora"},
+        "Geschirrspüler, freistehend": {
+            "en": "Dishwasher, freestanding",
+            "tr": "Bulaşık makinesi, solo",
+            "es": "Lavavajillas de libre instalación"},
+        "Geschirrspüler zum Einbauen": {
+            "en": "Built-in dishwasher",
+            "tr": "Ankastre bulaşık makinesi",
+            "es": "Lavavajillas integrable"},
+        "Bad mit WC, Waschtisch und Dusche oder Wanne": {
+            "en": "Bathroom with toilet, basin and shower or bath",
+            "tr": "Klozet, lavabo ve duş ya da küvetli banyo",
+            "es": "Baño con inodoro, lavabo y ducha o bañera"},
+        "Großes Bad mit Dusche und Wanne": {
+            "en": "Large bathroom with shower and bath",
+            "tr": "Duş ve küvetli büyük banyo",
+            "es": "Baño grande con ducha y bañera"},
+        "Gäste-WC": {
+            "en": "Guest toilet",
+            "tr": "Misafir tuvaleti",
+            "es": "Aseo de invitados"},
+        "In der Wand, Schlitze stemmen": {
+            "en": "In the wall, chasing needed",
+            "tr": "Duvar içinde, kanal açılacak",
+            "es": "En la pared, con rozas"},
+        "In der Vorwand": {
+            "en": "In the pre-wall",
+            "tr": "Ön duvar içinde",
+            "es": "En el trasdosado"},
+        "Wasser und Abwasser": {
+            "en": "Water and waste water",
+            "tr": "Su ve atık su",
+            "es": "Agua y desagüe"},
+        "Nur Wasser": {
+            "en": "Water only",
+            "tr": "Yalnızca su",
+            "es": "Solo agua"},
+        "Nur Abwasser": {
+            "en": "Waste water only",
+            "tr": "Yalnızca atık su",
+            "es": "Solo desagüe"},
+        "Auf der Wand oder im Möbel": {
+            "en": "On the wall or inside the furniture",
+            "tr": "Duvar üstünde veya dolap içinde",
+            "es": "Sobre la pared o dentro del mueble"},
+        "Alte Leitung wird getauscht": {
+            "en": "The old pipe is replaced",
+            "tr": "Eski boru değişiyor",
+            "es": "Se cambia la tubería vieja"},
+        "Neue Leitung, sichtbar": {
+            "en": "New pipe, visible",
+            "tr": "Yeni boru, görünür",
+            "es": "Tubería nueva, vista"},
+        "Gusseisen": {
+            "en": "Cast iron",
+            "tr": "Dökme demir",
+            "es": "Hierro fundido"},
+        "Faserzement": {
+            "en": "Fibre cement",
+            "tr": "Lifli çimento",
+            "es": "Fibrocemento"},
+        "Standardrohr": {
+            "en": "Standard pipe",
+            "tr": "Standart boru",
+            "es": "Tubo estándar"},
+        "Schallgedämmtes Rohr": {
+            "en": "Sound-insulated pipe",
+            "tr": "Ses yalıtımlı boru",
+            "es": "Tubo insonorizado"},
+        "Wände und Luft im Raum": {
+            "en": "Walls and air in the room",
+            "tr": "Duvarlar ve oda havası",
+            "es": "Paredes y aire de la habitación"},
+        "Dämmung unter dem Estrich": {
+            "en": "Insulation under the screed",
+            "tr": "Şap altındaki yalıtım",
+            "es": "Aislamiento bajo el solado"},
+        "Bis 25 m²": {
+            "en": "Up to 25 m²",
+            "tr": "25 m²'ye kadar",
+            "es": "Hasta 25 m²"},
+        "Über 25 m²": {
+            "en": "Over 25 m²",
+            "tr": "25 m² üzeri",
+            "es": "Más de 25 m²"},
+        "Für Bad und Küche": {
+            "en": "For bathroom and kitchen",
+            "tr": "Banyo ve mutfak için",
+            "es": "Para baño y cocina"},
+        "Kleines Gerät, nur Waschbecken": {
+            "en": "Small unit, washbasin only",
+            "tr": "Küçük cihaz, yalnızca lavabo",
+            "es": "Aparato pequeño, solo lavabo"},
+        "Passt, wird wieder verwendet": {
+            "en": "Fits, will be reused",
+            "tr": "Uygun, yeniden kullanılacak",
+            "es": "Sirve, se reutiliza"},
+        "Rohr muss angepasst werden": {
+            "en": "The pipe has to be adapted",
+            "tr": "Borunun uyarlanması gerekiyor",
+            "es": "Hay que adaptar el tubo"},
+        "Ist da, Hahn passt": {
+            "en": "Is there, the tap fits",
+            "tr": "Var, vana uygun",
+            "es": "Existe, la llave sirve"},
+        "Muss verlegt werden": {
+            "en": "Has to be laid",
+            "tr": "Döşenmesi gerekiyor",
+            "es": "Hay que instalarla"},
+        "Wohnungszähler tauschen": {
+            "en": "Replace the flat's meter",
+            "tr": "Daire sayacını değiştir",
+            "es": "Cambiar el contador de la vivienda"},
+        "Gartenwasserzähler einbauen": {
+            "en": "Fit a garden water meter",
+            "tr": "Bahçe suyu sayacı tak",
+            "es": "Instalar un contador de agua del jardín"},
+        "Zähler neu in die Leitung einbauen": {
+            "en": "Fit a new meter into the pipe",
+            "tr": "Boruya yeni sayaç tak",
+            "es": "Instalar un contador nuevo en la tubería"},
+        "Aufsatz auf das vorhandene WC": {
+            "en": "Seat on the existing toilet",
+            "tr": "Mevcut klozete takılan kapak",
+            "es": "Asiento sobre el inodoro existente"},
+        "Aufsatz, schon gekauft": {
+            "en": "Seat, already bought",
+            "tr": "Kapak, zaten alındı",
+            "es": "Asiento, ya comprado"},
+        "Komplettes Dusch-WC": {
+            "en": "Complete shower toilet",
+            "tr": "Komple duşlu klozet",
+            "es": "Inodoro con ducha completo"},
+        "Komplettes Dusch-WC, schon gekauft": {
+            "en": "Complete shower toilet, already bought",
+            "tr": "Komple duşlu klozet, zaten alındı",
+            "es": "Inodoro con ducha completo, ya comprado"},
+        "Kunststoff (PVC oder SPC)": {
+            "en": "Plastic (PVC or SPC)",
+            "tr": "Plastik (PVC veya SPC)",
+            "es": "Plástico (PVC o SPC)"},
+        "Aluverbund": {
+            "en": "Aluminium composite",
+            "tr": "Alüminyum kompozit",
+            "es": "Composite de aluminio"},
+        "Feste Fliesen": {
+            "en": "Firm tiles",
+            "tr": "Sağlam fayans",
+            "es": "Azulejos firmes"},
+        "Putz oder Gipskarton": {
+            "en": "Plaster or plasterboard",
+            "tr": "Sıva veya alçıpan",
+            "es": "Revoque o cartón yeso"},
+        "Mit Filterpatrone": {
+            "en": "With a filter cartridge",
+            "tr": "Filtre kartuşlu",
+            "es": "Con cartucho de filtro"},
+        "Rückspülbar": {
+            "en": "Backwash type",
+            "tr": "Geri yıkamalı",
+            "es": "Con retrolavado"},
+        "Altes Bidet wird getauscht": {
+            "en": "The old bidet is replaced",
+            "tr": "Eski bide değişiyor",
+            "es": "Se cambia el bidé viejo"},
+        "Neues Bidet, Anschlüsse sind da": {
+            "en": "New bidet, connections are there",
+            "tr": "Yeni bide, bağlantılar hazır",
+            "es": "Bidé nuevo, las tomas existen"},
+        "Komfort, 18 bis 27 kW (Dusche, Bad)": {
+            "en": "Comfort, 18 to 27 kW (shower, bathroom)",
+            "tr": "Konfor, 18 ila 27 kW (duş, banyo)",
+            "es": "Confort, de 18 a 27 kW (ducha, baño)"},
+    },
+    "QUOTE_LINES": {
+        "Wasser- und Abwasseranschluss versetzen (bis 2 m), Wand öffnen und schließen": {
+            "en": "Move the water and waste connection (up to 2 m), open and close the wall",
+            "tr": "Su ve gider bağlantısını taşı (2 m'ye kadar), duvarı aç ve kapat",
+            "es": "Desplazar la toma de agua y desagüe (hasta 2 m), abrir y cerrar la pared"},
+        "Wasser- und Abwasseranschluss neu herstellen, Wand öffnen und schließen": {
+            "en": "Make a new water and waste connection, open and close the wall",
+            "tr": "Yeni su ve gider bağlantısı yap, duvarı aç ve kapat",
+            "es": "Hacer una toma nueva de agua y desagüe, abrir y cerrar la pared"},
+        "Abgasanlage erneuern bzw. Rauchfang sanieren": {
+            "en": "Renew the flue or refurbish the chimney",
+            "tr": "Atık gaz sistemini yenile veya bacayı onar",
+            "es": "Renovar la salida de gases o sanear la chimenea"},
+        "Zweite Anfahrt zur Reparatur (Werktag)": {
+            "en": "Second trip for the repair (working day)",
+            "tr": "Onarım için ikinci geliş (iş günü)",
+            "es": "Segundo desplazamiento para la reparación (día laborable)"},
+        "Dusch- oder Wannenarmatur, Aufputz": {
+            "en": "Shower or bath tap, surface-mounted",
+            "tr": "Duş veya küvet bataryası, sıva üstü",
+            "es": "Grifo de ducha o bañera, visto"},
+        "Dusch- oder Wannenarmatur, Unterputz (Set)": {
+            "en": "Shower or bath tap, concealed (set)",
+            "tr": "Duş veya küvet bataryası, ankastre (set)",
+            "es": "Grifo de ducha o bañera, empotrado (juego)"},
+        "Drückerplatte bzw. Gestänge tauschen": {
+            "en": "Replace the flush plate or linkage",
+            "tr": "Kumanda paneli veya mekanizmayı değiştir",
+            "es": "Cambiar el pulsador o el varillaje"},
+        "Wannenschürze (Fertigelement) montieren": {
+            "en": "Fit the bath panel (ready-made)",
+            "tr": "Küvet panelini monte et (hazır eleman)",
+            "es": "Montar el faldón de bañera (prefabricado)"},
+        "Wanne einmauern und verfliesen (Front, etwa 1 m²)": {
+            "en": "Brick in and tile the bath (front, about 1 m²)",
+            "tr": "Küveti örüp fayansla kapla (ön yüz, yaklaşık 1 m²)",
+            "es": "Tabicar y alicatar la bañera (frente, aprox. 1 m²)"},
+        "Wannenarmatur liefern und montieren": {
+            "en": "Supply and fit the bath tap",
+            "tr": "Küvet bataryasını temin et ve tak",
+            "es": "Suministrar y montar el grifo de bañera"},
+        "Acrylwanne inkl. Träger und Ablauf": {
+            "en": "Acrylic bath incl. support and waste",
+            "tr": "Akrilik küvet, taşıyıcı ve gider dahil",
+            "es": "Bañera acrílica, con soporte y desagüe"},
+        "Freistehende Wanne inkl. Ablauf": {
+            "en": "Freestanding bath incl. waste",
+            "tr": "Bağımsız küvet, gider dahil",
+            "es": "Bañera exenta, con desagüe"},
+        "Zwei Haltegriffe montieren": {
+            "en": "Fit two grab bars",
+            "tr": "İki tutunma kolu monte et",
+            "es": "Montar dos asideros"},
+        "Duschklappsitz montieren": {
+            "en": "Fit a folding shower seat",
+            "tr": "Katlanır duş oturağı monte et",
+            "es": "Montar un asiento abatible de ducha"},
+        "Duschrinne setzen und Gefälle herstellen": {
+            "en": "Set the shower channel and form the fall",
+            "tr": "Duş kanalını yerleştir ve eğim ver",
+            "es": "Colocar la canaleta de ducha y formar la pendiente"},
+        "Duschabtrennung": {
+            "en": "Shower screen",
+            "tr": "Duş kabini",
+            "es": "Mampara de ducha"},
+        "Duschabtrennung nach Maß": {
+            "en": "Made-to-measure shower screen",
+            "tr": "Ölçüye özel duş kabini",
+            "es": "Mampara de ducha a medida"},
+        "Warmwasser-Wärmepumpe 110 l": {
+            "en": "Hot-water heat pump 110 l",
+            "tr": "Sıcak su ısı pompası 110 l",
+            "es": "Bomba de calor para agua caliente 110 l"},
+        "Warmwasser-Wärmepumpe 150 l": {
+            "en": "Hot-water heat pump 150 l",
+            "tr": "Sıcak su ısı pompası 150 l",
+            "es": "Bomba de calor para agua caliente 150 l"},
+        "Warmwasser-Wärmepumpe 200 l": {
+            "en": "Hot-water heat pump 200 l",
+            "tr": "Sıcak su ısı pompası 200 l",
+            "es": "Bomba de calor para agua caliente 200 l"},
+        "Warmwasser-Wärmepumpe 300 l": {
+            "en": "Hot-water heat pump 300 l",
+            "tr": "Sıcak su ısı pompası 300 l",
+            "es": "Bomba de calor para agua caliente 300 l"},
+        "Wärmepumpe: Kondensatablauf und Luftführung herstellen": {
+            "en": "Heat pump: condensate drain and air ducting",
+            "tr": "Isı pompası: yoğuşma gideri ve hava kanalı",
+            "es": "Bomba de calor: desagüe de condensados y conducto de aire"},
+        "Zu- und Ablauf herstellen, Wand öffnen und schließen": {
+            "en": "Make the supply and waste connection, open and close the wall",
+            "tr": "Su girişi ve gider yap, duvarı aç ve kapat",
+            "es": "Hacer la toma y el desagüe, abrir y cerrar la pared"},
+        "Kleinhebeanlage für Grauwasser liefern und anschließen": {
+            "en": "Supply and connect a small grey-water pump",
+            "tr": "Gri su için küçük pompa istasyonu temin et ve bağla",
+            "es": "Suministrar y conectar una bomba pequeña para aguas grises"},
+        "Zu- und Ablauf auf Putz herstellen": {
+            "en": "Make the supply and waste connection on the surface",
+            "tr": "Su girişi ve gideri sıva üstü yap",
+            "es": "Hacer la toma y el desagüe en superficie"},
+        "Wartung und Reinigung": {
+            "en": "Service and cleaning",
+            "tr": "Bakım ve temizlik",
+            "es": "Mantenimiento y limpieza"},
+        "Wasser- und Abwasserleitungen im Bad erneuern": {
+            "en": "Renew the water and waste pipes in the bathroom",
+            "tr": "Banyodaki su ve gider borularını yenile",
+            "es": "Renovar las tuberías de agua y desagüe del baño"},
+        "Installateur, Arbeitszeit": {
+            "en": "Plumber, working time",
+            "tr": "Tesisatçı, çalışma süresi",
+            "es": "Fontanero, tiempo de trabajo"},
+        "Spezialmonteur, Arbeitszeit": {
+            "en": "Specialist fitter, working time",
+            "tr": "Uzman montajcı, çalışma süresi",
+            "es": "Instalador especialista, tiempo de trabajo"},
+        "Wasser absperren, altes Gerät ausbauen": {
+            "en": "Shut off the water, remove the old unit",
+            "tr": "Suyu kapat, eski cihazı sök",
+            "es": "Cortar el agua, desmontar el aparato viejo"},
+        "Druckminderer liefern, einbauen und einstellen": {
+            "en": "Supply, fit and adjust the pressure reducer",
+            "tr": "Basınç düşürücüyü temin et, tak ve ayarla",
+            "es": "Suministrar, instalar y ajustar el reductor de presión"},
+        "Hauswasserstation liefern, einbauen und einstellen": {
+            "en": "Supply, fit and adjust the house water station",
+            "tr": "Ev su istasyonunu temin et, tak ve ayarla",
+            "es": "Suministrar, instalar y ajustar la estación de agua"},
+        "Hauswasserfilter liefern und einbauen": {
+            "en": "Supply and fit the house water filter",
+            "tr": "Ev su filtresini temin et ve tak",
+            "es": "Suministrar e instalar el filtro de agua"},
+        "Leitung anpassen, Übergangsstücke": {
+            "en": "Adapt the pipe, adapters",
+            "tr": "Boruyu uyarla, geçiş parçaları",
+            "es": "Adaptar la tubería, piezas de transición"},
+        "Absperrventil erneuern": {
+            "en": "Renew the stop valve",
+            "tr": "Kesme vanasını yenile",
+            "es": "Renovar la llave de paso"},
+        "Alten Wasserhahn ausbauen": {
+            "en": "Remove the old tap",
+            "tr": "Eski musluğu sök",
+            "es": "Desmontar el grifo viejo"},
+        "Außenwand durchbohren und abdichten": {
+            "en": "Drill through the outside wall and seal it",
+            "tr": "Dış duvarı del ve yalıt",
+            "es": "Perforar y sellar la pared exterior"},
+        "Frostsichere Außenarmatur liefern und montieren": {
+            "en": "Supply and fit a frost-proof outside tap",
+            "tr": "Dona dayanıklı dış musluğu temin et ve tak",
+            "es": "Suministrar y montar un grifo exterior antiheladas"},
+        "Absperrventil mit Entleerung innen einbauen": {
+            "en": "Fit a stop valve with drain indoors",
+            "tr": "İçeriye boşaltmalı kesme vanası tak",
+            "es": "Instalar una llave de paso interior con vaciado"},
+        "Zuleitung auf Putz verlegen": {
+            "en": "Lay the supply pipe on the surface",
+            "tr": "Besleme borusunu sıva üstü döşe",
+            "es": "Instalar la tubería de alimentación en superficie"},
+        "Leitung, Absperrhähne und Zuluft ansehen": {
+            "en": "Inspect the pipe, stop taps and air supply",
+            "tr": "Boruyu, vanaları ve hava girişini incele",
+            "es": "Revisar la tubería, las llaves y la entrada de aire"},
+        "Dichtheit der Gasleitung messen": {
+            "en": "Measure the tightness of the gas pipe",
+            "tr": "Gaz borusunun sızdırmazlığını ölç",
+            "es": "Medir la estanqueidad de la tubería de gas"},
+        "Gasgerät prüfen": {
+            "en": "Check the gas appliance",
+            "tr": "Gazlı cihazı kontrol et",
+            "es": "Revisar el aparato de gas"},
+        "Befund schreiben": {
+            "en": "Write the report",
+            "tr": "Raporu yaz",
+            "es": "Redactar el informe"},
+        "Grundleitung mit Hochdruck reinigen (bis 20 m)": {
+            "en": "High-pressure clean the underground drain (up to 20 m)",
+            "tr": "Ana gider borusunu yüksek basınçla temizle (20 m'ye kadar)",
+            "es": "Limpiar la tubería enterrada a alta presión (hasta 20 m)"},
+        "Fallstrang mit Spirale oder Hochdruck reinigen": {
+            "en": "Clean the soil stack with a spiral or high pressure",
+            "tr": "Ana kolonu spiral veya yüksek basınçla temizle",
+            "es": "Limpiar la bajante con espiral o alta presión"},
+        "Weitere Meter reinigen": {
+            "en": "Clean further metres",
+            "tr": "Ek metreleri temizle",
+            "es": "Limpiar metros adicionales"},
+        "Wurzeln und Ablagerungen fräsen": {
+            "en": "Cut out roots and deposits",
+            "tr": "Kökleri ve birikintileri frezele",
+            "es": "Fresar raíces y depósitos"},
+        "Kamerakontrolle mit Aufzeichnung": {
+            "en": "Camera check with a recording",
+            "tr": "Kayıtlı kamera kontrolü",
+            "es": "Control con cámara y grabación"},
+        "Alten Spülkasten abbauen und entsorgen": {
+            "en": "Remove and dispose of the old cistern",
+            "tr": "Eski rezervuarı sök ve bertaraf et",
+            "es": "Desmontar y desechar la cisterna vieja"},
+        "Aufputz-Spülkasten": {
+            "en": "Surface-mounted cistern",
+            "tr": "Dıştan takma rezervuar",
+            "es": "Cisterna vista"},
+        "Spülkasten montieren, anschließen und einstellen": {
+            "en": "Fit, connect and adjust the cistern",
+            "tr": "Rezervuarı tak, bağla ve ayarla",
+            "es": "Montar, conectar y ajustar la cisterna"},
+        "Spülrohr anpassen, alte Löcher verschließen": {
+            "en": "Adapt the flush pipe, close the old holes",
+            "tr": "Yıkama borusunu uyarla, eski delikleri kapat",
+            "es": "Adaptar el tubo de descarga, tapar los agujeros viejos"},
+        "Eckventil erneuern": {
+            "en": "Renew the angle valve",
+            "tr": "Ara musluğu yenile",
+            "es": "Renovar la llave de escuadra"},
+        "Altes Gerät abschließen und zur Seite stellen": {
+            "en": "Disconnect the old appliance and set it aside",
+            "tr": "Eski cihazın bağlantısını sök ve kenara al",
+            "es": "Desconectar el aparato viejo y apartarlo"},
+        "Gerät aufstellen, anschließen, Probelauf": {
+            "en": "Set up and connect the appliance, test run",
+            "tr": "Cihazı yerleştir, bağla, deneme çalıştırması",
+            "es": "Colocar y conectar el aparato, prueba de funcionamiento"},
+        "Gerät in die Küchenzeile einbauen, Front montieren": {
+            "en": "Build the appliance into the kitchen, fit the front",
+            "tr": "Cihazı mutfak dolabına yerleştir, ön paneli tak",
+            "es": "Integrar el aparato en la cocina, montar el frente"},
+        "Geräteventil und Siphonanschluss nachrüsten": {
+            "en": "Add an appliance valve and trap connection",
+            "tr": "Cihaz musluğu ve sifon bağlantısı ekle",
+            "es": "Añadir llave de aparato y conexión al sifón"},
+        "Verlängerte Zu- und Ablaufschläuche": {
+            "en": "Longer supply and drain hoses",
+            "tr": "Uzatılmış su ve gider hortumları",
+            "es": "Mangueras de toma y desagüe más largas"},
+        "Schlitze stemmen und verschließen": {
+            "en": "Cut and close chases",
+            "tr": "Kanal aç ve kapat",
+            "es": "Abrir y cerrar rozas"},
+        "Wasser- und Abwasserleitungen verlegen und anschließen": {
+            "en": "Lay and connect water and waste pipes",
+            "tr": "Su ve gider borularını döşe ve bağla",
+            "es": "Instalar y conectar tuberías de agua y desagüe"},
+        "Vorwandelement setzen": {
+            "en": "Set a pre-wall frame",
+            "tr": "Ön duvar elemanı yerleştir",
+            "es": "Colocar un bastidor empotrable"},
+        "Druck- und Dichtheitsprobe mit Protokoll": {
+            "en": "Pressure and leak test with a report",
+            "tr": "Raporlu basınç ve sızdırmazlık testi",
+            "es": "Prueba de presión y estanqueidad con informe"},
+        "Wand öffnen und schließen": {
+            "en": "Open and close the wall",
+            "tr": "Duvarı aç ve kapat",
+            "es": "Abrir y cerrar la pared"},
+        "Leitungen bis 2 m versetzen und anschließen": {
+            "en": "Move the pipes by up to 2 m and connect them",
+            "tr": "Boruları 2 m'ye kadar taşı ve bağla",
+            "es": "Desplazar las tuberías hasta 2 m y conectarlas"},
+        "Weitere Meter verlegen": {
+            "en": "Lay further metres",
+            "tr": "Ek metreleri döşe",
+            "es": "Instalar metros adicionales"},
+        "Dichtheit prüfen": {
+            "en": "Check for leaks",
+            "tr": "Sızdırmazlığı kontrol et",
+            "es": "Comprobar la estanqueidad"},
+        "Schacht oder Verkleidung öffnen": {
+            "en": "Open the shaft or cladding",
+            "tr": "Şaftı veya kaplamayı aç",
+            "es": "Abrir el patinillo o el revestimiento"},
+        "Alte Leitung ausbauen": {
+            "en": "Remove the old pipe",
+            "tr": "Eski boruyu sök",
+            "es": "Desmontar la tubería vieja"},
+        "Abwasserrohr DN 100 verlegen und befestigen": {
+            "en": "Lay and fix the DN 100 waste pipe",
+            "tr": "DN 100 atık su borusunu döşe ve sabitle",
+            "es": "Instalar y fijar el tubo de desagüe DN 100"},
+        "Abzweig einbauen und anschließen": {
+            "en": "Fit and connect a branch",
+            "tr": "Branşman tak ve bağla",
+            "es": "Instalar y conectar una derivación"},
+        "Schallgedämmtes Abwasserrohr verlegen": {
+            "en": "Lay sound-insulated waste pipe",
+            "tr": "Ses yalıtımlı atık su borusu döşe",
+            "es": "Instalar tubo de desagüe insonorizado"},
+        "Geräte liefern, aufstellen und abbauen": {
+            "en": "Deliver, set up and remove the equipment",
+            "tr": "Cihazları getir, kur ve sök",
+            "es": "Entregar, instalar y retirar los equipos"},
+        "Kondenstrockner, je Tag": {
+            "en": "Condensation dryer, per day",
+            "tr": "Yoğuşmalı kurutucu, günlük",
+            "es": "Deshumidificador de condensación, por día"},
+        "Kernbohrung im Estrich": {
+            "en": "Core hole in the screed",
+            "tr": "Şapta karot delik",
+            "es": "Perforación en el solado"},
+        "Seitenkanalverdichter, je Tag": {
+            "en": "Side channel blower, per day",
+            "tr": "Yan kanallı üfleyici, günlük",
+            "es": "Soplante de canal lateral, por día"},
+        "Wasserabscheider und Filter, je Tag": {
+            "en": "Water separator and filter, per day",
+            "tr": "Su ayırıcı ve filtre, günlük",
+            "es": "Separador de agua y filtro, por día"},
+        "Kontrollmessung mit Anfahrt": {
+            "en": "Check measurement incl. travel",
+            "tr": "Gidiş dahil kontrol ölçümü",
+            "es": "Medición de control con desplazamiento"},
+        "Freimessung mit Messprotokoll": {
+            "en": "Final measurement with a report",
+            "tr": "Raporlu son ölçüm",
+            "es": "Medición final con informe"},
+        "Schadensbericht mit Fotos und Messwerten": {
+            "en": "Damage report with photos and readings",
+            "tr": "Fotoğraflı ve ölçüm değerli hasar raporu",
+            "es": "Informe de daños con fotos y mediciones"},
+        "Altes Gerät abschließen und ausbauen": {
+            "en": "Disconnect and remove the old appliance",
+            "tr": "Eski cihazın bağlantısını kes ve sök",
+            "es": "Desconectar y desmontar el aparato viejo"},
+        "Gas-Durchlauferhitzer": {
+            "en": "Gas instantaneous water heater",
+            "tr": "Gazlı şofben",
+            "es": "Calentador de gas instantáneo"},
+        "Gerät montieren, Gas und Wasser anschließen": {
+            "en": "Fit the appliance, connect gas and water",
+            "tr": "Cihazı tak, gaz ve suyu bağla",
+            "es": "Montar el aparato, conectar gas y agua"},
+        "Abgasrohr anpassen": {
+            "en": "Adapt the flue pipe",
+            "tr": "Baca borusunu uyarla",
+            "es": "Adaptar el tubo de gases"},
+        "Dichtheit prüfen, Gerät einstellen und einschalten": {
+            "en": "Check for leaks, adjust and start the appliance",
+            "tr": "Sızdırmazlığı kontrol et, cihazı ayarla ve çalıştır",
+            "es": "Comprobar la estanqueidad, ajustar y encender el aparato"},
+        "Kleiner Gas-Durchlauferhitzer": {
+            "en": "Small gas water heater",
+            "tr": "Küçük gazlı şofben",
+            "es": "Calentador de gas pequeño"},
+        "Alten Herd abschließen": {
+            "en": "Disconnect the old cooker",
+            "tr": "Eski ocağın bağlantısını sök",
+            "es": "Desconectar la cocina vieja"},
+        "Gasleitung verlegen": {
+            "en": "Lay the gas pipe",
+            "tr": "Gaz borusu döşe",
+            "es": "Instalar la tubería de gas"},
+        "Gashahn mit Sicherung erneuern": {
+            "en": "Renew the gas tap with safety device",
+            "tr": "Emniyetli gaz vanasını yenile",
+            "es": "Renovar la llave de gas con seguridad"},
+        "Gasherd anschließen, Funktion prüfen": {
+            "en": "Connect the gas cooker, check it works",
+            "tr": "Gazlı ocağı bağla, çalışmasını kontrol et",
+            "es": "Conectar la cocina de gas, comprobar el funcionamiento"},
+        "Dichtheit prüfen mit Protokoll": {
+            "en": "Leak test with a report",
+            "tr": "Raporlu sızdırmazlık testi",
+            "es": "Prueba de estanqueidad con informe"},
+        "Wasserzähler, geeicht": {
+            "en": "Water meter, calibrated",
+            "tr": "Su sayacı, ayarlı",
+            "es": "Contador de agua, verificado"},
+        "Zähler tauschen und plombieren": {
+            "en": "Replace and seal the meter",
+            "tr": "Sayacı değiştir ve mühürle",
+            "es": "Cambiar y precintar el contador"},
+        "Gartenwasserzähler an der Außenleitung einbauen": {
+            "en": "Fit a garden water meter on the outside pipe",
+            "tr": "Dış boruya bahçe suyu sayacı tak",
+            "es": "Instalar un contador de jardín en la tubería exterior"},
+        "Leitung trennen, Zähler mit Ventilen einbauen": {
+            "en": "Cut the pipe, fit the meter with valves",
+            "tr": "Boruyu kes, sayacı vanalarla tak",
+            "es": "Cortar la tubería, instalar el contador con llaves"},
+        "Dusch-WC-Aufsatz": {
+            "en": "Shower toilet seat",
+            "tr": "Duşlu klozet kapağı",
+            "es": "Asiento con ducha para inodoro"},
+        "Aufsatz montieren, anschließen und erklären": {
+            "en": "Fit, connect and explain the seat",
+            "tr": "Kapağı tak, bağla ve anlat",
+            "es": "Montar, conectar y explicar el asiento"},
+        "Altes WC ausbauen und entsorgen": {
+            "en": "Remove and dispose of the old toilet",
+            "tr": "Eski klozeti sök ve bertaraf et",
+            "es": "Desmontar y desechar el inodoro viejo"},
+        "Dusch-WC als Komplettanlage": {
+            "en": "Complete shower toilet",
+            "tr": "Komple duşlu klozet",
+            "es": "Inodoro con ducha completo"},
+        "Komplettanlage montieren, anschließen und erklären": {
+            "en": "Fit, connect and explain the complete unit",
+            "tr": "Komple üniteyi tak, bağla ve anlat",
+            "es": "Montar, conectar y explicar el equipo completo"},
+        "Eckventil mit T-Stück einbauen": {
+            "en": "Fit an angle valve with a T-piece",
+            "tr": "T parçalı ara musluk tak",
+            "es": "Instalar una llave de escuadra con pieza en T"},
+        "Wandpaneele aus Kunststoff": {
+            "en": "Plastic wall panels",
+            "tr": "Plastik duvar panelleri",
+            "es": "Paneles de pared de plástico"},
+        "Paneele zuschneiden und kleben": {
+            "en": "Cut and glue the panels",
+            "tr": "Panelleri kes ve yapıştır",
+            "es": "Cortar y pegar los paneles"},
+        "Wand grundieren und abdichten": {
+            "en": "Prime and waterproof the wall",
+            "tr": "Duvara astar sür ve su yalıtımı yap",
+            "es": "Imprimar e impermeabilizar la pared"},
+        "Ausschnitt herstellen": {
+            "en": "Make a cut-out",
+            "tr": "Kesim yap",
+            "es": "Hacer un recorte"},
+        "Ränder abdichten": {
+            "en": "Seal the edges",
+            "tr": "Kenarları sızdırmaz yap",
+            "es": "Sellar los bordes"},
+        "Armaturen ab- und wieder anbauen": {
+            "en": "Remove and refit the taps",
+            "tr": "Bataryaları sök ve yeniden tak",
+            "es": "Desmontar y volver a montar la grifería"},
+        "Wandpaneele aus Aluverbund": {
+            "en": "Aluminium composite wall panels",
+            "tr": "Alüminyum kompozit duvar panelleri",
+            "es": "Paneles de pared de composite de aluminio"},
+        "Filterpatrone": {
+            "en": "Filter cartridge",
+            "tr": "Filtre kartuşu",
+            "es": "Cartucho de filtro"},
+        "Filter reinigen, spülen, Dichtheit prüfen": {
+            "en": "Clean and flush the filter, check for leaks",
+            "tr": "Filtreyi temizle, durula, sızdırmazlığı kontrol et",
+            "es": "Limpiar y enjuagar el filtro, comprobar la estanqueidad"},
+        "Druckminderer prüfen und einstellen": {
+            "en": "Check and adjust the pressure reducer",
+            "tr": "Basınç düşürücüyü kontrol et ve ayarla",
+            "es": "Revisar y ajustar el reductor de presión"},
+        "Dichtungen und Filterglas erneuern": {
+            "en": "Renew the seals and filter bowl",
+            "tr": "Contaları ve filtre camını yenile",
+            "es": "Renovar las juntas y el vaso del filtro"},
+        "Bidetarmatur": {
+            "en": "Bidet tap",
+            "tr": "Bide bataryası",
+            "es": "Grifo de bidé"},
+        "Risikoabschätzung nach § 51 TrinkwV (früher Gefährdungsanalyse)": {
+            "en": "Risk assessment under § 51 TrinkwV (formerly hazard analysis)",
+            "tr": "§ 51 TrinkwV'ye göre risk değerlendirmesi (eski adı: tehlike analizi)",
+            "es": "Evaluación de riesgos según § 51 TrinkwV (antes análisis de peligros)"},
+    },
+    "NOTES": {
+        "Sind mehrere Abläufe betroffen, liegt die Ursache meist im Fallstrang. Das Lösen ist bis zum kalkulierten Aufwand enthalten; weiterer Aufwand und eine Kamerabefahrung werden gesondert verrechnet.": {
+            "en": "If several drains are affected, the cause is usually in the soil stack. Clearing it is included up to the calculated effort; further effort and a camera inspection are charged separately.",
+            "tr": "Birden fazla gider etkilenmişse neden çoğunlukla ana kolondadır. Açma işlemi hesaplanan süreye kadar dahildir; ek iş ve kamera incelemesi ayrıca ücretlendirilir.",
+            "es": "Si hay varios desagües afectados, la causa suele estar en la bajante. Desatascarla está incluido hasta el trabajo calculado; el trabajo adicional y la inspección con cámara se cobran aparte."},
+        "Das Öffnen des Bodens für den Ablauf ist enthalten. Liegen dort Träger oder Leitungen, die umgelegt werden müssen, wird das nach Aufwand verrechnet.": {
+            "en": "Opening the floor for the drain is included. If beams or pipes there have to be moved, this is charged by effort.",
+            "tr": "Gider için zeminin açılması dahildir. Orada taşınması gereken kiriş veya borular varsa bu iş harcanan süreye göre ücretlendirilir.",
+            "es": "Abrir el suelo para el desagüe está incluido. Si allí hay vigas o tuberías que mover, se cobra según el trabajo realizado."},
+        "Beim Wannentausch können angrenzende Fliesen beschädigt werden. Das Ausbessern der Wandfliesen ist nicht enthalten.": {
+            "en": "Neighbouring tiles can be damaged when the bath is replaced. Repairing the wall tiles is not included.",
+            "tr": "Küvet değişiminde bitişik fayanslar zarar görebilir. Duvar fayanslarının onarımı dahil değildir.",
+            "es": "Al cambiar la bañera pueden dañarse los azulejos contiguos. Reparar los azulejos de la pared no está incluido."},
+        "Die neuen Leitungen im Bad sind als eigene Position kalkuliert. Die Steigleitung im Haus ist nicht enthalten.": {
+            "en": "The new pipes in the bathroom are priced as a line of their own. The riser in the building is not included.",
+            "tr": "Banyodaki yeni borular ayrı bir kalem olarak hesaplanmıştır. Binadaki kolon hattı dahil değildir.",
+            "es": "Las tuberías nuevas del baño están calculadas como partida propia. La columna montante del edificio no está incluida."},
+        "Der Preis umfasst Anfahrt und Erstdiagnose. Die Reparatur wird gesondert verrechnet.": {
+            "en": "The price covers travel and first diagnosis. The repair is charged separately.",
+            "tr": "Fiyat, gidiş ve ilk teşhisi kapsar. Onarım ayrıca ücretlendirilir.",
+            "es": "El precio incluye el desplazamiento y el primer diagnóstico. La reparación se cobra aparte."},
+        "Das Produkt wird vom Auftraggeber beigestellt; der Produktpreis entfällt. Der Preis umfasst Montage sowie Anschluss- und Dichtmaterial. Ob das Produkt passt, wird vor der Montage geprüft. Für Mängel des Produkts selbst ist dessen Verkäufer zuständig.": {
+            "en": "The customer supplies the product; the product price is dropped. The price covers fitting and the connection and sealing material. Whether the product fits is checked before fitting. For defects in the product itself its seller is responsible.",
+            "tr": "Ürünü müşteri temin eder; ürün bedeli düşülür. Fiyat, montaj ile bağlantı ve conta malzemesini kapsar. Ürünün uygun olup olmadığı montajdan önce kontrol edilir. Ürünün kendisindeki kusurlardan satıcısı sorumludur.",
+            "es": "El cliente aporta el producto; su precio se descuenta. El precio incluye el montaje y el material de conexión y sellado. Antes del montaje se comprueba si el producto sirve. De los defectos del propio producto responde su vendedor."},
+        "Untersuchungspflicht nach § 31 TrinkwV bei gewerblicher oder öffentlicher Abgabe, wenn es Duschen gibt und der Speicher mehr als 400 Liter oder eine Leitung mehr als 3 Liter fasst: bei Vermietung mindestens alle drei Jahre. Ein- und Zweifamilienhäuser sind ausgenommen (Stand 01/2027, bitte prüfen).": {
+            "en": "Testing duty under § 31 TrinkwV where water is supplied commercially or publicly, there are showers, and the tank holds more than 400 litres or a pipe more than 3 litres: at least every three years for rented homes. Houses with one or two homes are exempt (as of 01/2027, please check).",
+            "tr": "§ 31 TrinkwV'ye göre ticari veya kamusal su dağıtımında, duş varsa ve depo 400 litreden ya da bir boru 3 litreden fazla su alıyorsa test zorunludur: kiralık konutlarda en az üç yılda bir. Bir ve iki aileli evler muaftır (01/2027 itibarıyla, lütfen kontrol edin).",
+            "es": "Obligación de análisis según § 31 TrinkwV si el agua se suministra de forma comercial o pública, hay duchas y el depósito supera 400 litros o una tubería 3 litros: en viviendas alquiladas, al menos cada tres años. Las casas de una o dos viviendas están exentas (a 01/2027, compruébelo)."},
+        "Bei öffentlicher Nutzung ist die Untersuchung mindestens jährlich vorgesehen, sofern das Gesundheitsamt keinen längeren Abstand festlegt; bei rein gewerblicher Nutzung mindestens alle drei Jahre (§ 31 TrinkwV, Stand 01/2027, bitte prüfen).": {
+            "en": "For public use the test is due at least once a year unless the health office sets a longer interval; for purely commercial use at least every three years (§ 31 TrinkwV, as of 01/2027, please check).",
+            "tr": "Kamusal kullanımda, sağlık dairesi daha uzun bir aralık belirlemedikçe test en az yılda bir yapılır; yalnızca ticari kullanımda en az üç yılda bir (§ 31 TrinkwV, 01/2027 itibarıyla, lütfen kontrol edin).",
+            "es": "En uso público el análisis es al menos anual, salvo que la autoridad sanitaria fije un intervalo mayor; en uso solo comercial, al menos cada tres años (§ 31 TrinkwV, a 01/2027, compruébelo)."},
+        "Bleileitungen sind gesundheitsschädlich. Der Ersatz des angebotenen Strangs ist enthalten, weitere Bleileitungen im Gebäude nicht.": {
+            "en": "Lead pipes are harmful to health. Replacing the riser quoted is included, other lead pipes in the building are not.",
+            "tr": "Kurşun borular sağlığa zararlıdır. Teklifteki hattın değişimi dahildir, binadaki diğer kurşun borular dahil değildir.",
+            "es": "Las tuberías de plomo son perjudiciales para la salud. La sustitución de la columna ofertada está incluida; otras tuberías de plomo del edificio, no."},
+        "Bleileitungen sind gesundheitsschädlich und in der Trinkwasser-Installation seit dem 12. Januar 2026 verboten (Verbraucherzentrale, Stand 02.02.2026, bitte prüfen). Der Ersatz des angebotenen Strangs ist enthalten, weitere Bleileitungen im Gebäude nicht.": {
+            "en": "Lead pipes are harmful to health and have been banned in drinking-water systems since 12 January 2026 (Verbraucherzentrale, as of 02.02.2026, please check). Replacing the riser quoted is included, other lead pipes in the building are not.",
+            "tr": "Kurşun borular sağlığa zararlıdır ve içme suyu tesisatında 12 Ocak 2026'dan beri yasaktır (Verbraucherzentrale, 02.02.2026 itibarıyla, lütfen kontrol edin). Teklifteki hattın değişimi dahildir, binadaki diğer kurşun borular dahil değildir.",
+            "es": "Las tuberías de plomo son perjudiciales para la salud y están prohibidas en instalaciones de agua potable desde el 12 de enero de 2026 (Verbraucherzentrale, a 02.02.2026, compruébelo). La sustitución de la columna ofertada está incluida; otras tuberías de plomo del edificio, no."},
+        "Für den neuen Unterputz-Spülkasten wird die Vorwand geöffnet. Fliesen-, Trockenbau- und Malerarbeiten sind nicht enthalten.": {
+            "en": "The pre-wall is opened for the new concealed cistern. Tiling, drywall and painting work are not included.",
+            "tr": "Yeni gömme rezervuar için ön duvar açılır. Fayans, alçıpan ve boya işleri dahil değildir.",
+            "es": "Para la nueva cisterna empotrada se abre el trasdosado. Los trabajos de alicatado, cartón yeso y pintura no están incluidos."},
+        "Bestehende Gasleitung und Elektroanschluss werden als normgerecht und weiterverwendbar angenommen. Die neue Abgasanlage ist als eigene Position kalkuliert; der Preis gilt vorbehaltlich der Prüfung vor Ort.": {
+            "en": "The existing gas pipe and electrical connection are assumed to meet the standard and to be reusable. The new flue is priced as a line of its own; the price is subject to the check on site.",
+            "tr": "Mevcut gaz borusu ve elektrik bağlantısının standarda uygun ve yeniden kullanılabilir olduğu varsayılır. Yeni atık gaz sistemi ayrı bir kalem olarak hesaplanmıştır; fiyat yerinde kontrole bağlıdır.",
+            "es": "Se supone que la tubería de gas y la conexión eléctrica existentes cumplen la norma y pueden reutilizarse. La nueva salida de gases está calculada como partida propia; el precio queda sujeto a la comprobación in situ."},
+        "Bestehende Gasleitung und Elektroanschluss werden als normgerecht angenommen. Ob die Abgasführung bleiben kann, ist vor der Bestellung zu klären; eine neue Abgasanlage ist nicht enthalten.": {
+            "en": "The existing gas pipe and electrical connection are assumed to meet the standard. Whether the flue can stay must be settled before ordering; a new flue is not included.",
+            "tr": "Mevcut gaz borusu ve elektrik bağlantısının standarda uygun olduğu varsayılır. Atık gaz hattının kalıp kalamayacağı siparişten önce netleştirilmelidir; yeni bir hat dahil değildir.",
+            "es": "Se supone que la tubería de gas y la conexión eléctrica existentes cumplen la norma. Antes del pedido hay que aclarar si la salida de gases puede quedarse; una nueva no está incluida."},
+        "Gasheizungen, die nach dem 29. Juli 2026 in ein bestehendes Gebäude eingebaut werden, müssen einen wachsenden Anteil klimaneutraler Brennstoffe nutzen: 10 % ab 2029, 15 % ab 2030, 30 % ab 2035 und 60 % ab 2040 (§ 43 GModG, Stand 01/2027, bitte prüfen).": {
+            "en": "Gas heating systems installed in an existing building after 29 July 2026 must use a growing share of climate-neutral fuel: 10 % from 2029, 15 % from 2030, 30 % from 2035 and 60 % from 2040 (§ 43 GModG, as of 01/2027, please check).",
+            "tr": "29 Temmuz 2026'dan sonra mevcut bir binaya kurulan gazlı ısıtmalar artan oranda iklim nötr yakıt kullanmalıdır: 2029'dan itibaren % 10, 2030'dan itibaren % 15, 2035'ten itibaren % 30 ve 2040'tan itibaren % 60 (§ 43 GModG, 01/2027 itibarıyla, lütfen kontrol edin).",
+            "es": "Las calefacciones de gas instaladas en un edificio existente después del 29 de julio de 2026 deben usar una parte creciente de combustible climáticamente neutro: 10 % desde 2029, 15 % desde 2030, 30 % desde 2035 y 60 % desde 2040 (§ 43 GModG, a 01/2027, compruébelo)."},
+        "Der Preis gilt für eine Schadensstelle. Wo sie liegt, zeigt erst die Leckortung; weitere undichte Stellen werden nach Aufwand verrechnet.": {
+            "en": "The price is for one leak. Only the leak search shows where it is; further leaks are charged by effort.",
+            "tr": "Fiyat tek bir hasar noktası içindir. Yerini ancak kaçak tespiti gösterir; diğer kaçaklar harcanan süreye göre ücretlendirilir.",
+            "es": "El precio vale para un punto de daño. Solo la localización muestra dónde está; otras fugas se cobran según el trabajo realizado."},
+        "Das Öffnen von Wand oder Boden ist enthalten. Schließen, Verputzen, Fliesen und Malen sind nicht enthalten.": {
+            "en": "Opening the wall or floor is included. Closing, plastering, tiling and painting are not included.",
+            "tr": "Duvarın veya zeminin açılması dahildir. Kapatma, sıva, fayans ve boya dahil değildir.",
+            "es": "Abrir la pared o el suelo está incluido. Cerrar, revocar, alicatar y pintar no están incluidos."},
+        "Die vorhandene Wannenarmatur wird weiterverwendet. Eine neue ist nicht enthalten.": {
+            "en": "The existing bath tap is used again. A new one is not included.",
+            "tr": "Mevcut küvet bataryası yeniden kullanılır. Yenisi dahil değildir.",
+            "es": "Se reutiliza el grifo de bañera existente. Uno nuevo no está incluido."},
+        "Die Wände sind nicht gerade. Der übliche Ausgleich mit Profilen ist kalkuliert; größere Abweichungen werden nach Aufwand verrechnet.": {
+            "en": "The walls are not straight. The usual adjustment with profiles is calculated; larger deviations are charged by effort.",
+            "tr": "Duvarlar düz değil. Profillerle yapılan olağan dengeleme hesaplanmıştır; daha büyük sapmalar harcanan süreye göre ücretlendirilir.",
+            "es": "Las paredes no son rectas. El ajuste habitual con perfiles está calculado; las desviaciones mayores se cobran según el trabajo realizado."},
+        "Silikonfugen sind Wartungsfugen. Sie sind regelmäßig zu prüfen und bei Bedarf zu erneuern.": {
+            "en": "Silicone joints need upkeep. They should be checked regularly and renewed when needed.",
+            "tr": "Silikon derzler bakım ister. Düzenli olarak kontrol edilmeli ve gerektiğinde yenilenmelidir.",
+            "es": "Las juntas de silicona requieren mantenimiento. Deben revisarse con regularidad y renovarse cuando haga falta."},
+        "Die Kleinhebeanlage ist nur für Wasser ohne Fäkalien. Sie braucht eine Steckdose in der Nähe und regelmäßige Wartung; beides ist nicht enthalten.": {
+            "en": "The small lifting unit is only for water without faeces. It needs a socket nearby and regular servicing; neither is included.",
+            "tr": "Küçük pompa istasyonu yalnızca dışkı içermeyen su içindir. Yakında bir priz ve düzenli bakım ister; ikisi de dahil değildir.",
+            "es": "La bomba pequeña es solo para agua sin materia fecal. Necesita un enchufe cerca y mantenimiento regular; ninguno de los dos está incluido."},
+        "Probennahme und Untersuchung erfolgen durch eine zugelassene Untersuchungsstelle.": {
+            "en": "Samples are taken and tested by an approved laboratory.",
+            "tr": "Numune alma ve inceleme, yetkili bir laboratuvar tarafından yapılır.",
+            "es": "La toma de muestras y el análisis los realiza un laboratorio autorizado."},
+        "Ein zusätzlicher Durchlauferhitzer erhöht die benötigte Leistung und ist dem Netzbetreiber mitzuteilen (§ 19 Abs. 2 NAV). Je nach dessen Anschlussbedingungen ist eine Zustimmung nötig.": {
+            "en": "An additional instantaneous water heater raises the power needed and must be reported to the grid operator (§ 19 (2) NAV). Depending on its connection terms, consent is needed.",
+            "tr": "Ek bir şofben gereken gücü artırır ve şebeke işletmecisine bildirilmelidir (§ 19 f. 2 NAV). İşletmecinin bağlantı koşullarına göre onay gerekebilir.",
+            "es": "Un calentador instantáneo adicional aumenta la potencia necesaria y debe comunicarse al operador de la red (§ 19 ap. 2 NAV). Según sus condiciones de conexión, hace falta su autorización."},
+        "Die Fehlersuche wird nach Zeit verrechnet, auch wenn sich die Ursache nicht gleich findet.": {
+            "en": "Fault finding is charged by time, even if the cause is not found at once.",
+            "tr": "Arıza arama, neden hemen bulunmasa da süreye göre ücretlendirilir.",
+            "es": "La búsqueda de la avería se cobra por tiempo, aunque la causa no se encuentre enseguida."},
+        "Material und Ersatzteile werden nach Verbrauch verrechnet und sind nicht enthalten.": {
+            "en": "Material and spare parts are charged by use and are not included.",
+            "tr": "Malzeme ve yedek parçalar kullanıma göre ücretlendirilir ve dahil değildir.",
+            "es": "El material y los repuestos se cobran según consumo y no están incluidos."},
+        "Das Material stellt der Auftraggeber. Für Mängel des Materials ist dessen Verkäufer zuständig.": {
+            "en": "The customer supplies the material. For defects in the material its seller is responsible.",
+            "tr": "Malzemeyi müşteri temin eder. Malzemedeki kusurlardan satıcısı sorumludur.",
+            "es": "El cliente aporta el material. De los defectos del material responde su vendedor."},
+        "Druckminderer und Filter brauchen regelmäßige Wartung. Sie ist nicht enthalten.": {
+            "en": "Pressure reducers and filters need regular servicing. It is not included.",
+            "tr": "Basınç düşürücü ve filtreler düzenli bakım ister. Bakım dahil değildir.",
+            "es": "Los reductores de presión y los filtros necesitan mantenimiento regular. No está incluido."},
+        "Der Preis gilt für eine gut zugängliche Leitung nach dem Wasserzähler mit genug Platz.": {
+            "en": "The price is for an easily reached pipe after the water meter with enough space.",
+            "tr": "Fiyat, su sayacından sonra kolay ulaşılan ve yeterli yeri olan bir boru için geçerlidir.",
+            "es": "El precio vale para una tubería de fácil acceso después del contador y con espacio suficiente."},
+        "Auch ein frostsicherer Hahn friert ein, wenn im Winter ein Schlauch oder eine Kupplung daran bleibt. Bitte vor dem ersten Frost abnehmen.": {
+            "en": "Even a frost-proof tap freezes if a hose or coupling stays on it in winter. Please remove them before the first frost.",
+            "tr": "Dona dayanıklı musluk bile kışın üzerinde hortum veya bağlantı kalırsa donar. Lütfen ilk dondan önce çıkarın.",
+            "es": "Incluso un grifo antiheladas se congela si en invierno queda puesta una manguera o un acople. Retírelos antes de la primera helada."},
+        "Die Bohrung wird abgedichtet. Arbeiten an Putz, Farbe oder Wärmedämmung der Fassade sind nicht enthalten.": {
+            "en": "The hole is sealed. Work on the plaster, paint or insulation of the façade is not included.",
+            "tr": "Delik sızdırmaz hale getirilir. Cephenin sıva, boya veya ısı yalıtımı işleri dahil değildir.",
+            "es": "La perforación se sella. Los trabajos en el revoque, la pintura o el aislamiento de la fachada no están incluidos."},
+        "Bei Gasgeruch: nichts einschalten, Fenster öffnen, Gashahn schließen, Haus verlassen und von draußen den Notdienst des Gasnetzbetreibers rufen.": {
+            "en": "If you smell gas: switch nothing on, open the windows, close the gas tap, leave the house and call the gas network's emergency service from outside.",
+            "tr": "Gaz kokusunda: hiçbir şeyi açmayın, pencereleri açın, gaz vanasını kapatın, evden çıkın ve dışarıdan gaz şebekesinin acil servisini arayın.",
+            "es": "Si huele a gas: no encienda nada, abra las ventanas, cierre la llave de gas, salga de la casa y llame desde fuera a urgencias de la red de gas."},
+        "Bei Gasgeruch: nichts einschalten, Fenster öffnen, Gashahn schließen, Haus verlassen und von draußen den Gasnotruf 128 rufen.": {
+            "en": "If you smell gas: switch nothing on, open the windows, close the gas tap, leave the house and call the gas emergency number 128 from outside.",
+            "tr": "Gaz kokusunda: hiçbir şeyi açmayın, pencereleri açın, gaz vanasını kapatın, evden çıkın ve dışarıdan 128 gaz acil numarasını arayın.",
+            "es": "Si huele a gas: no encienda nada, abra las ventanas, cierre la llave de gas, salga de la casa y llame desde fuera al 128, el número de emergencias de gas."},
+        "Der Preis umfasst die Prüfung und den Befund. Mängel werden im Befund genannt; ihre Behebung wird gesondert angeboten.": {
+            "en": "The price covers the check and the report. Defects are named in the report; putting them right is quoted separately.",
+            "tr": "Fiyat, kontrolü ve raporu kapsar. Kusurlar raporda belirtilir; giderilmesi ayrıca tekliflendirilir.",
+            "es": "El precio incluye la revisión y el informe. Los defectos figuran en el informe; su reparación se oferta aparte."},
+        "Die Abstände der Überprüfung richten sich nach dem Landesrecht; in Wien sind es höchstens 15 Jahre (MA 36, bitte prüfen).": {
+            "en": "How often the system must be checked depends on the law of the federal state; in Vienna it is every 15 years at the latest (MA 36, please check).",
+            "tr": "Kontrol aralıkları eyalet yasasına bağlıdır; Viyana'da en fazla 15 yıldır (MA 36, lütfen kontrol edin).",
+            "es": "Los plazos de revisión dependen de la ley de cada estado federado; en Viena son 15 años como máximo (MA 36, compruébelo)."},
+        "Die Gebrauchsfähigkeit der Gasleitung ist alle 12 Jahre zu prüfen (DVGW-TRGI 2018, laut Netzbetreiber; bitte prüfen).": {
+            "en": "The gas pipe must be checked for fitness for use every 12 years (DVGW-TRGI 2018, according to a grid operator; please check).",
+            "tr": "Gaz borusunun kullanıma uygunluğu her 12 yılda bir kontrol edilmelidir (DVGW-TRGI 2018, şebeke işletmecisine göre; lütfen kontrol edin).",
+            "es": "La aptitud de uso de la tubería de gas debe revisarse cada 12 años (DVGW-TRGI 2018, según un operador de red; compruébelo)."},
+        "Der Preis gilt bis zum kalkulierten Aufwand. Lässt sich die Leitung nicht frei machen, wird das weitere Vorgehen vorher abgestimmt.": {
+            "en": "The price covers the calculated effort. If the pipe cannot be cleared, the next step is agreed beforehand.",
+            "tr": "Fiyat hesaplanan süreye kadar geçerlidir. Boru açılamazsa sonraki adım önceden kararlaştırılır.",
+            "es": "El precio vale hasta el trabajo calculado. Si la tubería no se puede desatascar, el siguiente paso se acuerda antes."},
+        "Ein Putzstück oder Schacht muss zugänglich sein. Freilegen ist nicht enthalten.": {
+            "en": "A cleaning opening or manhole must be accessible. Digging it out is not included.",
+            "tr": "Bir temizleme kapağı veya rögar erişilebilir olmalıdır. Açığa çıkarma dahil değildir.",
+            "es": "Debe haber un registro o una arqueta accesible. Descubrirlo no está incluido."},
+        "Das Gerät steht bereit und der Wasser-, Abfluss- und Stromanschluss ist vorhanden. Am Ende wird ein Probelauf gemacht.": {
+            "en": "The appliance is ready and the water, drain and power connections exist. A test run is made at the end.",
+            "tr": "Cihaz hazırdır; su, gider ve elektrik bağlantısı mevcuttur. Sonunda deneme çalıştırması yapılır.",
+            "es": "El aparato está preparado y existen las tomas de agua, desagüe y luz. Al final se hace una prueba de funcionamiento."},
+        "Enthalten sind die Leitungen im Raum bis zu den Anschlüssen. Sanitärobjekte, Armaturen, Fliesen und die Steigleitung im Haus sind nicht enthalten.": {
+            "en": "The pipes in the room up to the connection points are included. Sanitary fixtures, taps, tiles and the riser in the building are not included.",
+            "tr": "Odadaki borular bağlantı noktalarına kadar dahildir. Vitrifiye, bataryalar, fayans ve binadaki kolon hattı dahil değildir.",
+            "es": "Están incluidas las tuberías de la habitación hasta las tomas. Los sanitarios, la grifería, los azulejos y la columna montante del edificio no están incluidos."},
+        "Fliesen-, Putz- und Malerarbeiten nach dem Schließen der Wand sind nicht enthalten.": {
+            "en": "Tiling, plastering and painting after the wall is closed are not included.",
+            "tr": "Duvar kapatıldıktan sonraki fayans, sıva ve boya işleri dahil değildir.",
+            "es": "Los trabajos de alicatado, revoque y pintura tras cerrar la pared no están incluidos."},
+        "Alte Abwasserrohre aus Faserzement können Asbest enthalten. Sie werden erst nach einer Probe und durch einen dafür befugten Betrieb ausgebaut; das ist nicht enthalten.": {
+            "en": "Old fibre cement waste pipes can contain asbestos. They are removed only after a sample and by a firm licensed for it; that is not included.",
+            "tr": "Eski lifli çimento atık su boruları asbest içerebilir. Ancak numuneden sonra ve yetkili bir firma tarafından sökülür; bu dahil değildir.",
+            "es": "Los tubos de desagüe viejos de fibrocemento pueden contener amianto. Solo se desmontan tras una muestra y por una empresa autorizada; eso no está incluido."},
+        "Während der Arbeiten können alle Wohnungen am Strang WC und Abflüsse nicht benutzen. Die Abstimmung erfolgt bauseits.": {
+            "en": "During the work none of the flats on the stack can use their toilet and drains. The customer arranges this with the residents.",
+            "tr": "Çalışma sırasında hattaki hiçbir daire tuvalet ve giderleri kullanamaz. Bunu müşteri diğer sakinlerle ayarlar.",
+            "es": "Durante los trabajos ninguna vivienda de la bajante puede usar el WC ni los desagües. El cliente lo acuerda con los vecinos."},
+        "Der Strom der Trocknungsgeräte kommt vom Auftraggeber und ist nicht enthalten.": {
+            "en": "The customer provides the electricity for the dryers; it is not included.",
+            "tr": "Kurutma cihazlarının elektriğini müşteri sağlar; dahil değildir.",
+            "es": "La electricidad de los equipos de secado la pone el cliente y no está incluida."},
+        "Die Trocknungsdauer ist geschätzt. Abgerechnet werden die tatsächlichen Gerätetage bis zur Freimessung.": {
+            "en": "The drying time is an estimate. The actual days of use up to the final measurement are charged.",
+            "tr": "Kurutma süresi tahminidir. Son ölçüme kadar gerçek cihaz günleri faturalandırılır.",
+            "es": "La duración del secado es una estimación. Se cobran los días reales de uso hasta la medición final."},
+        "Das Leck muss behoben sein, bevor getrocknet wird. Die Reparatur ist nicht enthalten.": {
+            "en": "The leak must be repaired before drying starts. The repair is not included.",
+            "tr": "Kurutmadan önce kaçak giderilmiş olmalıdır. Onarım dahil değildir.",
+            "es": "La fuga debe estar reparada antes de secar. La reparación no está incluida."},
+        "Ob das Gerät am vorhandenen Abgasweg betrieben werden darf, bestätigt der Rauchfangkehrer. Sein Befund ist nicht enthalten.": {
+            "en": "The chimney sweep confirms whether the appliance may be used with the existing flue. The sweep's report is not included.",
+            "tr": "Cihazın mevcut baca ile kullanılıp kullanılamayacağını baca temizleyicisi onaylar. Onun raporu dahil değildir.",
+            "es": "El deshollinador confirma si el aparato puede usarse con la salida de gases existente. Su informe no está incluido."},
+        "Der Gasherd muss für die vorhandene Gasart geeignet sein. Ein Umbau der Düsen ist nicht enthalten.": {
+            "en": "The gas cooker must suit the type of gas supplied. Changing the nozzles is not included.",
+            "tr": "Gazlı ocak mevcut gaz türüne uygun olmalıdır. Memelerin değiştirilmesi dahil değildir.",
+            "es": "La cocina debe ser apta para el tipo de gas existente. El cambio de inyectores no está incluido."},
+        "Wasserzähler müssen regelmäßig getauscht werden. In Österreich ist ein Abstand von fünf Jahren üblich (Stadtwerk Bregenz, 2024).": {
+            "en": "Water meters must be replaced regularly. In Austria an interval of five years is usual (Stadtwerk Bregenz, 2024).",
+            "tr": "Su sayaçları düzenli olarak değiştirilmelidir. Avusturya'da beş yıllık aralık yaygındır (Stadtwerk Bregenz, 2024).",
+            "es": "Los contadores de agua deben cambiarse con regularidad. En Austria es habitual un intervalo de cinco años (Stadtwerk Bregenz, 2024)."},
+        "Die Eichfrist für Wasserzähler beträgt sechs Jahre (ista, bitte prüfen).": {
+            "en": "The calibration period for water meters is six years (ista, please check).",
+            "tr": "Su sayaçlarının ayar süresi altı yıldır (ista, lütfen kontrol edin).",
+            "es": "El plazo de verificación de los contadores de agua es de seis años (ista, compruébelo)."},
+        "Den Hauptzähler tauscht meist der Wasserversorger. Ein Gartenwasserzähler ist vorab mit ihm abzustimmen.": {
+            "en": "The main meter is usually replaced by the water supplier. A garden water meter must be agreed with the supplier beforehand.",
+            "tr": "Ana sayacı çoğunlukla su idaresi değiştirir. Bahçe suyu sayacı için önceden idareyle anlaşılmalıdır.",
+            "es": "El contador principal suele cambiarlo la compañía de agua. Un contador de jardín debe acordarse antes con ella."},
+        "Ein Dusch-WC braucht Strom neben dem WC. Die Zuleitung durch einen Elektriker ist nicht enthalten.": {
+            "en": "A shower toilet needs power next to the toilet. The cable laid by an electrician is not included.",
+            "tr": "Duşlu klozet, klozetin yanında elektrik ister. Elektrikçinin çekeceği hat dahil değildir.",
+            "es": "Un inodoro con ducha necesita electricidad junto al WC. La línea instalada por un electricista no está incluida."},
+        "Die Wand muss trocken, fest und eben sein. Ausgleich oder Abbruch loser Fliesen ist nicht enthalten.": {
+            "en": "The wall must be dry, firm and even. Levelling it or removing loose tiles is not included.",
+            "tr": "Duvar kuru, sağlam ve düz olmalıdır. Düzeltme veya gevşek fayansların sökülmesi dahil değildir.",
+            "es": "La pared debe estar seca, firme y plana. Nivelarla o retirar azulejos sueltos no está incluido."},
+        "Nicht rückspülbare Filter werden etwa alle sechs Monate getauscht, rückspülbare etwa alle zwei Monate gespült.": {
+            "en": "Filters without backwash are replaced about every six months, filters with backwash are flushed about every two months.",
+            "tr": "Geri yıkamasız filtreler yaklaşık altı ayda bir değiştirilir, geri yıkamalı olanlar yaklaşık iki ayda bir durulanır.",
+            "es": "Los filtros sin retrolavado se cambian cada seis meses aproximadamente; los de retrolavado se enjuagan cada dos meses aproximadamente."},
+    },
+    "ESTIMATE_STRINGS": {
+        "Alle Wände, die verkleidet werden sollen": {
+            "en": "All walls to be covered",
+            "tr": "Kaplanacak tüm duvarlar",
+            "es": "Todas las paredes que se van a revestir"},
+        "Alten Zähler tauschen": {
+            "en": "Replace the old meter",
+            "tr": "Eski sayacı değiştir",
+            "es": "Cambiar el contador viejo"},
+        "Das Putzstück oder den Schachtdeckel": {
+            "en": "The cleaning opening or manhole cover",
+            "tr": "Temizleme kapağı veya rögar kapağı",
+            "es": "El registro o la tapa de la arqueta"},
+        "Das WC von vorne und von der Seite": {
+            "en": "The toilet from the front and the side",
+            "tr": "Klozet, önden ve yandan",
+            "es": "El inodoro de frente y de lado"},
+        "Das alte Rohr aus der Nähe": {
+            "en": "The old pipe close up",
+            "tr": "Eski boru, yakından",
+            "es": "El tubo viejo de cerca"},
+        "Das neue WC habe ich schon": {
+            "en": "I already have the new toilet",
+            "tr": "Yeni klozet bende var",
+            "es": "Ya tengo el inodoro nuevo"},
+        "Den Anschluss jetzt": {
+            "en": "The connection as it is now",
+            "tr": "Bağlantının şimdiki hali",
+            "es": "La toma tal como está ahora"},
+        "Den Gasanschluss in der Küche": {
+            "en": "The gas connection in the kitchen",
+            "tr": "Mutfaktaki gaz bağlantısı",
+            "es": "La toma de gas de la cocina"},
+        "Den Gaszähler und die Leitung": {
+            "en": "The gas meter and the pipe",
+            "tr": "Gaz sayacı ve boru",
+            "es": "El contador de gas y la tubería"},
+        "Den Sitz habe ich schon": {
+            "en": "I already have the seat",
+            "tr": "Kapak bende var",
+            "es": "Ya tengo el asiento"},
+        "Den Spülkasten oder die Taste": {
+            "en": "The cistern or the button",
+            "tr": "Rezervuar veya düğme",
+            "es": "La cisterna o el pulsador"},
+        "Den Spülkasten und das WC": {
+            "en": "The cistern and the toilet",
+            "tr": "Rezervuar ve klozet",
+            "es": "La cisterna y el inodoro"},
+        "Den Waschtisch mit den Rohren darunter": {
+            "en": "The basin with the pipes below",
+            "tr": "Lavabo ve altındaki borular",
+            "es": "El lavabo con los tubos de debajo"},
+        "Den Wasseranschluss und den Abfluss": {
+            "en": "The water connection and the drain",
+            "tr": "Su bağlantısı ve gider",
+            "es": "La toma de agua y el desagüe"},
+        "Den Wasserzähler": {
+            "en": "The water meter",
+            "tr": "Su sayacı",
+            "es": "El contador de agua"},
+        "Den Wasserzähler mit den Ventilen": {
+            "en": "The water meter with its valves",
+            "tr": "Su sayacı ve vanaları",
+            "es": "El contador de agua con las llaves"},
+        "Die Dusche im Ganzen": {
+            "en": "The whole shower",
+            "tr": "Duşun tamamı",
+            "es": "La ducha completa"},
+        "Die Leitung beim Wasserzähler mit dem alten Gerät": {
+            "en": "The pipe at the water meter with the old unit",
+            "tr": "Su sayacındaki boru ve eski cihaz",
+            "es": "La tubería junto al contador con el aparato viejo"},
+        "Die Patrone wird getauscht": {
+            "en": "The cartridge is replaced",
+            "tr": "Kartuş değiştirilir",
+            "es": "Se cambia el cartucho"},
+        "Die Prüfung ist fällig": {
+            "en": "The check is due",
+            "tr": "Kontrol zamanı geldi",
+            "es": "Toca la revisión"},
+        "Die Stelle für die Waschmaschine": {
+            "en": "The place for the washing machine",
+            "tr": "Çamaşır makinesinin yeri",
+            "es": "El lugar de la lavadora"},
+        "Die Stelle, an die er soll": {
+            "en": "The place it should go",
+            "tr": "Gideceği yer",
+            "es": "El lugar donde debe ir"},
+        "Die Taste ist kaputt": {
+            "en": "The button is broken",
+            "tr": "Düğme bozuk",
+            "es": "El pulsador está roto"},
+        "Die Wand außen": {
+            "en": "The wall outside",
+            "tr": "Dıştan duvar",
+            "es": "La pared por fuera"},
+        "Die Wand oder den Schacht mit der Leitung": {
+            "en": "The wall or shaft with the pipe",
+            "tr": "Borunun olduğu duvar veya şaft",
+            "es": "La pared o el patinillo con la tubería"},
+        "Die nasse Stelle": {
+            "en": "The wet spot",
+            "tr": "Islak yer",
+            "es": "La zona mojada"},
+        "Die nassen Stellen": {
+            "en": "The wet spots",
+            "tr": "Islak yerler",
+            "es": "Las zonas mojadas"},
+        "Die nächste Steckdose": {
+            "en": "The nearest socket",
+            "tr": "En yakın priz",
+            "es": "El enchufe más cercano"},
+        "Dieselbe Wand innen mit der Wasserleitung": {
+            "en": "The same wall inside with the water pipe",
+            "tr": "Aynı duvar içeriden, su borusuyla",
+            "es": "La misma pared por dentro con la tubería de agua"},
+        "Dürfen die Rohre sichtbar sein?": {
+            "en": "May the pipes be visible?",
+            "tr": "Borular görünür olabilir mi?",
+            "es": "¿Pueden quedar los tubos a la vista?"},
+        "Dürfen die Wände aufgestemmt werden?": {
+            "en": "May the walls be opened?",
+            "tr": "Duvarlar açılabilir mi?",
+            "es": "¿Se pueden abrir las paredes?"},
+        "Ein ganz neues WC": {
+            "en": "A completely new toilet",
+            "tr": "Tamamen yeni bir klozet",
+            "es": "Un inodoro totalmente nuevo"},
+        "Ein normales Bad": {
+            "en": "A normal bathroom",
+            "tr": "Normal bir banyo",
+            "es": "Un baño normal"},
+        "Eine frei stehende Wanne": {
+            "en": "A freestanding bath",
+            "tr": "Ayrı duran bir küvet",
+            "es": "Una bañera exenta"},
+        "Einen Druckminderer": {
+            "en": "A pressure reducer",
+            "tr": "Bir basınç düşürücü",
+            "es": "Un reductor de presión"},
+        "Einstieg über Eck": {
+            "en": "Corner entry",
+            "tr": "Köşeden giriş",
+            "es": "Entrada por la esquina"},
+        "Er wird mit Wasser gespült": {
+            "en": "It is flushed with water",
+            "tr": "Suyla durulanır",
+            "es": "Se enjuaga con agua"},
+        "Es tropft": {
+            "en": "It drips",
+            "tr": "Damlatıyor",
+            "es": "Gotea"},
+        "Etwas ist kaputt": {
+            "en": "Something is broken",
+            "tr": "Bir şey bozuk",
+            "es": "Algo está roto"},
+        "Etwas soll umgebaut werden": {
+            "en": "Something should be changed",
+            "tr": "Bir şey değiştirilecek",
+            "es": "Quiero reformar algo"},
+        "Fehlt neben dem WC ein Wasseranschluss?": {
+            "en": "Is there no water connection next to the toilet?",
+            "tr": "Klozetin yanında su bağlantısı eksik mi?",
+            "es": "¿Falta una toma de agua junto al inodoro?"},
+        "Filter und Druckminderer": {
+            "en": "Filter and pressure reducer",
+            "tr": "Filtre ve basınç düşürücü",
+            "es": "Filtro y reductor de presión"},
+        "Gibt es dort schon einen Abfluss?": {
+            "en": "Is there already a drain there?",
+            "tr": "Orada gider var mı?",
+            "es": "¿Ya hay un desagüe allí?"},
+        "Gibt es dort schon einen Wasserhahn?": {
+            "en": "Is there already a tap there?",
+            "tr": "Orada musluk var mı?",
+            "es": "¿Ya hay un grifo allí?"},
+        "Gibt es in der Küche schon einen Gasanschluss?": {
+            "en": "Is there already a gas connection in the kitchen?",
+            "tr": "Mutfakta gaz bağlantısı var mı?",
+            "es": "¿Ya hay toma de gas en la cocina?"},
+        "Hat der Rauchfangkehrer oder Schornsteinfeger etwas beanstandet?": {
+            "en": "Did the chimney sweep find a problem?",
+            "tr": "Baca temizleyicisi bir kusur buldu mu?",
+            "es": "¿Ha encontrado el deshollinador algún defecto?"},
+        "Hoch oben, mit Kette": {
+            "en": "High up, with a chain",
+            "tr": "Yukarıda, zincirli",
+            "es": "Arriba, con cadena"},
+        "Im Boden": {
+            "en": "In the floor",
+            "tr": "Zeminde",
+            "es": "En el suelo"},
+        "Im Keller oder im ganzen Haus": {
+            "en": "In the basement or the whole house",
+            "tr": "Bodrumda veya tüm evde",
+            "es": "En el sótano o en toda la casa"},
+        "In mehreren Wohnungen übereinander": {
+            "en": "In several flats above each other",
+            "tr": "Üst üste birkaç dairede",
+            "es": "En varios pisos, uno encima de otro"},
+        "Ist Wasser unter den Boden gelaufen?": {
+            "en": "Did water run under the floor?",
+            "tr": "Zeminin altına su gitti mi?",
+            "es": "¿Ha entrado agua bajo el suelo?"},
+        "Ist das Wasser abgedreht?": {
+            "en": "Is the water turned off?",
+            "tr": "Su kapatıldı mı?",
+            "es": "¿Está cortada el agua?"},
+        "Ist noch ein alter Gasherd angeschlossen?": {
+            "en": "Is an old gas cooker still connected?",
+            "tr": "Eski gazlı ocak hâlâ bağlı mı?",
+            "es": "¿Sigue conectada una cocina de gas vieja?"},
+        "Ist noch ein altes Gerät angeschlossen?": {
+            "en": "Is an old appliance still connected?",
+            "tr": "Eski cihaz hâlâ bağlı mı?",
+            "es": "¿Sigue conectado un aparato viejo?"},
+        "Ist schon ein altes Gerät eingebaut?": {
+            "en": "Is an old unit already fitted?",
+            "tr": "Takılı eski bir cihaz var mı?",
+            "es": "¿Ya hay un aparato viejo instalado?"},
+        "Ja, unter den Boden": {
+            "en": "Yes, under the floor",
+            "tr": "Evet, zeminin altına",
+            "es": "Sí, bajo el suelo"},
+        "Kunststoff, meist grau": {
+            "en": "Plastic, mostly grey",
+            "tr": "Plastik, çoğunlukla gri",
+            "es": "Plástico, casi siempre gris"},
+        "Man sieht es": {
+            "en": "You can see it",
+            "tr": "Görünüyor",
+            "es": "Se ve"},
+        "Metall, sehr schwer": {
+            "en": "Metal, very heavy",
+            "tr": "Metal, çok ağır",
+            "es": "Metal, muy pesado"},
+        "Mit Unterschrank": {
+            "en": "With a cabinet",
+            "tr": "Alt dolaplı",
+            "es": "Con mueble"},
+        "Mit einer eigenen Wärmepumpe": {
+            "en": "With its own heat pump",
+            "tr": "Kendi ısı pompasıyla",
+            "es": "Con bomba de calor propia"},
+        "Nein, in der Wand": {
+            "en": "No, in the wall",
+            "tr": "Hayır, duvar içinde",
+            "es": "No, dentro de la pared"},
+        "Nein, lieber davor bauen": {
+            "en": "No, build in front of them instead",
+            "tr": "Hayır, önüne yapılsın",
+            "es": "No, mejor construir delante"},
+        "Nein, lieber sichtbar": {
+            "en": "No, visible is better",
+            "tr": "Hayır, görünür olsun",
+            "es": "No, mejor a la vista"},
+        "Nein, nur Wände oder Decke": {
+            "en": "No, only walls or ceiling",
+            "tr": "Hayır, yalnızca duvar veya tavan",
+            "es": "No, solo paredes o techo"},
+        "Neue Mieter ziehen ein": {
+            "en": "New tenants are moving in",
+            "tr": "Yeni kiracılar taşınıyor",
+            "es": "Entran inquilinos nuevos"},
+        "Nur einen Wasserfilter": {
+            "en": "Only a water filter",
+            "tr": "Yalnızca su filtresi",
+            "es": "Solo un filtro de agua"},
+        "Nur einen neuen Sitz mit Dusche": {
+            "en": "Only a new seat with a shower",
+            "tr": "Yalnızca duşlu yeni bir kapak",
+            "es": "Solo un asiento nuevo con ducha"},
+        "Offen, nur eine Glaswand": {
+            "en": "Open, just one glass panel",
+            "tr": "Açık, tek cam duvar",
+            "es": "Abierta, solo un panel de vidrio"},
+        "Putz oder Farbe": {
+            "en": "Plaster or paint",
+            "tr": "Sıva veya boya",
+            "es": "Revoque o pintura"},
+        "Rund": {
+            "en": "Round",
+            "tr": "Yuvarlak",
+            "es": "Redonda"},
+        "Sollen auch die Rohre im Bad erneuert werden?": {
+            "en": "Should the bathroom pipes be renewed too?",
+            "tr": "Banyodaki borular da yenilensin mi?",
+            "es": "¿Hay que renovar también los tubos del baño?"},
+        "Sollen die Fliesen danach ausgebessert werden?": {
+            "en": "Should the tiles be repaired afterwards?",
+            "tr": "Sonra fayanslar onarılsın mı?",
+            "es": "¿Hay que reparar después los azulejos?"},
+        "Spülung geht nicht richtig": {
+            "en": "The flush does not work properly",
+            "tr": "Sifon düzgün çalışmıyor",
+            "es": "La descarga no funciona bien"},
+        "Steht eine Marke auf der Taste?": {
+            "en": "Is there a brand on the button?",
+            "tr": "Düğmenin üstünde marka yazıyor mu?",
+            "es": "¿Pone alguna marca en el pulsador?"},
+        "Tür zwischen zwei Wänden": {
+            "en": "Door between two walls",
+            "tr": "İki duvar arasında kapı",
+            "es": "Puerta entre dos paredes"},
+        "Um welchen Raum geht es?": {
+            "en": "Which room is it?",
+            "tr": "Hangi oda?",
+            "es": "¿De qué habitación se trata?"},
+        "Warum soll geprüft werden?": {
+            "en": "Why is a check needed?",
+            "tr": "Neden kontrol edilecek?",
+            "es": "¿Por qué hay que revisarla?"},
+        "Was ist das Problem?": {
+            "en": "What is the problem?",
+            "tr": "Sorun nedir?",
+            "es": "¿Cuál es el problema?"},
+        "Was möchten Sie?": {
+            "en": "What would you like?",
+            "tr": "Ne istiyorsunuz?",
+            "es": "¿Qué desea?"},
+        "Was soll versetzt werden?": {
+            "en": "What should be moved?",
+            "tr": "Neyin yeri değişecek?",
+            "es": "¿Qué hay que desplazar?"},
+        "Wasser läuft ständig nach": {
+            "en": "Water keeps running",
+            "tr": "Su sürekli akıyor",
+            "es": "El agua no para de correr"},
+        "Welche Wanne möchten Sie?": {
+            "en": "Which bath would you like?",
+            "tr": "Hangi küveti istiyorsunuz?",
+            "es": "¿Qué bañera desea?"},
+        "Welcher Waschtisch soll es werden?": {
+            "en": "Which basin should it be?",
+            "tr": "Hangi lavabo olsun?",
+            "es": "¿Qué lavabo quiere?"},
+        "Welches Gerät soll angeschlossen werden?": {
+            "en": "Which appliance should be connected?",
+            "tr": "Hangi cihaz bağlanacak?",
+            "es": "¿Qué aparato hay que conectar?"},
+        "Wie funktioniert Ihr Filter?": {
+            "en": "How does your filter work?",
+            "tr": "Filtreniz nasıl çalışıyor?",
+            "es": "¿Cómo funciona su filtro?"},
+        "Wie lang ist die Leitung ungefähr (Meter)?": {
+            "en": "Roughly how long is the pipe (metres)?",
+            "tr": "Boru yaklaşık kaç metre?",
+            "es": "¿Cuántos metros mide la tubería, más o menos?"},
+        "Wie soll die Dusche aussehen?": {
+            "en": "What should the shower look like?",
+            "tr": "Duş nasıl olsun?",
+            "es": "¿Cómo debe ser la ducha?"},
+        "Wie viele Filter sind es?": {
+            "en": "How many filters are there?",
+            "tr": "Kaç filtre var?",
+            "es": "¿Cuántos filtros son?"},
+        "Wie viele Gasgeräte haben Sie (Therme, Herd)?": {
+            "en": "How many gas appliances do you have (boiler, cooker)?",
+            "tr": "Kaç gazlı cihazınız var (kombi, ocak)?",
+            "es": "¿Cuántos aparatos de gas tiene (caldera, cocina)?"},
+        "Wie viele Meter über zwei Meter hinaus?": {
+            "en": "How many metres beyond two metres?",
+            "tr": "İki metreden sonra kaç metre?",
+            "es": "¿Cuántos metros además de los dos primeros?"},
+        "Wie viele Quadratmeter Wand sind es?": {
+            "en": "How many square metres of wall?",
+            "tr": "Duvar kaç metrekare?",
+            "es": "¿Cuántos metros cuadrados de pared son?"},
+        "Wie viele Räume sind nass?": {
+            "en": "How many rooms are wet?",
+            "tr": "Kaç oda ıslak?",
+            "es": "¿Cuántas habitaciones están mojadas?"},
+        "Wie viele Zähler sind es?": {
+            "en": "How many meters are there?",
+            "tr": "Kaç sayaç var?",
+            "es": "¿Cuántos contadores son?"},
+        "Wo hängt der Spülkasten?": {
+            "en": "Where does the cistern hang?",
+            "tr": "Rezervuar nerede asılı?",
+            "es": "¿Dónde está colgada la cisterna?"},
+        "Wo hängt die Therme?": {
+            "en": "Where does the boiler hang?",
+            "tr": "Kombi nerede asılı?",
+            "es": "¿Dónde está colgada la caldera?"},
+        "Wo ist das undichte Rohr?": {
+            "en": "Where is the leaking pipe?",
+            "tr": "Sızdıran boru nerede?",
+            "es": "¿Dónde está el tubo que pierde?"},
+        "Wo staut es sich?": {
+            "en": "Where does it back up?",
+            "tr": "Nerede birikiyor?",
+            "es": "¿Dónde se acumula el agua?"},
+        "Wofür macht das Gerät warmes Wasser?": {
+            "en": "What does the unit heat water for?",
+            "tr": "Cihaz nereye sıcak su veriyor?",
+            "es": "¿Para qué calienta agua el aparato?"},
+        "Woraus ist das alte Rohr?": {
+            "en": "What is the old pipe made of?",
+            "tr": "Eski boru neyden yapılmış?",
+            "es": "¿De qué es el tubo viejo?"},
+        "Woraus ist die Außenwand?": {
+            "en": "What is the outside wall made of?",
+            "tr": "Dış duvar neyden yapılmış?",
+            "es": "¿De qué es la pared exterior?"},
+        "Zähler für den Garten": {
+            "en": "Meter for the garden",
+            "tr": "Bahçe için sayaç",
+            "es": "Contador para el jardín"},
+        "Zähler neu einbauen": {
+            "en": "Fit a new meter",
+            "tr": "Yeni sayaç tak",
+            "es": "Instalar un contador nuevo"},
+        "Bei Gasgeruch: kein Licht schalten, Fenster öffnen, Haus verlassen und von draußen den Gasnotdienst rufen. In Österreich: 128.": {
+            "en": "If you smell gas: do not touch light switches, open the windows, leave the house and call the gas emergency service from outside. In Austria: 128.",
+            "tr": "Gaz kokusunda: ışık açmayın, pencereleri açın, evden çıkın ve dışarıdan gaz acil servisini arayın. Avusturya'da: 128.",
+            "es": "Si huele a gas: no toque los interruptores, abra las ventanas, salga de la casa y llame desde fuera a urgencias de gas. En Austria: 128."},
+        "Bei hartem Wasser zusätzlich eine Enthärtungsanlage einbauen.": {
+            "en": "With hard water, add a water softener.",
+            "tr": "Su sertse ayrıca su yumuşatma cihazı taktırın.",
+            "es": "Con agua dura, instalar además un descalcificador."},
+        "Das Leck muss vorher repariert sein. Die Reparatur ist nicht im Preis.": {
+            "en": "The leak must be repaired first. The repair is not in the price.",
+            "tr": "Önce kaçak onarılmış olmalıdır. Onarım fiyata dahil değildir.",
+            "es": "La fuga debe estar reparada antes. La reparación no está en el precio."},
+        "Den Filter zweimal im Jahr warten lassen.": {
+            "en": "Have the filter serviced twice a year.",
+            "tr": "Filtrenin bakımını yılda iki kez yaptırın.",
+            "es": "Hacer el mantenimiento del filtro dos veces al año."},
+        "Den Keller vor Rückstau aus dem Kanal schützen.": {
+            "en": "Protect the basement from sewer backflow.",
+            "tr": "Bodrumu kanal geri akışından koruyun.",
+            "es": "Proteger el sótano del reflujo del alcantarillado."},
+        "Die Geräte laufen mit Ihrem Strom; er ist nicht im Preis.": {
+            "en": "The equipment runs on your electricity; it is not in the price.",
+            "tr": "Cihazlar sizin elektriğinizle çalışır; fiyata dahil değildir.",
+            "es": "Los equipos funcionan con su electricidad; no está en el precio."},
+        "Die Therme im selben Termin warten lassen.": {
+            "en": "Have the boiler serviced in the same visit.",
+            "tr": "Kombi bakımını aynı randevuda yaptırın.",
+            "es": "Hacer el mantenimiento de la caldera en la misma visita."},
+        "Die Wand hinter dem WC wird geöffnet. Fliesen und Malen danach sind nicht im Preis.": {
+            "en": "The wall behind the toilet is opened. Tiling and painting afterwards are not in the price.",
+            "tr": "Klozetin arkasındaki duvar açılır. Sonraki fayans ve boya fiyata dahil değildir.",
+            "es": "Se abre la pared detrás del inodoro. Alicatar y pintar después no está en el precio."},
+        "Die Wand oder der Boden wird geöffnet. Schließen, Fliesen und Malen sind nicht im Preis.": {
+            "en": "The wall or floor is opened. Closing, tiling and painting are not in the price.",
+            "tr": "Duvar veya zemin açılır. Kapatma, fayans ve boya fiyata dahil değildir.",
+            "es": "Se abre la pared o el suelo. Cerrar, alicatar y pintar no está en el precio."},
+        "Fliesen und Malen danach sind nicht im Preis.": {
+            "en": "Tiling and painting afterwards are not in the price.",
+            "tr": "Sonraki fayans ve boya fiyata dahil değildir.",
+            "es": "Alicatar y pintar después no está en el precio."},
+        "Im Preis sind Prüfung und Befund. Eine Reparatur wird extra angeboten.": {
+            "en": "The price covers the check and the report. A repair is quoted extra.",
+            "tr": "Fiyata kontrol ve rapor dahildir. Onarım ayrıca tekliflendirilir.",
+            "es": "El precio incluye la revisión y el informe. Una reparación se oferta aparte."},
+        "Im Preis sind die Leitungen. WC, Waschbecken, Armaturen und Fliesen kommen extra.": {
+            "en": "The price covers the pipes. Toilet, basin, taps and tiles are extra.",
+            "tr": "Fiyata borular dahildir. Klozet, lavabo, batarya ve fayans ayrıdır.",
+            "es": "El precio incluye las tuberías. Inodoro, lavabo, grifería y azulejos van aparte."},
+        "In sehr alten Rohren kann Asbest sein. Dann ist vorher eine Probe nötig; der Ausbau ist nicht im Preis.": {
+            "en": "Very old pipes can contain asbestos. Then a sample is needed first; removal is not in the price.",
+            "tr": "Çok eski borularda asbest olabilir. O zaman önce numune gerekir; söküm fiyata dahil değildir.",
+            "es": "Los tubos muy viejos pueden tener amianto. Entonces hace falta antes una muestra; el desmontaje no está en el precio."},
+        "Ist die Ursache noch offen, zuerst das Leck orten lassen.": {
+            "en": "If the cause is still unknown, have the leak located first.",
+            "tr": "Neden henüz belli değilse önce kaçağı tespit ettirin.",
+            "es": "Si aún no se conoce la causa, localizar primero la fuga."},
+        "Nasse Wände und Böden nach der Reparatur trocknen lassen.": {
+            "en": "Have wet walls and floors dried after the repair.",
+            "tr": "Onarımdan sonra ıslak duvar ve zeminleri kurutturun.",
+            "es": "Secar las paredes y los suelos mojados tras la reparación."},
+        "Neben dem WC muss eine Steckdose sein. Eine neue Leitung ist nicht im Preis.": {
+            "en": "There must be a socket next to the toilet. A new cable is not in the price.",
+            "tr": "Klozetin yanında priz olmalıdır. Yeni hat fiyata dahil değildir.",
+            "es": "Junto al inodoro debe haber un enchufe. Una línea nueva no está en el precio."},
+        "Sie kaufen das Produkt selbst; der Preis umfasst Montage und Anschlussmaterial. Bei einem Mangel am Produkt selbst wenden Sie sich an den Verkäufer.": {
+            "en": "You buy the product yourself; the price covers fitting and connection material. If the product itself is defective, contact the seller.",
+            "tr": "Ürünü siz satın alırsınız; fiyat montaj ve bağlantı malzemesini kapsar. Ürünün kendisi kusurluysa satıcıya başvurun.",
+            "es": "Usted compra el producto; el precio incluye el montaje y el material de conexión. Si el propio producto tiene un defecto, diríjase al vendedor."},
+    },
+}
+for _name, _rows in _AUDIT_SANITAER.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Sanitär audit row duplicates an existing row"
+    _table.update(_rows)
+# ── end Sanitär audit ──
+
 
 
 

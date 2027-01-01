@@ -345,8 +345,9 @@ INTERVAL_RECURRENCE.update({
     "sanitaer.legionellenpruefung": {
         **_EVERY(36), "price_from_quote": True,
         "cadence_from": {"lg_objekt": {"wohnen": _EVERY(36), "gewerbe": _EVERY(12)}},
-        "basis_de": "Trinkwasserverordnung laut TÜV NORD: Wohngebäude mindestens alle drei "
-                    "Jahre, gewerblich oder öffentlich mindestens jährlich (bitte prüfen)",
+        # § 31 TrinkwV (Sanitär audit): purely commercial also three years.
+        "basis_de": "Trinkwasserverordnung: Vermietung mindestens alle drei Jahre, öffentliche "
+                    "Nutzung mindestens jährlich (bitte prüfen)",
         "source": _p08b.TUEV_LEGIO},
 })
 INSTALL_SERVICE.update({
@@ -533,6 +534,18 @@ for _k, _v in _AUDIT_GARTEN_RECURRENCE.items():
     RECURRENCE[_k] = _v
 INSTALL_SERVICE["garten.bewaesserung"] = {"service_job": "garten.bewaesserung_wartung",
                                           "first_after_months": 6}
+# Sanitär audit (audit_sanitaer.py).
+_AUDIT_SANITAER_RECURRENCE = {
+    "sanitaer.wasserfilter_wartung": {
+        "cadence": "every_n_months", "interval_months": 6, "price_from_quote": True,
+        "basis_de": "Nicht rückspülbare Filter werden alle sechs Monate getauscht (hausjournal); "
+                    "bitte nach Herstellerangabe anpassen"},
+}
+for _k, _v in _AUDIT_SANITAER_RECURRENCE.items():
+    assert _k not in RECURRENCE, _k
+    RECURRENCE[_k] = _v
+INSTALL_SERVICE["sanitaer.druckminderer"] = {"service_job": "sanitaer.wasserfilter_wartung",
+                                             "first_after_months": 6}
 
 
 def _p04_recurrence(by_key, problems) -> dict:

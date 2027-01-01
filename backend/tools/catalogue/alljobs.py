@@ -54,6 +54,10 @@ ALL_JOBS = ALL_JOBS + audit_elektrik.JOBS
 import audit_garten  # noqa: E402
 audit_garten.check_keys(pricing.PRICING)
 ALL_JOBS = ALL_JOBS + audit_garten.JOBS
+# Sanitär audit: seventeen new jobs (audit_sanitaer.py), priced with the rest.
+import audit_sanitaer  # noqa: E402
+audit_sanitaer.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_sanitaer.JOBS
 # Wave E P07-data-boden-fliesen: new floor jobs (boden_gold.py).
 import boden_gold  # noqa: E402
 ALL_JOBS = ALL_JOBS + boden_gold.NEW_JOBS
