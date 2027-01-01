@@ -126,8 +126,8 @@ def test_thin_bed_answer_removes_the_mortar_bed_and_its_debris():
     assert "Mörtelbett abstemmen" in _lines(unknown)
     assert "Mörtelbett abstemmen" not in _lines(thin)
     assert thin["debris_kg"][1] < unknown["debris_kg"][1]
-    assert "dickbett_mehraufwand" in _notes(unknown)
-    assert "dickbett_mehraufwand" not in _notes(thin)
+    assert "dickbett_staerke" in _notes(unknown)
+    assert "dickbett_mehraufwand" not in _notes(unknown)
 
 
 def test_removal_asbestos_note_follows_the_year_and_the_covering():

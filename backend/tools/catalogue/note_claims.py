@@ -29,6 +29,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Optional
 
+import audit_fliesenboden
 from schema import op_qty
 from services.answer_match import by_answer
 
@@ -81,7 +82,7 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "nacht_zuschlag": N("attached by the estimator only when the Notdienst factor is in the line uplift"),
     # ── what is included ─────────────────────────────────────────────
     "abdichtung_nassbereich": Claim(needs=r"[Aa]bdicht"),
-    "terrasse_abdichtung": Claim(needs=r"Abdichtung"),
+    "terrasse_abdichtung": Claim(needs=r"^abdichtung_neu$"),
     "altgeraet_entsorgung": Claim(needs=r"[Dd]emont|[Ee]ntfern|[Aa]bbau|[Aa]usbau|[Ee]ntsorg|[Tt]ausch"),
     "oeffnung_wand": Claim(
         needs=r"[Öö]ffn|[Ss]chließ|[Ss]chlitz|[Dd]urchbruch|[Ss]temm|[Ff]räs", or_priced=True),
@@ -181,7 +182,7 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "tuerblatt_kuerzen": Claim(forbids=r"Türblatt|[Tt]üren kürzen", unpriced=True),
     # Wave E P07-data-boden-fliesen (boden_gold.py).
     "tuerblatt_kuerzen_enthalten": Claim(needs=r"Türblatt"),
-    "belag_enthalten": Claim(needs=r"^belag$", material=True, waste=True),
+    "belag_enthalten": Claim(needs=r"^(belag|fertigsockel)$", material=True, waste=True),
     "moebel_boden": Claim(forbids=r"Möbel", unpriced=True),
     "naturstein_impraegnierung": Claim(forbids=r"Imprägn"),
     "wasseranschluss_bauseits": Claim(forbids=r"Druckerhöh"),
@@ -407,6 +408,18 @@ NOTE_CLAIMS.update({
     "duschwand_umfang": Claim(forbids=r"[Ff]liese|[Dd]uschwanne"),
     "polster_muster": N("how the fabric is charged"),
     "polster_gestell": N("damage that shows later"),
+    # Fliesen/Boden audit
+    "asbest_vor_1993": Claim(forbids=r"TRGS|Asbest|Materialprobe"),
+    "parkett_klick_massiv": N("a combination to check"),
+    "parkett_genagelt": Claim(needs=r"^nageln$", forbids=r"Blindboden|Lagerhölzer"),
+    "estrich_caf": Claim(forbids=r"[Aa]bdicht"),
+    "estrich_fbh_dicke": N("how the thickness is set"),
+    "stelzlager_gefaelle": Claim(needs=r"Stelzlager", forbids=r"[Gg]efälle(?! prüfen)|^verlegen$"),
+    "terrasse_abdichtung_bestand": Claim(forbids=r"^abdichtung_neu$|Abdichtung mit"),
+    "frostsicher_aussen": Claim(forbids=r"[Aa]bdicht|[Dd]rain|[Gg]efälle"),
+    "abdichtung_wand_fehlt": Claim(forbids=r"[Aa]bdicht"),
+    "dickbett_staerke": Claim(needs=r"Mörtelbett"),
+    **audit_fliesenboden.claims(Claim, N),
     # Montage audit
     "versicherung_angebot": N("the line has no Austrian price, the note says so"),
     "stimmen_angebot": N("the line has no Austrian price, the note says so"),
@@ -542,6 +555,9 @@ def _printed(job, answers, active):
             # A note fixed on the job stays fixed; the answer only adds it.
             if k not in out:
                 out[k] = (q, answers[q.key])
+    for rule in job.note_rules:
+        if all(answers.get(qk) in wanted for qk, wanted in rule["if"].items()):
+            out.setdefault(rule["note"], None)
     return out
 
 

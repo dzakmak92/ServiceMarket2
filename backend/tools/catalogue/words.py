@@ -4459,3 +4459,26 @@ for _k, _row in {
 }.items():
     PHOTO_REQUESTS.setdefault(_k, _row)
 # ── end Montage audit ──
+
+# ── Fliesen/Boden audit (1 January 2027): the words stand with the jobs ──
+import audit_fliesenboden as _audit_fliesenboden  # noqa: E402
+for _table, _new in ((ALIASES, _audit_fliesenboden.ALIASES), (LABELS, _audit_fliesenboden.LABELS),
+                     (BUYER_QUESTIONS, _audit_fliesenboden.BUYER_QUESTIONS),
+                     (PHOTO_REQUESTS, _audit_fliesenboden.PHOTO_REQUESTS)):
+    assert not set(_table) & set(_new), sorted(map(str, set(_table) & set(_new)))
+    _table.update(_new)
+for _k, _c, _w in (("boden.ausgleich", "DE", "Boden nivellieren"),
+                   ("fliesen.entfernen_dickbett", "DE", "Fliesen mit Mörtelbett entfernen"),
+                   ("fliesen.verlegen_wand", "AT", "Bad verfliesen"),
+                   ("fliesen.treppe", "AT", "Stiege verfliesen"),
+                   ("boden.treppe_renovieren", "AT", "Holzstiege renovieren")):
+    _row = ALIASES.setdefault(_k, {})
+    _row[_c] = [*(_row.get(_c) or []), *(w for w in [_w] if w not in (_row.get(_c) or []))]
+# "Outdoors" left the indoor floor job; the bathroom wall is asked for its
+# sealing, which moves the price more than who buys the tiles.
+BUYER_QUESTIONS["fliesen.verlegen_boden"] = [
+    (k, l, [o for o in opts if o[0] != "aussen"] if k == "raum" else opts)
+    for k, l, opts in BUYER_QUESTIONS["fliesen.verlegen_boden"]]
+BUYER_QUESTIONS["fliesen.verlegen_wand"].insert(
+    2, ("abdichtung_m2", "Wie viel davon wird nass, bei Dusche oder Wanne (m²)?", None))
+# ── end Fliesen/Boden audit ──

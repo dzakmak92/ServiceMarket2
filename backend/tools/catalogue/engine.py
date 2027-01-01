@@ -1,7 +1,7 @@
 """Estimator + band validation harness."""
 import math
 
-from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
+from schema import (material, COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
                     DISPOSAL_PER_T, BAUSCHUTT_KG_PER_M3, CONTAINER_FEE,
                     VAT_STANDARD, op_qty)
 from services.answer_match import by_answer, without_ignored
@@ -145,8 +145,9 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
         wh = oq * op.hours_per_unit[1] * hf * uh
         if op.container and op.container in CONTAINER_FEE.get(country, {}) and any(op.debris_kg_per_unit):
             containers.add(op.container)
-        ml = oq * op.material_per_unit[0] * (1 + op.waste_factor) * o_mf[0]
-        mh = oq * op.material_per_unit[1] * (1 + op.waste_factor) * o_mf[1]
+        mpu = material(op, country)
+        ml = oq * mpu[0] * (1 + op.waste_factor) * o_mf[0]
+        mh = oq * mpu[1] * (1 + op.waste_factor) * o_mf[1]
         work_lo += wl; work_hi += wh; mat_lo += ml; mat_hi += mh
         if op.rate_trade:
             r = HOURLY[country][op.rate_trade]
@@ -273,7 +274,7 @@ def lines_net(job, qty, *, country="AT", answers=None):
         if any(op.hours_per_unit):
             total += _r2(oq) * _r2(_mid(op.hours_per_unit) * (1.0 if op.sourced_hours else hf) * up * rate)
         if any(op.material_per_unit):
-            total += _r2(oq) * (1 + op.waste_factor) * _r2(_mid(op.material_per_unit) * o_mat)
+            total += _r2(oq) * (1 + op.waste_factor) * _r2(_mid(material(op, country)) * o_mat)
         d = ((0.0, 0.0) if op.key in no_disposal
              else (oq * op.debris_kg_per_unit[0] * df[0], oq * op.debris_kg_per_unit[1] * df[1]))
         tpt = DISPOSAL_PER_T[country].get(op.debris_type, DISPOSAL_PER_T[country]["bauschutt"])

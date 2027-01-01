@@ -116,6 +116,22 @@ DAIBAU_PV = S("https://www.daibau.at/baukostenrechner/parkettverlegung",
               "lfm", "2026", "unknown", "AT")
 
 
+AH_TEPPICH = S("https://www.aroundhome.de/bodenverlegung/preise-kosten/",
+               "Teppichboden Material ca. 8–60 €/m²; Vinyl: Klebstoffe ca. 3–10 €/m²",
+               "m²", "2026-09-29", "unknown", "DE")
+MJ_NATURSTEIN_MUSTER = S(
+    "https://meister-job.de/was-kosten-natursteinfliesen-verlegen/",
+    "Verlegung einfach 40–70 €/m², aufwendige Muster 50–120 €/m²; Beispiel 20 m²: "
+    "Verlegung 60, Kleber und Fuge 12 €/m²", "m²", "2026-09-02", "unknown", "DE")
+CI_FLIESENLEGER = S("https://www.clean-invoice.com/fliesenleger/kosten-und-kalkulation-fliesenleger",
+                    "Naturstein verlegen 60–120 €/m²", "m²", "2026-02-11", "unknown", "DE")
+TL_NATURSTEIN = S("https://trustlocal.de/kosten/fliesenleger-kosten/",
+                  "Naturstein verlegen 70–100 €/m²", "m²", "2026-11-23", "unknown", "DE")
+FB_ESTRICH = S("https://www.fixbuddy.at/ratgeber/was-kostet-estrich-verlegen",
+               "Estrich-Beschleuniger 10–22 €/m²; Heizestrich üblicherweise etwa 7 cm",
+               "m²", "2026-12", "unknown", "AT")
+
+
 # ── The covering (calc_tool-04, fliesen_boden-02) ──────────────────────
 #
 # "Belag wird beigestellt = Nein" used to print "nicht enthalten" and price
@@ -169,6 +185,11 @@ BELAG = {
     "fliesen.mosaik": ("Mosaik liefern", "mosaik", {
         "mosaik": ("Mosaik auf Matten", (25, 80))},
         [CI_FLIESEN], {"DE": (85, 180)}),
+    # Audit 2027: a carpet quote without the carpet. aroundhome, 29.09.2026:
+    # Teppichboden ca. 8-60 €/m². One tier; no page gives a total with it.
+    "boden.teppich": ("Teppichboden liefern", "standard", {
+        "standard": ("Teppichboden", (8, 60))},
+        [AH_TEPPICH], None),
 }
 
 Q_BELAG_BAUSEITS_PRICED = Q(
@@ -255,11 +276,12 @@ def laminat_pattern_question(q):
 
 
 # Parquet: aroundhome prices Fischgrät laying at 50-80 against Mehrschicht
-# 18-40 €/m², i.e. about 2.2 times the laying at the midpoints: +90-160 %
-# on the gluing line alone. Its extra cut as the tiles' (20-25 %).
+# 18-40 €/m². Its extra cut as the tiles' (20-25 %). Audit 2027: it was a
+# surcharge on the gluing line, and a click or nailed floor has no such line,
+# so Fischgrät cost nothing there. It is a line of its own now, whichever way
+# the floor is fixed.
 def parkett_pattern_question(q):
-    up = {"diagonal": q.uplift["diagonal"], "fischgraet": (0.90, 1.60),
-          "muster": q.uplift["muster"]}
+    up = {"diagonal": q.uplift["diagonal"], "muster": q.uplift["muster"]}
     mat = {"diagonal": q.material_uplift["diagonal"],
            "fischgraet": _waste_share(TILE_PATTERN["fischgraet"][2]),
            "muster": q.material_uplift["muster"]}
@@ -267,9 +289,9 @@ def parkett_pattern_question(q):
              options=[("gerade", "Gerade / im Verband"), ("diagonal", "Diagonal"),
                       ("fischgraet", "Fischgrät"),
                       ("muster", "Bordüre oder anderes Muster")],
-             default="gerade", uplift=up, uplift_ops={"fischgraet": ["verkleben"]},
+             default="gerade", uplift=up, adds={"fischgraet": ["fischgraet"]},
              material_uplift=mat, material_uplift_ops={k: ["belag"] for k in mat},
-             note_if={k: "verschnitt_muster" for k in up})
+             note_if={k: "verschnitt_muster" for k in mat})
 
 
 # ── Parquet versions (fliesen_boden-04) ────────────────────────────────
@@ -277,7 +299,9 @@ def parkett_pattern_question(q):
 # aroundhome, 50 m² incl. material: Klick 2,750-5,500, verklebt
 # 3,500-7,000, genagelt 4,500-8,750 €. Laying alone: vollflächig verklebt
 # 35-60, verschraubt 30-60 €/m², so nailing costs the labour of gluing; what
-# makes the nailed floor dearer is the solid plank. The default stays
+# makes the nailed floor dearer is the solid plank. Audit 2027: it was priced
+# WITH the glue and the Spachtel. Nails need neither: they need a wooden
+# subfloor, which the note leaves to the customer. The default stays
 # "verklebt" (the job was fitted to it, P05 owns that fit). Klick drops the
 # gluing for a floating lay (Trittschall 2-5 €/m², aroundhome Laminat page)
 # and keeps the Spachtel the job's note promises: about 13 €/m² less, at
@@ -286,11 +310,16 @@ Q_PK_VERLEGUNG = Q("pk_verlegung", "Verlegung", "choice", affects="variant",
                    options=[("verklebt", "Vollflächig verklebt"),
                             ("klick", "Klick, schwimmend"),
                             ("genagelt", "Genagelt oder geschraubt")],
-                   default="verklebt", drops={"klick": ["verkleben"]},
-                   adds={"klick": ["klick"]},
+                   default="verklebt",
+                   drops={"klick": ["verkleben"], "genagelt": ["verkleben", "spachteln"]},
+                   adds={"klick": ["klick"], "genagelt": ["nageln"]},
                    note_if={"genagelt": "parkett_genagelt"})
 OP_PK_KLICK = Op("klick", "Parkett schwimmend verlegen (Klick) mit Trittschall", "m2",
                  (0.12, 0.20), material_per_unit=(2.00, 5.00), optional=True)
+OP_PK_NAGELN = Op("nageln", "Parkett auf Holzunterkonstruktion nageln oder schrauben", "m2",
+                  (0.30, 0.52), material_per_unit=(1.00, 2.50), optional=True)
+OP_PK_FISCHGRAET = Op("fischgraet", "Mehraufwand Fischgrätmuster", "m2", (0.30, 0.50),
+                      optional=True)
 
 
 # ── Doors, profiles, pipe cut-outs (fliesen_boden-03) ──────────────────
@@ -374,12 +403,15 @@ ESTRICH = J(
     label_de="Estrich verlegen (Zementestrich)", unit="m2",
     setup_hours=(0.8, 1.2), typical_size=(20, 80),
     market_band_at=(18, 43), market_band_de=(15, 25), confidence="medium",
-    sources=[DAIBAU_ESTRICH, CI_ESTRICH],
+    sources=[DAIBAU_ESTRICH, CI_ESTRICH, FB_ESTRICH],
     note_keys=["restfeuchte_messung"],
+    # A pipe needs cover: fixbuddy has a heated screed at about 7 cm.
+    note_rules=[{"if": {"es_fbh": [True], "es_dicke": ["bis5"]}, "note": "estrich_fbh_dicke"}],
     guided_form=[
         Q("es_art", "Estrichart", "choice", affects="variant",
           options=[("zement", "Zementestrich (CT)"), ("fliess", "Fließestrich (CAF)")],
-          default="zement", material_uplift={"fliess": (0.0, 0.833)},
+          default="zement", note_if={"fliess": "estrich_caf"},
+          material_uplift={"fliess": (0.0, 0.833)},
           material_uplift_ops={"fliess": ["estrich"]}),
         Q("es_dicke", "Estrichdicke", "choice", affects="variant",
           options=[("bis5", "Bis 5 cm"), ("d6_7", "6 bis 7 cm"), ("d8_10", "8 bis 10 cm")],
@@ -389,12 +421,14 @@ ESTRICH = J(
           options=[("keine", "Keine"), ("trittschall", "Trittschalldämmung"),
                    ("waerme", "Wärmedämmung")],
           default="keine", adds={"trittschall": ["trittschall"], "waerme": ["waerme"]}),
-        Q("es_fbh", "Auf Fußbodenheizung (Fließmittel)", "bool", affects="variant",
-          default=False, adds={"True": ["fliessmittel"]}),
+        # Audit 2027: a plasticiser, a quick cement and a mesh belong to a
+        # cement screed; a Calciumsulfat-Fließestrich takes none of them.
+        Q("es_fbh", "Auf Fußbodenheizung (mit Estrichzusatz)", "bool", affects="variant",
+          default=False, adds={"True": ["fliessmittel"]}, ignored_if={"es_art": ["fliess"]}),
         Q("es_schnell", "Schnellestrich", "bool", affects="variant",
-          default=False, adds={"True": ["schnell"]}),
+          default=False, adds={"True": ["schnell"]}, ignored_if={"es_art": ["fliess"]}),
         Q("es_bewehrung", "Bewehrung einlegen", "bool", affects="variant",
-          default=False, adds={"True": ["bewehrung"]}),
+          default=False, adds={"True": ["bewehrung"]}, ignored_if={"es_art": ["fliess"]}),
     ],
     operations=[
         Op("rand", "Randdämmstreifen setzen", "lfm", (0.02, 0.04),
@@ -405,12 +439,14 @@ ESTRICH = J(
            material_per_unit=(3.00, 8.00), waste_factor=0.05, optional=True),
         Op("waerme", "Wärmedämmung verlegen", "m2", (0.05, 0.10),
            material_per_unit=(8.00, 15.00), waste_factor=0.05, optional=True),
-        Op("estrich", "Estrich einbringen, verdichten und abziehen", "m2", (0.08, 0.13),
+        Op("estrich", "Estrich einbringen und abziehen", "m2", (0.08, 0.13),
            material_per_unit=(9.00, 15.00), waste_factor=0.05),
         Op("fliessmittel", "Estrichzusatz für Fußbodenheizung", "m2", (0.0, 0.0),
            kind="material", material_per_unit=(3.00, 8.00), optional=True),
+        # clean-invoice (DE) +3-5; fixbuddy (AT) accelerator 10-22 €/m².
         Op("schnell", "Schnellzement-Zuschlag", "m2", (0.0, 0.0), kind="material",
-           material_per_unit=(3.00, 5.00), optional=True),
+           material_per_unit=(3.00, 5.00), material_by_country={"AT": (10.00, 22.00)},
+           optional=True),
         # daibau 6-18 €/m² for the mesh: 0.05-0.10 h plus 3-9 € material.
         Op("bewehrung", "Bewehrungsmatten einlegen", "m2", (0.05, 0.10),
            material_per_unit=(3.00, 9.00), optional=True),
@@ -501,7 +537,7 @@ BALKON = J(
           material_uplift_ops={"bitumen": ["abdichtung"], "fluessig": ["abdichtung"]}),
         # WPC 25-50, Beschichtung 80-140 against Feinsteinzeug 70-150 (gross).
         Q("bs_belag", "Neuer Belag", "choice", affects="variant",
-          options=[("fliesen", "Feinsteinzeug"), ("wpc", "WPC-Dielen"),
+          options=[("fliesen", "Feinsteinzeug"), ("wpc", "WPC-Klickfliesen"),
                    ("beschichtung", "Flüssigbeschichtung")],
           default="fliesen",
           drops={"wpc": ["fliesen"], "beschichtung": ["fliesen"]},
@@ -518,7 +554,9 @@ BALKON = J(
            material_per_unit=(15.00, 30.00), waste_factor=0.08),
         Op("fliesen", "Feinsteinzeug frostsicher verlegen inkl. Material", "m2", (0.70, 1.10),
            material_per_unit=(30.00, 45.00), waste_factor=0.08),
-        Op("wpc", "WPC-Dielen auf Unterkonstruktion", "m2", (0.30, 0.50),
+        # The page's 25-50 € is for click tiles laid loose, not for boards on
+        # a substructure.
+        Op("wpc", "WPC-Klickfliesen lose verlegen", "m2", (0.30, 0.50),
            material_per_unit=(10.00, 22.00), waste_factor=0.08, optional=True),
         Op("beschichtung", "Flüssigbeschichtung als Nutzschicht", "m2", (0.60, 1.00),
            material_per_unit=(25.00, 45.00), optional=True),
@@ -541,11 +579,21 @@ NATURSTEIN = J(
     key="fliesen.naturstein", trade="fliesen", group=G, segment=S_FL,
     label_de="Natursteinboden verlegen", unit="m2",
     setup_hours=(1.5, 2.5), typical_size=(8, 30),
-    market_band_at=(110, 180), market_band_de=(40, 120), confidence="high",
-    sources=[SKYLINE, MJ_NATURSTEIN, CI_FLIESEN],
+    market_band_at=(110, 180), market_band_de=(40, 120), confidence="medium",
+    # Audit 2027: Germany opened at the very top of its range. Its pages put
+    # the laying at 60-120 and 70-100; 0.75 lands near 90 €/m².
+    hours_factor={"DE": 0.75},
+    sources=[SKYLINE, MJ_NATURSTEIN, CI_FLIESEN, MJ_NATURSTEIN_MUSTER, CI_FLIESENLEGER,
+             TL_NATURSTEIN],
     band_by_answer={"belag_bauseits": {"False": {"DE": (103, 265)}}},
     note_keys=["naturstein_impraegnierung", "untergrund_eben"],
     guided_form=[
+        # meister-job: simple 40-70, elaborate patterns 50-120 €/m².
+        Q("ns_muster", "Verlegemuster", "choice", affects="variant",
+          options=[("gerade", "Gerade oder Bahnen"),
+                   ("aufwendig", "Römischer Verband, Diagonal oder Muster")],
+          default="gerade", uplift={"aufwendig": (0.30, 0.60)},
+          uplift_ops={"aufwendig": ["verlegen"]}, note_if={"aufwendig": "verschnitt_muster"}),
         Q("ns_abdichtung", "Im Bad oder in der Dusche (Abdichtung)", "bool", affects="variant",
           default=False, adds={"True": ["abdichtung"]}),
         replace(Q_BELAG_BAUSEITS_PRICED),
@@ -722,8 +770,13 @@ def apply(jobs) -> None:
 
     # fliesen_boden-04: parquet versions, Massivholzdielen, the label.
     pk.label_de = "Parkett verlegen"
-    _add_ops(pk, [OP_PK_KLICK])
+    _add_ops(pk, [OP_PK_KLICK, OP_PK_NAGELN, OP_PK_FISCHGRAET])
+    pk.note_rules = [{"if": {"pk_verlegung": ["klick"], "parkettart": ["massiv", "dielen"]},
+                      "note": "parkett_klick_massiv"}]
     _add_qs(pk, [Q_PK_VERLEGUNG], before="parkettart")
+    # Nails go into wood: there is no screed or old tile to ask about.
+    unt = next(q for q in pk.guided_form if q.key == "untergrund")
+    _swap(pk, "untergrund", replace(unt, ignored_if={"pk_verlegung": ["genagelt"]}))
     art = next(q for q in pk.guided_form if q.key == "parkettart")
     _swap(pk, "parkettart", replace(
         art, options=[*art.options, ("dielen", "Massivholzdielen, werden geschliffen")],
@@ -749,6 +802,40 @@ def apply(jobs) -> None:
     # fliesen_boden-17: who clears the room (a note, not a price).
     for key in MOEBEL:
         _add_qs(by[key], [Q_BO_MOEBEL], before="__end__")
+
+    # Audit 2027: an answer about the covering does not make the skirting, the
+    # primer or the carpet's strips dearer.
+    for job, qk, lab, mat in (
+            ("boden.vinyl", "verlegung", ["verlegen"], None),
+            ("boden.teppich", "verlegung", ["vorbereiten", "verlegen"],
+             ["vorbereiten", "verlegen"]),
+            ("boden.belag_entfernen", "belagsart", ["entfernen", "kleberreste"], None),
+            ("boden.ausgleich", "hoehe", ["ausgleichen"], ["ausgleichen"])):
+        q = next(q for q in by[job].guided_form if q.key == qk)
+        q.uplift_ops = {a: list(lab) for a in q.uplift}
+        if mat:
+            q.material_uplift_ops = {a: list(mat) for a in q.material_uplift}
+    # The tiles of a stair, per step: clean-invoice Feinsteinzeug 10-25 €/m²
+    # on 0.46 m² (tread 0.30 and riser 0.16 m at 1 m width), with a quarter
+    # cut away.
+    tr = by["fliesen.treppe"]
+    _add_ops(tr, [Op("belag", "Fliesen für die Stufen liefern", "Stufe", (0.0, 0.0),
+                     kind="material", material_per_unit=(4.60, 11.50), waste_factor=0.25,
+                     optional=True)])
+    setz = next(q for q in tr.guided_form if q.key == "setzstufe")
+    setz.material_uplift_ops = {a: ["mat", "belag"] for a in setz.material_uplift}
+    for q in tr.guided_form:
+        if q.material_uplift and not q.material_uplift_ops:
+            q.material_uplift_ops = {a: ["mat"] for a in q.material_uplift}
+    _swap(tr, "belag_bauseits", Q_BELAG_BAUSEITS_PRICED)
+    _add_sources(tr, [CI_FLIESEN])
+    # A cove costs more as adhesive and as skirting piece.
+    so = next(q for q in by["fliesen.sockelleisten"].guided_form if q.key == "art")
+    so.material_uplift_ops = {a: ["mat", "fertigsockel"] for a in so.material_uplift}
+    # Glued carpet: clean-invoice 8-20, trustlocal 5-20 plus 4-10 disposal,
+    # aroundhome 5-25; the lower end gross.
+    by["boden.belag_entfernen"].band_by_answer = {
+        "belagsart": {"teppich_geklebt": {"AT": None, "DE": (7.56, 30)}}}
 
     # A material uplift that reached every material line (Kleber, Fuge,
     # Trittschall ...) before the covering was a line keeps reaching exactly

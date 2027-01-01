@@ -32,6 +32,9 @@ one:
     comes to about 500 EUR/m² gross in AT and 470 EUR/m² in DE.
   · bad_teilsanierung — the aroundhome figure in the review (5,000-18,000
     EUR gross) was not re-opened, so no band.
+  · bad_fliesen (Fliesen/Boden audit, 1 January 2027) — pages price bathrooms
+    of other sizes and scopes; they are sources, not a band. The 8 m² of wall
+    to seal is a suggestion the business changes on the position.
   · mieterwechsel — no page prices the package as a whole.
   · garten_jahrespflege (Garten audit, 1 January 2027) — clean-invoice.com
     Gartenpflege (05.03.2026, DE, VAT not stated) prices a Jahresvertrag for
@@ -62,6 +65,20 @@ SRC_CI_JAHR = {"url": "https://www.clean-invoice.com/wissen/gewerke/gartenpflege
 SRC_LOKALI_JAHR = {"url": "https://lokali.at/at/ratgeber/gartenpflege-kosten-oesterreich",
                    "figure": "14 Mäheinsätze je Saison", "unit": "Stk",
                    "as_of": "2026-12-07", "vat": "unknown", "country": "AT"}
+
+
+# What pages say about tiling a bathroom; each has another scope, so none is a
+# band. tests/test_catalogue_audit_fliesenboden.py holds the package to them.
+SRC_SKY_BAD = {"url": "https://skylinebau.com/fliesen-verlegen-wien",
+               "figure": "Bad 5 m² Boden und 22 m² Wand 2.600-4.700 € (Arbeit, netto); "
+                         "34 m² im 6-m²-Bad mit Gefälle rund 6.960 €",
+               "unit": "psch", "as_of": "2026-10", "vat": "net", "country": "AT"}
+SRC_MJ_BAD = {"url": "https://meister-job.de/was-kosten-fliesen-verlegen/",
+              "figure": "30 m² fliesen, Beispielrechnung 3.020 €", "unit": "psch",
+              "as_of": "2026-09-02", "vat": "net", "country": "DE"}
+SRC_FB_BAD = {"url": "https://www.fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen",
+              "figure": "Bad mit 26 m² Fliesen 2.792-5.403 € mit Fliesen", "unit": "psch",
+              "as_of": "2026-12", "vat": "unknown", "country": "AT"}
 
 
 def _pos(job_key, qty=None, qty_from="", factor=1.0, optional=False, answers=None,
@@ -103,6 +120,25 @@ BUNDLES = {
             _pos("elektrik.leuchte_montieren", qty=1, optional=True),
         ],
         "band": None, "reference": None, "sources": []},
+    # Fliesen/Boden audit: the order tilers get most, as positions of their own.
+    "bad_fliesen": {
+        "label_de": "Bad neu fliesen",
+        "aliases_de": ["Bad fliesen", "Badezimmer fliesen", "Bad neu verfliesen",
+                       "Bad Fliesen erneuern", "Badfliesen erneuern"],
+        "unit": "psch",
+        "inputs": [{"key": "alt", "label_de": "Alte Fliesen entfernen", "unit": "m2",
+                    "default": 26, "zero": True},
+                   {"key": "boden", "label_de": "Bodenfläche", "unit": "m2", "default": 6},
+                   {"key": "wand", "label_de": "Wandfläche", "unit": "m2", "default": 20}],
+        "positions": [
+            _pos("fliesen.entfernen_duennbett", qty_from="alt"),
+            _pos("fliesen.verlegen_boden", qty_from="boden", answers={"raum": "bad"}),
+            _pos("fliesen.verlegen_wand", qty_from="wand",
+                 answers={"raum": "bad", "abdichtung_m2": 8}),
+            _pos("fliesen.dusche_bodengleich", qty=1, optional=True),
+        ],
+        "band": None, "reference": None,
+        "sources": [SRC_SKY_BAD, SRC_MJ_BAD, SRC_FB_BAD]},
     "wohnung_sanieren": {
         "label_de": "Wohnung sanieren (Innenausbau)",
         "aliases_de": ["Wohnung sanieren", "Wohnung komplett sanieren", "Wohnungssanierung",

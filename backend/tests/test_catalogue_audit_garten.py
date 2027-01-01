@@ -270,7 +270,8 @@ def test_a_package_without_visits_is_untouched():
     for key, b in E.catalogue()["bundles"].items():
         if key != "garten_jahrespflege":
             assert not any("visits" in p or "visits_from" in p for p in b["positions"])
-            assert not any(i.get("zero") for i in b["inputs"])
+            # Fliesen/Boden audit: a bathroom without old tiles takes a 0.
+            assert key == "bad_fliesen" or not any(i.get("zero") for i in b["inputs"])
 
 
 # ── Words and places ─────────────────────────────────────────────────────

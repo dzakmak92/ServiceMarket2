@@ -31,16 +31,17 @@ bill by tonne. Quoting by container size systematically underprices.
 
 ## Coverage
 
-**Count on 1 January 2027:** 479 job types, 469 with a guided form, 1970 questions,
-149 with a site visit, 34 of them Maler (ten added by the Maler audit,
+**Count on 1 January 2027:** 491 job types, 481 with a guided form, 2031 questions,
+151 with a site visit, 34 of them Maler (ten added by the Maler audit,
 `tools/catalogue/audit_maler.py`), 45 Elektrik (twelve added by the Elektrik
 audit, `tools/catalogue/audit_elektrik.py`), 54 Garten (eighteen added by the
 Garten audit, `tools/catalogue/audit_garten.py`), 55 Sanitär (seventeen added by
 the Sanitär audit, `tools/catalogue/audit_sanitaer.py`), thirty for Heizung, Solar and
 Rauchfangkehrer added by the Heizung audit (`tools/catalogue/audit_heizung.py`), 28 for Dach, Gerüst and Metallbau added by the Dach audit (`tools/catalogue/audit_dach.py`),
 23 for Trockenbau, Maurer and Abriss added by the Bau audit (`tools/catalogue/audit_bau.py`),
-33 for Fenster, Tischler, Küche and Polster added by the Holz audit (`tools/catalogue/audit_holz.py`), and
-17 for Montage and Umzug added by the Montage audit (`tools/catalogue/audit_montage.py`). The figures further down describe the first
+33 for Fenster, Tischler, Küche and Polster added by the Holz audit (`tools/catalogue/audit_holz.py`),
+17 for Montage and Umzug added by the Montage audit (`tools/catalogue/audit_montage.py`), and
+12 for Fliesen, Boden and Estrich added by the Fliesen/Boden audit (`tools/catalogue/audit_fliesenboden.py`). The figures further down describe the first
 version of the catalogue.
 
 **A job may be offered without a market range.** Where no page prices a job in
@@ -57,7 +58,9 @@ lightning conductor on a new house (`estimate_links.tax_class`).
 **A line may keep its own sourced hours.** `hours_factor` fits a whole job to
 one country. A line with `sourced_hours` is left out of it, because its price
 comes from its own page (the stump beside a felled tree). `setup_sourced` does the same
-for the setup hours of a job.
+for the setup hours of a job. `material_by_country` gives a line another material
+price in one country, and `note_rules` prints a note only for a combination of
+answers (click parquet together with solid wood).
 
 **A package may hold work that comes back.** A position with `visits` or
 `visits_from` is one visit times that number, outside the merge, because two

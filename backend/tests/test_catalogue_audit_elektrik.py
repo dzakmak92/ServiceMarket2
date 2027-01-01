@@ -213,7 +213,9 @@ def test_a_note_without_countries_is_printed_in_both():
                        # Montage audit: what Austria has no price for yet, and
                        # the German rules for a plug-in solar unit.
                        "versicherung_angebot", "stimmen_angebot", "packmaterial_angebot",
-                       "bkw_voraussetzung", "bkw_register", "bkw_zustimmung"}
+                       "bkw_voraussetzung", "bkw_register", "bkw_zustimmung",
+                       # Fliesen/Boden audit: the German ban of 31.10.1993.
+                       "asbest_vor_1993"}
     assert all(set(table[k]["countries"]) <= {"AT", "DE"} for k in limited)
 
 

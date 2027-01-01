@@ -22,6 +22,12 @@ FITTED = {
     # 7-14), and the gutter with its downpipes (clean-invoice.com).
     "geruest.dachfang": (0.85, (7, 14)),
     "dach.rinne": (1.2, (75, 199)),
+    # Fliesen/Boden audit (test_catalogue_audit_fliesenboden.py).
+    "fliesen.treppe": (0.72, (37.8, 75)),
+    "fliesen.naturstein": (0.75, (40, 120)),
+    "fliesen.fugen_sanieren": (1.30, (30, 70)),
+    "estrich.sanieren": (0.80, (8.4, 25)),
+    "boden.kork": (0.80, (8.4, 35)),
 }
 # Wave E P05-data-de-fit: the override layer's factors (tools/catalogue/
 # de_fit.py; tests/test_de_fit.py checks each against its sources).

@@ -484,6 +484,10 @@ FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_bau.AXES)
 import audit_holz as _audit_holz  # noqa: E402
 JOB_AXES.update(_audit_holz.AXES)
 FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_holz.AXES)
+# Fliesen/Boden audit: the same.
+import audit_fliesenboden as _audit_fliesenboden  # noqa: E402
+JOB_AXES.update(_audit_fliesenboden.AXES)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_fliesenboden.AXES)
 # Montage audit: the same for Montage and Umzug.
 import audit_montage as _audit_montage  # noqa: E402
 JOB_AXES.update(_audit_montage.AXES)

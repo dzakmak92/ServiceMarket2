@@ -250,9 +250,10 @@ PRICING: dict[str, dict] = {
     "verlegeart": _u(uplift={"diagonal": (0.10, 0.18), "muster": (0.20, 0.35)},
                      material={"diagonal": (0.06, 0.12), "muster": (0.10, 0.20)}),
     # Two different questions share the key `verlegung`. Vinyl defaults to
-    # click-fit and teppich to loose-laid, so on both it is gluing that costs.
+    # click-fit: gluing costs labour on the laying line (scoped in
+    # boden_gold.apply) and the glue, a line of its own.
     "boden.vinyl/verlegung": _u(uplift={"vollflaechig": (0.15, 0.30)},
-                                material={"vollflaechig": (0.15, 0.30)}),
+                                adds={"vollflaechig": ["kleber"]}),
     # Carpet defaults to fully bonded, so it is loose-laying that saves.
     "boden.teppich/verlegung": _u(uplift={"lose": (-0.25, -0.15)},
                                   material={"lose": (-0.25, -0.15)}),
@@ -265,7 +266,6 @@ PRICING: dict[str, dict] = {
     # instead of discounting the Dickbett hours by a percentage.
     "bett": _u(uplift={"dickbett": (0.30, 0.55)}, drops={"duennbett": ["moertelbett"]}),
     "zustand_belag": _u(uplift={"leicht": (-0.18, -0.10), "lack_alt": (0.20, 0.40)}),
-    "oberflaeche": _u(uplift={"oel": (0.08, 0.18)}, material={"oel": (0.10, 0.25)}),
     # Default is the thinnest pour, so both other answers add.
     "boden.ausgleich/hoehe": _u(
         uplift={"bis_15": (0.15, 0.30), "ueber_15": (0.40, 0.75)},
@@ -277,21 +277,12 @@ PRICING: dict[str, dict] = {
     # The riser is a position of its own now (fl-10); no riser drops it.
     "setzstufe": _u(drops={"False": ["setz"]},
                     material={"False": (-0.25, -0.15)}),
-    # fl-03: neither Stelzlager nor Splitt has a bonded Abdichtung or a
-    # Drainmörtel bed. Pedestal laying is -30-40 % labour (no mortar, no
-    # slurry, no grout; review): dropping `abdichten` is about -20 % of the
-    # labour, the uplift the rest. 4-5 pedestals per m² keep the +10-25 %.
-    "aufbau": _u(uplift={"stelzlager": (-0.20, -0.12), "splitt": (-0.05, 0.00)},
-                 material={"stelzlager": (0.10, 0.25)},
-                 drops={"stelzlager": ["abdichten", "drainmoertel"],
-                        "splitt": ["abdichten", "drainmoertel"]}),
     # ── Wave C, Fliesen und Boden ─────────────────────────────────────
     # A wall job offers no outdoor answer (fl-02); same uplifts otherwise.
     "fliesen.verlegen_wand/raum": _u(uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20)}),
     # fl-01: a bathroom floor adds the Verbundabdichtung (REPORT 4.2);
     # the uplifts are those of the shared `raum` entry.
-    "fliesen.verlegen_boden/raum": _u(uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20),
-                                              "aussen": (0.12, 0.25)},
+    "fliesen.verlegen_boden/raum": _u(uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20)},
                                       adds={"bad": ["abdichtung"]}),
     "fliesen.grossformat/raum": _u(uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20),
                                            "aussen": (0.12, 0.25)},
@@ -323,9 +314,6 @@ PRICING: dict[str, dict] = {
     "treppenform": _u(uplift={"viertel": (0.25, 0.40), "gewendelt": (0.50, 0.90)}),
     # Grossformat on a wall: supports and a Saugheber (review, +20-35 %).
     "fliesen.grossformat/wand_boden": _u(uplift={"wand": (0.20, 0.35)}),
-    # Epoxidharzfuge (skylinebau +22-45 EUR/m²): see fliesen.mosaik.
-    "fliesen.mosaik/fuge": _u(uplift={"epoxid": (0.25, 0.40)},
-                              material={"epoxid": (1.00, 1.50)}),
     # inn-04: restated against click laminate, the default. Kleberreste is a
     # position the glued answers add (`requires` on the operation).
     # Hidden trades (inn-10..13).
@@ -340,8 +328,13 @@ PRICING: dict[str, dict] = {
     "maurer.durchbruch/wand": _u(uplift={"nichttragend": (-0.45, -0.30)},
                                  drops={"nichttragend": ["statik"]}),
     "boden.belag_entfernen/belagsart": _u(
-        uplift={"teppich_geklebt": (0.25, 0.50), "pvc_geklebt": (0.40, 0.80),
+        # Audit 2027, on the lifting and the adhesive only (boden_gold.apply),
+        # not on the skirting. Glued carpet: trustlocal 5-20 to lift plus 4-10
+        # to dispose, aroundhome 5-25, clean-invoice 8-20, skylinebau 8-25.
+        uplift={"teppich_geklebt": (0.60, 1.00), "pvc_geklebt": (0.40, 0.80),
                 "parkett_geklebt": (1.00, 1.60)},
+        # Glued parquet is 8-14 kg/m² (14 mm at 700 kg/m³), not 3-8 of laminate.
+        debris={"parkett_geklebt": (0.80, 1.20)},
         adds={"teppich_geklebt": ["kleberreste"], "pvc_geklebt": ["kleberreste"],
               "parkett_geklebt": ["kleberreste"]}),
 
@@ -852,12 +845,11 @@ PRICING: dict[str, dict] = {
     "maler.risse_sanieren/breite": _u(
         uplift={"bis_3": (0.25, 0.50), "ueber_3": (0.60, 1.20)},
         material={"bis_3": (0.20, 0.45), "ueber_3": (0.50, 1.10)}),
-    # fl-15: a Fertigsockel is a line of its own (3-10 EUR/lfm) that the
-    # answer adds; it replaced the +15-40 % on the adhesive that stood for it.
+    # fl-15, audit 2027: the skirting is a line of its own (3-10 EUR/lfm) that
+    # "Belag wird beigestellt: nein" adds, whichever way it is made.
     "fliesen.sockelleisten/art": _u(
         uplift={"fertig": (-0.25, -0.15), "hohlkehle": (0.20, 0.45)},
-        material={"hohlkehle": (0.10, 0.30)},
-        adds={"fertig": ["fertigsockel"]}),
+        material={"hohlkehle": (0.10, 0.30)}),
     "fugenbreite": _u(uplift={"breit": (0.10, 0.25)}),
     "wand_boden": _u(uplift={"wand": (0.15, 0.35), "beides": (0.10, 0.25)}),
 }

@@ -239,7 +239,7 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
             "fliesen.grossformat", "fliesen.mosaik",
             "fliesen.naturstein",  # Wave E P07
         ]),
-        ("sonder", "Treppen, Balkone, Terrassen, Sockel", [
+        ("sonder", "Duschen, Treppen, Balkone, Terrassen, Sockel", [
             "fliesen.treppe", "fliesen.terrasse", "fliesen.sockelleisten",
             "fliesen.balkon_sanierung",  # Wave E P07
         ]),
@@ -460,9 +460,9 @@ SECTION_LABELS: dict[str, dict[str, str]] = {
     "fliesen.vorbereiten": {"en": "Removing and sealing",
                             "tr": "Sökme ve su yalıtımı", "es": "Retirar e impermeabilizar"},
     "fliesen.verlegen": {"en": "Laying", "tr": "Döşeme", "es": "Colocación"},
-    "fliesen.sonder": {"en": "Stairs, balconies, terraces, skirting",
-                       "tr": "Merdiven, balkon, teras, süpürgelik",
-                       "es": "Escaleras, balcones, terrazas, rodapiés"},
+    "fliesen.sonder": {"en": "Showers, stairs, balconies, terraces, skirting",
+                       "tr": "Duş, merdiven, balkon, teras, süpürgelik",
+                       "es": "Duchas, escaleras, balcones, terrazas, rodapiés"},
     "fliesen.reparatur": {"en": "Grout and repairs", "tr": "Derz ve onarım",
                           "es": "Juntas y reparación"},
 
@@ -655,10 +655,10 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
         "tr": "Eski kaplama çıkar, şap, zemin düzlenir",
         "es": "Fuera lo viejo, solera, superficie a nivel"},
     "boden.verlegen": {
-        "de": "Laminat, Vinyl, Parkett, Teppich, Linoleum, Leisten",
-        "en": "Laminate, vinyl, parquet, carpet, linoleum, skirting",
-        "tr": "Laminat, vinil, parke, halı, linolyum, süpürgelik",
-        "es": "Laminado, vinilo, parqué, moqueta, linóleo, rodapiés"},
+        "de": "Laminat, Vinyl, Parkett, Kork, Teppich, Linoleum, Steinteppich",
+        "en": "Laminate, vinyl, parquet, cork, carpet, linoleum, stone carpet",
+        "tr": "Laminat, vinil, parke, mantar, halı, linolyum, taş halı",
+        "es": "Laminado, vinilo, parqué, corcho, moqueta, linóleo, alfombra de piedra"},
     "boden.aufarbeiten": {
         "de": "Aufarbeiten statt tauschen", "en": "Refinishing instead of replacing",
         "tr": "Değiştirmek yerine yenilemek",
@@ -1624,6 +1624,33 @@ SECTION_SUBS.update({
 })
 # ── end Holz audit ──
 
+# ── Fliesen/Boden audit (tools/catalogue/audit_fliesenboden.py) ──────────
+def _audit_fliesenboden_sections() -> None:
+    fl = {k: jobs for k, _, jobs in SECTIONS["fliesen"]}
+    fl["sonder"].insert(0, "fliesen.dusche_bodengleich")
+    fl["reparatur"] += ["fliesen.stein_schleifen", "fliesen.regie"]
+    bo = {k: jobs for k, _, jobs in SECTIONS["boden"]}
+    bo["untergrund"] += ["estrich.trocken", "estrich.sanieren", "boden.belegreife"]
+    bo["verlegen"].remove("boden.sockelleisten")
+    bo["verlegen"] += ["boden.kork", "boden.steinteppich"]
+    bo["aufarbeiten"].remove("boden.treppe_renovieren")
+    bo["aufarbeiten"] += ["boden.parkett_reparieren", "boden.regie"]
+    rows = SECTIONS["boden"]
+    at = [k for k, _t, _j in rows].index("aufarbeiten")
+    rows.insert(at, ("treppen", "Treppen, Leisten und Türen", [
+        "boden.treppe_teppich", "boden.treppe_renovieren", "boden.sockelleisten",
+        "boden.tueren_kuerzen"]))
+
+
+_audit_fliesenboden_sections()
+SECTION_LABELS["boden.treppen"] = {
+    "en": "Stairs, skirting and doors", "tr": "Merdiven, süpürgelik ve kapılar",
+    "es": "Escaleras, rodapiés y puertas"}
+SECTION_SUBS["boden.treppen"] = {
+    "de": "Was zum Boden dazugehört", "en": "What goes with the floor",
+    "tr": "Zeminle birlikte yapılanlar", "es": "Lo que acompaña al suelo"}
+# ── end Fliesen/Boden audit ──
+
 # ── Montage audit (tools/catalogue/audit_montage.py) ─────────────────────
 def _audit_montage_sections() -> None:
     by_key = {k: jobs for k, _, jobs in SECTIONS["montage"]}
@@ -1944,7 +1971,7 @@ FIELD_HELP: dict[str, str] = {
     "leitungen": "Unbekannte Erdleitungen heißen vorsichtiger graben. Der Zuschlag ist enthalten; Stemmen und Verputzen sind es nicht.",
 
     # Recorded only: these produce a note on the quote, not a surcharge.
-    "baujahr": "Vor 1990 kann Asbest im Spiel sein — dann kommt ein Hinweis ins Angebot.",
+    "baujahr": "Bei älteren Häusern (Österreich vor 1990, Deutschland vor November 1993) kann Asbest im Spiel sein. Dann kommt ein Hinweis ins Angebot.",
     "belag_bauseits": "Beigestelltes Material wird nicht berechnet, aber auch nicht gewährleistet.",
     "moebel": "Voll möbliert heißt räumen, abdecken und täglich wieder aufräumen — jetzt im Preis, und im Angebot vermerkt.",
     "fussbodenheizung": "Erzeugt einen Hinweis im Angebot — der Preis ändert sich nicht.",
@@ -2032,9 +2059,9 @@ FIELD_HELP_I18N: dict[str, dict[str, str]] = {
     "leitungen": {"en": "Unknown buried services mean digging carefully. That is priced; chasing and making good are not.",
                  "tr": "Bilinmeyen yeraltı hatları dikkatli kazı demek. Bu hesapta; kırım ve sıva değil.",
                  "es": "Conducciones enterradas desconocidas obligan a excavar con cuidado. Eso está calculado; rozar y repasar no."},
-    "baujahr": {"en": "Before 1990 asbestos is possible — that puts a note on the quote.",
-                "tr": "1990 öncesinde asbest olabilir — teklife bir not eklenir.",
-                "es": "Antes de 1990 puede haber amianto: se añade un aviso al presupuesto."},
+    "baujahr": {"en": "In older houses (Austria before 1990, Germany before November 1993) asbestos is possible. That puts a note on the quote.",
+                "tr": "Eski evlerde (Avusturya 1990 öncesi, Almanya Kasım 1993 öncesi) asbest olabilir. Teklife bir not eklenir.",
+                "es": "En casas antiguas (Austria antes de 1990, Alemania antes de noviembre de 1993) puede haber amianto. Se añade un aviso al presupuesto."},
     "belag_bauseits": {"en": "Supplied material is not charged — and not warranted either.",
                        "tr": "Müşterinin verdiği malzeme ücretlendirilmez, garanti de edilmez.",
                        "es": "El material aportado no se cobra — ni se garantiza."},
@@ -2359,6 +2386,12 @@ FIELD_HELP_I18N.update({  # Holz audit
 
 # Montage audit. Keyed by the German line: one question key has different help
 # lines in different trades (`wand`), and three keys share the distance line.
+FIELD_HELP_I18N.update({  # Fliesen/Boden audit
+    "An einer Fliesenkante ablesbar: dünner Kleber oder mehrere Zentimeter Mörtel.": {
+        "en": "You can see it at a tile edge: thin adhesive or several centimetres of mortar.",
+        "tr": "Karo kenarından anlaşılır: ince yapıştırıcı veya birkaç santimetre harç.",
+        "es": "Se ve en el canto de una baldosa: adhesivo fino o varios centímetros de mortero."},
+})
 FIELD_HELP_I18N.update({
     "Die ersten 30 km sind im Preis. Bei 100 km zwischen den Wohnungen bitte 70 eintragen.": {
         "en": "The first 30 km are in the price. For 100 km between the homes, enter 70.",

@@ -112,6 +112,16 @@ class Operation:
     # moves: a lacquered cabinet takes the workshop longer, a narrow stair
     # does not. Opt-in, so every other exempt line keeps its price.
     answers_apply: bool = False
+    # Fliesen/Boden audit: the material where the two countries' pages give
+    # another price for the same thing (an accelerator for a quick screed:
+    # 10-22 EUR/m² in Austria, 3-5 in Germany). {"AT": Range}; a country that
+    # is not named keeps `material_per_unit`.
+    material_by_country: dict = field(default_factory=dict)
+
+
+def material(op, country: str) -> Range:
+    """The operation's material per unit in `country`."""
+    return op.material_by_country.get(country) or op.material_per_unit
 
 
 def op_qty(job, op, qty: float, answers: Optional[dict] = None) -> float:
@@ -411,6 +421,18 @@ def validate_questions(jobs) -> None:
                     elif rng is not None and not (len(rng) == 2 and 0 <= rng[0] <= rng[1]):
                         problems.append(f"{j.key}/{qk}: band_by_answer[{answer!r}][{c}] "
                                         f"is not a low-to-high range")
+        for rule in j.note_rules:
+            for qk, answers in rule["if"].items():
+                q = next((x for x in j.guided_form if x.key == qk), None)
+                offered = ({str(v) for v, _ in q.options} if q and q.type == "choice"
+                           else {"True", "False"} if q and q.type == "bool" else None)
+                if q is None or not answers or (
+                        offered is not None and not {str(a) for a in answers} <= offered):
+                    problems.append(f"{j.key}: note_rules {rule['note']!r} cannot use {qk!r}")
+        for o in j.operations:
+            if o.material_by_country and not (
+                    set(o.material_by_country) <= {"AT", "DE"} and any(o.material_per_unit)):
+                problems.append(f"{j.key}/{o.key}: material_by_country")
         # A second quantity (`Operation.qty_from`) has to come from a number
         # question the job asks, with a default of 0 or more — one rule for
         # every family, see `services/op_quantity.rule_problem`.
@@ -534,6 +556,11 @@ class JobType:
     # calculation is useful, the band stays None and nothing is shown in its
     # place. Without it a job with no band is not on that country's picker.
     offer_without_band: list[str] = field(default_factory=list)
+    # Fliesen/Boden audit: notes that need two answers together, or a number
+    # left at 0: [{"if": {question: [answers]}, "note": key}]. Each listed
+    # question has to have one of its answers; an unanswered one counts at its
+    # default, one that is off (`ignored_if`) does not match.
+    note_rules: list[dict] = field(default_factory=list)
     # Elektrik audit: the § 35a class where an answer decides it, {question:
     # {answer: class}}; written by links_gold.py, exported only where set.
     tax_35a_by_answer: dict = field(default_factory=dict)

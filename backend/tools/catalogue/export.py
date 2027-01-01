@@ -269,7 +269,10 @@ NOTES = {
   # 24.12.2026): "Wartungsfugen unterliegen nicht der Gewährleistung
   # üblicher Verfugungsarbeiten." The sentence holds in both countries and
   # cites nothing.
-  "silikon_wartungsfuge": {"severity":"low","de":"Silikonfugen sind Wartungsfugen und unterliegen nicht der Gewährleistung üblicher Verfugungsarbeiten."},
+  "silikon_wartungsfuge": {"severity":"low","de":"Silikonfugen sind Wartungsfugen: Sie sind regelmäßig zu prüfen und bei Bedarf zu erneuern. Normale Alterung und Bewegungen des Bauwerks sind kein Mangel. Die gesetzliche Gewährleistung bleibt unberührt.",
+                           # Fliesen/Boden audit: a term that takes the warranty away does not bind a
+                           # consumer (KSchG § 9 Abs. 1; BGB § 309 Nr. 8 b), both opened 1.1.2027).
+                           "de_country":{"DE":"Silikonfugen sind Wartungsfugen: Sie sind regelmäßig zu prüfen und bei Bedarf zu erneuern. Normale Alterung und Bewegungen des Bauwerks sind kein Mangel. Die gesetzlichen Mängelansprüche bleiben unberührt."}},
 
   # ── Elektrik depth ───────────────────────────────────────────────────
   "klassische_nullung": {"severity":"critical","de":"Klassische Nullung ohne getrennten Schutzleiter entspricht nicht dem Stand der Technik. Ein Weiterbetrieb nach Eingriff ist unzulässig; die betroffenen Stromkreise sind zu sanieren. Nicht im Angebot enthalten."},
@@ -358,9 +361,13 @@ NOTES = {
   "musteranstrich": {"severity":"low","de":"Farbtöne und Strukturen wirken auf der Fläche anders als auf der Musterkarte. Ein Musteranstrich vor Ausführung wird empfohlen und ist gesondert zu beauftragen."},
   "holzschutz_intervall": {"severity":"low","de":"Holzschutz an bewitterten Bauteilen ist je nach Ausrichtung alle 3 bis 6 Jahre zu erneuern. Der Anstrich ist keine dauerhafte Versiegelung."},
   # ── Boden & Fliesen ──────────────────────────────────────────────────
-  "restfeuchte_messung": {"severity":"high","de":"Vor Verlegung ist die Belegreife des Estrichs mittels CM-Messung nachzuweisen (Zementestrich max. 2,0 CM-%, mit Fußbodenheizung 1,8). Die Messung ist nicht enthalten; bei zu hoher Restfeuchte verschiebt sich der Termin."},
+  "restfeuchte_messung": {"severity":"high","de":"Vor Verlegung ist die Belegreife des Estrichs mittels CM-Messung nachzuweisen (Zementestrich max. 2,0 CM-%, mit Fußbodenheizung 1,8). Die Messung ist nicht enthalten; bei zu hoher Restfeuchte verschiebt sich der Termin.",
+                          # fixbuddy.at (12.2026): the Austrian limits changed on 1 September 2026
+                          # with ÖNORM B 5236, "ältere Tabellen sind überholt". The new values
+                          # were not read, so the Austrian text names the standard only.
+                          "de_country":{"AT":"Vor Verlegung ist die Belegreife des Estrichs mittels CM-Messung nachzuweisen; es gelten die Grenzwerte der ÖNORM B 5236. Die Messung ist nicht enthalten; bei zu hoher Restfeuchte verschiebt sich der Termin."}},
   "fbh_aufheizprotokoll": {"severity":"high","de":"Bei Fußbodenheizung ist ein Aufheiz- bzw. Funktionsheizprotokoll erforderlich und vor Verlegebeginn vorzulegen. Erstellung ist nicht enthalten."},
-  "frostsicher_aussen": {"severity":"high","de":"Außenbeläge werden frostsicher und mit Gefälle ausgeführt. Bestehende Abdichtung und Untergrundaufbau werden als normgerecht angenommen."},
+  "frostsicher_aussen": {"severity":"high","de":"Außenbeläge werden frostsicher verlegt. Gefälle, Abdichtung und Drainage müssen vorhanden sein und sind nicht enthalten."},
   "grossformat_zweiter_mann": {"severity":"medium","de":"Großformate ab 60x120 werden zu zweit im Kombiverfahren mit Nivelliersystem verlegt; dieser Aufwand ist im Preis enthalten."},
   # 120x240 carries a 25-45 % uplift; the note said it was "gesondert bewertet".
   "grossformat_xxl": {"severity":"medium","de":"Für Formate ab 120x240 ist der zusätzliche Aufwand für Transport, Zuschnitt und Verlegung im Preis berücksichtigt."},
@@ -375,15 +382,14 @@ NOTES = {
                                  # Wave D words: per country, as abdichtung_nassbereich (fl-11).
                                  "de_country":{"AT":"Eine Verbundabdichtung im Nassbereich nach ÖNORM B 3407 ist nicht enthalten und wird bei Bedarf gesondert angeboten.",
                                                "DE":"Eine Verbundabdichtung im Nassbereich nach DIN 18534 ist nicht enthalten und wird bei Bedarf gesondert angeboten."}},
-  # The frost-proof terrace prices "Abdichtung und Drainage"; the shared
-  # outdoor note said the existing Abdichtung was assumed (fl-13).
-  "terrasse_abdichtung": {"severity":"high","de":"Außenbeläge werden frostsicher und mit Gefälle ausgeführt. Abdichtung und Drainageschicht sind enthalten; der tragende Untergrund wird als normgerecht angenommen."},
+  # Printed only for the answer that prices the sealing (Fliesen/Boden audit).
+  "terrasse_abdichtung": {"severity":"high","de":"Die neue Abdichtung mit den Anschlüssen ist enthalten. Der tragende Untergrund wird als normgerecht angenommen."},
   # On the tiler's own Abdichtung, "erfolgen durch das Folgegewerk" named the
   # tiler as somebody else (fl-13).
   "belag_folgt": {"severity":"medium","de":"Fliesen- und Malerarbeiten auf der Abdichtung sind nicht Teil dieser Position und werden gesondert angeboten."},
   # Glued vinyl used the painter's "Zwischen den Anstrichen …" (inn-14).
   "kleber_aushaerten": {"severity":"medium","de":"Bei vollflächiger Verklebung ist der Belag bis zur Aushärtung des Klebstoffs nach Herstellerangabe nur eingeschränkt belastbar."},
-  "belag_nicht_enthalten": {"severity":"medium","de":"Der Preis umfasst Verlegung und Verlegematerial (Kleber, Fuge, Dämmung). Fliesen bzw. Bodenbelag sind nicht enthalten und werden gesondert verrechnet."},
+  "belag_nicht_enthalten": {"severity":"medium","de":"Der Preis umfasst die Verlegung samt dem Material, das in den Positionen steht. Fliesen bzw. Bodenbelag sind nicht enthalten und werden gesondert verrechnet."},
   "tuerblatt_kuerzen": {"severity":"medium","de":"Durch die neue Aufbauhöhe können Türblätter zu kürzen sein. Tischlerarbeiten sind nicht enthalten."},
   "schleifen_restdicke": {"severity":"medium","de":"Abschleifen setzt eine ausreichende Nutzschicht voraus. Bei zu geringer Restdicke oder durchgeschliffenen Stellen ist eine Sanierung nicht möglich; die Prüfung erfolgt vor Ort."},
   "fliesen_ersatz_farbton": {"severity":"medium","de":"Ohne Ersatzfliesen aus derselben Charge ist ein exakt gleicher Farbton und Kaliber nicht erreichbar. Ein sichtbarer Unterschied ist kein Mangel."},
@@ -391,7 +397,7 @@ NOTES = {
   # ── Wave C, Fliesen und Boden ────────────────────────────────────────
   # E15/calc-09: "Belag wird beigestellt" printed the same note on both
   # answers. The default answer now says who supplies the covering.
-  "belag_beigestellt": {"severity":"medium","de":"Fliesen bzw. Bodenbelag werden beigestellt. Der Preis umfasst Verlegung und Verlegematerial (Kleber, Fuge, Dämmung)."},
+  "belag_beigestellt": {"severity":"medium","de":"Fliesen bzw. Bodenbelag werden beigestellt. Der Preis umfasst die Verlegung samt dem Material, das in den Positionen steht."},
   # fl-07: tiles on floorboards price an Entkopplungsmatte.
   "entkopplung_enthalten": {"severity":"medium","de":"Auf Holzdielen ist eine Entkopplungsmatte enthalten. Das Befestigen oder Ersetzen schadhafter Dielen ist nicht enthalten."},
   # fl-08: the Aufheizprotokoll is a laying document; taking tiles off a
@@ -700,10 +706,10 @@ NOTES.update({
 # Wave E P07-data-boden-fliesen: the covering priced, doors priced, who
 # clears the room, nailed parquet, the stone not impregnated (boden_gold.py).
 NOTES.update({
-  "belag_enthalten": {"severity":"medium","de":"Fliesen bzw. Bodenbelag sind in der gewählten Qualität samt Verschnitt im Preis enthalten, ebenso Verlegung und Verlegematerial (Kleber, Fuge, Dämmung)."},
+  "belag_enthalten": {"severity":"medium","de":"Fliesen bzw. Bodenbelag sind in der gewählten Qualität samt Verschnitt im Preis enthalten, ebenso die Verlegung mit dem Material, das in den Positionen steht."},
   "tuerblatt_kuerzen_enthalten": {"severity":"medium","de":"Das Kürzen der angegebenen Türblätter ist im Preis enthalten. Weitere Tischlerarbeiten (Zargen, Beschläge) sind nicht enthalten."},
   "moebel_boden": {"severity":"medium","de":"Der Raum ist vor Arbeitsbeginn bauseits zu räumen. Möbelrücken ist nicht enthalten und wird bei Bedarf nach Aufwand verrechnet."},
-  "parkett_genagelt": {"severity":"low","de":"Genagelte oder geschraubte Verlegung setzt einen tragfähigen Holzuntergrund (Blindboden oder Lagerhölzer) voraus."},
+  "parkett_genagelt": {"severity":"medium","de":"Genagelt oder geschraubt wird auf einen tragfähigen Holzuntergrund. Blindboden und Lagerhölzer sind nicht enthalten. Über Heizrohren wird nicht genagelt."},
   "naturstein_impraegnierung": {"severity":"medium","de":"Eine Imprägnierung des Natursteins ist nicht enthalten und wird bei Bedarf gesondert angeboten."},
 })
 
@@ -1175,6 +1181,28 @@ NOTES.update(_AUDIT_HOLZ_NOTES)
 SITE_VISIT |= _audit_holz.SITE_VISIT
 # ── end Holz audit ──
 
+# ── Fliesen/Boden audit (audit_fliesenboden.py) ──
+# Opened 1.1.2027. Asbestos in Germany: Umweltbundesamt and BG BAU (ban since
+# 31 October 1993), GefStoffV § 5a (who has the work done says when building
+# began). CAF: DIN 18560-1 (baulinks.de, 0.5 CM-%); clean-invoice and the
+# Viennese firm both keep it out of wet rooms without sealing.
+import audit_fliesenboden as _audit_fliesenboden  # noqa: E402
+_AUDIT_FLIESENBODEN_NOTES = {
+  "asbest_vor_1993": {"countries":["DE"],"severity":"critical","de":"Bei Gebäuden mit Baubeginn vor dem 31. Oktober 1993 können Kleber und Bodenbelag Asbest enthalten. Der Auftraggeber nennt vor Beginn schriftlich das Baujahr, bei 1993 bis 1996 das Datum des Baubeginns. Eine Materialprobe und Arbeiten nach TRGS 519 sind nicht im Angebot enthalten."},
+  "parkett_klick_massiv": {"severity":"high","de":"Massivparkett und Massivholzdielen werden in der Regel verklebt oder verschraubt, nicht schwimmend verlegt. Bitte die Verlegeart prüfen."},
+  "estrich_caf": {"severity":"medium","de":"Fließestrich auf Calciumsulfatbasis verträgt keine dauerhafte Nässe. Im Bad ist darauf eine Abdichtung nötig; sie ist nicht enthalten."},
+  "estrich_fbh_dicke": {"severity":"high","de":"Über den Rohren einer Fußbodenheizung reichen 5 cm Estrich meist nicht. Die Dicke wird nach Rohrhöhe und Überdeckung festgelegt."},
+  "stelzlager_gefaelle": {"severity":"medium","de":"Die Platten liegen auf Stelzlagern waagrecht. Das Gefälle muss in der Abdichtung darunter vorhanden sein und ist nicht enthalten."},
+  "terrasse_abdichtung_bestand": {"severity":"high","de":"Auf Balkon, Dachterrasse und über Räumen wird eine dichte, intakte Abdichtung vorausgesetzt. Eine neue Abdichtung ist nicht enthalten."},
+  "abdichtung_wand_fehlt": {"severity":"high","de":"Für dieses Bad ist keine Abdichtung der Wand enthalten. An Dusche und Badewanne ist sie nötig; bitte die Fläche angeben."},
+  "dickbett_staerke": {"severity":"medium","de":"Kalkuliert ist ein übliches Mörtelbett von 15 bis 40 mm. Ein dickeres Bett wird nach Aufwand abgerechnet; liegen die Fliesen im Dünnbett, wird es günstiger."},
+}
+_AUDIT_FLIESENBODEN_NOTES.update(_audit_fliesenboden.NOTES)
+assert not set(_AUDIT_FLIESENBODEN_NOTES) & set(NOTES), "Fliesen/Boden audit note duplicates a note"
+NOTES.update(_AUDIT_FLIESENBODEN_NOTES)
+SITE_VISIT |= _audit_fliesenboden.SITE_VISIT
+# ── end Fliesen/Boden audit ──
+
 # ── Montage audit (audit_montage.py): Montage and Umzug ──
 # Opened 1.1.2027: the removal firm's page (Halteverbot "mindestens 10
 # Werktage" before, two hours minimum, time from arrival) and meister-job on
@@ -1275,6 +1303,7 @@ for j in ALL_JOBS:
         attached |= set(op.note_keys or [])
     for q in j.guided_form:
         attached |= set((q.note_if or {}).values())
+    attached |= {r["note"] for r in j.note_rules}
     for key in sorted(attached):
         text = NOTES.get(key, {}).get("de", "")
         for word, trades in NOTE_TRADE_WORDS.items():
@@ -1469,6 +1498,8 @@ for j in JOBS:
                if q.uplift_ops else {}),
         } for q in j.guided_form],
         "note_keys": j.note_keys,
+        # Notes that need two answers together (JobType.note_rules).
+        **({"note_rules": j.note_rules} if j.note_rules else {}),
         "site_visit_required": j.key in SITE_VISIT,
         "operations": [{
             "key": o.key, "label_de": o.label_de, "unit": o.unit, "kind": o.kind,
@@ -1495,6 +1526,7 @@ for j in JOBS:
             **({"sourced_hours": True} if o.sourced_hours else {}),
             **({"offsite": True} if o.offsite else {}),
             **({"answers_apply": True} if o.answers_apply else {}),
+            **({"material_by_country": o.material_by_country} if o.material_by_country else {}),
         } for o in j.operations],
         **_words(j),
     })

@@ -103,9 +103,11 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     # Montage audit: 17 more (test_catalogue_audit_montage.py); a clearance
     # asks for the floor itself and lost the access axis.
     import audit_montage
+    # Fliesen/Boden audit: twelve more (test_catalogue_audit_fliesenboden.py).
+    import audit_fliesenboden
     new = garten | {j.key for j in (audit_sanitaer.JOBS + audit_heizung.JOBS
                                     + audit_dach.JOBS + audit_bau.JOBS + audit_holz.JOBS
-                                    + audit_montage.JOBS)} | {
+                                    + audit_montage.JOBS + audit_fliesenboden.JOBS)} | {
         "umzug.entruempelung",
         "haustuer.tausch", "garagentor.tausch", "garagentor.service",
         "solar.pv_reinigung", "dach.rinne_reinigen", "dach.wartung"}

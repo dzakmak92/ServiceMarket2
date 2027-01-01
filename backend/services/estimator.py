@@ -136,6 +136,15 @@ ASBEST_UNLESS_NEWER: dict[str, Optional[tuple]] = {
     "sanitaer.bad_komplett": None,
 }
 
+# Fliesen/Boden audit: Germany banned asbestos on 31.10.1993, and a house of
+# 1993 to 1996 may have been begun before that day (§ 5a Abs. 2 and § 11
+# GefStoffV). The German quote of these jobs therefore prints its own note, and
+# only a year after 1996 takes it off. Austria keeps 1990.
+ASBEST_JAHR_DE = {k: 1997 for k in (
+    "fliesen.entfernen_duennbett", "fliesen.entfernen_dickbett", "boden.belag_entfernen",
+    "fliesen.einzelne_ersetzen")}
+ASBEST_NOTE_DE = "asbest_vor_1993"
+
 # Sanitär audit: the general lead note says that replacing a lead pipe is not
 # in the quote. On the job that replaces the pipe it excluded the work quoted.
 LEAD_NOTE_BY_JOB = {"sanitaer.steigleitung": "blei_strang"}
@@ -604,6 +613,11 @@ def hours_factor(job: dict, country: str) -> float:
     return float((job.get("hours_factor") or {}).get(country, 1.0))
 
 
+def material_for(op: dict, country: str):
+    """An operation's material per unit in `country` (`material_by_country`)."""
+    return (op.get("material_by_country") or {}).get(country) or op["material_per_unit"]
+
+
 def norm_unit(unit) -> str:
     """A unit in one spelling, so `m²` and `m2`, `Stk` and `pcs` compare equal."""
     u = str(unit or "").strip().lower().replace("²", "2").replace("³", "3")
@@ -663,7 +677,7 @@ def _optional_lines(job: dict, country: str, want_tier: int, added: set,
             continue
         hf = 1.0 if op.get("sourced_hours") else hours_factor(job, country)
         hpu = tuple(h * hf for h in _rng(op["hours_per_unit"]))
-        mpu = _rng(op["material_per_unit"])
+        mpu = _rng(material_for(op, country))
         exempt = bool(op.get("uplift_exempt"))
         op_rate = _op_trade_rate(cat, country, op)
         nd = 1.0 if (exempt or op.get("weekday_rate")) else notdienst
@@ -1376,7 +1390,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
 
         op_hf = 1.0 if op.get("sourced_hours") else hf
         hpu = tuple(h * op_hf for h in _rng(op["hours_per_unit"]))
-        mpu = _rng(op["material_per_unit"])
+        mpu = _rng(material_for(op, country))
         dpu = _rng(op["debris_kg_per_unit"])
         waste = float(op.get("waste_factor") or 0)
         # A fee operation that also carries hours, at a quantity of 0.
@@ -2158,6 +2172,25 @@ def _container(kg_high: float, volume_m3: float = 0.0) -> Optional[str]:
     return "Mehrere Mulden oder Abrollcontainer"
 
 
+def _rule_holds(job: dict, cond: dict, answers: dict, ignored) -> bool:
+    """Does every question of a `note_rules` condition have one of its answers?"""
+    for q in job.get("guided_form") or []:
+        wanted = cond.get(q["key"])
+        if wanted is None:
+            continue
+        given = answers.get(q["key"])
+        if q["key"] in ignored:
+            return False
+        if given is None:
+            given = q.get("default")
+        if q["type"] == "number":
+            if (parse_number(given) or 0.0) not in wanted:
+                return False
+        elif not _by_answer(q, {str(w): True for w in wanted}, given):
+            return False
+    return True
+
+
 def notes_for(job: dict, answers: Optional[dict] = None, *,
               extra_keys: Optional[list[str]] = None,
               emergency: bool = False, country: str = "AT",
@@ -2191,11 +2224,16 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
         if note_key:
             keys.append(note_key)
 
+    # Fliesen/Boden audit: a note that needs two answers together.
+    keys += [r["note"] for r in job.get("note_rules") or []
+             if _rule_holds(job, r["if"], answers, ignored)]
+
     # Baujahr is a number, so it cannot be expressed as a note_if mapping.
     try:
         baujahr = int(answers["baujahr"])
     except (KeyError, TypeError, ValueError, OverflowError):
         baujahr = None
+    asbest_year = ASBEST_JAHR_DE.get(job["key"], 1990) if country == "DE" else 1990
     if baujahr:
         # What a pre-1990 year means depends on what the job opens up. This
         # used to be one line — any job that asks the year, any year under
@@ -2206,8 +2244,10 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
         # swapped that the adhesive under their floor covering may contain
         # asbestos. An assumption on a quote is a term the customer is held
         # to; a wrong one is worse than a missing one.
-        if baujahr < 1990:
+        if baujahr < asbest_year:
             note = ASBEST_BY_JOB.get(job["key"])
+            if note and asbest_year != 1990:
+                note = ASBEST_NOTE_DE
             if note:
                 keys.append(note)
         if baujahr < 1960 and job["key"] in BLEIFARBE_JOBS:
@@ -2215,10 +2255,10 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
         if baujahr < 1970 and job["trade"] == "sanitaer":
             keys.append(LEAD_NOTE_BY_JOB.get(job["key"], "bleirohre_vor_1970"))
 
-    if job["key"] in ASBEST_UNLESS_NEWER and not (baujahr and baujahr >= 1990):
+    if job["key"] in ASBEST_UNLESS_NEWER and not (baujahr and baujahr >= asbest_year):
         only = ASBEST_UNLESS_NEWER[job["key"]]
         if only is None or str(_answer_or_default(job, only[0], answers)) in only[1]:
-            keys.append("asbest_vor_1990")
+            keys.append("asbest_vor_1990" if asbest_year == 1990 else ASBEST_NOTE_DE)
 
     # The note says the Notdienst rate is in the positions, so it is attached
     # exactly when it is — whatever else asked for it (a job's standing

@@ -17,13 +17,13 @@ const MARKS = ['maler', 'fliesen', 'elektrik', 'sanitaer', 'garten', 'reinigung'
    none, because the catalogue has nothing to price it with. */
 export const PRO_TRADES = [
   { cat: 'painting', key: 'maler', n: 33 },
-  { cat: 'tiling', key: 'fliesen', n: 14 },
+  { cat: 'tiling', key: 'fliesen', n: 17 },
   { cat: 'electrical', key: 'elektrik', n: 38 },
   { cat: 'plumbing', key: 'sanitaer', n: 45 },
   { cat: 'gardening', key: 'garten', n: 46 },
   { cat: 'home_cleaning', key: 'reinigung', n: 12 },
   { cat: 'handyman', key: 'montage', n: 27 },
-  { cat: 'flooring', key: 'boden', n: 9 },
+  { cat: 'flooring', key: 'boden', n: 18 },
   { cat: 'windows', key: 'fenster', n: 22 },
   { cat: 'roofing', key: 'dach', n: 14 },
   { cat: 'hvac', key: 'heizung', n: 27 },

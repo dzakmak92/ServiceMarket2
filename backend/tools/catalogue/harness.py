@@ -219,12 +219,9 @@ def bands_hold(jobs):
 # the scope arrived; the data packages scope them (an answer that really does
 # scale every material line lists them all) and take them off this list.
 UNSCOPED_MATERIAL_UPLIFT = {
-    "boden.ausgleich/hoehe",
-    "boden.teppich/verlegung",
     "elektrik.aussensteckdose/montageort",
     "fliesen.abdichtung/beanspruchung",
     "fliesen.abdichtung/untergrund",
-    "fliesen.sockelleisten/art", "fliesen.terrasse/aufbau",
     "garten.beet_anlegen/bepflanzung",
     "garten.hecke_pflanzen/art", "garten.hecke_pflanzen/hoehe",
     "garten.mauer_gabione/funktion", "garten.pflaster/belastung",
@@ -286,25 +283,21 @@ RULES = {
 # by `stale_job_words` for its package to take off the list. The lists may
 # only shrink.
 WORDS_ALLOW_NO_DE_ALIAS = frozenset({
-    "boden.ausgleich", "dachfenster.einbau", "fliesen.entfernen_dickbett",
+    "dachfenster.einbau",
     "maurer.wand_mauern",
     "reinigung.graffiti", "reinigung.tiefgarage",
     "steinmetz.fensterbank",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
 })
 WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
-    "abriss.estrich", "abriss.nichttragende_wand", "boden.ausgleich",
-    "boden.belag_entfernen", "boden.parkett", "boden.teppich", "boiler.entkalken",
+    "abriss.estrich", "abriss.nichttragende_wand", "boiler.entkalken",
     "dachfenster.einbau",
     "elektrik.aussensteckdose", "elektrik.datendose", "elektrik.einbauspots",
     "elektrik.gegensprechanlage", "elektrik.geraetepruefung", "elektrik.herdanschluss",
     "elektrik.leitung_verlegen", "elektrik.leuchte_montieren",
     "elektrik.schalter_tauschen", "elektrik.smarthome", "elektrik.verteiler_klein",
-    "elektrik.wohnung_neuinstallation", "elektrik.zaehlerschrank", "fliesen.abdichtung", "fliesen.einzelne_ersetzen",
-    "fliesen.entfernen_dickbett", "fliesen.entfernen_duennbett", "fliesen.fugen_sanieren",
-    "fliesen.grossformat", "fliesen.mosaik", "fliesen.sockelleisten", "fliesen.terrasse",
-    "fliesen.treppe", "maurer.durchbruch", "maurer.wand_mauern",
-    "reinigung.bauendreinigung",
+    "elektrik.wohnung_neuinstallation", "elektrik.zaehlerschrank",
+    "maurer.durchbruch", "maurer.wand_mauern", "reinigung.bauendreinigung",
     "reinigung.fenster", "reinigung.graffiti", "reinigung.hausbetreuung",
     "reinigung.polster", "reinigung.polstermoebel", "reinigung.schaedlinge",
     "reinigung.tiefgarage", "reinigung.unterhalt_buero",

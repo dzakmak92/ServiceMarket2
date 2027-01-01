@@ -59,7 +59,7 @@ PAGES = {
     "tl_innenputz": ("https://trustlocal.de/kosten/stuckateur-kosten/innenputz-kosten", "2026-12-11", "unknown", "DE"),
     "ci_verputzen": ("https://www.clean-invoice.com/wissen/allgemein/wand-verputzen-kosten", "2026-03", "gross", "DE"),
     # Fliesen (review catalogue/fliesen/jobs.md S1-S14)
-    "fixbuddy_fl": ("https://www.fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen", "2026-06", "unknown", "AT"),
+    "fixbuddy_fl": ("https://www.fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen", "2026-12", "unknown", "AT"),
     "skyline": ("https://skylinebau.com/fliesen-verlegen-wien", "2026-10", "net", "AT"),
     "ci_fliesen": ("https://www.clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten", "2026-02", "unknown", "DE"),
     "tl_fliesen": ("https://trustlocal.de/kosten/fliesenleger-kosten/", "2026-11", "unknown", "DE"),
@@ -352,7 +352,7 @@ JOB_SOURCES = {
         c("daibau_maler"), c("profirechner_maler")],
     # Fliesen
     "fliesen.entfernen_duennbett": [
-        c("fixbuddy_fl", "Fliesen entfernen inkl. Entsorgung 15-30", "m²"),
+        c("fixbuddy_fl", "Altfliesen entfernen 25-42", "m²"),
         c("skyline", "Altfliesen entfernen inkl. Entsorgung 22-48 (andere Tabelle 18-32)", "m²"),
         c("ci_fliesen", "Altfliesen inkl. Entsorgung 15-30", "m²"),
         c("tl_fliesen", "Altfliesen inkl. Entsorgung 15-30", "m²"),
@@ -360,14 +360,14 @@ JOB_SOURCES = {
     "fliesen.entfernen_dickbett": [
         c("hj_fliesen_entfernen", "15 m² Mörtelbett 64 inkl. Anfahrt und Entsorgung", "m²"),
         c("skyline", "Altfliesen entfernen inkl. Entsorgung 22-48", "m²"),
-        c("fixbuddy_fl", "Fliesen entfernen inkl. Entsorgung 15-30", "m²")],
+        c("fixbuddy_fl", "Altfliesen entfernen 25-42", "m²")],
     "fliesen.verlegen_boden": [
-        c("fixbuddy_fl", "Boden 35-60 (Ø 45)", "m²"),
+        c("fixbuddy_fl", "bis 50x50 30-55; 60x60 bis 80x80 40-70", "m²"),
         c("ci_fliesen", "30x30 inkl. Kleber, Grundierung, Fuge 35-50; 60x60 40-60", "m²"),
         c("tl_fliesen", "einfache Verlegung 50-60", "m²"),
         c("skyline", "Boden bis 60x60 65-110 (Arbeit)", "m²")],
     "fliesen.verlegen_wand": [
-        c("fixbuddy_fl", "Wand 40-65", "m²"),
+        c("fixbuddy_fl", "bis 50x50 30-55; 60x60 bis 80x80 40-70", "m²"),
         c("toom_wandfliesen", "Wandfliesen ab 63 brutto (52,94 netto), Dünnbett bis 30x30, ab 10 m²", "m²"),
         c("skyline", "Wand bis 30x60 55-95 (Arbeit)", "m²"),
         c("ci_fliesen", "30x30 inkl. Kleber, Grundierung, Fuge 35-50", "m²")],
@@ -375,9 +375,9 @@ JOB_SOURCES = {
         c("skyline", "Großformat ab 60x120 85-150", "m²"),
         c("ci_fliesen", "XXL 80x80/120x60 55-80", "m²"),
         c("tl_fliesen", "anspruchsvolle Verlegung/Großformat 70-80", "m²"),
-        c("fixbuddy_fl", "Großformat +10-20 % auf Boden 35-60", "m²")],
+        c("fixbuddy_fl", "bis 100x100 50-85; Großformat 65-120", "m²")],
     "fliesen.mosaik": [
-        c("fixbuddy_fl", "Mosaik 60-100", "m²"),
+        c("fixbuddy_fl", "Mosaik 60-120", "m²"),
         c("skyline", "Mosaik 95-180", "m²"),
         c("ci_fliesen", "Mosaik 60-100", "m²"),
         c("tl_fliesen", "Mosaik 80-120", "m²")],
@@ -386,12 +386,12 @@ JOB_SOURCES = {
         c("hj_treppe_fliesen", "gerade Treppe 15 Stufen Arbeit 550 (ca. 37 je Stufe)", "Stufe")],
     "fliesen.terrasse": [
         c("skyline", "Terrasse/Balkon auf Stelzlager 85-150", "m²"),
-        c("fixbuddy_fl")],
+        c("fixbuddy_fl", "Terrasse oder Balkon ohne Fliesen 40-130, ohne Abdichtung", "m²")],
     "fliesen.abdichtung": [
         c("skyline", "Verbundabdichtung ÖNORM B 3407 38-55 (andere Tabelle 22-38)", "m²"),
         c("tl_fliesen", "Abdichtung 20-40", "m²"),
         c("ci_fliesen", "Abdichtung DIN 18534 15-25", "m²"),
-        c("fixbuddy_fl", "Verbundabdichtung 8-15", "m²")],
+        c("fixbuddy_fl", "Abdichtung 16-38", "m²")],
     "fliesen.fugen_sanieren": [
         c("skyline", "Fugensanierung 25-55", "m²"),
         c("mj_verfugen", "Entfernen und Neuverfugen 30-116, 10 m² Bad ca. 768", "m²")],
@@ -1562,6 +1562,15 @@ BAND_VAT_DECLARED.update({
         "tischler.schiebetuer_innen", "kueche.auffrischen", "kueche.arbeitsplatte_stein",
         "kueche.planung", "fenster.reparatur", "polster.stuhl", "polster.sessel",
         "polster.auffrischen")}})
+
+# Fliesen/Boden audit: the same (audit_fliesenboden.py).
+import audit_fliesenboden as _audit_fliesenboden  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_fliesenboden.JOBS})
+BAND_VAT_DECLARED.update({k: {"DE": "net"} for k in (
+    "estrich.trocken", "estrich.sanieren", "boden.parkett_reparieren", "boden.tueren_kuerzen",
+    "boden.kork", "boden.treppe_teppich")})
+BAND_VAT_DECLARED["fliesen.stein_schleifen"] = {"AT": "net", "DE": "net"}
+BAND_VAT_DECLARED["estrich.trocken"] = {"AT": "net", "DE": "net"}
 
 # Montage audit: the same (audit_montage.py).
 import audit_montage as _audit_montage  # noqa: E402

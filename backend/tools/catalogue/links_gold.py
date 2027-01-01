@@ -791,6 +791,32 @@ BUYER_NOTES.update({
 NOTE_TARGETS.update({"notverglasung_vorlaeufig": "glaser.scheibe"})
 # ── end Holz audit ──
 
+# ── Fliesen/Boden audit (audit_fliesenboden.py) ──
+import audit_fliesenboden as _audit_fliesenboden  # noqa: E402
+TAX_35A_CLASS.update(_audit_fliesenboden.TAX_35A)
+for _k, _rows in _audit_fliesenboden.CROSS_SELL.items():
+    CROSS_SELL[_k] = CROSS_SELL.get(_k, []) + [_x(*r) for r in _rows]
+BUYER_NOTES.update({
+    "asbest_vor_1993": ("risiko", "In Böden und Klebern von Häusern mit Baubeginn vor November 1993 "
+                                  "kann Asbest sein. Nennen Sie uns bitte das Baujahr. Eine Probe und "
+                                  "eine Sanierung sind nicht im Preis."),
+    "abdichtung_wand_fehlt": ("exkl", "Die Abdichtung der Wand ist noch nicht im Preis. Wie groß ist "
+                                      "die Fläche an Dusche und Wanne?"),
+    "terrasse_abdichtung_bestand": ("exkl", "Eine neue Abdichtung unter dem Belag ist nicht im Preis."),
+    "stelzlager_gefaelle": ("exkl", "Ein Gefälle unter den Platten ist nicht im Preis."),
+    "dickbett_staerke": ("risiko", "Wie dick das alte Mörtelbett ist, sieht man erst beim Abbruch. "
+                                   "Ist es sehr dick, kostet es mehr."),
+    "parkett_genagelt": ("exkl", "Die Holzunterkonstruktion ist nicht im Preis."),
+})
+BUYER_NOTES.update(_audit_fliesenboden.BUYER_NOTES)
+NOTE_TARGETS.update({"asbest_vor_1993": "asbest.probe_analyse",
+                     "abdichtung_wand_fehlt": "fliesen.abdichtung",
+                     "restfeuchte_messung": "boden.belegreife",
+                     "tuerblatt_kuerzen": "boden.tueren_kuerzen",
+                     "terrasse_abdichtung_bestand": "fliesen.balkon_sanierung"})
+NOTE_TARGETS.update(_audit_fliesenboden.NOTE_TARGETS)
+# ── end Fliesen/Boden audit ──
+
 # ── Montage audit (audit_montage.py): Montage and Umzug ──
 # BMF 9.11.2016, Anlage 1: "Umzugsdienstleistungen für Privatpersonen" are
 # favoured (Rdnr. 3: haushaltsnahe Dienstleistung); Sperrmüllabfuhr is not,
