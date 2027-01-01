@@ -1048,7 +1048,7 @@ NOTES.update({
                            "de_country":{"AT":"Asbestarbeiten erfolgen durch einen dafür befugten Betrieb. Der Preis ist ein Richtwert; verbindlich wird er nach Begehung und Materialanalyse."}},
   "grabmal_genehmigung": {"severity":"medium","de":"Für das Aufstellen und Abbauen ist eine Genehmigung der Friedhofsverwaltung nötig; deren Gebühr ist nicht im Angebot enthalten."},
   "isfp_foerderung": {"severity":"medium","de":"Ob eine Förderung möglich ist, bitte vor Auftrag bei der Förderstelle prüfen; die Antragstellung ist nicht im Angebot enthalten.",
-                      "de_country":{"DE":"Die Energieberatung für Wohngebäude mit Sanierungsfahrplan wird vom Bund bezuschusst; Höhe und Bedingungen bitte vor Auftrag prüfen (Stand: 42watt.de, 22.12.2026). Die Antragstellung ist nicht im Angebot enthalten.",
+                      "de_country":{"DE":"Die Energieberatung für Wohngebäude mit Sanierungsfahrplan wird vom Bund bezuschusst; der Zuschuss beträgt 50 % des Honorars, höchstens 650 € bei ein oder zwei Wohnungen und 850 € ab drei. Die Beratung darf erst nach der Bewilligung beginnen; die aktuellen Bedingungen bitte vorab beim BAFA prüfen. Die Antragstellung ist nicht im Angebot enthalten.",
                                     "AT":"Der individuelle Sanierungsfahrplan ist ein deutsches Förderinstrument. In Österreich bitte die Förderstellen von Bund und Land anfragen; die Antragstellung ist nicht im Angebot enthalten."}},
   "statik_enthalten": {"severity":"critical","de":"Eingriffe in tragende Bauteile erfordern eine statische Berechnung und Freigabe vor Arbeitsbeginn. Eine Pauschale für den Statiker ist kalkuliert; aufwendigere Nachweise werden nach Aufwand verrechnet."},
 })
@@ -1240,6 +1240,13 @@ NOTES.update(_AUDIT_MONTAGE_NOTES)
 SITE_VISIT |= _audit_montage.SITE_VISIT
 # ── end Montage audit ──
 
+# ── Service audit (audit_service.py): Reinigung, KFZ, Fahrrad, Gutachter ──
+import audit_service as _audit_service  # noqa: E402
+assert not set(_audit_service.NOTES) & set(NOTES), "Service audit note duplicates a note"
+NOTES.update(_audit_service.NOTES)
+SITE_VISIT |= _audit_service.SITE_VISIT
+# ── end Service audit ──
+
 # ── Wave E P14-data-service (wide3.py Umzug/Reinigung, service_gold.py) ──
 # Worded without the scope words of note_claims.py: none of these says what
 # a line contains, only what is offered apart, agreed or assumed.
@@ -1255,7 +1262,7 @@ NOTES.update({
   "haushalt_reinigungsmittel": {"severity":"low","de":"Reinigungsmittel und Geräte stellt der Haushalt, wenn nicht anders vereinbart."},
   "haushalt_termine": {"severity":"low","de":"Die Termine folgen dem vereinbarten Rhythmus; ein ausgefallener Termin wird nach Absprache nachgeholt."},
   "wespen_abstand": {"severity":"low","de":"Halten Sie bis zum Termin Abstand zum Nest und lassen Sie Fenster in der Nähe geschlossen."},
-  "wespen_geruest": {"severity":"medium","de":"Gerüst oder Hubsteiger werden nach Besichtigung gesondert angeboten."},
+  "wespen_geruest": {"severity":"high","de":"Der Preis steht erst nach einer Besichtigung fest. Gerüst oder Hubsteiger sind nicht enthalten."},
   # ADAC (06.2026, DE): umsiedeln nur "mit Genehmigung des zuständigen
   # Umweltamts". For AT no page was read: the AT text only says to ask.
   "hornissen_genehmigung": {"severity":"high","de":"Ein Hornissennest wird nur mit Genehmigung des zuständigen Umweltamts umgesiedelt; sie ist vorab einzuholen.",
@@ -1437,6 +1444,8 @@ for j in JOBS:
         "messy": j.messy, "emergency_capable": j.emergency_capable,
         "condition_axis": j.condition_axis, "access_axis": j.access_axis,
         "vat_treatment_de": j.vat_de or None,
+        **({"vat_treatment_at": j.vat_at} if j.vat_at else {}),
+        **({"no_public_price": j.no_public_price} if j.no_public_price else {}),
         # Written only where set: the trade's own rate is the default.
         **({"rate_trade": j.rate_trade} if j.rate_trade else {}),
         # geb-18: written only where set; the estimator's default otherwise.

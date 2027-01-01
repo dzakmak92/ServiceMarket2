@@ -20,7 +20,35 @@ share applies to every material line of the job.
 Keys carry a job prefix so that no generic entry in `pricing.py` (which is
 looked up by bare question key) can overwrite them.
 """
-from schema import Question as Q
+from schema import Question as Q, Operation as Op
+
+
+# Service audit: where the vehicle is worked on. It was the shared access
+# question and moved the labour only, so a mechanic drove out for 7 EUR. The
+# drive is a line of its own now; its time is estimated.
+ANFAHRT_KFZ = Op("anfahrt", "Anfahrt zum Kunden", "psch", (0.4, 0.8), kind="travel",
+                 qty_from="once", optional=True, material_per_unit=(5, 15))
+ANFAHRT_RAD = Op("anfahrt", "Anfahrt zum Kunden", "psch", (0.3, 0.6), kind="travel",
+                 qty_from="once", optional=True, material_per_unit=(3, 8))
+
+
+def _ort(key):
+    return Q(key, "Wo wird gearbeitet?", "choice", affects="variant",
+             options=[("werkstatt", "In der Werkstatt"), ("vor_ort", "Beim Kunden vor Ort"),
+                      ("beengt", "Vor Ort und beengt (Tiefgarage, Hof)")],
+             default="werkstatt", adds={"vor_ort": ["anfahrt"], "beengt": ["anfahrt"]},
+             uplift={"vor_ort": (0.08, 0.18), "beengt": (0.15, 0.30)},
+             help_de="Vor Ort fehlen Hebebühne und Werkzeugwand, und die Fahrt kommt dazu.")
+
+
+def _hoehe(key):
+    """How the glass or the wall is reached (was the shared access question)."""
+    return Q(key, "Zugang zur Arbeitsfläche", "choice", affects="variant",
+             options=[("leiter", "Vom Boden, von innen oder von der Leiter"),
+                      ("buehne", "Hubsteiger nötig"), ("geruest", "Nur über Gerüst erreichbar")],
+             default="leiter", uplift={"buehne": (0.08, 0.18), "geruest": (0.15, 0.30)},
+             note_if={"leiter": "erreichbarkeit", "buehne": "hoehe_hilfsmittel",
+                      "geruest": "hoehe_hilfsmittel"})
 
 GEBAEUDE_FORMS: dict[str, list] = {
 
@@ -421,12 +449,13 @@ GEBAEUDE_FORMS: dict[str, list] = {
     # ══ Gutachter (hidden trade) ════════════════════════════════════════
 
     "gutachter.bauschaden": [
-        # Reasoned: several damage patterns mean a longer site visit; the
-        # report hours are uplift-exempt, so only the visit moves.
+        # Estimated. Service audit: several damage patterns lengthen the visit
+        # and the report; the report used to stay as it was.
         Q("ga_umfang", "Umfang", "choice", affects="variant",
           options=[("einzeln", "Ein Schadensbild"),
                    ("mehrere", "Mehrere Schadensbilder oder ganzes Gebäude")],
-          default="einzeln", uplift={"mehrere": (0.50, 1.00)}),
+          default="einzeln", uplift={"mehrere": (0.30, 0.60)},
+          uplift_ops={"mehrere": ["ortstermin", "gutachten"]}),
     ],
 
     # ══ Fahrzeuge (hidden trades) ═══════════════════════════════════════
@@ -439,6 +468,7 @@ GEBAEUDE_FORMS: dict[str, list] = {
                    ("gross", "SUV, Transporter oder Sonderöl")],
           default="mittel",
           material_uplift={"klein": (-0.25, -0.10), "gross": (0.20, 0.50)}),
+        _ort("kfz_ort"),
     ],
 
     "kfz.reifenwechsel": [
@@ -449,23 +479,28 @@ GEBAEUDE_FORMS: dict[str, list] = {
         Q("kfz_leistung", "Leistung", "choice", affects="variant",
           options=[("raeder", "Räderwechsel (Kompletträder umstecken)"),
                    ("reifen", "Reifenwechsel (Reifen auf die Felgen montieren und wuchten)")],
-          default="raeder", uplift={"reifen": (0.75, 1.25)}),
+          default="raeder", uplift={"reifen": (0.75, 1.25)},
+          op_labels={"reifen": {"wechsel": "Reifen auf die Felgen montieren, wuchten und "
+                                           "Räder montieren"}},
+          note_if={"reifen": "reifen_zubehoer"}),
         # adac.de "Kosten Radwechsel" (30.10.2026): RDKS anlernen 20-50 EUR,
         # about 0.14-0.35 h at the Kfz rate, on a 0.4 h base.
         Q("kfz_rdks", "RDKS-Sensoren anlernen", "bool", affects="variant",
-          default=False, uplift={"True": (0.35, 0.85)}),
+          default=False, uplift={"True": (0.35, 0.85)}, note_if={"True": "rdks_sensoren"}),
+        _ort("kfz_ort"),
     ],
 
     "fahrrad.service": [
-        # Reasoned, bounded by bike-magazin (31.10.2025): "Länger als zwei
-        # Stunden dauert ein Service in der Regel nicht."
+        # Service audit: 0.6 to 1.0 of the small service made the big one 26
+        # EUR dearer. Decathlon AT: 69.99 and 139.99 EUR, twice as much.
         Q("fr_umfang", "Umfang", "choice", affects="variant",
           options=[("standard", "Standard-Inspektion"),
                    ("gross", "Große Inspektion (Lager und Naben zerlegen und fetten)")],
-          default="standard", uplift={"gross": (0.60, 1.00)}),
+          default="standard", drops={"gross": ["service"]}, adds={"gross": ["gross"]}),
         # The review's proposal (jobs.md §15): E-Bike +0.2-0.4 h on a 0.7 h
         # base.
         Q("fr_ebike", "E-Bike (Software, Motor und Akku prüfen)", "bool",
           affects="variant", default=False, uplift={"True": (0.30, 0.55)}),
+        _ort("fr_ort"),
     ],
 }

@@ -2045,9 +2045,7 @@ for _k, _row in {
                                      "Kellerentrümpelung"],
                             "AT": ["Verlassenschaft räumen"]},
     "umzug.wohnung": {"both": ["Möbellift"], "DE": ["Halteverbotszone"]},
-    "reinigung.polstermoebel": {"both": ["Polsterreinigung", "Matratze reinigen",
-                                         "Matratzenreinigung"]},
-    "reinigung.fenster": {"both": ["Wintergarten reinigen", "Glasdach reinigen"]},
+    "reinigung.polstermoebel": {"both": ["Polsterreinigung", "Sessel reinigen"]},
 }.items():
     _have = ALIASES.setdefault(_k, {})
     for _part, _words in _row.items():
@@ -2088,6 +2086,7 @@ BUYER_QUESTIONS.update({
          [("frei", None), ("rollladen", None), ("dach", None), ("geruest", None)]),
         ("wn_art", "Sind es Wespen oder Hornissen?",
          [("wespen", None), ("hornissen", None), ("unbekannt", None)]),
+        ("wn_termin", "Wann soll jemand kommen?", [("werktag", None), ("sonntag", None)]),
     ],
     "umzug.klavier": [
         ("kl_art", "Welches Instrument?",
@@ -4482,3 +4481,12 @@ BUYER_QUESTIONS["fliesen.verlegen_boden"] = [
 BUYER_QUESTIONS["fliesen.verlegen_wand"].insert(
     2, ("abdichtung_m2", "Wie viel davon wird nass, bei Dusche oder Wanne (m²)?", None))
 # ── end Fliesen/Boden audit ──
+
+# ── Service audit: Reinigung, KFZ, Fahrrad, Gutachter (audit_service.py) ──
+import audit_service as _audit_service  # noqa: E402
+for _table, _new in ((ALIASES, _audit_service.ALIASES), (LABELS, _audit_service.LABELS),
+                     (BUYER_QUESTIONS, _audit_service.BUYER_QUESTIONS),
+                     (PHOTO_REQUESTS, _audit_service.PHOTO_REQUESTS)):
+    assert not set(_table) & set(_new), sorted(map(str, set(_table) & set(_new)))
+    _table.update(_new)
+# ── end Service audit ──

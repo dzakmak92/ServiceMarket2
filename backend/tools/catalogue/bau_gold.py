@@ -745,11 +745,17 @@ ASBEST_PROBE = J(
           options=[("boden", "Bodenbelag oder Kleber"),
                    ("bauteil", "Wand, Decke, Rohrisolierung oder Dachplatten")],
           default="boden",
-          note_if={"boden": "asbest_vor_1990", "bauteil": "asbest_bauteile_vor_1990"}),
+          note_if={"boden": "asbest_probe_boden", "bauteil": "asbest_probe_bauteil"}),
+        Q("ap_weitere", "Weitere Proben im selben Termin", "number", unit="Stk",
+          affects="variant", default=0),
     ],
     operations=[
         # Reasoned: one visit, sampling and the report (1-2 h with the fold).
-        Op("probenahme", "Begehung, Materialprobe entnehmen und Befund", "Stk", (0.85, 1.7)),
+        Op("probenahme", "Begehung, Materialprobe entnehmen und ans Labor senden", "Stk",
+           (0.85, 1.7)),
+        # Estimated: sealing, labelling and a clean tool for each.
+        Op("weitere", "Weitere Materialprobe entnehmen", "Stk", (0.2, 0.35),
+           qty_from="ap_weitere"),
     ],
 )
 

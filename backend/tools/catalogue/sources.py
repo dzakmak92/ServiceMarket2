@@ -1572,6 +1572,26 @@ BAND_VAT_DECLARED.update({k: {"DE": "net"} for k in (
 BAND_VAT_DECLARED["fliesen.stein_schleifen"] = {"AT": "net", "DE": "net"}
 BAND_VAT_DECLARED["estrich.trocken"] = {"AT": "net", "DE": "net"}
 
+# Service audit: the same (audit_service.py), and the pages behind what
+# changed on the jobs that were there. All opened 1.1.2027.
+import audit_service as _audit_service  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_service.JOBS})
+BAND_VAT_DECLARED.update({j.key: {"AT": "net", "DE": "net"} for j in _audit_service.JOBS})
+PAGES.update({
+    "sv_decathlon": ("https://www.decathlon.at/lp/i/werkstatt", "2027-01", "gross", "AT"),
+    "sv_trek": ("https://www.trekbikes.com/at/de_AT/retail/bruck_an_der_mur/", "2027-01", "unknown", "AT"),
+})
+for _k, _rows in {
+    "fahrrad.service": [
+        c("sv_decathlon", "Kleines Service 69,99, großes Service 139,99 €, ohne Teile", "psch"),
+        c("sv_trek", "Service 84,99, größeres Service 169,99 €", "psch")],
+    "reinigung.tiefgarage": [
+        c("oenorm_d2050", "Scheuersaugmaschine mit Fahrer zu Fuß 641-2.838, zum Aufsitzen "
+                          "2.112-3.548 m² je h (Tab. 3 und 4)", "h")],
+}.items():
+    JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows
+# ── end Service audit ──
+
 # Montage audit: the same (audit_montage.py).
 import audit_montage as _audit_montage  # noqa: E402
 JOB_SOURCES.update({j.key: [] for j in _audit_montage.JOBS})

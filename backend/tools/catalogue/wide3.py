@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 from schema import JobType as J, Operation as Op, Question as Q
-from gebaeude_forms import GEBAEUDE_FORMS as GF
+from gebaeude_forms import GEBAEUDE_FORMS as GF, _hoehe
 
 # ── Guided forms for Reinigung and Montage ──────────────────────────────
 #
@@ -50,7 +50,16 @@ REINIGUNG_FORMS = {
           options=[("grundreinigung", "Grundreinigung"),
                    ("endreinigung", "Endreinigung zur Wohnungsübergabe")],
           default="grundreinigung", note_if={"endreinigung": "endreinigung_uebergabe"},
-          help_de="Backofen, Kühlschrank innen oder Balkon nach Absprache."),
+          # Service audit: the hand-over is checked, the spring clean is not
+          # (trustlocal: 280-690 against 280-450). The oven, the fridge and
+          # the balcony make the rest of the difference and are asked below.
+          uplift={"endreinigung": (0.05, 0.25)}),
+        Q("gr_backofen", "Backofen und Herd innen reinigen", "bool", affects="variant",
+          default=False, adds={"True": ["backofen"]}),
+        Q("gr_kuehlschrank", "Kühlschrank innen reinigen", "bool", affects="variant",
+          default=False, adds={"True": ["kuehlschrank"]}),
+        Q("gr_balkon", "Balkon oder Loggia reinigen", "bool", affects="variant",
+          default=False, adds={"True": ["balkon"]}),
         # trustlocal.de (11.12.2026): Grundreinigung 280-450, "inkl.
         # Desinfektion" 350-750 EUR, i.e. +25 to +65 %.
         Q("gr_desinfektion", "Mit Desinfektion", "bool", affects="variant",
@@ -65,15 +74,20 @@ REINIGUNG_FORMS = {
                    ("sprossen", "Sprossenfenster"),
                    ("dachfenster", "Dachfenster"),
                    ("grossflaeche", "Großflächiges Glaselement")],
-          default="standard"),
+          default="standard",
+          # Service audit: these three move the sashes only. They also hit
+          # the glass roof, which is priced per m² on its own line.
+          uplift_ops={a: ["fenster"] for a in ("sprossen", "dachfenster", "grossflaeche")}),
         Q("rahmen", "Rahmen und Falz mitreinigen", "bool", affects="variant",
-          default=True),
+          default=True, uplift_ops={"False": ["fenster"]}),
         Q("bauschluss", "Nach Bauarbeiten (Zement- und Farbreste)", "bool",
-          affects="variant", default=False),
+          affects="variant", default=False, uplift_ops={"True": ["fenster"]},
+          material_uplift_ops={"True": ["fenster"]}),
         # Wave E P14-data-service: the `glasdach` line, per m² of glass.
         Q("fe_glasdach_m2", "Wintergarten oder Glasdach", "number", unit="m2",
           affects="variant", default=0,
           help_de="Glasfläche in m², zusätzlich zu den Fensterflügeln."),
+        _hoehe("fe_zugang"),
     ],
     "reinigung.hausbetreuung": [
         Q("geschosse", "Geschosse", "choice", affects="variant",
@@ -84,11 +98,17 @@ REINIGUNG_FORMS = {
                    ("komplett", "Zusätzlich Glas, Geländer, Müllraum"),
                    ("aussen", "Zusätzlich Außenflächen und Müllplatz")],
           default="kehren"),
+        # Service audit: a landing with five or more doors has a corridor;
+        # estimated at 35 to 40 m² a floor against 25.
+        Q("hs_breite", "Wohnungen je Geschoss", "choice", affects="variant",
+          options=[("bis_4", "Bis 4"), ("ab_5", "5 oder mehr, mit langem Gang")],
+          default="bis_4", uplift={"ab_5": (0.35, 0.60)}),
     ],
     "reinigung.schaedlinge": [
         Q("schaedling", "Schädling", "choice", affects="variant",
           options=[("ameisen", "Ameisen"), ("schaben", "Schaben"),
-                   ("nager", "Ratten oder Mäuse"), ("wespen", "Wespen oder Hornissen"),
+                   # Service audit: wasps have their own job.
+                   ("nager", "Ratten oder Mäuse"),
                    ("bettwanzen", "Bettwanzen"),
                    # Wave E P14-data-service: priced only after a visit.
                    ("marder", "Marder")],
@@ -100,23 +120,29 @@ REINIGUNG_FORMS = {
           default="wohnung"),
         # Wave E P14-data-service
         Q("sb_methode", "Verfahren", "choice", affects="variant",
-          options=[("standard", "Köder, Gel oder Spritzmittel"),
+          options=[("koeder", "Köder oder Gel"), ("spritz", "Spritzmittel"),
                    ("waerme", "Wärmebehandlung")],
-          default="standard", note_if={"waerme": "schaedling_waerme"}),
+          default="koeder", note_if={"spritz": "raeumung_waehrend",
+                                     "waerme": "schaedling_waerme"},
+          drops={"waerme": ["behandlung"]}),
         Q("sb_nachbehandlung", "Zweite Behandlung gleich mitbeauftragen", "bool",
           affects="variant", default=False, adds={True: ["nachbehandlung"]}),
     ],
     "reinigung.bauendreinigung": [
         Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=150),
         Q("bauphase", "Bauphase", "choice", affects="variant",
-          options=[("grob", "Grobreinigung, noch Rohbau"),
-                   ("endreinigung", "Bauendreinigung vor Übergabe"),
-                   ("feinreinigung", "Feinreinigung, bezugsfertig")],
-          default="endreinigung"),
+          # Service audit: meister-job has two prices, Baugrobreinigung 2-4
+          # and Baufein-/Bauendreinigung 4-9 EUR/m² net. The third answer
+          # asked for +25 to +50 % on the same work.
+          options=[("grob", "Grobreinigung während der Bauzeit"),
+                   ("endreinigung", "Bauendreinigung vor der Übergabe")],
+          default="endreinigung", drops={"grob": ["fein", "glas"]},
+          uplift={"grob": (0.25, 0.45)}),
         Q("estrich_zement", "Zement- oder Mörtelreste auf dem Boden", "bool",
           affects="variant", default=True),
         Q("fenster_mit", "Fenster und Rahmen enthalten", "bool", affects="variant",
-          default=True),
+          default=True, drops={"False": ["glas"]},
+          ignored_if={"bauphase": ["grob"]}),
     ],
     "reinigung.graffiti": [
         Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=11),
@@ -133,6 +159,7 @@ REINIGUNG_FORMS = {
         Q("alter", "Alter", "choice", affects="variant",
           options=[("frisch", "Wenige Tage"), ("alt", "Älter als ein Monat")],
           default="alt"),
+        _hoehe("gf_zugang"),
     ],
     # svc-07: carpet by the m², upholstery by the seat. The single m² job
     # priced a three-seater sofa (3 m²) at 43 EUR against 150-240.
@@ -149,15 +176,10 @@ REINIGUNG_FORMS = {
         Q("anzahl", "Anzahl Sitzplätze", "number", unit="Stk", affects="qty",
           default=4,
           help_de="Ein 3-Sitzer hat drei Sitzplätze; ein Ecksitz über 60 cm zählt als zwei."),
-        # Wave E P14-data-service. hausjournal.net Matratzenreinigung
-        # (14.3.2023): 70-120 EUR je Matratze against 50-80 je Sitzfläche
-        # (Polsterreinigung), i.e. +35 to +55 % a piece.
-        Q("pm_moebelart", "Was wird gereinigt?", "choice", affects="variant",
-          options=[("sitzmoebel", "Sofa, Sessel oder Stühle"),
-                   ("matratze", "Matratzen")],
-          default="sitzmoebel", uplift={"matratze": (0.35, 0.55)},
-          material_uplift={"matratze": (0.35, 0.55)},
-          help_de="Bei Matratzen zählt jede Matratze als ein Stück."),
+        # Service audit: mattresses in the same visit are their own line. A
+        # visit for mattresses alone is `reinigung.matratze`.
+        Q("pm_matratzen", "Matratzen dazu", "number", unit="Stk", affects="variant",
+          default=0),
         Q("flecken", "Flecken", "choice", affects="variant",
           options=[("keine", "Keine besonderen"), ("vereinzelt", "Vereinzelt"),
                    ("stark", "Stark, Tierhaare oder Urin")],
@@ -169,15 +191,16 @@ REINIGUNG_FORMS = {
         Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=850),
         Q("verfahren", "Verfahren", "choice", affects="variant",
           options=[("kehren", "Maschinell kehren"),
-                   ("nass", "Nass reinigen mit Aufsitzmaschine"),
+                   ("nass", "Nass reinigen mit Scheuersaugmaschine"),
                    ("hochdruck", "Hochdruck mit Schmutzwasseraufnahme")],
-          default="kehren"),
+          default="kehren", drops={"nass": ["kehren"], "hochdruck": ["kehren"]},
+          adds={"nass": ["nass"], "hochdruck": ["hochdruck"]}),
         Q("oel", "Ölflecken vorhanden", "bool", affects="variant", default=True),
         Q("belegung", "Stellplätze", "choice", affects="variant",
           options=[("leer", "Frei geräumt"), ("teilweise", "Teilweise belegt"),
                    ("belegt", "Voll belegt, in Etappen")],
           default="teilweise",
-          help_de="Um parkende Autos herum zu arbeiten kostet mehr als die Fläche selbst."),
+          help_de="Ist die Garage voll belegt, wird in Etappen gereinigt. Das braucht weitere Anfahrten."),
     ],
     "reinigung.unterhalt_buero": [
         Q("flaeche", "Bürofläche", "number", unit="m2", affects="qty", default=240),
@@ -193,6 +216,8 @@ REINIGUNG_FORMS = {
           options=[("tagsueber", "Während der Bürozeit"),
                    ("rand", "Früh oder abends"), ("nacht", "Nachts")],
           default="rand"),
+        Q("ub_teekueche", "Teeküche mitreinigen", "bool", affects="variant",
+          default=False, adds={"True": ["teekueche"]}),
     ],
 }
 
@@ -779,6 +804,13 @@ REINIGUNG = [
       operations=[
           Op("reinigung", "Grundreinigung aller Flächen", "m2", (0.06, 0.13),
              material_per_unit=(0.20, 0.50)),
+          # Service audit: asked for at a hand-over. Hours estimated.
+          Op("backofen", "Backofen und Herd innen reinigen", "psch", (0.5, 1.0), optional=True,
+             qty_from="once", material_per_unit=(2, 5), uplift_exempt=True),
+          Op("kuehlschrank", "Kühlschrank innen reinigen", "psch", (0.25, 0.5), optional=True,
+             qty_from="once", material_per_unit=(0.5, 1.5), uplift_exempt=True),
+          Op("balkon", "Balkon oder Loggia reinigen", "psch", (0.4, 0.8), optional=True,
+             qty_from="once", material_per_unit=(0.5, 1.5), uplift_exempt=True),
       ]),
     J(key="reinigung.fenster", messy=False, trade="reinigung", group="Reinigung",
       segment="Gebäudereiniger", label_de="Fensterreinigung", unit="Stk",
@@ -789,9 +821,9 @@ REINIGUNG = [
       # incl. Rahmen; 4-6 Standardfenster/h, i.e. 0.07-0.14 h per Flügel at
       # 1.5 Flügel a window. Sprossen about +30 %. No AT source: the AT band
       # is the review's provisional 3-8 EUR. The Mindestauftrag (40-80 EUR)
-      # needs a per-job minimum the engine does not have; not modelled.
+      # is the trade's minimum per visit (schema.MIN_CALLOUT_NET).
       market_band_at=(3, 8), market_band_de=(2.5, 6), confidence="medium",
-      note_keys=["erreichbarkeit"],
+      note_keys=[],
       operations=[Op("fenster", "Fenster beidseitig reinigen", "Stk", (0.07, 0.14),
                      material_per_unit=(0.20, 0.60)),
                   # Wave E P14-data-service. ganz-wien.at (Reinigungsfirma,
@@ -813,7 +845,10 @@ REINIGUNG = [
       # 60-89 per visit (3 floors weekly). AT: no price; old band, provisional.
       segment="Hausmeisterservice",
       label_de="Treppenhausreinigung (Stiegenhaus, pro Besuch)",
-      unit="Stk", setup_hours=(0.2, 0.4), typical_size=(1, 1),
+      # The German range is for three floors; no page has one for more.
+      band_by_answer={"geschosse": {"bis_6": {"AT": (45, 130), "DE": None},
+                                    "ueber_6": {"AT": (45, 130), "DE": None}}},
+      unit="Stk", setup_hours=(0.2, 0.4), typical_size=(1, 1), no_min_callout=True,
       market_band_at=(45, 130), market_band_de=(44, 89), band_basis="total",
       confidence="medium",
       note_keys=["schluessel_uebergabe", "treppenhaus_monatlich"],
@@ -826,18 +861,21 @@ REINIGUNG = [
       # hausjournal (single visit 150-250). AT: no price; old band.
       market_band_at=(180, 480), market_band_de=(150, 540), band_basis="total",
       confidence="low",
-      note_keys=["nachkontrolle", "raeumung_waehrend"],
+      note_keys=[],
+      note_rules=[{"if": {"sb_nachbehandlung": [False]}, "note": "nachkontrolle"},
+                  {"if": {"sb_nachbehandlung": [True]}, "note": "nachkontrolle_enthalten"}],
+      no_public_price={"schaedling": ["marder"], "sb_methode": ["waerme"]},
       operations=[
           Op("befund", "Befund und Ortung", "Stk", (0.5, 1.2)),
           Op("behandlung", "Behandlung", "Stk", (1.0, 2.5),
              material_per_unit=(45, 140)),
           # Wave E P14-data-service. hausjournal.net Kammerjäger (13.3.2023):
-          # Nachkontrolle 100-150 EUR; as a second visit at the cleaning
-          # rate (DE mid 35), entered ÷ 1.185 for this job's folded
-          # condition share. Hours only, so the pest and extent answers'
-          # material shares stay on the first treatment's line.
-          Op("nachbehandlung", "Zweite Behandlung (Folgetermin)", "Stk", (2.4, 3.6),
-             optional=True, qty_from="once"),
+          # Nachkontrolle 100-150 EUR. Service audit: as hours alone it was
+          # longer than the first visit. Now one to two hours with the drive
+          # and the price of the bait, which is what remains of the page's
+          # figure (estimated split).
+          Op("nachbehandlung", "Zweite Behandlung (Folgetermin)", "Stk", (1.0, 1.8),
+             optional=True, qty_from="once", material_per_unit=(40, 90)),
       ]),
     # svc-14: a cleaner does not take the trades' Bauschutt away and does
     # not mask a building site, so no debris and not `messy`. Hours per the
@@ -846,13 +884,19 @@ REINIGUNG = [
     J(key="reinigung.bauendreinigung", messy=False, trade="reinigung", group="Reinigung",
       segment="Reinigungsdienst", label_de="Bauendreinigung nach Umbau", unit="m2",
       setup_hours=(0.4, 0.8), typical_size=(50, 250),
+      # meister-job.de (2.9.2026): Baugrobreinigung 2-4 EUR/m² net.
+      band_by_answer={"bauphase": {"grob": {"AT": None, "DE": (2, 4)}}},
       market_band_at=(3.5, 9), market_band_de=(3.5, 9),
       confidence="medium",
       note_keys=[],
       operations=[
           Op("grob", "Grobreinigung (Baustaub, Mörtel- und Farbreste)", "m2", (0.03, 0.06)),
-          Op("fein", "Feinreinigung Flächen und Glas", "m2", (0.05, 0.10),
-             material_per_unit=(0.3, 0.7)),
+          # Service audit: the glass is its own line, so "no windows" takes it
+          # off the quote. The split is estimated, the sum is unchanged.
+          Op("fein", "Feinreinigung aller Flächen", "m2", (0.04, 0.08),
+             material_per_unit=(0.25, 0.55)),
+          Op("glas", "Fenster und Rahmen reinigen", "m2", (0.01, 0.02),
+             material_per_unit=(0.05, 0.15)),
       ]),
     J(key="reinigung.graffiti", trade="reinigung", group="Reinigung",
       segment="Reinigungsdienst", label_de="Graffiti entfernen", unit="m2",
@@ -862,7 +906,7 @@ REINIGUNG = [
       confidence="low",
       note_keys=[],
       operations=[
-          Op("entfernung", "Lösemittel und Hochdruck", "m2", (0.25, 0.7),
+          Op("entfernung", "Graffiti entfernen, Verfahren je nach Untergrund", "m2", (0.25, 0.7),
              material_per_unit=(4, 12)),
       ]),
     # svc-07: carpet only. ÖNORM D 2050:2017 Tab. 2 Teppich Sprühextrahieren
@@ -898,23 +942,41 @@ REINIGUNG = [
       confidence="low",
       note_keys=[],
       operations=[
-          Op("spruehex", "Polster sprühextrahieren, je Sitzplatz", "Stk", (0.4, 0.7),
+          # Service audit: a country factor of 2 had doubled the drive as
+          # well (5 to 10 hours for one sofa). The hours are estimates now and
+          # the rest of the page's price per seat is its own line: the
+          # machine, the cleaner and the drive's cost.
+          Op("spruehex", "Polster sprühextrahieren, je Sitzplatz", "Stk", (0.35, 0.60),
              material_per_unit=(0.70, 1.40)),
+          Op("geraet", "Gerät und Reinigungsmittel, je Sitzplatz", "Stk", (0.0, 0.0),
+             kind="material", material_per_unit=(24, 48)),
+          Op("matratze", "Matratze sprühextrahieren", "Stk", (0.4, 0.7),
+             qty_from="pm_matratzen", material_per_unit=(25, 50)),
+          Op("impraegnierung", "Polster imprägnieren, je Sitzplatz", "Stk", (0.10, 0.20),
+             optional=True, material_per_unit=(3, 7)),
       ]),
     J(key="reinigung.tiefgarage", messy=False, trade="reinigung", group="Reinigung",
       segment="Reinigungsdienst", label_de="Tiefgaragen- und Parkflächenreinigung",
-      unit="m2", setup_hours=(0.5, 1), typical_size=(200, 1500),
-      # svc-12: band to trustlocal's 0.80-2.50 EUR/m² (the old top was above
-      # the market's). The model is unchanged: ÖNORM D 2050 Tab. 3/4 gives a
-      # Scheuersaugautomat 641-3,548 m²/h, so the hours here stand in for the
-      # machine, but no source prices the machine, and labour alone at
-      # ÖNORM speed would land far below the market. Kept until one does.
+      unit="m2", setup_hours=(1.0, 2.0), typical_size=(200, 1500),
+      # svc-12: band to trustlocal's 0.80-2.50 EUR/m². Service audit: 0.022 to
+      # 0.05 h/m² made 850 m² a job of 21 to 54 hours. ÖNORM D 2050:2017 Tab.
+      # 3 and 4: 641-2,838 m²/h behind and 2,112-3,548 m²/h on the machine.
+      # The hours are that plus edges, corners and columns by hand (estimated
+      # at 200-400 m²/h). What is left of the page's price is the machine,
+      # its transport and the dirty water: one line, estimated.
       market_band_at=(0.8, 2.5), market_band_de=(0.8, 2.5),
       confidence="low",
       note_keys=[],
       operations=[
-          Op("kehren", "Maschinell kehren und waschen", "m2", (0.022, 0.05),
-             material_per_unit=(0.05, 0.14)),
+          Op("kehren", "Maschinell kehren, Ränder und Stützen von Hand", "m2", (0.003, 0.007)),
+          Op("nass", "Nass reinigen mit Scheuersaugmaschine, Ränder von Hand", "m2",
+             (0.005, 0.010), optional=True),
+          Op("hochdruck", "Mit Hochdruck reinigen und Schmutzwasser aufnehmen", "m2",
+             (0.010, 0.020), optional=True),
+          Op("maschine", "Maschine, Transport und Schmutzwasser", "m2", (0.0, 0.0),
+             kind="material", material_per_unit=(0.60, 1.70)),
+          Op("etappen", "Weitere Anfahrten für Etappen", "psch", (2.0, 4.0), optional=True,
+             qty_from="once"),
       ]),
     J(key="reinigung.unterhalt_buero", messy=False, trade="reinigung", group="Reinigung",
       segment="Reinigungsdienst", label_de="Unterhaltsreinigung Büro (pro Einsatz)",
@@ -928,13 +990,17 @@ REINIGUNG = [
       # 1.50-3.50 / 13 = 0.12-0.27 EUR/m2, widened a little for the setup
       # share on small offices.
       # Setup is the cleaner's arrival and cart, not a craftsman's site setup.
-      unit="m2", setup_hours=(0.15, 0.3), typical_size=(80, 400),
+      unit="m2", setup_hours=(0.15, 0.3), typical_size=(80, 400), no_min_callout=True,
       market_band_at=(0.12, 0.30), market_band_de=(0.12, 0.32),
       confidence="medium",
       note_keys=["unterhalt_monatlich"],
       operations=[
           Op("reinigung", "Böden, Sanitär, Papierkorb", "m2", (0.004, 0.0065),
              material_per_unit=(0.01, 0.03)),
+          # ÖNORM D 2050:2017 Tab. 1: Teeküchen 110 m²/h; the worktop, the
+          # sink and the bins are estimated.
+          Op("teekueche", "Teeküche reinigen", "psch", (0.15, 0.30), optional=True,
+             qty_from="once", material_per_unit=(0.3, 0.8)),
       ]),
 ]
 
@@ -1205,8 +1271,9 @@ GUTACHTER = [
       unit="Stk", setup_hours=(1.0, 1.5), typical_size=(1, 1),
       # meister-job.de Bausachverständiger (02.09.2026, gross): Bauschaden-
       # gutachten einfacher Fall 800-2,500 EUR ≈ 672-2,101 net (DE). The old
-      # bands contain it; AT has no source.
-      market_band_at=(900, 2500), market_band_de=(950, 2600), band_basis="total",
+      # bands were higher at both ends. Service audit: the page's range, gross
+      # ÷ 1.19 (DE) and ÷ 1.20 (AT, no page of its own).
+      market_band_at=(667, 2083), market_band_de=(672, 2101), band_basis="total",
       confidence="low",
       note_keys=["unabhaengigkeit", "laborkosten_extra"],
       guided_form=GF["gutachter.bauschaden"],
@@ -1216,6 +1283,7 @@ GUTACHTER = [
           # meister-job rates the hours are the review's: Ortstermin 2-4 h,
           # Bericht 3-8 h (written at the desk, so uplift-exempt).
           Op("ortstermin", "Ortstermin und Aufnahme", "Stk", (2.0, 4.0)),
-          Op("gutachten", "Auswertung und Gutachten", "Stk", (3.0, 8.0)),
+          # Service audit: more damage is more report as well.
+          Op("gutachten", "Auswertung und Gutachten", "Stk", (3.0, 8.0), answers_apply=True),
       ]),
 ]

@@ -82,6 +82,10 @@ ALL_JOBS = ALL_JOBS + audit_montage.JOBS
 import audit_fliesenboden  # noqa: E402
 audit_fliesenboden.check_keys(pricing.PRICING)
 ALL_JOBS = ALL_JOBS + audit_fliesenboden.JOBS
+# Service audit: Reinigung, KFZ, Fahrrad, Gutachter (audit_service.py).
+import audit_service  # noqa: E402
+audit_service.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_service.JOBS
 # Wave E P07-data-boden-fliesen: new floor jobs (boden_gold.py).
 import boden_gold  # noqa: E402
 ALL_JOBS = ALL_JOBS + boden_gold.NEW_JOBS
@@ -205,6 +209,7 @@ for j in P11_JOBS:
 fenster_gold.apply_existing(ALL_JOBS)
 # Wave E P12-data-dach-bau: the Statiker on `maurer.durchbruch/wand`.
 bau_gold.apply_after_pricing(ALL_JOBS)
+audit_service.apply_after_pricing(ALL_JOBS)
 
 # Wave E P13-data-garten: new garden jobs (`garten_gold.py`), added after
 # the answer prices: they carry their own, and no bare `pricing.PRICING`

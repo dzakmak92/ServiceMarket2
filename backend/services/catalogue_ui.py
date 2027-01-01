@@ -1797,19 +1797,25 @@ SECTION_SUBS.update({
 # the pests get their own groups inside the same zone; the Hausmeister
 # contract sits with the staircase it usually comes with.
 SECTIONS["reinigung"] = [
-    ("innen", "Wohnung, Büro, Innenräume", [
+    ("innen", "Wohnung und Innenräume", [
         "reinigung.grundreinigung", "reinigung.haushalt_regelmaessig",
-        "reinigung.bauendreinigung", "reinigung.unterhalt_buero",
+        "reinigung.ferienwohnung", "reinigung.hartboden_grund",
+        "reinigung.bauendreinigung",
+    ]),
+    ("betrieb", "Büro, Praxis und Gastronomie", [
+        "reinigung.unterhalt_buero", "reinigung.ordination", "reinigung.gastrokueche",
     ]),
     ("textil", "Teppiche und Polster", [
         "reinigung.polster", "reinigung.teppichwaesche", "reinigung.polstermoebel",
+        "reinigung.matratze",
     ]),
     ("schaedlinge", "Schädlinge", [
         "reinigung.schaedlinge", "schaedlinge.wespennest",
     ]),
     ("gebaeude", "Gebäude und Außenflächen", [
-        "reinigung.fenster", "reinigung.hausbetreuung", "hausmeister.pauschale_we",
-        "reinigung.graffiti", "reinigung.tiefgarage",
+        "reinigung.fenster", "reinigung.glasflaechen", "reinigung.hausbetreuung",
+        "hausmeister.pauschale_we", "reinigung.graffiti", "reinigung.tiefgarage",
+        "reinigung.muelltonnen",
     ]),
 ]
 SECTION_LABELS.update({
@@ -1830,10 +1836,127 @@ SECTION_SUBS.update({
         "es": "Plagas en la vivienda, avispas en el edificio"},
 })
 ZONES["reinigung"] = [
-    (ZONES["reinigung"][0][0], ZONES["reinigung"][0][1], ["innen", "textil", "schaedlinge"]),
+    (ZONES["reinigung"][0][0], ZONES["reinigung"][0][1], ["innen", "betrieb", "textil", "schaedlinge"]),
     *ZONES["reinigung"][1:],
 ]
 # ── end Wave E P14-data-service ──
+
+# ── Cleaning, car, bicycle and surveyor audit ──
+# Cars, bicycles and surveyors had one to three templates and a flat list.
+SECTIONS["kfz"] = [
+    ("pruefung", "Prüfung und Fehlersuche", [
+        "kfz.pickerl", "kfz.hu_au", "kfz.fehlersuche", "kfz.gebrauchtwagencheck",
+    ]),
+    ("service", "Service und Verschleiß", [
+        "kfz.service_klein", "kfz.jahresservice", "kfz.bremsen", "kfz.bremsfluessigkeit",
+        "kfz.zahnriemen", "kfz.klimaservice", "kfz.autobatterie",
+    ]),
+    ("raeder", "Räder und Reifen", [
+        "kfz.reifenwechsel", "kfz.raeder_einlagern", "kfz.achsvermessung",
+    ]),
+    ("aussen", "Glas, Lack und Pflege", [
+        "kfz.scheibe", "kfz.smart_repair", "kfz.aufbereitung",
+    ]),
+]
+SECTIONS["fahrrad"] = [
+    ("service", "Inspektion und Diagnose", [
+        "fahrrad.service", "fahrrad.komplettueberholung", "fahrrad.ebike_diagnose",
+    ]),
+    ("reparatur", "Reparatur", [
+        "fahrrad.platten", "fahrrad.bremsen", "fahrrad.antrieb", "fahrrad.schaltung",
+        "fahrrad.laufrad",
+    ]),
+]
+SECTIONS["gutachter"] = [
+    ("schaden", "Schäden und Schadstoffe", [
+        "gutachter.bauschaden", "gutachter.schimmel", "asbest.probe_analyse",
+    ]),
+    ("kauf", "Kauf und Bewertung", [
+        "gutachter.hauskaufberatung", "gutachter.immobilienbewertung",
+    ]),
+    ("bau", "Neubau und Abnahme", [
+        "gutachter.baukontrolle", "gutachter.bauabnahme", "gutachter.blower_door",
+    ]),
+    ("energie", "Energie", [
+        "gutachter.energieausweis", "gutachter.energieberatung_isfp",
+    ]),
+]
+SECTION_LABELS.update({
+    "reinigung.innen": {"en": "Homes and interiors", "tr": "Ev ve iç mekanlar",
+                        "es": "Viviendas e interiores"},
+    "reinigung.betrieb": {"en": "Office, practice and restaurant",
+                          "tr": "Ofis, muayenehane ve restoran",
+                          "es": "Oficina, consulta y hostelería"},
+    "kfz.pruefung": {"en": "Inspection and troubleshooting", "tr": "Muayene ve arıza arama",
+                     "es": "Inspección y averías"},
+    "kfz.service": {"en": "Service and wear parts", "tr": "Bakım ve aşınan parçalar",
+                    "es": "Mantenimiento y desgaste"},
+    "kfz.raeder": {"en": "Wheels and tyres", "tr": "Tekerlek ve lastik",
+                   "es": "Ruedas y neumáticos"},
+    "kfz.aussen": {"en": "Glass, paint and care", "tr": "Cam, boya ve bakım",
+                   "es": "Cristal, pintura y cuidado"},
+    "fahrrad.service": {"en": "Service and diagnosis", "tr": "Bakım ve arıza tespiti",
+                        "es": "Revisión y diagnóstico"},
+    "fahrrad.reparatur": {"en": "Repair", "tr": "Onarım", "es": "Reparación"},
+    "gutachter.schaden": {"en": "Damage and pollutants", "tr": "Hasar ve zararlı maddeler",
+                          "es": "Daños y contaminantes"},
+    "gutachter.kauf": {"en": "Purchase and valuation", "tr": "Satın alma ve değerleme",
+                       "es": "Compra y tasación"},
+    "gutachter.bau": {"en": "New build and acceptance", "tr": "Yeni yapı ve kabul",
+                      "es": "Obra nueva y recepción"},
+    "gutachter.energie": {"en": "Energy", "tr": "Enerji", "es": "Energía"},
+})
+SECTION_SUBS.update({
+    "reinigung.innen": {"de": "Wohnung, Ferienwohnung, Böden, nach dem Umbau",
+                        "en": "Home, holiday flat, floors, after building work",
+                        "tr": "Ev, tatil dairesi, zeminler, tadilat sonrası",
+                        "es": "Vivienda, piso turístico, suelos, tras la obra"},
+    "reinigung.betrieb": {"de": "Laufende Reinigung und Küche",
+                          "en": "Regular cleaning and kitchen",
+                          "tr": "Düzenli temizlik ve mutfak",
+                          "es": "Limpieza regular y cocina"},
+    "kfz.pruefung": {"de": "Plakette, Diagnose, Check vor dem Kauf",
+                     "en": "Sticker, diagnosis, check before buying",
+                     "tr": "Etiket, arıza tespiti, alım öncesi kontrol",
+                     "es": "Distintivo, diagnóstico, revisión antes de comprar"},
+    "kfz.service": {"de": "Öl, Bremsen, Klima, Batterie, Zahnriemen",
+                    "en": "Oil, brakes, air conditioning, battery, timing belt",
+                    "tr": "Yağ, fren, klima, akü, triger kayışı",
+                    "es": "Aceite, frenos, clima, batería, correa"},
+    "kfz.raeder": {"de": "Wechseln, einlagern, vermessen",
+                   "en": "Change, store, align", "tr": "Değişim, depolama, rot ölçümü",
+                   "es": "Cambiar, guardar, alinear"},
+    "kfz.aussen": {"de": "Scheibe, kleine Schäden, Aufbereitung",
+                   "en": "Glass, small damage, detailing",
+                   "tr": "Cam, küçük hasarlar, detaylı temizlik",
+                   "es": "Cristal, daños pequeños, limpieza a fondo"},
+    "fahrrad.service": {"de": "Das ganze Rad, Motor und Akku",
+                        "en": "The whole bicycle, motor and battery",
+                        "tr": "Bisikletin tamamı, motor ve batarya",
+                        "es": "La bicicleta entera, motor y batería"},
+    "fahrrad.reparatur": {"de": "Reifen, Bremse, Kette, Schaltung, Laufrad",
+                          "en": "Tyre, brake, chain, gears, wheel",
+                          "tr": "Lastik, fren, zincir, vites, jant",
+                          "es": "Cubierta, freno, cadena, cambio, rueda"},
+    "gutachter.schaden": {"de": "Bauschaden, Schimmel, Asbestprobe",
+                          "en": "Building damage, mould, asbestos sample",
+                          "tr": "Yapı hasarı, küf, asbest numunesi",
+                          "es": "Daños, moho, muestra de amianto"},
+    "gutachter.kauf": {"de": "Hauskauf, Wert der Immobilie",
+                       "en": "House purchase, property value",
+                       "tr": "Ev alımı, gayrimenkul değeri",
+                       "es": "Compra de casa, valor del inmueble"},
+    "gutachter.bau": {"de": "Kontrolle, Übergabe, Luftdichtheit",
+                      "en": "Checks, handover, airtightness",
+                      "tr": "Kontrol, teslim, hava sızdırmazlık",
+                      "es": "Control, entrega, estanqueidad"},
+    "gutachter.energie": {"de": "Ausweis und Sanierungsfahrplan",
+                          "en": "Certificate and renovation roadmap",
+                          "tr": "Enerji belgesi ve yenileme planı",
+                          "es": "Certificado y plan de reforma"},
+})
+# ── end cleaning, car, bicycle and surveyor audit ──
+
 
 def sections_for(trade: str, job_keys: list[str]) -> list[dict] | None:
     """The section layout for one trade, or None when a flat list is right.
@@ -2386,6 +2509,36 @@ FIELD_HELP_I18N.update({  # Holz audit
 
 # Montage audit. Keyed by the German line: one question key has different help
 # lines in different trades (`wand`), and three keys share the distance line.
+FIELD_HELP_I18N.update({  # Cleaning, car, bicycle and surveyor audit
+    "Länge mal Breite; mehrere Teppiche zusammenzählen.": {
+        "en": "Length times width; add several rugs together.",
+        "tr": "Boy çarpı en; birden fazla halıyı toplayın.",
+        "es": "Largo por ancho; sume varias alfombras."},
+    "Wohnungen und Gewerbeeinheiten im Haus.": {
+        "en": "Flats and commercial units in the building.",
+        "tr": "Binadaki daireler ve ticari birimler.",
+        "es": "Viviendas y locales del edificio."},
+    "Glasfläche in m², zusätzlich zu den Fensterflügeln.": {
+        "en": "Glass area in m², in addition to the window sashes.",
+        "tr": "m² olarak cam alanı, pencere kanatlarına ek.",
+        "es": "Superficie de vidrio en m², además de las hojas de ventana."},
+    "Vor Ort fehlen Hebebühne und Werkzeugwand, und die Fahrt kommt dazu.": {
+        "en": "On site there is no lift or tool wall, and the travel is added.",
+        "tr": "Yerinde lift ve takım duvarı yoktur, yol da eklenir.",
+        "es": "En el lugar no hay elevador ni panel de herramientas, y se suma el desplazamiento."},
+    "Steht auf dem Aufkleber im Motorraum.": {
+        "en": "It is on the label in the engine bay.",
+        "tr": "Motor bölmesindeki etikette yazar.",
+        "es": "Está en la etiqueta del compartimento del motor."},
+    "Nur wenn das Auslesen allein nicht reicht, zum Beispiel 1 Stunde.": {
+        "en": "Only if reading the fault memory is not enough, for example 1 hour.",
+        "tr": "Yalnız hata kodlarını okumak yetmezse, örneğin 1 saat.",
+        "es": "Solo si no basta con leer la memoria de fallos, por ejemplo 1 hora."},
+    "Ist die Garage voll belegt, wird in Etappen gereinigt. Das braucht weitere Anfahrten.": {
+        "en": "If the garage is full, it is cleaned in stages. That needs further trips.",
+        "tr": "Garaj doluysa etap etap temizlenir. Bu, ek gidişler gerektirir.",
+        "es": "Si el garaje está lleno, se limpia por etapas. Eso exige más viajes."},
+})
 FIELD_HELP_I18N.update({  # Fliesen/Boden audit
     "An einer Fliesenkante ablesbar: dünner Kleber oder mehrere Zentimeter Mörtel.": {
         "en": "You can see it at a tile edge: thin adhesive or several centimetres of mortar.",

@@ -273,8 +273,9 @@ TRADE_AXES: dict[str, tuple[str, str]] = {
     # The scaffolder builds the access; asking how the work surface is
     # reached ("Nur über Gerüst erreichbar") is the question with no answer.
     "geruest":    ("umfeld", "none"),
-    "kfz":        ("fahrzeug", "werkstatt"),
-    "fahrrad":    ("fahrzeug", "werkstatt"),
+    # Service audit: the place is the job's own question, with the drive.
+    "kfz":        ("fahrzeug", "none"),
+    "fahrrad":    ("fahrzeug", "none"),
     "polster":    ("moebel", "werkstatt"),
     # A chimney sweep's tariff knows neither (geb-07): no building condition
     # and no access surcharge.
@@ -352,8 +353,10 @@ JOB_AXES: dict[str, tuple[str, str]] = {
 
     # ── Reinigung: three of the nine are not a dwelling ──
     "reinigung.tiefgarage":        ("verschmutzung", "grundstueck"),
-    "reinigung.graffiti":          ("verschmutzung", "hoehe"),
-    "reinigung.fenster":           ("verschmutzung", "hoehe"),
+    # Both ask it themselves (`fe_zugang`, `gf_zugang`): the note about what is
+    # reachable follows the answer.
+    "reinigung.graffiti":          ("verschmutzung", "none"),
+    "reinigung.fenster":           ("verschmutzung", "none"),
 
     # ── Montage: mounted on the facade, worked from a ladder ──
     "montage.markise":             ("umfeld", "hoehe"),
@@ -492,6 +495,10 @@ FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_fliesenboden.AXES)
 import audit_montage as _audit_montage  # noqa: E402
 JOB_AXES.update(_audit_montage.AXES)
 FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_montage.AXES)
+# Service audit: Reinigung, KFZ, Fahrrad, Gutachter.
+import audit_service as _audit_service  # noqa: E402
+JOB_AXES.update(_audit_service.AXES)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_service.AXES)
 # `fenster_gold.AXES` holds the same for the jobs that are added later.
 JOB_AXES["fenster.rolladen"] = ("umfeld", "hoehe")
 JOB_AXES.update({k: ("gebaeude", "none") for k in ("haustuer.tausch", "garagentor.tausch")})

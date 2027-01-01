@@ -517,6 +517,14 @@ class JobType:
     # note; above that it keeps the standard rate and says why. Empty means
     # the business's own standard treatment.
     vat_de: str = ""
+    # The same for Austria. "bike_repair": § 10 Abs. 2 Z 10 UStG, 10 % on the
+    # repair of bicycles (E-bikes included) while the material stays under half
+    # of the price (BMF FAQ, 1.1.2026). The estimator checks the share.
+    vat_at: str = ""
+    # Service audit: answers whose price stands only after a visit, {question:
+    # [answers]}. The firm sees what the visit costs, the website form shows
+    # no price for them.
+    no_public_price: dict = field(default_factory=dict)
     # Which `hourly_rates` row prices this job, when it is not the trade's.
     # A Glaser is not a window fitter and a gardener mowing a lawn is not a
     # GaLaBau crew laying paving, but both sit in one trade on the picker.
@@ -802,11 +810,18 @@ MIN_CALLOUT_NET = {
     "AT": {"elektrik": (150, 170), "sanitaer": (138, 140), "garten_pflege": (50, 50),
            "rauchfangkehrer": (66.48, 66.48),
            # Wave E P03
-           "montage": (85, 95)},
+           "montage": (85, 95),
+           # Service audit: ganz-wien.at prints 60 EUR as the least a visit
+           # costs (two hours in an office, VAT not stated, so 50 net at the
+           # low end). One page: low confidence.
+           "reinigung": (50, 60)},
     "DE": {"elektrik": (67.23, 100.84), "sanitaer": (58.82, 84.03),
            "maler": (126.05, 168.07), "geruest": (1200, 1200),
            # Wave E P03
-           "montage": (80, 95)},
+           "montage": (80, 95),
+           # Service audit: meister-job Fensterreinigung (2.9.2026),
+           # Mindestauftragswert 40-80 EUR, VAT not stated (low end ÷ 1.19).
+           "reinigung": (33.61, 80)},
 }
 
 # EUR per tonne, by material. Bauschutt is the reference; the others differ by

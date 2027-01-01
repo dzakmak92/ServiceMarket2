@@ -1,5 +1,5 @@
 from schema import JobType as J, Operation as Op
-from gebaeude_forms import GEBAEUDE_FORMS as GF
+from gebaeude_forms import ANFAHRT_KFZ, ANFAHRT_RAD, GEBAEUDE_FORMS as GF
 
 # ══ Fahrzeuge (2,839 — the largest group in the directory) ════════════
 #
@@ -31,6 +31,7 @@ FAHRZEUGE = [
           Op("arbeit", "Ölwechsel, Filter, Sichtprüfung", "Stk", (0.3, 0.6)),
           Op("material", "Öl und Filter", "Stk", (0.0, 0.0), kind="material",
              material_per_unit=(55, 150)),
+          ANFAHRT_KFZ,
       ]),
     # geb-15: "Reifenwechsel (4 Räder, mit Wuchten)" named one service and
     # priced another. The default is the Räderwechsel (complete wheels
@@ -43,9 +44,10 @@ FAHRZEUGE = [
       setup_label_de="Fahrzeugannahme und Dokumentation",
       market_band_at=(50, 120), market_band_de=(55, 130), band_basis="total",
       confidence="medium",
-      note_keys=["rdks_sensoren"],
+      note_keys=[],
       guided_form=GF["kfz.reifenwechsel"],
-      operations=[Op("wechsel", "Räder umstecken und Luftdruck prüfen", "Stk", (0.3, 0.5))]),
+      operations=[Op("wechsel", "Räder umstecken und Luftdruck prüfen", "Stk", (0.3, 0.5)),
+                  ANFAHRT_KFZ]),
     # geb-16: the "großer Service" at 1.2-2.5 h came to ≈176 EUR gross
     # against a German standard inspection of 82.35 EUR on average. Canyon
     # survey via stuttgarter-zeitung.de "Preisvergleich: So viel kostet die
@@ -53,19 +55,26 @@ FAHRZEUGE = [
     # March/April 2026): standard inspection Ø 82.35 EUR, from
     # 49.30 (Oldenburg) to 114.30 (Ingolstadt), without parts, consumer i.e.
     # gross prices. Net 41.43-96.05 for the labour; plus the 10-30 EUR of
-    # Kleinteile the inspection line carries, the DE band is 51-126. AT has
-    # no source; the DE band is used and the job stays "low".
+    # Kleinteile the inspection line carries, the DE band is 51-126.
+    # Service audit, AT: Decathlon's small service 69.99 and a Trek shop's 84.99
+    # EUR; a bicycle repair is taxed at 10 % (§ 10 Abs. 2 Z 10 UStG), so
+    # 63.63 net; the second page does not state the VAT and stands as it is.
     J(key="fahrrad.service", messy=False, trade="fahrrad", group="Fahrzeuge",
       segment="Fahrradwerkstatt", label_de="Fahrrad-Inspektion", unit="Stk",
       setup_label_de="Fahrradannahme und Probefahrt",
       setup_hours=(0.1, 0.2), typical_size=(1, 1),
-      market_band_at=(51, 126), market_band_de=(51, 126), band_basis="total",
-      confidence="low",
+      market_band_at=(63.63, 84.99), market_band_de=(51, 126), band_basis="total",
+      confidence="low", vat_at="bike_repair",
+      band_by_answer={"fr_umfang": {"gross": {"AT": (127.26, 169.99), "DE": None}}},
       note_keys=["verschleissteile_extra"],
       guided_form=GF["fahrrad.service"],
       operations=[
           Op("service", "Inspektion: Schaltung, Bremsen und Lager einstellen", "Stk", (0.5, 0.9)),
           Op("kleinteile", "Kleinteile und Schmiermittel", "Stk", (0.0, 0.0),
              kind="material", material_per_unit=(10, 30)),
+          # bike-magazin (31.10.2025): a service rarely takes more than two hours.
+          Op("gross", "Große Inspektion: Lager und Naben zerlegen, reinigen und fetten", "Stk",
+             (1.6, 2.1), optional=True),
+          ANFAHRT_RAD,
       ]),
 ]

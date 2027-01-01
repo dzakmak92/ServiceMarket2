@@ -105,10 +105,16 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     import audit_montage
     # Fliesen/Boden audit: twelve more (test_catalogue_audit_fliesenboden.py).
     import audit_fliesenboden
+    # Service audit: 35 more (test_catalogue_audit_service.py).
+    import audit_service
     new = garten | {j.key for j in (audit_sanitaer.JOBS + audit_heizung.JOBS
                                     + audit_dach.JOBS + audit_bau.JOBS + audit_holz.JOBS
-                                    + audit_montage.JOBS + audit_fliesenboden.JOBS)} | {
+                                    + audit_montage.JOBS + audit_fliesenboden.JOBS
+                                    + audit_service.JOBS)} | {
         "umzug.entruempelung",
+        # They ask for the place or the height with a question of their own.
+        "kfz.service_klein", "kfz.reifenwechsel", "fahrrad.service",
+        "reinigung.fenster", "reinigung.graffiti",
         "haustuer.tausch", "garagentor.tausch", "garagentor.service",
         "solar.pv_reinigung", "dach.rinne_reinigen", "dach.wartung"}
     no_cond, no_acc = set(NO_COND) - new, set(NO_ACC) - new

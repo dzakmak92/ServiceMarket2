@@ -2165,9 +2165,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Werktags': {
         "en": 'Weekdays', "tr": 'Hafta içi',
         "es": 'Días laborables'},
-    'Wespen oder Hornissen': {
-        "en": 'Wasps or hornets', "tr": 'Arı veya eşek arısı',
-        "es": 'Avispas o avispones'},
     'Wiederkehrend': {
         "en": 'Recurring', "tr": 'Tekrarlayan',
         "es": 'Recurrente'},
@@ -2330,9 +2327,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Nachts': {
         "en": 'At night', "tr": 'Geceleyin',
         "es": 'De noche'},
-    'Nass reinigen mit Aufsitzmaschine': {
-        "en": 'Wet clean with ride-on machine', "tr": 'Binicili makineyle ıslak temizlik',
-        "es": 'Fregado con máquina conductor sentado'},
     'Naturstein': {
         "en": 'Natural stone', "tr": 'Doğal taş',
         "es": 'Piedra natural'},
@@ -2672,9 +2666,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Graffiti': {
         "en": 'Graffiti', "tr": 'Grafiti',
         "es": 'Grafitis'},
-    'Grobreinigung, noch Rohbau': {
-        "en": 'Rough clean, still shell', "tr": 'Kaba temizlik, henüz kaba yapı',
-        "es": 'Limpieza gruesa, aún en bruto'},
     'Großflächiges Glaselement': {
         "en": 'Large glazed unit', "tr": 'Büyük cam eleman',
         "es": 'Gran paño acristalado'},
@@ -3020,9 +3011,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'Bangkirai': {
         "en": 'Bangkirai', "tr": 'Bangkirai',
         "es": 'Bangkirai'},
-    'Bauendreinigung vor Übergabe': {
-        "en": "Builders' clean before handover", "tr": 'Teslim öncesi inşaat temizliği',
-        "es": 'Limpieza final antes de la entrega'},
     'Baustellenfläche, verdichtet': {
         "en": 'Compacted site ground', "tr": 'Sıkışmış şantiye zemini',
         "es": 'Terreno de obra compactado'},
@@ -3236,9 +3224,6 @@ OPTIONS: dict[str, dict[str, str]] = {
     'FI fällt': {
         "en": 'RCD trips', "tr": 'Kaçak akım rölesi atıyor',
         "es": 'Salta el diferencial'},
-    'Feinreinigung, bezugsfertig': {
-        "en": 'Fine clean, ready to occupy', "tr": 'İnce temizlik, taşınmaya hazır',
-        "es": 'Limpieza fina, listo para entrar'},
     'Fertigsockel': {
         "en": 'Ready-made skirting', "tr": 'Hazır süpürgelik',
         "es": 'Rodapié prefabricado'},
@@ -3918,12 +3903,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Leitungen verlegen': {
         "en": 'Run the cables', "tr": 'Hatları çekme',
         "es": 'Tender las líneas'},
-    'Lösemittel und Hochdruck': {
-        "en": 'Solvent and high pressure', "tr": 'Çözücü ve yüksek basınç',
-        "es": 'Disolvente y alta presión'},
-    'Maschinell kehren und waschen': {
-        "en": 'Machine sweep and wash', "tr": 'Makineyle süpürme ve yıkama',
-        "es": 'Barrido y fregado mecánico'},
     'Mauerwerk herstellen': {
         "en": 'Build the masonry', "tr": 'Duvar örme',
         "es": 'Ejecutar la fábrica'},
@@ -4404,9 +4383,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Fein- und Zwischenschliff': {
         "en": 'Fine and intermediate sanding', "tr": 'İnce ve ara zımpara',
         "es": 'Lijado fino e intermedio'},
-    'Feinreinigung Flächen und Glas': {
-        "en": 'Fine clean, surfaces and glass', "tr": 'Yüzey ve cam ince temizliği',
-        "es": 'Limpieza fina de superficies y cristales'},
     'Feinspachtelung vollflächig': {
         "en": 'Full-surface fine filling', "tr": 'Tam yüzey ince macun',
         "es": 'Enlucido fino a toda superficie'},
@@ -11900,10 +11876,6 @@ _P12_ROWS: dict[str, dict[str, tuple[str, str, str]]] = {
             'Lay walkable decking (flooring boards)',
             'Üzerinde yürünebilir kaplama (döşeme levhası) serme',
             'Colocar suelo transitable (tableros)'),
-        'Begehung, Materialprobe entnehmen und Befund': (
-            'Site visit, take material sample and findings',
-            'Yerinde inceleme, malzeme numunesi alma ve bulgu',
-            'Visita, toma de muestra de material y dictamen'),
         'Belag emissionsarm entfernen, Untergrund reinigen': (
             'Remove covering with low emissions, clean the substrate',
             'Kaplamayı düşük emisyonla sökme, zemini temizleme',
@@ -12266,10 +12238,6 @@ _P12_ROWS: dict[str, dict[str, tuple[str, str, str]]] = {
             'The individual renovation roadmap is a German funding instrument. In Austria please ask the federal and state funding bodies; the application is not included in the quote.',
             "Bireysel yenileme yol haritası bir Alman teşvik aracıdır. Avusturya'da lütfen federal ve eyalet teşvik kurumlarına danışın; başvuru teklife dahil değildir.",
             'La hoja de ruta individual de rehabilitación es un instrumento de ayudas alemán. En Austria consulte a los organismos de ayudas federales y regionales; la solicitud no está incluida en la oferta.'),
-        'Die Energieberatung für Wohngebäude mit Sanierungsfahrplan wird vom Bund bezuschusst; Höhe und Bedingungen bitte vor Auftrag prüfen (Stand: 42watt.de, 22.12.2026). Die Antragstellung ist nicht im Angebot enthalten.': (
-            'Energy consultation for residential buildings with a renovation roadmap is subsidised by the federal government; please check the amount and conditions before ordering (as of: 42watt.de, 22.12.2026). The application is not included in the quote.',
-            'Yenileme yol haritalı konut enerji danışmanlığı federal hükümetçe desteklenir; tutar ve koşulları sipariş öncesi kontrol edin (Durum: 42watt.de, 22.12.2026). Başvuru teklife dahil değildir.',
-            'La asesoría energética para viviendas con hoja de ruta de rehabilitación está subvencionada por el Estado federal; compruebe importe y condiciones antes del encargo (a fecha: 42watt.de, 22.12.2026). La solicitud no está incluida en la oferta.'),
         'Die Laboranalyse wird je Probe zum Laborpreis gesondert verrechnet; sie ist nicht im Angebot enthalten.': (
             "The laboratory analysis is charged separately per sample at the laboratory's price; it is not included in the quote.",
             'Laboratuvar analizi numune başına laboratuvar fiyatıyla ayrıca faturalanır; teklife dahil değildir.',
@@ -13620,10 +13588,6 @@ _SERVICE_WAVE_E_P14: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Concert grand',
             "tr": 'Konser kuyruklu piyanosu',
             "es": 'Piano de cola de concierto'},
-        'Köder, Gel oder Spritzmittel': {
-            "en": 'Bait, gel or spray',
-            "tr": 'Yem, jel veya sprey',
-            "es": 'Cebo, gel o pulverizado'},
         'Linoleum': {
             "en": 'Linoleum',
             "tr": 'Linolyum',
@@ -13636,10 +13600,6 @@ _SERVICE_WAVE_E_P14: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Machine washable (short pile, synthetic, wool)',
             "tr": 'Makinede yıkanabilir (kısa tüylü, sentetik, yün)',
             "es": 'Lavable a máquina (pelo corto, sintética, lana)'},
-        'Matratzen': {
-            "en": 'Mattresses',
-            "tr": 'Yataklar',
-            "es": 'Colchones'},
         'Mit Kleintransporter': {
             "en": 'With a small van',
             "tr": 'Küçük kamyonetle',
@@ -13660,10 +13620,6 @@ _SERVICE_WAVE_E_P14: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Silk or viscose',
             "tr": 'İpek veya viskon',
             "es": 'Seda o viscosa'},
-        'Sofa, Sessel oder Stühle': {
-            "en": 'Sofa, armchairs or chairs',
-            "tr": 'Kanepe, koltuk veya sandalye',
-            "es": 'Sofá, sillones o sillas'},
         'Stutzflügel': {
             "en": 'Baby grand',
             "tr": 'Kısa kuyruklu piyano',
@@ -13828,10 +13784,6 @@ _SERVICE_WAVE_E_P14: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Garden care and winter service are quoted as services of their own.',
             "tr": 'Bahçe bakımı ve kış hizmeti ayrı hizmetler olarak teklif edilir.',
             "es": 'La jardinería y el servicio invernal se presupuestan como servicios propios.'},
-        'Gerüst oder Hubsteiger werden nach Besichtigung gesondert angeboten.': {
-            "en": 'Scaffolding or a lift platform is quoted separately after a site visit.',
-            "tr": 'İskele veya platform yerinde incelemeden sonra ayrıca teklif edilir.',
-            "es": 'El andamio o la plataforma elevadora se presupuestan aparte tras una visita.'},
         'Halten Sie bis zum Termin Abstand zum Nest und lassen Sie Fenster in der Nähe geschlossen.': {
             "en": 'Until the appointment, keep away from the nest and keep nearby windows closed.',
             "tr": 'Randevuya kadar yuvadan uzak durun ve yakındaki pencereleri kapalı tutun.',
@@ -30370,6 +30322,2847 @@ for _name, _rows in _AUDIT_FLIESENBODEN.items():
     assert not set(_rows) & set(_table), "Fliesen/Boden audit row duplicates an existing row"
     _table.update(_rows)
 # ── end Fliesen/Boden audit ──
+
+
+# --- Cleaning, car, bicycle and surveyor audit: German text -> (en, tr, es) ------------
+_AUDIT_SERVICE: dict[str, dict[str, tuple[str, str, str]]] = {
+    "JOB_TITLES": {
+        "Achsvermessung": (
+            "Wheel alignment check",
+            "Rot ölçümü",
+            "Comprobación de la alineación",
+        ),
+        "Auto aufbereiten": (
+            "Car detailing",
+            "Araç detaylı temizlik",
+            "Limpieza a fondo del coche",
+        ),
+        "Autobatterie tauschen": (
+            "Replace car battery",
+            "Araba aküsü değişimi",
+            "Cambiar la batería del coche",
+        ),
+        "Bauabnahme oder Wohnungsübergabe begleiten": (
+            "Attend building acceptance or flat handover",
+            "Yapı kabulünde veya daire tesliminde eşlik",
+            "Acompañar la recepción de la obra o la entrega del piso",
+        ),
+        "Baubegleitende Kontrolle (je Termin)": (
+            "Construction check (per visit)",
+            "İnşaat kontrolü (her ziyaret)",
+            "Control de obra (por visita)",
+        ),
+        "Blower-Door-Test (Luftdichtheit messen)": (
+            "Blower door test (measure airtightness)",
+            "Blower door testi (hava sızdırmazlık ölçümü)",
+            "Prueba blower door (medir la estanqueidad al aire)",
+        ),
+        "Bremsen erneuern (je Achse)": (
+            "Renew brakes (per axle)",
+            "Fren yenileme (aks başına)",
+            "Renovar frenos (por eje)",
+        ),
+        "Bremsflüssigkeit wechseln": (
+            "Change brake fluid",
+            "Fren hidroliği değişimi",
+            "Cambiar el líquido de frenos",
+        ),
+        "Dellen und Kratzer ausbessern (Smart Repair)": (
+            "Repair dents and scratches (smart repair)",
+            "Göçük ve çizik onarımı (smart repair)",
+            "Reparar abolladuras y arañazos (smart repair)",
+        ),
+        "E-Bike-Diagnose (Motor, Akku und Software)": (
+            "E-bike diagnosis (motor, battery and software)",
+            "E-bisiklet arıza tespiti (motor, batarya ve yazılım)",
+            "Diagnóstico de e-bike (motor, batería y software)",
+        ),
+        "Energieausweis erstellen": (
+            "Issue an energy certificate",
+            "Enerji kimlik belgesi hazırlama",
+            "Emitir certificado energético",
+        ),
+        "Fahrrad komplett überholen": (
+            "Overhaul a bicycle completely",
+            "Bisikletin komple bakımı",
+            "Revisión completa de la bicicleta",
+        ),
+        "Fahrradbremse einstellen oder reparieren": (
+            "Adjust or repair bicycle brake",
+            "Bisiklet freni ayarı veya onarımı",
+            "Ajustar o reparar el freno de la bicicleta",
+        ),
+        "Fahrradkette, Kassette oder Kettenblatt tauschen": (
+            "Replace bicycle chain, cassette or chainring",
+            "Bisiklet zinciri, kaset veya aynakol dişlisi değişimi",
+            "Cambiar cadena, casete o plato de la bicicleta",
+        ),
+        "Fahrradschaltung einstellen oder reparieren": (
+            "Adjust or repair bicycle gears",
+            "Bisiklet vitesi ayarı veya onarımı",
+            "Ajustar o reparar el cambio de la bicicleta",
+        ),
+        "Fehlersuche und Fehlerspeicher auslesen": (
+            "Troubleshooting and reading the fault memory",
+            "Arıza arama ve hata kodlarını okuma",
+            "Buscar averías y leer la memoria de fallos",
+        ),
+        "Ferienwohnung reinigen (je Gästewechsel)": (
+            "Clean holiday flat (per guest change)",
+            "Tatil dairesi temizliği (her misafir değişiminde)",
+            "Limpiar apartamento turístico (por cambio de huéspedes)",
+        ),
+        "Gastroküche grundreinigen": (
+            "Deep clean a commercial kitchen",
+            "Restoran mutfağı dip temizliği",
+            "Limpieza a fondo de cocina profesional",
+        ),
+        "Gebrauchtwagen vor dem Kauf prüfen": (
+            "Check a used car before buying",
+            "Satın almadan önce ikinci el araç kontrolü",
+            "Revisar un coche usado antes de comprarlo",
+        ),
+        "HU und AU vorbereiten und vorführen": (
+            "Prepare and present the car for the German inspection (HU and AU)",
+            "HU ve AU muayenesine hazırlık ve sunum",
+            "Preparar y presentar el coche a la inspección HU y AU",
+        ),
+        "Hauskauf-Beratung mit Besichtigung": (
+            "House purchase advice with viewing",
+            "Yerinde inceleme ile ev alım danışmanlığı",
+            "Asesoramiento para comprar casa con visita",
+        ),
+        "Immobilie bewerten": (
+            "Value a property",
+            "Gayrimenkul değerleme",
+            "Tasar un inmueble",
+        ),
+        "Inspektion nach Herstellerplan": (
+            "Service to the manufacturer's plan",
+            "Üretici planına göre bakım",
+            "Revisión según el plan del fabricante",
+        ),
+        "Jahresservice nach Herstellerplan": (
+            "Yearly service to the manufacturer's plan",
+            "Üretici planına göre yıllık bakım",
+            "Revisión anual según el plan del fabricante",
+        ),
+        "Klimaservice (Anlage prüfen und befüllen)": (
+            "Air conditioning service (check and refill)",
+            "Klima bakımı (kontrol ve dolum)",
+            "Servicio de climatización (revisar y cargar)",
+        ),
+        "Laufrad zentrieren, reparieren oder tauschen": (
+            "True, repair or replace a wheel",
+            "Jant akort, onarım veya değişim",
+            "Centrar, reparar o cambiar una rueda",
+        ),
+        "Matratzenreinigung (je Matratze)": (
+            "Mattress cleaning (per mattress)",
+            "Yatak temizliği (yatak başına)",
+            "Limpieza de colchones (por colchón)",
+        ),
+        "Mülltonnen reinigen": (
+            "Clean waste bins",
+            "Çöp kovası temizliği",
+            "Limpiar cubos de basura",
+        ),
+        "Ordinations- und Praxisreinigung (pro Einsatz)": (
+            "Medical practice cleaning (per visit)",
+            "Muayenehane temizliği (her ziyaret)",
+            "Limpieza de consultas médicas (por visita)",
+        ),
+        "Ordinationsreinigung (pro Einsatz)": (
+            "Doctor's surgery cleaning (per visit)",
+            "Doktor muayenehanesi temizliği (her ziyaret)",
+            "Limpieza de consultorio (por visita)",
+        ),
+        "Pickerl-Überprüfung (§ 57a)": (
+            "Austrian vehicle inspection, Pickerl (§ 57a)",
+            "Avusturya araç muayenesi, Pickerl (§ 57a)",
+            "Inspección de vehículos austriaca, Pickerl (§ 57a)",
+        ),
+        "Praxisreinigung (pro Einsatz)": (
+            "Practice cleaning (per visit)",
+            "Muayenehane temizliği (ziyaret başına)",
+            "Limpieza de consulta (por visita)",
+        ),
+        "Reifenpanne: Schlauch oder Mantel tauschen": (
+            "Flat tyre: replace tube or tyre",
+            "Patlak lastik: iç veya dış lastik değişimi",
+            "Pinchazo: cambiar cámara o cubierta",
+        ),
+        "Räder einlagern (je Satz und Saison)": (
+            "Store wheels (per set and season)",
+            "Tekerlek depolama (takım ve sezon başına)",
+            "Guardar ruedas (por juego y temporada)",
+        ),
+        "Schimmel oder Feuchtigkeit begutachten": (
+            "Inspect mould or damp",
+            "Küf veya nem incelemesi",
+            "Peritar moho o humedad",
+        ),
+        "Steinschlag reparieren oder Scheibe tauschen": (
+            "Repair a stone chip or replace the glass",
+            "Taş izi onarımı veya cam değişimi",
+            "Reparar un impacto o cambiar el cristal",
+        ),
+        "Wintergarten, Glasdach oder Schaufenster reinigen": (
+            "Clean a conservatory, glass roof or shop window",
+            "Kış bahçesi, cam çatı veya vitrin temizliği",
+            "Limpiar jardín de invierno, techo de vidrio o escaparate",
+        ),
+        "Zahnriemen wechseln": (
+            "Change timing belt",
+            "Triger kayışı değişimi",
+            "Cambiar la correa de distribución",
+        ),
+    },
+    "QUESTIONS": {
+        "Akku mit Kapazitätsmessung prüfen": (
+            "Test the battery's capacity",
+            "Batarya kapasitesini ölç",
+            "Medir la capacidad de la batería",
+        ),
+        "Anlage desinfizieren": (
+            "Disinfect the system",
+            "Klimayı dezenfekte et",
+            "Desinfectar el sistema",
+        ),
+        "Anzahl Achsen": (
+            "Number of axles",
+            "Aks sayısı",
+            "Número de ejes",
+        ),
+        "Anzahl Bremsen": (
+            "Number of brakes",
+            "Fren sayısı",
+            "Número de frenos",
+        ),
+        "Anzahl Laufräder": (
+            "Number of wheels to work on",
+            "Jant sayısı",
+            "Número de ruedas a tratar",
+        ),
+        "Anzahl Matratzen": (
+            "Number of mattresses",
+            "Yatak sayısı",
+            "Número de colchones",
+        ),
+        "Anzahl Radsätze": (
+            "Number of wheel sets",
+            "Tekerlek takımı sayısı",
+            "Número de juegos de ruedas",
+        ),
+        "Anzahl Räder": (
+            "Number of wheels",
+            "Tekerlek sayısı",
+            "Número de ruedas",
+        ),
+        "Anzahl Schäden": (
+            "Number of damaged spots",
+            "Hasar sayısı",
+            "Número de daños",
+        ),
+        "Anzahl Termine": (
+            "Number of visits",
+            "Ziyaret sayısı",
+            "Número de visitas",
+        ),
+        "Art der Schaltung": (
+            "Type of gears",
+            "Vites tipi",
+            "Tipo de cambio",
+        ),
+        "Art des Ausweises": (
+            "Type of certificate",
+            "Belge türü",
+            "Tipo de certificado",
+        ),
+        "Assistenzsysteme neu einstellen": (
+            "Recalibrate the driver assistance systems",
+            "Sürüş destek sistemlerini yeniden ayarla",
+            "Recalibrar los sistemas de asistencia",
+        ),
+        "Backofen und Herd innen reinigen": (
+            "Clean the oven and hob inside",
+            "Fırın ve ocağın içini temizle",
+            "Limpiar el horno y la cocina por dentro",
+        ),
+        "Balkon oder Loggia reinigen": (
+            "Clean the balcony or loggia",
+            "Balkonu veya locayı temizle",
+            "Limpiar el balcón o la galería",
+        ),
+        "Batterie im Kofferraum oder unter dem Sitz": (
+            "Battery in the boot or under the seat",
+            "Akü bagajda veya koltuk altında",
+            "Batería en el maletero o bajo el asiento",
+        ),
+        "Baupläne und Vertrag vorab prüfen": (
+            "Check plans and contract beforehand",
+            "Planları ve sözleşmeyi önceden incele",
+            "Revisar antes planos y contrato",
+        ),
+        "Behandlungsräume": (
+            "Treatment rooms",
+            "Muayene odaları",
+            "Salas de tratamiento",
+        ),
+        "Beim Verkäufer vor Ort": (
+            "At the seller's place",
+            "Satıcının yerinde",
+            "En el lugar del vendedor",
+        ),
+        "Betten frisch beziehen": (
+            "Make beds with fresh linen",
+            "Yatakları temiz çarşafla hazırla",
+            "Vestir camas con ropa limpia",
+        ),
+        "Bettwäsche und Handtücher waschen": (
+            "Wash bed linen and towels",
+            "Nevresim ve havluları yıka",
+            "Lavar ropa de cama y toallas",
+        ),
+        "Blech aus Aluminium oder schwer zugänglich": (
+            "Aluminium panel or hard to reach",
+            "Alüminyum sac veya zor ulaşılan yer",
+            "Chapa de aluminio o difícil acceso",
+        ),
+        "Bremsen gleich mitprüfen": (
+            "Check the brakes as well",
+            "Frenleri de kontrol et",
+            "Revisar también los frenos",
+        ),
+        "Bremsflüssigkeit gleich wechseln": (
+            "Change the brake fluid as well",
+            "Fren hidroliğini de değiştir",
+            "Cambiar también el líquido de frenos",
+        ),
+        "Bremsscheibe tauschen": (
+            "Replace the brake disc",
+            "Fren diskini değiştir",
+            "Cambiar el disco de freno",
+        ),
+        "Container mit 660 bis 1.100 Litern": (
+            "Containers of 660 to 1,100 litres",
+            "660 ila 1.100 litrelik konteynerler",
+            "Contenedores de 660 a 1.100 litros",
+        ),
+        "Dichtringe an den Wellen tauschen": (
+            "Replace the shaft seals",
+            "Mil keçelerini değiştir",
+            "Cambiar los retenes de los ejes",
+        ),
+        "E-Bike mit Motor und Akku": (
+            "E-bike with motor and battery",
+            "Motorlu ve bataryalı e-bisiklet",
+            "E-bike con motor y batería",
+        ),
+        "Einstellschrauben verrostet": (
+            "Adjustment bolts rusted",
+            "Ayar cıvataları paslı",
+            "Tornillos de ajuste oxidados",
+        ),
+        "Eintrag ins digitale Serviceheft": (
+            "Entry in the digital service book",
+            "Dijital servis defterine kayıt",
+            "Anotación en el libro de mantenimiento digital",
+        ),
+        "Elektrische Parkbremse": (
+            "Electric parking brake",
+            "Elektrikli park freni",
+            "Freno de estacionamiento eléctrico",
+        ),
+        "Federgabel warten": (
+            "Service the suspension fork",
+            "Süspansiyonlu maşa bakımı",
+            "Mantenimiento de la horquilla de suspensión",
+        ),
+        "Fehlerspeicher auslesen": (
+            "Read the fault memory",
+            "Hata kodlarını oku",
+            "Leer la memoria de fallos",
+        ),
+        "Feuchtigkeit messen": (
+            "Measure moisture",
+            "Nem ölç",
+            "Medir la humedad",
+        ),
+        "Fläche der Praxis": (
+            "Area of the practice",
+            "Muayenehane alanı",
+            "Superficie de la consulta",
+        ),
+        "Gegen Milben behandeln": (
+            "Treat against mites",
+            "Akarlara karşı uygulama",
+            "Tratar contra los ácaros",
+        ),
+        "Geruch entfernen": (
+            "Remove odour",
+            "Kokuyu gider",
+            "Eliminar el olor",
+        ),
+        "Glasfläche": (
+            "Glass area",
+            "Cam alanı",
+            "Superficie de vidrio",
+        ),
+        "Große Geräte (Herd, Fritteuse, Kombidämpfer)": (
+            "Large appliances (cooker, fryer, combi steamer)",
+            "Büyük cihazlar (ocak, fritöz, kombi fırın)",
+            "Aparatos grandes (cocina, freidora, horno mixto)",
+        ),
+        "Innenraumfilter tauschen": (
+            "Replace the cabin filter",
+            "Polen filtresini değiştir",
+            "Cambiar el filtro del habitáculo",
+        ),
+        "Kamera hinter der Frontscheibe": (
+            "Camera behind the windscreen",
+            "Ön camın arkasında kamera",
+            "Cámara detrás del parabrisas",
+        ),
+        "Kassette mit tauschen": (
+            "Replace the cassette as well",
+            "Kaseti de değiştir",
+            "Cambiar también el casete",
+        ),
+        "Kaufpreis auf Plausibilität prüfen": (
+            "Check whether the price is plausible",
+            "Satış fiyatının uygunluğunu kontrol et",
+            "Comprobar si el precio es razonable",
+        ),
+        "Kaufunterlagen und Pläne prüfen": (
+            "Check purchase documents and plans",
+            "Satış belgelerini ve planları incele",
+            "Revisar los documentos de compra y los planos",
+        ),
+        "Keine Baupläne vorhanden": (
+            "No building plans available",
+            "Yapı planları yok",
+            "No hay planos del edificio",
+        ),
+        "Keramikversiegelung": (
+            "Ceramic coating",
+            "Seramik kaplama",
+            "Recubrimiento cerámico",
+        ),
+        "Kettenblatt mit tauschen": (
+            "Replace the chainring as well",
+            "Aynakol dişlisini de değiştir",
+            "Cambiar también el plato",
+        ),
+        "Kontrolle nach der Behebung der Mängel": (
+            "Check after the defects are fixed",
+            "Kusurlar giderildikten sonra kontrol",
+            "Control tras corregir los defectos",
+        ),
+        "Kosten der Sanierung schätzen": (
+            "Estimate renovation costs",
+            "Tadilat maliyetini tahmin et",
+            "Estimar el coste de la reforma",
+        ),
+        "Kostenvoranschlag für die Reparatur": (
+            "Cost estimate for the repair",
+            "Onarım için maliyet tahmini",
+            "Presupuesto para la reparación",
+        ),
+        "Kupplung mit entlüften": (
+            "Bleed the clutch as well",
+            "Debriyajın havasını da al",
+            "Purgar también el embrague",
+        ),
+        "Kältemittel": (
+            "Refrigerant",
+            "Soğutucu gaz",
+            "Refrigerante",
+        ),
+        "Küchenfläche": (
+            "Kitchen area",
+            "Mutfak alanı",
+            "Superficie de la cocina",
+        ),
+        "Kühlschrank innen reinigen": (
+            "Clean the fridge inside",
+            "Buzdolabının içini temizle",
+            "Limpiar la nevera por dentro",
+        ),
+        "Lack polieren": (
+            "Polish the paint",
+            "Boyayı cilala",
+            "Pulir la pintura",
+        ),
+        "Ledersitze pflegen": (
+            "Care for leather seats",
+            "Deri koltuk bakımı",
+            "Cuidar los asientos de cuero",
+        ),
+        "Lichtmaschine mitprüfen": (
+            "Check the alternator as well",
+            "Alternatörü de kontrol et",
+            "Revisar también el alternador",
+        ),
+        "Länge der Abzugshaube": (
+            "Length of the extractor hood",
+            "Davlumbaz uzunluğu",
+            "Longitud de la campana",
+        ),
+        "Materialproben fürs Labor": (
+            "Material samples for the laboratory",
+            "Laboratuvar için malzeme numuneleri",
+            "Muestras de material para el laboratorio",
+        ),
+        "Matratzen dazu": (
+            "Mattresses as well",
+            "Ek olarak yataklar",
+            "Colchones además",
+        ),
+        "Messungen der Raumluft": (
+            "Indoor air measurements",
+            "Oda havası ölçümleri",
+            "Mediciones del aire interior",
+        ),
+        "Mit Nebel sichtbar machen": (
+            "Make leaks visible with fog",
+            "Sisle görünür yap",
+            "Hacer visibles las fugas con niebla",
+        ),
+        "Mit Probefahrt": (
+            "With test drive",
+            "Deneme sürüşüyle",
+            "Con prueba de conducción",
+        ),
+        "Mit Wärmebildkamera": (
+            "With thermal camera",
+            "Termal kamerayla",
+            "Con cámara térmica",
+        ),
+        "Motor": (
+            "Engine",
+            "Motor",
+            "Motor",
+        ),
+        "Möbel": (
+            "Furniture",
+            "Mobilya",
+            "Muebles",
+        ),
+        "Müll und Wäsche der Praxis entsorgen": (
+            "Take out the practice's waste and laundry",
+            "Muayenehanenin çöp ve çamaşırını götür",
+            "Retirar la basura y la ropa de la consulta",
+        ),
+        "Nachprüfung nach einer Reparatur": (
+            "Retest after a repair",
+            "Onarımdan sonra tekrar kontrol",
+            "Nueva revisión tras una reparación",
+        ),
+        "Nachts nach Betriebsschluss": (
+            "At night after closing time",
+            "Gece, kapanıştan sonra",
+            "De noche, después del cierre",
+        ),
+        "Rahmen polieren und versiegeln": (
+            "Polish and seal the frame",
+            "Kadroyu cilala ve koru",
+            "Pulir y sellar el cuadro",
+        ),
+        "Räder waschen": (
+            "Wash the wheels",
+            "Tekerlekleri yıka",
+            "Lavar las ruedas",
+        ),
+        "Räder wuchten": (
+            "Balance the wheels",
+            "Tekerlek balansı",
+            "Equilibrar las ruedas",
+        ),
+        "Schrauben stark verrostet": (
+            "Bolts badly rusted",
+            "Cıvatalar çok paslı",
+            "Tornillos muy oxidados",
+        ),
+        "Schriftliches Protokoll mit Fotos": (
+            "Written record with photos",
+            "Fotoğraflı yazılı rapor",
+            "Informe escrito con fotos",
+        ),
+        "Schäden prüfen und Fotos schicken": (
+            "Check for damage and send photos",
+            "Hasarları kontrol et ve fotoğraf gönder",
+            "Revisar daños y enviar fotos",
+        ),
+        "Software aktualisieren": (
+            "Update the software",
+            "Yazılımı güncelle",
+            "Actualizar el software",
+        ),
+        "Spur und Sturz einstellen": (
+            "Adjust toe and camber",
+            "Rot ve kamber ayarı",
+            "Ajustar convergencia y caída",
+        ),
+        "Starke Flecken oder Urin": (
+            "Heavy stains or urine",
+            "Ağır lekeler veya idrar",
+            "Manchas fuertes u orina",
+        ),
+        "Start-Stopp-Automatik": (
+            "Start-stop system",
+            "Start-stop sistemi",
+            "Sistema start-stop",
+        ),
+        "Teeküche mitreinigen": (
+            "Clean the tea kitchen as well",
+            "Çay mutfağını da temizle",
+            "Limpiar también la cocina de oficina",
+        ),
+        "Termin um mehr als zwei Monate überzogen": (
+            "More than two months overdue",
+            "Muayene iki aydan fazla gecikmiş",
+            "Más de dos meses de retraso",
+        ),
+        "Tonnen mit 120 oder 240 Litern": (
+            "Bins of 120 or 240 litres",
+            "120 veya 240 litrelik kovalar",
+            "Cubos de 120 o 240 litros",
+        ),
+        "Undichte Stellen suchen": (
+            "Look for leaks",
+            "Sızıntı yerlerini ara",
+            "Buscar fugas",
+        ),
+        "Unterlagen beim Amt besorgen": (
+            "Obtain documents from the authority",
+            "Resmi belgeleri temin et",
+            "Conseguir los documentos oficiales",
+        ),
+        "Verbrauchsartikel nachfüllen": (
+            "Refill consumables",
+            "Sarf malzemelerini tamamla",
+            "Reponer consumibles",
+        ),
+        "Verstärkte Teile für E-Bike": (
+            "Reinforced parts for e-bikes",
+            "E-bisiklet için güçlendirilmiş parçalar",
+            "Piezas reforzadas para e-bike",
+        ),
+        "Vorbegehung einige Tage vorher": (
+            "Preliminary visit a few days before",
+            "Birkaç gün önce ön gezi",
+            "Visita previa unos días antes",
+        ),
+        "Vorher durchsehen und Mängel melden": (
+            "Look over the vehicle first and report defects",
+            "Önceden kontrol et ve kusurları bildir",
+            "Revisar antes y avisar de los defectos",
+        ),
+        "Was wird ausgebessert?": (
+            "What is being repaired?",
+            "Ne onarılacak?",
+            "¿Qué se repara?",
+        ),
+        "Was wird bewertet?": (
+            "What is being valued?",
+            "Ne değerlenecek?",
+            "¿Qué se tasa?",
+        ),
+        "Was wird erneuert?": (
+            "What is being renewed?",
+            "Ne yenilenecek?",
+            "¿Qué se renueva?",
+        ),
+        "Was wird gekauft?": (
+            "What is being bought?",
+            "Ne satın alınıyor?",
+            "¿Qué se compra?",
+        ),
+        "Was wird übernommen?": (
+            "What is being handed over?",
+            "Ne teslim alınıyor?",
+            "¿Qué se entrega?",
+        ),
+        "Wasserpumpe mit erneuern": (
+            "Replace the water pump as well",
+            "Su pompasını da yenile",
+            "Cambiar también la bomba de agua",
+        ),
+        "Weitere Fehlersuche": (
+            "Further troubleshooting",
+            "Ek arıza arama",
+            "Búsqueda de averías adicional",
+        ),
+        "Weitere Proben im selben Termin": (
+            "Further samples on the same visit",
+            "Aynı ziyarette ek numuneler",
+            "Más muestras en la misma visita",
+        ),
+        "Weitere Steinschläge": (
+            "Further stone chips",
+            "Diğer taş izleri",
+            "Más impactos",
+        ),
+        "Welches Rad?": (
+            "Which wheel?",
+            "Hangi tekerlek?",
+            "¿Qué rueda?",
+        ),
+        "Wohnungen je Geschoss": (
+            "Flats per floor",
+            "Kat başına daire",
+            "Viviendas por planta",
+        ),
+    },
+    "OPTIONS": {
+        "160 cm oder mehr": (
+            "160 cm or more",
+            "160 cm veya daha fazla",
+            "160 cm o más",
+        ),
+        "5 oder mehr, mit langem Gang": (
+            "5 or more, with a long corridor",
+            "5 veya daha fazla, uzun koridorlu",
+            "5 o más, con pasillo largo",
+        ),
+        "Ausführliches Gutachten": (
+            "Detailed report",
+            "Ayrıntılı rapor",
+            "Informe detallado",
+        ),
+        "Ausführliches Verkehrswertgutachten": (
+            "Detailed market value report",
+            "Ayrıntılı rayiç değer raporu",
+            "Informe detallado del valor de mercado",
+        ),
+        "Auto": (
+            "Car",
+            "Otomobil",
+            "Coche",
+        ),
+        "Bauendreinigung vor der Übergabe": (
+            "Final construction clean before handover",
+            "Teslimden önce inşaat sonu temizliği",
+            "Limpieza final de obra antes de la entrega",
+        ),
+        "Beläge und Bremsscheiben": (
+            "Pads and brake discs",
+            "Balata ve fren diskleri",
+            "Pastillas y discos de freno",
+        ),
+        "Benzin, Diesel oder Hybrid": (
+            "Petrol, diesel or hybrid",
+            "Benzin, dizel veya hibrit",
+            "Gasolina, diésel o híbrido",
+        ),
+        "Berechnet aus den Daten des Gebäudes": (
+            "Calculated from the building's data",
+            "Bina verilerinden hesaplanan",
+            "Calculado con los datos del edificio",
+        ),
+        "Bis 140 cm": (
+            "Up to 140 cm",
+            "140 cm'ye kadar",
+            "Hasta 140 cm",
+        ),
+        "Bis 4": (
+            "Up to 4",
+            "4'e kadar",
+            "Hasta 4",
+        ),
+        "Bremsbeläge tauschen": (
+            "Replace brake pads",
+            "Fren balatalarını değiştir",
+            "Cambiar las pastillas de freno",
+        ),
+        "Bremse einstellen": (
+            "Adjust the brake",
+            "Freni ayarla",
+            "Ajustar el freno",
+        ),
+        "Bremszug tauschen": (
+            "Replace the brake cable",
+            "Fren telini değiştir",
+            "Cambiar el cable de freno",
+        ),
+        "Delle bis 5 cm, Lack heil": (
+            "Dent up to 5 cm, paint intact",
+            "5 cm'ye kadar göçük, boya sağlam",
+            "Abolladura de hasta 5 cm, pintura intacta",
+        ),
+        "Delle über 5 cm, Lack heil": (
+            "Dent over 5 cm, paint intact",
+            "5 cm'den büyük göçük, boya sağlam",
+            "Abolladura de más de 5 cm, pintura intacta",
+        ),
+        "Ein- oder Zweifamilienhaus": (
+            "House with one or two homes",
+            "Bir veya iki daireli ev",
+            "Casa de una o dos viviendas",
+        ),
+        "Elektroauto": (
+            "Electric car",
+            "Elektrikli otomobil",
+            "Coche eléctrico",
+        ),
+        "Elektronische Schaltung": (
+            "Electronic gears",
+            "Elektronik vites",
+            "Cambio electrónico",
+        ),
+        "Frontscheibe gerissen": (
+            "Windscreen cracked",
+            "Ön cam çatlak",
+            "Parabrisas agrietado",
+        ),
+        "Gebrochene Speichen tauschen": (
+            "Replace broken spokes",
+            "Kırık jant tellerini değiştir",
+            "Cambiar radios rotos",
+        ),
+        "Grobreinigung während der Bauzeit": (
+            "Rough clean during construction",
+            "İnşaat sırasında kaba temizlik",
+            "Limpieza gruesa durante la obra",
+        ),
+        "Großer Umfang mit Luftfilter und Zündkerzen": (
+            "Large scope with air filter and spark plugs",
+            "Hava filtresi ve bujilerle geniş kapsam",
+            "Alcance grande con filtro de aire y bujías",
+        ),
+        "Heckscheibe": (
+            "Rear window",
+            "Arka cam",
+            "Luneta trasera",
+        ),
+        "Hubsteiger nötig": (
+            "Lift platform needed",
+            "Platform gerekli",
+            "Se necesita plataforma elevadora",
+        ),
+        "Innen und außen": (
+            "Inside and outside",
+            "İç ve dış",
+            "Por dentro y por fuera",
+        ),
+        "Kettenschaltung": (
+            "Derailleur gears",
+            "Zincirli vites",
+            "Cambio de cadena",
+        ),
+        "Kleiner Steinschlag": (
+            "Small stone chip",
+            "Küçük taş izi",
+            "Impacto pequeño",
+        ),
+        "Kleiner Umfang nach Plan": (
+            "Small scope to plan",
+            "Plana göre küçük kapsam",
+            "Alcance pequeño según plan",
+        ),
+        "Kratzer an der Felge": (
+            "Scratches on the rim",
+            "Jantta çizik",
+            "Arañazos en la llanta",
+        ),
+        "Kratzer im Lack": (
+            "Scratch in the paint",
+            "Boyada çizik",
+            "Arañazo en la pintura",
+        ),
+        "Kurzbewertung für Kauf oder Verkauf": (
+            "Short valuation for buying or selling",
+            "Alım veya satım için kısa değerleme",
+            "Tasación breve para comprar o vender",
+        ),
+        "Köder oder Gel": (
+            "Bait or gel",
+            "Yem veya jel",
+            "Cebo o gel",
+        ),
+        "Lastenrad hinten": (
+            "Cargo bike, rear",
+            "Kargo bisikleti, arka",
+            "Bicicleta de carga, detrás",
+        ),
+        "Laufrad zentrieren": (
+            "True the wheel",
+            "Jant akordu yap",
+            "Centrar la rueda",
+        ),
+        "Mantel und Schlauch": (
+            "Tyre and tube",
+            "Dış ve iç lastik",
+            "Cubierta y cámara",
+        ),
+        "Mehrfamilienhaus oder Gewerbe": (
+            "Block of flats or commercial building",
+            "Apartman veya ticari bina",
+            "Edificio de viviendas o comercial",
+        ),
+        "Montag bis Samstag bis 20 Uhr": (
+            "Monday to Saturday until 8 pm",
+            "Pazartesi–cumartesi, 20.00'ye kadar",
+            "De lunes a sábado hasta las 20 h",
+        ),
+        "Moped": (
+            "Moped",
+            "Moped",
+            "Ciclomotor",
+        ),
+        "Motorrad": (
+            "Motorcycle",
+            "Motosiklet",
+            "Motocicleta",
+        ),
+        "Möbel werden gerückt": (
+            "Furniture is moved aside",
+            "Mobilyalar kaydırılır",
+            "Se mueven los muebles",
+        ),
+        "Nabenschaltung": (
+            "Hub gears",
+            "Göbek vites",
+            "Cambio de buje",
+        ),
+        "Nach dem Verbrauch der letzten drei Jahre (nur Deutschland)": (
+            "From the last three years' consumption (Germany only)",
+            "Son üç yılın tüketimine göre (yalnız Almanya)",
+            "Según el consumo de los últimos tres años (solo Alemania)",
+        ),
+        "Nass reinigen mit Scheuersaugmaschine": (
+            "Wet cleaning with a scrubber-dryer",
+            "Zemin yıkama makinesiyle ıslak temizlik",
+            "Limpieza húmeda con fregadora",
+        ),
+        "Neues Laufrad einbauen": (
+            "Fit a new wheel",
+            "Yeni jant tak",
+            "Montar una rueda nueva",
+        ),
+        "Normal verschmutzt": (
+            "Normally dirty",
+            "Normal kirli",
+            "Suciedad normal",
+        ),
+        "Normal, wird regelmäßig gereinigt": (
+            "Normal, cleaned regularly",
+            "Normal, düzenli temizleniyor",
+            "Normal, se limpia con regularidad",
+        ),
+        "Nur Bremsbeläge": (
+            "Brake pads only",
+            "Yalnız fren balataları",
+            "Solo pastillas de freno",
+        ),
+        "Nur der Schlauch": (
+            "Tube only",
+            "Yalnız iç lastik",
+            "Solo la cámara",
+        ),
+        "Ortstermin mit Beratung": (
+            "Visit with advice",
+            "Yerinde inceleme ve danışma",
+            "Visita con asesoramiento",
+        ),
+        "Ortstermin mit Kurzbericht": (
+            "Visit with a short report",
+            "Yerinde inceleme ve kısa rapor",
+            "Visita con informe breve",
+        ),
+        "R1234yf (neuere Autos)": (
+            "R1234yf (newer cars)",
+            "R1234yf (yeni araçlar)",
+            "R1234yf (coches nuevos)",
+        ),
+        "R134a (ältere Autos)": (
+            "R134a (older cars)",
+            "R134a (eski araçlar)",
+            "R134a (coches antiguos)",
+        ),
+        "Rad mit Motor oder Nabenschaltung": (
+            "Wheel with motor or hub gears",
+            "Motorlu veya göbek vitesli tekerlek",
+            "Rueda con motor o cambio de buje",
+        ),
+        "Riss oder Delle im Stoßfänger": (
+            "Crack or dent in the bumper",
+            "Tamponda çatlak veya göçük",
+            "Grieta o abolladura en el parachoques",
+        ),
+        "Räume sind leer": (
+            "Rooms are empty",
+            "Odalar boş",
+            "Las habitaciones están vacías",
+        ),
+        "SUV, Transporter oder Oberklasse": (
+            "SUV, van or luxury car",
+            "SUV, kamyonet veya lüks sınıf",
+            "SUV, furgoneta o gama alta",
+        ),
+        "Schaltung einstellen": (
+            "Adjust the gears",
+            "Vitesi ayarla",
+            "Ajustar el cambio",
+        ),
+        "Schaltwerk tauschen": (
+            "Replace the rear derailleur",
+            "Arka vites değiştiriciyi değiştir",
+            "Cambiar el desviador trasero",
+        ),
+        "Schaltzug tauschen": (
+            "Replace the gear cable",
+            "Vites telini değiştir",
+            "Cambiar el cable de cambio",
+        ),
+        "Schaufenster oder große Fensterfronten": (
+            "Shop window or large glass front",
+            "Vitrin veya büyük cam cephe",
+            "Escaparate o gran frente acristalado",
+        ),
+        "Scheibenbremse entlüften": (
+            "Bleed the disc brake",
+            "Disk frenin havasını al",
+            "Purgar el freno de disco",
+        ),
+        "Sechszylinder oder enger Einbau": (
+            "Six cylinders or tight engine bay",
+            "Altı silindir veya dar motor bölmesi",
+            "Seis cilindros o poco espacio",
+        ),
+        "Seitenscheibe": (
+            "Side window",
+            "Yan cam",
+            "Ventanilla lateral",
+        ),
+        "Sonn- oder Feiertag oder nach 20 Uhr": (
+            "Sunday, public holiday or after 8 pm",
+            "Pazar, resmi tatil veya 20.00'den sonra",
+            "Domingo, festivo o después de las 20 h",
+        ),
+        "Spritzmittel": (
+            "Spray",
+            "Püskürtme ilaç",
+            "Aerosol",
+        ),
+        "Stark verfettet": (
+            "Very greasy",
+            "Çok yağlı",
+            "Con mucha grasa",
+        ),
+        "Stark verschmutzt oder Tierhaare": (
+            "Very dirty or pet hair",
+            "Çok kirli veya hayvan tüyü",
+            "Muy sucio o con pelo de animal",
+        ),
+        "Vierzylinder, gut zugänglich": (
+            "Four cylinders, easy to reach",
+            "Dört silindir, kolay erişim",
+            "Cuatro cilindros, buen acceso",
+        ),
+        "Vom Boden, von innen oder von der Leiter": (
+            "From the floor, from inside or from a ladder",
+            "Yerden, içeriden veya merdivenden",
+            "Desde el suelo, desde dentro o con escalera",
+        ),
+        "Vorne oder hinten ohne Motor": (
+            "Front, or rear without motor",
+            "Ön veya motorsuz arka",
+            "Delantera o trasera sin motor",
+        ),
+    },
+    "QUOTE_LINES": {
+        "Abnahme begleiten und Mängel aufnehmen": (
+            "Attend the acceptance and record defects",
+            "Kabule eşlik etme ve kusurları kaydetme",
+            "Acompañar la recepción y anotar defectos",
+        ),
+        "Abzugshaube und Filter entfetten": (
+            "Degrease extractor hood and filters",
+            "Davlumbaz ve filtrelerin yağını temizleme",
+            "Desengrasar campana y filtros",
+        ),
+        "Achsen vermessen und Protokoll drucken": (
+            "Measure the axles and print the record",
+            "Aksları ölçme ve protokol yazdırma",
+            "Medir los ejes e imprimir el informe",
+        ),
+        "Anfahrt je Termin": (
+            "Travel per visit",
+            "Her ziyaret için yol",
+            "Desplazamiento por visita",
+        ),
+        "Anfahrt und Aufbau": (
+            "Travel and setup",
+            "Yol ve kurulum",
+            "Desplazamiento y montaje",
+        ),
+        "Anfahrt und Vorbereitung": (
+            "Travel and preparation",
+            "Yol ve hazırlık",
+            "Desplazamiento y preparación",
+        ),
+        "Anfahrt zum Kunden": (
+            "Travel to the customer",
+            "Müşteriye gidiş",
+            "Desplazamiento al cliente",
+        ),
+        "Anfahrt zum Verkäufer": (
+            "Travel to the seller",
+            "Satıcıya gidiş",
+            "Desplazamiento al vendedor",
+        ),
+        "Anlage absaugen, auf Dichtheit prüfen und befüllen": (
+            "Evacuate, leak-test and refill the system",
+            "Sistemi boşaltma, sızdırmazlık testi ve dolum",
+            "Vaciar, comprobar la estanqueidad y cargar el sistema",
+        ),
+        "Arbeiten auf der Baustelle prüfen": (
+            "Check the work on site",
+            "Şantiyedeki işleri kontrol etme",
+            "Revisar los trabajos en la obra",
+        ),
+        "Aufnahmen mit der Wärmebildkamera": (
+            "Images with the thermal camera",
+            "Termal kamera çekimleri",
+            "Imágenes con cámara térmica",
+        ),
+        "Batterie am Steuergerät anlernen": (
+            "Register the battery in the control unit",
+            "Aküyü kontrol ünitesine tanıtma",
+            "Registrar la batería en la centralita",
+        ),
+        "Batterie tauschen und prüfen": (
+            "Replace and test the battery",
+            "Aküyü değiştirme ve test etme",
+            "Cambiar y comprobar la batería",
+        ),
+        "Baupläne und Vertrag prüfen": (
+            "Check plans and contract",
+            "Planları ve sözleşmeyi inceleme",
+            "Revisar planos y contrato",
+        ),
+        "Begehung, Materialprobe entnehmen und ans Labor senden": (
+            "Site visit, take a material sample and send it to the laboratory",
+            "Yerinde inceleme, numune alma ve laboratuvara gönderme",
+            "Visita, toma de muestra y envío al laboratorio",
+        ),
+        "Begutachtung Moped nach § 57a inkl. Plakette": (
+            "§ 57a inspection of a moped incl. sticker",
+            "Moped için § 57a muayenesi, etiket dahil",
+            "Inspección § 57a de ciclomotor con distintivo",
+        ),
+        "Begutachtung Motorrad nach § 57a inkl. Plakette": (
+            "§ 57a inspection of a motorcycle incl. sticker",
+            "Motosiklet için § 57a muayenesi, etiket dahil",
+            "Inspección § 57a de motocicleta con distintivo",
+        ),
+        "Begutachtung nach § 57a inkl. Plakette": (
+            "§ 57a inspection incl. sticker",
+            "§ 57a muayenesi, etiket dahil",
+            "Inspección § 57a con distintivo",
+        ),
+        "Behandlung gegen Milben": (
+            "Treatment against mites",
+            "Akarlara karşı işlem",
+            "Tratamiento contra ácaros",
+        ),
+        "Behandlungsraum reinigen und Flächen desinfizieren": (
+            "Clean the treatment room and disinfect surfaces",
+            "Muayene odasını temizleme ve yüzeyleri dezenfekte etme",
+            "Limpiar la sala de tratamiento y desinfectar superficies",
+        ),
+        "Beläge, Scheiben und Leitungen prüfen": (
+            "Check pads, discs and lines",
+            "Balata, disk ve boruları kontrol etme",
+            "Revisar pastillas, discos y tuberías",
+        ),
+        "Bett abziehen und frisch beziehen": (
+            "Strip and remake the bed",
+            "Yatağı söküp yeniden hazırlama",
+            "Quitar la ropa y vestir la cama",
+        ),
+        "Bremsbeläge tauschen und Probefahrt": (
+            "Replace brake pads and test drive",
+            "Fren balatalarını değiştirme ve deneme sürüşü",
+            "Cambiar pastillas y prueba de conducción",
+        ),
+        "Bremsbeläge tauschen und einstellen": (
+            "Replace and adjust brake pads",
+            "Fren balatalarını değiştirme ve ayarlama",
+            "Cambiar y ajustar pastillas",
+        ),
+        "Bremse entlüften und Öl erneuern": (
+            "Bleed the brake and renew the oil",
+            "Frenin havasını alma ve yağını yenileme",
+            "Purgar el freno y renovar el aceite",
+        ),
+        "Bremsflüssigkeit wechseln und entlüften": (
+            "Change the brake fluid and bleed",
+            "Fren hidroliğini değiştirme ve hava alma",
+            "Cambiar el líquido de frenos y purgar",
+        ),
+        "Bremsscheiben tauschen": (
+            "Replace brake discs",
+            "Fren disklerini değiştirme",
+            "Cambiar discos de freno",
+        ),
+        "Bremszug und Hülle tauschen": (
+            "Replace brake cable and housing",
+            "Fren teli ve kılıfını değiştirme",
+            "Cambiar cable y funda de freno",
+        ),
+        "Böden, Sanitär und Wartebereich reinigen": (
+            "Clean floors, toilets and waiting area",
+            "Zemin, tuvalet ve bekleme alanı temizliği",
+            "Limpiar suelos, aseos y sala de espera",
+        ),
+        "Böden, Wände und Arbeitsflächen entfetten": (
+            "Degrease floors, walls and worktops",
+            "Zemin, duvar ve tezgahların yağını temizleme",
+            "Desengrasar suelos, paredes y encimeras",
+        ),
+        "Container mit Hochdruck reinigen und desinfizieren": (
+            "Pressure-wash and disinfect the container",
+            "Konteyneri basınçlı suyla yıkama ve dezenfekte etme",
+            "Lavar a presión y desinfectar el contenedor",
+        ),
+        "Delle ausdrücken": (
+            "Push out the dent",
+            "Göçüğü düzeltme",
+            "Sacar la abolladura",
+        ),
+        "Dichtringe tauschen": (
+            "Replace seals",
+            "Keçeleri değiştirme",
+            "Cambiar retenes",
+        ),
+        "Digitales Serviceheft eintragen": (
+            "Entry in the digital service record",
+            "Dijital servis kaydı girme",
+            "Anotar en el mantenimiento digital",
+        ),
+        "Energieausweis berechnen und registrieren": (
+            "Calculate and register the energy certificate",
+            "Enerji belgesini hesaplama ve kaydetme",
+            "Calcular y registrar el certificado energético",
+        ),
+        "Energieausweis nach Verbrauch ausstellen": (
+            "Issue the consumption-based energy certificate",
+            "Tüketime dayalı enerji belgesi düzenleme",
+            "Emitir el certificado energético por consumo",
+        ),
+        "Fahrzeug bei der Prüfstelle vorführen": (
+            "Present the vehicle at the test centre",
+            "Aracı muayene kuruluşuna sunma",
+            "Presentar el vehículo en la inspección",
+        ),
+        "Fahrzeug durchsehen und Mängelliste schreiben": (
+            "Look over the vehicle and list defects",
+            "Aracı gözden geçirme ve kusur listesi yazma",
+            "Revisar el vehículo y listar defectos",
+        ),
+        "Fahrzeug vorab durchsehen": (
+            "Check the vehicle beforehand",
+            "Aracı önceden gözden geçirme",
+            "Revisar antes el vehículo",
+        ),
+        "Federgabel zerlegen und Öl erneuern": (
+            "Strip the suspension fork and renew the oil",
+            "Maşayı sökme ve yağını yenileme",
+            "Desmontar la horquilla y renovar el aceite",
+        ),
+        "Fehler suchen und messen": (
+            "Find the fault and measure",
+            "Arıza arama ve ölçme",
+            "Buscar la avería y medir",
+        ),
+        "Fehlerspeicher auslesen und auswerten": (
+            "Read and evaluate the fault memory",
+            "Hata kodlarını okuma ve değerlendirme",
+            "Leer y evaluar la memoria de fallos",
+        ),
+        "Feinreinigung aller Flächen": (
+            "Fine cleaning of all surfaces",
+            "Tüm yüzeylerin ince temizliği",
+            "Limpieza fina de todas las superficies",
+        ),
+        "Felge schleifen und lackieren": (
+            "Sand and paint the rim",
+            "Jantı zımparalama ve boyama",
+            "Lijar y pintar la llanta",
+        ),
+        "Fenster und Rahmen reinigen": (
+            "Clean windows and frames",
+            "Pencere ve çerçeveleri temizleme",
+            "Limpiar ventanas y marcos",
+        ),
+        "Feuchtigkeit im Estrich und Putz messen": (
+            "Measure moisture in screed and plaster",
+            "Şap ve sıvada nem ölçme",
+            "Medir la humedad en solera y enlucido",
+        ),
+        "Flecken vorbehandeln": (
+            "Pre-treat stains",
+            "Lekelere ön işlem",
+            "Pretratar manchas",
+        ),
+        "Frontscheibe tauschen und einkleben": (
+            "Replace and bond the windscreen",
+            "Ön camı değiştirme ve yapıştırma",
+            "Cambiar y pegar el parabrisas",
+        ),
+        "Gebäude aufnehmen": (
+            "Survey the building",
+            "Binayı inceleme",
+            "Inspeccionar el edificio",
+        ),
+        "Gebäude ausmessen": (
+            "Measure the building",
+            "Binayı ölçme",
+            "Medir el edificio",
+        ),
+        "Gebäude mit dem Käufer besichtigen": (
+            "View the building with the buyer",
+            "Binayı alıcıyla gezme",
+            "Visitar el edificio con el comprador",
+        ),
+        "Gebühr der Prüfstelle für HU und AU": (
+            "Test centre fee for HU and AU",
+            "HU ve AU muayene ücreti",
+            "Tasa de la inspección HU y AU",
+        ),
+        "Gebühr der Prüfstelle für das Motorrad": (
+            "Test centre fee for the motorcycle",
+            "Motosiklet muayene ücreti",
+            "Tasa de la inspección de la motocicleta",
+        ),
+        "Geruch mit Ozon entfernen": (
+            "Remove odour with ozone",
+            "Ozonla koku giderme",
+            "Eliminar el olor con ozono",
+        ),
+        "Gerät außen und dahinter reinigen": (
+            "Clean the appliance outside and behind",
+            "Cihazın dışını ve arkasını temizleme",
+            "Limpiar el aparato por fuera y por detrás",
+        ),
+        "Gerät und Reinigungsmittel, je Matratze": (
+            "Machine and cleaning agent, per mattress",
+            "Makine ve temizlik malzemesi, yatak başına",
+            "Máquina y producto de limpieza, por colchón",
+        ),
+        "Gerät und Reinigungsmittel, je Sitzplatz": (
+            "Machine and cleaning agent, per seat",
+            "Makine ve temizlik malzemesi, koltuk başına",
+            "Máquina y producto de limpieza, por plaza",
+        ),
+        "Glasflächen reinigen": (
+            "Clean glass surfaces",
+            "Cam yüzeyleri temizleme",
+            "Limpiar superficies de vidrio",
+        ),
+        "Graffiti entfernen, Verfahren je nach Untergrund": (
+            "Remove graffiti, method depends on the surface",
+            "Grafiti temizleme, yöntem yüzeye göre",
+            "Eliminar grafitis, método según la superficie",
+        ),
+        "Große Delle ausdrücken": (
+            "Push out a large dent",
+            "Büyük göçüğü düzeltme",
+            "Sacar una abolladura grande",
+        ),
+        "Große Inspektion: Lager und Naben zerlegen, reinigen und fetten": (
+            "Large inspection: strip, clean and grease bearings and hubs",
+            "Büyük bakım: rulman ve göbekleri sökme, temizleme, yağlama",
+            "Revisión grande: desmontar, limpiar y engrasar rodamientos y bujes",
+        ),
+        "Grundbuch und Pläne besorgen": (
+            "Obtain land register extract and plans",
+            "Tapu kaydı ve planları temin etme",
+            "Conseguir nota registral y planos",
+        ),
+        "Gutachten mit Ursache und Sanierung schreiben": (
+            "Write the report with cause and remedy",
+            "Neden ve çözümü içeren rapor yazma",
+            "Redactar el informe con causa y solución",
+        ),
+        "Handwäsche, Flugrost entfernen und Lack versiegeln": (
+            "Hand wash, remove rust film and seal the paint",
+            "Elde yıkama, pas lekesi giderme ve boya koruma",
+            "Lavado a mano, quitar óxido superficial y sellar la pintura",
+        ),
+        "Heckscheibe tauschen": (
+            "Replace the rear window",
+            "Arka camı değiştirme",
+            "Cambiar la luneta trasera",
+        ),
+        "Hornissennest begutachten und Umsiedlung planen": (
+            "Inspect the hornets' nest and plan its relocation",
+            "Eşek arısı yuvasını inceleme ve taşımayı planlama",
+            "Inspeccionar el nido de avispones y planificar su traslado",
+        ),
+        "Immobilie besichtigen": (
+            "View the property",
+            "Gayrimenkulü inceleme",
+            "Visitar el inmueble",
+        ),
+        "Innenraum reinigen, Sitze und Teppiche absaugen und shampoonieren": (
+            "Clean the interior, vacuum and shampoo seats and carpets",
+            "İç temizlik, koltuk ve halıları süpürme ve şampuanlama",
+            "Limpiar el interior, aspirar y lavar asientos y moquetas",
+        ),
+        "Kamera kalibrieren": (
+            "Calibrate the camera",
+            "Kamerayı kalibre etme",
+            "Calibrar la cámara",
+        ),
+        "Kamera oder Radar kalibrieren": (
+            "Calibrate camera or radar",
+            "Kamera veya radarı kalibre etme",
+            "Calibrar cámara o radar",
+        ),
+        "Kapazität des Akkus messen": (
+            "Measure the battery's capacity",
+            "Batarya kapasitesini ölçme",
+            "Medir la capacidad de la batería",
+        ),
+        "Kassette tauschen": (
+            "Replace the cassette",
+            "Kaseti değiştirme",
+            "Cambiar el casete",
+        ),
+        "Keramikversiegelung auftragen": (
+            "Apply ceramic coating",
+            "Seramik kaplama uygulama",
+            "Aplicar el recubrimiento cerámico",
+        ),
+        "Kette tauschen und Schaltung prüfen": (
+            "Replace the chain and check the gears",
+            "Zinciri değiştirme ve vitesi kontrol etme",
+            "Cambiar la cadena y revisar el cambio",
+        ),
+        "Kettenblatt tauschen": (
+            "Replace the chainring",
+            "Aynakol dişlisini değiştirme",
+            "Cambiar el plato",
+        ),
+        "Kostenvoranschlag schreiben": (
+            "Write the cost estimate",
+            "Maliyet tahmini yazma",
+            "Redactar el presupuesto",
+        ),
+        "Kratzer schleifen, lackieren und polieren": (
+            "Sand, paint and polish the scratch",
+            "Çiziği zımparalama, boyama ve cilalama",
+            "Lijar, pintar y pulir el arañazo",
+        ),
+        "Kunststoffteil reparieren und lackieren": (
+            "Repair and paint the plastic part",
+            "Plastik parçayı onarma ve boyama",
+            "Reparar y pintar la pieza de plástico",
+        ),
+        "Kupplung entlüften": (
+            "Bleed the clutch",
+            "Debriyajın havasını alma",
+            "Purgar el embrague",
+        ),
+        "Kurzbericht mit Fotos je Termin": (
+            "Short report with photos per visit",
+            "Her ziyaret için fotoğraflı kısa rapor",
+            "Informe breve con fotos por visita",
+        ),
+        "Kurzbericht mit Mängeln schreiben": (
+            "Write a short report with defects",
+            "Kusurları içeren kısa rapor yazma",
+            "Redactar un informe breve con defectos",
+        ),
+        "Kurzbericht schreiben": (
+            "Write a short report",
+            "Kısa rapor yazma",
+            "Redactar un informe breve",
+        ),
+        "Kältemittel R1234yf und Öl": (
+            "Refrigerant R1234yf and oil",
+            "R1234yf soğutucu gaz ve yağ",
+            "Refrigerante R1234yf y aceite",
+        ),
+        "Kältemittel R134a und Öl": (
+            "Refrigerant R134a and oil",
+            "R134a soğutucu gaz ve yağ",
+            "Refrigerante R134a y aceite",
+        ),
+        "Lack maschinell polieren": (
+            "Machine-polish the paint",
+            "Boyayı makineyle cilalama",
+            "Pulir la pintura a máquina",
+        ),
+        "Lagerplatz für eine Saison": (
+            "Storage space for one season",
+            "Bir sezonluk depo yeri",
+            "Espacio de almacén por una temporada",
+        ),
+        "Laufrad tauschen, Reifen und Kassette umbauen": (
+            "Replace the wheel, move tyre and cassette over",
+            "Jantı değiştirme, lastik ve kaseti aktarma",
+            "Cambiar la rueda y pasar cubierta y casete",
+        ),
+        "Leder reinigen und pflegen": (
+            "Clean and care for the leather",
+            "Deriyi temizleme ve bakım",
+            "Limpiar y cuidar el cuero",
+        ),
+        "Lichtmaschine und Ruhestrom messen": (
+            "Measure alternator and standby current",
+            "Alternatörü ve kaçak akımı ölçme",
+            "Medir alternador y consumo en reposo",
+        ),
+        "Luftdichtheit messen": (
+            "Measure airtightness",
+            "Hava sızdırmazlığını ölçme",
+            "Medir la estanqueidad al aire",
+        ),
+        "Luftfilter, Innenraumfilter und Zündkerzen tauschen": (
+            "Replace air filter, cabin filter and spark plugs",
+            "Hava filtresi, polen filtresi ve bujileri değiştirme",
+            "Cambiar filtro de aire, filtro del habitáculo y bujías",
+        ),
+        "Luftmessung mit Laboranalyse": (
+            "Air measurement with laboratory analysis",
+            "Laboratuvar analizli hava ölçümü",
+            "Medición del aire con análisis de laboratorio",
+        ),
+        "Maschine, Transport und Schmutzwasser": (
+            "Machine, transport and dirty water",
+            "Makine, nakliye ve kirli su",
+            "Máquina, transporte y agua sucia",
+        ),
+        "Maschinell kehren, Ränder und Stützen von Hand": (
+            "Machine sweeping, edges and columns by hand",
+            "Makineyle süpürme, kenar ve kolonlar elle",
+            "Barrido a máquina, bordes y columnas a mano",
+        ),
+        "Materialprobe mit Laboranalyse": (
+            "Material sample with laboratory analysis",
+            "Laboratuvar analizli malzeme numunesi",
+            "Muestra de material con análisis de laboratorio",
+        ),
+        "Matratze sprühextrahieren": (
+            "Spray-extract the mattress",
+            "Yatağı püskürtmeli vakumla yıkama",
+            "Limpiar el colchón por inyección-extracción",
+        ),
+        "Mehraufwand für Aluminium oder schlechten Zugang": (
+            "Extra work for aluminium or poor access",
+            "Alüminyum veya zor erişim için ek iş",
+            "Trabajo extra por aluminio o mal acceso",
+        ),
+        "Mit Hochdruck reinigen und Schmutzwasser aufnehmen": (
+            "Pressure-wash and collect the dirty water",
+            "Basınçlı suyla yıkama ve kirli suyu toplama",
+            "Limpiar a presión y recoger el agua sucia",
+        ),
+        "Motor und Akku prüfen, Software aktualisieren": (
+            "Check motor and battery, update software",
+            "Motor ve bataryayı kontrol etme, yazılımı güncelleme",
+            "Revisar motor y batería, actualizar el software",
+        ),
+        "Mängelliste mit Fotos schreiben": (
+            "Write the defects list with photos",
+            "Fotoğraflı kusur listesi yazma",
+            "Redactar la lista de defectos con fotos",
+        ),
+        "Müll und Wäsche zum Sammelplatz bringen": (
+            "Take waste and laundry to the collection point",
+            "Çöp ve çamaşırı toplama yerine götürme",
+            "Llevar basura y ropa al punto de recogida",
+        ),
+        "Nachkontrolle mit Anfahrt": (
+            "Follow-up check with travel",
+            "Yol dahil tekrar kontrol",
+            "Control posterior con desplazamiento",
+        ),
+        "Nachprüfung der behobenen Mängel": (
+            "Retest of the repaired defects",
+            "Giderilen kusurların tekrar kontrolü",
+            "Nueva revisión de los defectos corregidos",
+        ),
+        "Nachprüfung vorführen": (
+            "Present for the retest",
+            "Tekrar muayeneye sunma",
+            "Presentar a la segunda revisión",
+        ),
+        "Nass reinigen mit Scheuersaugmaschine, Ränder von Hand": (
+            "Wet cleaning with scrubber-dryer, edges by hand",
+            "Zemin yıkama makinesiyle temizlik, kenarlar elle",
+            "Limpieza húmeda con fregadora, bordes a mano",
+        ),
+        "Neue Batterie": (
+            "New battery",
+            "Yeni akü",
+            "Batería nueva",
+        ),
+        "Neuen Mantel aufziehen": (
+            "Fit a new tyre",
+            "Yeni dış lastik takma",
+            "Montar una cubierta nueva",
+        ),
+        "Parkbremse mit Diagnosegerät zurückstellen": (
+            "Reset the parking brake with the diagnostic tool",
+            "Park frenini teşhis cihazıyla sıfırlama",
+            "Reajustar el freno de estacionamiento con el equipo de diagnosis",
+        ),
+        "Polster imprägnieren, je Sitzplatz": (
+            "Waterproof the upholstery, per seat",
+            "Döşemeyi koruyucu ile kaplama, koltuk başına",
+            "Impermeabilizar la tapicería, por plaza",
+        ),
+        "Probefahrt": (
+            "Test drive",
+            "Deneme sürüşü",
+            "Prueba de conducción",
+        ),
+        "Protokoll mit Fotos schreiben": (
+            "Write the record with photos",
+            "Fotoğraflı rapor yazma",
+            "Redactar el informe con fotos",
+        ),
+        "Rad ausbauen und Schlauch tauschen": (
+            "Remove the wheel and replace the tube",
+            "Tekerleği sökme ve iç lastiği değiştirme",
+            "Desmontar la rueda y cambiar la cámara",
+        ),
+        "Rad zerlegen, alle Lager reinigen, fetten und neu einstellen": (
+            "Strip the bicycle, clean, grease and readjust all bearings",
+            "Bisikleti sökme, tüm rulmanları temizleme, yağlama ve ayarlama",
+            "Desmontar la bicicleta, limpiar, engrasar y reajustar todos los rodamientos",
+        ),
+        "Reifen auf die Felgen montieren, wuchten und Räder montieren": (
+            "Mount tyres on the rims, balance and fit the wheels",
+            "Lastikleri jantlara takma, balans ve tekerlek montajı",
+            "Montar neumáticos en las llantas, equilibrar y montar las ruedas",
+        ),
+        "Räder beschriften, prüfen und einlagern": (
+            "Label, check and store the wheels",
+            "Tekerlekleri etiketleme, kontrol ve depolama",
+            "Etiquetar, revisar y guardar las ruedas",
+        ),
+        "Räder waschen und trocknen": (
+            "Wash and dry the wheels",
+            "Tekerlekleri yıkama ve kurutma",
+            "Lavar y secar las ruedas",
+        ),
+        "Räume besichtigen, Feuchtigkeit messen und beraten": (
+            "Inspect rooms, measure moisture and advise",
+            "Odaları inceleme, nem ölçme ve danışma",
+            "Visitar las habitaciones, medir la humedad y asesorar",
+        ),
+        "Sanierungskosten schätzen": (
+            "Estimate the renovation costs",
+            "Tadilat maliyetini hesaplama",
+            "Calcular el coste de la reforma",
+        ),
+        "Schaltwerk tauschen und einstellen": (
+            "Replace and adjust the rear derailleur",
+            "Arka vites değiştiriciyi değiştirme ve ayarlama",
+            "Cambiar y ajustar el desviador trasero",
+        ),
+        "Schaltzug und Hülle tauschen und einstellen": (
+            "Replace and adjust gear cable and housing",
+            "Vites teli ve kılıfını değiştirme ve ayarlama",
+            "Cambiar y ajustar cable y funda del cambio",
+        ),
+        "Seitenscheibe tauschen und Splitter entfernen": (
+            "Replace the side window and remove splinters",
+            "Yan camı değiştirme ve kırıkları temizleme",
+            "Cambiar la ventanilla y retirar los cristales",
+        ),
+        "Service nach Herstellerplan mit Sichtprüfung": (
+            "Service to the manufacturer's plan with visual check",
+            "Üretici planına göre bakım ve gözle kontrol",
+            "Revisión según el plan del fabricante con control visual",
+        ),
+        "Speichen tauschen und zentrieren": (
+            "Replace spokes and true the wheel",
+            "Jant tellerini değiştirme ve akort",
+            "Cambiar radios y centrar",
+        ),
+        "Steinschlag mit Harz füllen": (
+            "Fill the stone chip with resin",
+            "Taş izini reçineyle doldurma",
+            "Rellenar el impacto con resina",
+        ),
+        "System auslesen, Motor und Stecker prüfen": (
+            "Read the system, check motor and plugs",
+            "Sistemi okuma, motor ve fişleri kontrol etme",
+            "Leer el sistema, revisar motor y conectores",
+        ),
+        "Technik, Karosserie und Unterboden prüfen": (
+            "Check mechanics, body and underbody",
+            "Teknik, kaporta ve alt gövde kontrolü",
+            "Revisar mecánica, carrocería y bajos",
+        ),
+        "Teeküche reinigen": (
+            "Clean the tea kitchen",
+            "Çay mutfağını temizleme",
+            "Limpiar la cocina de oficina",
+        ),
+        "Tonne mit Hochdruck reinigen und desinfizieren": (
+            "Pressure-wash and disinfect the bin",
+            "Kovayı basınçlı suyla yıkama ve dezenfekte etme",
+            "Lavar a presión y desinfectar el cubo",
+        ),
+        "Undichte Stellen mit Nebel zeigen": (
+            "Show leaks with fog",
+            "Sızıntıları sisle gösterme",
+            "Mostrar las fugas con niebla",
+        ),
+        "Undichte Stellen suchen und markieren": (
+            "Find and mark leaks",
+            "Sızıntıları bulma ve işaretleme",
+            "Buscar y marcar fugas",
+        ),
+        "Unterlagen und Pläne prüfen": (
+            "Check documents and plans",
+            "Belgeleri ve planları inceleme",
+            "Revisar documentos y planos",
+        ),
+        "Verkehrswertgutachten schreiben": (
+            "Write the market value report",
+            "Rayiç değer raporu yazma",
+            "Redactar el informe de valor de mercado",
+        ),
+        "Vier Räder wuchten": (
+            "Balance four wheels",
+            "Dört tekerlek balansı",
+            "Equilibrar cuatro ruedas",
+        ),
+        "Vorbegehung mit Anfahrt": (
+            "Preliminary visit with travel",
+            "Yol dahil ön gezi",
+            "Visita previa con desplazamiento",
+        ),
+        "Wasserpumpe und Kühlmittel erneuern": (
+            "Renew water pump and coolant",
+            "Su pompası ve soğutma sıvısını yenileme",
+            "Renovar bomba de agua y refrigerante",
+        ),
+        "Weitere Anfahrten für Etappen": (
+            "Further trips for working in stages",
+            "Etaplar için ek gidişler",
+            "Viajes adicionales para trabajar por etapas",
+        ),
+        "Weitere Materialprobe entnehmen": (
+            "Take a further material sample",
+            "Ek malzeme numunesi alma",
+            "Tomar otra muestra de material",
+        ),
+        "Weiteren Steinschlag füllen": (
+            "Fill a further stone chip",
+            "Başka bir taş izini doldurma",
+            "Rellenar otro impacto",
+        ),
+        "Wert berechnen und kurz begründen": (
+            "Calculate the value and give brief reasons",
+            "Değeri hesaplama ve kısaca gerekçelendirme",
+            "Calcular el valor y justificarlo brevemente",
+        ),
+        "Wohnung für die nächsten Gäste reinigen": (
+            "Clean the flat for the next guests",
+            "Daireyi sonraki misafirler için temizleme",
+            "Limpiar el piso para los próximos huéspedes",
+        ),
+        "Wohnung kontrollieren und Fotos schicken": (
+            "Check the flat and send photos",
+            "Daireyi kontrol etme ve fotoğraf gönderme",
+            "Revisar el piso y enviar fotos",
+        ),
+        "Wäsche waschen, trocknen und legen, je Bett": (
+            "Wash, dry and fold laundry, per bed",
+            "Çamaşırı yıkama, kurutma ve katlama, yatak başına",
+            "Lavar, secar y doblar la ropa, por cama",
+        ),
+        "Zahnriemen und Spannrollen wechseln": (
+            "Change timing belt and tensioners",
+            "Triger kayışı ve gergileri değiştirme",
+            "Cambiar la correa de distribución y los tensores",
+        ),
+        "Zuschlag der Prüfstelle für die vertiefte Prüfung": (
+            "Test centre surcharge for the extended check",
+            "Kapsamlı kontrol için muayene ek ücreti",
+            "Recargo de la inspección por la revisión ampliada",
+        ),
+        "Zuschlag für Sonntag, Feiertag oder Abend": (
+            "Surcharge for Sunday, public holiday or evening",
+            "Pazar, resmi tatil veya akşam ek ücreti",
+            "Recargo por domingo, festivo o noche",
+        ),
+    },
+    "NOTES": {
+        "Bei Häusern vor 1990 können Belag und Kleber Asbest enthalten. Bis das Ergebnis vorliegt, den Boden nicht schleifen, brechen oder herausreißen. Eine Sanierung ist nicht im Angebot enthalten.": (
+            "In houses from before 1990 the covering and adhesive may contain asbestos. Do not sand, break or tear out the floor until the result is in. Removal is not included in the offer.",
+            "1990 öncesi evlerde kaplama ve yapıştırıcı asbest içerebilir. Sonuç gelene kadar zemini zımparalamayın, kırmayın, sökmeyin. Asbest temizliği teklife dahil değildir.",
+            "En casas anteriores a 1990 el revestimiento y el adhesivo pueden contener amianto. Hasta tener el resultado, no lije, rompa ni arranque el suelo. La retirada no está incluida en la oferta.",
+        ),
+        "Bei Häusern vor 1990 können Putz, Platten und Dämmungen Asbest enthalten. Bis das Ergebnis vorliegt, nicht bohren, schleifen oder abbrechen. Eine Sanierung ist nicht im Angebot enthalten.": (
+            "In houses from before 1990 plaster, boards and insulation may contain asbestos. Do not drill, sand or demolish until the result is in. Removal is not included in the offer.",
+            "1990 öncesi evlerde sıva, levha ve yalıtımlar asbest içerebilir. Sonuç gelene kadar delmeyin, zımparalamayın, yıkmayın. Asbest temizliği teklife dahil değildir.",
+            "En casas anteriores a 1990 el enlucido, las placas y los aislamientos pueden contener amianto. Hasta tener el resultado, no taladre, lije ni derribe. La retirada no está incluida en la oferta.",
+        ),
+        "Bei Häusern, die bis 31. Oktober 1993 gebaut wurden, können Belag und Kleber Asbest enthalten. Bis das Ergebnis vorliegt, den Boden nicht schleifen, brechen oder herausreißen. Eine Sanierung ist nicht im Angebot enthalten.": (
+            "In houses built up to 31 October 1993 the covering and adhesive may contain asbestos. Do not sand, break or tear out the floor until the result is in. Removal is not included in the offer.",
+            "31 Ekim 1993'e kadar yapılan evlerde kaplama ve yapıştırıcı asbest içerebilir. Sonuç gelene kadar zemini zımparalamayın, kırmayın, sökmeyin. Asbest temizliği teklife dahil değildir.",
+            "En casas construidas hasta el 31 de octubre de 1993 el revestimiento y el adhesivo pueden contener amianto. Hasta tener el resultado, no lije, rompa ni arranque el suelo. La retirada no está incluida en la oferta.",
+        ),
+        "Bei Häusern, die bis 31. Oktober 1993 gebaut wurden, können Putz, Platten und Dämmungen Asbest enthalten. Bis das Ergebnis vorliegt, nicht bohren, schleifen oder abbrechen. Eine Sanierung ist nicht im Angebot enthalten.": (
+            "In houses built up to 31 October 1993 plaster, boards and insulation may contain asbestos. Do not drill, sand or demolish until the result is in. Removal is not included in the offer.",
+            "31 Ekim 1993'e kadar yapılan evlerde sıva, levha ve yalıtımlar asbest içerebilir. Sonuç gelene kadar delmeyin, zımparalamayın, yıkmayın. Asbest temizliği teklife dahil değildir.",
+            "En casas construidas hasta el 31 de octubre de 1993 el enlucido, las placas y los aislamientos pueden contener amianto. Hasta tener el resultado, no taladre, lije ni derribe. La retirada no está incluida en la oferta.",
+        ),
+        "Bremsen, Reifen, Batterie und Wischer sind nicht enthalten. Ist etwas abgenutzt, gibt es vorher ein eigenes Angebot.": (
+            "Brakes, tyres, battery and wipers are not included. If something is worn, you get a separate offer first.",
+            "Fren, lastik, akü ve silecekler dahil değildir. Aşınmış bir parça varsa önce ayrı teklif verilir.",
+            "Frenos, neumáticos, batería y escobillas no están incluidos. Si algo está gastado, antes recibe una oferta aparte.",
+        ),
+        "Das Material macht mindestens die Hälfte des Preises aus. Deshalb ist mit dem Normalsteuersatz gerechnet.": (
+            "The material makes up at least half of the price. The standard tax rate is therefore used.",
+            "Malzeme fiyatın en az yarısını oluşturuyor. Bu nedenle normal vergi oranı uygulandı.",
+            "El material supone al menos la mitad del precio. Por eso se aplica el tipo general.",
+        ),
+        "Der Energieausweis gilt höchstens zehn Jahre.": (
+            "The energy certificate is valid for ten years at most.",
+            "Enerji belgesi en fazla on yıl geçerlidir.",
+            "El certificado energético vale diez años como máximo.",
+        ),
+        "Der Preis steht erst nach einer Besichtigung fest. Gerüst oder Hubsteiger sind nicht enthalten.": (
+            "The price is fixed only after a visit. Scaffold or lift platform are not included.",
+            "Fiyat ancak yerinde incelemeden sonra belli olur. İskele veya platform dahil değildir.",
+            "El precio se fija solo tras una visita. Andamio o plataforma no están incluidos.",
+        ),
+        "Die Beseitigung des Schimmels ist nicht enthalten.": (
+            "Removing the mould is not included.",
+            "Küfün giderilmesi dahil değildir.",
+            "La eliminación del moho no está incluida.",
+        ),
+        "Die Energieberatung für Wohngebäude mit Sanierungsfahrplan wird vom Bund bezuschusst; der Zuschuss beträgt 50 % des Honorars, höchstens 650 € bei ein oder zwei Wohnungen und 850 € ab drei. Die Beratung darf erst nach der Bewilligung beginnen; die aktuellen Bedingungen bitte vorab beim BAFA prüfen. Die Antragstellung ist nicht im Angebot enthalten.": (
+            "Germany subsidises energy advice for homes with a renovation roadmap: 50 % of the fee, at most 650 € for one or two homes and 850 € from three. The advice may start only after approval; please check the current conditions with BAFA first. The application is not included in the offer.",
+            "Almanya, konutlar için yenileme planlı enerji danışmanlığını destekler: ücretin %50'si, bir veya iki dairede en çok 650 €, üç daireden itibaren 850 €. Danışmanlık ancak onaydan sonra başlayabilir; güncel koşulları önce BAFA'da kontrol edin. Başvuru teklife dahil değildir.",
+            "Alemania subvenciona el asesoramiento energético de viviendas con plan de reforma: el 50 % de los honorarios, como máximo 650 € con una o dos viviendas y 850 € desde tres. El asesoramiento solo puede empezar tras la aprobación; consulte antes las condiciones actuales en la BAFA. La solicitud no está incluida en la oferta.",
+        ),
+        "Die Küche steht während der Reinigung still. Herd und Fritteuse müssen kalt sein.": (
+            "The kitchen is out of use during cleaning. Cooker and fryer must be cold.",
+            "Temizlik sırasında mutfak kullanılamaz. Ocak ve fritöz soğuk olmalıdır.",
+            "La cocina no se puede usar durante la limpieza. Cocina y freidora deben estar frías.",
+        ),
+        "Die Tonnen müssen zum Termin leer und frei zugänglich sein.": (
+            "The bins must be empty and freely accessible at the appointment.",
+            "Kovalar randevuda boş ve kolay erişilir olmalıdır.",
+            "Los cubos deben estar vacíos y accesibles en la cita.",
+        ),
+        "Die Versiegelung hält nur auf glattem Lack. Kratzer müssen vorher poliert werden.": (
+            "The coating only holds on smooth paint. Scratches must be polished out first.",
+            "Kaplama yalnız pürüzsüz boyada tutar. Çizikler önce cilalanmalıdır.",
+            "El recubrimiento solo agarra sobre pintura lisa. Antes hay que pulir los arañazos.",
+        ),
+        "Die alte Batterie wird zurückgenommen.": (
+            "The old battery is taken back.",
+            "Eski akü geri alınır.",
+            "Se recoge la batería vieja.",
+        ),
+        "Ein zweiter Termin ist im Preis enthalten. Weitere Behandlungen werden nach Aufwand verrechnet.": (
+            "A second visit is included in the price. Further treatments are charged by time.",
+            "İkinci ziyaret fiyata dahildir. Diğer uygulamalar harcanan emeğe göre hesaplanır.",
+            "Una segunda visita está incluida en el precio. Otros tratamientos se cobran según el trabajo.",
+        ),
+        "Ersatzteile und Reparatur sind nicht enthalten und werden nach der Diagnose angeboten.": (
+            "Spare parts and repair are not included and are offered after the diagnosis.",
+            "Yedek parça ve onarım dahil değildir, tespitten sonra teklif edilir.",
+            "Repuestos y reparación no están incluidos y se ofrecen tras el diagnóstico.",
+        ),
+        "Findet sich der Fehler nicht beim Auslesen, wird die weitere Suche vorher abgesprochen. Die Reparatur ist nicht enthalten.": (
+            "If the fault does not show in the readout, the further search is agreed first. The repair is not included.",
+            "Arıza okumada bulunmazsa devamı önceden görüşülür. Onarım dahil değildir.",
+            "Si la avería no aparece en la lectura, la búsqueda posterior se acuerda antes. La reparación no está incluida.",
+        ),
+        "Frische Bettwäsche und Handtücher liegen zum Termin bereit.": (
+            "Fresh bed linen and towels are ready at the appointment.",
+            "Temiz nevresim ve havlular randevuda hazır olur.",
+            "La ropa de cama y las toallas limpias están listas en la cita.",
+        ),
+        "Für die Reparatur von Fahrrädern gilt der ermäßigte Steuersatz von 10 %.": (
+            "The reduced tax rate of 10 % applies to bicycle repairs.",
+            "Bisiklet onarımı için %10 indirimli vergi oranı geçerlidir.",
+            "Para la reparación de bicicletas rige el tipo reducido del 10 %.",
+        ),
+        "Gefundene Mängel und ihre Reparatur sind nicht enthalten.": (
+            "Defects found and their repair are not included.",
+            "Bulunan kusurlar ve onarımları dahil değildir.",
+            "Los defectos encontrados y su reparación no están incluidos.",
+        ),
+        "Geprüft wird, was ohne Zerlegen sichtbar und messbar ist. Verdeckte Schäden sind nicht auszuschließen.": (
+            "What can be seen and measured without dismantling is checked. Hidden damage cannot be ruled out.",
+            "Sökmeden görülebilen ve ölçülebilen yerler kontrol edilir. Gizli hasarlar olabilir.",
+            "Se revisa lo que se ve y se mide sin desmontar. No se pueden descartar daños ocultos.",
+        ),
+        "Geprüft wird, was ohne Öffnen von Bauteilen sichtbar ist. Eine Rechtsberatung zum Kaufvertrag ist nicht enthalten.": (
+            "What can be seen without opening building parts is checked. Legal advice on the purchase contract is not included.",
+            "Yapı elemanları açılmadan görülebilenler incelenir. Satış sözleşmesine dair hukuki danışmanlık dahil değildir.",
+            "Se revisa lo visible sin abrir elementos. El asesoramiento legal sobre el contrato no está incluido.",
+        ),
+        "Gereinigt werden Haube und Filter. Die Abluftleitung dahinter ist nicht enthalten.": (
+            "The hood and filters are cleaned. The exhaust duct behind them is not included.",
+            "Davlumbaz ve filtreler temizlenir. Arkasındaki hava kanalı dahil değildir.",
+            "Se limpian campana y filtros. El conducto de salida no está incluido.",
+        ),
+        "Gereinigt wird nach dem Hygieneplan der Praxis. Instrumente und medizinische Geräte reinigt das Praxisteam.": (
+            "Cleaning follows the practice's hygiene plan. The practice team cleans instruments and medical devices.",
+            "Temizlik muayenehanenin hijyen planına göre yapılır. Aletleri ve tıbbi cihazları muayenehane ekibi temizler.",
+            "Se limpia según el plan de higiene de la consulta. El equipo de la consulta limpia instrumentos y aparatos médicos.",
+        ),
+        "Ist die Anlage undicht, wird sie nicht befüllt. Die Reparatur ist nicht enthalten.": (
+            "If the system leaks, it is not refilled. The repair is not included.",
+            "Sistem sızdırıyorsa doldurulmaz. Onarım dahil değildir.",
+            "Si el sistema tiene fugas, no se carga. La reparación no está incluida.",
+        ),
+        "Jeder Termin ist eine Stichprobe. Die Bauleitung und ihre Verantwortung sind nicht enthalten.": (
+            "Each visit is a spot check. Site management and its responsibility are not included.",
+            "Her ziyaret örnekleme kontroldür. Şantiye yönetimi ve sorumluluğu dahil değildir.",
+            "Cada visita es una muestra. La dirección de obra y su responsabilidad no están incluidas.",
+        ),
+        "Neue Reifen und die Entsorgung der alten Reifen sind nicht enthalten.": (
+            "New tyres and disposal of the old ones are not included.",
+            "Yeni lastikler ve eskilerin bertarafı dahil değildir.",
+            "Los neumáticos nuevos y la eliminación de los viejos no están incluidos.",
+        ),
+        "Ob abgenommen wird, entscheidet der Auftraggeber. Eine Rechtsberatung ist nicht enthalten.": (
+            "The client decides whether to accept the work. Legal advice is not included.",
+            "Kabul kararını müşteri verir. Hukuki danışmanlık dahil değildir.",
+            "El cliente decide si acepta la obra. El asesoramiento legal no está incluido.",
+        ),
+        "Ob der Steinschlag repariert werden kann, zeigt erst die Prüfung an der Scheibe. Sonst wird die Scheibe getauscht.": (
+            "Only a look at the glass shows whether the chip can be repaired. Otherwise the glass is replaced.",
+            "Taş izinin onarılabilirliği ancak cam incelenince belli olur. Olmazsa cam değiştirilir.",
+            "Solo al revisar el cristal se ve si el impacto se puede reparar. Si no, se cambia el cristal.",
+        ),
+        "Ob die Kaskoversicherung zahlt, bitte vor dem Termin bei der Versicherung klären.": (
+            "Please ask your insurer before the appointment whether comprehensive cover pays.",
+            "Kaskonun ödeyip ödemediğini randevudan önce sigortanıza sorun.",
+            "Antes de la cita, pregunte a su aseguradora si el seguro a todo riesgo lo paga.",
+        ),
+        "Ob sich der Schaden so ausbessern lässt, zeigt erst die Besichtigung. Eine Lackierung ganzer Teile ist nicht enthalten.": (
+            "Only a look at the car shows whether the damage can be repaired this way. Painting whole panels is not included.",
+            "Hasarın bu şekilde onarılabilirliği ancak incelemede belli olur. Tüm parçaların boyanması dahil değildir.",
+            "Solo al ver el coche se sabe si el daño se puede reparar así. Pintar piezas enteras no está incluido.",
+        ),
+        "Profiltiefe und Alter der Reifen werden beim Einlagern notiert. Zu alte oder beschädigte Reifen melden wir.": (
+            "Tread depth and tyre age are noted when storing. We report tyres that are too old or damaged.",
+            "Depolarken diş derinliği ve lastik yaşı not edilir. Çok eski veya hasarlı lastikleri bildiririz.",
+            "Al guardar se anotan el dibujo y la edad. Avisamos si los neumáticos son viejos o están dañados.",
+        ),
+        "Reparaturen sind nicht enthalten. Die Gebühr legt die Prüfstelle fest; sie wird ohne Aufschlag weitergegeben.": (
+            "Repairs are not included. The test centre sets the fee; it is passed on without a markup.",
+            "Onarımlar dahil değildir. Ücreti muayene kuruluşu belirler; ek ücretsiz yansıtılır.",
+            "Las reparaciones no están incluidas. La tasa la fija el centro de inspección; se traslada sin recargo.",
+        ),
+        "Spitze Gegenstände und infektiöser Abfall bleiben beim Praxisteam.": (
+            "Sharp objects and infectious waste stay with the practice team.",
+            "Kesici aletler ve bulaşıcı atıklar muayenehane ekibinde kalır.",
+            "Los objetos punzantes y los residuos infecciosos quedan a cargo de la consulta.",
+        ),
+        "Wann die nächste Überprüfung fällig ist, zeigt die Lochung der Plakette. Für Autos gelten ab 19. Mai 2027 längere Fristen.": (
+            "The punched sticker shows when the next inspection is due. Longer intervals apply to cars from 19 May 2027.",
+            "Sonraki muayene tarihi etiketteki delikten görülür. Otomobiller için 19 Mayıs 2027'den itibaren daha uzun aralıklar geçerlidir.",
+            "La perforación del distintivo indica cuándo toca la próxima inspección. Para coches rigen plazos más largos desde el 19 de mayo de 2027.",
+        ),
+        "Wofür die Bewertung gebraucht wird, bitte vorab nennen. Für Gericht oder Finanzamt reicht eine Kurzbewertung oft nicht.": (
+            "Please say beforehand what the valuation is for. A short valuation is often not enough for a court or tax office.",
+            "Değerlemenin ne için gerektiğini önceden belirtin. Mahkeme veya vergi dairesi için kısa değerleme çoğu zaman yetmez.",
+            "Indique antes para qué necesita la tasación. Para un juzgado o Hacienda, una tasación breve a menudo no basta.",
+        ),
+        "Zum Termin müssen Fenster und Türen eingebaut und die luftdichte Ebene fertig sein.": (
+            "Windows and doors must be fitted and the airtight layer finished by the appointment.",
+            "Randevuya kadar pencere ve kapılar takılmış, hava sızdırmaz katman bitmiş olmalıdır.",
+            "Para la cita, ventanas y puertas deben estar montadas y la capa hermética terminada.",
+        ),
+    },
+    "ESTIMATE_STRINGS": {
+        "Brauchen Sie ein schriftliches Protokoll?": (
+            "Do you need a written record?",
+            "Yazılı rapora ihtiyacınız var mı?",
+            "¿Necesita un informe escrito?",
+        ),
+        "Das Auto von vorne und von der Seite": (
+            "The car from the front and the side",
+            "Otomobilin önden ve yandan görünümü",
+            "El coche de frente y de lado",
+        ),
+        "Das Büro im Überblick": (
+            "An overview of the office",
+            "Ofisin genel görünümü",
+            "Vista general de la oficina",
+        ),
+        "Das Laufrad von der Seite": (
+            "The wheel from the side",
+            "Jantın yandan görünümü",
+            "La rueda de lado",
+        ),
+        "Das Möbel von vorne": (
+            "The furniture from the front",
+            "Mobilyanın önden görünümü",
+            "El mueble de frente",
+        ),
+        "Das Tier oder seine Spuren": (
+            "The animal or its traces",
+            "Hayvan veya izleri",
+            "El animal o sus rastros",
+        ),
+        "Das ganze Fahrrad von der Seite": (
+            "The whole bicycle from the side",
+            "Bisikletin tamamı, yandan",
+            "La bicicleta entera de lado",
+        ),
+        "Den Aufkleber der Klimaanlage im Motorraum": (
+            "The air conditioning label in the engine bay",
+            "Motor bölmesindeki klima etiketi",
+            "La etiqueta del climatizador en el motor",
+        ),
+        "Den Innenraum": (
+            "The interior",
+            "Aracın içi",
+            "El interior",
+        ),
+        "Den Platz mit den Tonnen": (
+            "The place where the bins stand",
+            "Kovaların durduğu yer",
+            "El lugar de los cubos",
+        ),
+        "Den Reifen mit der aufgedruckten Größe": (
+            "The tyre with the printed size",
+            "Üzerinde ölçüsü yazan lastik",
+            "El neumático con la medida impresa",
+        ),
+        "Den Teppichboden, ganzer Raum": (
+            "The carpet, whole room",
+            "Halı zemin, odanın tamamı",
+            "La moqueta, habitación entera",
+        ),
+        "Den Untergrund aus der Nähe": (
+            "The surface up close",
+            "Yüzeyin yakından görünümü",
+            "La superficie de cerca",
+        ),
+        "Den Wartebereich": (
+            "The waiting area",
+            "Bekleme alanı",
+            "La sala de espera",
+        ),
+        "Den Zulassungsschein oder Fahrzeugschein": (
+            "The vehicle registration document",
+            "Araç ruhsatı",
+            "El permiso de circulación",
+        ),
+        "Den ganzen Raum mit der Stelle": (
+            "The whole room with the spot",
+            "Lekeli yerle birlikte odanın tamamı",
+            "La habitación entera con la zona",
+        ),
+        "Die Abzugshaube von unten": (
+            "The extractor hood from below",
+            "Davlumbazın alttan görünümü",
+            "La campana desde abajo",
+        ),
+        "Die Anzeige mit der Fehlermeldung": (
+            "The display with the error message",
+            "Hata mesajlı ekran",
+            "La pantalla con el mensaje de error",
+        ),
+        "Die Batterie mit dem Aufkleber": (
+            "The battery with its label",
+            "Etiketiyle birlikte akü",
+            "La batería con su etiqueta",
+        ),
+        "Die Baustelle im Überblick": (
+            "An overview of the building site",
+            "Şantiyenin genel görünümü",
+            "Vista general de la obra",
+        ),
+        "Die Bremse aus der Nähe": (
+            "The brake up close",
+            "Frenin yakından görünümü",
+            "El freno de cerca",
+        ),
+        "Die Garage im Überblick": (
+            "An overview of the garage",
+            "Garajın genel görünümü",
+            "Vista general del garaje",
+        ),
+        "Die Glasfläche von außen, ganz im Bild": (
+            "The glass from outside, all in the picture",
+            "Camın dışarıdan tamamı",
+            "El vidrio desde fuera, entero",
+        ),
+        "Die Küche im Überblick": (
+            "An overview of the kitchen",
+            "Mutfağın genel görünümü",
+            "Vista general de la cocina",
+        ),
+        "Die Matratze von oben": (
+            "The mattress from above",
+            "Yatağın üstten görünümü",
+            "El colchón desde arriba",
+        ),
+        "Die Reifen, wenn sie ungleich abgefahren sind": (
+            "The tyres, if they are worn unevenly",
+            "Dengesiz aşınmışsa lastikler",
+            "Los neumáticos, si el desgaste es desigual",
+        ),
+        "Die Schaltung am Hinterrad": (
+            "The gears at the rear wheel",
+            "Arka tekerlekteki vites",
+            "El cambio en la rueda trasera",
+        ),
+        "Die Stelle, an der es auftritt": (
+            "The place where it appears",
+            "Görüldüğü yer",
+            "El lugar donde aparece",
+        ),
+        "Die Warnleuchte im Cockpit": (
+            "The warning light on the dashboard",
+            "Gösterge panelindeki uyarı ışığı",
+            "El testigo en el cuadro",
+        ),
+        "Die befallene Stelle aus der Nähe": (
+            "The affected spot up close",
+            "Etkilenen yerin yakından görünümü",
+            "La zona afectada de cerca",
+        ),
+        "Die besprühte Fläche, ganz im Bild": (
+            "The sprayed area, all in the picture",
+            "Boyanmış alanın tamamı",
+            "La superficie pintada, entera",
+        ),
+        "Die ganze Scheibe": (
+            "The whole window",
+            "Camın tamamı",
+            "El cristal entero",
+        ),
+        "Die letzte Seite im Serviceheft": (
+            "The last page of the service book",
+            "Servis defterinin son sayfası",
+            "La última página del libro de mantenimiento",
+        ),
+        "Die wichtigsten Räume": (
+            "The main rooms",
+            "En önemli odalar",
+            "Las habitaciones principales",
+        ),
+        "Ein Rad mit der Reifengröße": (
+            "One wheel with the tyre size",
+            "Lastik ölçüsü görünen bir tekerlek",
+            "Una rueda con la medida del neumático",
+        ),
+        "Ein typisches Fenster": (
+            "A typical window",
+            "Tipik bir pencere",
+            "Una ventana típica",
+        ),
+        "Einen Behandlungsraum": (
+            "One treatment room",
+            "Bir muayene odası",
+            "Una sala de tratamiento",
+        ),
+        "Einen typischen Stellplatz": (
+            "A typical parking space",
+            "Tipik bir park yeri",
+            "Una plaza típica",
+        ),
+        "Fehlen die Baupläne?": (
+            "Are the building plans missing?",
+            "Yapı planları eksik mi?",
+            "¿Faltan los planos?",
+        ),
+        "Flecken aus der Nähe": (
+            "Stains up close",
+            "Lekelerin yakından görünümü",
+            "Manchas de cerca",
+        ),
+        "Gehört ein Wintergarten oder Glasdach dazu (m²)?": (
+            "Is there also a conservatory or glass roof (m²)?",
+            "Kış bahçesi veya cam çatı da var mı (m²)?",
+            "¿Hay también jardín de invierno o techo de vidrio (m²)?",
+        ),
+        "Gericht, Erbe, Scheidung oder Finanzamt": (
+            "Court, inheritance, divorce or tax office",
+            "Mahkeme, miras, boşanma veya vergi dairesi",
+            "Juzgado, herencia, divorcio o Hacienda",
+        ),
+        "Gibt es starke Flecken?": (
+            "Are there heavy stains?",
+            "Ağır lekeler var mı?",
+            "¿Hay manchas fuertes?",
+        ),
+        "Hat das Auto eine Start-Stopp-Automatik?": (
+            "Does the car have a start-stop system?",
+            "Araçta start-stop sistemi var mı?",
+            "¿Tiene el coche sistema start-stop?",
+        ),
+        "Hat das Auto einen Spurassistenten?": (
+            "Does the car have lane assist?",
+            "Araçta şerit takip sistemi var mı?",
+            "¿Tiene el coche asistente de carril?",
+        ),
+        "Hat das Rad eine Federgabel, die gewartet werden soll?": (
+            "Does the bicycle have a suspension fork to be serviced?",
+            "Bisiklette bakımı yapılacak süspansiyonlu maşa var mı?",
+            "¿Tiene la bicicleta una horquilla de suspensión que revisar?",
+        ),
+        "Innen und außen?": (
+            "Inside and outside?",
+            "İç ve dış mı?",
+            "¿Por dentro y por fuera?",
+        ),
+        "Ist der Termin schon mehr als zwei Monate vorbei?": (
+            "Is it already more than two months overdue?",
+            "Tarih iki aydan fazla geçti mi?",
+            "¿Ya pasó la fecha hace más de dos meses?",
+        ),
+        "Ist es ein E-Bike?": (
+            "Is it an e-bike?",
+            "E-bisiklet mi?",
+            "¿Es una e-bike?",
+        ),
+        "Jeder Raum, ein Foto": (
+            "Every room, one photo",
+            "Her odadan bir fotoğraf",
+            "Cada habitación, una foto",
+        ),
+        "Kauf oder Verkauf": (
+            "Buying or selling",
+            "Alım veya satım",
+            "Compra o venta",
+        ),
+        "Kette und Zahnräder aus der Nähe": (
+            "Chain and sprockets up close",
+            "Zincir ve dişlilerin yakından görünümü",
+            "Cadena y piñones de cerca",
+        ),
+        "Muss nachts gereinigt werden?": (
+            "Does the cleaning have to be done at night?",
+            "Temizlik gece mi yapılmalı?",
+            "¿Hay que limpiar de noche?",
+        ),
+        "Mängel, die Sie schon gesehen haben": (
+            "Defects you have already seen",
+            "Gördüğünüz kusurlar",
+            "Defectos que ya ha visto",
+        ),
+        "Möchten Sie gleich ein Angebot für die Reparatur?": (
+            "Would you like an offer for the repair right away?",
+            "Onarım için hemen teklif ister misiniz?",
+            "¿Quiere ya una oferta para la reparación?",
+        ),
+        "Riecht die Anlage und soll sie desinfiziert werden?": (
+            "Does the system smell and should it be disinfected?",
+            "Klima kokuyor mu, dezenfekte edilsin mi?",
+            "¿Huele el sistema y hay que desinfectarlo?",
+        ),
+        "Sitzt die Batterie im Kofferraum oder unter dem Sitz?": (
+            "Is the battery in the boot or under the seat?",
+            "Akü bagajda veya koltuk altında mı?",
+            "¿Está la batería en el maletero o bajo el asiento?",
+        ),
+        "Sitzt hinter der Frontscheibe eine Kamera?": (
+            "Is there a camera behind the windscreen?",
+            "Ön camın arkasında kamera var mı?",
+            "¿Hay una cámara detrás del parabrisas?",
+        ),
+        "Soll auch die Teeküche gereinigt werden?": (
+            "Should the tea kitchen be cleaned too?",
+            "Çay mutfağı da temizlensin mi?",
+            "¿Limpiamos también la cocina de oficina?",
+        ),
+        "Soll der Akku gemessen werden?": (
+            "Should the battery be measured?",
+            "Batarya ölçülsün mü?",
+            "¿Hay que medir la batería?",
+        ),
+        "Soll der Lack poliert werden?": (
+            "Should the paint be polished?",
+            "Boya cilalansın mı?",
+            "¿Hay que pulir la pintura?",
+        ),
+        "Soll die Kassette mit getauscht werden?": (
+            "Should the cassette be replaced as well?",
+            "Kaset de değiştirilsin mi?",
+            "¿Cambiamos también el casete?",
+        ),
+        "Soll die Kupplung mit entlüftet werden?": (
+            "Should the clutch be bled as well?",
+            "Debriyajın havası da alınsın mı?",
+            "¿Purgamos también el embrague?",
+        ),
+        "Soll die Software aktualisiert werden?": (
+            "Should the software be updated?",
+            "Yazılım güncellensin mi?",
+            "¿Hay que actualizar el software?",
+        ),
+        "Soll die Spur auch eingestellt werden?": (
+            "Should the alignment be adjusted as well?",
+            "Rot ayarı da yapılsın mı?",
+            "¿Ajustamos también la alineación?",
+        ),
+        "Soll die Wasserpumpe mit erneuert werden?": (
+            "Should the water pump be replaced as well?",
+            "Su pompası da yenilensin mi?",
+            "¿Cambiamos también la bomba de agua?",
+        ),
+        "Soll jemand zu Ihnen kommen?": (
+            "Should someone come to you?",
+            "Birisi size gelsin mi?",
+            "¿Quiere que vayamos a su casa?",
+        ),
+        "Sollen die Fenster mitgereinigt werden?": (
+            "Should the windows be cleaned as well?",
+            "Pencereler de temizlensin mi?",
+            "¿Limpiamos también las ventanas?",
+        ),
+        "Sollen die Räder gewaschen werden?": (
+            "Should the wheels be washed?",
+            "Tekerlekler yıkansın mı?",
+            "¿Lavamos las ruedas?",
+        ),
+        "Sollen die Sanierungskosten geschätzt werden?": (
+            "Should the renovation costs be estimated?",
+            "Tadilat maliyeti tahmin edilsin mi?",
+            "¿Estimamos el coste de la reforma?",
+        ),
+        "Sollen undichte Stellen gesucht werden?": (
+            "Should we look for leaks?",
+            "Sızıntı yerleri aransın mı?",
+            "¿Buscamos las fugas?",
+        ),
+        "Sollen wir auch Pläne und Vertrag prüfen?": (
+            "Should we check plans and contract too?",
+            "Planları ve sözleşmeyi de inceleyelim mi?",
+            "¿Revisamos también planos y contrato?",
+        ),
+        "Sollen wir das Fahrzeug vorher durchsehen?": (
+            "Should we look over the vehicle first?",
+            "Aracı önceden gözden geçirelim mi?",
+            "¿Revisamos antes el vehículo?",
+        ),
+        "Sollen wir den Kaufpreis prüfen?": (
+            "Should we check the purchase price?",
+            "Satış fiyatını inceleyelim mi?",
+            "¿Revisamos el precio de compra?",
+        ),
+        "Sollen wir die Bremsen gleich mitprüfen?": (
+            "Should we check the brakes as well?",
+            "Frenleri de kontrol edelim mi?",
+            "¿Revisamos también los frenos?",
+        ),
+        "Sollen wir die Wäsche waschen?": (
+            "Should we wash the laundry?",
+            "Çamaşırları yıkayalım mı?",
+            "¿Lavamos la ropa?",
+        ),
+        "Sollen wir zum Verkäufer fahren?": (
+            "Should we go to the seller?",
+            "Satıcıya gidelim mi?",
+            "¿Vamos al lugar del vendedor?",
+        ),
+        "Stellen, die Ihnen Sorgen machen": (
+            "Spots that worry you",
+            "Sizi endişelendiren yerler",
+            "Zonas que le preocupan",
+        ),
+        "Tritt der Fehler nur beim Fahren auf?": (
+            "Does the fault only appear while driving?",
+            "Arıza yalnız sürüşte mi oluyor?",
+            "¿Aparece la avería solo al conducir?",
+        ),
+        "Vorne und hinten? Dann 2 eintragen.": (
+            "Front and rear? Then enter 2.",
+            "Ön ve arka mı? O zaman 2 yazın.",
+            "¿Delante y detrás? Entonces ponga 2.",
+        ),
+        "Wann soll gereinigt werden?": (
+            "When should we clean?",
+            "Ne zaman temizlensin?",
+            "¿Cuándo hay que limpiar?",
+        ),
+        "Was für ein Antrieb?": (
+            "What kind of drive?",
+            "Ne tür bir motor?",
+            "¿Qué tipo de motor?",
+        ),
+        "Was für ein Schaden ist es?": (
+            "What kind of damage is it?",
+            "Ne tür bir hasar?",
+            "¿Qué tipo de daño es?",
+        ),
+        "Was möchten Sie kaufen?": (
+            "What would you like to buy?",
+            "Ne satın almak istiyorsunuz?",
+            "¿Qué quiere comprar?",
+        ),
+        "Was soll alles gemacht werden?": (
+            "What should be done in all?",
+            "Neler yapılsın?",
+            "¿Qué hay que hacer en total?",
+        ),
+        "Was soll bewertet werden?": (
+            "What should be valued?",
+            "Ne değerlensin?",
+            "¿Qué hay que tasar?",
+        ),
+        "Was soll gewechselt werden?": (
+            "What should be changed?",
+            "Ne değiştirilsin?",
+            "¿Qué hay que cambiar?",
+        ),
+        "Was wird übergeben?": (
+            "What is handed over?",
+            "Ne teslim ediliyor?",
+            "¿Qué se entrega en la cita?",
+        ),
+        "Welche Schaltung hat das Rad?": (
+            "Which gears does the bicycle have?",
+            "Bisiklette hangi vites var?",
+            "¿Qué cambio tiene la bicicleta?",
+        ),
+        "Welcher Boden ist es?": (
+            "What kind of floor is it?",
+            "Zemin ne türde?",
+            "¿Qué suelo es?",
+        ),
+        "Welcher Motor ist es?": (
+            "Which engine is it?",
+            "Hangi motor?",
+            "¿Qué motor es?",
+        ),
+        "Welches Fahrzeug ist es?": (
+            "Which vehicle is it?",
+            "Hangi araç?",
+            "¿Qué vehículo es?",
+        ),
+        "Welches Gebäude ist es?": (
+            "Which building is it?",
+            "Hangi bina?",
+            "¿Qué edificio es?",
+        ),
+        "Welches Gebäude wird gebaut?": (
+            "Which building is being built?",
+            "Hangi bina yapılıyor?",
+            "¿Qué edificio se construye?",
+        ),
+        "Welches Kältemittel steht auf dem Aufkleber im Motorraum?": (
+            "Which refrigerant does the label in the engine bay show?",
+            "Motor bölmesindeki etikette hangi gaz yazıyor?",
+            "¿Qué refrigerante indica la etiqueta del motor?",
+        ),
+        "Welches Rad ist es?": (
+            "Which wheel is it?",
+            "Hangi tekerlek bu?",
+            "¿Qué rueda es?",
+        ),
+        "Welches Tier haben Sie gesehen?": (
+            "Which animal have you seen?",
+            "Hangi hayvanı gördünüz?",
+            "¿Qué animal ha visto?",
+        ),
+        "Wie breit sind sie?": (
+            "How wide are they?",
+            "Genişlikleri ne kadar?",
+            "¿Qué ancho tienen?",
+        ),
+        "Wie groß ist das Auto?": (
+            "How big is the car?",
+            "Otomobil ne büyüklükte?",
+            "¿Qué tamaño tiene el coche?",
+        ),
+        "Wie groß ist das Büro (m²)?": (
+            "How big is the office (m²)?",
+            "Ofis kaç m²?",
+            "¿Qué tamaño tiene la oficina (m²)?",
+        ),
+        "Wie groß ist der Teppichboden (m²)?": (
+            "How big is the carpet (m²)?",
+            "Halı zemin kaç m²?",
+            "¿Qué tamaño tiene la moqueta (m²)?",
+        ),
+        "Wie groß ist die Bodenfläche (m²)?": (
+            "How big is the floor area (m²)?",
+            "Zemin alanı kaç m²?",
+            "¿Cuántos m² de suelo son?",
+        ),
+        "Wie groß ist die Garage (m²)?": (
+            "How big is the garage (m²)?",
+            "Garaj kaç m²?",
+            "¿Qué tamaño tiene el garaje (m²)?",
+        ),
+        "Wie groß ist die Glasfläche (m²)?": (
+            "How big is the glass area (m²)?",
+            "Cam alanı kaç m²?",
+            "¿Cuántos m² de vidrio son?",
+        ),
+        "Wie groß ist die Küche (m²)?": (
+            "How big is the kitchen (m²)?",
+            "Mutfak kaç m²?",
+            "¿Qué tamaño tiene la cocina (m²)?",
+        ),
+        "Wie groß ist die Praxis (m²)?": (
+            "How big is the practice (m²)?",
+            "Muayenehane kaç m²?",
+            "¿Qué tamaño tiene la consulta (m²)?",
+        ),
+        "Wie groß ist die Wohnung (m²)?": (
+            "How big is the flat (m²)?",
+            "Daire kaç m²?",
+            "¿Qué tamaño tiene el piso (m²)?",
+        ),
+        "Wie groß ist die besprühte Fläche (m²)?": (
+            "How big is the sprayed area (m²)?",
+            "Boyanmış alan kaç m²?",
+            "¿Cuántos m² están pintados?",
+        ),
+        "Wie kommt man an die Fläche?": (
+            "How can the area be reached?",
+            "Alana nasıl ulaşılıyor?",
+            "¿Cómo se llega a la superficie?",
+        ),
+        "Wie oft soll gereinigt werden?": (
+            "How often should we clean?",
+            "Ne sıklıkla temizlensin?",
+            "¿Con qué frecuencia hay que limpiar?",
+        ),
+        "Wie schmutzig ist das Auto?": (
+            "How dirty is the car?",
+            "Otomobil ne kadar kirli?",
+            "¿Cómo de sucio está el coche?",
+        ),
+        "Wie soll gereinigt werden?": (
+            "How should it be cleaned?",
+            "Nasıl temizlensin?",
+            "¿Cómo hay que limpiar?",
+        ),
+        "Wie stark ist der Teppichboden verschmutzt?": (
+            "How dirty is the carpet?",
+            "Halı zemin ne kadar kirli?",
+            "¿Cómo de sucia está la moqueta?",
+        ),
+        "Wie verschmutzt ist die Küche?": (
+            "How dirty is the kitchen?",
+            "Mutfak ne kadar kirli?",
+            "¿Cómo de sucia está la cocina?",
+        ),
+        "Wie viele Behandlungsräume gibt es?": (
+            "How many treatment rooms are there?",
+            "Kaç muayene odası var?",
+            "¿Cuántas salas de tratamiento hay?",
+        ),
+        "Wie viele Betten sollen bezogen werden?": (
+            "How many beds should be made?",
+            "Kaç yatak hazırlansın?",
+            "¿Cuántas camas hay que vestir?",
+        ),
+        "Wie viele Bremsen sind es?": (
+            "How many brakes are there?",
+            "Kaç fren?",
+            "¿Cuántos frenos son?",
+        ),
+        "Wie viele Fensterflügel sind es?": (
+            "How many window sashes are there?",
+            "Kaç pencere kanadı var?",
+            "¿Cuántas hojas de ventana son?",
+        ),
+        "Wie viele Kontrollen möchten Sie?": (
+            "How many checks would you like?",
+            "Kaç kontrol istiyorsunuz?",
+            "¿Cuántos controles desea?",
+        ),
+        "Wie viele Laufräder sind es?": (
+            "How many wheels need work?",
+            "Kaç jant üzerinde çalışılacak?",
+            "¿Cuántas ruedas hay que tratar?",
+        ),
+        "Wie viele Matratzen sind es?": (
+            "How many mattresses are there?",
+            "Kaç yatak var?",
+            "¿Cuántos colchones son?",
+        ),
+        "Wie viele Matratzen sollen dazu?": (
+            "How many mattresses should be added?",
+            "Ek olarak kaç yatak?",
+            "¿Cuántos colchones añadimos?",
+        ),
+        "Wie viele Radsätze sind es?": (
+            "How many wheel sets are there?",
+            "Kaç tekerlek takımı?",
+            "¿Cuántos juegos de ruedas son?",
+        ),
+        "Wie viele Räder sind betroffen?": (
+            "How many wheels are affected?",
+            "Kaç tekerlek etkilendi?",
+            "¿Cuántas ruedas están afectadas?",
+        ),
+        "Wie viele Schäden sind es?": (
+            "How many damaged spots are there?",
+            "Kaç hasar var?",
+            "¿Cuántos daños son?",
+        ),
+        "Wie viele Sitzplätze sollen gereinigt werden?": (
+            "How many seats should be cleaned?",
+            "Kaç koltuk temizlensin?",
+            "¿Cuántas plazas hay que limpiar?",
+        ),
+        "Wie viele Stellen sollen ins Labor?": (
+            "How many spots should go to the laboratory?",
+            "Kaç yerden numune laboratuvara gitsin?",
+            "¿Cuántas zonas van al laboratorio?",
+        ),
+        "Wie viele Stockwerke hat das Haus?": (
+            "How many floors does the building have?",
+            "Binanın kaç katı var?",
+            "¿Cuántas plantas tiene el edificio?",
+        ),
+        "Wie viele Tonnen (120 oder 240 Liter)?": (
+            "How many bins (120 or 240 litres)?",
+            "Kaç kova (120 veya 240 litre)?",
+            "¿Cuántos cubos (120 o 240 litros)?",
+        ),
+        "Wie viele Wohnungen liegen auf einem Stockwerk?": (
+            "How many flats are on one floor?",
+            "Bir katta kaç daire var?",
+            "¿Cuántas viviendas hay por planta?",
+        ),
+        "Wie viele große Container?": (
+            "How many large containers?",
+            "Kaç büyük konteyner?",
+            "¿Cuántos contenedores grandes?",
+        ),
+        "Wie viele große Geräte stehen darin?": (
+            "How many large appliances are in it?",
+            "İçinde kaç büyük cihaz var?",
+            "¿Cuántos aparatos grandes hay?",
+        ),
+        "Wo soll gearbeitet werden?": (
+            "Where should the work be done?",
+            "Nerede çalışılsın?",
+            "¿Dónde hay que trabajar?",
+        ),
+        "Wo tritt es auf?": (
+            "Where does it appear?",
+            "Nerede görülüyor?",
+            "¿Dónde aparece?",
+        ),
+        "Wofür brauchen Sie die Bewertung?": (
+            "What do you need the valuation for?",
+            "Değerleme ne için gerekli?",
+            "¿Para qué necesita la tasación?",
+        ),
+        "Wünschen Sie einen Termin vorab?": (
+            "Would you like a visit beforehand?",
+            "Önceden bir randevu ister misiniz?",
+            "¿Desea una visita previa?",
+        ),
+        "Abgenutzte Teile wie Bremsen oder Reifen kosten extra. Wir fragen vorher.": (
+            "Worn parts such as brakes or tyres cost extra. We ask first.",
+            "Fren veya lastik gibi aşınmış parçalar ek ücretlidir. Önce sorarız.",
+            "Las piezas gastadas como frenos o neumáticos cuestan aparte. Antes preguntamos.",
+        ),
+        "Alte Reifen gleich mit erneuern.": (
+            "Renew old tyres at the same time.",
+            "Eski lastikleri de hemen yenileyin.",
+            "Renovar a la vez los neumáticos viejos.",
+        ),
+        "Am Ende auch die Abnahme begleiten lassen.": (
+            "Have the acceptance attended at the end too.",
+            "Sonunda kabulde de eşlik alın.",
+            "Al final, acompañar también la recepción.",
+        ),
+        "Auch Bremsen und Schaltung prüfen lassen.": (
+            "Have brakes and gears checked too.",
+            "Fren ve vitesi de kontrol ettirin.",
+            "Revisar también frenos y cambio.",
+        ),
+        "Bad neu fliesen": (
+            "Retile the bathroom",
+            "Banyoyu yeniden karola",
+            "Alicatar de nuevo el baño",
+        ),
+        "Bei ungleich abgefahrenen Reifen die Achsen vermessen.": (
+            "Have the alignment checked if tyres wear unevenly.",
+            "Lastikler dengesiz aşınıyorsa rot ölçtürün.",
+            "Si los neumáticos se gastan de forma desigual, medir la alineación.",
+        ),
+        "Bitte den Boden nicht anbohren oder herausreißen, bis das Ergebnis da ist.": (
+            "Please do not drill or tear out the floor until the result is in.",
+            "Sonuç gelene kadar zemini delmeyin veya sökmeyin.",
+            "No taladre ni arranque el suelo hasta tener el resultado.",
+        ),
+        "Bitte frische Bettwäsche und Handtücher bereitlegen.": (
+            "Please have fresh bed linen and towels ready.",
+            "Lütfen temiz nevresim ve havlu hazırlayın.",
+            "Tenga preparadas ropa de cama y toallas limpias.",
+        ),
+        "Bitte nicht bohren oder abbrechen, bis das Ergebnis da ist.": (
+            "Please do not drill or demolish until the result is in.",
+            "Sonuç gelene kadar delmeyin veya yıkmayın.",
+            "No taladre ni derribe hasta tener el resultado.",
+        ),
+        "Das Entfernen des Schimmels ist nicht im Preis.": (
+            "Removing the mould is not in the price.",
+            "Küfün temizlenmesi fiyata dahil değildir.",
+            "Quitar el moho no está en el precio.",
+        ),
+        "Das Jahresservice im selben Termin.": (
+            "The yearly service on the same appointment.",
+            "Yıllık bakım aynı randevuda.",
+            "La revisión anual en la misma cita.",
+        ),
+        "Das Treppenhaus gleich mitreinigen lassen.": (
+            "Have the staircase cleaned at the same time.",
+            "Merdiven boşluğunu da hemen temizletin.",
+            "Limpiar a la vez la escalera.",
+        ),
+        "Das ganze Rad prüfen und einstellen lassen.": (
+            "Have the whole bicycle checked and adjusted.",
+            "Tüm bisikleti kontrol ettirip ayarlatın.",
+            "Revisar y ajustar toda la bicicleta.",
+        ),
+        "Die Abluftleitung hinter der Haube ist nicht im Preis.": (
+            "The exhaust duct behind the hood is not in the price.",
+            "Davlumbazın arkasındaki kanal fiyata dahil değildir.",
+            "El conducto detrás de la campana no está en el precio.",
+        ),
+        "Die Bremsflüssigkeit gleich mit wechseln.": (
+            "Change the brake fluid at the same time.",
+            "Fren hidroliğini de hemen değiştirin.",
+            "Cambiar a la vez el líquido de frenos.",
+        ),
+        "Die Inspektion im selben Termin.": (
+            "The service on the same appointment.",
+            "Bakım aynı randevuda.",
+            "La revisión en la misma cita.",
+        ),
+        "Die Küche muss zum Termin geschlossen und kalt sein.": (
+            "The kitchen must be closed and cold at the appointment.",
+            "Randevuda mutfak kapalı ve soğuk olmalıdır.",
+            "En la cita la cocina debe estar cerrada y fría.",
+        ),
+        "Die Luftdichtheit messen, bevor die Wände zu sind.": (
+            "Measure airtightness before the walls are closed.",
+            "Duvarlar kapanmadan hava sızdırmazlığını ölçtürün.",
+            "Medir la estanqueidad antes de cerrar las paredes.",
+        ),
+        "Die Matratzen einmal im Jahr reinigen.": (
+            "Clean the mattresses once a year.",
+            "Yatakları yılda bir kez temizletin.",
+            "Limpiar los colchones una vez al año.",
+        ),
+        "Die Reparatur ist nicht im Preis. Wir sagen vorher, was sie kostet.": (
+            "The repair is not in the price. We tell you the cost first.",
+            "Onarım fiyata dahil değildir. Ücretini önceden söyleriz.",
+            "La reparación no está en el precio. Antes le decimos cuánto cuesta.",
+        ),
+        "Die Räder gleich wechseln lassen.": (
+            "Have the wheels changed at the same time.",
+            "Tekerlekleri hemen değiştirtin.",
+            "Cambiar las ruedas a la vez.",
+        ),
+        "Die Tonnen müssen leer sein und frei stehen.": (
+            "The bins must be empty and stand clear.",
+            "Kovalar boş ve önü açık olmalıdır.",
+            "Los cubos deben estar vacíos y despejados.",
+        ),
+        "Die abmontierten Räder bis zur nächsten Saison einlagern.": (
+            "Store the removed wheels until next season.",
+            "Sökülen tekerlekleri gelecek sezona kadar depolatın.",
+            "Guardar las ruedas desmontadas hasta la próxima temporada.",
+        ),
+        "Die übrigen Fenster gleich mitputzen.": (
+            "Clean the other windows at the same time.",
+            "Diğer pencereleri de hemen temizletin.",
+            "Limpiar a la vez las demás ventanas.",
+        ),
+        "Ein zweiter Termin ist im Preis.": (
+            "A second visit is in the price.",
+            "İkinci ziyaret fiyatın içindedir.",
+            "Una segunda visita está en el precio.",
+        ),
+        "Eine abgenutzte Kette beim Service gleich tauschen.": (
+            "Replace a worn chain during the service.",
+            "Aşınmış zinciri bakımda hemen değiştirin.",
+            "Cambiar la cadena gastada en la revisión.",
+        ),
+        "Ersatzteile und Reparatur sind nicht im Preis.": (
+            "Spare parts and repair are not in the price.",
+            "Yedek parça ve onarım fiyata dahil değildir.",
+            "Repuestos y reparación no están en el precio.",
+        ),
+        "Fenster und Türen müssen vor der Messung eingebaut sein.": (
+            "Windows and doors must be fitted before the measurement.",
+            "Ölçümden önce pencere ve kapılar takılmış olmalıdır.",
+            "Ventanas y puertas deben estar montadas antes de medir.",
+        ),
+        "Ist die Anlage undicht, kommt eine Reparatur dazu.": (
+            "If the system leaks, a repair is added.",
+            "Sistem sızdırıyorsa onarım eklenir.",
+            "Si el sistema tiene fugas, se añade una reparación.",
+        ),
+        "Ist die Batterie schwach, gleich tauschen.": (
+            "If the battery is weak, replace it right away.",
+            "Akü zayıfsa hemen değiştirin.",
+            "Si la batería está débil, cambiarla enseguida.",
+        ),
+        "Lässt sich der Steinschlag nicht reparieren, muss die Scheibe getauscht werden.": (
+            "If the chip cannot be repaired, the glass has to be replaced.",
+            "Taş izi onarılamazsa cam değiştirilmelidir.",
+            "Si el impacto no se puede reparar, hay que cambiar el cristal.",
+        ),
+        "Nach dem Kauf die Sanierung planen lassen.": (
+            "Have the renovation planned after the purchase.",
+            "Satın aldıktan sonra tadilatı planlatın.",
+            "Planificar la reforma después de la compra.",
+        ),
+        "Neue Reifen und die Entsorgung der alten sind nicht im Preis.": (
+            "New tyres and disposal of the old ones are not in the price.",
+            "Yeni lastikler ve eskilerin bertarafı fiyata dahil değildir.",
+            "Los neumáticos nuevos y la eliminación de los viejos no están en el precio.",
+        ),
+        "Ob es ohne Lackiererei geht, sehen wir erst am Auto.": (
+            "Only at the car can we see whether it works without a paint shop.",
+            "Boyahane gerekip gerekmediğini ancak araçta görürüz.",
+            "Solo al ver el coche sabemos si basta sin taller de pintura.",
+        ),
+        "Reparaturen sind nicht im Preis. Mängel besprechen wir vorher.": (
+            "Repairs are not in the price. We discuss defects first.",
+            "Onarımlar fiyata dahil değildir. Kusurları önce görüşürüz.",
+            "Las reparaciones no están en el precio. Antes comentamos los defectos.",
+        ),
+        "Schäden hinter Wänden und Böden sieht man bei der Besichtigung nicht.": (
+            "Damage behind walls and floors cannot be seen during the viewing.",
+            "Duvar ve zemin arkasındaki hasarlar gezide görülmez.",
+            "Los daños tras paredes y suelos no se ven en la visita.",
+        ),
+        "Sofa und Sessel im selben Termin reinigen.": (
+            "Have the sofa and armchairs cleaned on the same visit.",
+            "Kanepe ve koltukları aynı randevuda temizletin.",
+            "Limpiar sofá y sillones en la misma cita.",
+        ),
+        "Wissen, welche Sanierung sich zuerst lohnt.": (
+            "Know which renovation pays off first.",
+            "Önce hangi tadilatın değdiğini öğrenin.",
+            "Saber qué reforma compensa primero.",
+        ),
+    },
+}
+for _name, _rows in _AUDIT_SERVICE.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), sorted(set(_rows) & set(_table))
+    _table.update({_de: {"en": _en, "tr": _tr, "es": _es} for _de, (_en, _tr, _es) in _rows.items()})
 
 
 

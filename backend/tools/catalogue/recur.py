@@ -132,10 +132,29 @@ RECURRENCE = {
         "basis_de": "Wöchentliche Reinigung (Marktbeispiel trustlocal.de 2026)"},
     "reinigung.unterhalt_buero": {
         # meister-job.de (2.9.2026) prices Unterhaltsreinigung per m² and
-        # month; how often is the customer's choice.
-        "cadence": "weekly", "price_from_quote": True, "billing": "monthly",
+        # month; how often is the customer's choice. Service audit: a contract
+        # holds one visit per period. Three visits a week or a daily round
+        # came out as one a week, a third or a fifth of the work, so only the
+        # weekly round is offered as a contract. The form opens on three.
+        "cadence": None, "price_from_quote": True, "billing": "monthly",
+        "cadence_from": {"frequenz": {"woechentlich": "weekly", "dreimal": None,
+                                      "taeglich": None}},
         "basis_de": "Vorschlag, mit dem Kunden zu vereinbaren; "
                     "Marktpreise je m² und Monat (meister-job.de 2026)"},
+    # Service audit. As above: several visits a week are no contract yet.
+    "reinigung.ordination": {
+        "cadence": None, "price_from_quote": True, "billing": "monthly",
+        "cadence_from": {"op_frequenz": {"woechentlich": "weekly", "dreimal": None,
+                                         "taeglich": None}},
+        "basis_de": "Vorschlag, mit dem Kunden zu vereinbaren"},
+    "reinigung.muelltonnen": {
+        "cadence": None, "price_from_quote": True,
+        "cadence_from": {"mu_rhythmus": {"einmal": None, "vierzehntaegig": "fortnightly",
+                                         "woechentlich": "weekly"}},
+        "basis_de": "Rhythmus wie im Angebot gewählt"},
+    "kfz.jahresservice": {
+        "cadence": "yearly", "price_from_quote": False,
+        "basis_de": "Nach dem Plan des Herstellers; Preis je Termin bitte selbst festlegen"},
     "reinigung.fenster": {
         "cadence": "every_n_months", "interval_months": 6, "price_from_quote": True,
         "basis_de": "Vorschlag, mit dem Kunden zu vereinbaren"},
@@ -657,7 +676,8 @@ def apply(jobs) -> None:
                       | {v["service_job"] for v in INSTALL_SERVICE.values()}) - set(by_key))
     assert not unknown, f"recur.py (Wave E P04) names jobs that do not exist: {unknown}"
     for key, rec in {**RECURRENCE, **_p04_recurrence(by_key, problems)}.items():
-        if rec["cadence"] not in CADENCES:
+        if rec["cadence"] not in CADENCES and not (rec["cadence"] is None
+                                                   and rec.get("cadence_from")):
             problems.append(f"{key}: cadence {rec['cadence']!r}")
         if rec["cadence"] == "every_n_months" and not rec.get("interval_months"):
             problems.append(f"{key}: every_n_months needs interval_months")

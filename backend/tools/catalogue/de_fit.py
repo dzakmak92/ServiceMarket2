@@ -178,12 +178,11 @@ FITS = [
     # from Q1 2023 (125.0) to Q3 2026 (141.7), x1.134. No Austrian page: the
     # AT band is the same German figure, as it was before.
     {"job": "reinigung.polstermoebel", "finding": "service-11",
-     "ops": ("spruehex",), "questions": {"pm_moebelart": ("sitzmoebel", "matratze")},
-     "hours_factor": {"DE": 2.0, "AT": 2.09},
+     # Service audit: no hours factor any more, it doubled the drive too; the
+     # mattress has its own job (audit_service.py).
+     "ops": ("spruehex", "geraet"),
      "bands": {c: {"old": (30, 80), "figures": [
-         fig(50, 80, "unknown", "2023-03-16", "DE", HJ_POLSTER)]} for c in ("AT", "DE")},
-     "band_by_answer": {"pm_moebelart": {"matratze": {c: [
-         fig(70, 120, "unknown", "2023-03-14", "DE", HJ_MATRATZE)] for c in ("AT", "DE")}}}},
+         fig(50, 80, "unknown", "2023-03-16", "DE", HJ_POLSTER)]} for c in ("AT", "DE")}},
 
     # ── elektrik-05 (DE) ─────────────────────────────────────────────────
     # ADAC Elektriker-Notdienst (30.06.2026, VAT not stated), table

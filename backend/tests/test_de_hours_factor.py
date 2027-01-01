@@ -28,6 +28,8 @@ FITTED = {
     "fliesen.fugen_sanieren": (1.30, (30, 70)),
     "estrich.sanieren": (0.80, (8.4, 25)),
     "boden.kork": (0.80, (8.4, 35)),
+    # Service audit (test_catalogue_audit_service.py).
+    "gutachter.energieausweis": (0.65, (252, 500)),
 }
 # Wave E P05-data-de-fit: the override layer's factors (tools/catalogue/
 # de_fit.py; tests/test_de_fit.py checks each against its sources).
@@ -39,7 +41,9 @@ import de_fit  # noqa: E402
 # tests/test_garten_catalogue.py).
 # Montage audit: herold.at's Austrian piano prices (120-180 EUR) sit below the
 # German ones as well.
-AT_FITTED = {"garten.zaun": 0.55, "garten.baumfaellung": 0.75, "umzug.klavier": 0.42}
+# Service audit: an Austrian rug wash (test_catalogue_audit_service.py).
+AT_FITTED = {"garten.zaun": 0.55, "garten.baumfaellung": 0.75, "umzug.klavier": 0.42,
+             "reinigung.teppichwaesche": 0.65, "schaedlinge.wespennest": 1.5}
 
 P05_FACTORS = {r["job"]: r["hours_factor"] for r in de_fit.FITS if r.get("hours_factor")}
 

@@ -28,8 +28,11 @@ JOBS = [j for j in CAT["jobs"] if j["key"].startswith(FAMILY)]
 import audit_heizung as _audit_heizung  # noqa: E402
 # Dach audit: the same for audit_dach.py (test_catalogue_audit_dach.py).
 import audit_dach as _audit_dach  # noqa: E402
+# Service audit: cars, bicycles and surveyors (test_catalogue_audit_service.py).
+import audit_service as _audit_service  # noqa: E402
 JOBS = [j for j in JOBS
-        if j["key"] not in {a.key for a in _audit_heizung.JOBS + _audit_dach.JOBS}]
+        if j["key"] not in {a.key for a in _audit_heizung.JOBS + _audit_dach.JOBS
+                            + _audit_service.JOBS}]
 
 # Wave E P12-data-dach-bau: a job priced for one country only has no band in
 # the other and is not offered there (`estimator.jobs(country=...)`, as the

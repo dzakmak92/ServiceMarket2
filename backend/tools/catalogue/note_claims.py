@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 import audit_fliesenboden
+import audit_service
 from schema import op_qty
 from services.answer_match import by_answer
 
@@ -298,7 +299,7 @@ NOTE_CLAIMS.update({
     "feuchte_ursache": Claim(forbids=r"[Gg]utachten"),
     "bodenplatte_baugrund": Claim(forbids=r"[Gg]utachten"),
     "abbruch_anzeige": Claim(forbids=r"Anzeige|Genehmigung"),
-    "asbest_labor_nach_aufwand": Claim(forbids=r"Labor"),
+    "asbest_labor_nach_aufwand": Claim(forbids=r"[Ll]aborpreis|Laboranalyse|Analyse"),
     "grabmal_genehmigung": Claim(forbids=r"Genehmigung|Gebühr"),
     "isfp_foerderung": Claim(forbids=r"Antrag|Förder"),
     "statik_enthalten": Claim(needs=r"Statiker"),
@@ -379,6 +380,7 @@ NOTE_CLAIMS.update({
     # Holz audit
     "laibung_extra": Claim(forbids=r"[Ll]aibung|[Vv]erputz|Maler"),
     "wdvs_konsolen": Claim(forbids=r"[Ss]pezialkonsole|thermisch"),
+    "wespen_geruest": Claim(forbids=r"Gerüst|[Hh]ubsteiger"),
     "hoehe_hilfsmittel": Claim(forbids=r"Gerüst|[Hh]ebebühne"),
     "foerderung_sonnenschutz_wien": N("points at a grant to check"),
     "foerderung_sonnenschutz_de": N("points at a grant to check"),
@@ -420,6 +422,7 @@ NOTE_CLAIMS.update({
     "abdichtung_wand_fehlt": Claim(forbids=r"[Aa]bdicht"),
     "dickbett_staerke": Claim(needs=r"Mörtelbett"),
     **audit_fliesenboden.claims(Claim, N),
+    **audit_service.claims(Claim, N),
     # Montage audit
     "versicherung_angebot": N("the line has no Austrian price, the note says so"),
     "stimmen_angebot": N("the line has no Austrian price, the note says so"),

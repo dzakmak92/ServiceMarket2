@@ -31,8 +31,8 @@ bill by tonne. Quoting by container size systematically underprices.
 
 ## Coverage
 
-**Count on 1 January 2027:** 491 job types, 481 with a guided form, 2031 questions,
-151 with a site visit, 34 of them Maler (ten added by the Maler audit,
+**Count on 1 January 2027:** 526 job types, 516 with a guided form, 2170 questions,
+153 with a site visit, 34 of them Maler (ten added by the Maler audit,
 `tools/catalogue/audit_maler.py`), 45 Elektrik (twelve added by the Elektrik
 audit, `tools/catalogue/audit_elektrik.py`), 54 Garten (eighteen added by the
 Garten audit, `tools/catalogue/audit_garten.py`), 55 Sanitär (seventeen added by
@@ -40,8 +40,9 @@ the Sanitär audit, `tools/catalogue/audit_sanitaer.py`), thirty for Heizung, So
 Rauchfangkehrer added by the Heizung audit (`tools/catalogue/audit_heizung.py`), 28 for Dach, Gerüst and Metallbau added by the Dach audit (`tools/catalogue/audit_dach.py`),
 23 for Trockenbau, Maurer and Abriss added by the Bau audit (`tools/catalogue/audit_bau.py`),
 33 for Fenster, Tischler, Küche and Polster added by the Holz audit (`tools/catalogue/audit_holz.py`),
-17 for Montage and Umzug added by the Montage audit (`tools/catalogue/audit_montage.py`), and
-12 for Fliesen, Boden and Estrich added by the Fliesen/Boden audit (`tools/catalogue/audit_fliesenboden.py`). The figures further down describe the first
+17 for Montage and Umzug added by the Montage audit (`tools/catalogue/audit_montage.py`),
+12 for Fliesen, Boden and Estrich added by the Fliesen/Boden audit (`tools/catalogue/audit_fliesenboden.py`), and
+35 for Reinigung, KFZ, Fahrrad and Gutachter added by the service audit (`tools/catalogue/audit_service.py`). The figures further down describe the first
 version of the catalogue.
 
 **A job may be offered without a market range.** Where no page prices a job in
@@ -54,6 +55,16 @@ printed on an Austrian estimate (`estimator.notes_for`); a recurrence may carry
 `by_country` with the fields that differ (`recurring_offer.for_country`); and
 `tax_35a_by_answer` sets the § 35a class where an answer decides it, such as a
 lightning conductor on a new house (`estimate_links.tax_class`).
+
+**A bicycle repair may be taxed at 10 % in Austria.** A job with
+`vat_at="bike_repair"` takes the reduced rate while its material stays under half
+of the net price (`services/estimator.py`); otherwise the normal rate and a note
+apply. Germany keeps the normal rate.
+
+**Work that is priced only after a visit shows no public price.** `no_public_price`
+names the answers (a heat treatment against bedbugs, a wasp nest that needs a
+scaffold) for which the website calculator asks for a visit instead
+(`services/calculator_public.after_visit`).
 
 **A line may keep its own sourced hours.** `hours_factor` fits a whole job to
 one country. A line with `sourced_hours` is left out of it, because its price

@@ -105,7 +105,11 @@ def test_rent_is_not_topped_up_to_the_scaffold_minimum():
         assert r["lines_net"] == r["lines_net_before_minimum"] < 1200, key
     assert est("geruest.klein")["lines_net"] == pytest.approx(1200, abs=0.01)
     assert {j["key"] for j in CAT["jobs"] if j.get("no_min_callout")} == {
-        "geruest.fahrgeruest", "geruest.verlaengerung", "geruest.schutzdach", "geruest.umbau"}
+        "geruest.fahrgeruest", "geruest.verlaengerung", "geruest.schutzdach", "geruest.umbau",
+        # Cleaning audit: contract work and a handover at the workshop have no
+        # minimum (test_catalogue_audit_service.py).
+        "hausmeister.pauschale_we", "kfz.aufbereitung", "reinigung.haushalt_regelmaessig",
+        "reinigung.hausbetreuung", "reinigung.ordination", "reinigung.unterhalt_buero"}
 
 
 def test_statics_are_either_priced_or_named_as_missing():

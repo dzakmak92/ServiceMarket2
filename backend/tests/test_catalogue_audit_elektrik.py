@@ -215,7 +215,11 @@ def test_a_note_without_countries_is_printed_in_both():
                        "versicherung_angebot", "stimmen_angebot", "packmaterial_angebot",
                        "bkw_voraussetzung", "bkw_register", "bkw_zustimmung",
                        # Fliesen/Boden audit: the German ban of 31.10.1993.
-                       "asbest_vor_1993"}
+                       "asbest_vor_1993",
+                       # Service audit: the Austrian bicycle rate, and the
+                       # inspection each country has for itself.
+                       "fahrrad_ust", "fahrrad_ust_pruefen", "pickerl_fristen",
+                       "pickerl_maengel", "hu_maengel"}
     assert all(set(table[k]["countries"]) <= {"AT", "DE"} for k in limited)
 
 

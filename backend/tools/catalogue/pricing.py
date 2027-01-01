@@ -575,20 +575,21 @@ PRICING: dict[str, dict] = {
                 "grossflaeche": (0.15, 0.35)}),
     "rahmen": _u(uplift={"False": (-0.25, -0.15)}),
     "bauschluss": _u(uplift={"True": (0.40, 0.80)}, material={"True": (0.30, 0.70)}),
-    "geschosse": _u(uplift={"bis_6": (0.35, 0.65), "ueber_6": (0.70, 1.30)}),
+    # Service audit: ÖNORM D 2050 Tab. 1, 65 m²/h in a staircase of flats, at
+    # about 25 m² a floor: 3 floors 1.15 h, 5 floors 1.9 h, 8 floors 3.1 h.
+    "geschosse": _u(uplift={"bis_6": (0.50, 0.85), "ueber_6": (1.30, 2.00)}),
     "leistungen": _u(uplift={"komplett": (0.30, 0.60), "aussen": (0.55, 1.00)},
                      material={"komplett": (0.15, 0.35), "aussen": (0.25, 0.55)}),
     "schaedling": _u(
-        uplift={"ameisen": (-0.25, -0.15), "wespen": (-0.15, -0.05),
+        uplift={"ameisen": (-0.25, -0.15),
                 "nager": (0.10, 0.25), "bettwanzen": (0.50, 0.95)},
         material={"ameisen": (-0.30, -0.20), "nager": (0.10, 0.25),
-                  "bettwanzen": (0.40, 0.90)}),
+                  "bettwanzen": (0.40, 0.90)},
+        # Priced after the visit: only the visit is quoted (service audit).
+        drops={"marder": ["behandlung"]}),
     "befall": _u(uplift={"ein_raum": (-0.35, -0.25), "gebaeude": (0.60, 1.10)},
                  material={"ein_raum": (-0.35, -0.25), "gebaeude": (0.60, 1.10)}),
-    "bauphase": _u(uplift={"grob": (-0.30, -0.20), "feinreinigung": (0.25, 0.50)},
-                   material={"feinreinigung": (0.15, 0.35)}),
     "estrich_zement": _u(uplift={"False": (-0.15, -0.08)}),
-    "fenster_mit": _u(uplift={"False": (-0.20, -0.12)}),
     # Porous surfaces absorb the paint; a sealed one lets it wipe off.
     "reinigung.graffiti/untergrund": _u(
         uplift={"glatt": (-0.40, -0.25), "klinker": (0.35, 0.70), "holz": (0.25, 0.55)},
@@ -600,11 +601,14 @@ PRICING: dict[str, dict] = {
                   material={"keine": (-0.20, -0.12), "stark": (0.30, 0.60)}),
     "impraegnierung": _u(uplift={"True": (0.15, 0.30)},
                          material={"True": (0.35, 0.70)}),
+    # The hours are lines of their own (service audit).
     "reinigung.tiefgarage/verfahren": _u(
-        uplift={"nass": (0.45, 0.85), "hochdruck": (0.90, 1.60)},
-        material={"nass": (0.30, 0.70), "hochdruck": (0.60, 1.20)}),
+        adds={"nass": ["nass"], "hochdruck": ["hochdruck"]},
+        drops={"nass": ["kehren"], "hochdruck": ["kehren"]},
+        material={"nass": (0.10, 0.40), "hochdruck": (0.30, 0.70)}),
+    "reinigung.polstermoebel/impraegnierung": _u(adds={"True": ["impraegnierung"]}),
     "oel": _u(uplift={"False": (-0.12, -0.06)}, material={"False": (-0.15, -0.08)}),
-    "belegung": _u(uplift={"leer": (-0.20, -0.12), "belegt": (0.30, 0.60)}),
+    "belegung": _u(uplift={"leer": (-0.20, -0.12)}, adds={"belegt": ["etappen"]}),
     # More often is cheaper per visit: less has accumulated since the last one.
     "frequenz": _u(uplift={"taeglich": (-0.15, -0.08), "woechentlich": (0.20, 0.40)}),
     "sanitaer_umfang": _u(uplift={"keine": (-0.15, -0.08), "mehrere": (0.25, 0.50)},

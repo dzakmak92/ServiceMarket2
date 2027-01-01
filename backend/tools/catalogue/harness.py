@@ -285,7 +285,6 @@ RULES = {
 WORDS_ALLOW_NO_DE_ALIAS = frozenset({
     "dachfenster.einbau",
     "maurer.wand_mauern",
-    "reinigung.graffiti", "reinigung.tiefgarage",
     "steinmetz.fensterbank",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
 })
@@ -297,10 +296,7 @@ WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "elektrik.leitung_verlegen", "elektrik.leuchte_montieren",
     "elektrik.schalter_tauschen", "elektrik.smarthome", "elektrik.verteiler_klein",
     "elektrik.wohnung_neuinstallation", "elektrik.zaehlerschrank",
-    "maurer.durchbruch", "maurer.wand_mauern", "reinigung.bauendreinigung",
-    "reinigung.fenster", "reinigung.graffiti", "reinigung.hausbetreuung",
-    "reinigung.polster", "reinigung.polstermoebel", "reinigung.schaedlinge",
-    "reinigung.tiefgarage", "reinigung.unterhalt_buero",
+    "maurer.durchbruch", "maurer.wand_mauern",
     "sanitaer.dichtheitspruefung",
     "sanitaer.kamerabefahrung", "sanitaer.notdienst_anfahrt",
     "steinmetz.fensterbank",

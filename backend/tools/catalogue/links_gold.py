@@ -817,6 +817,15 @@ NOTE_TARGETS.update({"asbest_vor_1993": "asbest.probe_analyse",
 NOTE_TARGETS.update(_audit_fliesenboden.NOTE_TARGETS)
 # ── end Fliesen/Boden audit ──
 
+# ── Service audit (audit_service.py): Reinigung, KFZ, Fahrrad, Gutachter ──
+import audit_service as _audit_service  # noqa: E402
+TAX_35A_CLASS.update(_audit_service.TAX_35A)
+for _k, _rows in _audit_service.CROSS_SELL.items():
+    CROSS_SELL[_k] = CROSS_SELL.get(_k, []) + [_x(*r) for r in _rows]
+BUYER_NOTES.update(_audit_service.BUYER_NOTES)
+NOTE_TARGETS.update(_audit_service.NOTE_TARGETS)
+# ── end Service audit ──
+
 # ── Montage audit (audit_montage.py): Montage and Umzug ──
 # BMF 9.11.2016, Anlage 1: "Umzugsdienstleistungen für Privatpersonen" are
 # favoured (Rdnr. 3: haushaltsnahe Dienstleistung); Sperrmüllabfuhr is not,
