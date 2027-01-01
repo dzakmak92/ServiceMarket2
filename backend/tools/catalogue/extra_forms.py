@@ -144,7 +144,11 @@ EXTRA_FORMS: dict[str, list] = {
         Q("geraet", "Anschlüsse", "choice", affects="variant",
           options=[("herd", "Ein Anschluss (Herd mit Kochfeld)"),
                    ("getrennt", "Zwei Anschlüsse (Kochfeld und Backrohr getrennt)")],
-          default="herd"),
+          default="herd",
+          # Elektrik audit: a dishwasher on an existing socket needs no
+          # licensed-firm note.
+          note_if={"herd": "anschluss_konzessioniert",
+                   "getrennt": "anschluss_konzessioniert"}),
     ],
     "elektrik.schalter_tauschen": [
         Q("typ_schalter", "Ausführung", "choice", affects="variant",
@@ -171,7 +175,9 @@ EXTRA_FORMS: dict[str, list] = {
           options=[("unterputz", "Unterputz, Schlitz fräsen"),
                    ("kanal", "Kabelkanal"), ("aufputz", "Aufputz")],
           default="unterputz"),
-        Q("patchfeld", "Patchfeld vorhanden", "bool", affects="variant", default=True),
+        # Elektrik audit: one panel for the job, not a share of every socket.
+        Q("patchfeld", "Patchfeld vorhanden", "bool", affects="variant", default=True,
+          adds={False: ["patchfeld"]}),
     ],
     "elektrik.verteiler_klein": [
         # The one question that decides whether this is a two-hour job.
@@ -194,9 +200,15 @@ EXTRA_FORMS: dict[str, list] = {
           default="funk"),
     ],
     "elektrik.gegensprechanlage": [
+        # Elektrik audit: on the two stations' material only (est., no page
+        # prices a video station alone), a little more time to set up.
         Q("video", "Ausführung", "choice", affects="variant",
           options=[("audio", "Nur Audio"), ("video", "Mit Video")],
-          default="audio"),
+          default="audio",
+          uplift={"video": (0.15, 0.35)},
+          uplift_ops={"video": ["aussenstation", "innenstation", "inbetriebnahme"]},
+          material_uplift={"video": (1.00, 1.60)},
+          material_uplift_ops={"video": ["aussenstation", "innenstation"]}),
     ],
 
     # ══ Maler und Fliesen ═══════════════════════════════════════════════

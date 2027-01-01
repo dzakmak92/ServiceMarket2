@@ -426,6 +426,26 @@ FITTED_WITHOUT_HIDDEN_UPLIFT = {
     # Wave E P09b: fitted to their bands with no hidden uplift.
     "solar.speicher_nachruesten", "elektrik.pv_check",
 }
+# Elektrik audit: a new house is not a flat with tenants in it, and a
+# lightning conductor or a dish is slowed by the roof, not by the state of the
+# wiring. Their fitted prices stay (the old default uplift is folded in).
+JOB_AXES.update({
+    "elektrik.neubau_haus":          ("none", "none"),
+    "elektrik.blitzschutz":          ("none", "dach"),
+    "elektrik.blitzschutz_pruefung": ("none", "hoehe"),
+    "elektrik.sat_anlage":           ("none", "hoehe"),
+})
+# The new jobs (audit_elektrik.py) ask what slows them in their own form; no
+# hidden condition uplift was ever in their hours, so there is none to fold.
+_AUDIT_ELEKTRIK = {
+    "elektrik.regie": "gebaeude", "elektrik.erdung": "grundstueck",
+    "elektrik.erdkabel": "grundstueck", "elektrik.badluefter": "gebaeude",
+    "elektrik.baustrom": "none", "elektrik.gartenbeleuchtung": "grundstueck",
+    "elektrik.notstrom": "gebaeude", "elektrik.wechselrichter": "gebaeude",
+    "elektrik.pv_anschluss": "gebaeude", "elektrik.notlicht_pruefung": "gebaeude",
+    "elektrik.wlan": "gebaeude", "elektrik.treppenhauslicht": "gebaeude"}
+JOB_AXES.update({k: ("none", v) for k, v in _AUDIT_ELEKTRIK.items()})
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_ELEKTRIK)
 # Wave E P09a (heizung_gold.py): service visits and a cellar tank have no
 # flat to be occupied; fitted with no hidden uplift like the Wave D jobs.
 JOB_AXES.update({

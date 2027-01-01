@@ -1142,6 +1142,76 @@ SECTION_SUBS.update({
                      "es": "Puerta de entrada, puertas interiores, escalera de madera"},
 })
 
+# ── Elektrik audit (tools/catalogue/audit_elektrik.py) ───────────────────
+# Twelve new jobs. What lies in the garden or on a site, and what belongs to
+# the PV system, get groups of their own; the electrician's hour opens the
+# page, because it is what a caller asks for first.
+def _audit_elektrik_sections() -> None:
+    have = {k: jobs for k, _t, jobs in SECTIONS["elektrik"]}
+    devices = ["elektrik.herdanschluss", "elektrik.geraete_zuleitung",
+               "elektrik.infrarotheizung"]
+    for key in devices:
+        have["licht"].remove(key)
+    have["licht"].append("elektrik.treppenhauslicht")
+    have["dosen"].append("elektrik.wlan")
+    have["nachruesten"] += ["elektrik.erdung", "elektrik.notstrom"]
+    have["pruefen"].append("elektrik.notlicht_pruefung")
+    have["pruefen"].remove("elektrik.pv_check")
+    have["dosen"].remove("elektrik.balkonkraftwerk")
+    rows = SECTIONS["elektrik"]
+    at = [k for k, _t, _j in rows].index("licht")
+    rows[at] = ("licht", "Licht und Melder", have["licht"])
+    rows.insert(at + 1, ("geraete", "Geräte anschließen", [*devices, "elektrik.badluefter"]))
+    rows.insert(0, ("klein", "Arbeit nach Stunden", ["elektrik.regie"]))
+    at = [k for k, _t, _j in rows].index("leitungen") + 1
+    rows.insert(at, ("aussen", "Garten und Baustelle", [
+        "elektrik.erdkabel", "elektrik.gartenbeleuchtung", "elektrik.baustrom"]))
+    at = [k for k, _t, _j in rows].index("sicherheit")
+    rows.insert(at, ("pv", "Photovoltaik", [
+        "elektrik.pv_anschluss", "elektrik.wechselrichter", "elektrik.balkonkraftwerk",
+        "elektrik.pv_check"]))
+    zones = {k: secs for k, _t, secs in ZONES["elektrik"]}
+    zones["punkte"].insert(0, "klein")
+    zones["punkte"].append("geraete")
+    zones["anlage"].insert(zones["anlage"].index("leitungen") + 1, "aussen")
+    zones["anlage"].insert(zones["anlage"].index("sicherheit"), "pv")
+
+
+_audit_elektrik_sections()
+SECTION_LABELS.update({
+    "elektrik.licht": {"en": "Lights and detectors", "tr": "Işık ve dedektörler",
+                       "es": "Luz y detectores"},
+    "elektrik.geraete": {"en": "Connecting devices", "tr": "Cihaz bağlantıları",
+                         "es": "Conectar aparatos"},
+    "elektrik.klein": {"en": "Work by the hour", "tr": "Saatlik çalışma",
+                       "es": "Trabajo por horas"},
+    "elektrik.aussen": {"en": "Garden and building site", "tr": "Bahçe ve şantiye",
+                        "es": "Jardín y obra"},
+    "elektrik.pv": {"en": "Photovoltaics", "tr": "Fotovoltaik", "es": "Fotovoltaica"},
+})
+SECTION_SUBS.update({
+    "elektrik.licht": {"de": "Leuchten, Spots, Rauchmelder, Smart Home",
+                       "en": "Lights, spots, smoke detectors, smart home",
+                       "tr": "Armatür, spot, duman dedektörü, akıllı ev",
+                       "es": "Luminarias, focos, detectores de humo, domótica"},
+    "elektrik.geraete": {"de": "Herd, Lüfter, Heizpaneel, eigene Zuleitung",
+                         "en": "Cooker, fan, heating panel, own supply cable",
+                         "tr": "Ocak, fan, ısıtma paneli, ayrı hat",
+                         "es": "Cocina, extractor, panel calefactor, línea propia"},
+    "elektrik.klein": {"de": "Reparatur, Mängel, kleine Umbauten",
+                       "en": "Repairs, defects, small changes",
+                       "tr": "Onarım, kusurlar, küçük değişiklikler",
+                       "es": "Reparaciones, defectos, pequeños cambios"},
+    "elektrik.aussen": {"de": "Erdkabel, Wegleuchten, Baustrom",
+                        "en": "Underground cable, path lights, site power",
+                        "tr": "Yeraltı kablosu, yol ışıkları, şantiye elektriği",
+                        "es": "Cable enterrado, luces de camino, electricidad de obra"},
+    "elektrik.pv": {"de": "Anschluss, Wechselrichter, Balkonkraftwerk",
+                    "en": "Connection, inverter, balcony solar",
+                    "tr": "Bağlantı, invertör, balkon güneş sistemi",
+                    "es": "Conexión, inversor, kit solar de balcón"},
+})
+
 # ── Wave E P14-data-service ─────────────────────────────────────────────
 # Four new Reinigung templates would put nine in "Innen". The textiles and
 # the pests get their own groups inside the same zone; the Hausmeister
@@ -1495,6 +1565,66 @@ FIELD_HELP_I18N.update({
         "en": "Count each leaf: a window usually has two.",
         "tr": "Her kanadı ayrı sayın: bir pencerede genelde iki kanat olur.",
         "es": "Cuente cada hoja: una ventana suele tener dos."},
+})
+
+# Help lines of the Elektrik audit, by question key.
+FIELD_HELP_I18N.update({
+    "sd_laenge": {
+        "en": "From the nearest junction box or the distribution board to the new socket.",
+        "tr": "En yakın buattan veya panodan yeni prize kadar.",
+        "es": "Desde la caja de derivación más cercana o el cuadro hasta el nuevo enchufe."},
+    "dd_schlitz": {
+        "en": "Only for cables in the wall. The rest of the cable runs in pipes, shafts or cavities.",
+        "tr": "Yalnızca sıva altı için. Hattın kalanı boru, baca veya boşluklardan geçer.",
+        "es": "Solo si va empotrado. El resto del cable va por tubos, conductos o huecos."},
+    "gs_laenge": {
+        "en": "Only if the old cable cannot be used: from the outdoor station to all indoor stations together.",
+        "tr": "Yalnızca eski hat kullanılamıyorsa: dış üniteden tüm iç ünitelere kadar toplam.",
+        "es": "Solo si el cable viejo no sirve: de la placa exterior a todos los interfonos en total."},
+    "er_erder": {
+        "en": "Two 1.5 m rods per earth electrode. The measurement shows how many are needed.",
+        "tr": "Her topraklayıcı için iki adet 1,5 m çubuk. Kaç tane gerektiğini ölçüm gösterir.",
+        "es": "Dos varillas de 1,5 m por pica. La medición muestra cuántas hacen falta."},
+    "er_anschluesse": {
+        "en": "Water, heating, gas, antenna and other conductive parts.",
+        "tr": "Su, ısıtma, gaz, anten ve diğer iletken parçalar.",
+        "es": "Agua, calefacción, gas, antena y otras piezas conductoras."},
+    "no_kreise": {
+        "en": "For example fridge, heating, lights, router.",
+        "tr": "Örneğin buzdolabı, ısıtma, ışık, yönlendirici.",
+        "es": "Por ejemplo nevera, calefacción, luz, router."},
+    "nl_akkus": {
+        "en": "Labour only. Batteries are charged in addition, by use.",
+        "tr": "Yalnızca işçilik. Aküler kullanıma göre eklenir.",
+        "es": "Solo mano de obra. Las baterías se suman según consumo."},
+    "ap_laenge": {
+        "en": "In pipes, shafts or cavities. Chases are not priced here.",
+        "tr": "Boru, baca veya boşluklarda. Duvar kanalı burada hesaplanmaz.",
+        "es": "Por tubos, conductos o huecos. Aquí no se calculan rozas."},
+    "rn_laenge": {
+        "en": "All new cables of one room together.",
+        "tr": "Bir odanın tüm yeni hatları toplam.",
+        "es": "Todos los cables nuevos de una habitación juntos."},
+    "rn_flaeche": {
+        "en": "Only for removing the old cables.",
+        "tr": "Yalnızca eski hatların sökümü için.",
+        "es": "Solo para retirar los cables viejos."},
+    "vu_laenge": {
+        "en": "PoE network cable from the recorder or switch.",
+        "tr": "Kayıt cihazından veya switch'ten PoE ağ kablosu.",
+        "es": "Cable de red PoE desde el grabador o switch."},
+    "al_melder": {
+        "en": "Motion detectors plus door and window contacts.",
+        "tr": "Hareket dedektörleri ile kapı ve pencere kontakları.",
+        "es": "Detectores de movimiento y contactos de puertas y ventanas."},
+    "bk_entfernung": {
+        "en": "From the distribution board or the nearest junction box.",
+        "tr": "Panodan veya en yakın buattan.",
+        "es": "Desde el cuadro o la caja de derivación más cercana."},
+    "bk_module": {
+        "en": "0 if you mount the modules yourself.",
+        "tr": "Modülleri kendiniz takıyorsanız 0.",
+        "es": "0 si monta usted los módulos."},
 })
 
 

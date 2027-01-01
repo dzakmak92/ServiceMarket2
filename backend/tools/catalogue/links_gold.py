@@ -167,7 +167,6 @@ NOTE_TARGETS = {
     "leiter_grenze": "geruest.standard",
     "schimmel_vorher": "maler.schimmelsanierung",
     "abdichtung_nicht_enthalten": "fliesen.abdichtung",
-    "verteiler_erweiterung": "elektrik.verteiler",
     "fallstrang_verdacht": "sanitaer.kamerabefahrung",
     "kamera_empfohlen": "sanitaer.kamerabefahrung",
     "staub": "reinigung.bauendreinigung",
@@ -364,6 +363,51 @@ CROSS_SELL.update(_P10_CROSS_SELL)
 CROSS_SELL["solar.pv_dach"] = [*CROSS_SELL["solar.pv_dach"], *_P10_PV]
 # ── end Wave E P10-data-elektrik ──
 
+# Elektrik audit (1 January 2027). § 35a EStG, BMF-Schreiben 9.11.2016: Rdnr.
+# 21 "Handwerkliche Tätigkeiten im Rahmen einer Neubaumaßnahme sind nicht
+# begünstigt"; the work must be for a household, so the checks of a business
+# do not count either. Where an answer decides it, the class hangs on the
+# answer (`TAX_35A_BY_ANSWER`, read with the estimate's own answers).
+for _k in ("elektrik.neubau_haus", "elektrik.geraetepruefung", "elektrik.baustrom",
+           "elektrik.notlicht_pruefung"):
+    assert _k not in TAX_35A_CLASS, _k
+    TAX_35A_CLASS[_k] = "none"
+TAX_35A_BY_ANSWER = {
+    "elektrik.blitzschutz": {"bs_anlass": {"neubau": "none"}},
+    "elektrik.e_befund": {"objekt": {"gewerbe": "none"}},
+}
+_AUDIT_ELEKTRIK_CROSS_SELL = {
+    "elektrik.e_befund": [
+        _x("elektrik.regie", "Gefundene Mängel nach Stunden beheben lassen.",
+           el_arbeit="maengel"),
+        _x("elektrik.erdung", "Fehlt die Erdung, einen Tiefenerder nachrüsten.",
+           er_anlass="befund")],
+    "elektrik.gartenbeleuchtung": [
+        _x("elektrik.erdkabel", "Ein Erdkabel zum Gartenhaus im selben Zug verlegen.")],
+    "elektrik.erdkabel": [
+        _x("elektrik.gartenbeleuchtung", "Gleich Leuchten am Weg mit anschließen.")],
+    "elektrik.pv_anschluss": [
+        _x("elektrik.pv_check", "Die Anlage später regelmäßig prüfen lassen."),
+        _x("elektrik.notstrom", "Strom auch bei einem Netzausfall.")],
+    "elektrik.wechselrichter": [
+        _x("elektrik.pv_check", "Die Anlage später regelmäßig prüfen lassen.")],
+    "elektrik.treppenhauslicht": [
+        _x("elektrik.notlicht_pruefung", "Notleuchten im Haus gleich mitprüfen.")],
+}
+assert not set(_AUDIT_ELEKTRIK_CROSS_SELL) & set(CROSS_SELL)
+CROSS_SELL.update(_AUDIT_ELEKTRIK_CROSS_SELL)
+CROSS_SELL["elektrik.wallbox"] = [
+    *CROSS_SELL["elektrik.wallbox"],
+    _x("elektrik.erdkabel", "Der Graben samt Erdkabel bis zum Stellplatz.", ek_kabel="5x6")]
+_AUDIT_ELEKTRIK_TARGETS = {
+    "erdarbeiten_extra": "elektrik.erdkabel", "graben_nicht_enthalten": "elektrik.erdkabel",
+    "notstrom_erdung": "elektrik.erdung", "notlicht_getrennt": "elektrik.notlicht_pruefung",
+    "uess_de": "elektrik.ueberspannungsschutz",
+}
+assert not set(_AUDIT_ELEKTRIK_TARGETS) & set(NOTE_TARGETS)
+NOTE_TARGETS.update(_AUDIT_ELEKTRIK_TARGETS)
+# ── end Elektrik audit ──
+
 
 # Wave E P13-data-garten. § 35a: bed care and shrub cutting are
 # Gartenpflegearbeiten like mowing and hedge cutting (the BMF letter's
@@ -409,6 +453,14 @@ def apply(jobs) -> None:
             problems.append(f"35a: {key} class {cls!r}")
         else:
             by_key[key].tax_35a_class = cls
+    for key, table in TAX_35A_BY_ANSWER.items():
+        form = {q.key: q for q in by_key[key].guided_form} if key in by_key else {}
+        for qk, row in table.items():
+            offered = {str(v) for v, _ in form[qk].options} if qk in form else set()
+            if set(row) - offered or set(row.values()) - TAX_35A_CLASSES:
+                problems.append(f"35a: {key}/{qk} {row}")
+        if key in by_key:
+            by_key[key].tax_35a_by_answer = {q: dict(r) for q, r in table.items()}
     for key, rows in CROSS_SELL.items():
         if key not in by_key:
             problems.append(f"cross_sell: {key} is not a job")

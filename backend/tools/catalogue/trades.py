@@ -252,9 +252,14 @@ ELEKTRIK = [
               options=[("vorhanden", "Vorhanden, abzweigbar"),
                        ("neue_zuleitung", "Neue Zuleitung erforderlich")],
               default="vorhanden",
-              # The answer carries a 45-90 % uplift for that feed, so the
-              # note says it is priced rather than "nicht im Angebot enthalten".
+              # Elektrik audit (1 January 2027): the feed is its own four
+              # lines at the metres below, not a 45-90 % surcharge.
+              adds={"neue_zuleitung": ["schlitz", "verlegen", "verschliessen", "kabel"]},
               note_if={"neue_zuleitung": "neue_zuleitung_enthalten"}),
+            Q("sd_laenge", "Leitungslänge je Steckdose, wenn neu", "number", unit="lfm",
+              default=4, affects="variant",
+              help_de="Von der nächsten abzweigbaren Dose oder vom Verteiler bis zur neuen "
+                      "Steckdose."),
             # Baujahr attaches the asbestos note (estimator.ASBEST_BY_JOB): a
             # Hinweis, not a price.
             Q_ALTANLAGE, Q_BAUJAHR],
@@ -266,6 +271,20 @@ ELEKTRIK = [
             Op("anschluss", "Verdrahten und anschließen", "Stk", (0.10, 0.18)),
             Op("material", "Dose, Einsatz, Abdeckung", "Stk", (0.0, 0.0),
                kind="material", material_per_unit=(12, 35)),
+            # Elektrik audit: the new feed at `geraete_zuleitung`'s own
+            # coefficients per lfm. One socket with 4 m is about 230 EUR net;
+            # elektroklar.at (2026, gross): "Steckdose neu setzen inkl. neuer
+            # Leitung (Unterputz) 140 bis 220" + Anfahrt 69 = 174-241 net. The
+            # few kg of rubble are in the setup (economics.FOLD_DISPOSAL).
+            Op("schlitz", "Schlitz fräsen", "lfm", (0.06, 0.11),
+               qty_from="each:sd_laenge", optional=True),
+            Op("verlegen", "Leitung verlegen", "lfm", (0.035, 0.065),
+               qty_from="each:sd_laenge", optional=True),
+            Op("verschliessen", "Schlitz verschließen", "lfm", (0.05, 0.09),
+               material_per_unit=(1.20, 2.50), qty_from="each:sd_laenge", optional=True),
+            Op("kabel", "Kabel NYM", "lfm", (0.0, 0.0), kind="material",
+               material_per_unit=(1.80, 3.50), waste_factor=0.08,
+               qty_from="each:sd_laenge", optional=True),
         ],
     ),
     JobType(
@@ -276,7 +295,7 @@ ELEKTRIK = [
         # over 3.5 m, AP 27.38 EUR/lfm over 4 m; no 2025/26 per-lfm source
         # (elek-08 review). Band unchanged.
         market_band_at=(15, 35), market_band_de=(16, 38),
-        note_keys=["e_befund"],
+        note_keys=["e_befund", "maler_putz_nicht_enthalten"],
         guided_form=[
             Q("laenge", "Leitungslänge", "number", unit="lfm", affects="qty",
               default=25),
@@ -294,9 +313,17 @@ ELEKTRIK = [
             Q("untergrund", "Wandaufbau", "choice", affects="variant",
               options=[("gipskarton", "Gipskarton"), ("ziegel", "Ziegel"),
                        ("beton", "Beton")],
-              default="ziegel", note_if={"beton": "staub"}),
-            Q("durchbruch", "Wand- oder Deckendurchbrüche nötig", "bool",
-              affects="note", default=False, note_if={"True": "mauerdurchbruch"}),
+              # Elektrik audit: the wall slows the chase, not a cable on the
+              # surface. The ranges are unchanged, scoped to the two chase
+              # lines; the dust note comes with the chase (`verlegung`).
+              default="ziegel",
+              uplift={"gipskarton": (-0.25, -0.15), "beton": (0.35, 0.70)},
+              uplift_ops={"gipskarton": ["schlitz", "verschliessen"],
+                          "beton": ["schlitz", "verschliessen"]}),
+            # Elektrik audit: holes are counted and priced, not 20-45 % of
+            # the whole run.
+            Q("lv_durchbrueche", "Wand- und Deckendurchführungen", "number", unit="Stk",
+              affects="variant", default=0),
             Q_ALTANLAGE],
         operations=[
             # Mauernutfräse, 3-5 lfm/h. The first pass assumed hand chiselling
@@ -312,6 +339,9 @@ ELEKTRIK = [
             # Kabelkanal or Rohr about 1.5-4 EUR/lfm.
             Op("kanal", "Kabelkanal bzw. Leerrohr", "lfm", (0.0, 0.0), kind="material",
                material_per_unit=(1.50, 4.00), optional=True),
+            # As `aussensteckdose.durchfuehrung`.
+            Op("durchfuehrung", "Wand- oder Deckendurchführung herstellen", "Stk", (0.5, 1.0),
+               debris_kg_per_unit=(3, 10), qty_from="lv_durchbrueche"),
         ],
     ),
     JobType(
@@ -336,8 +366,9 @@ ELEKTRIK = [
               affects="variant", default=12,
               help_de="Je Stromkreis ein Leitungsschutzschalter, verdrahtet und beschriftet."),
             # Optional ÜSS (elek-07 review: 0.5 h, 120-250 EUR).
+            # Elektrik audit: without it the German quote says what the rule is.
             Q("uess", "Überspannungsschutz einbauen?", "bool", affects="variant",
-              default=False),
+              default=False, note_if={False: "uess_de"}),
             Q_ALTANLAGE],
         operations=[
             Op("demontage", "Altverteiler demontieren", "Stk", (1.0, 1.8),

@@ -286,9 +286,9 @@ NOTES = {
                             "de_country":{"DE":"Ladeeinrichtungen sind dem Netzbetreiber vor Inbetriebnahme mitzuteilen (§ 19 Abs. 2 NAV); eine vorherige Zustimmung ist erst bei einer Summen-Bemessungsleistung über 12 kVA je Anlage nötig. Die Meldung ist enthalten, eine etwaige Netzverstärkung nicht."}},
   "wallbox_bauseits": {"severity":"medium","de":"Die Wallbox selbst ist nicht im Preis enthalten; sie wird bauseits beigestellt oder gesondert angeboten."},
   "neutralleiter_noetig": {"severity":"high","de":"Viele Smart-Home-Aktoren benötigen einen Neutralleiter in der Schalterdose. Fehlt er, ist eine Leitungsergänzung nötig; Mehraufwand nach Aufwand."},
-  "anschluss_konzessioniert": {"severity":"high","de":"Der Anschluss darf nur durch ein konzessioniertes Elektrounternehmen erfolgen."},
+  "anschluss_konzessioniert": {"severity":"high","de":"Der Anschluss darf nur durch ein konzessioniertes Elektrounternehmen erfolgen.",
+                               "de_country":{"DE":"Der Anschluss darf nur durch einen eingetragenen Elektrofachbetrieb erfolgen."}},
   "neue_zuleitung_noetig": {"severity":"high","de":"Ohne vorhandene Anschlussdose ist eine neue Zuleitung vom Verteiler erforderlich; nicht im Angebot enthalten."},
-  "verteiler_erweiterung": {"severity":"medium","de":"Im Verteiler ist kein Platz frei. Erweiterung oder Tausch wird gesondert angeboten."},
   # Wave D words (elek-17, eng-15): a German E-Check ends in a Prüfprotokoll,
   # and German law sets no Land interval for a flat, so the DE text drops
   # "Landesrecht" and keeps the rest of the sentence unchanged.
@@ -296,8 +296,10 @@ NOTES = {
                            "de_country":{"DE":"Das Prüfprotokoll dokumentiert den Ist-Zustand. Die Behebung festgestellter Mängel ist nicht enthalten."}},
   # Wave E P04 (bundles_upsell-12): the DE text named a 10-year interval no
   # German source gives; DGUV V3 per FORUM VERLAG (14.04.2023), see recur.py.
-  "befund_intervall": {"severity":"medium","de":"Prüfintervalle richten sich nach Nutzung und Landesrecht (Wohnung meist 10 Jahre, Gewerbe kürzer).",
-                       "de_country":{"DE":"Prüfintervalle richten sich nach der Nutzung: in Betrieben nach DGUV Vorschrift 3 für ortsfeste Anlagen alle 4 Jahre, für ortsveränderliche Geräte alle 6 Monate (Baustelle alle 3 Monate)."}},
+  # Elektrik audit. AT: ESV 2012 § 9 (jusline.at, 1.1.2027), workplaces only.
+  "befund_intervall": {"severity":"medium","de":"Prüfintervalle richten sich nach der Nutzung und den Vorschriften des Landes.",
+                       "de_country":{"AT":"In Arbeitsstätten ist die Elektroanlage nach ESV 2012 § 9 längstens alle 5 Jahre zu prüfen, bei geringer Belastung (z. B. Büro oder Handel) alle 10 Jahre, auf Baustellen jährlich.",
+                                     "DE":"Prüfintervalle richten sich nach der Nutzung: in Betrieben nach DGUV Vorschrift 3 für ortsfeste Anlagen alle 4 Jahre."}},
   "befund_uebergabe": {"severity":"medium","de":"Für Verkauf oder Vermietung wird der Befund auf den Übergabestichtag ausgestellt.",
                        "de_country":{"DE":"Für Verkauf oder Vermietung wird das Prüfprotokoll auf den Übergabestichtag ausgestellt."}},
   # elek-12. The old text claimed a duty "in allen österreichischen
@@ -309,12 +311,12 @@ NOTES = {
   "erdarbeiten_extra": {"severity":"medium","de":"Erdarbeiten für eine erdverlegte Zuleitung sind nicht enthalten."},
   "lastmanagement": {"severity":"medium","de":"Bei mehreren Ladepunkten oder begrenztem Hausanschluss ist ein Lastmanagement erforderlich."},
   "bestandsleitung_nutzbar": {"severity":"medium","de":"Angebot geht von einer nutzbaren Bestandsleitung aus. Ist sie es nicht, wird eine neue Leitung nach Aufwand verrechnet."},
-  "neue_leitung_noetig": {"severity":"medium","de":"Eine neue Steuerleitung ist erforderlich und gesondert kalkuliert."},
+  "neue_leitung_noetig": {"severity":"medium","de":"Eine neue Steuerleitung ist erforderlich; sie ist als eigene Position im Preis enthalten."},
   "folgearbeiten_nach_aufwand": {"severity":"medium","de":"Die Erstmaßnahme umfasst Eingrenzung und Sofortbehebung. Weitergehende Instandsetzung wird nach Aufwand verrechnet."},
   "mauerdurchbruch": {"severity":"medium","de":"Wanddurchführung wird fachgerecht abgedichtet; Putz- und Malerarbeiten sind nicht enthalten."},
   # `neue_zuleitung_noetig` says the feed is not included; on the socket job
   # the answer that attaches it carries a 45-90 % uplift for exactly that feed.
-  "neue_zuleitung_enthalten": {"severity":"high","de":"Ohne vorhandene Anschlussdose ist eine neue Zuleitung vom Verteiler erforderlich; sie ist im Preis berücksichtigt."},
+  "neue_zuleitung_enthalten": {"severity":"high","de":"Ohne vorhandenen Anschluss ist eine neue Zuleitung erforderlich; sie ist als eigene Position im Preis enthalten."},
   "arbeitsbuehne": {"severity":"medium","de":"Ab 3 m Raumhöhe ist eine Arbeitsbühne oder ein Gerüst erforderlich; nicht enthalten."},
   "system_bindung": {"severity":"low","de":"Die Auswahl bindet an ein Hersteller-Ökosystem; ein späterer Wechsel bedeutet Austausch der Aktoren."},
   "messprotokoll_netzwerk": {"severity":"low","de":"Ein Messprotokoll der Strecken ist enthalten."},
@@ -751,7 +753,8 @@ _P10_NOTES = {
   "alarm_aufschaltung": {"severity":"medium","de":"Laufende Kosten für eine Aufschaltung auf eine Notrufzentrale oder einen Wachdienst kommen gesondert dazu."},
   "sat_zustimmung": {"severity":"medium","de":"In Miet- und Eigentumswohnungen vor der Montage die Zustimmung von Vermieter bzw. Eigentümergemeinschaft einholen."},
   "nb_zaehlerschrank": {"severity":"medium","de":"Zählerschrank, Hausanschluss und Fundamenterder sind eigene Positionen und werden gesondert angeboten."},
-  "nachtspeicher_asbest": {"severity":"critical","de":"Ältere Nachtspeicheröfen können asbesthaltig sein. Ob ein Gerät belastet ist, zeigt das Typenschild oder eine Prüfung vorab; belastete Geräte baut nur ein dafür zugelassener Fachbetrieb aus."},
+  "nachtspeicher_asbest": {"severity":"critical","de":"Asbesthaltige Nachtspeicheröfen darf nur ein nach TRGS 519 zugelassener Fachbetrieb ausbauen. Der Preis gilt nur, wenn ein solcher Betrieb die Arbeit ausführt."},
+  "nachtspeicher_ungeprueft": {"severity":"critical","de":"Der Preis gilt nur für asbestfreie Geräte. Ob ein Gerät belastet ist, zeigt das Typenschild oder eine Prüfung vorab; belastete Geräte baut nur ein dafür zugelassener Fachbetrieb aus."},
   "ir_stromkreis": {"severity":"medium","de":"Mehrere Heizpaneele brauchen meist einen eigenen, passend abgesicherten Stromkreis. Ob der vorhandene reicht, wird vor Ort geprüft; ein neuer Stromkreis wird gesondert angeboten."},
   # Verbraucherzentrale (30.03.2026): "spätestens nach zehn Jahren" tauschen.
   "rauchmelder_tausch_10j": {"severity":"medium","de":"Rauchwarnmelder sind spätestens nach zehn Jahren zu tauschen (Verbraucherzentrale, Stand 30.03.2026); der Tausch steht als Position auf Wunsch im Angebot."},
@@ -760,19 +763,17 @@ _P10_NOTES = {
   "bkw_anmeldung": {"severity":"medium","de":"Das Balkonkraftwerk selbst gehört nicht zu diesem Angebot; ob und wo es anzumelden ist, bitte vorab klären.",
                     "de_country":{"DE":"Das Balkonkraftwerk selbst gehört nicht zu diesem Angebot. Eine Anmeldung beim Netzbetreiber ist nicht mehr nötig; die Registrierung im Marktstammdatenregister genügt (Verbraucherzentrale Niedersachsen, Stand 24.08.2026).",
                                   "AT":"Das Balkonkraftwerk selbst gehört nicht zu diesem Angebot; die Meldung beim Netzbetreiber bitte vorab klären."}},
-  "bkw_wieland": {"severity":"medium","de":"Über 960 Wp Modulleistung ist eine Einspeisesteckdose (Wieland) nötig; bitte die Vorgaben des Landes prüfen.",
-                  "de_country":{"DE":"Über 960 Wp bis höchstens 2.000 Wp Modulleistung und 800 VA Wechselrichterleistung ist ein Wieland-Stecker vorgeschrieben (Verbraucherzentrale Niedersachsen, Stand 24.08.2026)."}},
   "leuchte_aussen": {"severity":"low","de":"Für außen eine Leuchte mit passender Schutzart wählen, mindestens IP44."},
   # As `netzbetreiber_meldung` (§ 19 Abs. 2 NAV, the DE text above).
-  "wallbox_22kw": {"severity":"high","de":"Für eine Wallbox mit 22 kW bitte vor der Bestellung die Zustimmung des Netzbetreibers einholen.",
-                   "de_country":{"DE":"Über 12 kVA Summen-Bemessungsleistung ist die vorherige Zustimmung des Netzbetreibers nötig (§ 19 Abs. 2 NAV); eine 22-kW-Wallbox daher vor der Bestellung beantragen."}},
+  "wallbox_22kw": {"severity":"high","de":"Für eine Wallbox mit 22 kW bitte vor der Bestellung die Zustimmung des Netzbetreibers einholen. Wird die Wallbox mitgeliefert, gilt der angegebene Gerätepreis für 11 kW; für 22 kW ist er zu bestätigen.",
+                   "de_country":{"DE":"Über 12 kVA Summen-Bemessungsleistung ist die vorherige Zustimmung des Netzbetreibers nötig (§ 19 Abs. 2 NAV); eine 22-kW-Wallbox daher vor der Bestellung beantragen. Wird die Wallbox mitgeliefert, gilt der angegebene Gerätepreis für 11 kW; für 22 kW ist er zu bestätigen."}},
   "wallbox_mfh": {"severity":"medium","de":"Im Mehrparteienhaus vorab klären: Zustimmung von Eigentümergemeinschaft oder Vermieter, Leitungsweg in der Tiefgarage und Lastmanagement."},
   "zaehlerschrank_alt": {"severity":"medium","de":"Reicht der alte Zählerschrank für die Wallbox nicht aus, wird seine Erneuerung gesondert angeboten."},
   "kanal_nach_aufmass": {"severity":"medium","de":"Kabelkanal und Aufputzmaterial werden nach Aufmaß verrechnet."},
   # elektrik-03: without the unverified Netzentgelt figure; the § 14a text
   # itself was not opened at an official source (gesetze-im-internet.de
   # answered 503 on 24.12.2026), hence "bitte prüfen".
-  "zs_14a": {"severity":"high","de":"Für Wärmepumpe, Wallbox oder Speicher kann in Deutschland die Anmeldung als steuerbare Verbrauchseinrichtung (§ 14a EnWG) und Platz für eine Steuerbox im Zählerschrank nötig sein; bitte mit dem Netzbetreiber klären (Stand 12/2026, bitte prüfen)."},
+  "zs_14a": {"severity":"high","countries":["DE"],"de":"Wärmepumpe, Wallbox, Klimaanlage und Stromspeicher mit mehr als 4,2 kW, die seit 1. Januar 2024 in Betrieb gehen, müssen vom Netzbetreiber dimmbar sein (§ 14a EnWG, Bundesnetzagentur). Für die nötige Mess- und Steuertechnik sorgt der Betreiber; im Zählerschrank ist dafür Platz vorzusehen."},
 }
 assert not set(_P10_NOTES) & set(NOTES), "Wave E P10 note duplicates an existing note"
 NOTES.update(_P10_NOTES)
@@ -785,6 +786,65 @@ NOTES["klassische_nullung"]["de"] = NOTES["klassische_nullung"]["de"].replace(
 SITE_VISIT |= {"elektrik.blitzschutz", "elektrik.neubau_haus", "elektrik.raum_neu_verkabeln",
                "elektrik.nachtspeicher_demontage", "elektrik.alarmanlage"}
 # ── end Wave E P10-data-elektrik ──
+
+# Elektrik audit (1 January 2027) ─────────────────────────────────────────
+# Notes of the corrected jobs and of audit_elektrik.py. `countries` limits a
+# note to the country whose rule it states (estimator.notes_for). Pages
+# opened on 1.1.2027: Land Tirol Informationsblatt Balkonanlagen (03/2024),
+# DEHN DS273 (11/2021), Bundesnetzagentur "Steuerbare
+# Verbrauchseinrichtungen", ESV 2012 § 9 (jusline.at), ElWG § 76 (BGBl. I
+# 91/2025, RIS), Verordnung (EU) 2025/656 (EUR-Lex), WKO Prüfungen für
+# Arbeitsstätten (01.01.2026), AUVA Checkliste, clean-invoice.com
+# Erdkabelverlegung (30.03.2026).
+_AUDIT_ELEKTRIK_NOTES = {
+  "maler_putz_nicht_enthalten": {"severity":"medium","de":"Maler-, Putz- und Trockenbauarbeiten sind nicht enthalten."},
+  "decke_tragfaehig": {"severity":"medium","de":"Das Angebot setzt eine tragfähige Decke oder Wand voraus."},
+  "uess_de": {"severity":"high","countries":["DE"],"de":"Wird ein Zählerplatz oder Verteiler neu errichtet, erneuert oder erweitert, ist Überspannungsschutz einzubauen (DIN VDE 0100-443). Er ist hier abgewählt und nicht enthalten."},
+  "bkw_anschluss": {"severity":"high","de":"Welcher Anschluss zulässig ist, bitte vorab nach den Vorgaben des Landes klären.",
+                    "de_country":{"AT":"Der Anschluss über Stecker und Steckdose ist in Österreich umstritten: Nach Ansicht der Bundesinnung für Elektrotechnik dürfen Erzeugungsanlagen nicht so mit dem Endstromkreis verbunden werden (Informationsblatt des Landes Tirol, März 2024). Ein Festanschluss mit eigenem Stromkreis vermeidet das; bitte mit dem Netzbetreiber abstimmen.",
+                                  "DE":"Eine Schuko-Steckdose ist nur bis 960 Wp Modulleistung zulässig. Darüber, bis höchstens 2.000 Wp und 800 VA Wechselrichterleistung, ist eine Einspeisesteckdose (Wieland) vorgeschrieben (Verbraucherzentrale Niedersachsen, Stand 24.08.2026)."}},
+  "geraete_intervall": {"severity":"medium","de":"Prüfintervalle richten sich nach der Nutzung und den Vorschriften des Landes.",
+                        "de_country":{"AT":"Ortsveränderliche Geräte der Schutzklasse I sind in Arbeitsstätten nach ESV 2012 § 9 längstens alle 5 Jahre zu prüfen, bei geringer Belastung (z. B. Büro) alle 10 Jahre, auf Baustellen jährlich.",
+                                      "DE":"Ortsveränderliche Geräte sind in Betrieben nach DGUV Vorschrift 3 alle 6 Monate zu prüfen, auf Baustellen alle 3 Monate; bei geringer Fehlerquote sind längere Abstände möglich."}},
+  "wallbox_14a": {"severity":"high","countries":["DE"],"de":"Eine Wallbox mit mehr als 4,2 kW muss vom Netzbetreiber dimmbar sein (§ 14a EnWG, für Anlagen ab 1. Januar 2024). Für die nötige Mess- und Steuertechnik sorgt der Betreiber; dafür gibt es ein reduziertes Netzentgelt (Bundesnetzagentur)."},
+  "wallbox_iso": {"severity":"medium","de":"Für neu errichtete Ladepunkte gelten ab 1. Jänner 2027 die Vorgaben der Verordnung (EU) 2025/656 (EN ISO 15118-20). Ob die gewählte Wallbox sie erfüllt, bitte vom Hersteller bestätigen lassen.",
+                  "de_country":{"DE":"Für neu errichtete Ladepunkte gelten ab 1. Januar 2027 die Vorgaben der Verordnung (EU) 2025/656 (EN ISO 15118-20). Ob die gewählte Wallbox sie erfüllt, bitte vom Hersteller bestätigen lassen."}},
+  "unterverteiler_enthalten": {"severity":"medium","de":"Im Verteiler ist kein Platz frei. Ein kleiner Unterverteiler ist als eigene Position im Preis enthalten."},
+  "video_rekorder_extra": {"severity":"medium","de":"Rekorder, PoE-Switch und Speicher sind nicht enthalten."},
+  "pv_check_gross": {"severity":"medium","de":"Bei Anlagen über 30 kWp hängt die Prüfzeit von der Zahl der Stränge ab; der Preis wird nach dem Anlagenplan bestätigt."},
+  # audit_elektrik.py
+  "regie_maengel": {"severity":"medium","de":"Die Stundenzahl ist eine Schätzung nach dem Befund. Ob danach alle Mängel behoben sind, bestätigt eine neue Prüfung; sie wird gesondert angeboten."},
+  "regie_material_elektro": {"severity":"medium","de":"Material wird nach tatsächlichem Verbrauch zusätzlich abgerechnet."},
+  "erdung_messung": {"severity":"high","de":"Wie viele Erder nötig sind, hängt vom Boden und von der Netzform ab und zeigt sich erst bei der Messung. Reicht der Wert nicht aus, wird ein weiterer Erder gesondert angeboten."},
+  "erdung_befund": {"severity":"medium","de":"Behoben wird der Mangel an der Erdung. Andere Mängel aus dem Befund werden gesondert angeboten."},
+  "erder_fels": {"severity":"high","de":"In Fels lässt sich ein Tiefenerder oft nicht einschlagen. Der Preis wird nach der Besichtigung bestätigt."},
+  "graben_bauseits": {"severity":"medium","de":"Der Graben wird bauseits ausgehoben und verfüllt: üblich sind etwa 80 cm Tiefe im Garten und 60 cm unter befestigten Flächen."},
+  "graben_nicht_enthalten": {"severity":"medium","de":"Grabarbeiten für das Erdkabel sind nicht enthalten."},
+  "pflaster_wiederverlegen": {"severity":"medium","de":"Vorhandenes Pflaster wird wieder verlegt. Neue Steine sind nicht enthalten."},
+  "luefter_schacht": {"severity":"medium","de":"Hängen mehrere Wohnungen am selben Schacht, sind Brandschutz und Zustimmung der Hausverwaltung vorab zu klären."},
+  "baustrom_kosten": {"severity":"high","de":"Entgelte des Netzbetreibers und der Stromverbrauch sind nicht enthalten."},
+  "baustrom_dauer": {"severity":"low","de":"Steht der Verteiler länger, wird die Miete je weiterem Monat verrechnet."},
+  "notstrom_trennung": {"severity":"high","de":"Der Umschalter trennt das Haus sicher vom Netz. Der Einbau ist mit dem Netzbetreiber abzustimmen."},
+  "notstrom_geraet": {"severity":"medium","de":"Aggregat, Speicher und Wechselrichter sind nicht enthalten. Ob das Gerät für den Notbetrieb geeignet ist, bitte vom Hersteller bestätigen lassen."},
+  "notstrom_erdung": {"severity":"high","de":"Der Notbetrieb braucht eine eigene Erdung. Fehlt sie, wird sie gesondert angeboten."},
+  "wr_passend": {"severity":"medium","de":"Der neue Wechselrichter muss zu Modulen, Strängen und Speicher passen. Das wird anhand der Unterlagen der Anlage geprüft."},
+  "wr_garantie": {"severity":"medium","de":"Bitte vor dem Tausch klären, ob der Hersteller Gerät oder Einbau auf Garantie übernimmt."},
+  "wr_groesse": {"severity":"medium","de":"Der Gerätepreis für Anlagen über 10 kWp ist eine Schätzung und wird mit dem gewählten Gerät bestätigt."},
+  "pa_umfang": {"severity":"high","de":"Module, Unterkonstruktion, Gleichstromleitungen und Wechselrichter (Gerät) sind nicht enthalten."},
+  "pa_steuerung_at": {"severity":"high","countries":["AT"],"de":"Neue und wesentlich geänderte Erzeugungsanlagen ab 3,68 kW müssen seit 1. Juni 2026 mit einer Steuereinrichtung ausgestattet sein; die Kosten trägt der Betreiber (ElWG § 76)."},
+  "pa_steuer_de": {"severity":"medium","countries":["DE"],"de":"Für die Installation einer PV-Anlage bis 30 kWp an einem Wohngebäude kann der Steuersatz 0 % gelten (§ 12 Abs. 3 UStG). Ob das auch für diesen Teilauftrag gilt, prüft der Betrieb vor der Rechnung."},
+  "pa_steuerbox_geraet": {"severity":"medium","de":"Das Steuergerät selbst ist nicht enthalten; welches nötig ist, gibt der Netzbetreiber vor."},
+  "notlicht_intervall": {"severity":"medium","de":"Prüfintervalle richten sich nach der Nutzung und den Vorschriften des Landes.",
+                         "de_country":{"AT":"Sicherheitsbeleuchtung in Arbeitsstätten ist jährlich zu prüfen, längstens alle 15 Monate (WKO, Stand 01.01.2026). Die monatliche Funktionsprüfung macht der Betreiber."}},
+  "notlicht_getrennt": {"severity":"high","de":"Notleuchten bleiben unverändert und werden gesondert geprüft."},
+  "wlan_reichweite": {"severity":"low","de":"Wie weit das WLAN reicht, hängt von Wänden und Decken ab. Nach der Messung kann ein weiterer Access-Point nötig sein."},
+}
+assert not set(_AUDIT_ELEKTRIK_NOTES) & set(NOTES), "Elektrik audit note duplicates an existing note"
+NOTES.update(_AUDIT_ELEKTRIK_NOTES)
+SITE_VISIT |= {"elektrik.zaehlerschrank", "elektrik.erdung", "elektrik.erdkabel",
+               "elektrik.baustrom", "elektrik.gartenbeleuchtung", "elektrik.notstrom",
+               "elektrik.pv_anschluss"}
+# ── end Elektrik audit ──
 
 # ── Wave E P12-data-dach-bau ─────────────────────────────────────────
 # Site visits for the new jobs where what is behind the wall, under the
@@ -1049,6 +1109,7 @@ for j in JOBS:
            if j.band_by_answer else {}),
         # Wave E P04 (links_gold.py): written only where set.
         **({"tax_35a_class": j.tax_35a_class} if j.tax_35a_class else {}),
+        **({"tax_35a_by_answer": j.tax_35a_by_answer} if j.tax_35a_by_answer else {}),
         **({"cross_sell": j.cross_sell} if j.cross_sell else {}),
         **({"version_axis": j.version_axis} if j.version_axis else {}),
         "guided_form": [{

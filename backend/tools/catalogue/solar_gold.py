@@ -183,7 +183,9 @@ PV_REINIGUNG = J(
 # the suggestion.
 PV_CHECK = J(
     key="elektrik.pv_check", trade="elektrik", group="Elektrik", segment="Elektriker",
-    label_de="PV-Anlage prüfen (Anlagencheck)", unit="Stk", messy=False,
+    # Elektrik audit: one system, one price, so no "Anzahl" that changes
+    # nothing (unit psch); the size is asked instead.
+    label_de="PV-Anlage prüfen (Anlagencheck)", unit="psch", messy=False,
     setup_hours=(0.5, 0.8), typical_size=(1, 1),
     market_band_at=None, market_band_de=(210, 300), band_basis="total",
     confidence="medium",
@@ -195,6 +197,14 @@ PV_CHECK = J(
                    ("sturm", "Nach Sturm, Hagel oder Schnee")],
           default="regelmaessig",
           note_if={"ertrag": "pv_check_ertrag", "sturm": "pv_check_ertrag"}),
+        # Elektrik audit: every string is measured. grünes.haus (2026): 100-300
+        # EUR a year, and 20-25 EUR per kWp; the shares are an estimate.
+        Q("pc_kwp", "Größe der Anlage", "choice", affects="variant",
+          options=[("bis_10", "Bis 10 kWp"), ("10_30", "Über 10 bis 30 kWp"),
+                   ("ueber_30", "Über 30 kWp")],
+          default="bis_10", uplift={"10_30": (0.50, 0.90), "ueber_30": (1.20, 2.00)},
+          uplift_ops={"10_30": ["pruefung"], "ueber_30": ["pruefung"]},
+          note_if={"ueber_30": "pv_check_gross"}),
         # Reasoned: reading the battery's log and testing its protection
         # devices is a short extra step.
         Q("pc_speicher", "Batteriespeicher mitprüfen", "bool", affects="variant",

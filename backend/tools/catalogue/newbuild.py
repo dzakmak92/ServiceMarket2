@@ -349,8 +349,11 @@ ZAEHLERSCHRANK = J(
         Q("zs_zusatz", "Weitere Zählerplätze", "number", unit="Stk",
           affects="variant", default=0),
         # As on `elektrik.verteiler` (elek-07 review: 0.5 h, 120-250 €).
+        # Elektrik audit: in the price by default. DEHN DS273 (11/2021),
+        # question 21: a new or renewed Zählerplatz gets one (Germany, the
+        # only country this job has a band in).
         Q("zs_uess", "Überspannungsschutz einbauen?", "bool", affects="variant",
-          default=False, adds={True: ["uess"]}),
+          default=True, drops={False: ["uess"]}, note_if={False: "uess_de"}),
     ],
     operations=[
         Op("demontage", "Alten Zählerschrank demontieren", "Stk", (1.5, 2.5),
@@ -361,9 +364,9 @@ ZAEHLERSCHRANK = J(
            material_per_unit=(40, 100)),
         Op("pruefung", "Prüfung, Protokoll und Anmeldung beim Netzbetreiber", "Stk", (1.0, 2.0)),
         Op("zusatz", "Weiterer Zählerplatz", "Stk", (3.0, 5.0),
-           material_per_unit=(200, 400), qty_from="zs_zusatz"),
+           material_per_unit=(200, 400), qty_from="each:zs_zusatz"),
         Op("uess", "Überspannungsschutz Typ 1+2", "Stk", (0.5, 0.5),
-           material_per_unit=(120, 250), optional=True),
+           material_per_unit=(120, 250)),
     ],
 )
 

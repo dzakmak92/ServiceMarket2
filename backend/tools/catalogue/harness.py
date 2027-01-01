@@ -225,10 +225,7 @@ UNSCOPED_MATERIAL_UPLIFT = {
     "boden.teppich/verlegung", "dach.flachdach/fd_attika",
     "dach.flachdach/fd_gully", "dach.rinne/ri_material", "dach.rinne/ri_standrohr",
     "dach.ziegel_umdecken/dz_deckung",
-    "elektrik.aussensteckdose/montageort", "elektrik.datendose/patchfeld",
-    "elektrik.gegensprechanlage/leitung", "elektrik.gegensprechanlage/video",
-    "elektrik.herdanschluss/geraet", "elektrik.wallbox/verlegung",
-    "elektrik.wohnung_neuinstallation/ausstattung",
+    "elektrik.aussensteckdose/montageort",
     "fliesen.abdichtung/beanspruchung",
     "fliesen.abdichtung/untergrund",
     "fliesen.sockelleisten/art", "fliesen.terrasse/aufbau",
@@ -307,9 +304,7 @@ RULES = {
 # by `stale_job_words` for its package to take off the list. The lists may
 # only shrink.
 WORDS_ALLOW_NO_DE_ALIAS = frozenset({
-    "boden.ausgleich", "dachfenster.einbau", "elektrik.leitung_verlegen",
-    "elektrik.smarthome", "elektrik.zaehlerschrank",
-    "fenster.markise", "fliesen.entfernen_dickbett",
+    "boden.ausgleich", "dachfenster.einbau", "fenster.markise", "fliesen.entfernen_dickbett",
     "garten.beet_anlegen", "garten.bewaesserung", "garten.drainage",
     "garten.hecke_pflanzen", "garten.mauer_gabione", "garten.pool", "garten.rasen_neu",
     "garten.treppe_aussen", "garten.vertikutieren",

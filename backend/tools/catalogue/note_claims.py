@@ -240,6 +240,17 @@ NOTE_CLAIMS: dict[str, Claim] = {
     "fassade_ausbesserung_enthalten": Claim(needs=r"[Pp]utzabplatz"),
     "fassade_putz_besichtigung": Claim(forbids=r"[Pp]utzabplatz|[Pp]utzsanier|[Rr]iss"),
     "metall_rost": Claim(needs=r"Altlack", forbids=r"[Bb]lank|[Ss]trahl"),
+    # Elektrik audit
+    "maler_putz_nicht_enthalten": Claim(forbids=r"Maler|[Aa]nstrich|[Ss]treichen|Trockenbau|[Vv]erputz"),
+    "uess_de": Claim(forbids=r"Überspannungsschutz"),
+    "unterverteiler_enthalten": Claim(needs=r"Unterverteiler"),
+    "video_rekorder_extra": Claim(forbids=r"Rekorder liefern|PoE-Switch|Speicher"),
+    "graben_nicht_enthalten": Claim(forbids=r"Graben"),
+    "pflaster_wiederverlegen": Claim(needs=r"Pflaster", forbids=r"Steine liefern"),
+    "baustrom_kosten": Claim(forbids=r"Netzentgelt|Stromverbrauch"),
+    "notstrom_geraet": Claim(forbids=r"Aggregat|Speicher|Wechselrichter"),
+    "pa_umfang": Claim(forbids=r"Module|Unterkonstruktion|Gleichstrom|Wechselrichter liefern"),
+    "pa_steuerbox_geraet": Claim(forbids=r"Steuergerät liefern"),
     # Maler audit
     "leiter_grenze": N("says the scaffold is absent, and the answer drops its lines"),
     "moebel_verruecken": Claim(priced=True),

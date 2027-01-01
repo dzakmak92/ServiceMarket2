@@ -655,8 +655,10 @@ for _j in E.catalogue()["jobs"]:
         if E.estimate(_j["key"], _d)["total_net"] != E.estimate(_j["key"], _without)["total_net"]:
             _changed.append(_j["key"])
 check(not _changed, f"the default quantity is the one the estimator already used ({_changed[:3]})")
-check(_no_qty == ["sanitaer.rohrbruch"],
-      f"only the one Pauschale job has no quantity to ask for ({_no_qty})")
+# Elektrik audit: the PV-Anlagencheck is a Pauschale too (1 to 3 systems used
+# to cost the same); its size is asked instead.
+check(_no_qty == ["sanitaer.rohrbruch", "elektrik.pv_check"],
+      f"only the two Pauschale jobs have no quantity to ask for ({_no_qty})")
 
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURE(S)"))
 for f in fails:

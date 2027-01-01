@@ -290,10 +290,10 @@ FITS = [
     # (328 → 250) lands inside auftragsglueck's "FI 150-300" (Dezember
     # 2026, gross: 126-252 net), which bands that answer in Germany.
     {"job": "elektrik.verteiler_klein", "finding": "elektrik-12",
-     "ops": ("fi", "pruefung", "montage"),
+     "ops": ("fi_tausch", "pruefung", "montage"),
      "questions": {"vk_arbeit": ("stromkreise", "nur_fi")},
      "uplift": {"vk_arbeit": {"old": {}, "new": {"nur_fi": (-0.55, -0.45)},
-                              "ops": {"nur_fi": ["fi", "pruefung"]}}},
+                              "ops": {"nur_fi": ["fi_tausch", "pruefung"]}}},
      "band_by_answer": {"vk_arbeit": {"nur_fi": {
          "AT": (215, 325),
          "DE": [fig(150, 300, "gross", "2026-12", "DE", AUFTRAGSGLUECK)]}}}},

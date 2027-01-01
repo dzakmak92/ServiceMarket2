@@ -1383,9 +1383,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Vorher spülen erforderlich': {
         "en": 'Flushing needed beforehand', "tr": 'Öncesinde yıkama gerekli',
         "es": 'Hace falta limpieza previa'},
-    'Wand- oder Deckendurchbrüche nötig': {
-        "en": 'Wall or ceiling penetrations needed', "tr": 'Duvar veya tavan delme gerekli',
-        "es": 'Se necesitan pasos en muro o techo'},
     'Wandaufbau': {
         "en": 'Wall construction', "tr": 'Duvar yapısı',
         "es": 'Construcción del muro'},
@@ -1818,9 +1815,6 @@ QUESTIONS: dict[str, dict[str, str]] = {
     'Heizkörper abnehmen': {
         "en": 'Take the radiators off the wall', "tr": 'Radyatörleri sökmek',
         "es": 'Descolgar los radiadores'},
-    'Herdanschlussdose vorhanden?': {
-        "en": 'Cooker outlet box present?', "tr": 'Ocak bağlantı kutusu var mı?',
-        "es": '¿Hay caja de conexión de cocina?'},
     'Hersteller bekannt?': {
         "en": 'Manufacturer known?', "tr": 'Üretici biliniyor mu?',
         "es": '¿Se conoce el fabricante?'},
@@ -4685,9 +4679,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Ohne funktionierendes Absperrventil muss der Steigstrang abgesperrt werden. Die Abstimmung mit der Hausverwaltung erfolgt bauseits.': {
         "en": "Without a working shut-off valve, the riser has to be shut off. Coordination with the property management is the client's responsibility.", "tr": 'Çalışan bir kapatma vanası yoksa kolon hattı kapatılmalıdır. Bina yönetimiyle koordinasyon mal sahibinin sorumluluğundadır.',
         "es": 'Sin una llave de paso que funcione hay que cerrar la columna montante. La coordinación con la administración de la finca corre a cargo de la propiedad.'},
-    'Ohne vorhandene Anschlussdose ist eine neue Zuleitung vom Verteiler erforderlich; sie ist im Preis berücksichtigt.': {
-        "en": 'Without an existing connection box, a new supply line from the distribution board is needed; it is included in the price.', "tr": 'Mevcut bir bağlantı kutusu yoksa dağıtım panosundan yeni bir besleme hattı gerekir; bu fiyata dahildir.',
-        "es": 'Sin una caja de conexión existente se necesita una nueva línea desde el cuadro eléctrico; está incluida en el precio.'},
     'Preis je Einsatz. Im Monat ergibt sich bei wöchentlicher Reinigung rund das 4,3-Fache, bei dreimal pro Woche das 13-Fache und bei täglicher Reinigung (Montag bis Freitag) das 21,7-Fache.': {
         "en": 'Price per visit. Per month this comes to about 4.3 times with weekly cleaning, 13 times with cleaning three times a week and 21.7 times with daily cleaning (Monday to Friday).', "tr": 'Ziyaret başına fiyat. Aylık olarak haftalık temizlikte yaklaşık 4,3 katı, haftada üç kez temizlikte 13 katı ve günlük temizlikte (pazartesiden cumaya) 21,7 katı tutar.',
         "es": 'Precio por servicio. Al mes supone aproximadamente 4,3 veces con limpieza semanal, 13 veces con limpieza tres veces por semana y 21,7 veces con limpieza diaria (de lunes a viernes).'},
@@ -4733,9 +4724,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Ohne vorhandene Anschlussdose ist eine neue Zuleitung vom Verteiler erforderlich; nicht im Angebot enthalten.': {
         "en": 'If there is no existing junction box, a new supply line from the distribution board is required; this is not included in the quote.', "tr": 'Mevcut bir bağlantı kutusu yoksa, dağıtım panosundan yeni bir besleme hattı çekilmesi gerekir; teklife dahil değildir.',
         "es": 'Si no existe caja de conexión, se requiere una nueva línea desde el cuadro eléctrico; no está incluida en la oferta.'},
-    'Prüfintervalle richten sich nach Nutzung und Landesrecht (Wohnung meist 10 Jahre, Gewerbe kürzer).': {
-        "en": 'Inspection intervals depend on use and regional law (usually ten years for dwellings, shorter for commercial premises).', "tr": 'Muayene aralıkları kullanıma ve eyalet mevzuatına göre belirlenir (konutlarda genellikle 10 yıl, ticari yerlerde daha kısa).',
-        "es": 'Los intervalos de revisión dependen del uso y de la normativa autonómica (en viviendas, por lo general diez años; en locales comerciales, menos).'},
     'RDKS-Sensoren werden geprüft; Ersatz bei Defekt nach Aufwand.': {
         "en": 'TPMS sensors are checked; replacement of faulty ones is charged on a time-and-materials basis.', "tr": 'Lastik basınç sensörleri (TPMS) kontrol edilir; arızalı olanların değişimi sarf esasına göre faturalandırılır.',
         "es": 'Se comprueban los sensores TPMS; su sustitución en caso de avería se factura según el tiempo y el material empleados.'},
@@ -4868,9 +4856,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Hydraulischer Abgleich ist nicht enthalten und wird gesondert angeboten.': {
         "en": 'Hydronic balancing is not included and is quoted separately.', "tr": 'Hidrolik denge ayarı dahil değildir ve ayrıca teklif edilir.',
         "es": 'El equilibrado hidráulico no está incluido y se oferta por separado.'},
-    'Im Verteiler ist kein Platz frei. Erweiterung oder Tausch wird gesondert angeboten.': {
-        "en": 'There is no free space in the distribution board. Extending or replacing it is quoted separately.', "tr": 'Dağıtım panosunda boş yer yoktur. Genişletme veya değişim ayrıca teklif edilir.',
-        "es": 'No hay espacio libre en el cuadro eléctrico. Su ampliación o sustitución se oferta por separado.'},
     'In Altbauten sind Leitungen häufig nicht normgerecht verlegt. Notwendige Anpassungen werden nach Aufwand verrechnet.': {
         "en": 'In older buildings wiring is often not routed to current standards. Any necessary adaptations are charged on a time-and-materials basis.', "tr": 'Eski binalarda hatlar çoğu zaman standartlara uygun döşenmemiştir. Gerekli uyarlamalar sarf esasına göre faturalandırılır.',
         "es": 'En edificios antiguos, las instalaciones a menudo no están tendidas conforme a la norma. Las adaptaciones necesarias se facturan según el tiempo y el material empleados.'},
@@ -4976,9 +4961,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Eine Anwachsgarantie setzt die vereinbarte Bewässerung und Pflege voraus und ist nur mit Pflegevertrag möglich.': {
         "en": 'An establishment guarantee depends on the agreed watering and care and is only available with a maintenance contract.', "tr": 'Tutma garantisi, üzerinde anlaşılan sulama ve bakımın yapılmasına bağlıdır ve yalnızca bakım sözleşmesiyle mümkündür.',
         "es": 'La garantía de arraigo exige el riego y los cuidados acordados y solo es posible con un contrato de mantenimiento.'},
-    'Eine neue Steuerleitung ist erforderlich und gesondert kalkuliert.': {
-        "en": 'A new control cable is required and is costed separately.', "tr": 'Yeni bir kumanda hattı gereklidir ve ayrıca hesaplanmıştır.',
-        "es": 'Se requiere una nueva línea de control, presupuestada por separado.'},
     'Eingriffe in tragende Bauteile erfordern eine statische Berechnung und Freigabe. Diese ist nicht im Angebot enthalten und muss vor Arbeitsbeginn vorliegen.': {
         "en": 'Work on load-bearing elements requires a structural calculation and sign-off. This is not part of the quote and must be available before work starts.', "tr": 'Taşıyıcı yapı elemanlarına müdahale, statik hesap ve onay gerektirir. Bu, teklife dahil değildir ve işe başlamadan önce hazır olmalıdır.',
         "es": 'La intervención en elementos portantes requiere un cálculo estructural y su aprobación. No está incluido en la oferta y debe estar disponible antes del inicio de los trabajos.'},
@@ -5243,9 +5225,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Neutralleiter zur Schalterdose ergänzen': {
         "en": 'Add a neutral wire to the switch box', "tr": 'Anahtar kutusuna nötr hat ekleme',
         "es": 'Añadir neutro a la caja del interruptor'},
-    'Schlitz fräsen und schließen': {
-        "en": 'Cut and close the chase', "tr": 'Kanal açma ve kapatma',
-        "es": 'Abrir y cerrar la roza'},
     'Spot einsetzen, verdrahten und anschließen': {
         "en": 'Insert, wire and connect the spotlight', "tr": 'Spotu takma, kablolama ve bağlama',
         "es": 'Colocar, cablear y conectar el foco'},
@@ -5255,15 +5234,9 @@ NOTES: dict[str, dict[str, str]] = {
     'Verteiler setzen, FI-Schutzschalter und Klemmen': {
         "en": 'Fit the distribution board, RCDs and terminals', "tr": 'Dağıtım panosu, kaçak akım rölesi ve klemens montajı',
         "es": 'Colocar el cuadro, diferenciales y bornes'},
-    'Wallbox (Gerät) 11 kW liefern': {
-        "en": 'Supply the wallbox (unit) 11 kW', "tr": 'Wallbox (cihaz) 11 kW temini',
-        "es": 'Suministro del wallbox (equipo) 11 kW'},
     'Zentrale bzw. Gateway einrichten': {
         "en": 'Set up the hub or gateway', "tr": 'Merkez ünite veya ağ geçidi kurulumu',
         "es": 'Configurar la central o pasarela'},
-    'Zuleitung 5×2,5 mm² mit LS 3-polig vom Verteiler': {
-        "en": 'Supply cable 5×2.5 mm² with 3-pole breaker from the board', "tr": 'Panodan 3 kutuplu sigortalı 5×2,5 mm² besleme hattı',
-        "es": 'Línea de 5×2,5 mm² con magnetotérmico tripolar desde el cuadro'},
     'Zuleitung 5×6 mm² verlegen': {
         "en": 'Lay the 5×6 mm² supply cable', "tr": '5×6 mm² besleme hattı çekme',
         "es": 'Tender la línea de 5×6 mm²'},
@@ -6217,10 +6190,6 @@ _WORDS_WAVE_D: dict[str, dict[str, dict[str, str]]] = {
             "tr": 'Muayene raporu mevcut durumu belgeler. Tespit edilen eksiklerin giderilmesi dahil değildir.',
             "es": 'El informe de inspección documenta el estado actual. La subsanación de los defectos detectados no está incluida.'},
         # Wave E P04 (bundles_upsell-12): reworded DE text, DGUV V3 intervals.
-        'Prüfintervalle richten sich nach der Nutzung: in Betrieben nach DGUV Vorschrift 3 für ortsfeste Anlagen alle 4 Jahre, für ortsveränderliche Geräte alle 6 Monate (Baustelle alle 3 Monate).': {
-            "en": 'Inspection intervals depend on use: in businesses under DGUV Regulation 3, every 4 years for fixed installations and every 6 months for portable equipment (every 3 months on construction sites).',
-            "tr": 'Muayene aralıkları kullanıma göre belirlenir: işletmelerde DGUV Yönetmeliği 3 uyarınca sabit tesisatlar için 4 yılda bir, taşınabilir cihazlar için 6 ayda bir (şantiyede 3 ayda bir).',
-            "es": 'Los intervalos de revisión dependen del uso: en empresas, según la norma DGUV 3, cada 4 años para instalaciones fijas y cada 6 meses para equipos portátiles (cada 3 meses en obras).'},
         'Für Verkauf oder Vermietung wird das Prüfprotokoll auf den Übergabestichtag ausgestellt.': {
             "en": 'For a sale or letting, the test report is issued as of the handover date.',
             "tr": 'Satış veya kiralama için muayene raporu, devir tarihi esas alınarak düzenlenir.',
@@ -10028,10 +9997,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Outdoor siren?',
             "tr": 'Dış siren?',
             "es": '¿Sirena exterior?'},
-        'Heizpaneele mitliefern?': {
-            "en": 'Supply the heating panels?',
-            "tr": 'Isıtma panelleri de temin edilsin mi?',
-            "es": '¿Suministrar los paneles calefactores?'},
         'Innerer Blitzschutz (Überspannungsschutz)': {
             "en": 'Internal lightning protection (surge protection)',
             "tr": 'İç yıldırım koruması (aşırı gerilim koruması)',
@@ -10056,10 +10021,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Prepare conduit and supply cable for a wallbox?',
             "tr": 'Wallbox için boru ve besleme hattı hazırlansın mı?',
             "es": '¿Preparar tubo y línea de alimentación para un wallbox?'},
-        'Leitungslänge im Raum': {
-            "en": 'Cable length in the room',
-            "tr": 'Odadaki kablo uzunluğu',
-            "es": 'Longitud de cable en la habitación'},
         'Leitungslänge je Kamera': {
             "en": 'Cable length per camera',
             "tr": 'Kamera başına kablo uzunluğu',
@@ -10088,14 +10049,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Inspection',
             "tr": 'Muayene',
             "es": 'Inspección'},
-        'Raumfläche': {
-            "en": 'Room area',
-            "tr": 'Oda alanı',
-            "es": 'Superficie de la habitación'},
-        'Steckdosen, Schalter und Auslässe': {
-            "en": 'Sockets, switches and outlets',
-            "tr": 'Prizler, anahtarlar ve çıkışlar',
-            "es": 'Enchufes, interruptores y puntos de luz'},
         'Stromversorgung': {
             "en": 'Power supply',
             "tr": 'Güç kaynağı',
@@ -10224,10 +10177,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Should we bring the cameras?',
             "tr": 'Kameraları biz mi getirelim?',
             "es": '¿Llevamos nosotros las cámaras?'},
-        'Sollen wir die Paneele mitbringen?': {
-            "en": 'Should we bring the panels?',
-            "tr": 'Panelleri biz mi getirelim?',
-            "es": '¿Llevamos nosotros los paneles?'},
         'Steht auf dem Typenschild, dass das Gerät asbestfrei ist?': {
             "en": 'Does the rating plate say the unit is asbestos-free?',
             "tr": 'Etikette cihazın asbestsiz olduğu yazıyor mu?',
@@ -10252,10 +10201,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'How big will the living area be (m²)?',
             "tr": 'Yaşam alanı kaç m² olacak?',
             "es": '¿Qué superficie habitable tendrá (m²)?'},
-        'Wie viel Modulleistung hat Ihr Balkonkraftwerk?': {
-            "en": 'What is the module output of your balcony solar system?',
-            "tr": 'Balkon güneş sisteminizin modül gücü ne kadar?',
-            "es": '¿Qué potencia de módulos tiene su sistema solar de balcón?'},
         'Wie viele Gebäude haben eine Blitzschutzanlage?': {
             "en": 'How many buildings have lightning protection?',
             "tr": 'Kaç binada yıldırımdan korunma sistemi var?',
@@ -10276,10 +10221,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'How many metres is it from the fuse box to the appliance?',
             "tr": 'Sigorta kutusundan cihaza kaç metre var?',
             "es": '¿Cuántos metros hay del cuadro al aparato?'},
-        'Wie viele Module sollen wir mitmontieren?': {
-            "en": 'How many modules should we mount as well?',
-            "tr": 'Kaç modülü de biz monte edelim?',
-            "es": '¿Cuántos módulos montamos también?'},
         'Wie viele Nachtspeicheröfen sollen raus?': {
             "en": 'How many storage heaters should come out?',
             "tr": 'Kaç gece depolu soba sökülecek?',
@@ -10398,10 +10339,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Indoors',
             "tr": 'İç mekân',
             "es": 'Interior'},
-        'Ja, asbesthaltig': {
-            "en": 'Yes, contains asbestos',
-            "tr": 'Evet, asbest içeriyor',
-            "es": 'Sí, contiene amianto'},
         'Ja, mit Überspannungsschutz im Verteiler': {
             "en": 'Yes, with surge protection in the board',
             "tr": 'Evet, panoda aşırı gerilim korumasıyla',
@@ -10434,10 +10371,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'New meter cabinet',
             "tr": 'Yeni sayaç panosu',
             "es": 'Armario de contadores nuevo'},
-        'Nur FI-Schutzschalter nachrüsten': {
-            "en": 'Only add an RCD',
-            "tr": 'Sadece kaçak akım rölesi ekleme',
-            "es": 'Solo añadir un diferencial'},
         'Nur Sichtprüfung': {
             "en": 'Visual inspection only',
             "tr": 'Sadece gözle kontrol',
@@ -10446,10 +10379,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Solar PV or battery storage',
             "tr": 'Güneş enerjisi veya enerji depolama',
             "es": 'Fotovoltaica o batería'},
-        'Schuko-Außensteckdose (bis 960 Wp)': {
-            "en": 'Schuko outdoor socket (up to 960 Wp)',
-            "tr": "Schuko dış priz (960 Wp'ye kadar)",
-            "es": 'Enchufe exterior Schuko (hasta 960 Wp)'},
         'Stecker an vorhandener Steckdose': {
             "en": 'Plug into an existing socket',
             "tr": 'Mevcut prize fişle',
@@ -10462,10 +10391,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Wallbox',
             "tr": 'Wallbox',
             "es": 'Wallbox'},
-        'Wieland-Einspeisesteckdose (über 960 Wp)': {
-            "en": 'Wieland feed-in socket (over 960 Wp)',
-            "tr": 'Wieland besleme prizi (960 Wp üzeri)',
-            "es": 'Toma de inyección Wieland (más de 960 Wp)'},
         'Überspannungsschutz Typ 1 schon vorhanden': {
             "en": 'Type 1 surge protection already fitted',
             "tr": 'Tip 1 aşırı gerilim koruması zaten var',
@@ -10478,10 +10403,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Outside on the house',
             "tr": 'Evin dışında',
             "es": 'Fuera, en la casa'},
-        'Bis 960 Wp': {
-            "en": 'Up to 960 Wp',
-            "tr": "960 Wp'ye kadar",
-            "es": 'Hasta 960 Wp'},
         'Bis zu 4': {
             "en": 'Up to 4',
             "tr": "4'e kadar",
@@ -10506,10 +10427,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'More than 4',
             "tr": "4'ten fazla",
             "es": 'Más de 4'},
-        'Mehr als 960 Wp': {
-            "en": 'More than 960 Wp',
-            "tr": "960 Wp'den fazla",
-            "es": 'Más de 960 Wp'},
         'Mit Batterie': {
             "en": 'Battery',
             "tr": 'Pilli',
@@ -10552,10 +10469,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Fit a connection box and hard-wire',
             "tr": 'Bağlantı kutusu takma ve sabit bağlama',
             "es": 'Colocar caja de conexión y conectar de forma fija'},
-        'Außen- bzw. Einspeisesteckdose setzen und anschließen': {
-            "en": 'Fit and connect the outdoor or feed-in socket',
-            "tr": 'Dış priz veya besleme prizi takma ve bağlama',
-            "es": 'Colocar y conectar el enchufe exterior o la toma de inyección'},
         'Außensirene mit Blitzleuchte setzen': {
             "en": 'Fit an outdoor siren with strobe',
             "tr": 'Flaşörlü dış siren takma',
@@ -10572,10 +10485,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Fit, wire and connect the boxes',
             "tr": 'Kutuları takma, kablolama ve bağlama',
             "es": 'Colocar, cablear y conectar las cajas'},
-        'Entsorgung der Geräte': {
-            "en": 'Disposal of the units',
-            "tr": 'Cihazların bertarafı',
-            "es": 'Eliminación de los aparatos'},
         'Erdung und Potentialausgleich': {
             "en": 'Earthing and equipotential bonding',
             "tr": 'Topraklama ve eş potansiyel bağlantı',
@@ -10600,14 +10509,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Connect and test the appliance',
             "tr": 'Cihazı bağlama ve test etme',
             "es": 'Conectar y comprobar el aparato'},
-        'Gerät ausbauen und abtransportieren': {
-            "en": 'Remove and take away the unit',
-            "tr": 'Cihazı sökme ve götürme',
-            "es": 'Desmontar y retirar el aparato'},
-        'Geräte abklemmen und Anschlüsse sichern': {
-            "en": 'Disconnect the units and make the connections safe',
-            "tr": 'Cihazların bağlantısını kesme ve uçları emniyete alma',
-            "es": 'Desconectar los aparatos y asegurar las conexiones'},
         'Heizpaneel an Wand oder Decke montieren': {
             "en": 'Mount the heating panel on the wall or ceiling',
             "tr": 'Isıtma panelini duvara veya tavana monte etme',
@@ -10758,18 +10659,10 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'A hard-wired 230 V alarm is connected by a qualified electrician; a supply point on the ceiling is assumed.',
             "tr": "Sabit bağlantılı 230 V'luk bir dedektörü elektrik teknisyeni bağlar; tavanda bir bağlantı noktası olduğu varsayılır.",
             "es": 'Un detector fijo de 230 V lo conecta un electricista cualificado; se presupone una toma en el techo.'},
-        'Für Wärmepumpe, Wallbox oder Speicher kann in Deutschland die Anmeldung als steuerbare Verbrauchseinrichtung (§ 14a EnWG) und Platz für eine Steuerbox im Zählerschrank nötig sein; bitte mit dem Netzbetreiber klären (Stand 12/2026, bitte prüfen).': {
-            "en": 'In Germany a heat pump, wallbox or battery may need registering as a controllable consumer (§ 14a EnWG) and space for a control box in the meter cabinet; please check with the grid operator (as of 12/2026, please verify).',
-            "tr": "Almanya'da ısı pompası, wallbox veya depolama için kontrol edilebilir tüketim cihazı olarak kayıt (§ 14a EnWG) ve sayaç panosunda kontrol kutusu için yer gerekebilir; lütfen şebeke işletmecisiyle netleştirin (12/2026 itibarıyla, lütfen kontrol edin).",
-            "es": 'En Alemania, una bomba de calor, un wallbox o una batería pueden requerir el registro como consumidor controlable (§ 14a EnWG) y espacio para una caja de control en el armario de contadores; consúltelo con la distribuidora (a 12/2026, verifíquelo).'},
         'Für außen eine Leuchte mit passender Schutzart wählen, mindestens IP44.': {
             "en": 'For outdoors choose a light with a suitable protection rating, at least IP44.',
             "tr": 'Dış mekân için uygun koruma sınıfına sahip, en az IP44 bir armatür seçin.',
             "es": 'Para exterior elija una luminaria con el grado de protección adecuado, como mínimo IP44.'},
-        'Für eine Wallbox mit 22 kW bitte vor der Bestellung die Zustimmung des Netzbetreibers einholen.': {
-            "en": "For a 22 kW wallbox please obtain the grid operator's approval before ordering.",
-            "tr": "22 kW'lık bir wallbox için lütfen sipariş vermeden önce şebeke işletmecisinin onayını alın.",
-            "es": 'Para un wallbox de 22 kW, obtenga la autorización de la distribuidora antes de pedirlo.'},
         'Im Mehrparteienhaus vorab klären: Zustimmung von Eigentümergemeinschaft oder Vermieter, Leitungsweg in der Tiefgarage und Lastmanagement.': {
             "en": "In an apartment building, check beforehand: consent of the owners' association or landlord, the cable route in the underground car park, and load management.",
             "tr": 'Çok daireli binada önceden netleştirin: kat malikleri kurulu veya ev sahibinin onayı, kapalı otoparktaki kablo güzergâhı ve yük yönetimi.',
@@ -10814,22 +10707,6 @@ _ELEKTRIK_WAVE_E_P10: dict[str, dict[str, dict[str, str]]] = {
             "en": 'Meter cabinet, service connection and foundation earth are separate items and are quoted separately.',
             "tr": 'Sayaç panosu, bina bağlantısı ve temel topraklaması ayrı kalemlerdir ve ayrıca teklif edilir.',
             "es": 'El armario de contadores, la acometida y la toma de tierra de cimentación son partidas propias y se presupuestan aparte.'},
-        'Ältere Nachtspeicheröfen können asbesthaltig sein. Ob ein Gerät belastet ist, zeigt das Typenschild oder eine Prüfung vorab; belastete Geräte baut nur ein dafür zugelassener Fachbetrieb aus.': {
-            "en": 'Older storage heaters can contain asbestos. The rating plate or a prior test shows whether a unit is contaminated; contaminated units may only be removed by a specialist firm licensed for it.',
-            "tr": 'Eski gece depolu sobalar asbest içerebilir. Cihazın kirli olup olmadığını etiket veya önceden yapılan bir test gösterir; kirli cihazları yalnızca bu iş için yetkili bir uzman firma söker.',
-            "es": 'Los acumuladores antiguos pueden contener amianto. La placa de características o una prueba previa indican si un aparato está contaminado; los aparatos contaminados solo los retira una empresa autorizada para ello.'},
-        'Über 12 kVA Summen-Bemessungsleistung ist die vorherige Zustimmung des Netzbetreibers nötig (§ 19 Abs. 2 NAV); eine 22-kW-Wallbox daher vor der Bestellung beantragen.': {
-            "en": "Above 12 kVA total rated power the grid operator's prior approval is required (§ 19(2) NAV); so apply for a 22 kW wallbox before ordering it.",
-            "tr": "Toplam anma gücü 12 kVA'yı aşarsa şebeke işletmecisinin önceden onayı gerekir (§ 19 fıkra 2 NAV); bu nedenle 22 kW'lık wallbox için sipariş öncesinde başvurun.",
-            "es": 'Por encima de 12 kVA de potencia nominal total se necesita la autorización previa de la distribuidora (§ 19 apdo. 2 NAV); solicite por tanto un wallbox de 22 kW antes de pedirlo.'},
-        'Über 960 Wp Modulleistung ist eine Einspeisesteckdose (Wieland) nötig; bitte die Vorgaben des Landes prüfen.': {
-            "en": 'Above 960 Wp module output a feed-in socket (Wieland) is needed; please check the national rules.',
-            "tr": '960 Wp modül gücünün üzerinde bir besleme prizi (Wieland) gerekir; lütfen ülkenin kurallarını kontrol edin.',
-            "es": 'Por encima de 960 Wp de potencia de módulos se necesita una toma de inyección (Wieland); compruebe la normativa del país.'},
-        'Über 960 Wp bis höchstens 2.000 Wp Modulleistung und 800 VA Wechselrichterleistung ist ein Wieland-Stecker vorgeschrieben (Verbraucherzentrale Niedersachsen, Stand 24.08.2026).': {
-            "en": 'From over 960 Wp up to at most 2,000 Wp module output and 800 VA inverter output, a Wieland plug is required (Verbraucherzentrale Niedersachsen, as of 24.08.2026).',
-            "tr": '960 Wp üzeri en fazla 2.000 Wp modül gücü ve 800 VA inverter gücünde Wieland fişi zorunludur (Verbraucherzentrale Niedersachsen, 24.08.2026 itibarıyla).',
-            "es": 'Por encima de 960 Wp y hasta 2.000 Wp de potencia de módulos y 800 VA de inversor, es obligatorio un conector Wieland (Verbraucherzentrale Niedersachsen, a 24.08.2026).'},
         'Blitz- und Überspannungsschutz für Haus und PV-Anlage.': {
             "en": 'Lightning and surge protection for the house and the PV system.',
             "tr": 'Ev ve güneş sistemi için yıldırım ve aşırı gerilim koruması.',
@@ -15617,6 +15494,1413 @@ for _name, _rows in _AUDIT_MALER.items():
     assert not set(_rows) & set(_table), "Maler audit row duplicates an existing row"
     _table.update(_rows)
 # ── end Maler audit ──
+
+# ── Elektrik audit ───────────────────────────────────────────────────────
+# The strings of tools/catalogue/audit_elektrik.py and of the corrected
+# Elektrik jobs, added after every other block.
+_AUDIT_ELEKTRIK: dict[str, dict] = {
+    "JOB_TITLES": {
+        "Badlüfter tauschen oder einbauen": {
+            "en": "Replacing or fitting a bathroom fan",
+            "tr": "Banyo fanı değişimi veya montajı",
+            "es": "Cambiar o instalar extractor de baño"},
+        "Baustrom einrichten (Baustromverteiler)": {
+            "en": "Setting up temporary site power (site distribution board)",
+            "tr": "Şantiye elektriği kurulumu (şantiye panosu)",
+            "es": "Instalar electricidad de obra (cuadro de obra)"},
+        "Elektriker nach Stunden (Regie)": {
+            "en": "Electrician by the hour",
+            "tr": "Saatlik elektrikçi",
+            "es": "Electricista por horas"},
+        "Erdkabel verlegen (Garten, Garage, Gartenhaus)": {
+            "en": "Laying an underground cable (garden, garage, shed)",
+            "tr": "Yeraltı kablosu döşeme (bahçe, garaj, bahçe kulübesi)",
+            "es": "Tender cable enterrado (jardín, garaje, caseta)"},
+        "Erdung und Potentialausgleich nachrüsten (Tiefenerder)": {
+            "en": "Retrofitting earthing and equipotential bonding (earth rods)",
+            "tr": "Topraklama ve potansiyel dengeleme ekleme (topraklama çubuğu)",
+            "es": "Añadir toma de tierra y unión equipotencial (picas)"},
+        "Garten- und Wegbeleuchtung installieren": {
+            "en": "Installing garden and path lighting",
+            "tr": "Bahçe ve yol aydınlatması kurulumu",
+            "es": "Instalar iluminación de jardín y caminos"},
+        "Notstrom-Einspeisung mit Umschalter einbauen": {
+            "en": "Fitting a backup power inlet with changeover switch",
+            "tr": "Değiştirme şalterli acil güç girişi kurulumu",
+            "es": "Instalar entrada de emergencia con conmutador"},
+        "PV-Anlage ans Netz anschließen und anmelden": {
+            "en": "Connecting a PV system to the grid and registering it",
+            "tr": "PV sistemini şebekeye bağlama ve kaydettirme",
+            "es": "Conectar la instalación FV a la red y registrarla"},
+        "PV-Wechselrichter tauschen (bis 30 kWp)": {
+            "en": "Replacing a PV inverter (up to 30 kWp)",
+            "tr": "PV invertörü değişimi (30 kWp'ye kadar)",
+            "es": "Cambiar inversor FV (hasta 30 kWp)"},
+        "Sicherheits- und Notbeleuchtung prüfen": {
+            "en": "Testing safety and emergency lighting",
+            "tr": "Güvenlik ve acil aydınlatma kontrolü",
+            "es": "Revisar alumbrado de seguridad y emergencia"},
+        "Stiegenhausbeleuchtung auf LED umrüsten": {
+            "en": "Converting staircase lighting to LED",
+            "tr": "Merdiven aydınlatmasını LED'e dönüştürme",
+            "es": "Cambiar la iluminación de la escalera a LED"},
+        "Treppenhausbeleuchtung auf LED umrüsten": {
+            "en": "Converting staircase lighting to LED",
+            "tr": "Merdiven aydınlatmasını LED'e dönüştürme",
+            "es": "Cambiar la iluminación de la escalera a LED"},
+        "WLAN-Access-Points und Heimnetz einrichten": {
+            "en": "Setting up Wi-Fi access points and a home network",
+            "tr": "Wi-Fi erişim noktası ve ev ağı kurulumu",
+            "es": "Instalar puntos de acceso wifi y red doméstica"},
+    },
+    "QUESTIONS": {
+        "Abbau am Ende?": {
+            "en": "Take down at the end?",
+            "tr": "Sonunda sökülsün mü?",
+            "es": "¿Desmontaje al final?"},
+        "Akkus tauschen": {
+            "en": "Batteries to replace",
+            "tr": "Değiştirilecek akü",
+            "es": "Baterías a cambiar"},
+        "Anmeldung beim Netzbetreiber übernehmen?": {
+            "en": "Handle the registration with the grid operator?",
+            "tr": "Şebeke işletmecisine kaydı biz mi yapalım?",
+            "es": "¿Gestionar el registro ante la distribuidora?"},
+        "Anschluss vorhanden?": {
+            "en": "Is there a connection?",
+            "tr": "Bağlantı var mı?",
+            "es": "¿Hay conexión?"},
+        "Anzahl Access-Points": {
+            "en": "Number of access points",
+            "tr": "Erişim noktası sayısı",
+            "es": "Número de puntos de acceso"},
+        "Anzahl Leuchten": {
+            "en": "Number of lights",
+            "tr": "Armatür sayısı",
+            "es": "Número de luminarias"},
+        "Anzahl Lüfter": {
+            "en": "Number of fans",
+            "tr": "Fan sayısı",
+            "es": "Número de extractores"},
+        "Anzahl Tiefenerder": {
+            "en": "Number of earth rods",
+            "tr": "Topraklama çubuğu sayısı",
+            "es": "Número de picas de tierra"},
+        "Art der Arbeit": {
+            "en": "Type of work",
+            "tr": "İşin türü",
+            "es": "Tipo de trabajo"},
+        "Baustromverteiler": {
+            "en": "Site distribution board",
+            "tr": "Şantiye panosu",
+            "es": "Cuadro de obra"},
+        "Dauer": {
+            "en": "Duration",
+            "tr": "Süre",
+            "es": "Duración"},
+        "Dauertest über die volle Betriebszeit?": {
+            "en": "Full-duration discharge test?",
+            "tr": "Tam çalışma süresi boyunca test?",
+            "es": "¿Prueba de autonomía completa?"},
+        "Davon im neuen Schlitz, je Dose": {
+            "en": "Of which in a new chase, per outlet",
+            "tr": "Bunun yeni kanalda olan kısmı, priz başına",
+            "es": "De ellos en roza nueva, por toma"},
+        "Einbau": {
+            "en": "Installation",
+            "tr": "Montaj",
+            "es": "Instalación"},
+        "Erdung für den Notbetrieb vorhanden?": {
+            "en": "Is there earthing for backup operation?",
+            "tr": "Acil çalışma için topraklama var mı?",
+            "es": "¿Hay toma de tierra para el modo de emergencia?"},
+        "Erdungsleitung bis zur Potentialausgleichsschiene": {
+            "en": "Earthing conductor to the bonding bar",
+            "tr": "Potansiyel dengeleme barasına kadar topraklama hattı",
+            "es": "Conductor de tierra hasta la barra equipotencial"},
+        "Fläche je Raum": {
+            "en": "Area per room",
+            "tr": "Oda başına alan",
+            "es": "Superficie por habitación"},
+        "Gibt es dort auch Notleuchten?": {
+            "en": "Are there emergency lights there too?",
+            "tr": "Orada acil armatür de var mı?",
+            "es": "¿Hay también luces de emergencia?"},
+        "Graben für das Erdkabel": {
+            "en": "Trench for the underground cable",
+            "tr": "Yeraltı kablosu için hendek",
+            "es": "Zanja para el cable enterrado"},
+        "Grund": {
+            "en": "Reason",
+            "tr": "Neden",
+            "es": "Motivo"},
+        "Heizpaneel": {
+            "en": "Heating panel",
+            "tr": "Isıtma paneli",
+            "es": "Panel calefactor"},
+        "Kabel": {
+            "en": "Cable",
+            "tr": "Kablo",
+            "es": "Cable"},
+        "Kleinen Netzwerkschrank setzen?": {
+            "en": "Fit a small network cabinet?",
+            "tr": "Küçük ağ dolabı takılsın mı?",
+            "es": "¿Instalar un pequeño armario de red?"},
+        "Leitung bis zum Anschlusspunkt": {
+            "en": "Cable to the connection point",
+            "tr": "Bağlantı noktasına kadar hat",
+            "es": "Línea hasta el punto de conexión"},
+        "Leitung vom Wechselrichter zum Verteiler": {
+            "en": "Cable from the inverter to the distribution board",
+            "tr": "İnvertörden panoya kadar hat",
+            "es": "Línea del inversor al cuadro"},
+        "Leitungslänge gesamt": {
+            "en": "Total cable length",
+            "tr": "Toplam kablo uzunluğu",
+            "es": "Longitud total de cable"},
+        "Leitungslänge je Access-Point, wenn neu": {
+            "en": "Cable length per access point, if new",
+            "tr": "Erişim noktası başına kablo uzunluğu, yeniyse",
+            "es": "Longitud de cable por punto de acceso, si es nuevo"},
+        "Leitungslänge je Raum": {
+            "en": "Cable length per room",
+            "tr": "Oda başına kablo uzunluğu",
+            "es": "Longitud de cable por habitación"},
+        "Leitungslänge je Steckdose, wenn neu": {
+            "en": "Cable length per socket, if new",
+            "tr": "Priz başına kablo uzunluğu, yeniyse",
+            "es": "Longitud de cable por enchufe, si es nuevo"},
+        "Leitungslänge vom Verteiler, wenn neu": {
+            "en": "Cable length from the distribution board, if new",
+            "tr": "Panodan kablo uzunluğu, yeniyse",
+            "es": "Longitud de cable desde el cuadro, si es nuevo"},
+        "Leitungslänge, wenn neu": {
+            "en": "Cable length, if new",
+            "tr": "Kablo uzunluğu, yeniyse",
+            "es": "Longitud de cable, si es nuevo"},
+        "Leuchten": {
+            "en": "Lights",
+            "tr": "Armatürler",
+            "es": "Luminarias"},
+        "Leuchten mitliefern?": {
+            "en": "Supply the lights?",
+            "tr": "Armatürler dahil mi?",
+            "es": "¿Suministrar las luminarias?"},
+        "Leuchten über 3 m Höhe?": {
+            "en": "Lights above 3 m?",
+            "tr": "3 m'den yüksek armatür var mı?",
+            "es": "¿Luminarias a más de 3 m?"},
+        "Leuchten über 3,5 m Höhe?": {
+            "en": "Lights above 3.5 m?",
+            "tr": "3,5 m'den yüksek armatür var mı?",
+            "es": "¿Luminarias a más de 3,5 m?"},
+        "Länge der neuen Steuerleitung": {
+            "en": "Length of the new control cable",
+            "tr": "Yeni kumanda kablosunun uzunluğu",
+            "es": "Longitud del nuevo cable de control"},
+        "Länge des Grabens": {
+            "en": "Length of the trench",
+            "tr": "Hendeğin uzunluğu",
+            "es": "Longitud de la zanja"},
+        "Lüfter mitliefern?": {
+            "en": "Supply the fan?",
+            "tr": "Fan dahil mi?",
+            "es": "¿Suministrar el extractor?"},
+        "Netz einrichten und einweisen?": {
+            "en": "Set up the network and explain it?",
+            "tr": "Ağ kurulsun ve anlatılsın mı?",
+            "es": "¿Configurar la red y explicarla?"},
+        "Netzwerkleitung vorhanden?": {
+            "en": "Is there a network cable?",
+            "tr": "Ağ kablosu var mı?",
+            "es": "¿Hay cable de red?"},
+        "Neue Absicherung im Verteiler?": {
+            "en": "New circuit breaker in the board?",
+            "tr": "Panoda yeni sigorta?",
+            "es": "¿Nueva protección en el cuadro?"},
+        "Rohre und Metallteile anschließen": {
+            "en": "Pipes and metal parts to connect",
+            "tr": "Bağlanacak boru ve metal parçalar",
+            "es": "Tuberías y piezas metálicas a conectar"},
+        "Steckdosen, Schalter und Auslässe je Raum": {
+            "en": "Sockets, switches and outlets per room",
+            "tr": "Oda başına priz, anahtar ve çıkış",
+            "es": "Enchufes, interruptores y salidas por habitación"},
+        "Steuergerät für den Netzbetreiber anschließen?": {
+            "en": "Connect the grid operator's control device?",
+            "tr": "Şebeke işletmecisinin kumanda cihazı bağlansın mı?",
+            "es": "¿Conectar el equipo de control de la distribuidora?"},
+        "Stromkreise, die weiterlaufen sollen": {
+            "en": "Circuits that should keep running",
+            "tr": "Çalışmaya devam edecek devreler",
+            "es": "Circuitos que deben seguir funcionando"},
+        "Stromleitung an der Stelle vorhanden?": {
+            "en": "Is there a power cable at the spot?",
+            "tr": "Orada elektrik hattı var mı?",
+            "es": "¿Hay línea eléctrica en ese punto?"},
+        "Tiefenerder setzen?": {
+            "en": "Drive an earth rod?",
+            "tr": "Topraklama çubuğu çakılsın mı?",
+            "es": "¿Colocar pica de tierra?"},
+        "Umschaltung": {
+            "en": "Changeover",
+            "tr": "Geçiş",
+            "es": "Conmutación"},
+        "Wand- und Deckendurchführungen": {
+            "en": "Holes through walls and ceilings",
+            "tr": "Duvar ve tavan geçişleri",
+            "es": "Pasos por pared y techo"},
+        "Wanddurchführungen": {
+            "en": "Holes through walls",
+            "tr": "Duvar geçişleri",
+            "es": "Pasos por pared"},
+        "Wechselrichter": {
+            "en": "Inverter",
+            "tr": "İnvertör",
+            "es": "Inversor"},
+        "Wer macht den Graben?": {
+            "en": "Who digs the trench?",
+            "tr": "Hendeği kim kazıyor?",
+            "es": "¿Quién hace la zanja?"},
+        "Wiederholungsprüfungen während der Bauzeit": {
+            "en": "Repeat tests during construction",
+            "tr": "İnşaat süresince tekrar kontroller",
+            "es": "Revisiones durante la obra"},
+        "Woher kommt der Strom?": {
+            "en": "Where does the power come from?",
+            "tr": "Elektrik nereden geliyor?",
+            "es": "¿De dónde viene la electricidad?"},
+        "An wie vielen Stellen fehlt der Empfang?": {
+            "en": "In how many places is there no reception?",
+            "tr": "Kaç yerde sinyal yok?",
+            "es": "¿En cuántos sitios falta cobertura?"},
+        "Gibt es dort schon eine Netzwerkdose?": {
+            "en": "Is there already a network outlet there?",
+            "tr": "Orada ağ prizi var mı?",
+            "es": "¿Hay ya una toma de red allí?"},
+        "Gibt es einen Stromspeicher?": {
+            "en": "Is there a battery?",
+            "tr": "Elektrik depolama var mı?",
+            "es": "¿Hay batería?"},
+        "Gibt es schon einen Lüfter?": {
+            "en": "Is there already a fan?",
+            "tr": "Zaten bir fan var mı?",
+            "es": "¿Hay ya un extractor?"},
+        "Haben die Leuchten eigene Akkus?": {
+            "en": "Do the lights have their own batteries?",
+            "tr": "Armatürlerin kendi aküsü var mı?",
+            "es": "¿Tienen las luces batería propia?"},
+        "Hängt der Wechselrichter schon?": {
+            "en": "Is the inverter already mounted?",
+            "tr": "İnvertör takılı mı?",
+            "es": "¿Está ya montado el inversor?"},
+        "Sollen wir auch den Graben machen?": {
+            "en": "Should we dig the trench too?",
+            "tr": "Hendeği de biz kazalım mı?",
+            "es": "¿Hacemos también la zanja?"},
+        "Warum brauchen Sie eine Erdung?": {
+            "en": "Why do you need earthing?",
+            "tr": "Neden topraklamaya ihtiyacınız var?",
+            "es": "¿Por qué necesita toma de tierra?"},
+        "Warum soll der Wechselrichter getauscht werden?": {
+            "en": "Why should the inverter be replaced?",
+            "tr": "İnvertör neden değiştirilecek?",
+            "es": "¿Por qué hay que cambiar el inversor?"},
+        "Was soll angeschlossen werden?": {
+            "en": "What should be connected?",
+            "tr": "Ne bağlanacak?",
+            "es": "¿Qué se va a conectar?"},
+        "Welche Leuchten möchten Sie?": {
+            "en": "Which lights would you like?",
+            "tr": "Hangi armatürleri istiyorsunuz?",
+            "es": "¿Qué luminarias desea?"},
+        "Welche Paneele sollen es sein, oder haben Sie schon welche?": {
+            "en": "Which panels should it be, or do you already have some?",
+            "tr": "Hangi paneller olsun, yoksa elinizde var mı?",
+            "es": "¿Qué paneles desea, o ya tiene?"},
+        "Wie groß ist die PV-Anlage?": {
+            "en": "How big is the PV system?",
+            "tr": "PV sistemi ne kadar büyük?",
+            "es": "¿Qué tamaño tiene la instalación FV?"},
+        "Wie soll das Balkonkraftwerk angeschlossen werden?": {
+            "en": "How should the balcony solar unit be connected?",
+            "tr": "Balkon güneş sistemi nasıl bağlansın?",
+            "es": "¿Cómo se debe conectar el kit solar de balcón?"},
+        "Wie soll das Licht geschaltet werden?": {
+            "en": "How should the light be switched?",
+            "tr": "Işık nasıl açılıp kapansın?",
+            "es": "¿Cómo se debe encender la luz?"},
+        "Wie viele Leuchten sind es?": {
+            "en": "How many lights are there?",
+            "tr": "Kaç armatür var?",
+            "es": "¿Cuántas luminarias hay?"},
+        "Wie viele Leuchten sollen es sein?": {
+            "en": "How many lights should there be?",
+            "tr": "Kaç armatür olsun?",
+            "es": "¿Cuántas luminarias desea?"},
+        "Wie viele Lüfter sind es?": {
+            "en": "How many fans are there?",
+            "tr": "Kaç fan var?",
+            "es": "¿Cuántos extractores son?"},
+        "Wie viele Meter sind es bis zum Anschlusspunkt?": {
+            "en": "How many metres is it to the connection point?",
+            "tr": "Bağlantı noktasına kaç metre var?",
+            "es": "¿Cuántos metros hay hasta el punto de conexión?"},
+        "Wie viele Meter sind es ungefähr?": {
+            "en": "Roughly how many metres is it?",
+            "tr": "Yaklaşık kaç metre?",
+            "es": "¿Cuántos metros son aproximadamente?"},
+        "Wie viele Meter sind es vom Garten bis zum Zählerschrank?": {
+            "en": "How many metres is it from the garden to the meter cabinet?",
+            "tr": "Bahçeden sayaç dolabına kaç metre var?",
+            "es": "¿Cuántos metros hay del jardín al armario del contador?"},
+        "Wie viele Meter sind es vom Wechselrichter zum Sicherungskasten?": {
+            "en": "How many metres is it from the inverter to the fuse box?",
+            "tr": "İnvertörden sigorta kutusuna kaç metre var?",
+            "es": "¿Cuántos metros hay del inversor al cuadro eléctrico?"},
+        "Wie viele Module sollen wir je Balkon mitmontieren?": {
+            "en": "How many modules should we mount per balcony?",
+            "tr": "Balkon başına kaç modül takalım?",
+            "es": "¿Cuántos módulos montamos por balcón?"},
+        "Wie viele Monate brauchen Sie den Baustrom?": {
+            "en": "For how many months do you need site power?",
+            "tr": "Şantiye elektriğine kaç ay ihtiyacınız var?",
+            "es": "¿Cuántos meses necesita la electricidad de obra?"},
+        "Wie viele Notleuchten gibt es?": {
+            "en": "How many emergency lights are there?",
+            "tr": "Kaç acil armatür var?",
+            "es": "¿Cuántas luces de emergencia hay?"},
+        "Wie viele Stromkreise sollen weiterlaufen?": {
+            "en": "How many circuits should keep running?",
+            "tr": "Kaç devre çalışmaya devam etsin?",
+            "es": "¿Cuántos circuitos deben seguir funcionando?"},
+        "Wie viele Stunden schätzen Sie ungefähr?": {
+            "en": "Roughly how many hours do you expect?",
+            "tr": "Yaklaşık kaç saat tahmin ediyorsunuz?",
+            "es": "¿Cuántas horas calcula aproximadamente?"},
+        "Womit wollen Sie den Strom erzeugen?": {
+            "en": "How do you want to generate the power?",
+            "tr": "Elektriği neyle üretmek istiyorsunuz?",
+            "es": "¿Con qué quiere generar la electricidad?"},
+        "Worum geht es?": {
+            "en": "What is it about?",
+            "tr": "Konu nedir?",
+            "es": "¿De qué se trata?"},
+    },
+    "OPTIONS": {
+        "3×1,5 mm² (Licht)": {
+            "en": "3×1.5 mm² (lighting)",
+            "tr": "3×1,5 mm² (aydınlatma)",
+            "es": "3×1,5 mm² (luz)"},
+        "3×2,5 mm² (Steckdosen)": {
+            "en": "3×2.5 mm² (sockets)",
+            "tr": "3×2,5 mm² (prizler)",
+            "es": "3×2,5 mm² (enchufes)"},
+        "5×2,5 mm² (Starkstrom, Werkstatt)": {
+            "en": "5×2.5 mm² (three-phase, workshop)",
+            "tr": "5×2,5 mm² (trifaze, atölye)",
+            "es": "5×2,5 mm² (trifásico, taller)"},
+        "5×6 mm² (Wallbox, Unterverteiler)": {
+            "en": "5×6 mm² (wallbox, sub-board)",
+            "tr": "5×6 mm² (wallbox, alt pano)",
+            "es": "5×6 mm² (wallbox, subcuadro)"},
+        "Alten Lüfter tauschen": {
+            "en": "Replace the old fan",
+            "tr": "Eski fanı değiştir",
+            "es": "Cambiar el extractor viejo"},
+        "Auch montieren (Gerät ist da)": {
+            "en": "Mount it too (device is on site)",
+            "tr": "Montajı da yap (cihaz mevcut)",
+            "es": "También montarlo (el equipo ya está)"},
+        "Automatisch": {
+            "en": "Automatic",
+            "tr": "Otomatik",
+            "es": "Automática"},
+        "Bewegungsmelder in jeder Leuchte": {
+            "en": "Motion sensor in every light",
+            "tr": "Her armatürde hareket sensörü",
+            "es": "Detector de movimiento en cada luminaria"},
+        "Bis 10 kWp": {
+            "en": "Up to 10 kWp",
+            "tr": "10 kWp'ye kadar",
+            "es": "Hasta 10 kWp"},
+        "Bleibt wie sie ist": {
+            "en": "Stays as it is",
+            "tr": "Olduğu gibi kalır",
+            "es": "Se queda como está"},
+        "Bodenstrahler": {
+            "en": "Ground spotlights",
+            "tr": "Zemin spotları",
+            "es": "Focos de suelo"},
+        "Deckenpaneel": {
+            "en": "Ceiling panel",
+            "tr": "Tavan paneli",
+            "es": "Panel de techo"},
+        "Dämmerungsschalter oder Bewegungsmelder": {
+            "en": "Twilight switch or motion sensor",
+            "tr": "Alacakaranlık anahtarı veya hareket sensörü",
+            "es": "Interruptor crepuscular o detector de movimiento"},
+        "Ein Elektriker": {
+            "en": "One electrician",
+            "tr": "Bir elektrikçi",
+            "es": "Un electricista"},
+        "Ein Speicher kommt dazu": {
+            "en": "A battery is being added",
+            "tr": "Depolama ekleniyor",
+            "es": "Se añade una batería"},
+        "Einfaches Wandpaneel": {
+            "en": "Plain wall panel",
+            "tr": "Basit duvar paneli",
+            "es": "Panel de pared sencillo"},
+        "Einspeisesteckdose (z. B. Wieland)": {
+            "en": "Feed-in socket (e.g. Wieland)",
+            "tr": "Besleme prizi (ör. Wieland)",
+            "es": "Toma de inyección (p. ej. Wieland)"},
+        "Elektriker mit Helfer": {
+            "en": "Electrician with helper",
+            "tr": "Elektrikçi ve yardımcı",
+            "es": "Electricista con ayudante"},
+        "Erde oder Lehm": {
+            "en": "Soil or clay",
+            "tr": "Toprak veya kil",
+            "es": "Tierra o arcilla"},
+        "Fels": {
+            "en": "Rock",
+            "tr": "Kaya",
+            "es": "Roca"},
+        "Festanschluss mit eigenem Stromkreis": {
+            "en": "Fixed connection with its own circuit",
+            "tr": "Kendi devresiyle sabit bağlantı",
+            "es": "Conexión fija con circuito propio"},
+        "Garantie läuft noch": {
+            "en": "Still under warranty",
+            "tr": "Garanti devam ediyor",
+            "es": "Aún en garantía"},
+        "Gartenspots 12 V mit Trafo": {
+            "en": "12 V garden spots with transformer",
+            "tr": "Trafolu 12 V bahçe spotları",
+            "es": "Focos de jardín 12 V con transformador"},
+        "Gerät ist defekt": {
+            "en": "Device is faulty",
+            "tr": "Cihaz arızalı",
+            "es": "El equipo está averiado"},
+        "Hybrid, mit Speicher": {
+            "en": "Hybrid, with battery",
+            "tr": "Hibrit, depolamalı",
+            "es": "Híbrido, con batería"},
+        "Hängt schon, nur anschließen": {
+            "en": "Already mounted, connect only",
+            "tr": "Takılı, yalnızca bağlantı",
+            "es": "Ya montado, solo conectar"},
+        "Ist bauseits schon offen": {
+            "en": "Already dug by the customer",
+            "tr": "Müşteri tarafından açılmış",
+            "es": "Ya abierta por el cliente"},
+        "Ja, asbesthaltig (nur mit Zulassung nach TRGS 519)": {
+            "en": "Yes, contains asbestos (only with TRGS 519 approval)",
+            "tr": "Evet, asbestli (yalnızca TRGS 519 izniyle)",
+            "es": "Sí, con amianto (solo con autorización TRGS 519)"},
+        "Keine Erdung vorhanden": {
+            "en": "No earthing present",
+            "tr": "Topraklama yok",
+            "es": "No hay toma de tierra"},
+        "Leuchten mit eigenem Akku": {
+            "en": "Lights with their own battery",
+            "tr": "Kendi aküsü olan armatürler",
+            "es": "Luces con batería propia"},
+        "Machen wir": {
+            "en": "We do it",
+            "tr": "Biz yaparız",
+            "es": "La hacemos nosotros"},
+        "Mangel aus einem Befund": {
+            "en": "Defect from an inspection report",
+            "tr": "Kontrol raporundaki kusur",
+            "es": "Defecto de un informe"},
+        "Mit dem Licht oder Schalter": {
+            "en": "With the light or a switch",
+            "tr": "Işıkla veya anahtarla",
+            "es": "Con la luz o un interruptor"},
+        "Mängel aus einem Befund beheben": {
+            "en": "Fix defects from an inspection report",
+            "tr": "Kontrol raporundaki kusurları giderme",
+            "es": "Corregir defectos de un informe"},
+        "Nachlauf oder Feuchtesensor": {
+            "en": "Run-on timer or humidity sensor",
+            "tr": "Gecikmeli kapanma veya nem sensörü",
+            "es": "Temporizador o sensor de humedad"},
+        "Neu, Anschluss an einen vorhandenen Schacht": {
+            "en": "New, connected to an existing shaft",
+            "tr": "Yeni, mevcut bacaya bağlantı",
+            "es": "Nuevo, conectado a un conducto existente"},
+        "Neu, durch die Außenwand": {
+            "en": "New, through the outside wall",
+            "tr": "Yeni, dış duvardan",
+            "es": "Nuevo, a través de la pared exterior"},
+        "Neuer Treppenlichtautomat": {
+            "en": "New staircase timer",
+            "tr": "Yeni merdiven otomatiği",
+            "es": "Nuevo temporizador de escalera"},
+        "Nicht nötig oder bauseits": {
+            "en": "Not needed or by the customer",
+            "tr": "Gerekmez veya müşteri yapar",
+            "es": "No hace falta o por el cliente"},
+        "Notstromaggregat über Einspeisestecker": {
+            "en": "Generator via inlet plug",
+            "tr": "Giriş fişi üzerinden jeneratör",
+            "es": "Generador mediante clavija de entrada"},
+        "Nur FI-Schutzschalter nachrüsten oder tauschen": {
+            "en": "Only add or replace the RCD",
+            "tr": "Yalnızca kaçak akım rölesi ekleme veya değiştirme",
+            "es": "Solo añadir o cambiar el diferencial"},
+        "Nur die einfache Klingel tauschen": {
+            "en": "Only replace the simple doorbell",
+            "tr": "Yalnızca basit zili değiştir",
+            "es": "Solo cambiar el timbre sencillo"},
+        "Ohne Speicher": {
+            "en": "Without battery",
+            "tr": "Depolamasız",
+            "es": "Sin batería"},
+        "PV-Speicher oder Wechselrichter mit Ersatzstrom": {
+            "en": "PV battery or inverter with backup output",
+            "tr": "PV depolama veya yedek çıkışlı invertör",
+            "es": "Batería FV o inversor con salida de respaldo"},
+        "Photovoltaik, Wallbox oder neuer Zählerschrank": {
+            "en": "Photovoltaics, wallbox or new meter cabinet",
+            "tr": "Fotovoltaik, wallbox veya yeni sayaç dolabı",
+            "es": "Fotovoltaica, wallbox o nuevo armario de contador"},
+        "Pollerleuchten": {
+            "en": "Bollard lights",
+            "tr": "Baba tipi armatürler",
+            "es": "Balizas"},
+        "Reparatur": {
+            "en": "Repair",
+            "tr": "Onarım",
+            "es": "Reparación"},
+        "Schuko-Außensteckdose": {
+            "en": "Schuko outdoor socket",
+            "tr": "Schuko dış priz",
+            "es": "Enchufe Schuko exterior"},
+        "Sonstiges": {
+            "en": "Other",
+            "tr": "Diğer",
+            "es": "Otros"},
+        "Spiegelheizung": {
+            "en": "Mirror heater",
+            "tr": "Aynalı ısıtıcı",
+            "es": "Espejo calefactor"},
+        "Steinig": {
+            "en": "Stony",
+            "tr": "Taşlı",
+            "es": "Pedregoso"},
+        "Steinig oder stark verwurzelt": {
+            "en": "Stony or full of roots",
+            "tr": "Taşlı veya çok köklü",
+            "es": "Pedregoso o con muchas raíces"},
+        "Umbau oder Erweiterung": {
+            "en": "Alteration or extension",
+            "tr": "Tadilat veya genişletme",
+            "es": "Reforma o ampliación"},
+        "Von Hand": {
+            "en": "By hand",
+            "tr": "Elle",
+            "es": "Manual"},
+        "Vorhandener Schalter": {
+            "en": "Existing switch",
+            "tr": "Mevcut anahtar",
+            "es": "Interruptor existente"},
+        "Wandleuchten": {
+            "en": "Wall lights",
+            "tr": "Duvar armatürleri",
+            "es": "Apliques"},
+        "Wir, in Rasen oder Erde": {
+            "en": "We do, in lawn or soil",
+            "tr": "Biz, çimde veya toprakta",
+            "es": "Nosotros, en césped o tierra"},
+        "Wir, unter Pflaster": {
+            "en": "We do, under paving",
+            "tr": "Biz, parke taşı altında",
+            "es": "Nosotros, bajo adoquines"},
+        "Wird gemietet": {
+            "en": "Is rented",
+            "tr": "Kiralanır",
+            "es": "Se alquila"},
+        "Zentrale Batterieanlage": {
+            "en": "Central battery system",
+            "tr": "Merkezi akü sistemi",
+            "es": "Sistema central de baterías"},
+        "Über 10 bis 30 kWp": {
+            "en": "Over 10 to 30 kWp",
+            "tr": "10 ile 30 kWp arası",
+            "es": "Más de 10 hasta 30 kWp"},
+        "Über 30 kWp": {
+            "en": "Over 30 kWp",
+            "tr": "30 kWp üzeri",
+            "es": "Más de 30 kWp"},
+        "Das Treppenhaus über mehrere Geschosse": {
+            "en": "The staircase over several floors",
+            "tr": "Birkaç kat boyunca merdiven boşluğu",
+            "es": "La escalera a lo largo de varias plantas"},
+        "Das Typenschild von Aggregat oder Speicher": {
+            "en": "The rating plate of the generator or battery",
+            "tr": "Jeneratör veya depolamanın tip etiketi",
+            "es": "La placa del generador o de la batería"},
+        "Den Anschlusspunkt am Haus oder Mast": {
+            "en": "The connection point on the house or pole",
+            "tr": "Evdeki veya direkteki bağlantı noktası",
+            "es": "El punto de conexión en la casa o el poste"},
+        "Den Garten bzw. Weg bei Tageslicht": {
+            "en": "The garden or path in daylight",
+            "tr": "Gün ışığında bahçe veya yol",
+            "es": "El jardín o camino con luz de día"},
+        "Den Prüfbericht, falls vorhanden": {
+            "en": "The inspection report, if there is one",
+            "tr": "Varsa kontrol raporu",
+            "es": "El informe de inspección, si existe"},
+        "Den Wechselrichter mit Anschlüssen": {
+            "en": "The inverter with its connections",
+            "tr": "Bağlantılarıyla invertör",
+            "es": "El inversor con sus conexiones"},
+        "Den Wechselrichter oder den Platz dafür": {
+            "en": "The inverter or the place for it",
+            "tr": "İnvertör veya onun yeri",
+            "es": "El inversor o el sitio previsto"},
+        "Den Weg, auf dem das Kabel liegen soll": {
+            "en": "The route the cable should take",
+            "tr": "Kablonun geçeceği güzergâh",
+            "es": "El recorrido del cable"},
+        "Den alten Lüfter oder die Stelle für den neuen": {
+            "en": "The old fan or the place for the new one",
+            "tr": "Eski fan veya yenisinin yeri",
+            "es": "El extractor viejo o el sitio del nuevo"},
+        "Der Graben ist schon offen": {
+            "en": "The trench is already open",
+            "tr": "Hendek zaten açık",
+            "es": "La zanja ya está abierta"},
+        "Die Stelle für den Verteiler": {
+            "en": "The place for the board",
+            "tr": "Panonun yeri",
+            "es": "El sitio para el cuadro"},
+        "Die Stelle neben dem Haus, wo der Erder hin kann": {
+            "en": "The spot beside the house where the rod can go",
+            "tr": "Evin yanında çubuğun çakılabileceği yer",
+            "es": "El sitio junto a la casa donde puede ir la pica"},
+        "Die Stelle, an der der Router steht": {
+            "en": "The place where the router stands",
+            "tr": "Yönlendiricinin durduğu yer",
+            "es": "El sitio donde está el router"},
+        "Die Stelle, um die es geht": {
+            "en": "The spot in question",
+            "tr": "Söz konusu yer",
+            "es": "El punto en cuestión"},
+        "Eine Reparatur": {
+            "en": "A repair",
+            "tr": "Bir onarım",
+            "es": "Una reparación"},
+        "Eine der Leuchten aus der Nähe": {
+            "en": "One of the lights close up",
+            "tr": "Armatürlerden biri yakından",
+            "es": "Una de las luminarias de cerca"},
+        "Er ist defekt": {
+            "en": "It is faulty",
+            "tr": "Arızalı",
+            "es": "Está averiado"},
+        "Er ist defekt, die Garantie läuft noch": {
+            "en": "It is faulty and still under warranty",
+            "tr": "Arızalı, garantisi sürüyor",
+            "es": "Está averiado y aún en garantía"},
+        "Es gibt keine": {
+            "en": "There is none",
+            "tr": "Yok",
+            "es": "No hay"},
+        "Etwas anderes": {
+            "en": "Something else",
+            "tr": "Başka bir şey",
+            "es": "Otra cosa"},
+        "Für Photovoltaik, Wallbox oder Zählerschrank": {
+            "en": "For photovoltaics, wallbox or meter cabinet",
+            "tr": "Fotovoltaik, wallbox veya sayaç dolabı için",
+            "es": "Para fotovoltaica, wallbox o armario de contador"},
+        "Ich habe schon welche": {
+            "en": "I already have some",
+            "tr": "Elimde var",
+            "es": "Ya tengo"},
+        "Ja, er soll getauscht werden": {
+            "en": "Yes, it should be replaced",
+            "tr": "Evet, değiştirilecek",
+            "es": "Sí, hay que cambiarlo"},
+        "Kleine Gartenspots": {
+            "en": "Small garden spots",
+            "tr": "Küçük bahçe spotları",
+            "es": "Focos de jardín pequeños"},
+        "Mangel in einem Prüfbericht": {
+            "en": "Defect in an inspection report",
+            "tr": "Kontrol raporunda kusur",
+            "es": "Defecto en un informe"},
+        "Mit Bewegungsmelder": {
+            "en": "With a motion sensor",
+            "tr": "Hareket sensörüyle",
+            "es": "Con detector de movimiento"},
+        "Mit PV und Speicher": {
+            "en": "With PV and battery",
+            "tr": "PV ve depolama ile",
+            "es": "Con FV y batería"},
+        "Mit Zeitschaltung": {
+            "en": "With a timer",
+            "tr": "Zamanlayıcıyla",
+            "es": "Con temporizador"},
+        "Mit einem Aggregat": {
+            "en": "With a generator",
+            "tr": "Jeneratörle",
+            "es": "Con un generador"},
+        "Mängel aus einem Prüfbericht": {
+            "en": "Defects from an inspection report",
+            "tr": "Kontrol raporundaki kusurlar",
+            "es": "Defectos de un informe"},
+        "Nein, aber einen Lüftungsschacht": {
+            "en": "No, but a ventilation shaft",
+            "tr": "Hayır, ama havalandırma bacası var",
+            "es": "No, pero hay conducto de ventilación"},
+        "Nein, eine zentrale Batterie": {
+            "en": "No, a central battery",
+            "tr": "Hayır, merkezi akü",
+            "es": "No, una batería central"},
+        "Nein, er soll durch die Außenwand": {
+            "en": "No, it should go through the outside wall",
+            "tr": "Hayır, dış duvardan geçecek",
+            "es": "No, debe salir por la pared exterior"},
+        "Nur Licht": {
+            "en": "Only lighting",
+            "tr": "Yalnızca ışık",
+            "es": "Solo luz"},
+        "Sie, im Garten": {
+            "en": "You, in the garden",
+            "tr": "Siz, bahçede",
+            "es": "Ustedes, en el jardín"},
+        "Sie, unter Pflaster": {
+            "en": "You, under paving",
+            "tr": "Siz, parke taşı altında",
+            "es": "Ustedes, bajo adoquines"},
+        "Steckdosen": {
+            "en": "Sockets",
+            "tr": "Prizler",
+            "es": "Enchufes"},
+        "Werkstatt oder Starkstrom": {
+            "en": "Workshop or three-phase",
+            "tr": "Atölye veya trifaze",
+            "es": "Taller o trifásico"},
+        "Wie bisher": {
+            "en": "As before",
+            "tr": "Eskisi gibi",
+            "es": "Como hasta ahora"},
+    },
+    "QUOTE_LINES": {
+        "Absicherung (LS 1-polig) im Verteiler": {
+            "en": "Circuit breaker (1-pole) in the board",
+            "tr": "Panoda sigorta (1 kutuplu)",
+            "es": "Protección (magnetotérmico 1P) en el cuadro"},
+        "Absicherung (LS 3-polig) im Verteiler": {
+            "en": "Circuit breaker (3-pole) in the board",
+            "tr": "Panoda sigorta (3 kutuplu)",
+            "es": "Protección (magnetotérmico 3P) en el cuadro"},
+        "Absicherung und FI im Verteiler": {
+            "en": "Circuit breaker and RCD in the board",
+            "tr": "Panoda sigorta ve kaçak akım rölesi",
+            "es": "Protección y diferencial en el cuadro"},
+        "Abtransport": {
+            "en": "Removal",
+            "tr": "Nakliye",
+            "es": "Retirada"},
+        "Access-Point montieren und anschließen": {
+            "en": "Mount and connect access point",
+            "tr": "Erişim noktası montajı ve bağlantısı",
+            "es": "Montar y conectar punto de acceso"},
+        "Akku tauschen (Arbeitszeit)": {
+            "en": "Replace battery (labour)",
+            "tr": "Akü değişimi (işçilik)",
+            "es": "Cambiar batería (mano de obra)"},
+        "Alte Leuchte abnehmen": {
+            "en": "Take down old light",
+            "tr": "Eski armatürü sökme",
+            "es": "Retirar luminaria vieja"},
+        "Alten Lüfter ausbauen": {
+            "en": "Remove old fan",
+            "tr": "Eski fanı sökme",
+            "es": "Desmontar extractor viejo"},
+        "Alten Wechselrichter freischalten und ausbauen": {
+            "en": "Isolate and remove old inverter",
+            "tr": "Eski invertörün enerjisini kesme ve sökme",
+            "es": "Desconectar y desmontar inversor viejo"},
+        "Anmeldung beim Netzbetreiber": {
+            "en": "Registration with the grid operator",
+            "tr": "Şebeke işletmecisine kayıt",
+            "es": "Registro ante la distribuidora"},
+        "Anmeldung und Fertigmeldung beim Netzbetreiber": {
+            "en": "Registration and completion notice to the grid operator",
+            "tr": "Şebeke işletmecisine kayıt ve tamamlama bildirimi",
+            "es": "Registro y aviso de finalización a la distribuidora"},
+        "Automatische Umschalteinrichtung setzen und verdrahten": {
+            "en": "Fit and wire automatic changeover unit",
+            "tr": "Otomatik geçiş ünitesi montajı ve kablolaması",
+            "es": "Instalar y cablear conmutación automática"},
+        "Außen-Wandleuchte liefern": {
+            "en": "Supply outdoor wall light",
+            "tr": "Dış duvar armatürü temini",
+            "es": "Suministrar aplique exterior"},
+        "Beide Enden anschließen und messen": {
+            "en": "Connect and test both ends",
+            "tr": "İki ucu bağlama ve ölçme",
+            "es": "Conectar y medir ambos extremos"},
+        "Bewegungsmelder je Leuchte ergänzen und einstellen": {
+            "en": "Add and set a motion sensor per light",
+            "tr": "Her armatüre hareket sensörü ekleme ve ayarlama",
+            "es": "Añadir y ajustar detector de movimiento por luminaria"},
+        "Bodenstrahler liefern": {
+            "en": "Supply ground spotlight",
+            "tr": "Zemin spotu temini",
+            "es": "Suministrar foco de suelo"},
+        "Datenleitung einziehen und auflegen": {
+            "en": "Pull in and terminate data cable",
+            "tr": "Veri kablosu çekme ve sonlandırma",
+            "es": "Pasar y conectar cable de datos"},
+        "Dauertest begleiten und auswerten": {
+            "en": "Run and evaluate the discharge test",
+            "tr": "Süre testini yürütme ve değerlendirme",
+            "es": "Realizar y evaluar la prueba de autonomía"},
+        "Dämmerungsschalter oder Bewegungsmelder setzen": {
+            "en": "Fit twilight switch or motion sensor",
+            "tr": "Alacakaranlık anahtarı veya hareket sensörü takma",
+            "es": "Instalar interruptor crepuscular o detector"},
+        "Einspeisesteckdose setzen und anschließen": {
+            "en": "Fit and connect feed-in socket",
+            "tr": "Besleme prizi takma ve bağlama",
+            "es": "Instalar y conectar toma de inyección"},
+        "Einspeisestecker außen setzen": {
+            "en": "Fit power inlet outside",
+            "tr": "Dışa giriş fişi takma",
+            "es": "Instalar clavija de entrada exterior"},
+        "Einstellen, Messung und Inbetriebnahme": {
+            "en": "Configuration, testing and commissioning",
+            "tr": "Ayar, ölçüm ve devreye alma",
+            "es": "Configuración, medición y puesta en marcha"},
+        "Elektriker, Arbeitszeit": {
+            "en": "Electrician, labour",
+            "tr": "Elektrikçi, işçilik",
+            "es": "Electricista, mano de obra"},
+        "Entsorgung je Gerät": {
+            "en": "Disposal per device",
+            "tr": "Cihaz başına bertaraf",
+            "es": "Eliminación por aparato"},
+        "Erdkabel 5×6 mm² mit Schutzrohr im offenen Graben verlegen": {
+            "en": "Lay 5×6 mm² underground cable with conduit in the open trench",
+            "tr": "Açık hendeğe koruma borulu 5×6 mm² yeraltı kablosu döşeme",
+            "es": "Tender cable enterrado 5×6 mm² con tubo en la zanja abierta"},
+        "Erdkabel NYY-J 3×1,5 mm² einlegen": {
+            "en": "Lay underground cable NYY-J 3×1.5 mm²",
+            "tr": "NYY-J 3×1,5 mm² yeraltı kablosu döşeme",
+            "es": "Tender cable enterrado NYY-J 3×1,5 mm²"},
+        "Erdkabel NYY-J 3×2,5 mm² einlegen": {
+            "en": "Lay underground cable NYY-J 3×2.5 mm²",
+            "tr": "NYY-J 3×2,5 mm² yeraltı kablosu döşeme",
+            "es": "Tender cable enterrado NYY-J 3×2,5 mm²"},
+        "Erdkabel NYY-J 5×2,5 mm² einlegen": {
+            "en": "Lay underground cable NYY-J 5×2.5 mm²",
+            "tr": "NYY-J 5×2,5 mm² yeraltı kablosu döşeme",
+            "es": "Tender cable enterrado NYY-J 5×2,5 mm²"},
+        "Erdkabel NYY-J 5×6 mm² einlegen": {
+            "en": "Lay underground cable NYY-J 5×6 mm²",
+            "tr": "NYY-J 5×6 mm² yeraltı kablosu döşeme",
+            "es": "Tender cable enterrado NYY-J 5×6 mm²"},
+        "Erdkabel einlegen": {
+            "en": "Lay underground cable",
+            "tr": "Yeraltı kablosu döşeme",
+            "es": "Tender cable enterrado"},
+        "Erdungsleitung verlegen": {
+            "en": "Run earthing conductor",
+            "tr": "Topraklama hattı döşeme",
+            "es": "Tender conductor de tierra"},
+        "Erdungswiderstand messen und dokumentieren": {
+            "en": "Measure and record earth resistance",
+            "tr": "Topraklama direncini ölçme ve belgeleme",
+            "es": "Medir y documentar la resistencia de tierra"},
+        "Erstprüfung mit Protokoll": {
+            "en": "Initial test with report",
+            "tr": "Protokollü ilk kontrol",
+            "es": "Inspección inicial con protocolo"},
+        "FI-Schutzschalter nachrüsten oder tauschen": {
+            "en": "Add or replace RCD",
+            "tr": "Kaçak akım rölesi ekleme veya değiştirme",
+            "es": "Añadir o cambiar diferencial"},
+        "Festanschluss im Freien setzen und anschließen": {
+            "en": "Fit and connect fixed outdoor connection",
+            "tr": "Dışarıda sabit bağlantı kurma",
+            "es": "Instalar y conectar conexión fija exterior"},
+        "Funktion und Luftzug prüfen": {
+            "en": "Check function and airflow",
+            "tr": "Çalışma ve hava akışı kontrolü",
+            "es": "Comprobar funcionamiento y tiro de aire"},
+        "Gartenspot 12 V liefern": {
+            "en": "Supply 12 V garden spot",
+            "tr": "12 V bahçe spotu temini",
+            "es": "Suministrar foco de jardín 12 V"},
+        "Gerät abklemmen": {
+            "en": "Disconnect device",
+            "tr": "Cihazın bağlantısını sökme",
+            "es": "Desconectar aparato"},
+        "Gerät ausbauen und zum Fahrzeug bringen": {
+            "en": "Remove device and carry it to the vehicle",
+            "tr": "Cihazı sökme ve araca taşıma",
+            "es": "Desmontar aparato y llevarlo al vehículo"},
+        "Graben ausheben und verfüllen": {
+            "en": "Dig and backfill trench",
+            "tr": "Hendek kazma ve doldurma",
+            "es": "Excavar y rellenar zanja"},
+        "Infrarot-Deckenpaneel liefern": {
+            "en": "Supply infrared ceiling panel",
+            "tr": "Kızılötesi tavan paneli temini",
+            "es": "Suministrar panel infrarrojo de techo"},
+        "Infrarot-Spiegelheizung liefern": {
+            "en": "Supply infrared mirror heater",
+            "tr": "Kızılötesi aynalı ısıtıcı temini",
+            "es": "Suministrar espejo calefactor infrarrojo"},
+        "Klingel und Taster tauschen, Funktion prüfen": {
+            "en": "Replace bell and push button, check function",
+            "tr": "Zil ve butonu değiştirme, çalışma kontrolü",
+            "es": "Cambiar timbre y pulsador, comprobar funcionamiento"},
+        "LED-Leuchte liefern": {
+            "en": "Supply LED light",
+            "tr": "LED armatür temini",
+            "es": "Suministrar luminaria LED"},
+        "LED-Leuchte montieren und anschließen": {
+            "en": "Mount and connect LED light",
+            "tr": "LED armatür montajı ve bağlantısı",
+            "es": "Montar y conectar luminaria LED"},
+        "Leuchte prüfen": {
+            "en": "Test light",
+            "tr": "Armatür kontrolü",
+            "es": "Revisar luminaria"},
+        "Leuchte setzen und anschließen": {
+            "en": "Fit and connect light",
+            "tr": "Armatür takma ve bağlama",
+            "es": "Instalar y conectar luminaria"},
+        "Lüfter liefern": {
+            "en": "Supply fan",
+            "tr": "Fan temini",
+            "es": "Suministrar extractor"},
+        "Lüfter mit Nachlauf oder Feuchtesensor liefern": {
+            "en": "Supply fan with run-on timer or humidity sensor",
+            "tr": "Gecikmeli veya nem sensörlü fan temini",
+            "es": "Suministrar extractor con temporizador o sensor de humedad"},
+        "Lüfter montieren und anschließen": {
+            "en": "Mount and connect fan",
+            "tr": "Fan montajı ve bağlantısı",
+            "es": "Montar y conectar extractor"},
+        "Messung und Funktionsprüfung": {
+            "en": "Measurement and function test",
+            "tr": "Ölçüm ve çalışma kontrolü",
+            "es": "Medición y prueba de funcionamiento"},
+        "Messung, Probebetrieb und Einweisung": {
+            "en": "Measurement, trial run and instruction",
+            "tr": "Ölçüm, deneme çalıştırması ve bilgilendirme",
+            "es": "Medición, prueba y explicación"},
+        "Messung, Prüfprotokoll und Inbetriebnahme": {
+            "en": "Measurement, test report and commissioning",
+            "tr": "Ölçüm, kontrol protokolü ve devreye alma",
+            "es": "Medición, protocolo y puesta en marcha"},
+        "Miete Baustromverteiler": {
+            "en": "Rental of site distribution board",
+            "tr": "Şantiye panosu kirası",
+            "es": "Alquiler de cuadro de obra"},
+        "Netzumschalter setzen und verdrahten": {
+            "en": "Fit and wire changeover switch",
+            "tr": "Şebeke değiştirme şalteri montajı ve kablolaması",
+            "es": "Instalar y cablear conmutador de red"},
+        "Netzwerkschrank setzen und verdrahten": {
+            "en": "Fit and wire network cabinet",
+            "tr": "Ağ dolabı montajı ve kablolaması",
+            "es": "Instalar y cablear armario de red"},
+        "Patchfeld setzen und beschriften": {
+            "en": "Fit and label patch panel",
+            "tr": "Patch panel takma ve etiketleme",
+            "es": "Instalar y rotular panel de conexiones"},
+        "Pflaster aufnehmen und wieder verlegen": {
+            "en": "Lift and relay paving",
+            "tr": "Parke taşını söküp yeniden döşeme",
+            "es": "Levantar y recolocar adoquines"},
+        "Pollerleuchte liefern": {
+            "en": "Supply bollard light",
+            "tr": "Baba tipi armatür temini",
+            "es": "Suministrar baliza"},
+        "Potentialausgleichsschiene setzen und anschließen": {
+            "en": "Fit and connect equipotential bonding bar",
+            "tr": "Potansiyel dengeleme barası takma ve bağlama",
+            "es": "Instalar y conectar barra equipotencial"},
+        "Prüfprotokoll und Eintrag ins Prüfbuch": {
+            "en": "Test report and log book entry",
+            "tr": "Kontrol protokolü ve kayıt defteri girişi",
+            "es": "Protocolo e inscripción en el libro de revisiones"},
+        "Rohr oder Metallteil anschließen": {
+            "en": "Connect pipe or metal part",
+            "tr": "Boru veya metal parça bağlama",
+            "es": "Conectar tubería o pieza metálica"},
+        "Sandbett und Warnband": {
+            "en": "Sand bed and warning tape",
+            "tr": "Kum yatağı ve ikaz bandı",
+            "es": "Lecho de arena y cinta de aviso"},
+        "Schuko-Außensteckdose setzen und anschließen": {
+            "en": "Fit and connect Schuko outdoor socket",
+            "tr": "Schuko dış priz takma ve bağlama",
+            "es": "Instalar y conectar enchufe Schuko exterior"},
+        "Schutzrohr": {
+            "en": "Conduit",
+            "tr": "Koruma borusu",
+            "es": "Tubo protector"},
+        "Speicher anbinden und einrichten": {
+            "en": "Connect and configure battery",
+            "tr": "Depolamayı bağlama ve ayarlama",
+            "es": "Conectar y configurar batería"},
+        "Steuergerät anschließen und prüfen": {
+            "en": "Connect and test control device",
+            "tr": "Kumanda cihazını bağlama ve kontrol",
+            "es": "Conectar y comprobar equipo de control"},
+        "Steuerleitung verlegen, Schlitz fräsen und schließen": {
+            "en": "Run control cable, cut and fill chase",
+            "tr": "Kumanda kablosu döşeme, kanal açma ve kapatma",
+            "es": "Tender cable de control, abrir y cerrar roza"},
+        "Stromkreis auf den Notbetrieb umlegen": {
+            "en": "Move circuit to backup supply",
+            "tr": "Devreyi acil beslemeye aktarma",
+            "es": "Pasar circuito al modo de emergencia"},
+        "Stromkreise freischalten und sichern": {
+            "en": "Isolate and secure circuits",
+            "tr": "Devrelerin enerjisini kesme ve emniyete alma",
+            "es": "Desconectar y asegurar circuitos"},
+        "Tiefenerder einschlagen": {
+            "en": "Drive earth rod",
+            "tr": "Topraklama çubuğu çakma",
+            "es": "Clavar pica de tierra"},
+        "Tiefenerder einschlagen und anschließen": {
+            "en": "Drive and connect earth rod",
+            "tr": "Topraklama çubuğu çakma ve bağlama",
+            "es": "Clavar y conectar pica de tierra"},
+        "Trafo setzen und anschließen": {
+            "en": "Fit and connect transformer",
+            "tr": "Trafo takma ve bağlama",
+            "es": "Instalar y conectar transformador"},
+        "Treppenlichtautomat setzen": {
+            "en": "Fit staircase timer",
+            "tr": "Merdiven otomatiği takma",
+            "es": "Instalar temporizador de escalera"},
+        "Verteiler abbauen und abholen": {
+            "en": "Take down and collect board",
+            "tr": "Panoyu sökme ve teslim alma",
+            "es": "Desmontar y recoger cuadro"},
+        "Verteiler aufstellen und anschließen": {
+            "en": "Set up and connect board",
+            "tr": "Panoyu kurma ve bağlama",
+            "es": "Colocar y conectar cuadro"},
+        "WLAN einrichten, Empfang messen und einweisen": {
+            "en": "Set up Wi-Fi, measure reception and explain",
+            "tr": "Wi-Fi kurulumu, sinyal ölçümü ve bilgilendirme",
+            "es": "Configurar wifi, medir cobertura y explicar"},
+        "Wallbox (Gerät) liefern": {
+            "en": "Supply wallbox (device)",
+            "tr": "Wallbox (cihaz) temini",
+            "es": "Suministrar wallbox (equipo)"},
+        "Wand- oder Deckendurchführung herstellen": {
+            "en": "Make hole through wall or ceiling",
+            "tr": "Duvar veya tavan geçişi açma",
+            "es": "Hacer paso por pared o techo"},
+        "Wanddurchführung herstellen und abdichten": {
+            "en": "Make and seal hole through wall",
+            "tr": "Duvar geçişi açma ve sızdırmazlık",
+            "es": "Hacer y sellar paso por pared"},
+        "Wandrohr und Außengitter einsetzen": {
+            "en": "Fit wall duct and outside grille",
+            "tr": "Duvar borusu ve dış ızgara takma",
+            "es": "Instalar tubo de pared y rejilla exterior"},
+        "Wechselrichter liefern": {
+            "en": "Supply inverter",
+            "tr": "İnvertör temini",
+            "es": "Suministrar inversor"},
+        "Wechselrichter montieren": {
+            "en": "Mount inverter",
+            "tr": "İnvertör montajı",
+            "es": "Montar inversor"},
+        "Wechselrichter montieren und anschließen": {
+            "en": "Mount and connect inverter",
+            "tr": "İnvertör montajı ve bağlantısı",
+            "es": "Montar y conectar inversor"},
+        "Wechselstromleitung verlegen": {
+            "en": "Run AC cable",
+            "tr": "Alternatif akım kablosu döşeme",
+            "es": "Tender línea de corriente alterna"},
+        "Wiederholungsprüfung mit Anfahrt": {
+            "en": "Repeat test including travel",
+            "tr": "Yol dahil tekrar kontrol",
+            "es": "Revisión periódica con desplazamiento"},
+        "Zentrale Batterieanlage prüfen": {
+            "en": "Test central battery system",
+            "tr": "Merkezi akü sistemi kontrolü",
+            "es": "Revisar sistema central de baterías"},
+        "Zuleitung 3×2,5 mm² verlegen": {
+            "en": "Run supply cable 3×2.5 mm²",
+            "tr": "3×2,5 mm² besleme hattı döşeme",
+            "es": "Tender alimentación 3×2,5 mm²"},
+        "Zuleitung 5×2,5 mm² verlegen": {
+            "en": "Run supply cable 5×2.5 mm²",
+            "tr": "5×2,5 mm² besleme hattı döşeme",
+            "es": "Tender alimentación 5×2,5 mm²"},
+        "Zuleitung 5×6 mm² unter Putz verlegen, Schlitz fräsen und schließen": {
+            "en": "Run 5×6 mm² supply cable in the wall, cut and fill chase",
+            "tr": "5×6 mm² hattı sıva altına döşeme, kanal açma ve kapatma",
+            "es": "Empotrar alimentación 5×6 mm², abrir y cerrar roza"},
+        "Zuleitung auslegen und sichern": {
+            "en": "Lay out and secure supply cable",
+            "tr": "Besleme kablosunu serme ve sabitleme",
+            "es": "Tender y asegurar la alimentación"},
+        "Änderung beim Netzbetreiber melden": {
+            "en": "Report the change to the grid operator",
+            "tr": "Değişikliği şebeke işletmecisine bildirme",
+            "es": "Comunicar el cambio a la distribuidora"},
+    },
+    "NOTES": {
+        "Aggregat, Speicher und Wechselrichter sind nicht enthalten. Ob das Gerät für den Notbetrieb geeignet ist, bitte vom Hersteller bestätigen lassen.": {
+            "en": "Generator, battery and inverter are not included. Please have the manufacturer confirm that the device is suitable for backup operation.",
+            "tr": "Jeneratör, depolama ve invertör dahil değildir. Cihazın acil çalışmaya uygun olduğunu lütfen üreticiye onaylatın.",
+            "es": "Generador, batería e inversor no están incluidos. Pida al fabricante que confirme si el equipo es apto para el modo de emergencia."},
+        "Asbesthaltige Nachtspeicheröfen darf nur ein nach TRGS 519 zugelassener Fachbetrieb ausbauen. Der Preis gilt nur, wenn ein solcher Betrieb die Arbeit ausführt.": {
+            "en": "Only a specialist firm approved under TRGS 519 may remove night storage heaters containing asbestos. The price applies only if such a firm does the work.",
+            "tr": "Asbestli gece depolamalı ısıtıcıları yalnızca TRGS 519'a göre yetkili bir firma sökebilir. Fiyat yalnızca işi böyle bir firma yaparsa geçerlidir.",
+            "es": "Solo una empresa autorizada según TRGS 519 puede desmontar acumuladores con amianto. El precio vale solo si el trabajo lo hace una empresa así."},
+        "Behoben wird der Mangel an der Erdung. Andere Mängel aus dem Befund werden gesondert angeboten.": {
+            "en": "The earthing defect is fixed. Other defects from the report are quoted separately.",
+            "tr": "Topraklama kusuru giderilir. Rapordaki diğer kusurlar ayrıca teklif edilir.",
+            "es": "Se corrige el defecto de la toma de tierra. Otros defectos del informe se ofertan aparte."},
+        "Bei Anlagen über 30 kWp hängt die Prüfzeit von der Zahl der Stränge ab; der Preis wird nach dem Anlagenplan bestätigt.": {
+            "en": "For systems over 30 kWp the testing time depends on the number of strings; the price is confirmed from the system plan.",
+            "tr": "30 kWp üzeri sistemlerde kontrol süresi dizi sayısına bağlıdır; fiyat sistem planına göre onaylanır.",
+            "es": "En instalaciones de más de 30 kWp el tiempo depende del número de cadenas; el precio se confirma con el plano."},
+        "Bitte vor dem Tausch klären, ob der Hersteller Gerät oder Einbau auf Garantie übernimmt.": {
+            "en": "Please clarify before the replacement whether the manufacturer covers the device or the fitting under warranty.",
+            "tr": "Değişimden önce üreticinin cihazı veya montajı garanti kapsamında üstlenip üstlenmediğini lütfen netleştirin.",
+            "es": "Aclare antes del cambio si el fabricante cubre el equipo o el montaje en garantía."},
+        "Das Angebot setzt eine tragfähige Decke oder Wand voraus.": {
+            "en": "The quote assumes a ceiling or wall that can carry the load.",
+            "tr": "Teklif, yükü taşıyabilen bir tavan veya duvar varsayar.",
+            "es": "La oferta supone un techo o pared capaz de soportar la carga."},
+        "Das Steuergerät selbst ist nicht enthalten; welches nötig ist, gibt der Netzbetreiber vor.": {
+            "en": "The control device itself is not included; the grid operator specifies which one is needed.",
+            "tr": "Kumanda cihazının kendisi dahil değildir; hangisinin gerektiğini şebeke işletmecisi belirler.",
+            "es": "El equipo de control en sí no está incluido; la distribuidora indica cuál hace falta."},
+        "Der Anschluss darf nur durch einen eingetragenen Elektrofachbetrieb erfolgen.": {
+            "en": "Only a registered electrical firm may make the connection.",
+            "tr": "Bağlantıyı yalnızca kayıtlı bir elektrik firması yapabilir.",
+            "es": "Solo una empresa eléctrica registrada puede hacer la conexión."},
+        "Der Anschluss über Stecker und Steckdose ist in Österreich umstritten: Nach Ansicht der Bundesinnung für Elektrotechnik dürfen Erzeugungsanlagen nicht so mit dem Endstromkreis verbunden werden (Informationsblatt des Landes Tirol, März 2024). Ein Festanschluss mit eigenem Stromkreis vermeidet das; bitte mit dem Netzbetreiber abstimmen.": {
+            "en": "Connecting by plug and socket is disputed in Austria: in the view of the federal guild of electrical trades, generating units must not be connected to the final circuit that way (information sheet of the province of Tyrol, March 2024). A fixed connection with its own circuit avoids this; please agree it with the grid operator.",
+            "tr": "Fiş ve prizle bağlantı Avusturya'da tartışmalıdır: Elektroteknik federal loncasına göre üretim tesisleri son devreye bu şekilde bağlanamaz (Tirol Eyaleti bilgi notu, Mart 2024). Kendi devresiyle sabit bağlantı bunu önler; lütfen şebeke işletmecisiyle görüşün.",
+            "es": "La conexión con clavija y enchufe es discutida en Austria: según el gremio federal de electrotecnia, los equipos generadores no deben conectarse así al circuito final (hoja informativa del Tirol, marzo de 2024). Una conexión fija con circuito propio lo evita; acuérdelo con la distribuidora."},
+        "Der Gerätepreis für Anlagen über 10 kWp ist eine Schätzung und wird mit dem gewählten Gerät bestätigt.": {
+            "en": "The device price for systems over 10 kWp is an estimate and is confirmed with the chosen device.",
+            "tr": "10 kWp üzeri sistemler için cihaz fiyatı tahmindir ve seçilen cihazla onaylanır.",
+            "es": "El precio del equipo para más de 10 kWp es una estimación y se confirma con el equipo elegido."},
+        "Der Graben wird bauseits ausgehoben und verfüllt: üblich sind etwa 80 cm Tiefe im Garten und 60 cm unter befestigten Flächen.": {
+            "en": "The customer digs and backfills the trench: about 80 cm deep in the garden and 60 cm under paved areas is usual.",
+            "tr": "Hendeği müşteri kazar ve doldurur: bahçede yaklaşık 80 cm, kaplamalı alanların altında 60 cm derinlik olağandır.",
+            "es": "El cliente abre y rellena la zanja: lo habitual son unos 80 cm de profundidad en el jardín y 60 cm bajo superficies pavimentadas."},
+        "Der Notbetrieb braucht eine eigene Erdung. Fehlt sie, wird sie gesondert angeboten.": {
+            "en": "Backup operation needs its own earthing. If it is missing, it is quoted separately.",
+            "tr": "Acil çalışma kendi topraklamasını gerektirir. Yoksa ayrıca teklif edilir.",
+            "es": "El modo de emergencia necesita su propia toma de tierra. Si falta, se oferta aparte."},
+        "Der Preis gilt nur für asbestfreie Geräte. Ob ein Gerät belastet ist, zeigt das Typenschild oder eine Prüfung vorab; belastete Geräte baut nur ein dafür zugelassener Fachbetrieb aus.": {
+            "en": "The price applies only to asbestos-free devices. The rating plate or a prior check shows whether a device is affected; only an approved specialist firm removes affected devices.",
+            "tr": "Fiyat yalnızca asbestsiz cihazlar için geçerlidir. Cihazın asbestli olup olmadığını tip etiketi veya ön kontrol gösterir; asbestli cihazları yalnızca yetkili firma söker.",
+            "es": "El precio vale solo para aparatos sin amianto. La placa o una comprobación previa muestra si un aparato está afectado; los afectados los desmonta solo una empresa autorizada."},
+        "Der Umschalter trennt das Haus sicher vom Netz. Der Einbau ist mit dem Netzbetreiber abzustimmen.": {
+            "en": "The changeover switch safely separates the house from the grid. Its installation must be agreed with the grid operator.",
+            "tr": "Değiştirme şalteri evi şebekeden güvenle ayırır. Montajı şebeke işletmecisiyle kararlaştırılmalıdır.",
+            "es": "El conmutador separa la casa de la red de forma segura. La instalación debe acordarse con la distribuidora."},
+        "Der neue Wechselrichter muss zu Modulen, Strängen und Speicher passen. Das wird anhand der Unterlagen der Anlage geprüft.": {
+            "en": "The new inverter must match the modules, strings and battery. This is checked against the system documents.",
+            "tr": "Yeni invertör modüllere, dizilere ve depolamaya uymalıdır. Bu, sistem belgelerine göre kontrol edilir.",
+            "es": "El nuevo inversor debe ser compatible con módulos, cadenas y batería. Se comprueba con la documentación de la instalación."},
+        "Die Stundenzahl ist eine Schätzung nach dem Befund. Ob danach alle Mängel behoben sind, bestätigt eine neue Prüfung; sie wird gesondert angeboten.": {
+            "en": "The number of hours is an estimate based on the report. A new inspection confirms whether all defects are fixed; it is quoted separately.",
+            "tr": "Saat sayısı rapora göre bir tahmindir. Tüm kusurların giderildiğini yeni bir kontrol onaylar; bu ayrıca teklif edilir.",
+            "es": "El número de horas es una estimación según el informe. Una nueva inspección confirma si todo está corregido; se oferta aparte."},
+        "Eine Schuko-Steckdose ist nur bis 960 Wp Modulleistung zulässig. Darüber, bis höchstens 2.000 Wp und 800 VA Wechselrichterleistung, ist eine Einspeisesteckdose (Wieland) vorgeschrieben (Verbraucherzentrale Niedersachsen, Stand 24.08.2026).": {
+            "en": "A Schuko socket is allowed only up to 960 Wp of module power. Above that, up to at most 2,000 Wp and 800 VA inverter power, a feed-in socket (Wieland) is required (consumer advice centre of Lower Saxony, as of 24.08.2026).",
+            "tr": "Schuko priz yalnızca 960 Wp modül gücüne kadar uygundur. Bunun üzerinde, en fazla 2.000 Wp ve 800 VA invertör gücüne kadar besleme prizi (Wieland) zorunludur (Aşağı Saksonya tüketici merkezi, 24.08.2026 itibarıyla).",
+            "es": "Un enchufe Schuko solo se permite hasta 960 Wp de módulos. Por encima, hasta 2.000 Wp y 800 VA de inversor como máximo, es obligatoria una toma de inyección (Wieland) (centro de consumidores de Baja Sajonia, a 24.08.2026)."},
+        "Eine Wallbox mit mehr als 4,2 kW muss vom Netzbetreiber dimmbar sein (§ 14a EnWG, für Anlagen ab 1. Januar 2024). Für die nötige Mess- und Steuertechnik sorgt der Betreiber; dafür gibt es ein reduziertes Netzentgelt (Bundesnetzagentur).": {
+            "en": "The grid operator must be able to dim a wallbox of more than 4.2 kW (§ 14a EnWG, for systems from 1 January 2024). The owner provides the metering and control equipment; in return there is a reduced grid fee (Bundesnetzagentur).",
+            "tr": "4,2 kW'tan güçlü bir wallbox şebeke işletmecisi tarafından kısılabilir olmalıdır (§ 14a EnWG, 1 Ocak 2024'ten itibaren). Gerekli ölçüm ve kumanda donanımını işletmeci (kullanıcı) sağlar; karşılığında indirimli şebeke ücreti vardır (Bundesnetzagentur).",
+            "es": "La distribuidora debe poder limitar un wallbox de más de 4,2 kW (§ 14a EnWG, instalaciones desde el 1 de enero de 2024). El titular aporta la medición y el control; a cambio hay una tarifa de red reducida (Bundesnetzagentur)."},
+        "Eine neue Steuerleitung ist erforderlich; sie ist als eigene Position im Preis enthalten.": {
+            "en": "A new control cable is needed; it is included in the price as its own item.",
+            "tr": "Yeni bir kumanda kablosu gereklidir; fiyata ayrı kalem olarak dahildir.",
+            "es": "Hace falta un nuevo cable de control; está incluido en el precio como partida propia."},
+        "Entgelte des Netzbetreibers und der Stromverbrauch sind nicht enthalten.": {
+            "en": "Grid operator fees and the electricity used are not included.",
+            "tr": "Şebeke işletmecisi ücretleri ve elektrik tüketimi dahil değildir.",
+            "es": "Las tasas de la distribuidora y el consumo eléctrico no están incluidos."},
+        "Für die Installation einer PV-Anlage bis 30 kWp an einem Wohngebäude kann der Steuersatz 0 % gelten (§ 12 Abs. 3 UStG). Ob das auch für diesen Teilauftrag gilt, prüft der Betrieb vor der Rechnung.": {
+            "en": "The 0 % VAT rate can apply to installing a PV system up to 30 kWp on a residential building (§ 12 Abs. 3 UStG). The firm checks before invoicing whether it also applies to this partial job.",
+            "tr": "Konut binasına 30 kWp'ye kadar PV kurulumunda %0 KDV geçerli olabilir (§ 12 Abs. 3 UStG). Bu kısmi iş için de geçerli olup olmadığını firma fatura öncesi kontrol eder.",
+            "es": "Para instalar una FV de hasta 30 kWp en un edificio de viviendas puede aplicarse el IVA del 0 % (§ 12 Abs. 3 UStG). La empresa comprueba antes de facturar si vale también para este trabajo parcial."},
+        "Für eine Wallbox mit 22 kW bitte vor der Bestellung die Zustimmung des Netzbetreibers einholen. Wird die Wallbox mitgeliefert, gilt der angegebene Gerätepreis für 11 kW; für 22 kW ist er zu bestätigen.": {
+            "en": "For a 22 kW wallbox, please get the grid operator's approval before ordering. If we supply the wallbox, the stated device price is for 11 kW; for 22 kW it must be confirmed.",
+            "tr": "22 kW'lık wallbox için sipariş öncesi lütfen şebeke işletmecisinin onayını alın. Wallbox'ı biz sağlarsak belirtilen cihaz fiyatı 11 kW içindir; 22 kW için onaylanmalıdır.",
+            "es": "Para un wallbox de 22 kW, obtenga antes del pedido el permiso de la distribuidora. Si lo suministramos, el precio indicado del equipo es para 11 kW; para 22 kW hay que confirmarlo."},
+        "Für neu errichtete Ladepunkte gelten ab 1. Januar 2027 die Vorgaben der Verordnung (EU) 2025/656 (EN ISO 15118-20). Ob die gewählte Wallbox sie erfüllt, bitte vom Hersteller bestätigen lassen.": {
+            "en": "Newly installed charging points are subject to Regulation (EU) 2025/656 (EN ISO 15118-20) from 1 January 2027. Please have the manufacturer confirm that the chosen wallbox complies.",
+            "tr": "Yeni kurulan şarj noktaları için 1 Ocak 2027'den itibaren (AB) 2025/656 sayılı Tüzük (EN ISO 15118-20) geçerlidir. Seçilen wallbox'ın uygunluğunu lütfen üreticiye onaylatın.",
+            "es": "Los puntos de recarga nuevos están sujetos desde el 1 de enero de 2027 al Reglamento (UE) 2025/656 (EN ISO 15118-20). Pida al fabricante que confirme que el wallbox elegido lo cumple."},
+        "Für neu errichtete Ladepunkte gelten ab 1. Jänner 2027 die Vorgaben der Verordnung (EU) 2025/656 (EN ISO 15118-20). Ob die gewählte Wallbox sie erfüllt, bitte vom Hersteller bestätigen lassen.": {
+            "en": "Newly installed charging points are subject to Regulation (EU) 2025/656 (EN ISO 15118-20) from 1 January 2027. Please have the manufacturer confirm that the chosen wallbox complies.",
+            "tr": "Yeni kurulan şarj noktaları için 1 Ocak 2027'den itibaren (AB) 2025/656 sayılı Tüzük (EN ISO 15118-20) geçerlidir. Seçilen wallbox'ın uygunluğunu lütfen üreticiye onaylatın.",
+            "es": "Los puntos de recarga nuevos están sujetos desde el 1 de enero de 2027 al Reglamento (UE) 2025/656 (EN ISO 15118-20). Pida al fabricante que confirme que el wallbox elegido lo cumple."},
+        "Grabarbeiten für das Erdkabel sind nicht enthalten.": {
+            "en": "Digging the trench for the underground cable is not included.",
+            "tr": "Yeraltı kablosu için kazı işleri dahil değildir.",
+            "es": "La excavación para el cable enterrado no está incluida."},
+        "Hängen mehrere Wohnungen am selben Schacht, sind Brandschutz und Zustimmung der Hausverwaltung vorab zu klären.": {
+            "en": "If several flats share the same shaft, fire protection and the property manager's consent must be clarified beforehand.",
+            "tr": "Birden fazla daire aynı bacaya bağlıysa yangın koruması ve bina yönetiminin onayı önceden netleştirilmelidir.",
+            "es": "Si varias viviendas comparten el conducto, hay que aclarar antes la protección contra incendios y el permiso del administrador."},
+        "Im Verteiler ist kein Platz frei. Ein kleiner Unterverteiler ist als eigene Position im Preis enthalten.": {
+            "en": "There is no free space in the board. A small sub-board is included in the price as its own item.",
+            "tr": "Panoda boş yer yok. Küçük bir alt pano fiyata ayrı kalem olarak dahildir.",
+            "es": "No hay espacio libre en el cuadro. Un pequeño subcuadro está incluido en el precio como partida propia."},
+        "In Arbeitsstätten ist die Elektroanlage nach ESV 2012 § 9 längstens alle 5 Jahre zu prüfen, bei geringer Belastung (z. B. Büro oder Handel) alle 10 Jahre, auf Baustellen jährlich.": {
+            "en": "In workplaces the electrical installation must be tested at least every 5 years under ESV 2012 § 9, every 10 years where stress is low (e.g. office or retail) and yearly on building sites.",
+            "tr": "İşyerlerinde elektrik tesisatı ESV 2012 § 9'a göre en geç 5 yılda bir, düşük yükte (ör. ofis veya ticaret) 10 yılda bir, şantiyelerde her yıl kontrol edilmelidir.",
+            "es": "En lugares de trabajo la instalación debe revisarse según ESV 2012 § 9 como máximo cada 5 años, cada 10 con poca carga (p. ej. oficina o comercio) y cada año en obras."},
+        "In Fels lässt sich ein Tiefenerder oft nicht einschlagen. Der Preis wird nach der Besichtigung bestätigt.": {
+            "en": "An earth rod often cannot be driven into rock. The price is confirmed after the site visit.",
+            "tr": "Kayaya topraklama çubuğu çoğu zaman çakılamaz. Fiyat keşiften sonra onaylanır.",
+            "es": "En roca a menudo no se puede clavar una pica. El precio se confirma tras la visita."},
+        "Maler-, Putz- und Trockenbauarbeiten sind nicht enthalten.": {
+            "en": "Painting, plastering and drywall work are not included.",
+            "tr": "Boya, sıva ve alçıpan işleri dahil değildir.",
+            "es": "Los trabajos de pintura, enlucido y pladur no están incluidos."},
+        "Material wird nach tatsächlichem Verbrauch zusätzlich abgerechnet.": {
+            "en": "Material is charged in addition, by actual use.",
+            "tr": "Malzeme gerçek kullanıma göre ayrıca faturalanır.",
+            "es": "El material se factura aparte según el consumo real."},
+        "Module, Unterkonstruktion, Gleichstromleitungen und Wechselrichter (Gerät) sind nicht enthalten.": {
+            "en": "Modules, mounting structure, DC cables and the inverter (device) are not included.",
+            "tr": "Modüller, taşıyıcı konstrüksiyon, doğru akım kabloları ve invertör (cihaz) dahil değildir.",
+            "es": "Módulos, estructura, cables de continua e inversor (equipo) no están incluidos."},
+        "Neue und wesentlich geänderte Erzeugungsanlagen ab 3,68 kW müssen seit 1. Juni 2026 mit einer Steuereinrichtung ausgestattet sein; die Kosten trägt der Betreiber (ElWG § 76).": {
+            "en": "Since 1 June 2026, new and substantially changed generating systems from 3.68 kW must have a control device; the owner bears the cost (ElWG § 76).",
+            "tr": "1 Haziran 2026'dan beri 3,68 kW ve üzeri yeni ve esaslı değiştirilen üretim tesislerinde kumanda donanımı zorunludur; maliyeti işletmeci karşılar (ElWG § 76).",
+            "es": "Desde el 1 de junio de 2026 las instalaciones nuevas o modificadas de forma sustancial a partir de 3,68 kW deben tener un equipo de control; el coste lo asume el titular (ElWG § 76)."},
+        "Notleuchten bleiben unverändert und werden gesondert geprüft.": {
+            "en": "Emergency lights stay unchanged and are tested separately.",
+            "tr": "Acil armatürler değişmeden kalır ve ayrıca kontrol edilir.",
+            "es": "Las luces de emergencia no se modifican y se revisan aparte."},
+        "Ohne vorhandenen Anschluss ist eine neue Zuleitung erforderlich; sie ist als eigene Position im Preis enthalten.": {
+            "en": "Without an existing connection a new supply cable is needed; it is included in the price as its own item.",
+            "tr": "Mevcut bağlantı yoksa yeni bir besleme hattı gerekir; fiyata ayrı kalem olarak dahildir.",
+            "es": "Sin conexión existente hace falta una nueva alimentación; está incluida en el precio como partida propia."},
+        "Ortsveränderliche Geräte der Schutzklasse I sind in Arbeitsstätten nach ESV 2012 § 9 längstens alle 5 Jahre zu prüfen, bei geringer Belastung (z. B. Büro) alle 10 Jahre, auf Baustellen jährlich.": {
+            "en": "Portable class I appliances in workplaces must be tested at least every 5 years under ESV 2012 § 9, every 10 years where stress is low (e.g. office) and yearly on building sites.",
+            "tr": "İşyerlerindeki taşınabilir sınıf I cihazlar ESV 2012 § 9'a göre en geç 5 yılda bir, düşük yükte (ör. ofis) 10 yılda bir, şantiyelerde her yıl kontrol edilmelidir.",
+            "es": "Los aparatos portátiles de clase I en lugares de trabajo deben revisarse según ESV 2012 § 9 como máximo cada 5 años, cada 10 con poca carga (p. ej. oficina) y cada año en obras."},
+        "Ortsveränderliche Geräte sind in Betrieben nach DGUV Vorschrift 3 alle 6 Monate zu prüfen, auf Baustellen alle 3 Monate; bei geringer Fehlerquote sind längere Abstände möglich.": {
+            "en": "Portable appliances in businesses must be tested every 6 months under DGUV Vorschrift 3, every 3 months on building sites; longer intervals are possible with a low fault rate.",
+            "tr": "İşletmelerdeki taşınabilir cihazlar DGUV Vorschrift 3'e göre 6 ayda bir, şantiyelerde 3 ayda bir kontrol edilir; hata oranı düşükse daha uzun aralık mümkündür.",
+            "es": "Los aparatos portátiles en empresas deben revisarse según DGUV Vorschrift 3 cada 6 meses, en obras cada 3; con pocos fallos se permiten intervalos más largos."},
+        "Prüfintervalle richten sich nach der Nutzung und den Vorschriften des Landes.": {
+            "en": "Inspection intervals depend on the use and the rules of the country.",
+            "tr": "Kontrol aralıkları kullanıma ve ülkenin kurallarına bağlıdır.",
+            "es": "Los intervalos de revisión dependen del uso y de las normas del país."},
+        "Prüfintervalle richten sich nach der Nutzung: in Betrieben nach DGUV Vorschrift 3 für ortsfeste Anlagen alle 4 Jahre.": {
+            "en": "Inspection intervals depend on the use: in businesses, every 4 years for fixed installations under DGUV Vorschrift 3.",
+            "tr": "Kontrol aralıkları kullanıma bağlıdır: işletmelerde sabit tesisler için DGUV Vorschrift 3'e göre 4 yılda bir.",
+            "es": "Los intervalos dependen del uso: en empresas, cada 4 años para instalaciones fijas según DGUV Vorschrift 3."},
+        "Rekorder, PoE-Switch und Speicher sind nicht enthalten.": {
+            "en": "Recorder, PoE switch and storage are not included.",
+            "tr": "Kayıt cihazı, PoE switch ve depolama dahil değildir.",
+            "es": "Grabador, switch PoE y almacenamiento no están incluidos."},
+        "Sicherheitsbeleuchtung in Arbeitsstätten ist jährlich zu prüfen, längstens alle 15 Monate (WKO, Stand 01.01.2026). Die monatliche Funktionsprüfung macht der Betreiber.": {
+            "en": "Safety lighting in workplaces must be tested yearly, at most every 15 months (WKO, as of 01.01.2026). The operator does the monthly function check.",
+            "tr": "İşyerlerinde güvenlik aydınlatması yılda bir, en geç 15 ayda bir kontrol edilmelidir (WKO, 01.01.2026 itibarıyla). Aylık çalışma kontrolünü işletmeci yapar.",
+            "es": "El alumbrado de seguridad en lugares de trabajo debe revisarse cada año, como máximo cada 15 meses (WKO, a 01.01.2026). La prueba mensual la hace el titular."},
+        "Steht der Verteiler länger, wird die Miete je weiterem Monat verrechnet.": {
+            "en": "If the board stays longer, the rent is charged for each further month.",
+            "tr": "Pano daha uzun kalırsa kira her ek ay için hesaplanır.",
+            "es": "Si el cuadro permanece más tiempo, se cobra el alquiler por cada mes adicional."},
+        "Vorhandenes Pflaster wird wieder verlegt. Neue Steine sind nicht enthalten.": {
+            "en": "Existing paving is relaid. New stones are not included.",
+            "tr": "Mevcut parke taşı yeniden döşenir. Yeni taşlar dahil değildir.",
+            "es": "Se recoloca el adoquín existente. Las piezas nuevas no están incluidas."},
+        "Welcher Anschluss zulässig ist, bitte vorab nach den Vorgaben des Landes klären.": {
+            "en": "Please clarify beforehand which connection the country's rules allow.",
+            "tr": "Hangi bağlantının uygun olduğunu lütfen önceden ülkenin kurallarına göre netleştirin.",
+            "es": "Aclare antes qué conexión permiten las normas del país."},
+        "Wie viele Erder nötig sind, hängt vom Boden und von der Netzform ab und zeigt sich erst bei der Messung. Reicht der Wert nicht aus, wird ein weiterer Erder gesondert angeboten.": {
+            "en": "How many rods are needed depends on the soil and the type of supply system and only shows in the measurement. If the value is not good enough, another rod is quoted separately.",
+            "tr": "Kaç çubuk gerektiği toprağa ve şebeke tipine bağlıdır ve ancak ölçümde görülür. Değer yetmezse ek çubuk ayrıca teklif edilir.",
+            "es": "Cuántas picas hacen falta depende del suelo y del tipo de red y solo se ve al medir. Si el valor no basta, otra pica se oferta aparte."},
+        "Wie weit das WLAN reicht, hängt von Wänden und Decken ab. Nach der Messung kann ein weiterer Access-Point nötig sein.": {
+            "en": "How far the Wi-Fi reaches depends on walls and ceilings. After measuring, another access point may be needed.",
+            "tr": "Wi-Fi'nin menzili duvarlara ve tavanlara bağlıdır. Ölçümden sonra ek erişim noktası gerekebilir.",
+            "es": "El alcance del wifi depende de paredes y techos. Tras medir puede hacer falta otro punto de acceso."},
+        "Wird ein Zählerplatz oder Verteiler neu errichtet, erneuert oder erweitert, ist Überspannungsschutz einzubauen (DIN VDE 0100-443). Er ist hier abgewählt und nicht enthalten.": {
+            "en": "If a meter panel or distribution board is newly built, renewed or extended, surge protection must be fitted (DIN VDE 0100-443). It is deselected here and not included.",
+            "tr": "Sayaç yeri veya pano yeni kurulur, yenilenir veya genişletilirse aşırı gerilim koruması takılmalıdır (DIN VDE 0100-443). Burada seçilmemiştir ve dahil değildir.",
+            "es": "Si se instala, renueva o amplía un puesto de contador o cuadro, hay que montar protección contra sobretensiones (DIN VDE 0100-443). Aquí está desmarcada y no está incluida."},
+        "Wärmepumpe, Wallbox, Klimaanlage und Stromspeicher mit mehr als 4,2 kW, die seit 1. Januar 2024 in Betrieb gehen, müssen vom Netzbetreiber dimmbar sein (§ 14a EnWG, Bundesnetzagentur). Für die nötige Mess- und Steuertechnik sorgt der Betreiber; im Zählerschrank ist dafür Platz vorzusehen.": {
+            "en": "Heat pumps, wallboxes, air conditioning and batteries of more than 4.2 kW put into service since 1 January 2024 must be dimmable by the grid operator (§ 14a EnWG, Bundesnetzagentur). The owner provides the metering and control equipment; space for it must be kept in the meter cabinet.",
+            "tr": "1 Ocak 2024'ten beri devreye alınan 4,2 kW üzeri ısı pompası, wallbox, klima ve depolama şebeke işletmecisi tarafından kısılabilir olmalıdır (§ 14a EnWG, Bundesnetzagentur). Gerekli ölçüm ve kumanda donanımını kullanıcı sağlar; sayaç dolabında bunun için yer ayrılmalıdır.",
+            "es": "Las bombas de calor, wallbox, climatización y baterías de más de 4,2 kW puestas en servicio desde el 1 de enero de 2024 deben poder ser limitadas por la distribuidora (§ 14a EnWG, Bundesnetzagentur). El titular aporta la medición y el control; hay que prever espacio en el armario del contador."},
+        "Über 12 kVA Summen-Bemessungsleistung ist die vorherige Zustimmung des Netzbetreibers nötig (§ 19 Abs. 2 NAV); eine 22-kW-Wallbox daher vor der Bestellung beantragen. Wird die Wallbox mitgeliefert, gilt der angegebene Gerätepreis für 11 kW; für 22 kW ist er zu bestätigen.": {
+            "en": "Above 12 kVA total rated power the grid operator's prior approval is needed (§ 19 Abs. 2 NAV); so apply for a 22 kW wallbox before ordering. If we supply the wallbox, the stated device price is for 11 kW; for 22 kW it must be confirmed.",
+            "tr": "Toplam anma gücü 12 kVA'nın üzerindeyse şebeke işletmecisinin ön onayı gerekir (§ 19 Abs. 2 NAV); 22 kW'lık wallbox için siparişten önce başvurun. Wallbox'ı biz sağlarsak belirtilen cihaz fiyatı 11 kW içindir; 22 kW için onaylanmalıdır.",
+            "es": "Por encima de 12 kVA de potencia total hace falta el permiso previo de la distribuidora (§ 19 Abs. 2 NAV); solicite el wallbox de 22 kW antes del pedido. Si lo suministramos, el precio indicado del equipo es para 11 kW; para 22 kW hay que confirmarlo."},
+    },
+    "ESTIMATE_STRINGS": {
+        "Der Graben samt Erdkabel bis zum Stellplatz.": {
+            "en": "The trench with underground cable to the parking space.",
+            "tr": "Park yerine kadar hendek ve yeraltı kablosu.",
+            "es": "La zanja con cable enterrado hasta la plaza de aparcamiento."},
+        "Die Anlage später regelmäßig prüfen lassen.": {
+            "en": "Have the system tested regularly later.",
+            "tr": "Sistemi sonra düzenli kontrol ettirin.",
+            "es": "Revisar después la instalación de forma periódica."},
+        "Ein Erdkabel zum Gartenhaus im selben Zug verlegen.": {
+            "en": "Lay an underground cable to the shed at the same time.",
+            "tr": "Bahçe kulübesine yeraltı kablosunu aynı anda döşetin.",
+            "es": "Tender a la vez un cable enterrado a la caseta."},
+        "Fehlt die Erdung, einen Tiefenerder nachrüsten.": {
+            "en": "If earthing is missing, add an earth rod.",
+            "tr": "Topraklama yoksa topraklama çubuğu ekletin.",
+            "es": "Si falta la toma de tierra, añadir una pica."},
+        "Gefundene Mängel nach Stunden beheben lassen.": {
+            "en": "Have the defects found fixed by the hour.",
+            "tr": "Bulunan kusurları saatlik olarak gidertin.",
+            "es": "Corregir por horas los defectos encontrados."},
+        "Gleich Leuchten am Weg mit anschließen.": {
+            "en": "Connect lights along the path at the same time.",
+            "tr": "Yol boyunca armatürleri de aynı anda bağlatın.",
+            "es": "Conectar a la vez luces en el camino."},
+        "Notleuchten im Haus gleich mitprüfen.": {
+            "en": "Have the emergency lights in the building tested too.",
+            "tr": "Binadaki acil armatürleri de kontrol ettirin.",
+            "es": "Revisar a la vez las luces de emergencia del edificio."},
+        "Strom auch bei einem Netzausfall.": {
+            "en": "Power even during an outage.",
+            "tr": "Şebeke kesintisinde bile elektrik.",
+            "es": "Electricidad incluso con un corte de red."},
+    },
+}
+for _name, _rows in _AUDIT_ELEKTRIK.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Elektrik audit row duplicates an existing row"
+    _table.update(_rows)
+# ── end Elektrik audit ──
 
 
 # Every table in this module, in the order a lookup should try them. Split by

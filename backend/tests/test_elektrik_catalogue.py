@@ -34,7 +34,11 @@ def _defaults(job_key):
 
 UNBANDED = {("elektrik.zaehlerschrank", "AT"),
             *((k, "AT") for k in ("elektrik.blitzschutz_pruefung", "elektrik.sat_anlage",
-                                  "elektrik.neubau_haus", "elektrik.nachtspeicher_demontage")),
+                                  "elektrik.nachtspeicher_demontage")),
+            # Elektrik audit: new jobs no page prices in that country; they say
+            # so themselves (offer_without_band) and are offered without a range.
+            *((j["key"], c) for j in E.catalogue()["jobs"] if j["trade"] == "elektrik"
+              for c in j.get("offer_without_band") or []),
             *((k, c) for k in ("elektrik.geraete_zuleitung", "elektrik.rauchmelder_wartung")
               for c in ("AT", "DE"))}
 
@@ -125,8 +129,9 @@ def test_aufputz_drops_the_chase_and_prices_the_kanal():
 def test_datendose_kanal_and_cable_length():
     up = E.estimate("elektrik.datendose", {"anzahl": 2})
     kanal = E.estimate("elektrik.datendose", {"anzahl": 2, "verlegung": "kanal"})
-    assert "Schlitz fräsen und schließen" in _lines(up)
-    assert "Schlitz fräsen und schließen" not in _lines(kanal)
+    # Elektrik audit: the chase is two lines at its own metres per Dose.
+    assert {"Schlitz fräsen", "Schlitz verschließen"} <= set(_lines(up))
+    assert not {"Schlitz fräsen", "Schlitz verschließen"} & set(_lines(kanal))
     assert "Kabelkanal bzw. Leerrohr" in _lines(kanal)
     short = E.estimate("elektrik.datendose", {"anzahl": 2, "laenge": 5})
     long_ = E.estimate("elektrik.datendose", {"anzahl": 2, "laenge": 40})
@@ -165,7 +170,7 @@ def test_gegensprechanlage_parties_scale_indoor_stations_only():
 def test_herd_without_a_box_adds_the_feed():
     base = E.estimate("elektrik.herdanschluss", {})
     new = E.estimate("elektrik.herdanschluss", {"vorhanden": False})
-    feed = "Zuleitung 5×2,5 mm² mit LS 3-polig vom Verteiler"
+    feed = "Zuleitung 5×2,5 mm² verlegen"
     assert feed not in _lines(base) and feed in _lines(new)
     assert new["lines_net"] > base["lines_net"] + 150
     assert "vorhanden" in new["answers_applied"]
@@ -193,8 +198,8 @@ def test_wallbox_length_board_and_device():
     assert "Verteiler erweitern (Unterverteiler)" in _lines(full)
     assert "Verteiler erweitern (Unterverteiler)" not in _lines(base)
     dev = E.estimate("elektrik.wallbox", {"liefern": True})
-    assert "Wallbox (Gerät) 11 kW liefern" in _lines(dev)
-    assert "Wallbox (Gerät) 11 kW liefern" not in _lines(base)
+    assert "Wallbox (Gerät) liefern" in _lines(dev)
+    assert "Wallbox (Gerät) liefern" not in _lines(base)
 
 
 def test_aussensteckdose_length_and_fi():
@@ -243,13 +248,20 @@ def test_every_question_moves_price_or_says_it_is_a_hinweis(job):
 
 
 DAIBAU_OPENED = {"https://www.daibau.at/baukostenrechner/alarmanlagen",
-                 "https://www.daibau.at/baukostenrechner/infrarotheizung"}
+                 "https://www.daibau.at/baukostenrechner/infrarotheizung",
+                 # Elektrik audit: opened on 1 January 2027.
+                 "https://www.daibau.at/baukostenrechner/elektroinstallationen",
+                 "https://www.daibau.at/baukostenrechner/beleuchtung"}
+# Jobs built without any price page: labour and material are estimates, the
+# confidence is "low" and no band is shown (audit_elektrik.py).
+NO_PAGE = {"elektrik.wlan"}
 
 
 def test_sources_are_opened_ones_and_confidence_is_earned():
     for key in ELEKTRIK:
         j = E.get_job(key)
-        assert j["sources"], key
+        assert j["sources"] or (key in NO_PAGE and j["confidence"] == "low"
+                                and not j.get("market_band_at")), key
         # Structured since Wave D (E17): the check reads the URL. Wave E P10:
         # two daibau calculators were opened by the package's verifier and
         # serve the figures cited (alarm systems, infrared heating); the

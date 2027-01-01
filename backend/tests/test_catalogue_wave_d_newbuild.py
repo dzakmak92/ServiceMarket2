@@ -293,7 +293,12 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     # P10: four more Elektrik jobs have a German price and no Austrian one
     # (elektrik_gold.py), and are offered in Germany only.
     de_only |= {"elektrik.blitzschutz_pruefung", "elektrik.sat_anlage",
-                "elektrik.neubau_haus", "elektrik.nachtspeicher_demontage"}
+                "elektrik.nachtspeicher_demontage"}
+    # Elektrik audit: the Neubau has an Austrian page now (werkflow.at), and
+    # the twelve new jobs are offered in both countries, without a market
+    # range where no page prices them.
+    assert {"elektrik.neubau_haus", "elektrik.regie", "elektrik.erdung", "elektrik.pv_anschluss",
+            "elektrik.wechselrichter"} <= at & de
     # P12: its jobs priced from German pages only (no Austrian figure).
     de_only |= {k for k in P12_JOBS if _p12_unpriced(k, "AT")
                 and not _p12_unpriced(k, "DE")} & de

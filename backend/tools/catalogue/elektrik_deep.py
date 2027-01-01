@@ -108,7 +108,7 @@ ELEKTRIK_DEEP = [
       messy=False, label_de="Prüfung ortsveränderlicher Geräte", unit="Stk",
       setup_hours=(0.4, 0.7), typical_size=(10, 60),
       market_band_at=(4, 12), market_band_de=(4, 12), confidence="medium",
-      note_keys=["befund_intervall", "pruefplakette"],
+      note_keys=["geraete_intervall", "pruefplakette"],
       guided_form=[Q("anzahl", "Anzahl Geräte", "number", unit="Stk", default=25,
                      affects="qty")],
       operations=[Op("pruefung", "Prüfung und Kennzeichnung", "Stk", (0.03, 0.06)),
@@ -140,7 +140,7 @@ ELEKTRIK_DEEP = [
       setup_hours=(0.4, 1.0), typical_size=(1, 6),
       market_band_at=(55, 160), market_band_de=(58, 170), band_basis="per_unit",
       confidence="medium",
-      note_keys=["untergrund_tragfaehig", "leuchte_bauseits"],
+      note_keys=["decke_tragfaehig", "leuchte_bauseits"],
       guided_form=[Q("art", "Art", "choice", affects="variant",
                      options=[("deckenleuchte", "Deckenleuchte"),
                               ("haengeleuchte", "Hängeleuchte")], default="deckenleuchte"),
@@ -159,7 +159,7 @@ ELEKTRIK_DEEP = [
                      default="innen", note_if={"aussen": "leuchte_aussen"}),
                    Q("lm_zuleitung", "Anschluss an der Stelle vorhanden?", "bool",
                      affects="variant", default=True,
-                     adds={False: ["zuleitung"]}),
+                     adds={False: ["zuleitung"]}, note_if={False: "e_befund"}),
                    Q("lm_entfernung", "Leitungslänge je Leuchte, wenn kein Anschluss da ist",
                      "number", unit="lfm", default=5, affects="variant"),
                    Q("lm_durchbruch", "Wanddurchführung nötig?", "bool", affects="variant",
@@ -286,14 +286,27 @@ ELEKTRIK_DEEP = [
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
       market_band_at=(90, 260), market_band_de=(95, 280), band_basis="total",
       confidence="medium",
-      note_keys=["e_befund", "anschluss_konzessioniert"],
-      guided_form=[Q("vorhanden", "Herdanschlussdose vorhanden?", "bool",
+      # The licensed-firm note hangs on the `geraet` answers (extra_forms.py).
+      note_keys=["e_befund"],
+      guided_form=[Q("vorhanden", "Anschluss vorhanden?", "bool",
                      affects="variant", default=True,
-                     note_if={False: "neue_zuleitung_enthalten"})],
+                     note_if={False: "neue_zuleitung_enthalten"}),
+                   Q("ha_laenge", "Leitungslänge vom Verteiler, wenn neu", "number",
+                     unit="lfm", default=8, affects="variant")],
       operations=[Op("anschluss", "Anschließen und prüfen", "Stk", (0.6, 1.2),
                      material_per_unit=(12, 35)),
-                  Op("zuleitung", "Zuleitung 5×2,5 mm² mit LS 3-polig vom Verteiler", "Stk",
-                     (1.5, 3.0), material_per_unit=(60, 150), optional=True)]),
+                  # Elektrik audit: the flat 1.5-3 h and 60-150 EUR did not
+                  # know the distance. Now `verteiler_klein.montage`'s time
+                  # for the breaker (3-pole, 20-45 EUR est.) and, per lfm,
+                  # `leitung_verlegen`'s chase, run and closing (0.145-0.265
+                  # h, 1.2-2.5 EUR) with a 5x2.5 cable: 3.30 EUR/m gross at
+                  # elektrikshop.de = 2.77 net, to 4.50 (est.). At 8 m the two
+                  # lines are 1.5-2.6 h and 52-101 EUR.
+                  Op("absicherung", "Absicherung (LS 3-polig) im Verteiler", "Stk",
+                     (0.3, 0.5), material_per_unit=(20, 45), optional=True),
+                  Op("zuleitung", "Zuleitung 5×2,5 mm² verlegen", "lfm", (0.145, 0.265),
+                     material_per_unit=(4.0, 7.0), debris_kg_per_unit=(3, 8),
+                     qty_from="each:ha_laenge", optional=True)]),
 
     # calc-10 / elek-08. The cable length per socket priced nothing and the
     # Kanal answers kept the chase. Review: Leitung 0.04-0.08 h/lfm
@@ -311,16 +324,29 @@ ELEKTRIK_DEEP = [
                      affects="qty"),
                    Q("laenge", "Durchschnittliche Leitungslänge", "number", unit="lfm",
                      default=12, affects="variant",
-                     help_de="Je Dose, vom Verteiler oder Patchfeld bis zur Dose.")],
-      operations=[Op("schlitz", "Schlitz fräsen und schließen", "lfm", (0.02, 0.04),
-                     qty_from="each:laenge"),
+                     help_de="Je Dose, vom Verteiler oder Patchfeld bis zur Dose."),
+                   # Elektrik audit: the chase is `leitung_verlegen`'s (was
+                   # 0.02-0.04 h per lfm for cutting and closing together,
+                   # a fifth of it, over the whole cable). Its metres are
+                   # asked: most of a data cable runs in ducts and cavities.
+                   Q("dd_schlitz", "Davon im neuen Schlitz, je Dose", "number", unit="lfm",
+                     default=3, affects="variant",
+                     help_de="Nur bei Unterputz. Der Rest der Leitung liegt in Rohren, Schächten "
+                             "oder Hohlräumen.")],
+      operations=[Op("schlitz", "Schlitz fräsen", "lfm", (0.06, 0.11),
+                     debris_kg_per_unit=(3, 8), qty_from="each:dd_schlitz"),
+                  Op("verschliessen", "Schlitz verschließen", "lfm", (0.05, 0.09),
+                     material_per_unit=(1.20, 2.50), qty_from="each:dd_schlitz"),
                   Op("leitung", "Datenleitung verlegen", "lfm", (0.02, 0.04),
                      material_per_unit=(1.2, 2.5), qty_from="each:laenge"),
                   Op("kanal", "Kabelkanal bzw. Leerrohr", "lfm", (0.0, 0.0), kind="material",
                      material_per_unit=(1.50, 4.00), qty_from="each:laenge", optional=True),
                   Op("dose", "Dose setzen und auflegen", "Stk", (0.30, 0.45),
                      material_per_unit=(15, 35)),
-                  Op("messung", "Messung und Protokoll", "Stk", (0.1, 0.2))]),
+                  Op("messung", "Messung und Protokoll", "Stk", (0.1, 0.2)),
+                  # Elektrik audit: one panel per job (est., no page prices it).
+                  Op("patchfeld", "Patchfeld setzen und beschriften", "Stk", (0.4, 0.8),
+                     material_per_unit=(30, 90), qty_from="once", optional=True)]),
 
     # ── Wallbox und E-Mobilität — the growth segment ──────────────────
     # elek-02. Length, FI and board space were dead. Review: base 1.5-2.5 h
@@ -336,7 +362,8 @@ ELEKTRIK_DEEP = [
       setup_hours=(0.6, 1.2), typical_size=(1, 1),
       market_band_at=(500, 1500), market_band_de=(550, 1600), band_basis="total",
       confidence="medium",
-      note_keys=["netzbetreiber_meldung", "foerderung", "lastmanagement"],
+      note_keys=["netzbetreiber_meldung", "wallbox_14a", "foerderung", "lastmanagement",
+                 "wallbox_iso"],
       guided_form=[
           Q("entfernung", "Entfernung Verteiler zur Wallbox", "number", unit="lfm",
             default=10, affects="variant",
@@ -344,7 +371,22 @@ ELEKTRIK_DEEP = [
           Q("verlegung", "Verlegeart", "choice", affects="variant",
             options=[("aufputz", "Aufputz / Kabelkanal"), ("unterputz", "Unterputz"),
                      ("erdverlegt", "Erdverlegt (Garage separat)")],
-            default="aufputz", note_if={"erdverlegt": "erdarbeiten_extra"}),
+            default="aufputz", note_if={"erdverlegt": "erdarbeiten_extra"},
+            # Elektrik audit: the route changes the feed, not the whole job
+            # (it used to lift the FI, the mounting and the paperwork too).
+            # Unterputz: `leitung_verlegen`'s chase and closing, 0.11-0.20 h
+            # and 1.2-2.5 EUR per lfm, on top of 0.12-0.20 h and 7-9 EUR.
+            # Erdverlegt: the trench is not in this job (note), so the time is
+            # bedding, tape and sealing (est.); material: clean-invoice.com
+            # (30.03.2026) NYY-J 5x6 8-15 and PE duct 2-4 EUR/m.
+            uplift={"unterputz": (0.90, 1.00), "erdverlegt": (0.10, 0.30)},
+            uplift_ops={"unterputz": ["zuleitung"], "erdverlegt": ["zuleitung"]},
+            material_uplift={"unterputz": (0.17, 0.28), "erdverlegt": (0.43, 1.11)},
+            material_uplift_ops={"unterputz": ["zuleitung"], "erdverlegt": ["zuleitung"]},
+            op_labels={"unterputz": {"zuleitung": "Zuleitung 5×6 mm² unter Putz verlegen, "
+                                                  "Schlitz fräsen und schließen"},
+                       "erdverlegt": {"zuleitung": "Erdkabel 5×6 mm² mit Schutzrohr im "
+                                                   "offenen Graben verlegen"}}),
           Q("verteiler_platz", "Platz im Verteiler frei?", "bool", affects="variant",
             default=True),
           # The FI is its own position now and an existing one removes it
@@ -384,7 +426,7 @@ ELEKTRIK_DEEP = [
                   Op("verteiler_erweitern", "Verteiler erweitern (Unterverteiler)", "Stk",
                      (1.5, 3.0), material_per_unit=(150, 400), optional=True),
                   Op("montage", "Wallbox montieren und anschließen", "Stk", (1.5, 2.5)),
-                  Op("geraet", "Wallbox (Gerät) 11 kW liefern", "Stk", (0.0, 0.0),
+                  Op("geraet", "Wallbox (Gerät) liefern", "Stk", (0.0, 0.0),
                      kind="material", material_per_unit=(450, 900), optional=True),
                   Op("inbetriebnahme", "Inbetriebnahme, Messung, Anmeldung", "Stk",
                      (0.8, 1.5)),
@@ -420,15 +462,25 @@ ELEKTRIK_DEEP = [
                    # of its own size. Structure only; the FI price fit is P05's.
                    Q("vk_arbeit", "Arbeit", "choice", affects="variant",
                      options=[("stromkreise", "Neue Stromkreise setzen"),
-                              ("nur_fi", "Nur FI-Schutzschalter nachrüsten")],
-                     default="stromkreise", drops={"nur_fi": ["montage"]}),
-                   Q("platz", "Platz im Verteiler?", "bool", affects="note",
-                     default=True, note_if={False: "verteiler_erweiterung"})],
+                              ("nur_fi", "Nur FI-Schutzschalter nachrüsten oder tauschen")],
+                     default="stromkreise",
+                     # Elektrik audit: "nur FI" has its own line, so an
+                     # existing FI (`fi`) no longer empties the job: the
+                     # answer then is an exchange.
+                     drops={"nur_fi": ["montage", "fi"]}, adds={"nur_fi": ["fi_tausch"]}),
+                   Q("platz", "Platz im Verteiler?", "bool", affects="variant",
+                     default=True, adds={False: ["verteiler_erweitern"]},
+                     note_if={False: "unterverteiler_enthalten"})],
       operations=[Op("fi", "FI-Schutzschalter nachrüsten", "Stk", (1.0, 1.5),
                      material_per_unit=(45, 110)),
                   Op("montage", "Leitungsschutzschalter setzen und verdrahten", "Stk",
                      (0.3, 0.5), material_per_unit=(8, 25), qty_from="each:stromkreise"),
+                  Op("fi_tausch", "FI-Schutzschalter nachrüsten oder tauschen", "Stk",
+                     (1.0, 1.5), material_per_unit=(45, 110), optional=True),
                   Op("pruefung", "Prüfung und Beschriftung", "Stk", (0.4, 0.7)),
+                  # As on `wallbox`.
+                  Op("verteiler_erweitern", "Verteiler erweitern (Unterverteiler)", "Stk",
+                     (1.5, 3.0), material_per_unit=(150, 400), optional=True),
                   # Wave E P10 (elektrik-18): unticked, as `verteiler.uess`
                   # (0.5 h); material 120-300, the top only raised against
                   # online retail prices (elektrik_gold.UEBERSPANNUNGSSCHUTZ).
@@ -446,13 +498,23 @@ ELEKTRIK_DEEP = [
       market_band_at=(85, 180), market_band_de=(90, 190), confidence="medium",
       # No `e_befund` ("Elektrobefund … nicht enthalten"): the job ends with
       # its own "Messung, Befund, Übergabe" position.
-      note_keys=["staub", "koordination_gewerke", "abschaltung"],
+      note_keys=["staub", "maler_putz_nicht_enthalten", "abschaltung"],
       guided_form=[
           Q("wohnflaeche", "Wohnfläche", "number", unit="m2", default=75, affects="qty"),
-          Q_BAUJAHR, Q_ALTANLAGE,
+          # Elektrik audit: no `altanlage` here. The whole installation is
+          # new, so the state of the old one neither adds 20-40 % nor leaves
+          # a "Sanierung nicht enthalten" on the quote.
+          Q_BAUJAHR,
           Q("ausstattung", "Ausstattungsgrad", "choice", affects="variant",
             options=[("basic", "Einfach"), ("standard", "Standard"),
-                     ("premium", "Gehoben / Smart Home")], default="standard"),
+                     ("premium", "Gehoben / Smart Home")], default="standard",
+            uplift={"basic": (-0.15, -0.08), "premium": (0.35, 0.70)},
+            # Elektrik audit: dearer devices and a bigger board, not dearer
+            # cable and plaster. The ranges (est.) keep the euros the
+            # share of all material came to.
+            material_uplift={"basic": (-0.33, -0.20), "premium": (1.00, 2.00)},
+            material_uplift_ops={"basic": ["geraete", "verteiler"],
+                                 "premium": ["geraete", "verteiler"]}),
           Q("rueckbau", "Altinstallation zurückbauen?", "bool", affects="variant",
             default=False),
           # Wave E P10 (elektrik-16): `leitung_verlegen/untergrund`'s ranges
@@ -528,37 +590,58 @@ ELEKTRIK_DEEP = [
     # Wave C report. hausjournal.net (2022): EFH 300-1,000.
     J(key="elektrik.gegensprechanlage", trade="elektrik", group=G, segment=S,
       messy=False, label_de="Gegensprech-/Videoanlage tauschen", unit="Stk",
-      setup_hours=(0.8, 1.5), typical_size=(1, 1),
+      # Elektrik audit: hours and materials were about twice what the cited
+      # pages price for one party: alboush-elektro.de Gegensprechanlage ab
+      # 339, Sprechanlage 399; hausjournal.net (09.11.2022) audio set 305 +
+      # Montage 180 = 485 (VAT not stated on either). Devices now 100-250
+      # outside and 40-120 inside (the 305 set lies in the two together).
+      setup_hours=(0.5, 0.9), typical_size=(1, 1),
       market_band_at=(450, 1400), market_band_de=(480, 1500), band_basis="total",
       # Wave E P10 (elektrik-21): the repair's band (elektroklar, see gs_umfang).
-      band_by_answer={"gs_umfang": {"reparatur": {"AT": (131, 216), "DE": None}}},
-      confidence="low", note_keys=["bestandsleitung_nutzbar"],
+      band_by_answer={"gs_umfang": {"reparatur": {"AT": (131, 216), "DE": None},
+                                    "klingel": {"AT": None, "DE": None}}},
+      confidence="low",
       guided_form=[Q("parteien", "Anzahl Parteien", "number", unit="Stk", default=1,
                      affects="variant",
                      help_de="Je Partei eine Innenstation; die Außenstation ist eine."),
-                   Q("leitung", "Bestandsleitung nutzbar?", "choice", affects="note",
+                   Q("leitung", "Bestandsleitung nutzbar?", "choice", affects="variant",
+                     # Elektrik audit: a line at its metres, not +35-70 %.
+                     adds={"nein": ["steuerleitung"]},
                      options=[("ja", "Ja"), ("nein", "Nein"), ("unbekannt", "Unbekannt")],
                      default="unbekannt", note_if={"nein": "neue_leitung_noetig",
                                                    "unbekannt": "bestandsleitung_nutzbar"}),
+                   Q("gs_laenge", "Länge der neuen Steuerleitung", "number", unit="lfm",
+                     default=10, affects="variant",
+                     help_de="Nur wenn die alte Leitung nicht nutzbar ist: von der Außenstation "
+                             "bis zu allen Innenstationen zusammen."),
                    # Wave E P10 (elektrik-21). elektroklar.at (2026, inkl.
                    # USt): "Klingel oder Gegensprechanlage reparieren 89 bis
                    # 189 €" plus the Anfahrt 69 once = 131-216 net, the band
                    # for the answer. The repair line is that range less the
                    # setup at the AT mid rate (stated, confidence low).
                    Q("gs_umfang", "Umfang", "choice", affects="variant",
-                     options=[("tausch", "Anlage tauschen"), ("reparatur", "Anlage reparieren")],
+                     options=[("tausch", "Anlage tauschen"), ("reparatur", "Anlage reparieren"),
+                              ("klingel", "Nur die einfache Klingel tauschen")],
                      default="tausch",
-                     drops={"reparatur": ["demontage", "aussenstation", "innenstation",
-                                          "inbetriebnahme"]},
-                     adds={"reparatur": ["reparatur"]})],
-      operations=[Op("demontage", "Altanlage demontieren", "Stk", (0.5, 1.0),
+                     drops={a: ["demontage", "aussenstation", "innenstation",
+                                "inbetriebnahme"] for a in ("reparatur", "klingel")},
+                     adds={"reparatur": ["reparatur"], "klingel": ["klingel"]})],
+      operations=[Op("demontage", "Altanlage demontieren", "Stk", (0.3, 0.6),
                      debris_kg_per_unit=(3, 8), debris_type="metall"),
                   Op("aussenstation", "Außenstation setzen und anschließen", "Stk",
-                     (1.0, 2.0), material_per_unit=(150, 600)),
-                  Op("innenstation", "Innenstation je Partei", "Stk", (0.4, 0.8),
-                     material_per_unit=(60, 250), qty_from="each:parteien"),
+                     (0.8, 1.5), material_per_unit=(100, 250)),
+                  Op("innenstation", "Innenstation je Partei", "Stk", (0.4, 0.7),
+                     material_per_unit=(40, 120), qty_from="each:parteien"),
                   Op("inbetriebnahme", "Inbetriebnahme und Funktionsprüfung", "Stk",
-                     (0.5, 1.0)),
+                     (0.3, 0.6)),
+                  # `leitung_verlegen`'s chase, run and closing per lfm; cable
+                  # as `datendose.leitung` (1.2-2.5 EUR/lfm).
+                  Op("steuerleitung", "Steuerleitung verlegen, Schlitz fräsen und schließen",
+                     "lfm", (0.145, 0.265), material_per_unit=(2.4, 5.0),
+                     debris_kg_per_unit=(3, 8), qty_from="gs_laenge", optional=True),
+                  # est.: a gong and a push button, half an hour to an hour.
+                  Op("klingel", "Klingel und Taster tauschen, Funktion prüfen", "Stk",
+                     (0.5, 1.0), material_per_unit=(20, 60), optional=True),
                   Op("reparatur", "Fehlersuche, Reparatur und Funktionsprüfung", "Stk",
                      (0.5, 1.0), material_per_unit=(10, 30), optional=True)]),
 ]

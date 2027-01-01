@@ -1338,6 +1338,48 @@ JOB_SOURCES.update({k: [] for k in (
 # Gross in the survey and on the page, divided by 1.2 and 1.19 for the band.
 BAND_VAT_DECLARED.update({"maler.regie": _NET, "maler.haustuer_lackieren": _NET})
 
+# Elektrik audit: the new jobs carry their own pages (audit_elektrik.py); the
+# pages below back what was corrected on the existing ones (all opened on
+# 1 January 2027).
+JOB_SOURCES.update({k: [] for k in (
+    "elektrik.regie", "elektrik.erdung", "elektrik.erdkabel", "elektrik.badluefter",
+    "elektrik.baustrom", "elektrik.gartenbeleuchtung", "elektrik.notstrom",
+    "elektrik.wechselrichter", "elektrik.pv_anschluss", "elektrik.notlicht_pruefung",
+    "elektrik.wlan", "elektrik.treppenhauslicht")})
+# AK Wien and the firm's hour are gross, divided by 1.2 for the AT band.
+BAND_VAT_DECLARED["elektrik.regie"] = _NET
+PAGES.update({
+    "ci_erdkabel": ("https://www.clean-invoice.com/lexikon/erdkabelverlegung", "2026-03-30", "unknown", "DE"),
+    "ci_elektro_kosten": ("https://www.clean-invoice.com/wissen/allgemein/elektroinstallation-kosten", "2026-03", "unknown", "DE"),
+    "mj_elektriker": ("https://meister-job.de/elektriker-job/", "2026-09-02", "unknown", "DE"),
+    "daibau_elektro": ("https://www.daibau.at/baukostenrechner/elektroinstallationen", "2026-02-04", "unknown", "AT"),
+    "tirol_balkon": ("https://www.tirol.gv.at/fileadmin/themen/umwelt/wasser_wasserrecht/Downloads/Balkonanlagen_Informationsblatt.pdf", "2024-03-19", "unknown", "AT"),
+    "dehn_ds273": ("https://www.dehn.de/sites/default/files/media/files/FAQ-DIN-VDE-0100-443-534-DS273-DE_1.pdf", "2021-11", "unknown", "DE"),
+    "hj_tuersprech_2022": ("https://www.hausjournal.net/tuersprechanlage-preise", "2022-11-09", "unknown", "DE"),
+    "elektrikshop_nyy": ("https://www.elektrikshop.de/nyy-j-5x2-5-erdkabel.html", "2026-12", "gross", "DE"),
+})
+for _k, _rows in {
+    "elektrik.wallbox": [c("ci_erdkabel", "NYY-J 5×6 mm² 8–15 €/m, PE-Schutzrohr 2–4 €/m", "lfm")],
+    "elektrik.neubau_haus": [
+        c("werkflow_elektro", "Elektroinstallation Neubau 90–130 €/m²", "m²"),
+        c("ci_elektro_kosten", "Neubau Mindestausstattung 70–100, Standard 100–130 €/m²", "m²"),
+        c("mj_elektriker", "Elektroinstallation Neubau 119–149 €/m²", "m²")],
+    "elektrik.steckdose": [
+        c("elektroklar", "Steckdose neu setzen inkl. neuer Leitung (Unterputz) 140 bis 220; "
+                         "Anfahrt 69", "Stk")],
+    "elektrik.herdanschluss": [
+        c("daibau_elektro", "Backofen anschließen 60–110", "Stk"),
+        c("elektrikshop_nyy", "NYY-J 5×2,5 mm² 3,30 €/m", "lfm")],
+    "elektrik.gegensprechanlage": [
+        c("hj_tuersprech_2022", "Audio-Set 305 + Montage 180 = 485", "psch")],
+    "elektrik.balkonkraftwerk": [
+        # The rule, no price.
+        c("tirol_balkon")],
+    "elektrik.zaehlerschrank": [c("dehn_ds273")],
+}.items():
+    JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows
+# ── end Elektrik audit ──
+
 
 def shape_errors(src):
     """What is wrong with one source dict (empty list = fine)."""

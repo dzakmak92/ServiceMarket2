@@ -70,8 +70,15 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     # Maler audit: the painter's Regie hour has no condition axis; WDVS and
     # Dachuntersicht price their scaffold and lost the access axis that
     # charged for it again.
-    assert (len(NO_COND) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11 + 1
-            and len(NO_ACC) == 7 + 2 + len(p12) + 1 + 12 + 2)
+    # Elektrik audit: a new house is no occupied flat (neither axis), a mast or
+    # lightning conductor sits outside (no condition), and the twelve new jobs
+    # ask what slows them themselves; a site supply has no access axis.
+    audit_e = {
+        "elektrik.neubau_haus", "elektrik.blitzschutz", "elektrik.blitzschutz_pruefung",
+        "elektrik.sat_anlage"}
+    assert audit_e <= set(NO_COND)
+    assert (len(NO_COND) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11 + 1 + 4 + 12
+            and len(NO_ACC) == 7 + 2 + len(p12) + 1 + 12 + 2 + 2)
 
 
 @pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))

@@ -95,27 +95,27 @@ RAUM_NEU_VERKABELN = J(
     market_band_at=(575, 1242), market_band_de=(575, 1242), band_basis="total",
     confidence="low", note_keys=["staub", "abschaltung"],
     guided_form=[
-        Q("rn_laenge", "Leitungslänge im Raum", "number", unit="lfm", default=20,
-          affects="variant", help_de="Alle neuen Leitungen des Raums zusammen."),
-        Q("rn_dosen", "Steckdosen, Schalter und Auslässe", "number", unit="Stk", default=5,
+        Q("rn_laenge", "Leitungslänge je Raum", "number", unit="lfm", default=20,
+          affects="variant", help_de="Alle neuen Leitungen eines Raums zusammen."),
+        Q("rn_dosen", "Steckdosen, Schalter und Auslässe je Raum", "number", unit="Stk", default=5,
           affects="variant"),
         Q("rn_rueckbau", "Alte Leitungen zurückbauen?", "bool", affects="variant",
           default=False, adds={True: ["rueckbau"]}),
-        Q("rn_flaeche", "Raumfläche", "number", unit="m2", default=15, affects="variant",
+        Q("rn_flaeche", "Fläche je Raum", "number", unit="m2", default=15, affects="variant",
           help_de="Nur für den Rückbau der alten Leitungen."),
     ],
     operations=[
         Op("rueckbau", "Altinstallation stilllegen und zurückbauen", "m2", (0.08, 0.15),
-           optional=True, qty_from="rn_flaeche"),
+           optional=True, qty_from="each:rn_flaeche"),
         Op("schlitz", "Schlitz fräsen", "lfm", (0.06, 0.11),
-           debris_kg_per_unit=(3, 8), qty_from="rn_laenge"),
-        Op("verlegen", "Leitung verlegen", "lfm", (0.035, 0.065), qty_from="rn_laenge"),
+           debris_kg_per_unit=(3, 8), qty_from="each:rn_laenge"),
+        Op("verlegen", "Leitung verlegen", "lfm", (0.035, 0.065), qty_from="each:rn_laenge"),
         Op("verschliessen", "Schlitz verschließen", "lfm", (0.05, 0.09),
-           material_per_unit=(1.20, 2.50), qty_from="rn_laenge"),
+           material_per_unit=(1.20, 2.50), qty_from="each:rn_laenge"),
         Op("kabel", "Kabel NYM", "lfm", (0.0, 0.0), kind="material",
-           material_per_unit=(1.80, 3.50), waste_factor=0.08, qty_from="rn_laenge"),
+           material_per_unit=(1.80, 3.50), waste_factor=0.08, qty_from="each:rn_laenge"),
         Op("dosen", "Dosen setzen, verdrahten und anschließen", "Stk", (0.32, 0.56),
-           material_per_unit=(12, 35), qty_from="rn_dosen"),
+           material_per_unit=(12, 35), qty_from="each:rn_dosen"),
         Op("stromkreis", "Leitungsschutzschalter setzen und verdrahten", "Stk", (0.3, 0.5),
            material_per_unit=(8, 25)),
         Op("pruefung", "Messung und Prüfprotokoll", "Stk", (0.4, 0.7)),
@@ -211,12 +211,13 @@ VIDEOUEBERWACHUNG = J(
     label_de="Überwachungskameras montieren und einrichten", unit="Stk",
     setup_hours=(0.5, 0.9), typical_size=(1, 6),
     market_band_at=(150, 750), market_band_de=(150, 600), band_basis="per_unit",
-    confidence="low", note_keys=["video_erfassungsbereich"],
+    confidence="low", note_keys=["video_erfassungsbereich", "video_rekorder_extra"],
     guided_form=[
         Q("anzahl", "Anzahl Kameras", "number", unit="Stk", default=2, affects="qty"),
         Q("vu_ort", "Montageort", "choice", affects="variant",
           options=[("aussen", "Außen an der Fassade"), ("innen", "Innen")],
-          default="aussen",
+          # Elektrik audit: outside, every camera's cable goes through a wall.
+          default="aussen", drops={"innen": ["durchfuehrung"]},
           # trustlocal: Innen 150-300 against Außen 250-500 per camera; the
           # mounting line takes the difference of the ends' mids (-40 %).
           uplift={"innen": (-0.45, -0.35)}, uplift_ops={"innen": ["montage"]}),
@@ -229,6 +230,8 @@ VIDEOUEBERWACHUNG = J(
     ],
     operations=[
         Op("montage", "Kamera montieren und ausrichten", "Stk", (0.8, 1.4)),
+        Op("durchfuehrung", "Wanddurchführung herstellen", "Stk", (0.5, 1.0),
+           debris_kg_per_unit=(3, 10)),
         Op("leitung", "Netzwerkleitung verlegen", "lfm", (0.02, 0.04),
            material_per_unit=(1.2, 2.5), qty_from="each:vu_laenge"),
         Op("kamera", "IP-Kamera liefern", "Stk", (0.0, 0.0), kind="material",
@@ -335,8 +338,12 @@ NEUBAU_HAUS = J(
     key="elektrik.neubau_haus", trade="elektrik", group=G, segment=S,
     label_de="Elektroinstallation Neubau (Einfamilienhaus)", unit="m2",
     setup_hours=(4.0, 7.0), typical_size=(110, 200),
-    market_band_at=None, market_band_de=(50, 100), confidence="low",
-    note_keys=["koordination_gewerke", "nb_zaehlerschrank"],
+    # Elektrik audit. AT: werkflow.at (2026, net) Neubau 90-130 EUR/m². DE:
+    # EnBW's 50-100 is the lowest of three pages; clean-invoice.com (03/2026)
+    # Neubau 70-130 by level and meister-job.de (02.09.2026) 119-149, VAT not
+    # stated on any of them: 70-149.
+    market_band_at=(90, 130), market_band_de=(70, 149), confidence="low",
+    note_keys=["maler_putz_nicht_enthalten", "nb_zaehlerschrank"],
     guided_form=[
         Q("wohnflaeche", "Wohnfläche", "number", unit="m2", default=150, affects="qty"),
         Q("nb_ausstattung", "Ausstattungsgrad", "choice", affects="variant",
@@ -389,20 +396,28 @@ NACHTSPEICHER_DEMONTAGE = J(
         Q("anzahl", "Anzahl Geräte", "number", unit="Stk", default=3, affects="qty"),
         Q("ns_asbest", "Asbest im Gerät?", "choice", affects="variant",
           options=[("nein", "Nein, laut Typenschild schadstofffrei"),
-                   ("ja", "Ja, asbesthaltig"), ("unbekannt", "Unbekannt")],
+                   ("ja", "Ja, asbesthaltig (nur mit Zulassung nach TRGS 519)"),
+                   ("unbekannt", "Unbekannt")],
           default="nein",
           uplift={"ja": (0.9, 1.4)}, uplift_ops={"ja": ["ausbau"]},
           adds={"ja": ["schutz"]},
-          note_if={"ja": "nachtspeicher_asbest", "unbekannt": "nachtspeicher_asbest"}),
+          note_if={"ja": "nachtspeicher_asbest", "unbekannt": "nachtspeicher_ungeprueft"}),
     ],
     operations=[
-        Op("abklemmen", "Geräte abklemmen und Anschlüsse sichern", "Stk", (0.6, 1.1),
+        # Elektrik audit: one trip and one disposal were flat for any number of
+        # heaters. The page's example (three heaters: Abklemmen 80, 60
+        # Schutzmaterial, 150 Abtransport) is kept and split into a part per
+        # job and a part per heater; the split is an estimate.
+        Op("freischalten", "Stromkreise freischalten und sichern", "Stk", (0.3, 0.5),
            qty_from="once"),
-        Op("ausbau", "Gerät ausbauen und abtransportieren", "Stk", (1.2, 2.0)),
+        Op("abklemmen", "Gerät abklemmen", "Stk", (0.10, 0.20)),
+        Op("ausbau", "Gerät ausbauen und zum Fahrzeug bringen", "Stk", (1.2, 2.0)),
         Op("schutz", "Schutzausrüstung und Verpackung", "Stk", (0.0, 0.0),
-           kind="material", material_per_unit=(60, 60), qty_from="once", optional=True),
-        Op("entsorgung", "Entsorgung der Geräte", "Stk", (0.0, 0.0), kind="disposal",
-           material_per_unit=(150, 150), qty_from="once"),
+           kind="material", material_per_unit=(15, 25), optional=True),
+        Op("abtransport", "Abtransport", "Stk", (0.0, 0.0), kind="disposal",
+           material_per_unit=(75, 75), qty_from="once"),
+        Op("entsorgung", "Entsorgung je Gerät", "Stk", (0.0, 0.0), kind="disposal",
+           material_per_unit=(25, 25)),
     ],
 )
 
@@ -428,8 +443,18 @@ INFRAROTHEIZUNG = J(
           options=[("stecker", "Stecker an vorhandener Steckdose"),
                    ("fest", "Festanschluss an neuer Anschlussdose")],
           default="stecker", adds={"fest": ["festanschluss"]}),
-        Q("ir_liefern", "Heizpaneele mitliefern?", "bool", affects="variant", default=True,
-          drops={False: ["paneel"]}, note_if={False: "geraet_bauseits"}),
+        # Elektrik audit: one line from 65 to 650 EUR stood for every panel.
+        # daibau.at (2027, VAT not stated) prices Decke 350-600 and Spiegel
+        # 370-500; the plain wall panel takes ADAC's low end up to where
+        # those begin (65-350, the top is stated, not sourced).
+        Q("ir_geraet", "Heizpaneel", "choice", affects="variant",
+          options=[("wand", "Einfaches Wandpaneel"), ("decke", "Deckenpaneel"),
+                   ("spiegel", "Spiegelheizung"),
+                   ("bauseits", "Stellt der Auftraggeber")],
+          default="wand",
+          drops={"decke": ["paneel"], "spiegel": ["paneel"], "bauseits": ["paneel"]},
+          adds={"decke": ["paneel_decke"], "spiegel": ["paneel_spiegel"]},
+          note_if={"bauseits": "geraet_bauseits"}),
     ],
     operations=[
         Op("montage", "Heizpaneel an Wand oder Decke montieren", "Stk", (0.3, 0.5),
@@ -437,7 +462,11 @@ INFRAROTHEIZUNG = J(
         Op("festanschluss", "Anschlussdose setzen und fest anschließen", "Stk", (0.32, 0.56),
            material_per_unit=(12, 35), optional=True),
         Op("paneel", "Infrarot-Heizpaneel liefern", "Stk", (0.0, 0.0), kind="material",
-           material_per_unit=(65, 650)),
+           material_per_unit=(65, 350)),
+        Op("paneel_decke", "Infrarot-Deckenpaneel liefern", "Stk", (0.0, 0.0), kind="material",
+           material_per_unit=(350, 600), optional=True),
+        Op("paneel_spiegel", "Infrarot-Spiegelheizung liefern", "Stk", (0.0, 0.0),
+           kind="material", material_per_unit=(370, 500), optional=True),
     ],
 )
 
@@ -520,12 +549,20 @@ BALKONKRAFTWERK = J(
     label_de="Balkonkraftwerk: Außensteckdose oder Einspeisesteckdose setzen", unit="Stk",
     setup_hours=(0.4, 0.8), typical_size=(1, 1),
     market_band_at=(180, 450), market_band_de=(190, 480), band_basis="total",
-    confidence="low", note_keys=["e_befund", "bkw_anmeldung"],
+    confidence="low", note_keys=["e_befund", "bkw_anmeldung", "bkw_anschluss"],
     guided_form=[
-        Q("bk_stecker", "Anschluss", "choice", affects="note",
-          options=[("schuko", "Schuko-Außensteckdose (bis 960 Wp)"),
-                   ("wieland", "Wieland-Einspeisesteckdose (über 960 Wp)")],
-          default="schuko", note_if={"wieland": "bkw_wieland"}),
+        # Elektrik audit: 960 and 2,000 Wp are German limits and stand in the
+        # German note only. In Austria the Bundesinnung holds that a generator
+        # must not be connected to a final circuit by plug and socket (Tirol
+        # sheet, 19.03.2024), so the form opens on the Einspeisesteckdose (same
+        # line, same price) and offers a fixed connection on its own circuit.
+        Q("bk_stecker", "Anschluss", "choice", affects="variant",
+          options=[("wieland", "Einspeisesteckdose (z. B. Wieland)"),
+                   ("fest", "Festanschluss mit eigenem Stromkreis"),
+                   ("schuko", "Schuko-Außensteckdose")],
+          default="wieland", adds={"fest": ["absicherung"]},
+          op_labels={"fest": {"dose": "Festanschluss im Freien setzen und anschließen"},
+                     "schuko": {"dose": "Schuko-Außensteckdose setzen und anschließen"}}),
         Q("bk_durchbruch", "Wanddurchführung nötig?", "bool", affects="variant",
           default=True, drops={False: ["durchfuehrung"]}, note_if={True: "mauerdurchbruch"}),
         Q("bk_entfernung", "Leitungslänge", "number", unit="lfm", default=6,
@@ -540,12 +577,15 @@ BALKONKRAFTWERK = J(
            debris_kg_per_unit=(3, 10)),
         Op("leitung", "Zuleitung verlegen", "lfm", (0.08, 0.15),
            material_per_unit=(2, 4), qty_from="each:bk_entfernung"),
-        Op("dose", "Außen- bzw. Einspeisesteckdose setzen und anschließen", "Stk", (0.4, 0.8),
+        Op("dose", "Einspeisesteckdose setzen und anschließen", "Stk", (0.4, 0.8),
            material_per_unit=(22, 55)),
         Op("fi", "FI-Schutzschalter 30 mA ergänzen", "Stk", (0.5, 0.5),
            material_per_unit=(40, 60), qty_from="once", optional=True),
+        # As `geraete_zuleitung.absicherung`.
+        Op("absicherung", "Absicherung (LS) im Verteiler", "Stk", (0.5, 1.0),
+           material_per_unit=(30, 80), optional=True),
         Op("module", "Modul am Balkon bzw. an der Wand befestigen", "Stk", (0.3, 0.5),
-           qty_from="bk_module"),
+           qty_from="each:bk_module"),
     ],
 )
 
@@ -600,3 +640,15 @@ def apply(jobs) -> None:
     q = next(x for x in herd.guided_form if x.key == "geraet")
     assert [v for v, _ in q.options] == ["herd", "getrennt"], q.options
     q.options = list(q.options) + [("spueler", "Geschirrspüler oder Waschmaschine (230 V)")]
+    # Elektrik audit: each answer on the lines it changes. Two connections
+    # are two connections and two feeds, not two Anfahrten; the 230-V
+    # appliance saves on its connection and takes a 3-core feed with a
+    # 1-pole breaker (its material range; the time to lay it is the same).
+    feed = ["absicherung", "zuleitung"]
+    q.uplift = {"getrennt": (1.00, 1.00), "spueler": (-0.35, -0.27)}
+    q.uplift_ops = {"getrennt": ["anschluss", *feed], "spueler": ["anschluss"]}
+    q.material_uplift = {"getrennt": (1.00, 1.00), "spueler": (-0.35, -0.27)}
+    q.material_uplift_ops = {"getrennt": ["anschluss", *feed],
+                             "spueler": ["anschluss", *feed]}
+    q.op_labels = {"spueler": {"absicherung": "Absicherung (LS 1-polig) im Verteiler",
+                               "zuleitung": "Zuleitung 3×2,5 mm² verlegen"}}

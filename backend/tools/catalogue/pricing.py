@@ -530,10 +530,11 @@ PRICING: dict[str, dict] = {
 
     # ══ Elektrik ════════════════════════════════════════════════════════
 
-    "elektrik.steckdose/leitung": _u(uplift={"neue_zuleitung": (0.45, 0.90)},
-                                     material={"neue_zuleitung": (0.30, 0.70)}),
-    "elektrik.gegensprechanlage/leitung": _u(
-        uplift={"nein": (0.35, 0.70)}, material={"nein": (0.25, 0.55)}),
+    # Elektrik audit (1 January 2027): the new feed of a socket, the control
+    # cable of a door station, holes, the patch panel, the wallbox route, the
+    # wall of a cable run and the flat's Ausstattung are lines or scoped
+    # answers now, written beside their questions (trades.py,
+    # elektrik_deep.py, extra_forms.py).
     # elek-08: no chase on the surface or in a cavity, so the two chase
     # positions go (with their rubble) and the Kanal or Leerrohr comes in.
     # The old -20..-35 % on the hours stood in for the chase and kept it on
@@ -542,11 +543,9 @@ PRICING: dict[str, dict] = {
         drops={"hohlraum": ["schlitz", "verschliessen"],
                "aufputz": ["schlitz", "verschliessen"]},
         adds={"hohlraum": ["kanal"], "aufputz": ["kanal"]}),
+    # The ranges are unchanged; trades.py scopes them to the chase.
     "elektrik.leitung_verlegen/untergrund": _u(
         uplift={"gipskarton": (-0.25, -0.15), "beton": (0.35, 0.70)}),
-    "elektrik.wallbox/verlegung": _u(
-        uplift={"unterputz": (0.20, 0.40), "erdverlegt": (0.55, 1.10)},
-        material={"erdverlegt": (0.25, 0.55)}),
     # Spots are their own job (`elektrik.einbauspots`, elek-13).
     "elektrik.leuchte_montieren/art": _u(
         uplift={"haengeleuchte": (0.10, 0.20)}),
@@ -554,13 +553,8 @@ PRICING: dict[str, dict] = {
     # elektroklar.at EFH 590-890 gross (492-742 net) against 329 for a flat.
     "elektrik.e_befund/objekt": _u(uplift={"haus": (0.90, 1.50),
                                            "gewerbe": (0.55, 1.10)}),
-    # Labelled Einfach / Standard / Gehoben (elek-05); the keys are the tier
-    # names, and the labels used to be one step off.
-    "ausstattung": _u(uplift={"basic": (-0.15, -0.08), "premium": (0.35, 0.70)},
-                      material={"basic": (-0.20, -0.12), "premium": (0.60, 1.20)}),
     "symptom": _u(uplift={"teilausfall": (0.15, 0.30), "flackern": (0.20, 0.40)}),
     "vernetzt": _u(uplift={"True": (0.10, 0.25)}, material={"True": (0.30, 0.60)}),
-    "durchbruch": _u(uplift={"True": (0.20, 0.45)}),
     # The outdoor socket prices its wall penetration as an operation of its
     # own and defaults to needing one, so "no" removes the operation rather
     # than "yes" adding a surcharge on top of it.
@@ -572,7 +566,7 @@ PRICING: dict[str, dict] = {
     "elektrik.wallbox/verteiler_platz": _u(adds={"False": ["verteiler_erweitern"]}),
     "elektrik.wallbox/liefern": _u(adds={"True": ["geraet"]}),
     "elektrik.aussensteckdose/fi_vorhanden": _u(adds={"False": ["fi"]}),
-    "elektrik.herdanschluss/vorhanden": _u(adds={"False": ["zuleitung"]}),
+    "elektrik.herdanschluss/vorhanden": _u(adds={"False": ["absicherung", "zuleitung"]}),
     "elektrik.smarthome/neutral": _u(adds={"nein": ["neutralleiter"]}),
     "elektrik.wohnung_neuinstallation/rueckbau": _u(adds={"True": ["rueckbau"]}),
     "elektrik.verteiler/uess": _u(adds={"True": ["uess"]}),
@@ -860,11 +854,6 @@ PRICING: dict[str, dict] = {
     # Elektrik
     "geraeteart": _u(uplift={"werkstatt": (0.25, 0.50), "baustelle": (0.35, 0.70)}),
     "protokoll": _u(uplift={"datenbank": (0.15, 0.35)}),
-    # elek-16 review: what changes the work is how many connections, not the
-    # hob type (a Herd is 400 V either way). A separate hob and oven are the
-    # "Anschließen" position twice — and, with no box there, two feeds.
-    "elektrik.herdanschluss/geraet": _u(uplift={"getrennt": (1.00, 1.00)},
-                                        material={"getrennt": (1.00, 1.00)}),
     "typ_schalter": _u(uplift={"dimmer": (0.10, 0.25), "jalousie": (0.20, 0.45),
                                "bewegungsmelder": (0.15, 0.35)},
                        material={"dimmer": (0.40, 0.90), "jalousie": (0.35, 0.80),
@@ -875,10 +864,9 @@ PRICING: dict[str, dict] = {
     # elek-08: as on `leitung_verlegen`, the Kanal answers drop the chase and
     # add the Kanal, instead of a discount that kept "Schlitz" on the quote.
     "elektrik.datendose/verlegung": _u(
-        drops={"kanal": ["schlitz"], "aufputz": ["schlitz"]},
+        drops={"kanal": ["schlitz", "verschliessen"],
+               "aufputz": ["schlitz", "verschliessen"]},
         adds={"kanal": ["kanal"], "aufputz": ["kanal"]}),
-    "patchfeld": _u(uplift={"False": (0.35, 0.70)},
-                    material={"False": (0.60, 1.30)}),
     # Retrofitting an RCD is the difference between two hours and half a day.
     # It is its own position now, once per job (elek-06): "Unbekannt" prices
     # it, an existing FI removes it. As a percentage of the whole job it grew
@@ -886,7 +874,6 @@ PRICING: dict[str, dict] = {
     "elektrik.verteiler_klein/fi": _u(drops={"vorhanden": ["fi"]}),
     # A wired bus is no longer offered on the retrofit (elek-16 review).
     "system": _u(uplift={"wlan": (-0.10, -0.05)}),
-    "video": _u(uplift={"video": (0.15, 0.35)}, material={"video": (0.45, 1.00)}),
 
     # Maler und Fliesen
     # Wave C (mal-15): the fence pointed the wrong way. daibau.at (08.06.2026,
@@ -919,11 +906,7 @@ PRICING: dict[str, dict] = {
 # is 10-25 x (2.0-2.2). `vernetzt` is asked by `elektrik.rauchmelder` only.
 assert "vernetzt" in PRICING
 PRICING["vernetzt"] = _u(uplift={"True": (0.10, 0.25)}, material={"True": (1.00, 1.20)})
-# elektrik-21: elektroklar.at (2026, inkl. USt) "Waschmaschine oder
-# Geschirrspüler elektrisch anschließen 89 €" against "Herd oder Kochfeld
-# anschließen 129 €": the connection at 0.69 of the Herd's, -27..-35 %.
-PRICING["elektrik.herdanschluss/geraet"]["uplift"]["spueler"] = (-0.35, -0.27)
-PRICING["elektrik.herdanschluss/geraet"]["material_uplift"]["spueler"] = (-0.35, -0.27)
+# elektrik-21: the Geschirrspüler answer is priced in elektrik_gold.apply.
 # ── end Wave E P10-data-elektrik ──
 
 

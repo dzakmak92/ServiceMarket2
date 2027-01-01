@@ -415,6 +415,47 @@ INSTALL_SERVICE["elektrik.blitzschutz"] = {"service_job": "elektrik.blitzschutz_
 # ── end Wave E P10-data-elektrik ──
 
 
+# Elektrik audit (1 January 2027): Austria has intervals of its own, so a
+# rule may carry `by_country`, whose fields replace the general ones there
+# (services/recurring_offer.for_country). ESV 2012 § 9 and § 15 Abs. 3
+# (jusline.at, 1.1.2027; the AUVA checklist says the same): installations and
+# class I devices in workplaces 5 years, 10 at low load, 1 on building sites;
+# lightning protection 3 years. WKO (01.01.2026): Sicherheitsbeleuchtung
+# yearly, at most 15 months.
+for _k, _at in {
+    "elektrik.geraetepruefung": {
+        **_EVERY(120),
+        "cadence_from": {"geraeteart": {"buero": _EVERY(120), "werkstatt": _EVERY(60),
+                                        "baustelle": _EVERY(12)}},
+        "basis_de": "ESV 2012 § 9: in Arbeitsstätten längstens alle 5 Jahre, bei geringer "
+                    "Belastung (Büro) alle 10 Jahre, auf Baustellen jährlich."},
+    "elektrik.e_befund": {
+        **_EVERY(60),
+        "cadence_from": {"objekt": {"gewerbe": _EVERY(60), "wohnung": None, "haus": None}},
+        "basis_de": "ESV 2012 § 9: in Arbeitsstätten längstens alle 5 Jahre, bei geringer "
+                    "Belastung (Büro, Handel) alle 10 Jahre; für Wohnungen kein fester Vertrag."},
+}.items():
+    INTERVAL_RECURRENCE[_k]["by_country"] = {"AT": _at}
+    INTERVAL_RECURRENCE[_k]["basis_de"] = INTERVAL_RECURRENCE[_k]["basis_de"].replace(
+        " In Österreich bitte nach eigener Vorgabe anpassen.", "").replace(
+        " In Österreich bitte anpassen.", "")
+RECURRENCE["elektrik.blitzschutz_pruefung"]["by_country"] = {"AT": {
+    **_EVERY(36),
+    "basis_de": "ESV 2012 § 15: in Arbeitsstätten längstens alle 3 Jahre, in "
+                "explosionsgefährdeten Bereichen jährlich; für Wohnhäuser als Vorschlag."}}
+INSTALL_SERVICE["elektrik.blitzschutz"]["by_country"] = {"AT": {
+    "first_after_months": 36,
+    "basis_de": "Erste Prüfung 36 Monate nach dem Einbau, danach alle 3 Jahre (ESV 2012 § 15, "
+                "für Arbeitsstätten; für Wohnhäuser als Vorschlag)."}}
+RECURRENCE["elektrik.notlicht_pruefung"] = {
+    "cadence": "yearly", "price_from_quote": True,
+    "basis_de": "Sicherheitsbeleuchtung jährlich, längstens alle 15 Monate (WKO für Österreich, "
+                "01.01.2026); in Deutschland bitte prüfen."}
+INSTALL_SERVICE["elektrik.pv_anschluss"] = {"service_job": "elektrik.pv_check",
+                                            "first_after_months": 24}
+# ── end Elektrik audit ──
+
+
 # Wave E P11-data-fenster-montage (fenster_tueren-05/-09): the two
 # maintenance jobs of fenster_gold.py. aroundhome (27.08.2025): Fenster
 # warten "alle 1–2 Jahre"; clean-invoice (17.03.2026): Garagentor Wartung

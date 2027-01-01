@@ -1314,7 +1314,8 @@ _P10_BUYER = {
         ("anzahl", "Wie viele Heizpaneele sollen montiert werden?", None),
         ("ir_anschluss", "Gibt es dort Steckdosen, oder soll fest angeschlossen werden?",
          [("stecker", "Steckdose vorhanden"), ("fest", "Fest anschließen")]),
-        ("ir_liefern", "Sollen wir die Paneele mitbringen?", None),
+        ("ir_geraet", "Welche Paneele sollen es sein, oder haben Sie schon welche?",
+         [("wand", None), ("decke", None), ("spiegel", None), ("bauseits", None)]),
     ],
     "elektrik.ueberspannungsschutz": [
         ("qty", "Wie viele Sicherungskästen sollen einen Überspannungsschutz bekommen?", None),
@@ -1325,10 +1326,10 @@ _P10_BUYER = {
         ("condition", Q_OCCUPIED, O_OCCUPIED),
     ],
     "elektrik.balkonkraftwerk": [
-        ("bk_stecker", "Wie viel Modulleistung hat Ihr Balkonkraftwerk?",
-         [("schuko", "Bis 960 Wp"), ("wieland", "Mehr als 960 Wp")]),
+        ("bk_stecker", "Wie soll das Balkonkraftwerk angeschlossen werden?",
+         [("wieland", None), ("fest", None), ("schuko", None)]),
         ("bk_entfernung", "Wie viele Meter sind es vom Sicherungskasten bis zum Balkon?", None),
-        ("bk_module", "Wie viele Module sollen wir mitmontieren?", None),
+        ("bk_module", "Wie viele Module sollen wir je Balkon mitmontieren?", None),
     ],
     "elektrik.rauchmelder": [
         ("anzahl", "In wie vielen Räumen sollen Melder hängen?", None),
@@ -2376,3 +2377,172 @@ for _k, _q in (("maler.decke", "deckenflaeche"), ("maler.spachteln_q3", "wandfla
     BUYER_QUESTIONS[_k] = [((_q if row[0] == "qty" else row[0]), *row[1:])
                            for row in BUYER_QUESTIONS[_k]]
 # ── end Maler audit ──
+
+
+# ── Elektrik audit (1 January 2027) ─────────────────────────────────────
+# Words for the twelve new jobs of audit_elektrik.py and the questions the
+# audit added to the existing ones.
+_AUDIT_ELEKTRIK_ALIASES = {
+    "elektrik.regie": {
+        "both": ["Elektriker Stunde", "Elektriker Stundensatz", "Regiearbeit Elektriker",
+                 "Kleinreparatur Elektro", "Mängelbehebung", "E-Check Mängel beheben"],
+        "AT": ["Mängelbehebung E-Befund", "Regiestunde Elektriker"],
+        "DE": ["Stundenlohnarbeiten Elektro"]},
+    "elektrik.erdung": {
+        "both": ["Erdung nachrüsten", "Tiefenerder", "Staberder", "Erdspieß",
+                 "Potentialausgleich", "Hauptpotentialausgleich", "Erdungsanlage",
+                 "Fundamenterder fehlt", "Erder"],
+        "AT": ["Nullung umstellen"], "DE": ["Haupterdungsschiene"]},
+    "elektrik.erdkabel": {
+        "both": ["Erdkabel", "Erdkabel verlegen", "Strom ins Gartenhaus", "Strom zur Garage",
+                 "Kabelgraben", "NYY", "Zuleitung Carport"],
+        "AT": ["E-YY", "Kabelkünette"], "DE": ["Erdkabel NYY-J"]},
+    "elektrik.badluefter": {
+        "both": ["Badlüfter", "Lüfter tauschen", "Badezimmerlüfter", "WC-Lüfter", "Abluft Bad",
+                 "Feuchtesensor Lüfter"],
+        "AT": ["Ventilator Bad"], "DE": ["Abluftventilator"]},
+    "elektrik.baustrom": {
+        "both": ["Baustrom", "Baustromverteiler", "Baustromanschluss", "Strom auf der Baustelle"],
+        "AT": ["Baustromkasten"], "DE": ["Baustromverteiler mieten"]},
+    "elektrik.gartenbeleuchtung": {
+        "both": ["Gartenbeleuchtung", "Wegbeleuchtung", "Pollerleuchte", "Gartenleuchten",
+                 "Bodenstrahler", "Außenbeleuchtung", "Terrassenbeleuchtung"],
+        "AT": ["Einfahrt beleuchten"], "DE": ["Gartenspots"]},
+    "elektrik.notstrom": {
+        "both": ["Notstrom", "Notstromeinspeisung", "Blackout", "Ersatzstrom",
+                 "Aggregat anschließen", "Netzumschalter", "Stromausfall vorsorgen"],
+        "AT": ["Blackout-Vorsorge"], "DE": ["Notstromaggregat anschließen"]},
+    "elektrik.wechselrichter": {
+        "both": ["Wechselrichter tauschen", "Wechselrichter defekt", "PV Wechselrichter",
+                 "Hybridwechselrichter", "Solaranlage Wechselrichter"],
+        "AT": ["Inverter tauschen"], "DE": ["Wechselrichter austauschen"]},
+    "elektrik.pv_anschluss": {
+        "both": ["PV anschließen", "PV anmelden", "Photovoltaik Netzanschluss",
+                 "PV Inbetriebnahme", "Solaranlage anschließen"],
+        "AT": ["PV Fertigmeldung", "Netzzugang PV"], "DE": ["PV AC-Anschluss"]},
+    "elektrik.notlicht_pruefung": {
+        "both": ["Notbeleuchtung prüfen", "Sicherheitsbeleuchtung", "Notlicht",
+                 "Fluchtwegbeleuchtung", "Notlichtprüfung", "Akku Notleuchte"],
+        "AT": ["Fluchtwegleuchte prüfen"], "DE": ["Rettungszeichenleuchte"]},
+    "elektrik.wlan": {
+        "both": ["WLAN", "Access-Point", "WLAN Verstärker", "Heimnetz", "Internet im ganzen Haus",
+                 "Netzwerkschrank"],
+        "AT": ["WLAN einrichten"], "DE": ["WLAN Repeater"]},
+    "elektrik.treppenhauslicht": {
+        "both": ["Allgemeinbeleuchtung", "LED Umrüstung", "Treppenlichtautomat",
+                 "Bewegungsmelder Treppenhaus", "Licht im Treppenhaus"],
+        "AT": ["Stiegenhausbeleuchtung", "Stiegenhauslicht", "Ganglicht"],
+        "DE": ["Treppenhausbeleuchtung", "Hausflur Licht"]},
+    "elektrik.leitung_verlegen": {"DE": ["Stromleitung verlegen"]},
+    "elektrik.smarthome": {"DE": ["Rollladensteuerung nachrüsten"]},
+    "elektrik.zaehlerschrank": {"DE": ["Zählerschrank erneuern"]},
+}
+for _k, _row in _AUDIT_ELEKTRIK_ALIASES.items():
+    _have = ALIASES.setdefault(_k, {})
+    for _part, _words in _row.items():
+        _have[_part] = [*(_have.get(_part) or []),
+                        *(w for w in _words if w not in (_have.get(_part) or []))]
+
+_AUDIT_ELEKTRIK_LABELS = {
+    ("elektrik.treppenhauslicht", "job"): {
+        "AT": "Stiegenhausbeleuchtung auf LED umrüsten",
+        "DE": "Treppenhausbeleuchtung auf LED umrüsten"},
+}
+assert not set(_AUDIT_ELEKTRIK_LABELS) & set(LABELS)
+LABELS.update(_AUDIT_ELEKTRIK_LABELS)
+
+_AUDIT_ELEKTRIK_BUYER = {
+    "elektrik.regie": [
+        ("el_arbeit", "Worum geht es?", [
+            ("reparatur", "Eine Reparatur"), ("maengel", "Mängel aus einem Prüfbericht"),
+            ("umbau", "Umbau oder Erweiterung"), ("sonstiges", "Etwas anderes")]),
+        ("el_stunden", "Wie viele Stunden schätzen Sie ungefähr?", None),
+    ],
+    "elektrik.erdung": [
+        ("er_anlass", "Warum brauchen Sie eine Erdung?", [
+            ("fehlt", "Es gibt keine"), ("befund", "Mangel in einem Prüfbericht"),
+            ("pv", "Für Photovoltaik, Wallbox oder Zählerschrank")]),
+        ("er_laenge", "Wie viele Meter sind es vom Garten bis zum Zählerschrank?", None),
+    ],
+    "elektrik.erdkabel": [
+        ("ek_laenge", "Wie viele Meter sind es ungefähr?", None),
+        ("ek_graben", "Wer macht den Graben?", [
+            ("uns", "Sie, im Garten"), ("pflaster", "Sie, unter Pflaster"),
+            ("bauseits", "Der Graben ist schon offen")]),
+        ("ek_kabel", "Was soll angeschlossen werden?", [
+            ("5x2,5", "Werkstatt oder Starkstrom"), ("3x2,5", "Steckdosen"),
+            ("3x1,5", "Nur Licht"), ("5x6", "Wallbox")]),
+    ],
+    "elektrik.badluefter": [
+        ("bl_art", "Gibt es schon einen Lüfter?", [
+            ("tausch", "Ja, er soll getauscht werden"),
+            ("schacht", "Nein, aber einen Lüftungsschacht"),
+            ("wand", "Nein, er soll durch die Außenwand")]),
+        ("bl_anzahl", "Wie viele Lüfter sind es?", None),
+    ],
+    "elektrik.baustrom": [
+        ("bt_monate", "Wie viele Monate brauchen Sie den Baustrom?", None),
+        ("bt_laenge", "Wie viele Meter sind es bis zum Anschlusspunkt?", None),
+    ],
+    "elektrik.gartenbeleuchtung": [
+        ("gl_anzahl", "Wie viele Leuchten sollen es sein?", None),
+        ("gl_art", "Welche Leuchten möchten Sie?", [
+            ("poller", None), ("boden", None), ("spot", "Kleine Gartenspots"), ("wand", None),
+            ("bauseits", "Ich habe schon welche")]),
+        ("gl_graben", "Sollen wir auch den Graben machen?", [("bauseits", "Nein"), ("uns", "Ja")]),
+    ],
+    "elektrik.notstrom": [
+        ("no_quelle", "Womit wollen Sie den Strom erzeugen?", [
+            ("aggregat", "Mit einem Aggregat"), ("speicher", "Mit PV und Speicher")]),
+        ("no_kreise", "Wie viele Stromkreise sollen weiterlaufen?", None),
+    ],
+    "elektrik.wechselrichter": [
+        ("wr_kwp", "Wie groß ist die PV-Anlage?", [("bis_10", None), ("10_30", None)]),
+        ("wr_typ", "Gibt es einen Stromspeicher?", [("string", "Nein"), ("hybrid", "Ja")]),
+        ("wr_grund", "Warum soll der Wechselrichter getauscht werden?", [
+            ("defekt", "Er ist defekt"), ("garantie", "Er ist defekt, die Garantie läuft noch"),
+            ("speicher", "Ein Speicher kommt dazu")]),
+    ],
+    "elektrik.pv_anschluss": [
+        ("pa_kwp", "Wie groß ist die PV-Anlage?", [("bis_10", None), ("10_30", None)]),
+        ("pa_wr", "Hängt der Wechselrichter schon?", [("haengt", "Ja"), ("montieren", "Nein")]),
+        ("pa_laenge", "Wie viele Meter sind es vom Wechselrichter zum Sicherungskasten?", None),
+    ],
+    "elektrik.notlicht_pruefung": [
+        ("nl_anzahl", "Wie viele Notleuchten gibt es?", None),
+        ("nl_system", "Haben die Leuchten eigene Akkus?", [
+            ("einzel", "Ja"), ("zentral", "Nein, eine zentrale Batterie")]),
+    ],
+    "elektrik.wlan": [
+        ("ap_anzahl", "An wie vielen Stellen fehlt der Empfang?", None),
+        ("ap_leitung", "Gibt es dort schon eine Netzwerkdose?", None),
+    ],
+    "elektrik.treppenhauslicht": [
+        ("sh_anzahl", "Wie viele Leuchten sind es?", None),
+        ("sh_steuerung", "Wie soll das Licht geschaltet werden?", [
+            ("bleibt", "Wie bisher"), ("automat", "Mit Zeitschaltung"),
+            ("sensor", "Mit Bewegungsmelder")]),
+    ],
+}
+_AUDIT_ELEKTRIK_PHOTOS = {
+    "elektrik.regie": ["Die Stelle, um die es geht", P_PANEL],
+    "elektrik.erdung": [P_PANEL, "Die Stelle neben dem Haus, wo der Erder hin kann",
+                        "Den Prüfbericht, falls vorhanden"],
+    "elektrik.erdkabel": ["Den Weg, auf dem das Kabel liegen soll", P_PANEL],
+    "elektrik.badluefter": ["Den alten Lüfter oder die Stelle für den neuen", P_PLATE],
+    "elektrik.baustrom": ["Die Stelle für den Verteiler", "Den Anschlusspunkt am Haus oder Mast"],
+    "elektrik.gartenbeleuchtung": ["Den Garten bzw. Weg bei Tageslicht", P_PANEL],
+    "elektrik.notstrom": [P_PANEL, "Das Typenschild von Aggregat oder Speicher"],
+    "elektrik.wechselrichter": ["Den Wechselrichter mit Anschlüssen", P_PLATE],
+    "elektrik.pv_anschluss": ["Den Wechselrichter oder den Platz dafür", P_PANEL],
+    "elektrik.notlicht_pruefung": ["Eine der Leuchten aus der Nähe",
+                                   "Den letzten Prüfbericht, falls vorhanden"],
+    "elektrik.wlan": ["Die Stelle, an der der Router steht", "Den Grundriss, falls vorhanden"],
+    "elektrik.treppenhauslicht": ["Eine der Leuchten aus der Nähe",
+                                  "Das Treppenhaus über mehrere Geschosse"],
+}
+assert not (set(_AUDIT_ELEKTRIK_BUYER) & set(BUYER_QUESTIONS))
+assert not (set(_AUDIT_ELEKTRIK_PHOTOS) & set(PHOTO_REQUESTS))
+BUYER_QUESTIONS.update(_AUDIT_ELEKTRIK_BUYER)
+PHOTO_REQUESTS.update(_AUDIT_ELEKTRIK_PHOTOS)
+# ── end Elektrik audit ──

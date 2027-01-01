@@ -161,8 +161,9 @@ def test_thirty_jobs_have_a_lead_form():
     # Wave E merge: the Gerüst, the PV roof and the Bauschadengutachten,
     # on the picker with their trades.
     # Maler audit: ten new jobs (tools/catalogue/audit_maler.py).
+    # Elektrik audit: twelve (tools/catalogue/audit_elektrik.py).
     assert (len([k for k in LEAD_JOBS if k not in p12])
-            == 30 + 20 + 7 + 16 + 7 + 6 + 14 + 16 + 16 + 2 + 7 + 3 + 10)
+            == 30 + 20 + 7 + 16 + 7 + 6 + 14 + 16 + 16 + 2 + 7 + 3 + 10 + 12)
     assert p12 <= set(LEAD_JOBS)
     assert all(JOBS[k].get("photo_requests") for k in LEAD_JOBS)
 
