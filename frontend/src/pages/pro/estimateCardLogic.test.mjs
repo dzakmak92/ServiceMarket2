@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, 'estimateCardLogic.js'), 'utf8');
-const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
+const { cardFields, seedAnswers, optionSurcharges, bandReading, bandText, isLever,
         positionLines, mergeQuote, perUnitEdits, shareQty, lineNet, ROLE,
         workTimeCents, workTimeSuggestion, sellFromEk,
         printedCents, priceKey, priceStatus, answersCurrent, stableKey,
@@ -114,6 +114,8 @@ ok(bandReading({ market_band: [5, 12], band_basis: 'per_unit', qty: 32 }, 357.81
 ok(bandReading({ market_band: [130, 320], band_basis: 'total', qty: 2 }, 700).verdict === 'over',
    'a real overrun is still reported');
 ok(bandReading({ market_band: [1, 2], qty: 0 }, 10) === null, 'no quantity, no reading');
+ok(bandText({ market_band: [25, 40] }, 'm²') === '25–40 €/m²', 'the card shows the market range');
+ok(bandText({ market_band: null }, 'Stk') === '', 'a job without a market range shows none, not a dash');
 
 /* ── Wave B: one visit, charged once ──
    The same positions through backend/services/estimate_merge.py and through

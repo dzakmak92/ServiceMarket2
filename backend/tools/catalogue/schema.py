@@ -213,6 +213,11 @@ class Question:
     # MAX_UPLIFT per operation. Mechanism only: the data packages set it.
     material_uplift_ops: dict = field(default_factory=dict)
     uplift_ops: dict = field(default_factory=dict)
+    # {answer: {op key: German line text}}: how the quote line of an operation
+    # reads under this answer, where the answer changes what the line is
+    # ("Latexfarbe" instead of "Dispersionsfarbe", "6 Wochen" instead of "4").
+    # Words only; the default answer uses the operation's own label.
+    op_labels: dict = field(default_factory=dict)
 
 
 def validate_questions(jobs) -> None:
@@ -312,6 +317,20 @@ def validate_questions(jobs) -> None:
                         elif not any(getattr(op, attr)):
                             problems.append(f"{j.key}/{q.key}: {name} names {k!r}, "
                                             f"which has no {attr}")
+            # A line text names an offered answer, an operation of this job
+            # and something other than the default; two questions may not
+            # rename the same line (the form's order would decide).
+            for answer, labels in q.op_labels.items():
+                if str(answer) not in {str(o) for o in offered}:
+                    problems.append(f"{j.key}/{q.key}: op_labels for unoffered {answer!r}")
+                if str(answer) == str(q.default):
+                    problems.append(f"{j.key}/{q.key}: op_labels on the default {answer!r}")
+                for k, text in labels.items():
+                    if k not in ops or not str(text).strip():
+                        problems.append(f"{j.key}/{q.key}: op_labels[{answer!r}] {k!r}: {text!r}")
+                    if any(k in row for qq in j.guided_form if qq is not q
+                           for row in qq.op_labels.values()):
+                        problems.append(f"{j.key}/{q.key}: {k!r} is renamed by two questions")
             # `adds` (one rule for every family, see Question.adds): the
             # loop above checks the answer is offered, the operation exists
             # and the default adds nothing. An added operation need not be
@@ -474,6 +493,10 @@ class JobType:
     # old key goes on pricing and reprinting; only `estimator.jobs()` skips it.
     hidden: bool = False
     superseded_by: str = ""
+    # Countries this job is offered in although no page prices it there: the
+    # calculation is useful, the band stays None and nothing is shown in its
+    # place. Without it a job with no band is not on that country's picker.
+    offer_without_band: list[str] = field(default_factory=list)
     # Wave D (E25, cov-09/gar-21): how this job recurs, for the
     # "Wartungsvertrag anlegen" offer after a quote is accepted. Assigned in
     # `recur.py`, not here; empty means the job is a one-off. Keys: cadence

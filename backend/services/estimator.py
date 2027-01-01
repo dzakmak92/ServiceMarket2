@@ -73,6 +73,9 @@ TIER_ORDER = {"basic": 0, "standard": 1, "premium": 2}
 
 SETUP_LABEL = "Anfahrt, Einrichten und Schutzmaßnahmen"
 DISPOSAL_LABEL = "Entsorgung inkl. Container"
+# A few bags of wallpaper do not fill a skip: where the card names no
+# container either (`_container`), the line does not. Same price.
+DISPOSAL_SMALL_LABEL = "Entsorgung"
 # When the container is its own position (E11), the tonnage line no longer
 # includes it and must not say so: the customer would read the skip twice.
 DISPOSAL_WEIGHT_LABEL = "Entsorgung nach Gewicht"
@@ -136,6 +139,7 @@ ASBEST_UNLESS_NEWER: dict[str, Optional[tuple]] = {
 # answer could reach.
 BLEIFARBE_JOBS = {
     "maler.tuer_lackieren", "maler.holzfenster_streichen",
+    "maler.holzdecke", "maler.haustuer_lackieren", "maler.fensterlaeden",
     "boden.parkett_schleifen",
 }
 
@@ -307,6 +311,21 @@ def _debris_effects(job: dict, answers: dict) -> tuple[tuple[float, float], list
     return (max(1 + lo, 0.0), max(1 + hi, 0.0)), priced
 
 
+def _op_labels(job: dict, answers: dict) -> dict[str, str]:
+    """{op key: German line text} for the operations an answer renames.
+
+    "Latexfarbe" moved the price of the paint line while the line went on
+    reading "Dispersionsfarbe": the customer paid for one product and read
+    another. `Question.op_labels` names the line after the answer. Words
+    only: the key, the learned rate and the price stay the operation's.
+    """
+    out: dict[str, str] = {}
+    for q in job.get("guided_form") or []:
+        if q.get("op_labels") and q["key"] in answers:
+            out.update(_by_answer(q, q["op_labels"], answers[q["key"]]) or {})
+    return out
+
+
 def op_qty(job: dict, op: dict, qty: float, answers: Optional[dict]) -> float:
     """The quantity one operation is priced at (`qty_from`, catalogue Wave C).
 
@@ -436,8 +455,7 @@ def jobs(*, trade: Optional[str] = None, group: Optional[str] = None,
     if country:
         # Wave D: a job priced for one country only (the German Zählerschrank
         # has no Austrian band) is not offered in the other.
-        band = "market_band_at" if country == "AT" else "market_band_de"
-        out = [j for j in out if j.get(band)]
+        out = [j for j in out if priced_in(j, country)]
     if trade:
         out = [j for j in out if j["trade"] == trade]
     if group:
@@ -447,6 +465,14 @@ def jobs(*, trade: Optional[str] = None, group: Optional[str] = None,
     # sorting here as well means a hand-edit to the JSON cannot quietly
     # reorder somebody's list.
     return sorted(out, key=lambda j: j["label_de"].translate(_FOLD).lower())
+
+
+def priced_in(job: dict, country: str) -> bool:
+    """Is this job offered in `country`: it has a band there, or the
+    catalogue says it is offered without one (`offer_without_band`, a job no
+    page of that country prices; the card then shows no market range)."""
+    return bool(job.get("market_band_at" if country == "AT" else "market_band_de")
+                or country in (job.get("offer_without_band") or ()))
 
 
 def get_job(job_key: str) -> Optional[dict]:
@@ -601,7 +627,8 @@ def _optional_lines(job: dict, country: str, want_tier: int, added: set,
                     inactive: set, qty: float, answers: dict, rates: dict, cat: dict,
                     h_mid: float, notdienst: float, up: tuple, mat: tuple,
                     cal: float, scoped: Optional[dict] = None,
-                    raw: Optional[tuple] = None) -> list[dict]:
+                    raw: Optional[tuple] = None,
+                    labels: Optional[dict] = None) -> list[dict]:
     """The optional operations no answer added, as unticked positions (E24).
 
     The same arithmetic as a priced line in `estimate` — the catalogue mid
@@ -633,6 +660,7 @@ def _optional_lines(job: dict, country: str, want_tier: int, added: set,
         o_up = _scoped(raw[0], s_up, None, MAX_UPLIFT) if s_up else up
         o_mat = _scoped(raw[1], s_mat, 0.0, None) if s_mat else mat
         rk = rate_key(job, op)
+        label = (labels or {}).get(op["key"]) or op["label_de"]
         base = {"is_optional": True, "is_selected": False, "qty": round(float(oq), 2),
                 "unit": op["unit"], "rate_source": "catalogue", "optional_op": op["key"]}
         if any(hpu):
@@ -641,7 +669,7 @@ def _optional_lines(job: dict, country: str, want_tier: int, added: set,
             price = (own * lab_up if own is not None
                      else _mid(hpu) * lab_up * (op_rate if op_rate is not None else h_mid))
             out.append({**base, "kind": op["kind"] if op["kind"] in ("labor", "travel") else "labor",
-                        "description": op["label_de"], "waste_factor": 0.0,
+                        "description": label, "waste_factor": 0.0,
                         "unit_price": round(price * cal, 2), "uplift": round(lab_up * cal, 4),
                         "rate_key": rk, "rate_source": "pro" if own is not None else "catalogue"})
         if any(mpu):
@@ -649,8 +677,8 @@ def _optional_lines(job: dict, country: str, want_tier: int, added: set,
             mat_up = (o_mat[0] + o_mat[1]) / 2
             own = _own_rate(rates, mk, op["unit"], [])
             out.append({**base, "kind": "material",
-                        "description": op["label_de"] if not any(hpu)
-                        else f"{op['label_de']} — Material",
+                        "description": label if not any(hpu)
+                        else f"{label} — Material",
                         "waste_factor": float(op.get("waste_factor") or 0),
                         "unit_price": round((own if own is not None else _mid(mpu)) * mat_up, 2),
                         "uplift": round(mat_up, 4), "rate_key": mk,
@@ -1154,6 +1182,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
      priced_answers, scoped) = _variant_effects(job, answers,
                                         {"condition": condition, "access": access})
     gated, added, adds_priced = _added_operations(job, answers)
+    relabel = _op_labels(job, answers)
     debris_factor, debris_priced = _debris_effects(job, answers)
     adds_priced = adds_priced + [k for k in debris_priced if k not in adds_priced]
     # Not priced: what an answer removed, and what only another answer adds.
@@ -1407,6 +1436,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         # "Rollrasen verlegen 2,27 EUR/m²" would rightly ask where the grass
         # is. Folding them into one price hid 1,800 EUR on a 300 m² lawn.
         rk = rate_key(job, op)
+        label = relabel.get(op["key"]) or label_for(op, country)
         kind = op["kind"] if op["kind"] in ("labor", "material", "travel") else "other"
         has_labour = any(hpu)
         has_material = any(mpu)
@@ -1429,7 +1459,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             # on top of the base, on the catalogue's rate and the pro's alike.
             lab_up = 1.0 if exempt else (o_up[0] + o_up[1]) / 2 * op_nd
             _line(kind=kind if kind != "material" else "labor",
-                  description=label_for(op, country), qty=oq, unit=op["unit"],
+                  description=label, qty=oq, unit=op["unit"],
                   unit_price=(own * lab_up if own is not None
                               else _mid(hpu) * lab_up
                               * (op_rate if op_rate is not None else h_mid)),
@@ -1441,8 +1471,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             own = _own_rate(rates, mat_rk, op["unit"], refused)
             mat_up = (o_mat[0] + o_mat[1]) / 2
             _line(kind="material",
-                  description=label_for(op, country) if not has_labour
-                  else f"{label_for(op, country)} — Material",
+                  description=label if not has_labour
+                  else f"{label} — Material",
                   qty=oq, unit=op["unit"],
                   # Same rule as labour: the uplift rides in the unit price, so
                   # the positions the pro sends add up to the total the app
@@ -1504,7 +1534,10 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
 
     if disposal[1] > 0:
         _line(kind="other",
-              description=DISPOSAL_WEIGHT_LABEL if containers else DISPOSAL_LABEL,
+              description=(DISPOSAL_WEIGHT_LABEL if containers
+                           else DISPOSAL_SMALL_LABEL
+                           if _container(debris_kg[1], volume_m3) is None
+                           else DISPOSAL_LABEL),
               qty=1, unit="psch",
               unit_price=_mid(disposal), rate_key=disposal_rate_key(job),
               rate_source="catalogue")
@@ -2121,7 +2154,7 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
     # Baujahr is a number, so it cannot be expressed as a note_if mapping.
     try:
         baujahr = int(answers["baujahr"])
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError, OverflowError):
         baujahr = None
     if baujahr:
         # What a pre-1990 year means depends on what the job opens up. This

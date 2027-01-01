@@ -12,7 +12,7 @@ import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
 import { parseDecimal } from '../../utils/number';
-import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading,
+import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading, bandText,
          isLever, positionLines, mergeQuote, perUnitEdits, ROLE, tradeOf,
          priceKey, priceStatus, answersCurrent, retargetPerUnit, fmtField,
          needsCheck, sourceRows,
@@ -1160,7 +1160,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               )}
               <span className="truncate">
                 {checked && summary ? summary
-                  : `${job.market_band?.[0] ?? ''}–${job.market_band?.[1] ?? ''} €/${unit(job.unit)}`}
+                  : bandText(job, unit(job.unit))}
                 {job.site_visit_required && <span className="text-red-warn"> · {t('est_site_visit')}</span>}
               </span>
             </span>
@@ -1235,7 +1235,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
           )}
           <span className="block text-[10px] text-ink-muted mt-[2px] leading-snug">
             {checked && summary ? summary
-              : `${job.market_band?.[0] ?? ''}–${job.market_band?.[1] ?? ''} €/${unit(job.unit)}`}
+              : bandText(job, unit(job.unit))}
             {job.site_visit_required && (
               <span className="text-red-warn"> · {t('est_site_visit')}</span>
             )}

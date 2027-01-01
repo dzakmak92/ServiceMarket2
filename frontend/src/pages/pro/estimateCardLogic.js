@@ -55,6 +55,16 @@ export function optionSurcharges(est, key) {
 }
 
 /**
+ * The market range on the collapsed card, or nothing. A job can be offered
+ * without one (`offer_without_band`: no page prices it in this country), and
+ * the card then printed a bare "– €/Stk".
+ */
+export function bandText(job, unitLabel) {
+  const band = job?.market_band;
+  return Array.isArray(band) && band.length === 2 ? `${band[0]}–${band[1]} €/${unitLabel}` : '';
+}
+
+/**
  * The card's price held against the catalogue band, like with like.
  *
  * The catalogue validates every band per unit of the quantity axis — a
