@@ -401,6 +401,8 @@ const mixed = credit35a([
   { lines: [{ ...lab, qty: 1000 }], pct: 0, rate: 19, cls: 'haushaltsnah' },
   { lines: [{ ...lab, qty: 1000 }], pct: 0, rate: 19 }]);
 ok(mixed.credit === 5200 && mixed.cap === 5200, `both caps on a mixed quote (${mixed.credit})`);
+const shop = credit35a([{ lines: [lab, { ...lab, offsite: true }], pct: 0, rate: 19 }]);
+ok(Math.abs(shop.labour - 595) < 0.001, `workshop labour is left out (${shop.labour})`);
 const none = credit35a([{ lines: [lab], pct: 0, rate: 19, cls: 'none' }]);
 ok(none.credit === 0, 'a job outside the household earns nothing');
 console.log('\n── market values from the price index ──');

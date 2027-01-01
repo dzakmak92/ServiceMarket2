@@ -646,7 +646,8 @@ export function credit35a(parts) {
     const keep = 1 - (Number(p.pct) || 0) / 100;
     const gross = 1 + (Number(p.rate) || 0) / 100;
     (p.lines || []).forEach((ln) => {
-      if (KINDS_35A.has(ln.kind)) {
+      // Workshop labour is not work in the household (BFH VI R 4/18).
+      if (KINDS_35A.has(ln.kind) && !ln.offsite) {
         byClass[cls] = (byClass[cls] || 0) + (printedCents(ln) / 100) * keep * gross;
       }
     });

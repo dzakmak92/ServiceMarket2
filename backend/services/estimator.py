@@ -295,6 +295,13 @@ def _scoped(raw: tuple, extra: Optional[list], floor: Optional[float],
     return lo, hi
 
 
+def exempt_up(op: dict, extra: Optional[list]) -> tuple:
+    """The uplift range of an `uplift_exempt` operation: 1, whatever the site
+    is like. An operation that sets `answers_apply` still takes what an answer
+    scoped to it says — workshop hours follow what is built, not the stairs."""
+    return _scoped((1.0, 1.0), extra if op.get("answers_apply") else None, 0.0, MAX_UPLIFT)
+
+
 def _debris_effects(job: dict, answers: dict) -> tuple[tuple[float, float], list[str]]:
     """The factor the answers put on the job's debris, and which questions did.
 
@@ -670,7 +677,7 @@ def _optional_lines(job: dict, country: str, want_tier: int, added: set,
         base = {"is_optional": True, "is_selected": False, "qty": round(float(oq), 2),
                 "unit": op["unit"], "rate_source": "catalogue", "optional_op": op["key"]}
         if any(hpu):
-            lab_up = 1.0 if exempt else (o_up[0] + o_up[1]) / 2 * nd
+            lab_up = _mid(exempt_up(op, s_up)) if exempt else (o_up[0] + o_up[1]) / 2 * nd
             own = _own_rate(rates, rk, op["unit"], [])
             price = (own * lab_up if own is not None
                      else _mid(hpu) * lab_up * (op_rate if op_rate is not None else h_mid))
@@ -1388,7 +1395,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         s_mat = scoped["material_uplift"].get(op["key"])
         o_up = _scoped(raw_up, s_up, None, MAX_UPLIFT) if s_up else (up_lo, up_hi)
         o_mat = _scoped(raw_mat, s_mat, 0.0, None) if s_mat else (mat_lo, mat_hi)
-        op_lo, op_hi = (1.0, 1.0) if exempt else o_up
+        op_lo, op_hi = exempt_up(op, s_up) if exempt else o_up
 
         w_lo, w_hi = oq * hpu[0] * op_lo, oq * hpu[1] * op_hi
         work[0] += w_lo
@@ -1472,14 +1479,16 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             #
             # The Notdienst factor joins it for the same reason: it is a price
             # on top of the base, on the catalogue's rate and the pro's alike.
-            lab_up = 1.0 if exempt else (o_up[0] + o_up[1]) / 2 * op_nd
+            lab_up = (op_lo + op_hi) / 2 if exempt else (o_up[0] + o_up[1]) / 2 * op_nd
             _line(kind=kind if kind != "material" else "labor",
                   description=label, qty=oq, unit=op["unit"],
                   unit_price=(own * lab_up if own is not None
                               else _mid(hpu) * lab_up
                               * (op_rate if op_rate is not None else h_mid)),
                   uplift=lab_up, rate_key=rk,
-                  rate_source="pro" if own is not None else "catalogue")
+                  rate_source="pro" if own is not None else "catalogue",
+                  # Workshop labour is no § 35a work (tax_rules.is_offsite).
+                  **({"offsite": True} if op.get("offsite") else {}))
 
         if has_material:
             mat_rk = rk if not has_labour else f"{rk}.material"

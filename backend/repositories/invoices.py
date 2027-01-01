@@ -973,7 +973,8 @@ def _json_list(v: Any) -> list:
 
 
 async def _add_35a_class(lines: list) -> None:
-    """Mark the lines whose catalogue job is no § 35a work (class "none").
+    """Mark the lines that are no § 35a work: the catalogue job has the class
+    "none", or the line is labour done in the workshop.
 
     An invoice line does not hold its job; the quote line it came from does.
     Without this the invoice printed the § 35a hint for a gravestone, which
@@ -986,11 +987,12 @@ async def _add_35a_class(lines: list) -> None:
         return
     from services import estimator
     rows = await pg.fetch(
-        "select id, job_key from quote_lines where id = any($1::uuid[])", ids)
-    keys = {str(r["id"]): r["job_key"] for r in rows}
+        "select id, job_key, rate_key from quote_lines where id = any($1::uuid[])", ids)
+    keys = {str(r["id"]): (r["job_key"], r.get("rate_key")) for r in rows}
     for l in lines:
-        job = keys.get(str(l.get("source_quote_line_id")))
-        if job and (estimator.get_job(job) or {}).get("tax_35a_class") == "none":
+        job, rate = keys.get(str(l.get("source_quote_line_id"))) or (None, None)
+        if job and ((estimator.get_job(job) or {}).get("tax_35a_class") == "none"
+                    or tax_rules.is_offsite(job, rate)):
             l["tax_35a_class"] = "none"
 
 
