@@ -648,7 +648,7 @@ def _optional_lines(job: dict, country: str, want_tier: int, added: set,
         oq = op_qty(job, op, qty, answers)
         if oq <= 0:
             continue
-        hf = hours_factor(job, country)
+        hf = 1.0 if op.get("sourced_hours") else hours_factor(job, country)
         hpu = tuple(h * hf for h in _rng(op["hours_per_unit"]))
         mpu = _rng(op["material_per_unit"])
         exempt = bool(op.get("uplift_exempt"))
@@ -1351,7 +1351,8 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         elif op.get("only_if") == "notdienst" and not emergency:
             continue
 
-        hpu = tuple(h * hf for h in _rng(op["hours_per_unit"]))
+        op_hf = 1.0 if op.get("sourced_hours") else hf
+        hpu = tuple(h * op_hf for h in _rng(op["hours_per_unit"]))
         mpu = _rng(op["material_per_unit"])
         dpu = _rng(op["debris_kg_per_unit"])
         waste = float(op.get("waste_factor") or 0)

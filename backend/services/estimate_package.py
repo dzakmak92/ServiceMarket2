@@ -7,6 +7,11 @@ the multi-position rules of `estimate_merge` (setup per trade, one
 container, one Mindesteinsatz per trade), so the package costs what the same
 positions cost on one quote. Optional positions are priced beside the total,
 never in it, until the caller includes them.
+
+A position with a number of visits (`visits`, or `visits_from` an input) is
+one visit times that number: a year of garden care. Every visit has its own
+journey and minimum, so these positions are added up beside the merge and
+share nothing with the others. Positions without visits are priced as before.
 """
 from __future__ import annotations
 
@@ -30,13 +35,21 @@ def _qty(pos: dict, inputs: dict) -> float:
     return round(max(0.0, base * float(pos.get("factor") or 1.0)), 2)
 
 
+def _visits(pos: dict, inputs: dict) -> Optional[int]:
+    """How often the position comes back, or None for one-off work."""
+    if pos.get("visits_from"):
+        return max(0, round(float(inputs[pos["visits_from"]])))
+    return int(pos["visits"]) if pos.get("visits") else None
+
+
 def inputs_for(bundle: dict, given: Optional[dict]) -> dict:
     """The package's inputs: what was given where it is a positive number,
-    else the default."""
+    else the default. An input marked `zero` takes a 0 as well ("no hedge")."""
     out = {}
     for i in bundle.get("inputs") or []:
         v = estimator.parse_number((given or {}).get(i["key"]))
-        out[i["key"]] = v if v is not None and v > 0 else float(i["default"])
+        given_ok = v is not None and (v > 0 or (v == 0 and i.get("zero")))
+        out[i["key"]] = v if given_ok else float(i["default"])
     return out
 
 
@@ -53,24 +66,28 @@ def estimate_package(key: str, inputs: Optional[dict] = None, *, country: str = 
     picked = set(include_optional or [])
     positions, optional = [], []
     for pos in b["positions"]:
-        qty = _qty(pos, vals)
-        if qty <= 0:
+        qty, visits = _qty(pos, vals), _visits(pos, vals)
+        if qty <= 0 or visits == 0:
             continue
         r = estimator.estimate(pos["job_key"], {**pos.get("answers", {}), "qty": qty},
                                country=country, **kw)
         row = {"job_key": pos["job_key"], "label_de": r["job"]["label_de"], "qty": qty,
                "unit": r["job"]["unit"], "lines_net": r["lines_net"],
                "optional": bool(pos.get("optional")), "estimate": r}
+        if visits:
+            row.update(visits=visits, visit_net=r["lines_net"],
+                       lines_net=round(r["lines_net"] * visits, 2))
         (optional if pos.get("optional") and pos["job_key"] not in picked
          else positions).append(row)
     merged_in = [{"result": p["estimate"], "lines": [dict(ln) for ln in p["estimate"]["lines"]],
-                  "excluded": []} for p in positions]
+                  "excluded": []} for p in positions if not p.get("visits")]
     report = estimate_merge.merge(merged_in) if merged_in else {
         "setup_cut": 0.0, "dropped": 0.0, "min_callout": []}
     lines = [ln for p in merged_in for ln in p["lines"]]
     for extra in (report.get("extra") or {}).values():
         lines.extend(extra)
-    total = round(sum(estimate_merge.line_net(ln) for ln in lines), 2)
+    total = round(sum(estimate_merge.line_net(ln) for ln in lines)
+                  + sum(p["lines_net"] for p in positions if p.get("visits")), 2)
     unit_qty = vals.get("wohnflaeche") if b.get("unit") == "m2" else None
     rate = estimator.tax_rules.vat_rate("standard", country)
     out = {
