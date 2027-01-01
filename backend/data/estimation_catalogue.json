@@ -133694,7 +133694,7 @@
     },
     {
       "key": "kueche.geraet_tauschen",
-      "trade": "kueche",
+      "trade": "montage",
       "label_de": "Einbaugerät in der Küche tauschen",
       "unit": "Stk",
       "setup_hours": [
@@ -133749,7 +133749,7 @@
         "AT": "2026-12-10",
         "DE": "2026-12-10"
       },
-      "group": "Küche",
+      "group": "Montage & Allround",
       "segment": "Küchenbau",
       "messy": false,
       "emergency_capable": false,
@@ -134105,7 +134105,7 @@
     },
     {
       "key": "kueche.uebersiedeln",
-      "trade": "kueche",
+      "trade": "montage",
       "label_de": "Küche abbauen, übersiedeln und wieder aufbauen",
       "unit": "lfm",
       "setup_hours": [
@@ -134158,7 +134158,7 @@
         "AT": "2026-09-02",
         "DE": "2026-09-02"
       },
-      "group": "Küche",
+      "group": "Montage & Allround",
       "segment": "Küchenbau",
       "messy": false,
       "emergency_capable": false,
@@ -134462,7 +134462,7 @@
     },
     {
       "key": "kueche.rueckwand",
-      "trade": "kueche",
+      "trade": "montage",
       "label_de": "Küchenrückwand nach Maß montieren",
       "unit": "m2",
       "setup_hours": [
@@ -134515,7 +134515,7 @@
         "AT": "2026-02-11",
         "DE": "2026-02-11"
       },
-      "group": "Küche",
+      "group": "Montage & Allround",
       "segment": "Küchenbau",
       "messy": false,
       "emergency_capable": false,
@@ -134797,7 +134797,7 @@
     },
     {
       "key": "kueche.spuele_tauschen",
-      "trade": "kueche",
+      "trade": "montage",
       "label_de": "Spüle und Küchenarmatur tauschen",
       "unit": "Stk",
       "setup_hours": [
@@ -134852,7 +134852,7 @@
         "AT": "2027-01",
         "DE": "2027-01"
       },
-      "group": "Küche",
+      "group": "Montage & Allround",
       "segment": "Küchenbau",
       "messy": false,
       "emergency_capable": false,
@@ -135008,8 +135008,8 @@
           "unit": "Stk",
           "kind": "labor",
           "hours_per_unit": [
-            1.2,
-            1.8
+            1.4,
+            2.0
           ],
           "material_per_unit": [
             15,
@@ -135177,7 +135177,7 @@
     },
     {
       "key": "kueche.reparatur",
-      "trade": "kueche",
+      "trade": "montage",
       "label_de": "Küche reparieren und einstellen",
       "unit": "Stk",
       "setup_hours": [
@@ -135222,7 +135222,7 @@
         "AT": "2026-12-10",
         "DE": "2026-12-10"
       },
-      "group": "Küche",
+      "group": "Montage & Allround",
       "segment": "Küchenbau",
       "messy": false,
       "emergency_capable": false,
@@ -135231,7 +135231,7 @@
       "vat_treatment_de": null,
       "cross_sell": [
         {
-          "job_key": "kueche.auffrischen",
+          "job_key": "montage.kuechenfronten_tauschen",
           "reason_de": "Sind die Fronten verschlissen, neue montieren.",
           "answers_preset": {}
         }
@@ -135987,7 +135987,7 @@
     },
     {
       "key": "kueche.arbeitsplatte_stein",
-      "trade": "kueche",
+      "trade": "montage",
       "label_de": "Arbeitsplatte aus Stein oder Keramik",
       "unit": "lfm",
       "setup_hours": [
@@ -136042,7 +136042,7 @@
         "AT": "2027-01",
         "DE": "2026-12-10"
       },
-      "group": "Küche",
+      "group": "Montage & Allround",
       "segment": "Küchenbau",
       "messy": false,
       "emergency_capable": false,
@@ -136350,7 +136350,7 @@
     },
     {
       "key": "kueche.planung",
-      "trade": "kueche",
+      "trade": "montage",
       "label_de": "Küche aufmessen und planen",
       "unit": "psch",
       "setup_hours": [
@@ -136397,7 +136397,7 @@
         "AT": "2026-12-31",
         "DE": "2026-12-31"
       },
-      "group": "Küche",
+      "group": "Montage & Allround",
       "segment": "Küchenbau",
       "messy": false,
       "emergency_capable": false,

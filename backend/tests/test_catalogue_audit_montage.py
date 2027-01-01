@@ -125,8 +125,29 @@ def test_one_key_with_two_help_lines_keeps_them_apart():
 
 
 @pytest.mark.parametrize("country", COUNTRIES)
-def test_the_same_job_costs_the_same_in_two_trades(country):
-    assert net("umzug.kueche", country) == net("kueche.uebersiedeln", country)
+def test_the_same_job_takes_the_same_hours_in_two_trades(country):
+    # Only the hours: Montage sells the kitchen job at its own hourly rate.
+    assert est("umzug.kueche", country)["hours"] == est("kueche.uebersiedeln", country)["hours"]
+
+
+KITCHEN = ("geraet_tauschen", "uebersiedeln", "rueckwand", "spuele_tauschen", "reparatur",
+           "arbeitsplatte_stein", "planung")
+
+
+@pytest.mark.parametrize("country", COUNTRIES)
+def test_montage_opens_the_kitchen_jobs(country):
+    """Küche is not offered and a trade sees only its own jobs, so a kitchen
+    fitter under Montage found the fitting but no repair, sink or splashback."""
+    rate = est("montage.kueche", country)["hourly_mid"]
+    shown = [k for _, _, keys in U.SECTIONS["montage"] for k in keys]
+    for key in (f"kueche.{k}" for k in KITCHEN):
+        job = E.get_job(key)
+        assert job["trade"] == "montage" and not job.get("hidden"), key
+        assert E.priced_in(job, country) and shown.count(key) == 1, key
+        assert est(key, country)["hourly_mid"] == rate, key
+    # Its two halves are Montage jobs already; a third entry would be a double.
+    assert E.get_job("kueche.auffrischen")["trade"] == "kueche"
+    assert "montage.kueche" in shown
 
 
 def test_a_team_costs_what_the_pages_say_per_hour():

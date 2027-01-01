@@ -851,10 +851,10 @@ SECTION_SUBS.update({
         "tr": "Pencere, kapı ve kapıları bakımlı tutmak",
         "es": "Mantener ventanas, puertas y portones en buen estado"},
     "montage.kueche": {
-        "de": "Arbeitsplatte und Fronten, inklusive Material",
-        "en": "Worktop and fronts, material included",
-        "tr": "Tezgah ve kapaklar, malzeme dahil",
-        "es": "Encimera y frentes, material incluido"},
+        "de": "Arbeitsplatte, Fronten, Rückwand, inklusive Material",
+        "en": "Worktop, fronts, splashback, material included",
+        "tr": "Tezgâh, kapaklar, tezgâh arası panel, malzeme dahil",
+        "es": "Encimera, frentes, panel de pared, material incluido"},
     "montage.barrierefrei": {
         "de": "Treppenlift, Haltegriffe, Rampen",
         "en": "Stairlifts, grab bars, ramps",
@@ -1545,12 +1545,8 @@ def _audit_holz_sections() -> None:
             "tischler.einbauschrank", "tischler.moebel_nach_mass", "tischler.kueche_nach_mass"]),
         ("treppe", "Treppe und Fensterbank", [
             "tischler.stufen_belegen", "tischler.holztreppe_neu", "tischler.fensterbank_holz"])]
-    SECTIONS["kueche"] = [
-        ("reparatur", "Reparieren und tauschen", [
-            "kueche.reparatur", "kueche.geraet_tauschen", "kueche.spuele_tauschen"]),
-        ("erneuern", "Küche erneuern", [
-            "kueche.auffrischen", "kueche.arbeitsplatte_stein", "kueche.rueckwand"]),
-        ("planung", "Planung und Umzug", ["kueche.planung", "kueche.uebersiedeln"])]
+    # The other Küche jobs are in Montage (audit_holz.TO_MONTAGE).
+    SECTIONS["kueche"] = [("erneuern", "Küche erneuern", ["kueche.auffrischen"])]
     SECTIONS["polster"] = [
         ("beziehen", "Neu beziehen", ["polster.sofa", "polster.sessel", "polster.stuhl"]),
         ("reparatur", "Reparieren und auffrischen", [
@@ -1572,12 +1568,8 @@ SECTION_LABELS.update({
                         "es": "Muebles a medida"},
     "tischler.treppe": {"en": "Stairs and window sills", "tr": "Merdiven ve pencere denizliği",
                         "es": "Escaleras y repisas de ventana"},
-    "kueche.reparatur": {"en": "Repair and replace", "tr": "Onarım ve değişim",
-                         "es": "Reparar y cambiar"},
     "kueche.erneuern": {"en": "Renewing the kitchen", "tr": "Mutfağı yenileme",
                         "es": "Renovar la cocina"},
-    "kueche.planung": {"en": "Planning and moving", "tr": "Planlama ve taşınma",
-                       "es": "Planificación y traslado"},
     "polster.beziehen": {"en": "Re-covering", "tr": "Yeniden kaplama", "es": "Retapizar"},
     "polster.reparatur": {"en": "Repair and refresh", "tr": "Onarım ve yenileme",
                           "es": "Reparar y renovar"},
@@ -1607,14 +1599,10 @@ SECTION_SUBS.update({
                         "tr": "Dolap, komodin, mutfak", "es": "Armario, cómoda, cocina"},
     "tischler.treppe": {"de": "Neu bauen oder belegen", "en": "Build new or clad",
                         "tr": "Yeni yapım veya kaplama", "es": "Construir o revestir"},
-    "kueche.reparatur": {"de": "Scharniere, Geräte, Spüle", "en": "Hinges, appliances, sink",
-                         "tr": "Menteşe, cihaz, evye", "es": "Bisagras, aparatos, fregadero"},
-    "kueche.erneuern": {"de": "Fronten, Arbeitsplatte, Rückwand",
-                        "en": "Fronts, worktop, splashback",
-                        "tr": "Kapaklar, tezgâh, tezgâh arası panel",
-                        "es": "Frentes, encimera, panel de pared"},
-    "kueche.planung": {"de": "Aufmessen, planen, übersiedeln", "en": "Measure, plan, move",
-                       "tr": "Ölçü, plan, taşıma", "es": "Medir, planificar, trasladar"},
+    "kueche.erneuern": {"de": "Fronten, Griffe, Arbeitsplatte",
+                        "en": "Fronts, handles, worktop",
+                        "tr": "Kapaklar, kulplar, tezgâh",
+                        "es": "Frentes, tiradores, encimera"},
     "polster.beziehen": {"de": "Sofa, Sessel, Stühle", "en": "Sofa, armchair, chairs",
                          "tr": "Kanepe, koltuk, sandalye", "es": "Sofá, sillón, sillas"},
     "polster.reparatur": {"de": "Naht, Federn, Schaumstoff", "en": "Seam, springs, foam",
@@ -1657,7 +1645,14 @@ def _audit_montage_sections() -> None:
     by_key["moebel"] += ["montage.bilder_spiegel", "montage.badmoebel", "montage.hausgeraet"]
     by_key["tueren"] += ["montage.tuer_reparatur"]
     by_key["fenster"] += ["montage.plissee_rollo"]
-    by_key["kueche"] += ["montage.kueche_abbau"]
+    # Kitchens are three sections: fit one, renew parts of one, repair one.
+    by_key["moebel"].remove("montage.kueche")
+    by_key["kueche"] += ["kueche.arbeitsplatte_stein", "kueche.rueckwand"]
+    at = [k for k, _, _ in SECTIONS["montage"]].index("kueche")
+    SECTIONS["montage"].insert(at, ("kueche_neu", "Küche montieren und planen", [
+        "montage.kueche", "kueche.planung", "montage.kueche_abbau", "kueche.uebersiedeln"]))
+    SECTIONS["montage"].insert(at + 2, ("kueche_rep", "Küche reparieren", [
+        "kueche.reparatur", "kueche.geraet_tauschen", "kueche.spuele_tauschen"]))
     at = [k for k, _, _ in SECTIONS["montage"]].index("aussen") + 1
     SECTIONS["montage"].insert(at, ("garten", "Garten und Balkon", [
         "montage.gartenbausatz", "montage.garten_klein", "montage.balkonkraftwerk"]))
@@ -1674,6 +1669,10 @@ def _audit_montage_sections() -> None:
 
 _audit_montage_sections()
 SECTION_LABELS.update({
+    "montage.kueche_neu": {"en": "Fit and plan a kitchen", "tr": "Mutfak montajı ve planlama",
+                           "es": "Montar y planificar la cocina"},
+    "montage.kueche_rep": {"en": "Repair a kitchen", "tr": "Mutfak onarımı",
+                           "es": "Reparar la cocina"},
     "montage.garten": {"en": "Garden and balcony", "tr": "Bahçe ve balkon",
                        "es": "Jardín y balcón"},
     "umzug.umzug": {"en": "Moving", "tr": "Taşınma", "es": "Mudanza"},
@@ -1683,6 +1682,12 @@ SECTION_LABELS.update({
     "umzug.raeumen": {"en": "Clearing", "tr": "Boşaltma", "es": "Vaciado"},
 })
 SECTION_SUBS.update({
+    "montage.kueche_neu": {"de": "Aufmaß, Einbau, Abbau, Übersiedlung",
+                           "en": "Measuring, fitting, taking out, moving",
+                           "tr": "Ölçü, montaj, söküm, taşıma",
+                           "es": "Medición, montaje, desmontaje, traslado"},
+    "montage.kueche_rep": {"de": "Scharniere, Geräte, Spüle", "en": "Hinges, appliances, sink",
+                           "tr": "Menteşe, cihaz, evye", "es": "Bisagras, aparatos, fregadero"},
     "montage.garten": {"de": "Gartenhaus, Grill, Balkonkraftwerk",
                        "en": "Shed, barbecue, balcony solar unit",
                        "tr": "Bahçe evi, mangal, balkon güneş paneli",
