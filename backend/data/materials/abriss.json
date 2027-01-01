@@ -1,0 +1,727 @@
+{
+ "trade": "abriss",
+ "items": {
+  "abriss.folie": {
+   "name": "Abdeckfolie",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle",
+     "gross": 3.8,
+     "shops": 15
+    }
+   ],
+   "search": "Abdeckfolie 4x12,5 m",
+   "as_of": "2027-01"
+  },
+  "abriss.vlies": {
+   "name": "Abdeckvlies",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Abdeckvlies 1x50 m"
+  },
+  "abriss.krepp": {
+   "name": "Malerkrepp 38 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle",
+     "gross": 3.14,
+     "shops": 13
+    }
+   ],
+   "search": "Malerkrepp 38 mm 50 m",
+   "as_of": "2027-01"
+  },
+  "abriss.staubtuer": {
+   "name": "Staubschutztür mit Reißverschluss",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Staubschutztür Reißverschluss"
+  },
+  "abriss.sack": {
+   "name": "Bauschuttsack",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Bauschuttsack 10 Stück"
+  },
+  "abriss.kmfsack": {
+   "name": "Mineralwolle-Sack (KMF) 140x220 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Mineralwollsack KMF 140x220"
+  },
+  "abriss.gipsputz": {
+   "name": "Gips-Haftputz",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    },
+    {
+     "size": 10,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Sack"
+    }
+   ],
+   "search": "Gips Haftputz 30 kg"
+  },
+  "abriss.gewebe": {
+   "name": "Armierungsgewebe 165 g/m²",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle 1x50 m"
+    },
+    {
+     "size": 10,
+     "label": "Rolle 1x10 m"
+    }
+   ],
+   "search": "Armierungsgewebe 165 g 50 m"
+  },
+  "abriss.rcschotter": {
+   "name": "Recycling-Schotter 0/45 (Verfüllmaterial)",
+   "unit": "t",
+   "search": "Recycling Schotter 0/45"
+  },
+  "abriss.schotter": {
+   "name": "Schotter 0/32 (Frostschutz-Tragschicht)",
+   "unit": "t",
+   "search": "Schotter 0/32"
+  },
+  "abriss.plattenbag": {
+   "name": "Asbest-Plattenbag 260x125x30 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Asbest Plattenbag 260x125x30"
+  },
+  "abriss.asbestsack": {
+   "name": "Asbest-Sack PE bedruckt, 70x110 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Asbestsack 70x110"
+  },
+  "abriss.faserbinder": {
+   "name": "Restfaserbindemittel",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Restfaserbindemittel Asbest 5 l"
+  },
+  "abriss.overall": {
+   "name": "Einweg-Schutzoverall Kat. III Typ 5/6",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Einweg Schutzoverall Typ 5/6"
+  },
+  "abriss.ffp3": {
+   "name": "Atemschutzmaske FFP3 mit Ventil",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Atemschutzmaske FFP3 Ventil 10 Stück"
+  },
+  "abriss.pefolie": {
+   "name": "PE-Baufolie 0,2 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Rolle 4x25 m"
+    }
+   ],
+   "search": "PE Baufolie 0,2 mm 4x25 m"
+  },
+  "abriss.gewebeband": {
+   "name": "Gewebeklebeband 50 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Gewebeklebeband 50 mm 50 m"
+  },
+  "abriss.plane": {
+   "name": "Abdeckplane gewebeverstärkt 200 g/m²",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 48,
+     "label": "Plane 6x8 m"
+    },
+    {
+     "size": 24,
+     "label": "Plane 4x6 m"
+    }
+   ],
+   "search": "Abdeckplane 200 g/m² 4x6 m"
+  },
+  "abriss.latte": {
+   "name": "Dachlatte 30x50 mm, S10",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Latte 4 m",
+     "gross": 4.8,
+     "shops": 5
+    }
+   ],
+   "search": "Dachlatte 30x50 S10 4 m",
+   "as_of": "2027-01"
+  },
+  "abriss.blindstopfen": {
+   "name": "Blindstopfen Messing 1/2 Zoll",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Blindstopfen Messing 1/2 Zoll"
+  },
+  "abriss.muffenstopfen": {
+   "name": "Muffenstopfen HT DN 50",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "HT Muffenstopfen DN 50"
+  },
+  "abriss.muffenstopfen110": {
+   "name": "Muffenstopfen HT DN 110",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "HT Muffenstopfen DN 110"
+  }
+ },
+ "jobs": {
+  "abriss.estrich": {
+   "lines": [
+    {
+     "item": "abriss.staubtuer",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "eine Staubschutztür am Zugang"
+    },
+    {
+     "item": "abriss.folie",
+     "per": 20,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Staubwand und angrenzende Flächen abdecken, ca. 20 m²"
+    },
+    {
+     "item": "abriss.krepp",
+     "per": 25,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Folie abkleben, eine halbe Rolle"
+    }
+   ]
+  },
+  "abriss.nichttragende_wand": {
+   "lines": [
+    {
+     "item": "abriss.staubtuer",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "eine Staubschutztür am Zugang"
+    },
+    {
+     "item": "abriss.folie",
+     "per": 20,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Staubwand und angrenzende Flächen abdecken, ca. 20 m²"
+    },
+    {
+     "item": "abriss.krepp",
+     "per": 25,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Folie abkleben, eine halbe Rolle"
+    },
+    {
+     "op": "streifen",
+     "item": "abriss.gipsputz",
+     "per": 1.7,
+     "waste": 0.1,
+     "factor": {
+      "an_dicke": {
+       "bis_25": 2.0
+      }
+     },
+     "basis": "rechnung",
+     "why": "Streifen ca. 12 cm breit, 15 mm stark, 9,2 kg/m² je 10 mm (Wand bis 25 cm: doppelt)"
+    },
+    {
+     "op": "streifen",
+     "item": "abriss.gewebe",
+     "per": 0.2,
+     "basis": "rechnung",
+     "why": "Gewebestreifen 20 cm über die Anschlussfuge"
+    }
+   ]
+  },
+  "abriss.haus": {
+   "no_item": {
+    "einrichtung": "Bauzaun, Gerätetransport und Absperrung: Miete und Fracht, kein Einkauf",
+    "raeumen": "Entsorgungsgebühr, kein Material",
+    "abbruch": "Bagger, Diesel und Verschleiß, kein Material",
+    "entsorgen": "Container und Deponiegebühr, kein Material",
+    "fundament": "Bagger und Deponiegebühr, kein Material",
+    "planieren": "Planieren mit vorhandenem Boden"
+   },
+   "lines": [
+    {
+     "op": "keller_fuellen",
+     "item": "abriss.rcschotter",
+     "per": 2.0,
+     "basis": "schaetzung",
+     "why": "Annahme: Keller unter der halben Wohnfläche, 2,2 m tief, ca. 1,8 t/m³"
+    },
+    {
+     "op": "keller_weg",
+     "item": "abriss.rcschotter",
+     "per": 2.0,
+     "basis": "schaetzung",
+     "why": "Annahme: Grube unter der halben Wohnfläche, 2,2 m tief, ca. 1,8 t/m³"
+    },
+    {
+     "op": "asbest_zuschlag",
+     "item": "abriss.plattenbag",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "ca. 1 Plattenbag je 50 m² Platten (rund 750 kg je Bag)"
+    },
+    {
+     "op": "asbest_zuschlag",
+     "item": "abriss.faserbinder",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Platten vor dem Abnehmen einsprühen, ca. 0,15 l/m²"
+    },
+    {
+     "op": "asbest_zuschlag",
+     "item": "abriss.overall",
+     "per": 6,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Annahme 2 Personen, 3 Einsätze; Overall nach jedem Verlassen des Bereichs wechseln"
+    },
+    {
+     "op": "asbest_zuschlag",
+     "item": "abriss.ffp3",
+     "per": 6,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Annahme 2 Personen, 3 Einsätze; Maske je Einsatz neu"
+    }
+   ]
+  },
+  "abriss.decke": {
+   "lines": [
+    {
+     "item": "abriss.staubtuer",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "eine Staubschutztür am Zugang"
+    },
+    {
+     "item": "abriss.folie",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "Boden unter der Arbeitsfläche abdecken"
+    },
+    {
+     "item": "abriss.krepp",
+     "per": 1.0,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Folie am Rand abkleben: Raumumfang"
+    },
+    {
+     "op": "ab_daemmung",
+     "item": "abriss.kmfsack",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "ein Sack je 6 bis 7 m² bei 10 bis 14 cm Dämmung"
+    }
+   ]
+  },
+  "abriss.putz": {
+   "lines": [
+    {
+     "item": "abriss.staubtuer",
+     "per": 1,
+     "qty_from": "once",
+     "only": {
+      "pu_ort": [
+       "innen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "eine Staubschutztür am Zugang"
+    },
+    {
+     "item": "abriss.folie",
+     "per": 15,
+     "qty_from": "once",
+     "only": {
+      "pu_ort": [
+       "innen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Staubwand und angrenzende Flächen abdecken, ca. 15 m²"
+    },
+    {
+     "item": "abriss.krepp",
+     "per": 25,
+     "qty_from": "once",
+     "only": {
+      "pu_ort": [
+       "innen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Folie abkleben, eine halbe Rolle"
+    },
+    {
+     "item": "abriss.vlies",
+     "per": 0.3,
+     "only": {
+      "pu_ort": [
+       "innen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Bodenstreifen 1 m vor der Wand, Annahme Wandhöhe 2,6 m bis 3 m"
+    }
+   ]
+  },
+  "abriss.bad": {
+   "lines": [
+    {
+     "item": "abriss.staubtuer",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "eine Staubschutztür an der Badtür"
+    },
+    {
+     "item": "abriss.vlies",
+     "per": 10,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Laufweg zum Ausgang abdecken, ca. 10 m²"
+    },
+    {
+     "op": "absperren",
+     "item": "abriss.blindstopfen",
+     "per": 7,
+     "basis": "schaetzung",
+     "why": "Kalt- und Warmwasser an Waschtisch, Wanne und Dusche, Kaltwasser am WC"
+    },
+    {
+     "op": "absperren",
+     "item": "abriss.muffenstopfen",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Abflüsse von Waschtisch, Wanne und Dusche"
+    },
+    {
+     "op": "absperren",
+     "item": "abriss.muffenstopfen110",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "WC-Abfluss"
+    },
+    {
+     "op": "wand",
+     "item": "abriss.sack",
+     "per": 1.15,
+     "basis": "rechnung",
+     "why": "ca. 23 kg Schutt je m², 20 kg je Sack"
+    },
+    {
+     "op": "boden",
+     "item": "abriss.sack",
+     "per": 1.15,
+     "basis": "rechnung",
+     "why": "ca. 23 kg Schutt je m², 20 kg je Sack"
+    },
+    {
+     "op": "bett_wand",
+     "item": "abriss.sack",
+     "per": 1.85,
+     "basis": "rechnung",
+     "why": "ca. 37 kg Schutt je m², 20 kg je Sack"
+    },
+    {
+     "op": "bett_boden",
+     "item": "abriss.sack",
+     "per": 1.85,
+     "basis": "rechnung",
+     "why": "ca. 37 kg Schutt je m², 20 kg je Sack"
+    },
+    {
+     "op": "estrich",
+     "item": "abriss.sack",
+     "per": 6,
+     "basis": "rechnung",
+     "why": "ca. 120 kg Schutt je m², 20 kg je Sack"
+    }
+   ]
+  },
+  "abriss.betonplatte": {
+   "no_item": {
+    "abbruch": "Bagger mit Hydraulikhammer, kein Material",
+    "abbruch_hand": "Meißel-Verschleiß, Kleinmaterial"
+   },
+   "lines": [
+    {
+     "op": "verfuellen",
+     "item": "abriss.schotter",
+     "per": 0.35,
+     "factor": {
+      "fb_dicke": {
+       "bis20": 1.3,
+       "bis30": 1.9
+      }
+     },
+     "basis": "rechnung",
+     "why": "Schicht in Plattendicke: 15 cm, verdichtet ca. 2,2 t/m³ (20 cm: 0,45 t, 30 cm: 0,66 t)"
+    }
+   ]
+  },
+  "abriss.gartenmauer": {
+   "none": "Abbruch mit Bagger oder von Hand; kein Material einzukaufen"
+  },
+  "abriss.faserzement": {
+   "lines": [
+    {
+     "op": "asbest_rueckbau",
+     "item": "abriss.plattenbag",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "ca. 1 Plattenbag je 50 m² Platten (rund 750 kg je Bag)"
+    },
+    {
+     "op": "asbest_rueckbau",
+     "item": "abriss.faserbinder",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Platten vor dem Abnehmen einsprühen, ca. 0,15 l/m²"
+    },
+    {
+     "op": "asbest_einrichtung",
+     "item": "abriss.overall",
+     "per": 6,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Annahme 2 Personen, 3 Einsätze; Overall nach jedem Verlassen des Bereichs wechseln"
+    },
+    {
+     "op": "asbest_einrichtung",
+     "item": "abriss.ffp3",
+     "per": 6,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Annahme 2 Personen, 3 Einsätze; Maske je Einsatz neu"
+    },
+    {
+     "op": "asbest_einrichtung",
+     "item": "abriss.pefolie",
+     "per": 50,
+     "basis": "schaetzung",
+     "why": "Boden unter dem Arbeitsbereich abdecken, ca. 50 m²"
+    },
+    {
+     "op": "plane",
+     "item": "abriss.plane",
+     "per": 1.15,
+     "basis": "schaetzung",
+     "why": "Überdeckung am Rand und über den First"
+    },
+    {
+     "op": "plane",
+     "item": "abriss.latte",
+     "per": 1.2,
+     "basis": "schaetzung",
+     "why": "Latten etwa alle Meter quer über die Plane"
+    }
+   ]
+  },
+  "abriss.entkernung": {
+   "lines": [
+    {
+     "item": "abriss.staubtuer",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "eine Staubschutztür am Zugang"
+    },
+    {
+     "item": "abriss.vlies",
+     "per": 20,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Treppenhaus und Laufwege abdecken, ca. 20 m²"
+    },
+    {
+     "item": "abriss.sack",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Kleinteile und Kehricht, ca. ein Sack je 5 m²; der Rest geht lose in den Container"
+    }
+   ]
+  },
+  "abriss.gebaeude": {
+   "lines": [
+    {
+     "op": "asbest_zuschlag",
+     "item": "abriss.plattenbag",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "ca. 1 Plattenbag je 50 m² Platten (rund 750 kg je Bag)"
+    },
+    {
+     "op": "asbest_zuschlag",
+     "item": "abriss.faserbinder",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Platten vor dem Abnehmen einsprühen, ca. 0,15 l/m²"
+    },
+    {
+     "op": "asbest_zuschlag",
+     "item": "abriss.overall",
+     "per": 6,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Annahme 2 Personen, 3 Einsätze; Overall nach jedem Verlassen des Bereichs wechseln"
+    },
+    {
+     "op": "asbest_zuschlag",
+     "item": "abriss.ffp3",
+     "per": 6,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Annahme 2 Personen, 3 Einsätze; Maske je Einsatz neu"
+    }
+   ]
+  },
+  "asbest.sanierung_boden": {
+   "lines": [
+    {
+     "op": "einrichtung",
+     "item": "abriss.pefolie",
+     "per": 60,
+     "basis": "schaetzung",
+     "why": "Abschottung des Arbeitsbereichs, ca. 60 m²"
+    },
+    {
+     "op": "einrichtung",
+     "item": "abriss.gewebeband",
+     "per": 50,
+     "basis": "schaetzung",
+     "why": "Folie luftdicht abkleben, eine Rolle"
+    },
+    {
+     "op": "einrichtung",
+     "item": "abriss.overall",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Annahme 2 Personen, 3 Einsätze; Overall nach jedem Verlassen des Bereichs wechseln"
+    },
+    {
+     "op": "einrichtung",
+     "item": "abriss.ffp3",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Annahme 2 Personen, 3 Einsätze; Maske je Einsatz neu"
+    },
+    {
+     "op": "rueckbau",
+     "item": "abriss.asbestsack",
+     "per": 0.5,
+     "basis": "rechnung",
+     "why": "ca. 10 kg Belag je m², 20 kg je Sack"
+    },
+    {
+     "op": "rueckbau",
+     "item": "abriss.faserbinder",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Belag und Kleber feucht halten, ca. 0,1 l/m²"
+    }
+   ]
+  }
+ }
+}

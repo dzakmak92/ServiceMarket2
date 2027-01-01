@@ -1,0 +1,4693 @@
+{
+ "trade": "heizung",
+ "items": {
+  "heizung.hk22": {
+   "name": "Flachheizkörper Typ 22, 600x1000 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 134.1,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Flachheizkörper Typ 22 600x1000"
+  },
+  "heizung.hk11": {
+   "name": "Flachheizkörper Typ 11, 600x1000 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Flachheizkörper Typ 11 600x1000"
+  },
+  "heizung.hk33": {
+   "name": "Flachheizkörper Typ 33, 600x1000 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Flachheizkörper Typ 33 600x1000"
+  },
+  "heizung.hkbad": {
+   "name": "Badheizkörper 1200x600 mm, weiß (Anschluss wie Bestand)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Badheizkörper 1200x600 Mittelanschluss"
+  },
+  "heizung.hkdesign": {
+   "name": "Designheizkörper nach Auswahl und Heizlast",
+   "unit": "Stk",
+   "search": "Designheizkörper"
+  },
+  "heizung.tv_ut": {
+   "name": "Thermostatventil-Unterteil 1/2 Zoll, voreinstellbar",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 19.73,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Thermostatventil Unterteil 1/2 Zoll voreinstellbar"
+  },
+  "heizung.tv_kopf": {
+   "name": "Thermostatkopf M30x1,5",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 7.95,
+     "shops": 12
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Thermostatkopf M30x1,5"
+  },
+  "heizung.tv_prog": {
+   "name": "Heizkörperthermostat elektronisch, programmierbar, M30x1,5",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Heizkörperthermostat programmierbar M30x1,5"
+  },
+  "heizung.tv_smart": {
+   "name": "Heizkörperthermostat smart (Funk, App), M30x1,5",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Heizkörperthermostat smart Funk M30x1,5"
+  },
+  "heizung.tv_gateway": {
+   "name": "Funk-Zentrale (Gateway) passend zu den smarten Thermostaten",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Heizkörperthermostat Gateway"
+  },
+  "heizung.rlv": {
+   "name": "Rücklaufverschraubung 1/2 Zoll, absperrbar",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rücklaufverschraubung 1/2 Zoll absperrbar"
+  },
+  "heizung.cu15": {
+   "name": "Kupferrohr 15x1 mm, Stange",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Stange"
+    },
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Kupferrohr 15x1 mm Stange"
+  },
+  "heizung.cu22": {
+   "name": "Kupferrohr 22x1 mm, Stange",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Stange"
+    },
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Kupferrohr 22x1 mm Stange"
+  },
+  "heizung.cu28": {
+   "name": "Kupferrohr 28x1,5 mm, Stange",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Kupferrohr 28x1,5 mm Stange"
+  },
+  "heizung.press15": {
+   "name": "Pressfitting Kupfer 15 mm (Bogen, Muffe, Übergang nach Bedarf)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    },
+    {
+     "size": 10,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Pressfitting Kupfer 15 mm Bogen 90"
+  },
+  "heizung.press28": {
+   "name": "Pressfitting Kupfer 28 mm (Bogen, T-Stück, Übergang nach Bedarf)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pressfitting Kupfer 28 mm Bogen 90"
+  },
+  "heizung.press22": {
+   "name": "Pressfitting Kupfer 22 mm (Bogen, T-Stück, Übergang nach Bedarf)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pressfitting Kupfer 22 mm Bogen 90"
+  },
+  "heizung.iso": {
+   "name": "Rohrisolierung 100 % nach GEG, für Rohr 22-28 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stange"
+    },
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Rohrisolierung 100 % 28 mm alukaschiert"
+  },
+  "heizung.iso15": {
+   "name": "Rohrisolierung 15 mm Rohr, 9 mm Dämmstärke (Schlauch)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    },
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Rohrisolierung 15 mm 9 mm"
+  },
+  "heizung.schelle15": {
+   "name": "Rohrschelle 15 mm mit Stockschraube und Dübel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    },
+    {
+     "size": 10,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Rohrschelle 15 mm Stockschraube"
+  },
+  "heizung.kappe": {
+   "name": "Verschlusskappe oder Stopfen 1/2 Zoll, Messing",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Verschlusskappe 1/2 Zoll Messing"
+  },
+  "heizung.moertel": {
+   "name": "Mauermörtel M5",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    }
+   ],
+   "search": "Mauermörtel M5 30 kg"
+  },
+  "heizung.noppe": {
+   "name": "Noppenplatte mit Dämmung 30-2 mm (EPS DES, WLG 040)",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Paket 10 m²",
+     "gross": 169.2,
+     "shops": 3
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Noppenplatte Fußbodenheizung 30-2 mm 10 m²"
+  },
+  "heizung.tackerplatte": {
+   "name": "Tackerplatte (Rolldämmung EPS DES 30-2 mm mit Gewebefolie)",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle 10 m²"
+    }
+   ],
+   "search": "Tackerplatte Rolldämmung 30-2 mm 10 m²"
+  },
+  "heizung.tackernadel": {
+   "name": "Tackernadeln für Heizrohr 14-17 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 300,
+     "label": "Karton"
+    },
+    {
+     "size": 1200,
+     "label": "Karton"
+    }
+   ],
+   "search": "Tackernadeln Fußbodenheizung 16 mm"
+  },
+  "heizung.trockenplatte": {
+   "name": "Trockenbau-Systemplatte EPS 25 mm mit Rohrführung für 16 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 0.5,
+     "label": "Platte 1000x500 mm"
+    }
+   ],
+   "search": "Fußbodenheizung Trockensystem Systemplatte 25 mm"
+  },
+  "heizung.wlb": {
+   "name": "Wärmeleitblech Alu für 16-mm-Rohr, 1000 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    },
+    {
+     "size": 50,
+     "label": "Karton"
+    }
+   ],
+   "search": "Wärmeleitblech Fußbodenheizung 16 mm"
+  },
+  "heizung.rand": {
+   "name": "Randdämmstreifen 8x150 mm mit Folienlasche",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    },
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Randdämmstreifen 8x150 mm 25 m"
+  },
+  "heizung.pert": {
+   "name": "Heizrohr PE-RT 16x2 mm, 5-Schicht, sauerstoffdicht",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 600,
+     "label": "Rolle",
+     "gross": 321.31,
+     "shops": 10
+    },
+    {
+     "size": 200,
+     "label": "Rolle"
+    },
+    {
+     "size": 120,
+     "label": "Rolle"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Fußbodenheizungsrohr PE-RT 16x2 mm 600 m"
+  },
+  "heizung.verbund": {
+   "name": "Mehrschichtverbundrohr 16x2 mm (PE-RT/Al/PE-RT)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 200,
+     "label": "Rolle"
+    },
+    {
+     "size": 100,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Mehrschichtverbundrohr 16x2 mm 200 m"
+  },
+  "heizung.hkv": {
+   "name": "Heizkreisverteiler Edelstahl mit Durchflussmessern, Kreiszahl nach Fläche",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Heizkreisverteiler Edelstahl Heizkreise Durchflussmesser"
+  },
+  "heizung.schrank": {
+   "name": "Verteilerschrank für Heizkreisverteiler, Breite nach Kreiszahl",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Verteilerschrank Fußbodenheizung Unterputz"
+  },
+  "heizung.kugelhahnset": {
+   "name": "Kugelhahn-Set 1 Zoll für Heizkreisverteiler (Vor- und Rücklauf)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Kugelhahn Set 1 Zoll Heizkreisverteiler"
+  },
+  "heizung.klemm": {
+   "name": "Klemmverschraubung Eurokonus 16x2 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    },
+    {
+     "size": 10,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Klemmverschraubung Eurokonus 16x2"
+  },
+  "heizung.stell": {
+   "name": "Stellantrieb 230 V, M30x1,5, stromlos geschlossen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 9.15,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Stellantrieb 230V M30x1,5 stromlos geschlossen"
+  },
+  "heizung.rt230": {
+   "name": "Raumthermostat 230 V für Fußbodenheizung (Kabel)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Raumthermostat 230V Fußbodenheizung"
+  },
+  "heizung.rtfunk": {
+   "name": "Funk-Raumthermostat für Fußbodenheizung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Funk Raumthermostat Fußbodenheizung"
+  },
+  "heizung.leiste": {
+   "name": "Regelklemmleiste 230 V für Stellantriebe und Raumthermostate",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Regelverteiler Klemmleiste 230V Fußbodenheizung 8 Zonen"
+  },
+  "heizung.funkleiste": {
+   "name": "Funk-Regelverteiler (Empfängerleiste) für Stellantriebe, Zonen nach Raumzahl",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Funk Regelverteiler Fußbodenheizung 8 Zonen"
+  },
+  "heizung.ausgleich": {
+   "name": "Standfeste Ausgleichs- und Reparaturmasse, zementär",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Reparaturmörtel standfest Boden 25 kg"
+  },
+  "heizung.pumpe": {
+   "name": "Hocheffizienz-Umwälzpumpe 25-60, Baulänge 180 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 183.65,
+     "shops": 8
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Hocheffizienzpumpe Heizung 25-60 180 mm"
+  },
+  "heizung.zirkpumpe": {
+   "name": "Zirkulationspumpe Trinkwasser, Messing oder Edelstahl, Rp 1/2",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Zirkulationspumpe Trinkwasser 15-14"
+  },
+  "heizung.kabelstecker": {
+   "name": "Anschlussleitung 3G1,0 mm² mit Schutzkontaktstecker, 2 m",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Anschlussleitung mit Schukostecker 3G1,0 2 m"
+  },
+  "heizung.mag25": {
+   "name": "Membran-Ausdehnungsgefäß Heizung 25 l",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ausdehnungsgefäß Heizung 25 l"
+  },
+  "heizung.elektrode": {
+   "name": "Zünd- oder Ionisationselektrode passend zum Gerät (nach Typenschild)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Zündelektrode Ionisationselektrode Therme"
+  },
+  "heizung.patrone": {
+   "name": "Einweg-Vollentsalzungspatrone für Heizungsfüllwasser",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Heizungswasser Entsalzungspatrone Befüllung"
+  },
+  "heizung.abscheider": {
+   "name": "Schlamm- und Magnetitabscheider 1 Zoll",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Magnetitabscheider Schlammabscheider 1 Zoll"
+  },
+  "heizung.inhibitor": {
+   "name": "Korrosionsschutz für Heizungswasser (Inhibitor)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 0.5,
+     "label": "Flasche"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Heizung Korrosionsschutz Inhibitor 500 ml"
+  },
+  "heizung.reiniger": {
+   "name": "Heizungsreiniger (Schlammlöser)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 0.5,
+     "label": "Flasche"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Heizungsreiniger Schlammlöser 500 ml"
+  },
+  "heizung.brennerdichtung": {
+   "name": "Wartungs-Dichtungssatz Brenner und Wärmetauscher, passend zum Gerät",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Wartungsset Dichtungssatz Gastherme"
+  },
+  "heizung.oelduese": {
+   "name": "Ölbrennerdüse (Größe und Sprühwinkel nach Typenschild)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ölbrennerdüse"
+  },
+  "heizung.oelfilter": {
+   "name": "Heizölfilter-Einsatz (Siku oder Filz, passend zur Filtertasse)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ölfiltereinsatz Heizöl"
+  },
+  "heizung.solarfluid": {
+   "name": "Solarflüssigkeit Fertiggemisch (Propylenglykol, frostsicher bis -28 °C)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Kanister"
+    },
+    {
+     "size": 10,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Solarflüssigkeit Fertiggemisch 20 l"
+  },
+  "heizung.anode": {
+   "name": "Magnesium-Schutzanode, Länge und Gewinde nach Speicher",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Magnesiumanode Warmwasserspeicher"
+  },
+  "heizung.dichtschnur": {
+   "name": "Ofendichtschnur-Set mit Kleber, 2,5 m (Durchmesser nach Tür)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Ofendichtschnur Set Kleber 2,5 m"
+  },
+  "heizung.schamott": {
+   "name": "Brennraumauskleidung (Schamott oder Vermiculite), Satz nach Ofenmodell",
+   "unit": "Set",
+   "search": "Schamottsteine Kaminofen Ersatz"
+  },
+  "heizung.lfilter": {
+   "name": "Filtersatz passend zum Lüftungsgerät (Zuluft ePM1/F7, Abluft G4)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Filterset Lüftungsgerät F7 G4"
+  },
+  "heizung.duebel8": {
+   "name": "Dübel 8 mm mit Schraube",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    },
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dübel 8 mm mit Schraube 100 Stück"
+  },
+  "heizung.schaum": {
+   "name": "Montageschaum 750 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Montageschaum 750 ml"
+  },
+  "heizung.kaelteleitung": {
+   "name": "Kältemittelleitung Kupfer, Doppelrohr isoliert 1/4 + 3/8 Zoll (Maße nach Gerät)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Ring"
+    },
+    {
+     "size": 10,
+     "label": "Ring"
+    },
+    {
+     "size": 25,
+     "label": "Ring"
+    }
+   ],
+   "search": "Kältemittelleitung 1/4 3/8 Doppelrohr isoliert"
+  },
+  "heizung.kondschlauch": {
+   "name": "Kondensatschlauch 16 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    },
+    {
+     "size": 30,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Kondensatschlauch 16 mm Klimaanlage"
+  },
+  "heizung.steuerltg": {
+   "name": "Steuerleitung 5x1,5 mm² für Außenbereich (UV-beständig)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Ring"
+    },
+    {
+     "size": 50,
+     "label": "Ring"
+    }
+   ],
+   "search": "Steuerleitung 5x1,5 Klimaanlage UV-beständig"
+  },
+  "heizung.klimakanal": {
+   "name": "Klima-Kabelkanal 80x60 mm, weiß",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Klima Kabelkanal 80x60 2 m"
+  },
+  "heizung.kanalform": {
+   "name": "Formteile Klima-Kabelkanal 80x60 mm (Wandabdeckung, Bogen, Endstück)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Klima Kabelkanal 80x60 Wandabdeckung"
+  },
+  "heizung.huelse": {
+   "name": "Mauerhülse Ø 50 mm mit Abdeckrosette",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Wanddurchführung Klimaanlage 50 mm Rosette"
+  },
+  "heizung.bodenkonsole": {
+   "name": "Bodenkonsole Gummi für Klima-Außengerät, 450 mm",
+   "unit": "Paar",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Paar"
+    }
+   ],
+   "search": "Bodenkonsole Gummi Klimaanlage 450 mm"
+  },
+  "heizung.daempfer": {
+   "name": "Schwingungsdämpfer für Außengerät (4 Gummipuffer)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Schwingungsdämpfer Klimaanlage Außengerät 4 Stück"
+  },
+  "heizung.wandkonsole": {
+   "name": "Wandkonsole für Klima-Außengerät, Tragkraft passend zum Gerät",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Wandkonsole Klimaanlage Außengerät"
+  },
+  "heizung.anker10": {
+   "name": "Schwerlastanker M10 für Wandkonsole (passend zum Mauerwerk)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    },
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Schwerlastanker M10"
+  },
+  "heizung.kondpumpe": {
+   "name": "Kondensatpumpe für Klima-Innengerät",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kondensatpumpe Klimaanlage"
+  },
+  "heizung.klimageraet": {
+   "name": "Split-Klimagerät, Innen- und Außengerät (Leistung nach Raum)",
+   "unit": "Set",
+   "search": "Split Klimaanlage Set"
+  },
+  "heizung.klimainnen": {
+   "name": "Innengerät für Multisplit-Anlage, passend zum Außengerät",
+   "unit": "Stk",
+   "search": "Multisplit Innengerät"
+  },
+  "heizung.r32": {
+   "name": "Kältemittel R32 (oder laut Typenschild)",
+   "unit": "kg",
+   "search": "Kältemittel R32"
+  },
+  "heizung.klimareiniger": {
+   "name": "Klimaanlagen-Reiniger und Desinfektion (Sprühflasche 500 ml)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Klimaanlagenreiniger Verdampfer 500 ml"
+  },
+  "heizung.rauchrohr": {
+   "name": "Rauchrohr Stahl 2 mm, Ø 150 mm, Länge 1000 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 43.34,
+     "shops": 6
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Ofenrohr Rauchrohr 150 mm 1000 mm Stahl 2 mm"
+  },
+  "heizung.rauchbogen": {
+   "name": "Rauchrohrbogen 90° mit Reinigungsöffnung, Stahl 2 mm, Ø 150 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rauchrohrbogen 90 Grad 150 mm Reinigungsöffnung"
+  },
+  "heizung.rosette": {
+   "name": "Wandrosette für Rauchrohr Ø 150 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Wandrosette Rauchrohr 150 mm"
+  },
+  "heizung.wandfutter": {
+   "name": "Doppelwandfutter für Rauchrohr Ø 150 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Doppelwandfutter 150 mm"
+  },
+  "heizung.schamottmoertel": {
+   "name": "Feuerfester Mörtel (Schamottemörtel)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Schamottemörtel 5 kg"
+  },
+  "heizung.ofenkitt": {
+   "name": "Ofenkitt hitzebeständig bis 1000 °C",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml"
+    }
+   ],
+   "search": "Ofenkitt Kartusche 310 ml"
+  },
+  "heizung.aluflex": {
+   "name": "Aluflexrohr Ø 100 mm für Verbrennungsluft",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Rohr 3 m"
+    }
+   ],
+   "search": "Aluflexrohr 100 mm 3 m Zuluft Kaminofen"
+  },
+  "heizung.luftgitter": {
+   "name": "Außenluftgitter mit Anschlussstutzen Ø 100 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Wetterschutzgitter 100 mm Anschlussstutzen"
+  },
+  "heizung.funkenplatte": {
+   "name": "Funkenschutzplatte Glas 6 mm oder Stahl, mind. 50 cm vor der Feuerraumöffnung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Funkenschutzplatte Glas Kaminofen"
+  },
+  "heizung.kaminofen": {
+   "name": "Kaminofen (nicht im Preis enthalten)",
+   "unit": "Stk",
+   "search": "Kaminofen"
+  },
+  "heizung.dw": {
+   "name": "Edelstahlkamin doppelwandig Ø 150 mm, Längenelement 1000 mm mit Klemmband",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 109.2,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Edelstahlschornstein doppelwandig DN 150 Längenelement 1000 mm"
+  },
+  "heizung.dw_halter": {
+   "name": "Wandhalter für doppelwandigen Edelstahlkamin Ø 150 mm (Wandabstand nach Fassade)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Edelstahlschornstein Wandhalter DW 150"
+  },
+  "heizung.dw_konsole": {
+   "name": "Wandkonsole mit Grundplatte und Kondensatablauf, für Edelstahlkamin Ø 150 mm",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Edelstahlschornstein Wandkonsole Grundplatte DW 150"
+  },
+  "heizung.dw_reinigung": {
+   "name": "Reinigungselement mit Prüföffnung, doppelwandig Ø 150 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Edelstahlschornstein Prüföffnung DW 150"
+  },
+  "heizung.dw_t": {
+   "name": "T-Anschluss 90° (Feuerungsanschluss), doppelwandig Ø 150 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Edelstahlschornstein T-Anschluss 90 DW 150"
+  },
+  "heizung.dw_muendung": {
+   "name": "Mündungsabschluss, doppelwandig Ø 150 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Edelstahlschornstein Mündungsabschluss DW 150"
+  },
+  "heizung.dw_wand": {
+   "name": "Wanddurchführungselement doppelwandig Ø 150 mm, 500 mm, kürzbar",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Edelstahlschornstein Längenelement 500 mm kürzbar DW 150"
+  },
+  "heizung.dw_blende": {
+   "name": "Wandblende (Rosette) für doppelwandigen Kamin Ø 150 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Edelstahlschornstein Wandblende DW 150"
+  },
+  "heizung.dw_brand": {
+   "name": "Geprüfte Wanddurchführung für brennbare Wände, für Rauchrohr Ø 150 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Wanddurchführung brennbare Wand Rauchrohr 150"
+  },
+  "heizung.stopfwolle": {
+   "name": "Stopfwolle aus Steinwolle, nicht brennbar (A1)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Sack"
+    }
+   ],
+   "search": "Stopfwolle Steinwolle lose"
+  },
+  "heizung.dw_dach": {
+   "name": "Dachdurchführung mit Regenkragen, doppelwandig Ø 150 mm, Neigung nach Dach",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Edelstahlschornstein Dachdurchführung Regenkragen DW 150"
+  },
+  "heizung.abgas_es": {
+   "name": "Abgasrohr Edelstahl einwandig, rußbrandbeständig, Ø 130-150 mm, Element 1 m",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Element 1 m"
+    }
+   ],
+   "search": "Edelstahlschornstein einwandig 150 mm 1000 mm"
+  },
+  "heizung.abgas_pp": {
+   "name": "Abgasrohr Kunststoff PP DN 80 für Brennwertgeräte",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Rohr 2 m"
+    },
+    {
+     "size": 1,
+     "label": "Rohr 1 m"
+    }
+   ],
+   "search": "Abgasrohr PP DN 80 2000 mm"
+  },
+  "heizung.abstand": {
+   "name": "Abstandhalter für Abgasrohr im Schacht, passend zum Rohr",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Abstandhalter Abgasrohr Schacht"
+  },
+  "heizung.schacht_es": {
+   "name": "Schachtabdeckung Edelstahl mit Mündungsrohr, passend zum Abgasrohr",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schachtabdeckung Edelstahl einwandig 150"
+  },
+  "heizung.schacht_pp": {
+   "name": "Schachtabdeckung PP DN 80 mit Mündungsrohr",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schachtabdeckung PP DN 80"
+  },
+  "heizung.t_es": {
+   "name": "T-Anschluss 90° Edelstahl einwandig mit Kondensatschale",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Edelstahlschornstein einwandig T-Stück 90 Kondensatschale"
+  },
+  "heizung.pruef_es": {
+   "name": "Prüföffnung Edelstahl einwandig mit Verschluss",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Edelstahlschornstein einwandig Prüföffnung"
+  },
+  "heizung.stuetz_pp": {
+   "name": "Stützbogen 87° PP DN 80 mit Auflageschiene",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Stützbogen PP DN 80 Auflageschiene"
+  },
+  "heizung.pruef_pp": {
+   "name": "Revisionsstück PP DN 80 oder Anschlussstück 80/125 mit Prüföffnung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Abgas PP DN 80 Revisionsstück"
+  },
+  "heizung.kaminhaube": {
+   "name": "Kaminabdeckung (Regenhaube) Edelstahl, Größe nach Kaminkopf",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kaminabdeckung Regenhaube Edelstahl"
+  },
+  "heizung.klinker": {
+   "name": "Klinker oder Kaminkopfstein NF, frostbeständig",
+   "unit": "Stk",
+   "search": "Klinker NF frostbeständig"
+  },
+  "heizung.kzputz": {
+   "name": "Kalkzementputz (Unterputz)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    }
+   ],
+   "search": "Kalkzementputz 30 kg"
+  },
+  "heizung.absperr": {
+   "name": "Absperr- und Isoliergrund gegen Versottung",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 2.5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Isoliergrund Versottung Absperrgrund"
+  },
+  "heizung.wp_luft_klein": {
+   "name": "Luft/Wasser-Wärmepumpe (Monoblock, Außenaufstellung) bis 8 kW, mit Regelung",
+   "unit": "Stk",
+   "search": "Luft/Wasser-Wärmepumpe bis 8 kW"
+  },
+  "heizung.wp_luft_mittel": {
+   "name": "Luft/Wasser-Wärmepumpe (Monoblock, Außenaufstellung) 9-12 kW, mit Regelung",
+   "unit": "Stk",
+   "search": "Luft/Wasser-Wärmepumpe 9-12 kW"
+  },
+  "heizung.wp_luft_gross": {
+   "name": "Luft/Wasser-Wärmepumpe (Monoblock, Außenaufstellung) 13-16 kW, mit Regelung",
+   "unit": "Stk",
+   "search": "Luft/Wasser-Wärmepumpe 13-16 kW"
+  },
+  "heizung.wp_sole_klein": {
+   "name": "Sole/Wasser-Wärmepumpe bis 8 kW, mit Regelung",
+   "unit": "Stk",
+   "search": "Sole/Wasser-Wärmepumpe bis 8 kW"
+  },
+  "heizung.wp_sole_mittel": {
+   "name": "Sole/Wasser-Wärmepumpe 9-12 kW, mit Regelung",
+   "unit": "Stk",
+   "search": "Sole/Wasser-Wärmepumpe 9-12 kW"
+  },
+  "heizung.wp_sole_gross": {
+   "name": "Sole/Wasser-Wärmepumpe 13-16 kW, mit Regelung",
+   "unit": "Stk",
+   "search": "Sole/Wasser-Wärmepumpe 13-16 kW"
+  },
+  "heizung.wp_wasser_klein": {
+   "name": "Wasser/Wasser-Wärmepumpe bis 8 kW, mit Regelung",
+   "unit": "Stk",
+   "search": "Wasser/Wasser-Wärmepumpe bis 8 kW"
+  },
+  "heizung.wp_wasser_mittel": {
+   "name": "Wasser/Wasser-Wärmepumpe 9-12 kW, mit Regelung",
+   "unit": "Stk",
+   "search": "Wasser/Wasser-Wärmepumpe 9-12 kW"
+  },
+  "heizung.wp_wasser_gross": {
+   "name": "Wasser/Wasser-Wärmepumpe 13-16 kW, mit Regelung",
+   "unit": "Stk",
+   "search": "Wasser/Wasser-Wärmepumpe 13-16 kW"
+  },
+  "heizung.ww300": {
+   "name": "Warmwasserspeicher 300 l für Wärmepumpen (große Tauscherfläche)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Warmwasserspeicher 300 l Wärmepumpe"
+  },
+  "heizung.ww200": {
+   "name": "Warmwasserspeicher 200 l, emailliert, mit Glattrohr-Wärmetauscher",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Warmwasserspeicher 200 l Wärmetauscher"
+  },
+  "heizung.puffer200": {
+   "name": "Pufferspeicher 200 l mit Dämmung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pufferspeicher 200 l"
+  },
+  "heizung.puffer500": {
+   "name": "Pufferspeicher 500 l mit Dämmung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pufferspeicher 500 l"
+  },
+  "heizung.puffer800": {
+   "name": "Pufferspeicher 800 l mit Dämmung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pufferspeicher 800 l"
+  },
+  "heizung.kugelhahn1": {
+   "name": "Kugelhahn 1 Zoll, Heizung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kugelhahn 1 Zoll Heizung"
+  },
+  "heizung.wp_schlauch": {
+   "name": "Flexible Anschlussschläuche 1 Zoll für Wärmepumpe (Schwingungsentkopplung)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Wärmepumpe Anschlussschlauch Set 1 Zoll"
+  },
+  "heizung.estrichbeton": {
+   "name": "Estrichbeton",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Sack",
+     "gross": 6.55,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Estrichbeton 40 kg Sack"
+  },
+  "heizung.wp_durchf": {
+   "name": "Wanddurchführung gedämmt für Wärmepumpen-Leitungen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Wanddurchführung Wärmepumpe"
+  },
+  "heizung.ht50": {
+   "name": "HT-Rohr DN 50 mit Bögen (Kondensatablauf)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Rohr 1 m"
+    },
+    {
+     "size": 2,
+     "label": "Rohr 2 m"
+    }
+   ],
+   "search": "HT-Rohr DN 50 1000 mm"
+  },
+  "heizung.ht40": {
+   "name": "HT-Rohr DN 40 mit Bögen (Kondensatleitung)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Rohr 1 m"
+    },
+    {
+     "size": 2,
+     "label": "Rohr 2 m"
+    }
+   ],
+   "search": "HT-Rohr DN 40 1000 mm"
+  },
+  "heizung.nym5x25": {
+   "name": "NYM-J 5x2,5 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring",
+     "gross": 130.52,
+     "shops": 12
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "NYM-J 5x2,5 mm² 50 m Ring"
+  },
+  "heizung.nym3x15": {
+   "name": "NYM-J 3x1,5 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring",
+     "gross": 108.95,
+     "shops": 7
+    },
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 10,
+     "label": "Ring"
+    }
+   ],
+   "search": "NYM-J 3x1,5 mm² 50 m Ring",
+   "as_of": "2027-01"
+  },
+  "heizung.ls3": {
+   "name": "Leitungsschutzschalter 3-polig, Typ und Strom nach Herstellerangabe",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Leitungsschutzschalter 3-polig C16"
+  },
+  "heizung.busltg": {
+   "name": "Steuerleitung J-Y(St)Y 2x2x0,8 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring"
+    },
+    {
+     "size": 50,
+     "label": "Ring"
+    }
+   ],
+   "search": "J-Y(St)Y 2x2x0,8 50 m"
+  },
+  "heizung.zaehlerfeld": {
+   "name": "Zählerfeld für Wärmepumpenzähler und Steuergerät, nach Netzbetreiber",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Zählerschrank Zählerfeld Wärmepumpe"
+  },
+  "heizung.pe32": {
+   "name": "PE-Rohr 32x2,9 mm PE 100-RC für Erdkollektor",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring"
+    }
+   ],
+   "search": "PE 100-RC Rohr 32x2,9 100 m Erdkollektor"
+  },
+  "heizung.pe40": {
+   "name": "PE-Rohr 40x3,7 mm PE 100-RC (Anbindeleitung)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 100,
+     "label": "Ring"
+    }
+   ],
+   "search": "PE 100-RC Rohr 40x3,7 50 m"
+  },
+  "heizung.soleverteiler": {
+   "name": "Soleverteiler mit Durchflussmessern (Kreise nach Anlage)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Soleverteiler Erdwärme"
+  },
+  "heizung.glykol": {
+   "name": "Sole-Frostschutz-Konzentrat (Ethylenglykol)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Kanister"
+    },
+    {
+     "size": 200,
+     "label": "Fass"
+    }
+   ],
+   "search": "Sole Frostschutz Konzentrat Ethylenglykol Wärmepumpe"
+  },
+  "heizung.hauseinf": {
+   "name": "Hauseinführung (Ringraumdichtung) für PE-Rohr 40 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Hauseinführung Ringraumdichtung PE 40"
+  },
+  "heizung.brunnenpumpe": {
+   "name": "Unterwasser-Brunnenpumpe 4 Zoll, Förderstrom nach Wärmepumpe",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Brunnenpumpe 4 Zoll Wärmepumpe"
+  },
+  "heizung.brunnenfilter": {
+   "name": "Rückspülbarer Feinfilter für Brunnenwasser",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Brunnenwasser Filter rückspülbar Wärmepumpe"
+  },
+  "heizung.fw_station": {
+   "name": "Fernwärme-Übergabestation bis 20 kW, indirekt, mit Regelung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fernwärme Übergabestation 20 kW"
+  },
+  "heizung.schmutzf": {
+   "name": "Schmutzfänger 1 Zoll",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schmutzfänger 1 Zoll Messing"
+  },
+  "heizung.pumpengruppe": {
+   "name": "Heizkreis-Pumpengruppe DN 25 mit Mischer und Hocheffizienzpumpe",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pumpengruppe DN 25 gemischt"
+  },
+  "heizung.k_gas25": {
+   "name": "Gas-Brennwertkessel bis 25 kW mit Regelung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gas Brennwertkessel 25 kW"
+  },
+  "heizung.k_gas70": {
+   "name": "Gas-Brennwertkessel bis 70 kW mit Regelung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gas Brennwertkessel 70 kW"
+  },
+  "heizung.k_oel25": {
+   "name": "Öl-Brennwertkessel bis 25 kW mit Regelung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Öl Brennwertkessel 25 kW"
+  },
+  "heizung.k_oel70": {
+   "name": "Öl-Brennwertkessel bis 70 kW mit Regelung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Öl Brennwertkessel 70 kW"
+  },
+  "heizung.gashahn": {
+   "name": "Gas-Kugelhahn mit thermischer Absperreinrichtung (TAE)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gaskugelhahn TAE"
+  },
+  "heizung.oelentluefter": {
+   "name": "Heizölfilter mit automatischem Entlüfter",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Heizölfilter Entlüfter"
+  },
+  "heizung.neutra": {
+   "name": "Neutralisationsbox mit Granulat, passend zur Kesselleistung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Neutralisationsbox Brennwert Kondensat"
+  },
+  "heizung.pk15": {
+   "name": "Pelletkessel bis 15 kW mit Regelung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pelletkessel 15 kW"
+  },
+  "heizung.pk25": {
+   "name": "Pelletkessel 16-25 kW mit Regelung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pelletkessel 25 kW"
+  },
+  "heizung.silo": {
+   "name": "Pellet-Gewebesilo (ca. 3-5 t, Größe nach Jahresbedarf und Raum)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pellet Gewebesilo"
+  },
+  "heizung.austragung": {
+   "name": "Pellet-Austragung passend zum Kessel (Saugsystem oder Förderschnecke)",
+   "unit": "Set",
+   "search": "Pellet Saugaustragung"
+  },
+  "heizung.ruecklauf": {
+   "name": "Rücklaufanhebung (Ladeventil oder Pumpengruppe mit Rücklauftemperaturanhebung)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rücklaufanhebung Pumpengruppe Festbrennstoff"
+  },
+  "heizung.mag80": {
+   "name": "Membran-Ausdehnungsgefäß Heizung 80 l",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ausdehnungsgefäß Heizung 80 l"
+  },
+  "heizung.rauch130": {
+   "name": "Verbindungsleitung (Rauchrohr) Ø 130 mm für Pelletkessel, 1000 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rauchrohr 130 mm 1000 mm Pellet"
+  },
+  "heizung.bogen130": {
+   "name": "Rauchrohrbogen 90° Ø 130 mm mit Reinigungsöffnung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rauchrohrbogen 130 mm Reinigungsöffnung"
+  },
+  "heizung.zugbegrenzer": {
+   "name": "Zugbegrenzer (Nebenluftvorrichtung) für Rauchrohr",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Zugbegrenzer Rauchrohr 130"
+  },
+  "heizung.kollektor_flach": {
+   "name": "Flachkollektor Solarthermie, meist 2-2,5 m² je Stück",
+   "unit": "m2",
+   "search": "Flachkollektor Solarthermie"
+  },
+  "heizung.kollektor_roehre": {
+   "name": "Vakuumröhrenkollektor Solarthermie (Anzahl nach Modulgröße)",
+   "unit": "m2",
+   "search": "Vakuumröhrenkollektor Solarthermie"
+  },
+  "heizung.solar_montage": {
+   "name": "Aufdach-Montageset für Solarkollektor, passend zu Kollektor und Dachdeckung",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Solarthermie Aufdach Montageset"
+  },
+  "heizung.solarspeicher": {
+   "name": "Solarspeicher bivalent 300 l (zwei Wärmetauscher)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Solarspeicher bivalent 300 l"
+  },
+  "heizung.kombispeicher": {
+   "name": "Kombispeicher 800 l mit Solarwärmetauscher und Trinkwasserbereitung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kombispeicher 800 l Solar Hygienespeicher"
+  },
+  "heizung.solarstation": {
+   "name": "Solarstation mit Pumpe, Sicherheitsgruppe und Regler",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Solarstation mit Regelung"
+  },
+  "heizung.solar_mag": {
+   "name": "Solar-Ausdehnungsgefäß (18-35 l nach Anlageninhalt)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Solar Ausdehnungsgefäß 25 l"
+  },
+  "heizung.solarrohr": {
+   "name": "Solar-Doppelrohr Edelstahlwellrohr DN 16, gedämmt, mit Fühlerkabel",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 15,
+     "label": "Rolle"
+    },
+    {
+     "size": 10,
+     "label": "Rolle"
+    },
+    {
+     "size": 25,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Solarleitung Edelstahlwellrohr DN 16 15 m"
+  },
+  "heizung.solar_anschluss": {
+   "name": "Anschluss-Set für Solar-Wellrohr DN 16 (Verschraubungen)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Solar Wellrohr DN 16 Anschlussset"
+  },
+  "heizung.solar_dach": {
+   "name": "Dachdurchführung für Solarleitung, passend zur Dachdeckung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Solar Dachdurchführung Lüfterziegel"
+  },
+  "heizung.umschalt": {
+   "name": "Dreiwege-Umschaltventil 1 Zoll mit Stellmotor (Rücklaufanhebung)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dreiwege Umschaltventil 1 Zoll Rücklaufanhebung Solar"
+  },
+  "heizung.oelbinder": {
+   "name": "Ölbindemittel Typ III R",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Sack"
+    },
+    {
+     "size": 10,
+     "label": "Sack"
+    }
+   ],
+   "search": "Ölbindemittel Typ III R 20 kg"
+  },
+  "heizung.saegeblatt": {
+   "name": "Säbelsägeblatt Bi-Metall für Stahlblech bis 5 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Packung"
+    }
+   ],
+   "search": "Säbelsägeblatt Bi-Metall Blech 5 Stück"
+  },
+  "heizung.fuellsand": {
+   "name": "Füllsand 0/2 mm",
+   "unit": "m3",
+   "search": "Füllsand 0/2"
+  },
+  "heizung.nyy5x25": {
+   "name": "Erdkabel NYY-J 5x2,5 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring",
+     "gross": 137.99,
+     "shops": 3
+    }
+   ],
+   "search": "Erdkabel NYY-J 5x2,5 mm² 50 m Ring",
+   "as_of": "2027-01"
+  },
+  "heizung.moertel10": {
+   "name": "Trass-Zementmörtel M10",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Trass-Zementmörtel M10 25 kg"
+  },
+  "heizung.twmischer": {
+   "name": "Trinkwasser-Mischventil 3/4 Zoll, thermostatisch (Verbrühschutz)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Brauchwassermischer thermostatisch 3/4 Zoll Solar"
+  },
+  "heizung.cu35": {
+   "name": "Kupferrohr 35x1,5 mm, Stange",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Kupferrohr 35x1,5 mm Stange 5 m"
+  },
+  "heizung.press35": {
+   "name": "Pressfitting Kupfer 35 mm (Bogen, T-Stück, Übergang nach Bedarf)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pressfitting Kupfer 35 mm Bogen 90"
+  },
+  "heizung.iso35": {
+   "name": "Rohrisolierung 100 % nach GEG, für Rohr 35 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stange"
+    },
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Rohrisolierung 35 mm 100 % GEG"
+  },
+  "heizung.kugelhahn114": {
+   "name": "Kugelhahn 1 1/4 Zoll, Heizung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kugelhahn 1 1/4 Zoll Heizung"
+  },
+  "heizung.abscheider114": {
+   "name": "Schlamm- und Magnetitabscheider 1 1/4 Zoll",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schlammabscheider Magnetit 1 1/4 Zoll"
+  },
+  "heizung.abgas_pp110": {
+   "name": "Abgasrohr Kunststoff PP DN 110 für Brennwertgeräte",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Rohr 2 m"
+    },
+    {
+     "size": 1,
+     "label": "Rohr 1 m"
+    }
+   ],
+   "search": "Abgasrohr PP DN 110 Brennwert 2 m"
+  },
+  "heizung.schacht_pp110": {
+   "name": "Schachtabdeckung PP DN 110 mit Mündungsrohr",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schachtabdeckung PP DN 110 Abgas"
+  },
+  "heizung.stuetz_pp110": {
+   "name": "Stützbogen 87° PP DN 110 mit Auflageschiene",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Stützbogen 87 PP DN 110 Auflageschiene"
+  },
+  "heizung.pruef_pp110": {
+   "name": "Revisionsstück PP DN 110 mit Prüföffnung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Revisionsstück PP DN 110 Abgas"
+  }
+ },
+ "jobs": {
+  "heizung.heizkoerper": {
+   "lines": [
+    {
+     "op": "koerper",
+     "item": "heizung.hk22",
+     "per": 1,
+     "only": {
+      "hk_typ": [
+       "typ22"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Heizkörper je Stück; 600x1000 mm ist die Richtgröße, Maße nach Heizlast und Nische"
+    },
+    {
+     "op": "koerper",
+     "item": "heizung.hk11",
+     "per": 1,
+     "only": {
+      "hk_typ": [
+       "typ11"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Heizkörper je Stück; 600x1000 mm ist die Richtgröße, Maße nach Heizlast und Nische"
+    },
+    {
+     "op": "koerper",
+     "item": "heizung.hk33",
+     "per": 1,
+     "only": {
+      "hk_typ": [
+       "typ33"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Heizkörper je Stück; 600x1000 mm ist die Richtgröße, Maße nach Heizlast und Nische"
+    },
+    {
+     "op": "koerper",
+     "item": "heizung.hkbad",
+     "per": 1,
+     "only": {
+      "hk_typ": [
+       "bad"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Badheizkörper je Stück; Größe nach Heizlast und Wandfläche"
+    },
+    {
+     "op": "koerper",
+     "item": "heizung.hkdesign",
+     "per": 1,
+     "only": {
+      "hk_typ": [
+       "design"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Designheizkörper je Stück; Modell wählt der Kunde"
+    },
+    {
+     "op": "koerper",
+     "item": "heizung.tv_ut",
+     "per": 1,
+     "only": {
+      "hk_ventil": [
+       "neu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein voreinstellbares Ventilunterteil je Heizkörper (Eck- oder Durchgangsform nach Bestand)"
+    },
+    {
+     "op": "koerper",
+     "item": "heizung.tv_kopf",
+     "per": 1,
+     "only": {
+      "hk_ventil": [
+       "neu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Thermostatkopf je neuem Ventil"
+    },
+    {
+     "op": "koerper",
+     "item": "heizung.rlv",
+     "per": 1,
+     "only": {
+      "hk_ventil": [
+       "neu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine absperrbare Rücklaufverschraubung je Heizkörper, damit er später einzeln abgenommen werden kann"
+    },
+    {
+     "op": "koerper",
+     "item": "heizung.cu15",
+     "per": 1,
+     "only": {
+      "hk_anschluss": [
+       "anpassen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Anschluss anpassen: etwa 1 m Rohr je Heizkörper für Vor- und Rücklauf"
+    },
+    {
+     "op": "koerper",
+     "item": "heizung.press15",
+     "per": 4,
+     "only": {
+      "hk_anschluss": [
+       "anpassen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Anschluss anpassen: 2 Bögen oder Übergänge je Leitung, Vor- und Rücklauf"
+    }
+   ]
+  },
+  "heizung.fussbodenheizung": {
+   "lines": [
+    {
+     "op": "daemmung",
+     "item": "heizung.noppe",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "fbh_system": [
+       "noppe"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Platte je m², 5 % Verschnitt"
+    },
+    {
+     "op": "daemmung",
+     "item": "heizung.tackerplatte",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "fbh_system": [
+       "tacker"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Rolldämmung je m², 5 % Verschnitt"
+    },
+    {
+     "op": "daemmung",
+     "item": "heizung.trockenplatte",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "fbh_system": [
+       "trocken"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Systemplatte je m², 5 % Verschnitt"
+    },
+    {
+     "op": "daemmung",
+     "item": "heizung.wlb",
+     "per": 5,
+     "only": {
+      "fbh_system": [
+       "trocken"
+      ]
+     },
+     "factor": {
+      "fbh_abstand": {
+       "va10": 1.45
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Bleche auf den geraden Strecken: ca. 5 Stück je m² bei 15 cm Abstand, bei 10 cm entsprechend mehr"
+    },
+    {
+     "op": "daemmung",
+     "item": "heizung.rand",
+     "per": 1,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "Raumumfang: bei Räumen um 15 m² etwa 1 lfm je m²"
+    },
+    {
+     "op": "rohr",
+     "item": "heizung.pert",
+     "per": 7,
+     "waste": 0.05,
+     "only": {
+      "fbh_system": [
+       "noppe",
+       "tacker"
+      ]
+     },
+     "factor": {
+      "fbh_abstand": {
+       "va10": 1.45
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² / 0,15 m Abstand = 6,7 m, mit Zuleitung zum Verteiler ca. 7 m; bei 10 cm ca. 10 m"
+    },
+    {
+     "op": "rohr",
+     "item": "heizung.verbund",
+     "per": 7,
+     "waste": 0.05,
+     "only": {
+      "fbh_system": [
+       "trocken"
+      ]
+     },
+     "factor": {
+      "fbh_abstand": {
+       "va10": 1.45
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² / 0,15 m Abstand = 6,7 m, mit Zuleitung zum Verteiler ca. 7 m; bei 10 cm ca. 10 m"
+    },
+    {
+     "op": "rohr",
+     "item": "heizung.tackernadel",
+     "per": 14,
+     "only": {
+      "fbh_system": [
+       "tacker"
+      ]
+     },
+     "factor": {
+      "fbh_abstand": {
+       "va10": 1.45
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 2 Nadeln je Meter Rohr, in Bögen dichter"
+    },
+    {
+     "op": "verteiler_fix",
+     "item": "heizung.hkv",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Verteiler; 1 Kreis je ca. 12 m² (höchstens 100 m Rohr je Kreis), bei 10 cm Abstand je ca. 8 m²"
+    },
+    {
+     "op": "verteiler_fix",
+     "item": "heizung.schrank",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Schrank je Verteiler"
+    },
+    {
+     "op": "verteiler_fix",
+     "item": "heizung.kugelhahnset",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Absperr-Set je Verteiler"
+    },
+    {
+     "op": "verteiler_fix",
+     "item": "heizung.cu22",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Verteiler an Vor- und Rücklauf der Heizung anbinden, im Schnitt 2 x 3 m"
+    },
+    {
+     "op": "verteiler_fix",
+     "item": "heizung.press22",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Bögen, T-Stücke und Übergänge für die Anbindung des Verteilers"
+    },
+    {
+     "op": "verteiler_fix",
+     "item": "heizung.iso",
+     "per": 6,
+     "basis": "rechnung",
+     "why": "1 m Dämmung je m Anbindeleitung"
+    },
+    {
+     "op": "verteiler",
+     "item": "heizung.klemm",
+     "per": 0.167,
+     "factor": {
+      "fbh_abstand": {
+       "va10": 1.45
+      }
+     },
+     "basis": "schaetzung",
+     "why": "2 Verschraubungen je Heizkreis, 1 Kreis je ca. 12 m²"
+    },
+    {
+     "op": "verteiler",
+     "item": "heizung.stell",
+     "per": 0.0835,
+     "factor": {
+      "fbh_abstand": {
+       "va10": 1.45
+      }
+     },
+     "basis": "schaetzung",
+     "why": "1 Stellantrieb je Heizkreis, 1 Kreis je ca. 12 m²"
+    },
+    {
+     "op": "verteiler",
+     "item": "heizung.rt230",
+     "per": 0.07,
+     "basis": "schaetzung",
+     "why": "1 Raumthermostat je Raum, im Schnitt ein Raum je 15 m²"
+    },
+    {
+     "op": "verteiler",
+     "item": "heizung.leiste",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Eine Klemmleiste je Verteiler"
+    }
+   ]
+  },
+  "heizung.fbh_fraesen": {
+   "lines": [
+    {
+     "op": "rohr",
+     "item": "heizung.pert",
+     "per": 8.5,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Fräsraster 12,5 cm = 8 m je m², dazu die Zuleitung zum Verteiler"
+    },
+    {
+     "op": "verfuellen",
+     "item": "heizung.ausgleich",
+     "per": 2,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Kanal 17x18 mm abzüglich Rohr, 8 m je m²: gut 1 l, ca. 2 kg je m²"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.hkv",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Verteiler; gefräste Kreise höchstens ca. 80 m Rohr, also 1 Kreis je ca. 9 m²"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.schrank",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Schrank je Verteiler"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.kugelhahnset",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Absperr-Set je Verteiler"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.cu22",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Verteiler an Vor- und Rücklauf der Heizung anbinden, im Schnitt 2 x 3 m"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.press22",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Bögen, T-Stücke und Übergänge für die Anbindung des Verteilers"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.iso",
+     "per": 6,
+     "basis": "rechnung",
+     "why": "1 m Dämmung je m Anbindeleitung"
+    },
+    {
+     "op": "rohr",
+     "item": "heizung.klemm",
+     "per": 0.22,
+     "basis": "schaetzung",
+     "why": "2 Verschraubungen je Heizkreis am Verteiler, 1 Kreis je ca. 9 m²"
+    }
+   ],
+   "no_item": {
+    "fraesen": "Verschleiß der Frässcheiben und Staubsäcke, kein Einkauf je Auftrag"
+   }
+  },
+  "heizung.einzelraum": {
+   "lines": [
+    {
+     "op": "thermostat",
+     "item": "heizung.rtfunk",
+     "per": 1,
+     "only": {
+      "er_system": [
+       "funk"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Thermostat je geregeltem Raum"
+    },
+    {
+     "op": "thermostat",
+     "item": "heizung.rt230",
+     "per": 1,
+     "only": {
+      "er_system": [
+       "kabel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Thermostat je geregeltem Raum"
+    },
+    {
+     "op": "antrieb",
+     "item": "heizung.stell",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Stellantrieb je Heizkreis; Gewinde und Adapter am Verteiler prüfen"
+    },
+    {
+     "op": "zentrale",
+     "item": "heizung.funkleiste",
+     "per": 1,
+     "only": {
+      "er_system": [
+       "funk"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Empfängerleiste je Verteiler; über 8 Zonen eine Erweiterung"
+    },
+    {
+     "op": "zentrale",
+     "item": "heizung.leiste",
+     "per": 1,
+     "only": {
+      "er_system": [
+       "kabel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Klemmleiste je Verteiler"
+    }
+   ]
+  },
+  "heizung.thermostatventile": {
+   "lines": [
+    {
+     "op": "ventil",
+     "item": "heizung.tv_ut",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Ventilunterteil je Heizkörper (Eck- oder Durchgangsform nach Bestand)"
+    },
+    {
+     "op": "kopf",
+     "item": "heizung.tv_kopf",
+     "per": 1,
+     "only": {
+      "tv_kopf": [
+       "manuell"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Thermostatkopf je Heizkörper; Anschlussgewinde am alten Ventil prüfen"
+    },
+    {
+     "op": "kopf",
+     "item": "heizung.tv_prog",
+     "per": 1,
+     "only": {
+      "tv_kopf": [
+       "programmierbar"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein programmierbarer Thermostat je Heizkörper, Batterien liegen bei"
+    },
+    {
+     "op": "kopf",
+     "item": "heizung.tv_smart",
+     "per": 1,
+     "only": {
+      "tv_kopf": [
+       "smart"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein smarter Thermostat je Heizkörper"
+    },
+    {
+     "op": "kopf",
+     "item": "heizung.tv_gateway",
+     "per": 1,
+     "qty_from": "once",
+     "only": {
+      "tv_kopf": [
+       "smart"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Nur falls noch keine Zentrale vorhanden ist; im Preis je Thermostat nicht enthalten"
+    },
+    {
+     "op": "verschraubung",
+     "item": "heizung.rlv",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Rücklaufverschraubung je Heizkörper"
+    }
+   ]
+  },
+  "heizung.hydraulischer_abgleich": {
+   "lines": [
+    {
+     "op": "ventiltausch",
+     "item": "heizung.tv_ut",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein voreinstellbares Ventilunterteil je Heizkörper"
+    },
+    {
+     "op": "ventiltausch",
+     "item": "heizung.tv_kopf",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Neuer Thermostatkopf je getauschtem Ventil, alte Köpfe passen oft nicht"
+    },
+    {
+     "op": "pumpe",
+     "item": "heizung.pumpe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Pumpe; Förderhöhe und Baulänge nach der alten Pumpe prüfen"
+    }
+   ]
+  },
+  "heizung.pumpe": {
+   "lines": [
+    {
+     "op": "pumpe",
+     "item": "heizung.pumpe",
+     "per": 1,
+     "only": {
+      "pu_art": [
+       "heizung"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Pumpe mit Dichtungen; Förderhöhe und Baulänge nach der alten Pumpe prüfen"
+    },
+    {
+     "op": "pumpe",
+     "item": "heizung.zirkpumpe",
+     "per": 1,
+     "only": {
+      "pu_art": [
+       "zirkulation"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Zirkulationspumpe; Anschluss und Baulänge nach der alten Pumpe prüfen"
+    },
+    {
+     "op": "elektrik",
+     "item": "heizung.kabelstecker",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine neue Anschlussleitung mit Stecker"
+    }
+   ]
+  },
+  "heizung.notdienst_ausfall": {
+   "lines": [
+    {
+     "op": "elektrode",
+     "item": "heizung.elektrode",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Elektrode (oder ein Elektrodensatz) mit Dichtung"
+    },
+    {
+     "op": "pumpe",
+     "item": "heizung.pumpe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Pumpe mit Dichtungen; Förderhöhe und Baulänge nach der alten Pumpe prüfen"
+    },
+    {
+     "op": "ausdehnungsgefaess",
+     "item": "heizung.mag25",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gefäß; 25 l passen für übliche Einfamilienhaus-Anlagen, Größe nach Anlageninhalt"
+    }
+   ],
+   "no_item": {
+    "kleinmaterial": "Kleinmaterial, pauschal (Dichtungen, Entlüfter, Sicherungen)"
+   }
+  },
+  "heizung.entlueften_check": {
+   "none": "Nur Kleinmaterial pauschal (Entlüftungsstopfen, Dichtungen); nichts einzukaufen"
+  },
+  "heizung.heizungspruefung": {
+   "none": "Prüfung und Einstellung; kein Material"
+  },
+  "heizung.abgasmessung": {
+   "none": "Messung mit eigenem Gerät; Filter und Sonden sind Verbrauchsteile des Messgeräts, pauschal"
+  },
+  "heizung.gaspruefung": {
+   "none": "Prüfung; nur Lecksuchspray und Prüfstopfen aus dem Bestand, pauschal"
+  },
+  "heizung.heizkoerper_umbau": {
+   "lines": [
+    {
+     "op": "kappe",
+     "item": "heizung.kappe",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Vor- und Rücklauf je Heizkörper verschließen"
+    },
+    {
+     "op": "leitung",
+     "item": "heizung.cu15",
+     "per": 6,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Etwa 3 m Vor- und 3 m Rücklauf je versetztem Heizkörper"
+    },
+    {
+     "op": "leitung",
+     "item": "heizung.press15",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "Je Leitung etwa 3 Bögen und eine Muffe"
+    },
+    {
+     "op": "leitung",
+     "item": "heizung.schelle15",
+     "per": 8,
+     "only": {
+      "hu_rohre": [
+       "sichtbar"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Eine Schelle alle 75 cm bei sichtbarer Leitung"
+    },
+    {
+     "op": "leitung",
+     "item": "heizung.iso15",
+     "per": 6,
+     "only": {
+      "hu_rohre": [
+       "unterputz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Leitung in der Wand gedämmt verlegen: 1 m Schlauch je m Rohr"
+    },
+    {
+     "op": "schlitz",
+     "item": "heizung.moertel",
+     "per": 20,
+     "basis": "schaetzung",
+     "why": "Schlitz ca. 6 m x 5 x 5 cm = 15 l, etwa 20 kg Trockenmörtel je Heizkörper"
+    }
+   ],
+   "no_item": {
+    "an": "Kleinmaterial, pauschal (Dichtungen, Hanf)"
+   }
+  },
+  "heizung.fbh_spuelen": {
+   "lines": [
+    {
+     "op": "kreise",
+     "item": "heizung.reiniger",
+     "per": 0.5,
+     "qty_from": "once",
+     "only": {
+      "fu_zustand": [
+       "schlamm"
+      ]
+     },
+     "supply": "offen",
+     "basis": "datenblatt",
+     "src": "https://www.caleffi.com/sites/default/files/media/external-file/01345_DE.pdf",
+     "why": "Bei starkem Schlamm vorab Reiniger zugeben: eine Flasche 500 ml reicht für 150 l Anlagenwasser"
+    },
+    {
+     "op": "fuellen",
+     "item": "heizung.patrone",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Eine Patrone für ca. 100-150 l Anlageninhalt; Kapazität nach Wasserhärte prüfen"
+    },
+    {
+     "op": "abscheider",
+     "item": "heizung.abscheider",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Abscheider im Rücklauf vor dem Wärmeerzeuger"
+    },
+    {
+     "op": "schutz",
+     "item": "heizung.inhibitor",
+     "per": 0.5,
+     "basis": "datenblatt",
+     "src": "https://www.caleffi.com/sites/default/files/media/external-file/01345_DE.pdf",
+     "why": "Eine Flasche 500 ml reicht für 150 l Anlagenwasser (ca. 120 m² Fußbodenheizung oder 15 Heizkörper)"
+    }
+   ]
+  },
+  "heizung.heizungswasser": {
+   "lines": [
+    {
+     "op": "fuellen",
+     "item": "heizung.patrone",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Eine Patrone für ca. 100-150 l Anlageninhalt; Kapazität nach Wasserhärte prüfen"
+    },
+    {
+     "op": "abscheider",
+     "item": "heizung.abscheider",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Abscheider im Rücklauf vor dem Wärmeerzeuger"
+    },
+    {
+     "op": "schutz",
+     "item": "heizung.inhibitor",
+     "per": 0.5,
+     "basis": "datenblatt",
+     "src": "https://www.caleffi.com/sites/default/files/media/external-file/01345_DE.pdf",
+     "why": "Eine Flasche 500 ml reicht für 150 l Anlagenwasser (ca. 120 m² Fußbodenheizung oder 15 Heizkörper)"
+    }
+   ],
+   "no_item": {
+    "pruefen": "Teststreifen und Reagenzien, pauschal",
+    "labor": "Laboranalyse ist Fremdleistung, kein Material"
+   }
+  },
+  "heizung.wartung": {
+   "lines": [
+    {
+     "op": "gasbrenner",
+     "item": "heizung.brennerdichtung",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Nach dem Öffnen der Brennkammer neue Dichtungen laut Hersteller"
+    },
+    {
+     "op": "brenner",
+     "item": "heizung.oelduese",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine neue Düse je Wartung"
+    },
+    {
+     "op": "brenner",
+     "item": "heizung.oelfilter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein neuer Filtereinsatz je Wartung"
+    }
+   ],
+   "no_item": {
+    "kleinmaterial": "Kleinmaterial und Dichtungen, pauschal",
+    "wasserprobe": "Teststreifen und Reagenzien, pauschal",
+    "brennraum": "Dichtschnur und Kleinteile nach Befund, pauschal"
+   }
+  },
+  "heizung.solarthermie_wartung": {
+   "lines": [
+    {
+     "op": "fluessigkeit",
+     "item": "heizung.solarfluid",
+     "per": 20,
+     "factor": {
+      "sw_zweck": {
+       "heizung": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Anlage für Warmwasser ca. 15-20 l Inhalt, mit Heizungsunterstützung ca. 30 l; alte Menge messen"
+    },
+    {
+     "op": "anode",
+     "item": "heizung.anode",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Anode je Speicher"
+    }
+   ],
+   "no_item": {
+    "pruefen": "Teststreifen für Frostschutz und pH-Wert, pauschal"
+   }
+  },
+  "heizung.ofen_reinigen": {
+   "lines": [
+    {
+     "op": "dichtung",
+     "item": "heizung.dichtschnur",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Set reicht für Tür und Scheibe eines Ofens"
+    },
+    {
+     "op": "schamott",
+     "item": "heizung.schamott",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Satz Steine je Ofen, nach Modell oder zugeschnitten aus Platten"
+    }
+   ],
+   "no_item": {
+    "reinigen": "Reinigungsmittel, pauschal"
+   }
+  },
+  "heizung.lueftung_reinigen": {
+   "lines": [
+    {
+     "op": "filter",
+     "item": "heizung.lfilter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Filtersatz je Gerät"
+    }
+   ],
+   "no_item": {
+    "geraet": "Reinigungs- und Desinfektionsmittel, pauschal"
+   }
+  },
+  "klima.split_montage": {
+   "lines": [
+    {
+     "op": "geraet",
+     "item": "heizung.klimageraet",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gerätesatz; Kälteleistung nach Raumgröße auslegen"
+    },
+    {
+     "item": "heizung.klimageraet",
+     "per": 1,
+     "only": {
+      "kl_geraet": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das Gerät stellt der Auftraggeber bei (Innen- und Außengerät, vorgefüllt)"
+    },
+    {
+     "op": "geraet_weitere",
+     "item": "heizung.klimainnen",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Innengerät je weiterem Raum"
+    },
+    {
+     "op": "innen_weitere",
+     "item": "heizung.klimainnen",
+     "per": 1,
+     "only": {
+      "kl_geraet": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Weitere Innengeräte stellt der Auftraggeber bei"
+    },
+    {
+     "op": "montage_innen",
+     "item": "heizung.duebel8",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Montageplatte des Innengeräts mit 6 Dübeln"
+    },
+    {
+     "op": "montage_aussen",
+     "item": "heizung.bodenkonsole",
+     "per": 1,
+     "only": {
+      "kl_aussen": [
+       "boden"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Paar Gummikonsolen unter dem Außengerät"
+    },
+    {
+     "op": "montage_aussen",
+     "item": "heizung.daempfer",
+     "per": 1,
+     "only": {
+      "kl_aussen": [
+       "wand"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Satz Gummipuffer zwischen Gerät und Konsole"
+    },
+    {
+     "op": "wandkonsole",
+     "item": "heizung.wandkonsole",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Konsole (Paar Ausleger) je Außengerät"
+    },
+    {
+     "op": "wandkonsole",
+     "item": "heizung.anker10",
+     "per": 4,
+     "basis": "rechnung",
+     "why": "2 Anker je Ausleger"
+    },
+    {
+     "op": "leitungen",
+     "item": "heizung.kaelteleitung",
+     "per": 5,
+     "basis": "rechnung",
+     "why": "Der Preis enthält 5 m Leitungsweg für Saug- und Flüssigkeitsleitung"
+    },
+    {
+     "op": "leitungen",
+     "item": "heizung.kondschlauch",
+     "per": 5,
+     "basis": "rechnung",
+     "why": "Der Preis enthält 5 m Leitungsweg; Kondensat mit Gefälle nach außen"
+    },
+    {
+     "op": "leitungen",
+     "item": "heizung.steuerltg",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "5 m Leitungsweg plus Anschlussreserve an beiden Geräten"
+    },
+    {
+     "op": "leitungen",
+     "item": "heizung.klimakanal",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Sichtbarer Teil des Leitungswegs außen, im Schnitt 4 von 5 m"
+    },
+    {
+     "op": "leitungen",
+     "item": "heizung.kanalform",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Wandabdeckung am Durchbruch und ein Bogen oder Endstück"
+    },
+    {
+     "op": "wanddurchbruch",
+     "item": "heizung.huelse",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Hülse je Durchbruch"
+    },
+    {
+     "op": "wanddurchbruch",
+     "item": "heizung.schaum",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Durchbruch um die Hülse ausschäumen, angebrochene Dose"
+    },
+    {
+     "op": "wanddurchbruch2",
+     "item": "heizung.huelse",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Hülse je Durchbruch"
+    },
+    {
+     "op": "wanddurchbruch2",
+     "item": "heizung.schaum",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Durchbruch um die Hülse ausschäumen, angebrochene Dose"
+    },
+    {
+     "op": "mehrmeter",
+     "item": "heizung.kaelteleitung",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 m Doppelrohr je Mehrmeter"
+    },
+    {
+     "op": "mehrmeter",
+     "item": "heizung.kondschlauch",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 m Schlauch je Mehrmeter"
+    },
+    {
+     "op": "mehrmeter",
+     "item": "heizung.steuerltg",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 m Leitung je Mehrmeter"
+    },
+    {
+     "op": "mehrmeter",
+     "item": "heizung.klimakanal",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 m Kanal je Mehrmeter, soweit sichtbar verlegt"
+    },
+    {
+     "op": "kondensatpumpe",
+     "item": "heizung.kondpumpe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Pumpe am Innengerät ohne Gefälle"
+    },
+    {
+     "op": "innen_weitere",
+     "item": "heizung.kaelteleitung",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Eigene Leitung je Innengerät zum Außengerät, im Schnitt 5 m"
+    },
+    {
+     "op": "innen_weitere",
+     "item": "heizung.kondschlauch",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Eigener Kondensatablauf je Innengerät, im Schnitt 5 m"
+    },
+    {
+     "op": "innen_weitere",
+     "item": "heizung.steuerltg",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "5 m Leitungsweg plus Anschlussreserve"
+    },
+    {
+     "op": "innen_weitere",
+     "item": "heizung.huelse",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Hülse je weiterem Durchbruch"
+    },
+    {
+     "op": "innen_weitere",
+     "item": "heizung.duebel8",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Montageplatte des Innengeräts mit 6 Dübeln"
+    }
+   ]
+  },
+  "klima.wartung": {
+   "lines": [
+    {
+     "op": "wartung",
+     "item": "heizung.klimareiniger",
+     "per": 0.34,
+     "factor": {
+      "kw_tief": {
+       "True": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Eine Flasche reicht für etwa 3 Innengeräte, bei Tiefenreinigung das Doppelte"
+    },
+    {
+     "op": "kaeltemittel",
+     "item": "heizung.r32",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Nachfüllmenge im Schnitt 0,3 kg je Gerät; genau nach Waage und Typenschild"
+    }
+   ]
+  },
+  "heizung.kaminofen": {
+   "lines": [
+    {
+     "item": "heizung.kaminofen",
+     "per": 1,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Der Ofen selbst ist im Angebot nicht enthalten"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.rauchrohr",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Kurzer, gerader Anschluss: ein Rohr von 1 m, zugeschnitten; Durchmesser nach Ofenstutzen"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.rauchbogen",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Bogen mit Reinigungsöffnung bei Abgang nach oben"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.rosette",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Rosette am Wandfutter"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.ofenkitt",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Anschlüsse am Stutzen und am Wandfutter abdichten"
+    },
+    {
+     "op": "anbohren",
+     "item": "heizung.wandfutter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Doppelwandfutter je Anschlussöffnung"
+    },
+    {
+     "op": "anbohren",
+     "item": "heizung.schamottmoertel",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Wandfutter im Kamin einmörteln, ca. 3 kg"
+    },
+    {
+     "op": "rohr_lang",
+     "item": "heizung.rauchrohr",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Längerer Weg: ein weiterer Meter Rohr"
+    },
+    {
+     "op": "rohr_lang",
+     "item": "heizung.rauchbogen",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Längerer Weg: ein weiterer Bogen"
+    },
+    {
+     "op": "zuluft",
+     "item": "heizung.aluflex",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Weg vom Ofenstutzen zur Außenwand, im Schnitt 3 m"
+    },
+    {
+     "op": "zuluft",
+     "item": "heizung.luftgitter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gitter außen an der Wanddurchführung"
+    },
+    {
+     "op": "bodenplatte",
+     "item": "heizung.funkenplatte",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Platte vor dem Ofen; Überstand nach Feuerungsverordnung und Herstellerangabe"
+    }
+   ]
+  },
+  "heizung.edelstahlkamin": {
+   "lines": [
+    {
+     "op": "kamin",
+     "item": "heizung.dw",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Längenelement von 1 m je Meter Höhe; Durchmesser nach Feuerstätte und Berechnung"
+    },
+    {
+     "op": "kamin",
+     "item": "heizung.dw_halter",
+     "per": 0.34,
+     "basis": "schaetzung",
+     "why": "Ein Wandhalter etwa alle 3 m; höchster Abstand laut Herstellerzulassung"
+    },
+    {
+     "op": "fuss",
+     "item": "heizung.dw_konsole",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Konsole trägt den Kamin am Fuß"
+    },
+    {
+     "op": "fuss",
+     "item": "heizung.dw_reinigung",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Reinigungsöffnung unter dem Anschluss"
+    },
+    {
+     "op": "fuss",
+     "item": "heizung.dw_t",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein T-Anschluss für das Verbindungsstück"
+    },
+    {
+     "op": "fuss",
+     "item": "heizung.dw_muendung",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Mündungsabschluss oben"
+    },
+    {
+     "op": "bohrung",
+     "item": "heizung.dw_wand",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Element durch die Wand, auf Wandstärke gekürzt"
+    },
+    {
+     "op": "bohrung",
+     "item": "heizung.dw_blende",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Blende innen an der Wand"
+    },
+    {
+     "op": "bohrung",
+     "item": "heizung.stopfwolle",
+     "per": 2,
+     "only": {
+      "ek_wand": [
+       "daemmung"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Ringspalt in der gedämmten Wand nicht brennbar ausstopfen"
+    },
+    {
+     "op": "bohrung",
+     "item": "heizung.dw_brand",
+     "per": 1,
+     "only": {
+      "ek_wand": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Holzwand: geprüfte Durchführung statt einfacher Bohrung"
+    },
+    {
+     "op": "dach",
+     "item": "heizung.dw_dach",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Durchführung mit Regenkragen am Dachüberstand"
+    }
+   ]
+  },
+  "heizung.kamin_sanieren": {
+   "lines": [
+    {
+     "op": "rohr",
+     "item": "heizung.abgas_es",
+     "per": 1,
+     "only": {
+      "ks_material": [
+       "edelstahl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m Rohr je Meter Kamin; Querschnitt nach Berechnung"
+    },
+    {
+     "op": "rohr",
+     "item": "heizung.abgas_pp",
+     "per": 1,
+     "only": {
+      "ks_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m Rohr je Meter Kamin; DN 80 bis etwa 25 kW, darüber DN 110 nach Berechnung"
+    },
+    {
+     "op": "rohr",
+     "item": "heizung.abstand",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Ein Abstandhalter etwa alle 2 m"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.schacht_es",
+     "per": 1,
+     "only": {
+      "ks_material": [
+       "edelstahl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Schachtabdeckung an der Mündung"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.t_es",
+     "per": 1,
+     "only": {
+      "ks_material": [
+       "edelstahl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein T-Anschluss mit Kondensatschale am Fuß"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.pruef_es",
+     "per": 1,
+     "only": {
+      "ks_material": [
+       "edelstahl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Prüföffnung hinter der Kamintür"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.schacht_pp",
+     "per": 1,
+     "only": {
+      "ks_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Schachtabdeckung an der Mündung"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.stuetz_pp",
+     "per": 1,
+     "only": {
+      "ks_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Stützbogen trägt die Leitung am Schachtfuß"
+    },
+    {
+     "op": "anschluss",
+     "item": "heizung.pruef_pp",
+     "per": 1,
+     "only": {
+      "ks_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Prüföffnung am Anschluss zum Gerät"
+    },
+    {
+     "op": "abdeckung",
+     "item": "heizung.kaminhaube",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Haube je Kaminkopf"
+    },
+    {
+     "op": "kopf",
+     "item": "heizung.klinker",
+     "per": 40,
+     "basis": "schaetzung",
+     "why": "Kopf 50x50 cm, oberste 3-4 Schichten neu: ca. 40 Steine"
+    },
+    {
+     "op": "kopf",
+     "item": "heizung.moertel10",
+     "per": 25,
+     "basis": "schaetzung",
+     "why": "Ca. 40 Steine vermauern und verfugen: ein Sack; über Dach frostbeständiger Mörtel M10"
+    },
+    {
+     "op": "kopf",
+     "item": "heizung.kzputz",
+     "per": 30,
+     "basis": "schaetzung",
+     "why": "Kopf neu verputzen, ca. 1,5 m² bei 15 mm: ein Sack"
+    },
+    {
+     "op": "versottung",
+     "item": "heizung.absperr",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Kaminwangen innen im Wohnbereich absperren: ca. 15 m², zwei Anstriche"
+    }
+   ]
+  },
+  "heizung.waermepumpe": {
+   "lines": [
+    {
+     "op": "geraet",
+     "item": "heizung.wp_luft_klein",
+     "per": 1,
+     "only": {
+      "wp_quelle": [
+       "luft"
+      ],
+      "wp_leistung": [
+       "klein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Heizlastberechnung"
+    },
+    {
+     "op": "geraet",
+     "item": "heizung.wp_luft_mittel",
+     "per": 1,
+     "only": {
+      "wp_quelle": [
+       "luft"
+      ],
+      "wp_leistung": [
+       "mittel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Heizlastberechnung"
+    },
+    {
+     "op": "geraet",
+     "item": "heizung.wp_luft_gross",
+     "per": 1,
+     "only": {
+      "wp_quelle": [
+       "luft"
+      ],
+      "wp_leistung": [
+       "gross"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Heizlastberechnung"
+    },
+    {
+     "op": "geraet",
+     "item": "heizung.wp_sole_klein",
+     "per": 1,
+     "only": {
+      "wp_quelle": [
+       "sole_bohrung",
+       "sole_kollektor"
+      ],
+      "wp_leistung": [
+       "klein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Heizlastberechnung"
+    },
+    {
+     "op": "geraet",
+     "item": "heizung.wp_sole_mittel",
+     "per": 1,
+     "only": {
+      "wp_quelle": [
+       "sole_bohrung",
+       "sole_kollektor"
+      ],
+      "wp_leistung": [
+       "mittel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Heizlastberechnung"
+    },
+    {
+     "op": "geraet",
+     "item": "heizung.wp_sole_gross",
+     "per": 1,
+     "only": {
+      "wp_quelle": [
+       "sole_bohrung",
+       "sole_kollektor"
+      ],
+      "wp_leistung": [
+       "gross"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Heizlastberechnung"
+    },
+    {
+     "op": "geraet",
+     "item": "heizung.wp_wasser_klein",
+     "per": 1,
+     "only": {
+      "wp_quelle": [
+       "wasser"
+      ],
+      "wp_leistung": [
+       "klein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Heizlastberechnung"
+    },
+    {
+     "op": "geraet",
+     "item": "heizung.wp_wasser_mittel",
+     "per": 1,
+     "only": {
+      "wp_quelle": [
+       "wasser"
+      ],
+      "wp_leistung": [
+       "mittel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Heizlastberechnung"
+    },
+    {
+     "op": "geraet",
+     "item": "heizung.wp_wasser_gross",
+     "per": 1,
+     "only": {
+      "wp_quelle": [
+       "wasser"
+      ],
+      "wp_leistung": [
+       "gross"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Heizlastberechnung"
+    },
+    {
+     "op": "speicher",
+     "item": "heizung.ww300",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Speicher; 300 l für 3-5 Personen"
+    },
+    {
+     "op": "puffer",
+     "item": "heizung.puffer200",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Trennpuffer; Größe nach Herstellervorgabe (ca. 20 l je kW)"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.cu28",
+     "per": 12,
+     "basis": "schaetzung",
+     "why": "Vor- und Rücklauf zwischen Wärmepumpe, Speicher und Heizkreis, im Schnitt 12 m; ab etwa 12 kW Rohr 35 mm nach Volumenstrom"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.press28",
+     "per": 14,
+     "basis": "schaetzung",
+     "why": "Bögen, T-Stücke und Übergänge auf 12 m Leitung"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.iso",
+     "per": 12,
+     "basis": "rechnung",
+     "why": "1 m Dämmung je m Rohr"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.kugelhahn1",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Absperrung an Wärmepumpe und Speicher"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.abscheider",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Abscheider im Rücklauf vor der Wärmepumpe"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.wp_schlauch",
+     "per": 1,
+     "only": {
+      "wp_quelle": [
+       "luft"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Paar Schläuche am Außengerät"
+    },
+    {
+     "op": "fundament",
+     "item": "heizung.estrichbeton",
+     "per": 640,
+     "basis": "rechnung",
+     "why": "Zwei Streifen 100x20x80 cm = 0,32 m³, ca. 2 t/m³ Trockenmischung"
+    },
+    {
+     "op": "fundament",
+     "item": "heizung.wp_durchf",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Durchführung für Vor- und Rücklauf und Kabel"
+    },
+    {
+     "op": "fundament",
+     "item": "heizung.ht50",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Kondensat frostfrei in Sickerschicht oder Kanal, im Schnitt 3 m"
+    },
+    {
+     "op": "elektro_wp",
+     "item": "heizung.nym5x25",
+     "per": 20,
+     "basis": "schaetzung",
+     "why": "Vom Zählerschrank zum Gerät im Haus, im Schnitt 20 m; Querschnitt nach Herstellerangabe prüfen",
+     "only": {
+      "wp_quelle": [
+       "sole_bohrung",
+       "sole_kollektor",
+       "wasser"
+      ]
+     }
+    },
+    {
+     "op": "elektro_wp",
+     "item": "heizung.busltg",
+     "per": 20,
+     "basis": "schaetzung",
+     "why": "Steuerleitung zwischen Innen- und Außeneinheit, im Schnitt 20 m",
+     "only": {
+      "wp_quelle": [
+       "luft"
+      ]
+     }
+    },
+    {
+     "op": "elektro_wp",
+     "item": "heizung.ls3",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine eigene Absicherung für den Verdichter"
+    },
+    {
+     "op": "elektro_wp",
+     "item": "heizung.nyy5x25",
+     "per": 20,
+     "only": {
+      "wp_quelle": [
+       "luft"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Vom Zählerschrank zum Außengerät, im Schnitt 20 m; im Freien und im Erdreich NYY-J, Querschnitt nach Herstellerangabe prüfen"
+    },
+    {
+     "op": "zaehlerplatz",
+     "item": "heizung.zaehlerfeld",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein zusätzliches Zählerfeld"
+    },
+    {
+     "op": "kollektor",
+     "item": "heizung.pe32",
+     "per": 1.5,
+     "basis": "rechnung",
+     "why": "Verlegeabstand ca. 0,65 m = 1,5 m Rohr je m² Kollektorfläche"
+    },
+    {
+     "op": "sole_anbindung",
+     "item": "heizung.soleverteiler",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Verteiler für die Sonden- oder Kollektorkreise"
+    },
+    {
+     "op": "sole_anbindung",
+     "item": "heizung.pe40",
+     "per": 20,
+     "basis": "schaetzung",
+     "why": "Vom Verteiler ins Haus, Vor- und Rücklauf je 10 m"
+    },
+    {
+     "op": "sole_anbindung",
+     "item": "heizung.hauseinf",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Vor- und Rücklauf"
+    },
+    {
+     "op": "sole_anbindung",
+     "item": "heizung.glykol",
+     "per": 0.65,
+     "basis": "rechnung",
+     "why": "Doppel-U-Sonde 32x2,9 mm: 4 Rohre x 0,54 l/m = 2,2 l je Bohrmeter, davon 30 % Konzentrat",
+     "qty_from": "wp_bohrtiefe",
+     "only": {
+      "wp_quelle": [
+       "sole_bohrung"
+      ]
+     }
+    },
+    {
+     "op": "sole_anbindung",
+     "item": "heizung.glykol",
+     "per": 0.25,
+     "qty_from": "wp_kollektor",
+     "only": {
+      "wp_quelle": [
+       "sole_kollektor"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1,5 m Rohr 32x2,9 mm je m² = 0,8 l Inhalt je m² Kollektor, davon 30 % Konzentrat"
+    },
+    {
+     "op": "brunnen_anbindung",
+     "item": "heizung.brunnenpumpe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Pumpe im Saugbrunnen"
+    },
+    {
+     "op": "brunnen_anbindung",
+     "item": "heizung.pe40",
+     "per": 30,
+     "basis": "schaetzung",
+     "why": "Saug- und Schluckleitung, zusammen im Schnitt 30 m"
+    },
+    {
+     "op": "brunnen_anbindung",
+     "item": "heizung.hauseinf",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Saug- und Schluckleitung"
+    },
+    {
+     "op": "brunnen_anbindung",
+     "item": "heizung.brunnenfilter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Filter vor dem Wärmetauscher"
+    },
+    {
+     "op": "heizkoerper",
+     "item": "heizung.hk33",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein größerer Heizkörper je Tausch; Größe nach Heizlast bei niedriger Vorlauftemperatur"
+    }
+   ],
+   "no_item": {
+    "bohrung": "Fremdleistung der Bohrfirma mit Sonde und Verfüllung",
+    "brunnen": "Fremdleistung des Brunnenbauers mit Ausbaumaterial"
+   }
+  },
+  "heizung.fernwaerme": {
+   "lines": [
+    {
+     "op": "station",
+     "item": "heizung.fw_station",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Station; Typ und Anschlussbedingungen gibt der Versorger vor"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.cu28",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "Anschluss der Station an Heizkreis und Speicher, im Schnitt 8 m"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.press28",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Bögen, T-Stücke und Übergänge auf 8 m Leitung"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.iso",
+     "per": 8,
+     "basis": "rechnung",
+     "why": "1 m Dämmung je m Rohr"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.kugelhahn1",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Absperrung auf der Hausseite der Station"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.schmutzf",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Schmutzfänger im Rücklauf der Hausanlage"
+    },
+    {
+     "op": "speicher",
+     "item": "heizung.ww200",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Speicher; 200 l für 3-4 Personen"
+    },
+    {
+     "op": "kreise",
+     "item": "heizung.pumpengruppe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine gemischte Pumpengruppe je weiterem Heizkreis"
+    }
+   ]
+  },
+  "heizung.kessel_tausch": {
+   "lines": [
+    {
+     "op": "kessel",
+     "item": "heizung.k_gas25",
+     "per": 1,
+     "only": {
+      "kc_kessel": [
+       "gas_25"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Kessel; Leistung nach Heizlast"
+    },
+    {
+     "op": "kessel",
+     "item": "heizung.k_gas70",
+     "per": 1,
+     "only": {
+      "kc_kessel": [
+       "gas_70"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Kessel; Leistung nach Heizlast"
+    },
+    {
+     "op": "kessel",
+     "item": "heizung.k_oel25",
+     "per": 1,
+     "only": {
+      "kc_kessel": [
+       "oel_25"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Kessel; Leistung nach Heizlast"
+    },
+    {
+     "op": "kessel",
+     "item": "heizung.k_oel70",
+     "per": 1,
+     "only": {
+      "kc_kessel": [
+       "oel_70"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Kessel; Leistung nach Heizlast"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.cu22",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Anpassung von Vor- und Rücklauf an den neuen Kessel, im Schnitt 6 m",
+     "only": {
+      "kc_kessel": [
+       "gas_25",
+       "oel_25"
+      ]
+     }
+    },
+    {
+     "op": "montage",
+     "item": "heizung.cu35",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Vor- und Rücklauf an den neuen Kessel anpassen, im Schnitt 6 m; bis 70 kW Rohr 35 mm, genau nach Volumenstrom",
+     "only": {
+      "kc_kessel": [
+       "gas_70",
+       "oel_70"
+      ]
+     }
+    },
+    {
+     "op": "montage",
+     "item": "heizung.press22",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Bögen, T-Stücke und Übergänge",
+     "only": {
+      "kc_kessel": [
+       "gas_25",
+       "oel_25"
+      ]
+     }
+    },
+    {
+     "op": "montage",
+     "item": "heizung.press35",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Bögen, T-Stücke und Übergänge",
+     "only": {
+      "kc_kessel": [
+       "gas_70",
+       "oel_70"
+      ]
+     }
+    },
+    {
+     "op": "montage",
+     "item": "heizung.iso",
+     "per": 6,
+     "basis": "rechnung",
+     "why": "1 m Dämmung je m Rohr",
+     "only": {
+      "kc_kessel": [
+       "gas_25",
+       "oel_25"
+      ]
+     }
+    },
+    {
+     "op": "montage",
+     "item": "heizung.iso35",
+     "per": 6,
+     "basis": "rechnung",
+     "why": "1 m Dämmung je m Rohr",
+     "only": {
+      "kc_kessel": [
+       "gas_70",
+       "oel_70"
+      ]
+     }
+    },
+    {
+     "op": "montage",
+     "item": "heizung.kugelhahn1",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Absperrung an Vor- und Rücklauf und am Speicher",
+     "only": {
+      "kc_kessel": [
+       "gas_25",
+       "oel_25"
+      ]
+     }
+    },
+    {
+     "op": "montage",
+     "item": "heizung.kugelhahn114",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Absperrung an Vor- und Rücklauf und am Speicher",
+     "only": {
+      "kc_kessel": [
+       "gas_70",
+       "oel_70"
+      ]
+     }
+    },
+    {
+     "op": "montage",
+     "item": "heizung.abscheider",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Abscheider im Rücklauf schützt den neuen Wärmetauscher",
+     "only": {
+      "kc_kessel": [
+       "gas_25",
+       "oel_25"
+      ]
+     }
+    },
+    {
+     "op": "montage",
+     "item": "heizung.abscheider114",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Abscheider im Rücklauf schützt den neuen Wärmetauscher",
+     "only": {
+      "kc_kessel": [
+       "gas_70",
+       "oel_70"
+      ]
+     }
+    },
+    {
+     "op": "montage",
+     "item": "heizung.ht40",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Kondensatleitung zum Abfluss, im Schnitt 3 m"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.gashahn",
+     "per": 1,
+     "only": {
+      "kc_kessel": [
+       "gas_25",
+       "gas_70"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein neuer Gashahn am Gerät"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.oelentluefter",
+     "per": 1,
+     "only": {
+      "kc_kessel": [
+       "oel_25",
+       "oel_70"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein neuer Filter mit Entlüfter in der Ölleitung"
+    },
+    {
+     "op": "puffer",
+     "item": "heizung.puffer200",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Pufferspeicher; Größe nach Auslegung"
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.abgas_pp",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Kaminhöhe im Einfamilienhaus im Schnitt 10 m",
+     "only": {
+      "kc_kessel": [
+       "gas_25",
+       "oel_25"
+      ]
+     }
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.abgas_pp110",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Kaminhöhe im Schnitt 10 m; über 25 kW DN 110, genau nach Abgasberechnung",
+     "only": {
+      "kc_kessel": [
+       "gas_70",
+       "oel_70"
+      ]
+     }
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.abstand",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Ein Abstandhalter etwa alle 2 m"
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.schacht_pp",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Schachtabdeckung an der Mündung",
+     "only": {
+      "kc_kessel": [
+       "gas_25",
+       "oel_25"
+      ]
+     }
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.schacht_pp110",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Schachtabdeckung an der Mündung",
+     "only": {
+      "kc_kessel": [
+       "gas_70",
+       "oel_70"
+      ]
+     }
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.stuetz_pp",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Stützbogen am Schachtfuß",
+     "only": {
+      "kc_kessel": [
+       "gas_25",
+       "oel_25"
+      ]
+     }
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.stuetz_pp110",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Stützbogen am Schachtfuß",
+     "only": {
+      "kc_kessel": [
+       "gas_70",
+       "oel_70"
+      ]
+     }
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.pruef_pp",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Prüföffnung am Anschluss zum Gerät",
+     "only": {
+      "kc_kessel": [
+       "gas_25",
+       "oel_25"
+      ]
+     }
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.pruef_pp110",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Prüföffnung am Anschluss zum Gerät",
+     "only": {
+      "kc_kessel": [
+       "gas_70",
+       "oel_70"
+      ]
+     }
+    },
+    {
+     "op": "neutral",
+     "item": "heizung.neutra",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Box in der Kondensatleitung"
+    }
+   ]
+  },
+  "heizung.pelletheizung": {
+   "lines": [
+    {
+     "op": "kessel",
+     "item": "heizung.pk15",
+     "per": 1,
+     "only": {
+      "pe_leistung": [
+       "bis_15"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Kessel; Leistung nach Heizlast"
+    },
+    {
+     "op": "kessel",
+     "item": "heizung.pk25",
+     "per": 1,
+     "only": {
+      "pe_leistung": [
+       "bis_25"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Kessel; Leistung nach Heizlast"
+    },
+    {
+     "op": "lager",
+     "item": "heizung.silo",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Silo; beim Ausbau eines Lagerraums stattdessen Schrägboden, Prallmatte und Einblasstutzen"
+    },
+    {
+     "op": "zufuehrung",
+     "item": "heizung.austragung",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein System vom Lager zum Kessel"
+    },
+    {
+     "op": "puffer",
+     "item": "heizung.puffer500",
+     "per": 1,
+     "only": {
+      "pe_leistung": [
+       "bis_15"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Mindestens 30 l je kW: bis 15 kW ein Puffer mit 500 l"
+    },
+    {
+     "op": "puffer",
+     "item": "heizung.puffer800",
+     "per": 1,
+     "only": {
+      "pe_leistung": [
+       "bis_25"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Mindestens 30 l je kW: bis 25 kW ein Puffer mit 800 l"
+    },
+    {
+     "op": "warmwasser",
+     "item": "heizung.ww200",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Speicher; 200 l für 3-4 Personen"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.cu28",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Kessel, Puffer und Heizkreis verbinden, im Schnitt 10 m"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.press28",
+     "per": 12,
+     "basis": "schaetzung",
+     "why": "Bögen, T-Stücke und Übergänge auf 10 m Leitung"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.iso",
+     "per": 10,
+     "basis": "rechnung",
+     "why": "1 m Dämmung je m Rohr"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.ruecklauf",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Rücklaufanhebung zwischen Kessel und Puffer"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.mag80",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Größeres Gefäß wegen des Puffervolumens; Größe berechnen"
+    },
+    {
+     "op": "montage",
+     "item": "heizung.nym3x15",
+     "per": 15,
+     "basis": "schaetzung",
+     "why": "Kessel, Pumpen und Fühler anschließen, im Schnitt 15 m"
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.abgas_es",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Kaminhöhe im Einfamilienhaus im Schnitt 10 m"
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.abstand",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Ein Abstandhalter etwa alle 2 m"
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.schacht_es",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Schachtabdeckung an der Mündung"
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.t_es",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein T-Anschluss mit Kondensatschale am Fuß"
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.pruef_es",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Prüföffnung hinter der Kamintür"
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.rauch130",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Verbindung vom Kessel zum Kamin, im Schnitt 1 m"
+    },
+    {
+     "op": "abgas",
+     "item": "heizung.zugbegrenzer",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Zugbegrenzer, wenn der Kesselhersteller ihn fordert"
+    },
+    {
+     "op": "abgas_anschluss",
+     "item": "heizung.rauch130",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Verbindung vom Kessel zum Kamin, im Schnitt 1 m"
+    },
+    {
+     "op": "abgas_anschluss",
+     "item": "heizung.bogen130",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Bogen mit Reinigungsöffnung"
+    },
+    {
+     "op": "abgas_anschluss",
+     "item": "heizung.zugbegrenzer",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Zugbegrenzer, wenn der Kesselhersteller ihn fordert"
+    }
+   ]
+  },
+  "heizung.solarthermie": {
+   "lines": [
+    {
+     "op": "kollektoren",
+     "item": "heizung.kollektor_flach",
+     "per": 1,
+     "only": {
+      "st_kollektor": [
+       "flach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Kollektor je m² geplanter Fläche; auf ganze Kollektoren aufrunden"
+    },
+    {
+     "op": "kollektoren",
+     "item": "heizung.kollektor_roehre",
+     "per": 1,
+     "only": {
+      "st_kollektor": [
+       "roehre"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Kollektor je m² geplanter Fläche; auf ganze Module aufrunden"
+    },
+    {
+     "op": "kollektoren",
+     "item": "heizung.solar_montage",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Ein Montageset je Kollektor von etwa 2,5 m²"
+    },
+    {
+     "op": "kollektoren_heizung",
+     "item": "heizung.kollektor_flach",
+     "per": 1,
+     "only": {
+      "st_kollektor": [
+       "flach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Kollektor je m² geplanter Fläche; auf ganze Kollektoren aufrunden"
+    },
+    {
+     "op": "kollektoren_heizung",
+     "item": "heizung.kollektor_roehre",
+     "per": 1,
+     "only": {
+      "st_kollektor": [
+       "roehre"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Kollektor je m² geplanter Fläche; auf ganze Module aufrunden"
+    },
+    {
+     "op": "kollektoren_heizung",
+     "item": "heizung.solar_montage",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Ein Montageset je Kollektor von etwa 2,5 m²"
+    },
+    {
+     "op": "speicher",
+     "item": "heizung.solarspeicher",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Speicher; 300 l für 3-4 Personen und 5-6 m² Kollektor"
+    },
+    {
+     "op": "speicher",
+     "item": "heizung.solarstation",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Station je Anlage"
+    },
+    {
+     "op": "speicher",
+     "item": "heizung.solar_mag",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gefäß je Anlage; Größe nach Kollektor- und Leitungsinhalt"
+    },
+    {
+     "op": "speicher",
+     "item": "heizung.twmischer",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Mischventil am Warmwasserausgang: der Solarspeicher kann über 60 °C heiß werden"
+    },
+    {
+     "op": "kombispeicher",
+     "item": "heizung.kombispeicher",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombispeicher; ca. 50-70 l je m² Kollektor"
+    },
+    {
+     "op": "kombispeicher",
+     "item": "heizung.solarstation",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Station je Anlage"
+    },
+    {
+     "op": "kombispeicher",
+     "item": "heizung.solar_mag",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gefäß je Anlage; Größe nach Kollektor- und Leitungsinhalt"
+    },
+    {
+     "op": "kombispeicher",
+     "item": "heizung.twmischer",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Mischventil am Warmwasserausgang: der Solarspeicher kann über 60 °C heiß werden"
+    },
+    {
+     "op": "leitungen",
+     "item": "heizung.solarrohr",
+     "per": 15,
+     "basis": "schaetzung",
+     "why": "Vom Dach zum Speicher im Keller, im Schnitt 15 m Doppelrohr"
+    },
+    {
+     "op": "leitungen",
+     "item": "heizung.solar_anschluss",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Satz Verschraubungen für beide Enden"
+    },
+    {
+     "op": "leitungen",
+     "item": "heizung.solar_dach",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Durchführung durch die Dachhaut"
+    },
+    {
+     "op": "einbindung",
+     "item": "heizung.umschalt",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Umschaltventil hebt den Heizungsrücklauf über den Speicher an"
+    },
+    {
+     "op": "einbindung",
+     "item": "heizung.cu22",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Anbindung des Speichers an den Heizungsrücklauf, im Schnitt 4 m"
+    },
+    {
+     "op": "einbindung",
+     "item": "heizung.press22",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "Bögen, T-Stücke und Übergänge"
+    },
+    {
+     "op": "inbetriebnahme",
+     "item": "heizung.solarfluid",
+     "per": 20,
+     "factor": {
+      "st_zweck": {
+       "heizung": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Anlage für Warmwasser ca. 15-20 l Inhalt, mit Heizungsunterstützung ca. 30 l"
+    }
+   ]
+  },
+  "heizung.oeltank_entsorgen": {
+   "lines": [
+    {
+     "op": "demontage",
+     "item": "heizung.oelbinder",
+     "per": 5,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Vorrat für Tropfmengen beim Trennen der Leitungen und Zerlegen"
+    },
+    {
+     "op": "zerlegen",
+     "item": "heizung.saegeblatt",
+     "per": 5,
+     "factor": {
+      "ot_groesse": {
+       "bis_1500": 0.6,
+       "bis_10000": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kaltschnitt mit der Säbelsäge: ein Pack Blätter je Tank bis 6.000 l"
+    },
+    {
+     "op": "erdtank",
+     "item": "heizung.fuellsand",
+     "per": 6,
+     "factor": {
+      "ot_groesse": {
+       "bis_1500": 0.25,
+       "bis_10000": 1.67
+      }
+     },
+     "basis": "rechnung",
+     "why": "Verfüllen bei Stilllegung: Menge = Tankinhalt (1,5, 6 oder 10 m³ je nach Tankgröße)"
+    }
+   ],
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Material",
+    "restoel": "Entsorgungskosten für Altöl, kein Material",
+    "restoel_2": "Entsorgungskosten für Altöl, kein Material",
+    "restoel_3": "Entsorgungskosten für Altöl, kein Material",
+    "restoel_4": "Entsorgungskosten für Altöl, kein Material"
+   }
+  }
+ }
+}

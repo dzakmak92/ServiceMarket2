@@ -6,6 +6,7 @@ caller cannot address another tradesperson's task by guessing an id.
 """
 from __future__ import annotations
 
+import json
 import uuid
 from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
@@ -14,6 +15,7 @@ from typing import Any, Optional
 from db import pg
 from repositories import ownership
 from repositories import staff as staff_repo
+from services import materials
 
 
 async def _own_job(pro_id: str, job_id: str) -> bool:
@@ -150,6 +152,95 @@ async def create_material(pro_id: str, job_id: str, data: dict) -> dict:
     return await pg.fetchrow(sql, *args)
 
 
+async def _calculated(pro_id: str, job_id: str) -> dict:
+    """The material list of what the job was calculated as.
+
+    Which calculation: the accepted quotes', else the newest quote still open,
+    else (no quote at all) the newest estimate on the job. Tiers and revisions
+    of a quote share `group_id` and one set of snapshots. What was taken off
+    the quote afterwards is off the list, and an optional position counts once
+    the customer picked it.
+    """
+    quotes = await pg.fetch(
+        "select id, group_id, status::text as status from quotes "
+        "where job_id = $1 and pro_id = $2 "
+        "and status::text not in ('rejected', 'expired', 'superseded') "
+        "order by created_at desc, version desc", job_id, pro_id)
+    chosen = [q for q in quotes if q["status"] == "accepted"] or quotes[:1]
+    found: list[dict] = []
+    for q in chosen:
+        on_quote = await pg.fetch(
+            "select job_key, rate_key, description, qty, is_optional, is_selected "
+            "from quote_lines where quote_id = $1", q["id"])
+        keys = {ln["rate_key"] for ln in on_quote
+                if ln["rate_key"] and (ln["is_selected"] or not ln["is_optional"])}
+        jobs = {ln["job_key"] for ln in on_quote if ln["job_key"]}
+        for r in await pg.fetch(
+                "select e.job_key, e.answers, e.qty, e.lines from job_estimates e "
+                "join quotes g on g.id = e.quote_id "
+                "where e.pro_id = $1 and g.group_id = $2 order by e.created_at",
+                pro_id, q["group_id"]):
+            if r["job_key"] not in jobs:
+                continue
+            est = {**r, "answers": _json(r["answers"], {}), "lines": _json(r["lines"], [])}
+            prefix = r["job_key"] + "."
+            own = {k for k in keys if k.startswith(prefix)}
+            if own:
+                est["lines"] = [ln for ln in est["lines"]
+                                if not str(ln.get("rate_key") or "").startswith(prefix)
+                                or ln["rate_key"] in own]
+                have = {ln.get("rate_key") for ln in est["lines"]}
+                est["lines"] += [dict(ln) for ln in on_quote
+                                 if ln["is_optional"] and ln["is_selected"]
+                                 and ln["rate_key"] in own - have]
+            found.append(est)
+    if not quotes:
+        r = await pg.fetchrow(
+            "select job_key, answers, qty, lines from job_estimates "
+            "where job_id = $1 and pro_id = $2 and quote_id is null "
+            "order by created_at desc limit 1", job_id, pro_id)
+        if r:
+            found = [{**r, "answers": _json(r["answers"], {}), "lines": _json(r["lines"], [])}]
+    return materials.material_list(found)
+
+
+def _json(value, empty):
+    return json.loads(value) if isinstance(value, str) else (value or empty)
+
+
+async def calculated_materials(pro_id: str, job_id: str) -> dict:
+    await _guard(pro_id, job_id)
+    out = await _calculated(pro_id, job_id)
+    names = {r["name"] for r in await pg.fetch(
+        "select name from job_materials where job_id = $1", job_id)}
+    for row in out["lines"]:
+        row["added"] = all(m["name"] in names for m in materials.as_job_materials([row]))
+    return out
+
+
+async def take_calculated(pro_id: str, job_id: str, ids: Optional[list[str]]) -> dict:
+    """Put calculated material on the job's list. What is there by name stays
+    as it is, so a second press (or a second tap) adds nothing twice."""
+    await _guard(pro_id, job_id)
+    rows = (await _calculated(pro_id, job_id))["lines"]
+    if ids is None:
+        rows = [r for r in rows if r["supply"] != "kunde"]
+    else:
+        rows = [r for r in rows if r["id"] in set(ids)]
+    added = 0
+    async with pg.transaction() as conn:
+        # One press at a time per job.
+        await conn.fetchrow("select id from jobs where id = $1 for update", job_id)
+        names = {r["name"] for r in await conn.fetch(
+            "select name from job_materials where job_id = $1", job_id)}
+        todo = [m for m in materials.as_job_materials(rows) if m["name"] not in names]
+        for m in todo:
+            sql, args = pg.build_insert("job_materials", {**m, "job_id": job_id})
+            await conn.fetchrow(sql, *args)
+            added += 1
+    return {"added": added, "present": len(materials.as_job_materials(rows)) - added}
+
+
 async def update_material(pro_id: str, job_id: str, material_id: str,
                           data: dict) -> Optional[dict]:
     await _guard(pro_id, job_id)
@@ -158,7 +249,10 @@ async def update_material(pro_id: str, job_id: str, material_id: str,
             "select photos from job_materials where id = $1 and job_id = $2",
             material_id, job_id)
         _check_photos(pro_id, data["photos"], keep=set(current or []))
-    payload = {k: v for k, v in data.items() if k in MATERIAL_FIELDS and v is not None}
+    # A null actual_cost is an answer ("not bought after all"); any other null
+    # is a field the caller did not fill in.
+    payload = {k: v for k, v in data.items()
+               if k in MATERIAL_FIELDS and (v is not None or k == "actual_cost")}
     if not payload:
         return None
     sql, args = pg.build_update("job_materials", payload, "id = $1 and job_id = $2",
@@ -656,7 +750,11 @@ async def overview(pro_id: str, job_id: str) -> dict:
     mat = await pg.fetchrow(
         """
         select coalesce(sum(planned_cost * qty), 0) as planned,
-               coalesce(sum(coalesce(actual_cost, planned_cost) * qty), 0) as actual,
+               coalesce(sum(actual_cost * qty), 0) as actual,
+               -- What the job will have cost in material: the price paid, and
+               -- the planned one for what is still to buy. Only the profit
+               -- counts with it; "costs so far" must not.
+               coalesce(sum(coalesce(actual_cost, planned_cost) * qty), 0) as expected,
                -- Counted here as well as summed, so the shut step card on the
                -- chain can say "3 of 5 bought" without mounting the whole
                -- material list to find out.
@@ -741,7 +839,7 @@ async def overview(pro_id: str, job_id: str) -> dict:
     hours = round(int(time["s"] or 0) / 3600, 2)
     revenue = float(inv["invoiced_net"] or 0) or float(quote["net_total"] if quote else 0)
     labour_cost = round(hours * rate, 2)
-    profit = round(revenue - float(mat["actual"] or 0) - labour_cost, 2)
+    profit = round(revenue - float(mat["expected"] or 0) - labour_cost, 2)
     return {
         "job": dict(job) if job else {},
         "customer": dict(customer) if customer else {},

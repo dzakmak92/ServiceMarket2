@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BookOpen, Check, ChevronRight, Loader2, Plus, ScanBarcode } from 'lucide-react';
+import { BookOpen, Calculator, Check, ChevronRight, Loader2, Plus } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
 import { fmtEur, moneyLocale } from '../../../utils/money';
 import { parseDecimal } from '../../../utils/number';
 import ArticlePicker from '../kataloge/ArticlePicker';
+import MaterialListSheet from '../material/MaterialListSheet';
+import { articlePatch, searchWords } from '../material/listText.js';
 
 /**
  * Step 4 — what the job needs, as a list you buy your way down.
@@ -34,7 +36,8 @@ export default function MaterialsStep({ jobId, t, onCount }) {
   const [draft, setDraft] = useState({ name: '', qty: 1, unit: 'Stk', planned_cost: '' });
   const [adding, setAdding] = useState(false);
   const [err, setErr] = useState('');
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState(false);       // true | the row an article is for
+  const [calc, setCalc] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -110,8 +113,13 @@ export default function MaterialsStep({ jobId, t, onCount }) {
   };
 
   const addArticle = async (body) => {
+    const row = picking;
     setPicking(false); setAdding(true); setErr('');
-    try { await api.post(`/api/jobs/${jobId}/materials`, body); await load(); } catch (e) { setErr(formatError(e)); }
+    try {
+      if (row?.id) await api.patch(`/api/jobs/${jobId}/materials/${row.id}`, articlePatch(body));
+      else await api.post(`/api/jobs/${jobId}/materials`, body);
+      await load();
+    } catch (e) { setErr(formatError(e)); }
     setAdding(false);
   };
 
@@ -136,7 +144,8 @@ export default function MaterialsStep({ jobId, t, onCount }) {
       {todo.map((m) => (
         <Row key={m.id} m={m} t={t} busy={busy === m.id} open={openId === m.id}
              onToggle={() => toggle(m)} onOpen={() => setOpenId(openId === m.id ? null : m.id)}
-             onActual={(v) => setActual(m, v)} onDelete={() => remove(m)} />
+             onActual={(v) => setActual(m, v)} onDelete={() => remove(m)}
+             onArticle={() => setPicking(m)} />
       ))}
       {todo.length === 0 && (
         <p className="text-[12.5px] text-ink-faint py-1" data-testid="job-mats-todo-empty">
@@ -164,6 +173,12 @@ export default function MaterialsStep({ jobId, t, onCount }) {
           </span>
         </p>
       )}
+
+      <button type="button" onClick={() => setCalc(true)} data-testid="job-mats-calc"
+              className="w-full min-h-[44px] rounded-xl border-[1.5px] border-step-now-line text-[13px]
+                         font-extrabold text-teal-deep mt-3 flex items-center justify-center gap-2">
+        <Calculator size={15} aria-hidden="true" />{t('mat_from_calc')}
+      </button>
 
       <div className="rounded-xl border-[1.5px] border-dashed border-step-now-line p-2.5 mt-3">
         <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })}
@@ -200,7 +215,9 @@ export default function MaterialsStep({ jobId, t, onCount }) {
           <BookOpen size={15} aria-hidden="true" />{t('b5da_from_catalog')}
         </button>
       </div>
-      {picking && <ArticlePicker t={t} mode="cost" onPick={addArticle} onClose={() => setPicking(false)} />}
+      {picking && <ArticlePicker t={t} mode="cost" onPick={addArticle} onClose={() => setPicking(false)}
+                                 find={searchWords(picking.name)} startQty={Number(picking.qty) || 1} />}
+      {calc && <MaterialListSheet t={t} jobId={jobId} onTaken={load} onClose={() => setCalc(false)} />}
     </div>
   );
 }
@@ -215,7 +232,7 @@ function Head({ text, value, testid }) {
   );
 }
 
-function Row({ m, t, got, busy, open, onToggle, onOpen, onActual, onDelete }) {
+function Row({ m, t, got, busy, open, onToggle, onOpen, onActual, onDelete, onArticle }) {
   const qty = Number(m.qty || 0);
   const line = got ? Number(m.actual_cost || 0) * qty : Number(m.planned_cost || 0) * qty;
   return (
@@ -264,11 +281,14 @@ function Row({ m, t, got, busy, open, onToggle, onOpen, onActual, onDelete }) {
             {[m.brand, m.barcode].filter(Boolean).join(' · ') || t('job_mats_no_extra')}
           </p>
           <div className="flex gap-2 mt-2">
-            <span className="flex-1 flex items-center justify-center gap-1.5 min-h-[40px] rounded-xl
-                             border-[1.5px] border-step-now-line text-[12px] font-extrabold
-                             text-teal-deep">
-              <ScanBarcode size={15} /> {t('job_mats_scan')}
-            </span>
+            {onArticle && (
+              <button type="button" onClick={onArticle} data-testid={`job-mat-${m.id}-article`}
+                      className="flex-1 flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl
+                                 border-[1.5px] border-step-now-line text-[12.5px] font-extrabold
+                                 text-teal-deep">
+                <BookOpen size={15} aria-hidden="true" /> {t('mat_article')}
+              </button>
+            )}
             <button type="button" onClick={onDelete} data-testid={`job-mat-${m.id}-delete`}
                     className="min-h-[40px] px-3 rounded-xl border-[1.5px] border-red-warn/40
                                text-[12px] font-extrabold text-red-text">

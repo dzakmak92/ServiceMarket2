@@ -17,6 +17,9 @@ import { sellFromEk } from '../estimateCardLogic';
  *   mode 'ek'    the Einkaufspreis of a position in the calculation, for ONE
  *                `unit` of it; onPick gets `{ek, pct}` (pct null: leave as it is)
  *
+ * `find` and `startQty` start the search and the quantity from a line that is
+ * already on a list.
+ *
  * The figures are copied (src/datanorm/pick.js): a later price list changes
  * nothing that was picked before.
  */
@@ -26,9 +29,9 @@ const per = (unit) => unit.replace(/^× /, '');
 
 const BASIS = { net: 'b5da_b_net', article: 'b5da_b_discount', own: 'b5da_b_own', group: 'b5da_b_discount' };
 
-function Detail({ a, mode, unit, t, onPick, onBack }) {
+function Detail({ a, mode, unit, startQty, t, onPick, onBack }) {
   const cost = costOf(a);
-  const [qty, setQty] = useState(1);
+  const [qty, setQty] = useState(startQty);
   const [pct, setPct] = useState(a.markup_pct);
   const [long, setLong] = useState(false);
   const other = mode === 'ek' && !sameUnit(unit, a.unit);
@@ -95,9 +98,9 @@ function Detail({ a, mode, unit, t, onPick, onBack }) {
   );
 }
 
-export default function ArticlePicker({ t, mode, unit, onPick, onClose }) {
+export default function ArticlePicker({ t, mode, unit, find = '', startQty = 1, onPick, onClose }) {
   const { panel, dialogProps } = useSheetModal(true, onClose, { label: t('b5da_pick_title') });
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(find);
   const [cats, setCats] = useState(null);
   const [items, setItems] = useState([]);
   const [state, setState] = useState('idle');         // idle | loading | done
@@ -153,7 +156,7 @@ export default function ArticlePicker({ t, mode, unit, onPick, onClose }) {
           </div>
         )}
         {cats?.length > 0 && article && (
-          <Detail key={article.id} a={article} mode={mode} unit={unit} t={t} onPick={onPick} onBack={() => setArticle(null)} />
+          <Detail key={article.id} a={article} mode={mode} unit={unit} startQty={startQty} t={t} onPick={onPick} onBack={() => setArticle(null)} />
         )}
         {cats?.length > 0 && !article && (
           <>

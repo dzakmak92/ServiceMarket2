@@ -1,0 +1,2636 @@
+{
+ "trade": "trockenbau",
+ "items": {
+  "trockenbau.gk": {
+   "name": "Gipskartonplatte 12,5 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Platte 2000x1250 mm",
+     "gross": 10.94,
+     "shops": 8
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Gipskartonplatte 12,5 mm 2000x1250"
+  },
+  "trockenbau.gkbi": {
+   "name": "Gipskartonplatte imprägniert 12,5 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Platte 2000x1250 mm",
+     "gross": 15.95,
+     "shops": 5
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Gipskartonplatte imprägniert GKBI 12,5 mm 2000x1250"
+  },
+  "trockenbau.gkf": {
+   "name": "Feuerschutzplatte GKF 12,5 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Platte 2000x1250 mm",
+     "gross": 13.15,
+     "shops": 9
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Feuerschutzplatte GKF 12,5 mm 2000x1250"
+  },
+  "trockenbau.gf": {
+   "name": "Gipsfaserplatte 12,5 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 1.5,
+     "label": "Platte 1500x1000 mm"
+    }
+   ],
+   "search": "Gipsfaserplatte 12,5 mm 1500x1000"
+  },
+  "trockenbau.ssp": {
+   "name": "Schallschutzplatte Gipskarton 12,5 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Platte 2000x1250 mm"
+    }
+   ],
+   "search": "Schallschutzplatte Gipskarton 12,5 mm 2000x1250"
+  },
+  "trockenbau.lochplatte": {
+   "name": "Gipskarton-Lochplatte 12,5 mm mit Akustikvlies",
+   "unit": "m2",
+   "search": "Gipskarton Lochplatte 12,5 mm Akustikvlies"
+  },
+  "trockenbau.cw75": {
+   "name": "CW-Profil 75 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.6,
+     "label": "Stange",
+     "gross": 6.98,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "CW-Profil 75 mm 2600 mm"
+  },
+  "trockenbau.uw75": {
+   "name": "UW-Profil 75 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Stange",
+     "gross": 9.15,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "UW-Profil 75 mm 4000 mm"
+  },
+  "trockenbau.cw50": {
+   "name": "CW-Profil 50 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.6,
+     "label": "Stange"
+    }
+   ],
+   "search": "CW-Profil 50 mm 2600 mm"
+  },
+  "trockenbau.uw50": {
+   "name": "UW-Profil 50 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Stange"
+    }
+   ],
+   "search": "UW-Profil 50 mm 4000 mm"
+  },
+  "trockenbau.ua75": {
+   "name": "UA-Aussteifungsprofil 75 mm, 2 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange"
+    }
+   ],
+   "search": "UA-Profil 75 mm 2 mm 3000 mm"
+  },
+  "trockenbau.ua_winkel": {
+   "name": "Anschlusswinkel für UA-Profil 75 mm (Satz 4 Stück mit Dübeln)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Satz"
+    }
+   ],
+   "search": "UA Anschlusswinkel 75 Satz"
+  },
+  "trockenbau.cd": {
+   "name": "CD-Profil 60/27",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Stange",
+     "gross": 10.77,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "CD-Profil 60/27 4000 mm"
+  },
+  "trockenbau.ud": {
+   "name": "UD-Profil 28/27",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange"
+    }
+   ],
+   "search": "UD-Profil 28/27 3000 mm"
+  },
+  "trockenbau.direktabh": {
+   "name": "Direktabhänger für CD-Profil 60/27, 125 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Direktabhänger CD 60/27 125 mm 100 Stück"
+  },
+  "trockenbau.nonius": {
+   "name": "Noniusabhänger für CD 60/27 (Unterteil, Oberteil, 2 Splinte)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Noniusabhänger CD 60/27 Oberteil Splint"
+  },
+  "trockenbau.kreuz": {
+   "name": "Kreuzverbinder für CD-Profil 60/27",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Kreuzverbinder CD 60/27 100 Stück"
+  },
+  "trockenbau.deckennagel": {
+   "name": "Deckennagel 6x35 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Deckennagel 6x35 100 Stück"
+  },
+  "trockenbau.nageld": {
+   "name": "Nageldübel 6x40 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Nageldübel 6x40 100 Stück"
+  },
+  "trockenbau.dichtband": {
+   "name": "Anschlussdichtung (Dichtungsband) 70 mm, selbstklebend",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Trennwandband Dichtungsband 70 mm 30 m"
+  },
+  "trockenbau.dichtband50": {
+   "name": "Anschlussdichtung (Dichtungsband) 50 mm, selbstklebend",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Trennwandband Dichtungsband 50 mm 30 m"
+  },
+  "trockenbau.schr25": {
+   "name": "Schnellbauschrauben 3,5x25 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1000,
+     "label": "Packung"
+    },
+    {
+     "size": 200,
+     "label": "Packung"
+    }
+   ],
+   "search": "Schnellbauschrauben 3,5x25 Feingewinde 1000 Stück"
+  },
+  "trockenbau.schr35": {
+   "name": "Schnellbauschrauben 3,5x35 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1000,
+     "label": "Packung",
+     "gross": 12.06,
+     "shops": 10
+    },
+    {
+     "size": 200,
+     "label": "Packung"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Schnellbauschrauben 3,5x35 Feingewinde 1000 Stück"
+  },
+  "trockenbau.spachtel": {
+   "name": "Fugenspachtel für Gipskarton",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack",
+     "gross": 40.99,
+     "shops": 9
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Fugenspachtel Gips 25 kg"
+  },
+  "trockenbau.fugenband": {
+   "name": "Fugendeckstreifen Papier 50 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 75,
+     "label": "Rolle"
+    },
+    {
+     "size": 23,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Fugendeckstreifen Papier 75 m"
+  },
+  "trockenbau.finish": {
+   "name": "Gips-Flächenspachtel",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Flächenspachtel Gips 25 kg"
+  },
+  "trockenbau.kante": {
+   "name": "Kantenschutzprofil Alu für Gipskarton",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Kantenschutzprofil Alu Gipskarton 2,5 m"
+  },
+  "trockenbau.mw60": {
+   "name": "Mineralwolle Trennwandplatte 60 mm, WLG 040",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 5.625,
+     "label": "Paket 9 Platten 1000x625 mm"
+    }
+   ],
+   "search": "Mineralwolle Trennwandplatte 60 mm WLG 040"
+  },
+  "trockenbau.mw40": {
+   "name": "Mineralwolle Trennwandplatte 40 mm, WLG 040",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 7.5,
+     "label": "Paket 12 Platten 1000x625 mm"
+    }
+   ],
+   "search": "Mineralwolle Trennwandplatte 40 mm WLG 040"
+  },
+  "trockenbau.steinwolle60": {
+   "name": "Steinwolle-Brandschutzplatte 60 mm, Schmelzpunkt über 1000 °C",
+   "unit": "m2",
+   "search": "Steinwolle Trennwandplatte 60 mm Schmelzpunkt 1000"
+  },
+  "trockenbau.revi": {
+   "name": "Revisionsklappe 300x300 mm mit Gipskartoneinlage 12,5 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Revisionsklappe 300x300 GK 12,5"
+  },
+  "trockenbau.brandacryl": {
+   "name": "Brandschutz-Dichtmasse (Brandschutzacryl) 310 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Brandschutzacryl 310 ml"
+  },
+  "trockenbau.te": {
+   "name": "Trockenestrich-Element Gipsfaser 20 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Element 1500x500 mm",
+     "gross": 19.15,
+     "shops": 6
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Trockenestrich Element Gipsfaser 20 mm 1500x500"
+  },
+  "trockenbau.te_d": {
+   "name": "Trockenestrich-Element Gipsfaser 20 mm mit 10 mm Trittschalldämmung",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Element 1500x500 mm"
+    }
+   ],
+   "search": "Trockenestrich Element Gipsfaser 20 mm Dämmung 10 mm"
+  },
+  "trockenbau.te_kleber": {
+   "name": "Estrichkleber für Trockenestrich-Elemente, 1 kg",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Estrichkleber Trockenestrich 1 kg"
+  },
+  "trockenbau.te_schr": {
+   "name": "Schnellbauschrauben für Estrich-Elemente 3,9x19 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1000,
+     "label": "Packung"
+    },
+    {
+     "size": 250,
+     "label": "Packung"
+    }
+   ],
+   "search": "Schnellbauschrauben 3,9x19 Estrichelement"
+  },
+  "trockenbau.schuettung": {
+   "name": "Trockenschüttung (Ausgleichsschüttung)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Sack"
+    }
+   ],
+   "search": "Trockenschüttung Ausgleichsschüttung 50 l"
+  },
+  "trockenbau.riesel": {
+   "name": "Rieselschutz (Papier oder Vlies)",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Rieselschutz Trockenschüttung Rolle"
+  },
+  "trockenbau.rand": {
+   "name": "Randdämmstreifen Mineralwolle 10 mm, 100 mm hoch",
+   "unit": "lfm",
+   "search": "Randdämmstreifen Mineralwolle 10 mm Trockenestrich"
+  },
+  "trockenbau.t24_haupt": {
+   "name": "Tragprofil T24 für Rasterdecke, 3600 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3.6,
+     "label": "Stange"
+    }
+   ],
+   "search": "Rasterdecke Hauptprofil T24 3600"
+  },
+  "trockenbau.t24_1250": {
+   "name": "Querprofil T24, 1250 mm",
+   "unit": "Stk",
+   "search": "Rasterdecke Querprofil T24 1250"
+  },
+  "trockenbau.t24_625": {
+   "name": "Querprofil T24, 625 mm",
+   "unit": "Stk",
+   "search": "Rasterdecke Querprofil T24 625"
+  },
+  "trockenbau.randwinkel": {
+   "name": "Randwinkel für Rasterdecke 19x24 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange"
+    }
+   ],
+   "search": "Rasterdecke Randwinkel 19x24 3000"
+  },
+  "trockenbau.schnellabh": {
+   "name": "Schnellabhänger mit Ösendraht für T24-Profil",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Schnellabhänger Ösendraht Rasterdecke"
+  },
+  "trockenbau.mf_platte": {
+   "name": "Mineralfaser-Deckenplatte 625x625x15 mm",
+   "unit": "m2",
+   "search": "Mineralfaser Deckenplatte 625x625 15 mm"
+  },
+  "trockenbau.mw200": {
+   "name": "Mineralwolle-Dämmfilz WLG 035, 120 mm",
+   "unit": "m2",
+   "search": "Mineralwolle Dämmfilz 035 120 mm"
+  },
+  "trockenbau.eps_deo": {
+   "name": "EPS-Dämmplatte 035 DEO, druckfest, 120 mm",
+   "unit": "m2",
+   "search": "EPS 035 DEO 120 mm Dachboden"
+  },
+  "trockenbau.dampfbremse": {
+   "name": "Dampfbremsfolie, feuchtevariabel",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 75,
+     "label": "Rolle 1,5x50 m",
+     "gross": 153.7,
+     "shops": 7
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Dampfbremsfolie feuchtevariabel 1,5x50 m"
+  },
+  "trockenbau.dbband": {
+   "name": "Klebeband für Dampfbremse 60 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Dampfbremse Klebeband 60 mm 40 m"
+  },
+  "trockenbau.dbkleber": {
+   "name": "Dichtkleber für Dampfbremse",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml"
+    }
+   ],
+   "search": "Dampfbremse Dichtkleber Kartusche 310 ml"
+  },
+  "trockenbau.osb": {
+   "name": "OSB/3-Platte 18 mm, Nut und Feder",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 1.5625,
+     "label": "Platte 2,5x0,625 m"
+    }
+   ],
+   "search": "OSB 3 18 mm Nut Feder 2500x625"
+  },
+  "trockenbau.leim": {
+   "name": "Holzleim D3, 750 g",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Holzleim D3 750 g"
+  },
+  "trockenbau.zellulose": {
+   "name": "Zellulose-Einblasdämmung",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 12.5,
+     "label": "Sack"
+    }
+   ],
+   "search": "Zellulose Einblasdämmung 12,5 kg Sack"
+  },
+  "trockenbau.bodentreppe": {
+   "name": "Bodentreppe gedämmt, dreiteilig, mit luftdichtem Deckel (Maß laut Öffnung)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Bodentreppe gedämmt 3-teilig 120x60"
+  },
+  "trockenbau.schaum": {
+   "name": "Montageschaum 750 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Montageschaum 750 ml"
+  },
+  "trockenbau.kd_eps": {
+   "name": "EPS-Dämmplatte 035 für Kellerdecken, 100 mm",
+   "unit": "m2",
+   "search": "Kellerdeckendämmung EPS 035 100 mm"
+  },
+  "trockenbau.kd_xps": {
+   "name": "XPS-Dämmplatte 035, 100 mm",
+   "unit": "m2",
+   "search": "XPS Dämmplatte 100 mm"
+  },
+  "trockenbau.kd_mw": {
+   "name": "Steinwolle-Kellerdeckenplatte (Lamelle) 035, 100 mm",
+   "unit": "m2",
+   "search": "Kellerdeckendämmplatte Steinwolle 100 mm"
+  },
+  "trockenbau.kd_pur": {
+   "name": "PUR/PIR-Dämmplatte 023 für Kellerdecken, 80 mm",
+   "unit": "m2",
+   "search": "PIR Kellerdeckendämmplatte 80 mm"
+  },
+  "trockenbau.kd_hf": {
+   "name": "Holzfaser-Dämmplatte 040, 100 mm",
+   "unit": "m2",
+   "search": "Holzfaser Dämmplatte 100 mm Kellerdecke"
+  },
+  "trockenbau.kd_kleber": {
+   "name": "Klebe- und Armierungsmörtel für Dämmplatten",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Klebe- und Armierungsmörtel 25 kg"
+  },
+  "trockenbau.kd_duebel": {
+   "name": "Dämmstoffdübel (Tellerdübel) 8x140 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dämmstoffdübel Tellerdübel 8x140 100 Stück"
+  },
+  "trockenbau.kern": {
+   "name": "Einblasdämmstoff für Kerndämmung, WLG 035 (Granulat oder Flocken)",
+   "unit": "m3",
+   "search": "Kerndämmung Einblasdämmstoff WLG 035"
+  },
+  "trockenbau.kern_moertel": {
+   "name": "Fassaden-Reparaturmörtel",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Sack"
+    }
+   ],
+   "search": "Fassaden Reparaturmörtel 5 kg"
+  },
+  "trockenbau.klemmfilz": {
+   "name": "Mineralwolle-Klemmfilz WLG 035, 160 mm",
+   "unit": "m2",
+   "search": "Klemmfilz 035 160 mm"
+  },
+  "trockenbau.hf_klemm": {
+   "name": "Holzfaser-Klemmdämmung WLG 038, 160 mm",
+   "unit": "m2",
+   "search": "Holzfaser Klemmfilz flexibel 160 mm"
+  },
+  "trockenbau.latte": {
+   "name": "Dachlatte 30x50 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Stück 4 m",
+     "gross": 4.8,
+     "shops": 5
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Dachlatte 30x50 4 m"
+  },
+  "trockenbau.holzschr": {
+   "name": "Holzschrauben 5x80 mm, Teilgewinde",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 200,
+     "label": "Packung"
+    }
+   ],
+   "search": "Holzschrauben 5x80 Teilgewinde 200 Stück"
+  },
+  "trockenbau.daemmsack": {
+   "name": "Dämmsack (Folienschlauch) für Einblasdämmung im Sparrenfeld",
+   "unit": "lfm",
+   "search": "Dämmsack Einblasdämmung Sparrenfeld"
+  },
+  "trockenbau.kantholz": {
+   "name": "Konstruktionsvollholz 60x60 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Stück 5 m"
+    }
+   ],
+   "search": "KVH 60x60 5 m"
+  },
+  "trockenbau.tellerkopf160": {
+   "name": "Holzbauschraube Tellerkopf 8x160 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Tellerkopfschraube 8x160 50 Stück"
+  },
+  "trockenbau.tiefengrund": {
+   "name": "Tiefengrund",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister",
+     "gross": 19.97,
+     "shops": 17
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Tiefengrund LF 10 l"
+  },
+  "trockenbau.putzecke": {
+   "name": "Putzeckprofil verzinkt",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Putzeckprofil verzinkt 2,5 m"
+  },
+  "trockenbau.putzleiste": {
+   "name": "Schnellputzprofil verzinkt 10 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Schnellputzprofil 10 mm 2,5 m"
+  },
+  "trockenbau.gipsputz": {
+   "name": "Gips-Maschinenputz",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    }
+   ],
+   "search": "Gips Maschinenputz 30 kg"
+  },
+  "trockenbau.kzputz": {
+   "name": "Kalkzement-Maschinenputz",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    }
+   ],
+   "search": "Kalkzement Maschinenputz 30 kg"
+  },
+  "trockenbau.lehmputz": {
+   "name": "Lehm-Unterputz, trocken",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Lehm Unterputz 25 kg"
+  },
+  "trockenbau.flicken": {
+   "name": "Reparaturflicken für Gipskarton, selbstklebend 15x15 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gipskarton Reparaturflicken selbstklebend 15x15"
+  },
+  "trockenbau.wc_element": {
+   "name": "WC-Vorwandelement mit Unterputz-Spülkasten, 112 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Vorwandelement WC Unterputz-Spülkasten 112 cm"
+  },
+  "trockenbau.gf_schr30": {
+   "name": "Schnellbauschrauben für Gipsfaserplatten 3,9x30 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1000,
+     "label": "Packung"
+    },
+    {
+     "size": 250,
+     "label": "Packung"
+    }
+   ],
+   "search": "Schnellbauschrauben Gipsfaser 3,9x30"
+  },
+  "trockenbau.gf_schr40": {
+   "name": "Schnellbauschrauben für Gipsfaserplatten 3,9x40 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1000,
+     "label": "Packung"
+    },
+    {
+     "size": 250,
+     "label": "Packung"
+    }
+   ],
+   "search": "Schnellbauschrauben Gipsfaser 3,9x40"
+  },
+  "trockenbau.cw75_4": {
+   "name": "CW-Profil 75 mm, Länge 4000 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Stange"
+    }
+   ],
+   "search": "CW-Profil 75 mm 4000 mm"
+  }
+ },
+ "jobs": {
+  "trockenbau.staenderwand": {
+   "lines": [
+    {
+     "op": "staender",
+     "item": "trockenbau.cw75",
+     "per": 2.0,
+     "basis": "rechnung",
+     "why": "Ständer alle 62,5 cm = 1,6 m je m², dazu Wandanschlüsse und Verschnitt"
+    },
+    {
+     "op": "staender",
+     "item": "trockenbau.uw75",
+     "per": 0.8,
+     "basis": "rechnung",
+     "why": "Boden und Decke: 2 m Profil je m Wand bei rund 2,6 m Raumhöhe"
+    },
+    {
+     "op": "staender",
+     "item": "trockenbau.dichtband",
+     "per": 1.2,
+     "basis": "rechnung",
+     "why": "Unter alle UW-Profile und die zwei Wandanschluss-Ständer"
+    },
+    {
+     "op": "staender",
+     "item": "trockenbau.nageld",
+     "per": 1.6,
+     "basis": "schaetzung",
+     "why": "UW alle 80 cm, Wandanschluss alle 100 cm andübeln"
+    },
+    {
+     "op": "daemmung",
+     "item": "trockenbau.mw60",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "60 mm füllen das 75er Profil; 1 m² je m² Wand"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.gk",
+     "per": 4.0,
+     "waste": 0.1,
+     "only": {
+      "tb_platte": [
+       "gk"
+      ]
+     },
+     "factor": {
+      "beplankung": {
+       "einfach": 0.5
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zwei Lagen je Wandseite = 4 m² Platte je m² Wand; einfach beplankt die Hälfte"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.gkbi",
+     "per": 4.0,
+     "waste": 0.1,
+     "only": {
+      "tb_platte": [
+       "feuchtraum"
+      ]
+     },
+     "factor": {
+      "beplankung": {
+       "einfach": 0.5
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zwei Lagen je Wandseite = 4 m² Platte je m² Wand; einfach beplankt die Hälfte"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.gf",
+     "per": 4.0,
+     "waste": 0.1,
+     "only": {
+      "tb_platte": [
+       "gipsfaser"
+      ]
+     },
+     "factor": {
+      "beplankung": {
+       "einfach": 0.5
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zwei Lagen je Wandseite = 4 m² Platte je m² Wand; einfach beplankt die Hälfte"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.ssp",
+     "per": 4.0,
+     "waste": 0.1,
+     "only": {
+      "tb_platte": [
+       "schallschutz"
+      ]
+     },
+     "factor": {
+      "beplankung": {
+       "einfach": 0.5
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zwei Lagen je Wandseite = 4 m² Platte je m² Wand; einfach beplankt die Hälfte"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.schr25",
+     "per": 14,
+     "factor": {
+      "beplankung": {
+       "einfach": 2.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Erste Lage, Schraubabstand 75 cm: rund 7 je m² und Seite; einfach beplankt 25 cm Abstand",
+     "only": {
+      "tb_platte": [
+       "gk",
+       "feuchtraum",
+       "schallschutz"
+      ]
+     }
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.gf_schr30",
+     "per": 14,
+     "factor": {
+      "beplankung": {
+       "einfach": 2.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Gipsfaser braucht eigene Schrauben: erste Lage 75 cm Abstand, einfach beplankt 25 cm",
+     "only": {
+      "tb_platte": [
+       "gipsfaser"
+      ]
+     }
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.schr35",
+     "per": 30,
+     "only": {
+      "beplankung": [
+       "doppelt"
+      ],
+      "tb_platte": [
+       "gk",
+       "feuchtraum",
+       "schallschutz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Zweite Lage, Schraubabstand 25 cm: rund 15 je m² und Seite"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.gf_schr40",
+     "per": 30,
+     "only": {
+      "beplankung": [
+       "doppelt"
+      ],
+      "tb_platte": [
+       "gipsfaser"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Gipsfaser, zweite Lage: eigene Schrauben 3,9x40, Abstand 25 cm, rund 15 je m² und Seite"
+    },
+    {
+     "op": "spachteln",
+     "item": "trockenbau.spachtel",
+     "per": 0.8,
+     "factor": {
+      "beplankung": {
+       "einfach": 0.75
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 0,3 kg je m² Sichtseite, dazu die Fugen der ersten Lage"
+    },
+    {
+     "op": "spachteln",
+     "item": "trockenbau.fugenband",
+     "per": 1.0,
+     "basis": "schaetzung",
+     "why": "Fugendeckstreifen an Querfugen und geschnittenen Kanten, beide Seiten"
+    },
+    {
+     "op": "q3",
+     "item": "trockenbau.finish",
+     "per": 0.6,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Q3: Fläche scharf abziehen, rund 0,3 kg je m² und Seite"
+    },
+    {
+     "op": "q4",
+     "item": "trockenbau.finish",
+     "per": 2.4,
+     "basis": "schaetzung",
+     "why": "Q4: vollflächig rund 1 mm, etwa 1,2 kg je m² und Seite"
+    },
+    {
+     "op": "tueroeffnung",
+     "item": "trockenbau.ua75",
+     "per": 5.5,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Zwei raumhohe UA-Profile je Türöffnung (2 x 2,6 m), auf Raumhöhe kürzen"
+    },
+    {
+     "op": "tueroeffnung",
+     "item": "trockenbau.ua_winkel",
+     "per": 1,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Ein Satz Anschlusswinkel je Türöffnung (oben und unten)"
+    }
+   ]
+  },
+  "trockenbau.decke_abhaengen": {
+   "lines": [
+    {
+     "op": "unterkonstruktion",
+     "item": "trockenbau.cd",
+     "per": 2.1,
+     "waste": 0.05,
+     "factor": {
+      "tbd_hoehe": {
+       "abgehaengt": 1.5
+      }
+     },
+     "basis": "rechnung",
+     "why": "Tragprofile alle 50 cm = 2 m je m²; mit Grundprofilen alle 100 cm (Nonius) das 1,5-Fache"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "trockenbau.ud",
+     "per": 1.0,
+     "waste": 0.05,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Wandanschluss rundum: Raumumfang aus der Fläche gerechnet"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "trockenbau.direktabh",
+     "per": 2.5,
+     "only": {
+      "tbd_hoehe": [
+       "direkt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Ein Abhänger alle 80 bis 90 cm je Tragprofil"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "trockenbau.nonius",
+     "per": 1.3,
+     "only": {
+      "tbd_hoehe": [
+       "abgehaengt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Grundprofile alle 100 cm, Abhänger alle 80 cm"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "trockenbau.kreuz",
+     "per": 2.1,
+     "only": {
+      "tbd_hoehe": [
+       "abgehaengt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Kreuzverbinder je Kreuzung von Grund- und Tragprofil (100 x 50 cm)"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "trockenbau.deckennagel",
+     "per": 2.5,
+     "factor": {
+      "tbd_hoehe": {
+       "abgehaengt": 0.55
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Ein Deckennagel je Abhänger; bei Noniusabhängern rund die Hälfte"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "trockenbau.nageld",
+     "per": 1.5,
+     "qty_from": "sqrt:4",
+     "basis": "schaetzung",
+     "why": "UD-Profil alle 60 cm andübeln"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.gk",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "tbd_platte": [
+       "gk"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Platte je m² Decke"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.gkbi",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "tbd_platte": [
+       "feuchtraum"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² imprägnierte Platte je m² Decke"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.schr25",
+     "per": 17,
+     "basis": "schaetzung",
+     "why": "Schraubabstand 17 cm an Tragprofilen alle 50 cm"
+    },
+    {
+     "op": "spachteln",
+     "item": "trockenbau.spachtel",
+     "per": 0.35,
+     "basis": "schaetzung",
+     "why": "Rund 0,35 kg je m² für Fugen und Schraubenköpfe in Q2"
+    },
+    {
+     "op": "spachteln",
+     "item": "trockenbau.fugenband",
+     "per": 0.8,
+     "basis": "schaetzung",
+     "why": "Fugendeckstreifen an Querfugen und Wandanschluss"
+    },
+    {
+     "op": "daemmung",
+     "item": "trockenbau.mw40",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "40 mm Mineralwolle auf die Profile gelegt, 1 m² je m²"
+    },
+    {
+     "op": "q3",
+     "item": "trockenbau.finish",
+     "per": 0.35,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Q3: Fläche scharf abziehen, rund 0,35 kg je m²"
+    },
+    {
+     "op": "q4",
+     "item": "trockenbau.finish",
+     "per": 1.3,
+     "basis": "schaetzung",
+     "why": "Q4: vollflächig rund 1 mm, etwa 1,3 kg je m²"
+    },
+    {
+     "op": "revision",
+     "item": "trockenbau.revi",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Klappe je Revisionsöffnung"
+    }
+   ]
+  },
+  "trockenbau.vorsatzschale": {
+   "lines": [
+    {
+     "op": "unterkonstruktion",
+     "item": "trockenbau.cw50",
+     "per": 2.0,
+     "basis": "rechnung",
+     "why": "Ständer alle 62,5 cm = 1,6 m je m², dazu Anschlüsse und Verschnitt"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "trockenbau.uw50",
+     "per": 0.8,
+     "basis": "rechnung",
+     "why": "Boden und Decke: 2 m Profil je m Wand bei rund 2,6 m Raumhöhe"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "trockenbau.dichtband50",
+     "per": 1.2,
+     "basis": "rechnung",
+     "why": "Unter alle UW-Profile und die Wandanschluss-Ständer"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "trockenbau.nageld",
+     "per": 1.6,
+     "basis": "schaetzung",
+     "why": "UW alle 80 cm, Wandanschluss alle 100 cm andübeln"
+    },
+    {
+     "op": "daemmung",
+     "item": "trockenbau.mw40",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "40 mm füllen das 50er Profil; 1 m² je m²"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.gk",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "tbv_feuchtraum": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Erste Lage: 1 m² Platte je m² Wand"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.gkbi",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "tbv_feuchtraum": [
+       "True"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Erste Lage: 1 m² imprägnierte Platte je m² Wand"
+    },
+    {
+     "op": "beplankung2",
+     "item": "trockenbau.gk",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "tbv_feuchtraum": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Zweite Lage: 1 m² Platte je m² Wand"
+    },
+    {
+     "op": "beplankung2",
+     "item": "trockenbau.gkbi",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "tbv_feuchtraum": [
+       "True"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Zweite Lage: 1 m² imprägnierte Platte je m² Wand"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.schr25",
+     "per": 15,
+     "factor": {
+      "tbv_lagen": {
+       "zweilagig": 0.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Schraubabstand 25 cm an Ständern alle 62,5 cm; unter einer zweiten Lage genügt die Hälfte"
+    },
+    {
+     "op": "beplankung2",
+     "item": "trockenbau.schr35",
+     "per": 15,
+     "basis": "schaetzung",
+     "why": "Zweite Lage, Schraubabstand 25 cm"
+    },
+    {
+     "op": "spachteln",
+     "item": "trockenbau.spachtel",
+     "per": 0.35,
+     "basis": "schaetzung",
+     "why": "Rund 0,35 kg je m² für Fugen und Schraubenköpfe in Q2"
+    },
+    {
+     "op": "spachteln",
+     "item": "trockenbau.fugenband",
+     "per": 0.6,
+     "basis": "schaetzung",
+     "why": "Fugendeckstreifen an Querfugen und geschnittenen Kanten"
+    },
+    {
+     "op": "q3",
+     "item": "trockenbau.finish",
+     "per": 0.3,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Q3: Fläche scharf abziehen, rund 0,3 kg je m²"
+    },
+    {
+     "op": "q4",
+     "item": "trockenbau.finish",
+     "per": 1.2,
+     "basis": "schaetzung",
+     "why": "Q4: vollflächig rund 1 mm, etwa 1,2 kg je m²"
+    }
+   ]
+  },
+  "trockenbau.trockenestrich": {
+   "lines": [
+    {
+     "op": "rieselschutz",
+     "item": "trockenbau.riesel",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "Vollflächig, 10 cm Überlappung"
+    },
+    {
+     "op": "schuettung",
+     "item": "trockenbau.schuettung",
+     "per": 25,
+     "waste": 0.05,
+     "factor": {
+      "te_schuettung": {
+       "bis6": 1.8,
+       "ueber6": 3.2
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://media.hornbach.de/hb/brochure/as.48626913.pdf",
+     "why": "10 l je m² und cm; gerechnet im Mittel 2,5 cm, bei 3-6 cm 4,5 cm, bei 6-10 cm 8 cm"
+    },
+    {
+     "op": "randstreifen",
+     "item": "trockenbau.rand",
+     "per": 1.0,
+     "waste": 0.1,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Rundum an allen Wänden: Raumumfang aus der Fläche gerechnet"
+    },
+    {
+     "op": "platten",
+     "item": "trockenbau.te",
+     "per": 1.0,
+     "waste": 0.07,
+     "only": {
+      "te_aufbau": [
+       "einfach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Element je m² Boden"
+    },
+    {
+     "op": "platten",
+     "item": "trockenbau.te_d",
+     "per": 1.0,
+     "waste": 0.07,
+     "only": {
+      "te_aufbau": [
+       "daemmung"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Element je m² Boden"
+    },
+    {
+     "op": "platten",
+     "item": "trockenbau.te_kleber",
+     "per": 0.045,
+     "basis": "schaetzung",
+     "why": "Zwei Kleberaupen im Stufenfalz: eine 1-kg-Flasche für rund 22 m²"
+    },
+    {
+     "op": "platten",
+     "item": "trockenbau.te_schr",
+     "per": 13,
+     "basis": "schaetzung",
+     "why": "Stufenfalz alle 20 bis 30 cm verschrauben: rund 13 je m²"
+    },
+    {
+     "op": "fugen",
+     "item": "trockenbau.spachtel",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Fugen und Schraubenköpfe spachteln, rund 0,1 kg je m²"
+    }
+   ]
+  },
+  "trockenbau.rohrverkleidung": {
+   "lines": [
+    {
+     "op": "rk_rahmen",
+     "item": "trockenbau.uw50",
+     "per": 2.0,
+     "factor": {
+      "rk_seiten": {
+       "eine": 1.0,
+       "drei": 1.0
+      },
+      "rk_art": {
+       "schacht": 1.2
+      }
+     },
+     "basis": "rechnung",
+     "why": "Ein Wandprofil je Anschluss: 2 m je lfm Kasten über Eck"
+    },
+    {
+     "op": "rk_rahmen",
+     "item": "trockenbau.cw50",
+     "per": 1.5,
+     "factor": {
+      "rk_seiten": {
+       "eine": 0.4,
+       "drei": 2.0
+      },
+      "rk_art": {
+       "schacht": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Eckprofil und Querriegel alle 60 cm; in der Nische nur Riegel, frei an der Wand zwei Ecken"
+    },
+    {
+     "op": "rk_rahmen",
+     "item": "trockenbau.nageld",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Wandprofile alle 60 bis 80 cm andübeln"
+    },
+    {
+     "op": "rk_daemmen",
+     "item": "trockenbau.mw40",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Rund 0,5 m² Mineralwolle je lfm um die Rohre"
+    },
+    {
+     "op": "rk_platten",
+     "item": "trockenbau.gk",
+     "per": 0.5,
+     "waste": 0.15,
+     "only": {
+      "rk_platte": [
+       "gk"
+      ]
+     },
+     "factor": {
+      "rk_seiten": {
+       "eine": 0.6,
+       "drei": 1.4
+      },
+      "rk_art": {
+       "schacht": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Zwei Seiten zu je rund 25 cm = 0,5 m² je lfm; eine Seite weniger, drei Seiten und Schacht mehr"
+    },
+    {
+     "op": "rk_platten",
+     "item": "trockenbau.gkbi",
+     "per": 0.5,
+     "waste": 0.15,
+     "only": {
+      "rk_platte": [
+       "feuchtraum"
+      ]
+     },
+     "factor": {
+      "rk_seiten": {
+       "eine": 0.6,
+       "drei": 1.4
+      },
+      "rk_art": {
+       "schacht": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Zwei Seiten zu je rund 25 cm = 0,5 m² je lfm; eine Seite weniger, drei Seiten und Schacht mehr"
+    },
+    {
+     "op": "rk_platten",
+     "item": "trockenbau.schr25",
+     "per": 16,
+     "factor": {
+      "rk_seiten": {
+       "eine": 0.6,
+       "drei": 1.4
+      },
+      "rk_art": {
+       "schacht": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Schraubabstand 25 cm an allen Profilen"
+    },
+    {
+     "op": "rk_brand",
+     "item": "trockenbau.gkf",
+     "per": 0.5,
+     "waste": 0.15,
+     "factor": {
+      "rk_seiten": {
+       "eine": 0.6,
+       "drei": 1.4
+      },
+      "rk_art": {
+       "schacht": 1.6
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zweite Lage aus Feuerschutzplatte, gleiche Fläche wie die erste Lage"
+    },
+    {
+     "op": "rk_brand",
+     "item": "trockenbau.schr35",
+     "per": 16,
+     "factor": {
+      "rk_seiten": {
+       "eine": 0.6,
+       "drei": 1.4
+      },
+      "rk_art": {
+       "schacht": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Zweite Lage mit 35-mm-Schrauben, Abstand 25 cm"
+    },
+    {
+     "op": "rk_spachteln",
+     "item": "trockenbau.kante",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "rk_seiten": [
+       "zwei",
+       "drei"
+      ]
+     },
+     "factor": {
+      "rk_seiten": {
+       "drei": 2.0
+      }
+     },
+     "basis": "rechnung",
+     "why": "Ein Kantenschutzprofil je Außenecke und lfm"
+    },
+    {
+     "op": "rk_spachteln",
+     "item": "trockenbau.spachtel",
+     "per": 0.3,
+     "factor": {
+      "rk_seiten": {
+       "eine": 0.6,
+       "drei": 1.4
+      },
+      "rk_art": {
+       "schacht": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kanten einspachteln und Anschlussfugen: rund 0,3 kg je lfm"
+    },
+    {
+     "op": "wc_kasten",
+     "item": "trockenbau.wc_element",
+     "per": 1,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Das WC-Element ist nicht im Preis; es muss vor dem Verkleiden gesetzt sein"
+    },
+    {
+     "op": "wc_kasten",
+     "item": "trockenbau.uw50",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Boden-, Wand- und Ablageanschluss einer rund 1 m breiten, 1,2 m hohen Vorwand"
+    },
+    {
+     "op": "wc_kasten",
+     "item": "trockenbau.cw50",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Ständer und Riegel neben dem WC-Element"
+    },
+    {
+     "op": "wc_kasten",
+     "item": "trockenbau.gk",
+     "per": 4.0,
+     "waste": 0.15,
+     "only": {
+      "rk_platte": [
+       "gk"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Front, Ablage und Seiten rund 2 m², doppelt beplankt"
+    },
+    {
+     "op": "wc_kasten",
+     "item": "trockenbau.gkbi",
+     "per": 4.0,
+     "waste": 0.15,
+     "only": {
+      "rk_platte": [
+       "feuchtraum"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Front, Ablage und Seiten rund 2 m², doppelt beplankt"
+    },
+    {
+     "op": "wc_kasten",
+     "item": "trockenbau.schr25",
+     "per": 30,
+     "basis": "schaetzung",
+     "why": "Erste Lage"
+    },
+    {
+     "op": "wc_kasten",
+     "item": "trockenbau.schr35",
+     "per": 50,
+     "basis": "schaetzung",
+     "why": "Zweite Lage, Schraubabstand 25 cm"
+    },
+    {
+     "op": "wc_kasten",
+     "item": "trockenbau.kante",
+     "per": 2.5,
+     "basis": "schaetzung",
+     "why": "Vorderkante der Ablage und freie Seitenkanten"
+    },
+    {
+     "op": "wc_kasten",
+     "item": "trockenbau.spachtel",
+     "per": 1.5,
+     "basis": "schaetzung",
+     "why": "Fugen, Kanten und Schraubenköpfe einer WC-Vorwand"
+    },
+    {
+     "op": "vw_rahmen",
+     "item": "trockenbau.cw50",
+     "per": 2.0,
+     "basis": "rechnung",
+     "why": "Ständer alle 62,5 cm = 1,6 m je m², dazu Anschlüsse und Verschnitt"
+    },
+    {
+     "op": "vw_rahmen",
+     "item": "trockenbau.uw50",
+     "per": 0.8,
+     "basis": "rechnung",
+     "why": "Boden und Decke: 2 m Profil je m Wand bei rund 2,6 m Raumhöhe"
+    },
+    {
+     "op": "vw_rahmen",
+     "item": "trockenbau.dichtband50",
+     "per": 1.2,
+     "basis": "rechnung",
+     "why": "Unter alle UW-Profile und die Wandanschluss-Ständer"
+    },
+    {
+     "op": "vw_rahmen",
+     "item": "trockenbau.nageld",
+     "per": 1.6,
+     "basis": "schaetzung",
+     "why": "UW alle 80 cm, Wandanschluss alle 100 cm andübeln"
+    },
+    {
+     "op": "vw_platten",
+     "item": "trockenbau.gk",
+     "per": 2.0,
+     "waste": 0.1,
+     "only": {
+      "rk_platte": [
+       "gk"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Doppelt beplankt: 2 m² Platte je m² Vorwand"
+    },
+    {
+     "op": "vw_platten",
+     "item": "trockenbau.gkbi",
+     "per": 2.0,
+     "waste": 0.1,
+     "only": {
+      "rk_platte": [
+       "feuchtraum"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Doppelt beplankt: 2 m² imprägnierte Platte je m² Vorwand"
+    },
+    {
+     "op": "vw_platten",
+     "item": "trockenbau.schr25",
+     "per": 7,
+     "basis": "schaetzung",
+     "why": "Erste Lage, Schraubabstand 75 cm"
+    },
+    {
+     "op": "vw_platten",
+     "item": "trockenbau.schr35",
+     "per": 15,
+     "basis": "schaetzung",
+     "why": "Zweite Lage, Schraubabstand 25 cm"
+    },
+    {
+     "op": "vw_spachteln",
+     "item": "trockenbau.spachtel",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Fugen beider Lagen und Schraubenköpfe, rund 0,5 kg je m²"
+    },
+    {
+     "op": "vw_spachteln",
+     "item": "trockenbau.fugenband",
+     "per": 0.6,
+     "basis": "schaetzung",
+     "why": "Fugendeckstreifen an Querfugen und geschnittenen Kanten"
+    },
+    {
+     "op": "revision",
+     "item": "trockenbau.revi",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Klappe je Revisionsöffnung"
+    }
+   ]
+  },
+  "trockenbau.reparatur": {
+   "lines": [
+    {
+     "op": "loch_klein",
+     "item": "trockenbau.flicken",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Flicken je Loch bis etwa 10 cm"
+    },
+    {
+     "op": "loch_klein",
+     "item": "trockenbau.spachtel",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Flicken zweimal überspachteln: rund 0,3 kg je Stelle"
+    },
+    {
+     "op": "loch_gross",
+     "item": "trockenbau.gk",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Ein Plattenstück bis etwa 0,5 m² je Stelle; aus einer Platte lassen sich mehrere schneiden"
+    },
+    {
+     "op": "loch_gross",
+     "item": "trockenbau.latte",
+     "per": 1.2,
+     "basis": "schaetzung",
+     "why": "Zwei Lattenstücke als Hinterfütterung je Ausschnitt"
+    },
+    {
+     "op": "loch_gross",
+     "item": "trockenbau.spachtel",
+     "per": 0.6,
+     "basis": "schaetzung",
+     "why": "Fugen rundum füllen und zweimal nachspachteln"
+    },
+    {
+     "op": "loch_gross",
+     "item": "trockenbau.fugenband",
+     "per": 2.5,
+     "basis": "schaetzung",
+     "why": "Fugendeckstreifen rund um den Flicken"
+    },
+    {
+     "op": "daemmung_neu",
+     "item": "trockenbau.mw60",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² neue Dämmung je m² nasser Fläche; Dicke am Bestand prüfen"
+    },
+    {
+     "op": "platte_neu",
+     "item": "trockenbau.gk",
+     "per": 1.0,
+     "waste": 0.15,
+     "basis": "rechnung",
+     "why": "1 m² Platte je m²; bei kleinen Flächen bleibt Verschnitt"
+    },
+    {
+     "op": "platte_neu",
+     "item": "trockenbau.schr25",
+     "per": 18,
+     "factor": {
+      "gr_bauteil": {
+       "decke": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Schraubabstand 25 cm an der Wand, 17 cm an der Decke"
+    },
+    {
+     "op": "nass_spachteln",
+     "item": "trockenbau.spachtel",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Neue Fugen und Anschluss an die alte Fläche: rund 0,5 kg je m²"
+    },
+    {
+     "op": "nass_spachteln",
+     "item": "trockenbau.fugenband",
+     "per": 1.5,
+     "basis": "schaetzung",
+     "why": "Fugendeckstreifen an allen Stößen zur alten Fläche"
+    }
+   ]
+  },
+  "trockenbau.brandschutzwand": {
+   "lines": [
+    {
+     "op": "staenderwerk",
+     "item": "trockenbau.cw75",
+     "per": 2.0,
+     "basis": "rechnung",
+     "why": "Ständer alle 62,5 cm = 1,6 m je m², dazu Wandanschlüsse und Verschnitt",
+     "only": {
+      "bw_hoehe": [
+       "bis3"
+      ]
+     }
+    },
+    {
+     "op": "staenderwerk",
+     "item": "trockenbau.cw75_4",
+     "per": 2.0,
+     "basis": "rechnung",
+     "why": "Bis 4 m Raumhöhe: Ständer in 4-m-Längen, alle 62,5 cm = 1,6 m je m², dazu Anschlüsse",
+     "only": {
+      "bw_hoehe": [
+       "bis4"
+      ]
+     }
+    },
+    {
+     "op": "staenderwerk",
+     "item": "trockenbau.uw75",
+     "per": 0.8,
+     "basis": "rechnung",
+     "why": "Boden und Decke: 2 m Profil je m Wand bei rund 2,6 m Raumhöhe; bei 4 m Höhe etwas weniger"
+    },
+    {
+     "op": "staenderwerk",
+     "item": "trockenbau.dichtband",
+     "per": 1.2,
+     "basis": "rechnung",
+     "why": "Unter alle UW-Profile und die Wandanschluss-Ständer"
+    },
+    {
+     "op": "staenderwerk",
+     "item": "trockenbau.deckennagel",
+     "per": 1.6,
+     "basis": "schaetzung",
+     "why": "UW alle 80 cm, Wandanschluss alle 100 cm; im Brandschutz Stahl statt Kunststoffdübel, laut Prüfzeugnis"
+    },
+    {
+     "op": "daemmung",
+     "item": "trockenbau.steinwolle60",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² je m² Wand; Dicke und Rohdichte laut Prüfzeugnis des Systems"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.gkf",
+     "per": 4.0,
+     "waste": 0.08,
+     "factor": {
+      "bw_klasse": {
+       "f30": 0.5
+      }
+     },
+     "basis": "rechnung",
+     "why": "F 90: zwei Lagen je Seite = 4 m² je m² Wand; F 30: eine Lage je Seite"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.schr25",
+     "per": 14,
+     "factor": {
+      "bw_klasse": {
+       "f30": 2.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Erste Lage, Abstand 75 cm; bei F 30 einlagig mit 25 cm Abstand"
+    },
+    {
+     "op": "beplankung",
+     "item": "trockenbau.schr35",
+     "per": 30,
+     "only": {
+      "bw_klasse": [
+       "f90"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Zweite Lage, Schraubabstand 25 cm: rund 15 je m² und Seite"
+    },
+    {
+     "op": "spachteln",
+     "item": "trockenbau.spachtel",
+     "per": 1.0,
+     "factor": {
+      "bw_klasse": {
+       "f30": 0.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Im Brandschutz alle Lagen verspachteln: rund 0,25 kg je m² Plattenlage"
+    },
+    {
+     "op": "spachteln",
+     "item": "trockenbau.fugenband",
+     "per": 1.0,
+     "basis": "schaetzung",
+     "why": "Fugendeckstreifen an Querfugen und geschnittenen Kanten, beide Seiten"
+    },
+    {
+     "op": "tueroeffnung",
+     "item": "trockenbau.ua75",
+     "per": 6.5,
+     "basis": "rechnung",
+     "why": "Zwei raumhohe UA-Profile je Öffnung samt Sturzriegel; bei 4 m Raumhöhe in 4-m-Längen bestellen",
+     "factor": {
+      "bw_hoehe": {
+       "bis4": 1.4
+      }
+     }
+    },
+    {
+     "op": "tueroeffnung",
+     "item": "trockenbau.ua_winkel",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Satz Anschlusswinkel je Türöffnung"
+    },
+    {
+     "op": "schott",
+     "item": "trockenbau.brandacryl",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Eine Kartusche je Durchführung; größere Öffnungen brauchen ein zugelassenes Schottsystem"
+    }
+   ]
+  },
+  "trockenbau.rasterdecke": {
+   "lines": [
+    {
+     "op": "raster",
+     "item": "trockenbau.t24_haupt",
+     "per": 0.8,
+     "waste": 0.05,
+     "only": {
+      "rd_art": [
+       "mineral"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Hauptprofile alle 125 cm = 0,8 m je m²"
+    },
+    {
+     "op": "raster",
+     "item": "trockenbau.t24_1250",
+     "per": 1.28,
+     "waste": 0.05,
+     "only": {
+      "rd_art": [
+       "mineral"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Querprofile 1250 mm alle 62,5 cm zwischen den Hauptprofilen"
+    },
+    {
+     "op": "raster",
+     "item": "trockenbau.t24_625",
+     "per": 1.28,
+     "waste": 0.05,
+     "only": {
+      "rd_art": [
+       "mineral"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Querprofile 625 mm für das Raster 62,5 x 62,5 cm"
+    },
+    {
+     "op": "raster",
+     "item": "trockenbau.schnellabh",
+     "per": 0.7,
+     "only": {
+      "rd_art": [
+       "mineral"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Abhänger alle 125 cm je Hauptprofil"
+    },
+    {
+     "op": "raster",
+     "item": "trockenbau.cd",
+     "per": 4.0,
+     "waste": 0.05,
+     "only": {
+      "rd_art": [
+       "akustik"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Grundprofile alle 100 cm (1 m je m²), Tragprofile laut Lochbild rund alle 33 cm (3 m je m²)"
+    },
+    {
+     "op": "raster",
+     "item": "trockenbau.nonius",
+     "per": 1.3,
+     "only": {
+      "rd_art": [
+       "akustik"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Grundprofile alle 100 cm, Abhänger alle 80 cm"
+    },
+    {
+     "op": "raster",
+     "item": "trockenbau.kreuz",
+     "per": 3.1,
+     "only": {
+      "rd_art": [
+       "akustik"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Kreuzverbinder je Kreuzung von Grund- und Tragprofil (100 x 33 cm)"
+    },
+    {
+     "op": "raster",
+     "item": "trockenbau.deckennagel",
+     "per": 0.8,
+     "factor": {
+      "rd_art": {
+       "akustik": 1.7
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Ein Deckennagel je Abhänger; bei der Akustikdecke rund 1,3 je m²"
+    },
+    {
+     "op": "rand",
+     "item": "trockenbau.randwinkel",
+     "per": 1.0,
+     "waste": 0.05,
+     "qty_from": "sqrt:4",
+     "only": {
+      "rd_art": [
+       "mineral"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Rundum an allen Wänden: Raumumfang aus der Fläche gerechnet"
+    },
+    {
+     "op": "rand",
+     "item": "trockenbau.ud",
+     "per": 1.0,
+     "waste": 0.05,
+     "qty_from": "sqrt:4",
+     "only": {
+      "rd_art": [
+       "akustik"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Wandanschluss rundum: Raumumfang aus der Fläche gerechnet"
+    },
+    {
+     "op": "rand",
+     "item": "trockenbau.nageld",
+     "per": 2.0,
+     "qty_from": "sqrt:4",
+     "basis": "schaetzung",
+     "why": "Randprofil alle 50 cm andübeln"
+    },
+    {
+     "op": "auflage",
+     "item": "trockenbau.mw40",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "40 mm Mineralwolle auf die Decke gelegt, 1 m² je m²"
+    },
+    {
+     "op": "einlegen",
+     "item": "trockenbau.mf_platte",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² Platten je m² Decke, Randplatten werden geschnitten"
+    },
+    {
+     "op": "lochplatten",
+     "item": "trockenbau.lochplatte",
+     "per": 1.0,
+     "waste": 0.08,
+     "basis": "rechnung",
+     "why": "1 m² Lochplatte je m² Decke; Verlegeplan wegen des Lochbilds"
+    },
+    {
+     "op": "lochplatten",
+     "item": "trockenbau.schr25",
+     "per": 20,
+     "basis": "schaetzung",
+     "why": "Schraubabstand 17 cm an Tragprofilen alle rund 33 cm"
+    },
+    {
+     "op": "lochplatten",
+     "item": "trockenbau.spachtel",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Fugen der Lochplatten füllen; Spachtel laut Plattenhersteller"
+    }
+   ]
+  },
+  "trockenbau.regie": {
+   "none": "Regiearbeit: Material fällt nach tatsächlichem Verbrauch an und steht vorab nicht fest"
+  },
+  "daemmung.oberste_geschossdecke": {
+   "lines": [
+    {
+     "op": "daemmung",
+     "item": "trockenbau.mw200",
+     "per": 2.0,
+     "waste": 0.03,
+     "basis": "rechnung",
+     "why": "Zwei Lagen zu 120 mm kreuzweise (240 mm) für U ≤ 0,14: 2 m² je m² Decke"
+    },
+    {
+     "op": "daemmung",
+     "item": "trockenbau.dampfbremse",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "Vollflächig unter der Dämmung, 10 cm Überlappung"
+    },
+    {
+     "op": "daemmung",
+     "item": "trockenbau.dbband",
+     "per": 0.8,
+     "basis": "schaetzung",
+     "why": "Überlappungen der 1,5 m breiten Bahnen verkleben"
+    },
+    {
+     "op": "daemmung",
+     "item": "trockenbau.dbkleber",
+     "per": 0.13,
+     "qty_from": "sqrt:4",
+     "basis": "schaetzung",
+     "why": "Anschluss rundum an die Wände: eine Kartusche für rund 8 m"
+    },
+    {
+     "op": "daemmung_druckfest",
+     "item": "trockenbau.eps_deo",
+     "per": 2.0,
+     "waste": 0.03,
+     "basis": "rechnung",
+     "why": "Zwei Lagen zu 120 mm mit versetzten Fugen (240 mm): 2 m² je m² Decke"
+    },
+    {
+     "op": "daemmung_druckfest",
+     "item": "trockenbau.dampfbremse",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "Vollflächig unter der Dämmung, 10 cm Überlappung"
+    },
+    {
+     "op": "daemmung_druckfest",
+     "item": "trockenbau.dbband",
+     "per": 0.8,
+     "basis": "schaetzung",
+     "why": "Überlappungen der 1,5 m breiten Bahnen verkleben"
+    },
+    {
+     "op": "daemmung_druckfest",
+     "item": "trockenbau.dbkleber",
+     "per": 0.13,
+     "qty_from": "sqrt:4",
+     "basis": "schaetzung",
+     "why": "Anschluss rundum an die Wände: eine Kartusche für rund 8 m"
+    },
+    {
+     "op": "belag",
+     "item": "trockenbau.osb",
+     "per": 1.0,
+     "waste": 0.08,
+     "basis": "rechnung",
+     "why": "1 m² Verlegeplatte je m² Decke"
+    },
+    {
+     "op": "belag",
+     "item": "trockenbau.leim",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "Nut und Feder verleimen: eine Flasche für rund 50 m²"
+    },
+    {
+     "op": "einblasen",
+     "item": "trockenbau.zellulose",
+     "per": 9.0,
+     "basis": "schaetzung",
+     "why": "Rund 28 cm Schicht bei etwa 32 kg/m³ offen aufgeblasen"
+    },
+    {
+     "op": "bodentreppe",
+     "item": "trockenbau.bodentreppe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine gedämmte Bodentreppe; Öffnungsmaß vorher messen"
+    },
+    {
+     "op": "bodentreppe",
+     "item": "trockenbau.schaum",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Fuge zwischen Futterkasten und Decke ausschäumen"
+    }
+   ],
+   "no_item": {
+    "einblas_einrichtung": "Einblasmaschine ist ein Mietgerät, kein Einkauf"
+   }
+  },
+  "daemmung.kellerdecke": {
+   "lines": [
+    {
+     "op": "platten",
+     "item": "trockenbau.kd_eps",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "kd_material": [
+       "eps"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Dämmplatte je m² Decke; Dicke nach gefordertem U-Wert festlegen"
+    },
+    {
+     "op": "platten",
+     "item": "trockenbau.kd_xps",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "kd_material": [
+       "xps"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Dämmplatte je m² Decke; Dicke nach gefordertem U-Wert festlegen"
+    },
+    {
+     "op": "platten",
+     "item": "trockenbau.kd_mw",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "kd_material": [
+       "mineralwolle"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Dämmplatte je m² Decke; Dicke nach gefordertem U-Wert festlegen"
+    },
+    {
+     "op": "platten",
+     "item": "trockenbau.kd_pur",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "kd_material": [
+       "pur"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Dämmplatte je m² Decke; Dicke nach gefordertem U-Wert festlegen"
+    },
+    {
+     "op": "platten",
+     "item": "trockenbau.kd_hf",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "kd_material": [
+       "holzfaser"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Dämmplatte je m² Decke; Dicke nach gefordertem U-Wert festlegen"
+    },
+    {
+     "op": "befestigung",
+     "item": "trockenbau.kd_kleber",
+     "per": 4.5,
+     "basis": "schaetzung",
+     "why": "Randwulst und Batzen: rund 4 bis 5 kg Kleber je m²"
+    },
+    {
+     "op": "befestigung",
+     "item": "trockenbau.kd_duebel",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Rund 4 Dübel je m² als Sicherung; Länge = Dämmdicke + 40 mm"
+    }
+   ]
+  },
+  "daemmung.kerndaemmung": {
+   "lines": [
+    {
+     "op": "einblasen",
+     "item": "trockenbau.kern",
+     "per": 0.06,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Hohlschicht im Mittel 6 cm: 0,06 m³ je m² Fassade; Breite vorher mit Endoskop messen"
+    },
+    {
+     "op": "einblasen",
+     "item": "trockenbau.kern_moertel",
+     "per": 0.05,
+     "basis": "schaetzung",
+     "why": "Rund ein Bohrloch je m² wieder verschließen"
+    }
+   ],
+   "no_item": {
+    "einblas_einrichtung": "Einblasmaschine, Anfahrt und Einrichtung: Gerät, kein Einkauf"
+   }
+  },
+  "daemmung.zwischensparren": {
+   "lines": [
+    {
+     "op": "daemmung",
+     "item": "trockenbau.klemmfilz",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "zs_material": [
+       "mineralwolle"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² Dachschräge; Dicke = Sparrenhöhe, hier 160 mm"
+    },
+    {
+     "op": "daemmung",
+     "item": "trockenbau.hf_klemm",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "zs_material": [
+       "holzfaser"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² Dachschräge; Dicke = Sparrenhöhe, hier 160 mm"
+    },
+    {
+     "op": "dampfbremse",
+     "item": "trockenbau.dampfbremse",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "Vollflächig raumseitig, 10 cm Überlappung"
+    },
+    {
+     "op": "dampfbremse",
+     "item": "trockenbau.dbband",
+     "per": 1.0,
+     "basis": "schaetzung",
+     "why": "Überlappungen der 1,5 m breiten Bahnen und Durchdringungen verkleben"
+    },
+    {
+     "op": "dampfbremse",
+     "item": "trockenbau.dbkleber",
+     "per": 0.04,
+     "basis": "schaetzung",
+     "why": "Anschluss an Mauerwerk und Giebel: rund eine Kartusche je 25 m²"
+    },
+    {
+     "op": "verkleidung",
+     "item": "trockenbau.latte",
+     "per": 2.2,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Lattung quer zu den Sparren alle 50 cm = 2 m je m²"
+    },
+    {
+     "op": "verkleidung",
+     "item": "trockenbau.holzschr",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Jede Latte an jedem Sparren (Abstand rund 70 cm) verschrauben"
+    },
+    {
+     "op": "verkleidung",
+     "item": "trockenbau.gk",
+     "per": 1.0,
+     "waste": 0.12,
+     "basis": "rechnung",
+     "why": "1 m² Platte je m² Dachschräge"
+    },
+    {
+     "op": "verkleidung",
+     "item": "trockenbau.schr35",
+     "per": 20,
+     "basis": "schaetzung",
+     "why": "Schraubabstand 17 cm an Latten alle 50 cm; auf Holz Grobgewinde nehmen"
+    },
+    {
+     "op": "verkleidung",
+     "item": "trockenbau.spachtel",
+     "per": 0.35,
+     "basis": "schaetzung",
+     "why": "Rund 0,35 kg je m² für Fugen und Schraubenköpfe in Q2"
+    },
+    {
+     "op": "verkleidung",
+     "item": "trockenbau.fugenband",
+     "per": 1.0,
+     "basis": "schaetzung",
+     "why": "Fugendeckstreifen an Querfugen, Kehlen und Anschlüssen"
+    },
+    {
+     "op": "einblasen",
+     "item": "trockenbau.zellulose",
+     "per": 8.0,
+     "basis": "schaetzung",
+     "why": "16 cm Sparrenhöhe bei rund 50 kg/m³ im geschlossenen Gefach"
+    },
+    {
+     "op": "einblasen",
+     "item": "trockenbau.daemmsack",
+     "per": 1.4,
+     "basis": "rechnung",
+     "why": "Ein Dämmsack je Sparrenfeld: bei rund 70 cm Feldbreite 1,4 m je m²"
+    },
+    {
+     "op": "aufdopplung",
+     "item": "trockenbau.kantholz",
+     "per": 1.5,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Ein Kantholz je Sparren: bei rund 70 cm Sparrenabstand 1,5 m je m²"
+    },
+    {
+     "op": "aufdopplung",
+     "item": "trockenbau.tellerkopf160",
+     "per": 2.5,
+     "basis": "schaetzung",
+     "why": "Kantholz alle 60 cm mit dem Sparren verschrauben"
+    }
+   ],
+   "no_item": {
+    "einblas_einrichtung": "Einblasmaschine ist ein Mietgerät, kein Einkauf"
+   }
+  },
+  "putz.innenputz": {
+   "lines": [
+    {
+     "op": "vorbereiten",
+     "item": "trockenbau.tiefengrund",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Saugende Wand grundieren: rund 0,15 l je m²; auf Beton stattdessen Haftbrücke"
+    },
+    {
+     "op": "vorbereiten",
+     "item": "trockenbau.putzecke",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Eckschienen an Außenecken und Laibungen: rund 0,2 m je m² Wand"
+    },
+    {
+     "op": "vorbereiten",
+     "item": "trockenbau.putzleiste",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Putzleisten alle rund 1,5 m als Abziehlehre"
+    },
+    {
+     "op": "putz",
+     "item": "trockenbau.gipsputz",
+     "per": 9.0,
+     "waste": 0.05,
+     "only": {
+      "ip_putzart": [
+       "gips"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "10 mm Putzdicke bei rund 0,9 kg je m² und mm"
+    },
+    {
+     "op": "putz",
+     "item": "trockenbau.kzputz",
+     "per": 14.0,
+     "waste": 0.05,
+     "only": {
+      "ip_putzart": [
+       "kalkzement"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "10 mm Putzdicke bei rund 1,4 kg je m² und mm"
+    },
+    {
+     "op": "putz",
+     "item": "trockenbau.lehmputz",
+     "per": 17.0,
+     "waste": 0.05,
+     "only": {
+      "ip_putzart": [
+       "lehm"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "10 mm Putzdicke bei rund 1,7 kg je m² und mm"
+    }
+   ]
+  }
+ }
+}

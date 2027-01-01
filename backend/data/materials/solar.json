@@ -1,0 +1,1049 @@
+{
+ "trade": "solar",
+ "items": {
+  "solar.nym5x25": {
+   "name": "NYM-J 5x2,5 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring",
+     "gross": 130.52,
+     "shops": 12
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "NYM-J 5x2,5 mm² 50 m Ring"
+  },
+  "solar.nym5x6": {
+   "name": "NYM-J 5x6 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring",
+     "gross": 272.25,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "NYM-J 5x6 mm² 50 m Ring"
+  },
+  "solar.erdltg16": {
+   "name": "Erdungsleitung H07V-K 16 mm² grün-gelb",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 10,
+     "label": "Ring"
+    }
+   ],
+   "search": "H07V-K 16 mm² grün-gelb"
+  },
+  "solar.ader10": {
+   "name": "Aderleitung H07V-K 10 mm² schwarz",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring"
+    },
+    {
+     "size": 25,
+     "label": "Ring"
+    }
+   ],
+   "search": "H07V-K 10 mm² schwarz"
+  },
+  "solar.solarkabel": {
+   "name": "Solarkabel H1Z2Z2-K 6 mm²",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring"
+    },
+    {
+     "size": 500,
+     "label": "Trommel"
+    }
+   ],
+   "search": "Solarkabel H1Z2Z2-K 6 mm² 100 m"
+  },
+  "solar.wellrohr_uv": {
+   "name": "Wellrohr M25 UV-beständig, schwarz",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 25,
+     "label": "Ring"
+    }
+   ],
+   "search": "Wellrohr M25 UV-beständig 50 m"
+  },
+  "solar.duebel8": {
+   "name": "Dübel 8 mm mit Schraube",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    },
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dübel 8 mm mit Schraube"
+  },
+  "solar.ls3": {
+   "name": "Leitungsschutzschalter B16, 3-polig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Leitungsschutzschalter B16 3-polig"
+  },
+  "solar.fi4": {
+   "name": "FI-Schutzschalter 40 A / 30 mA, Typ A, 4-polig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "FI-Schutzschalter 40 A 30 mA 4-polig Typ A"
+  },
+  "solar.uess": {
+   "name": "Überspannungsschutz Kombiableiter Typ 1+2, 4-polig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kombiableiter Typ 1+2 4-polig"
+  },
+  "solar.uess_dc": {
+   "name": "DC-Überspannungsschutz Typ 1+2 für PV, im Gehäuse",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "PV Überspannungsschutz DC Typ 1+2 Generatoranschlusskasten"
+  },
+  "solar.verteiler_ap": {
+   "name": "Kleinverteiler Aufputz 1-reihig, 12 TE, mit N/PE-Klemmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kleinverteiler Aufputz 1-reihig 12 TE"
+  },
+  "solar.hauptschalter": {
+   "name": "Hauptschalter 3-polig, 63 A, Hutschiene",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Hauptschalter 3-polig 63 A Hutschiene"
+  },
+  "solar.zaehlerschrank": {
+   "name": "Zählerschrank mit 1 Zählerplatz, Verteilerfeld und Hauptleitungsschutz",
+   "unit": "Stk",
+   "search": "Zählerschrank 1 Zählerplatz Verteilerfeld"
+  },
+  "solar.umschalter": {
+   "name": "Netzumschalter 0-1-2, 4-polig, 63 A, im Aufputzgehäuse",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Netzumschalter 4-polig 63 A Gehäuse"
+  },
+  "solar.ats": {
+   "name": "Automatische Netzumschaltung, 4-polig, 63 A, mit Steuerung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "automatische Netzumschaltung 4-polig 63 A"
+  },
+  "solar.cee_stecker": {
+   "name": "CEE-Wandgerätestecker 5-polig, 16 A bzw. 32 A passend zum Aggregat, IP44",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "CEE Wandgerätestecker 5-polig"
+  },
+  "solar.smartmeter": {
+   "name": "Energiezähler (Smart Meter) 3-phasig, passend zum Wechselrichter",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Smart Meter 3-phasig Wechselrichter"
+  },
+  "solar.wr_string": {
+   "name": "String-Wechselrichter 3-phasig, Leistung nach Anlagengröße",
+   "unit": "Stk",
+   "search": "String-Wechselrichter 3-phasig"
+  },
+  "solar.wr_hybrid": {
+   "name": "Hybrid-Wechselrichter 3-phasig, Leistung nach Anlagengröße",
+   "unit": "Stk",
+   "search": "Hybrid-Wechselrichter 3-phasig"
+  },
+  "solar.wr": {
+   "name": "Wechselrichter (String oder Hybrid), Leistung passend zur Anlage",
+   "unit": "Stk",
+   "search": "PV Wechselrichter"
+  },
+  "solar.mc4": {
+   "name": "Solarstecker-Paar (MC4-kompatibel), 4-6 mm²",
+   "unit": "Paar",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    },
+    {
+     "size": 1,
+     "label": "Paar"
+    }
+   ],
+   "search": "Solarstecker MC4 Paar"
+  },
+  "solar.pv_modul": {
+   "name": "PV-Modul monokristallin, ca. 450 Wp",
+   "unit": "Stk",
+   "search": "PV-Modul 450 Wp"
+  },
+  "solar.pv_ersatzmodul": {
+   "name": "PV-Ersatzmodul, elektrisch passend zum Strang",
+   "unit": "Stk",
+   "search": "PV-Modul Ersatz"
+  },
+  "solar.dachhaken": {
+   "name": "Dachhaken Edelstahl für Dachziegel, verstellbar",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dachhaken Edelstahl Ziegel PV"
+  },
+  "solar.dachhaken_klein": {
+   "name": "Dachhaken für Biberschwanz/Schiefer mit Blechersatzplatte",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dachhaken Biberschwanz Schiefer PV"
+  },
+  "solar.blechbefestiger": {
+   "name": "Falzklemme bzw. Trapezblech-Befestiger mit Dichtung, für PV-Schienen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Falzklemme PV Trapezblechhalter"
+  },
+  "solar.schiene": {
+   "name": "PV-Montageschiene Aluminium, ca. 40x40 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3.3,
+     "label": "Stange"
+    },
+    {
+     "size": 6.6,
+     "label": "Stange"
+    }
+   ],
+   "search": "PV Montageschiene Aluminium 3,3 m"
+  },
+  "solar.schienenverbinder": {
+   "name": "Schienenverbinder für PV-Montageschiene",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schienenverbinder PV"
+  },
+  "solar.mittelklemme": {
+   "name": "Modul-Mittelklemme 30-40 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "PV Mittelklemme"
+  },
+  "solar.endklemme": {
+   "name": "Modul-Endklemme 30-40 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "PV Endklemme"
+  },
+  "solar.tellerkopf": {
+   "name": "Tellerkopfschraube 8x100 mm, Edelstahl bzw. verzinkt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Tellerkopfschraube 8x100"
+  },
+  "solar.kabelclip": {
+   "name": "Edelstahl-Kabelclip für Solarkabel am Modulrahmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Kabelclip Solarkabel Edelstahl"
+  },
+  "solar.flach_ow": {
+   "name": "Flachdach-Montagesystem Ost-West, ohne Dachdurchdringung, je Modul",
+   "unit": "Set",
+   "search": "PV Flachdach Montagesystem Ost-West"
+  },
+  "solar.flach_sued": {
+   "name": "Flachdach-Montagesystem Süd mit Windblech, ohne Dachdurchdringung, je Modul",
+   "unit": "Set",
+   "search": "PV Flachdach Montagesystem Süd"
+  },
+  "solar.ballast": {
+   "name": "Gehwegplatte Beton 30x30x4 cm (ca. 8 kg) als Ballast",
+   "unit": "Stk",
+   "search": "Gehwegplatte Beton 30x30x4"
+  },
+  "solar.schutzmatte": {
+   "name": "Bautenschutzmatte Gummigranulat 6 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 12.5,
+     "label": "Rolle 1,25x10 m"
+    }
+   ],
+   "search": "Bautenschutzmatte 6 mm 1,25x10 m"
+  },
+  "solar.batteriemodul": {
+   "name": "Batteriemodul LiFePO4, ca. 2,5 kWh, passend zum Wechselrichter",
+   "unit": "Stk",
+   "search": "Batteriespeicher Modul LiFePO4"
+  },
+  "solar.bms": {
+   "name": "Speicher-Steuereinheit (Batteriemanagement) mit Sockel",
+   "unit": "Stk",
+   "search": "Batteriespeicher Steuereinheit BMS"
+  },
+  "solar.wr_batterie": {
+   "name": "Hybrid- bzw. Batteriewechselrichter passend zum Speicher",
+   "unit": "Stk",
+   "search": "Hybrid-Wechselrichter Batteriewechselrichter"
+  },
+  "solar.backupbox": {
+   "name": "Notstrom-Umschaltbox passend zum Wechselrichter",
+   "unit": "Stk",
+   "search": "Backup Box Wechselrichter Notstrom"
+  },
+  "solar.taubengitter": {
+   "name": "Taubenschutz-Gitter für PV, 20 cm hoch, mit Klammern",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Taubenschutz PV Gitter 30 m Klammern"
+  },
+  "solar.ls3_pv": {
+   "name": "Leitungsschutzschalter 3-polig, B16 bis B25 nach Wechselrichterstrom",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Leitungsschutzschalter 3-polig B20"
+  }
+ },
+ "jobs": {
+  "solar.pv_dach": {
+   "lines": [
+    {
+     "op": "montage_system",
+     "item": "solar.dachhaken",
+     "per": 5.5,
+     "only": {
+      "pv_dachart": [
+       "ziegel"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Rund 2,5 Dachhaken je Modul (Sparrenabstand 70-80 cm, zwei Schienen)"
+    },
+    {
+     "op": "montage_system",
+     "item": "solar.dachhaken_klein",
+     "per": 5.5,
+     "only": {
+      "pv_dachart": [
+       "klein"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Rund 2,5 Dachhaken je Modul"
+    },
+    {
+     "op": "montage_system",
+     "item": "solar.blechbefestiger",
+     "per": 5.5,
+     "only": {
+      "pv_dachart": [
+       "blech"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Rund 2,5 Befestiger je Modul"
+    },
+    {
+     "op": "montage_system",
+     "item": "solar.tellerkopf",
+     "per": 11,
+     "only": {
+      "pv_dachart": [
+       "ziegel",
+       "klein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Zwei Schrauben je Dachhaken in den Sparren"
+    },
+    {
+     "op": "montage_system",
+     "item": "solar.schiene",
+     "per": 5.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Zwei Schienen je Modulreihe: 2 x 1,13 m Modulbreite x 2,22 Module"
+    },
+    {
+     "op": "montage_system",
+     "item": "solar.schienenverbinder",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Verbinder je Schienenstoß, etwa alle 5 m"
+    },
+    {
+     "op": "montage_system",
+     "item": "solar.mittelklemme",
+     "per": 4.4,
+     "basis": "rechnung",
+     "why": "Zwei Mittelklemmen je Modul"
+    },
+    {
+     "op": "montage_system",
+     "item": "solar.endklemme",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Vier Endklemmen je Modulreihe, angenommen Reihen zu 9 Modulen"
+    },
+    {
+     "op": "module",
+     "item": "solar.pv_modul",
+     "per": 2.22,
+     "basis": "rechnung",
+     "why": "450 Wp je Modul: 2,22 Module je kWp"
+    },
+    {
+     "op": "module",
+     "item": "solar.wr",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Ein Wechselrichter je Anlage"
+    },
+    {
+     "op": "dc_ac",
+     "item": "solar.solarkabel",
+     "per": 8,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "2 Stränge, Hin- und Rückleiter je etwa 20 m bei 10 kWp"
+    },
+    {
+     "op": "dc_ac",
+     "item": "solar.mc4",
+     "per": 4,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Je Strang ein Steckerpaar am Dach und eines am Wechselrichter"
+    },
+    {
+     "op": "dc_ac",
+     "item": "solar.uess_dc",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Ein DC-Überspannungsschutz, wenn der Wechselrichter keinen hat"
+    },
+    {
+     "op": "dc_ac",
+     "item": "solar.wellrohr_uv",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Schutzrohr für die Strangleitungen am Dach und an der Fassade"
+    },
+    {
+     "op": "dc_ac",
+     "item": "solar.erdltg16",
+     "per": 1.5,
+     "basis": "schaetzung",
+     "why": "Gestell in den Potentialausgleich einbinden: rund 15 m bei 10 kWp"
+    },
+    {
+     "op": "ac_material",
+     "item": "solar.ls3_pv",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Bis 10 kWp B16, bei 15 kWp (rund 22 A je Phase) B25; nach Datenblatt des Wechselrichters"
+    },
+    {
+     "op": "ac_material",
+     "item": "solar.fi4",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein FI, wenn der Hersteller einen verlangt"
+    },
+    {
+     "op": "ac_material",
+     "item": "solar.uess",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombiableiter auf der AC-Seite"
+    },
+    {
+     "op": "ac_material",
+     "item": "solar.smartmeter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Zähler am Netzanschlusspunkt für das Energiemanagement"
+    },
+    {
+     "op": "ac_material",
+     "item": "solar.nym5x6",
+     "per": 15,
+     "basis": "schaetzung",
+     "why": "Vom Wechselrichter zum Zählerschrank, angenommen 15 m"
+    },
+    {
+     "op": "zaehlerschrank",
+     "item": "solar.zaehlerschrank",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Zählerschrank"
+    },
+    {
+     "op": "notstrom",
+     "item": "solar.backupbox",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Umschaltbox"
+    },
+    {
+     "op": "speicher",
+     "item": "solar.batteriemodul",
+     "per": 0.4,
+     "basis": "rechnung",
+     "why": "Ein Batteriemodul je 2,5 kWh; die Modulgröße hängt vom Hersteller ab"
+    },
+    {
+     "op": "speicher",
+     "item": "solar.bms",
+     "per": 1,
+     "qty_from": "once",
+     "supply": "betrieb",
+     "basis": "rechnung",
+     "why": "Eine Steuereinheit je Speicher"
+    }
+   ]
+  },
+  "solar.wechselrichter": {
+   "lines": [
+    {
+     "op": "geraet",
+     "item": "solar.wr_string",
+     "per": 1,
+     "only": {
+      "wr_typ": [
+       "string"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Wechselrichter"
+    },
+    {
+     "op": "geraet",
+     "item": "solar.wr_hybrid",
+     "per": 1,
+     "only": {
+      "wr_typ": [
+       "hybrid"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Hybrid-Wechselrichter"
+    },
+    {
+     "op": "montage",
+     "item": "solar.wr_string",
+     "per": 1,
+     "only": {
+      "wr_liefern": [
+       "False"
+      ],
+      "wr_typ": [
+       "string"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das Gerät stellt der Kunde bei"
+    },
+    {
+     "op": "montage",
+     "item": "solar.wr_hybrid",
+     "per": 1,
+     "only": {
+      "wr_liefern": [
+       "False"
+      ],
+      "wr_typ": [
+       "hybrid"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das Gerät stellt der Kunde bei"
+    },
+    {
+     "op": "montage",
+     "item": "solar.mc4",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Neue Stecker je Strang, wenn die alten nicht zum Gerät passen; angenommen 2 Stränge"
+    },
+    {
+     "op": "montage",
+     "item": "solar.duebel8",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Vier Befestigungspunkte für die Wandhalterung"
+    }
+   ]
+  },
+  "solar.pv_umbau": {
+   "lines": [
+    {
+     "op": "auf",
+     "item": "solar.kabelclip",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Rund 2 Clips je Modul für die Strangleitungen"
+    },
+    {
+     "op": "klemmen",
+     "item": "solar.mittelklemme",
+     "per": 4.4,
+     "basis": "rechnung",
+     "why": "Zwei Mittelklemmen je Modul"
+    },
+    {
+     "op": "klemmen",
+     "item": "solar.endklemme",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Vier Endklemmen je Modulreihe, angenommen Reihen zu 9 Modulen"
+    }
+   ],
+   "no_item": {
+    "entsorgen": "Transport- und Entsorgungskosten, kein Einkauf"
+   }
+  },
+  "solar.pv_stoerung": {
+   "lines": [
+    {
+     "op": "stecker",
+     "item": "solar.mc4",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Steckerpaar je erneuerter Steckverbindung"
+    },
+    {
+     "op": "module",
+     "item": "solar.pv_ersatzmodul",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Ersatzmodul je getauschtem Modul"
+    }
+   ]
+  },
+  "solar.notstrom": {
+   "lines": [
+    {
+     "op": "umschalter",
+     "item": "solar.umschalter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Netzumschalter"
+    },
+    {
+     "op": "umschalter",
+     "item": "solar.ader10",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Verdrahtung zwischen Verteiler und Umschalter, angenommen 5 m"
+    },
+    {
+     "op": "automatik",
+     "item": "solar.ats",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine automatische Umschalteinrichtung"
+    },
+    {
+     "op": "stecker",
+     "item": "solar.cee_stecker",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Einspeisestecker außen"
+    },
+    {
+     "op": "leitung",
+     "item": "solar.nym5x25",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Länge wie verlegt plus 10 %; 5x2,5 mm² gilt bis 16 A, bei 32 A 5x6 mm²"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "solar.verteiler_ap",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein kleiner Unterverteiler neben dem vollen Verteiler"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "solar.hauptschalter",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Trennstelle im Unterverteiler"
+    },
+    {
+     "op": "verteiler_erweitern",
+     "item": "solar.nym5x6",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Verbindung zum Hauptverteiler, angenommen etwa 3 m"
+    }
+   ],
+   "no_item": {
+    "kreise": "Kleinmaterial (Aderleitung, Klemmen), pauschal"
+   }
+  },
+  "solar.pv_flachdach": {
+   "lines": [
+    {
+     "op": "montage_system",
+     "item": "solar.flach_ow",
+     "per": 2.22,
+     "only": {
+      "fp_richtung": [
+       "ost_west"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "450 Wp je Modul: 2,22 Module je kWp"
+    },
+    {
+     "op": "montage_system",
+     "item": "solar.flach_sued",
+     "per": 2.22,
+     "only": {
+      "fp_richtung": [
+       "sued"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "450 Wp je Modul: 2,22 Module je kWp"
+    },
+    {
+     "op": "ballast",
+     "item": "solar.ballast",
+     "per": 8,
+     "factor": {
+      "fp_richtung": {
+       "sued": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Richtwert 60-70 kg je kWp; maßgeblich ist die Ballastberechnung des Systemherstellers"
+    },
+    {
+     "op": "schutz",
+     "item": "solar.schutzmatte",
+     "per": 0.9,
+     "basis": "schaetzung",
+     "why": "Schutzlage unter den Auflagern: rund 0,4 m² je Modul"
+    },
+    {
+     "op": "module",
+     "item": "solar.pv_modul",
+     "per": 2.22,
+     "basis": "rechnung",
+     "why": "450 Wp je Modul: 2,22 Module je kWp"
+    },
+    {
+     "op": "module",
+     "item": "solar.wr",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Ein Wechselrichter je Anlage"
+    },
+    {
+     "op": "dc_ac",
+     "item": "solar.solarkabel",
+     "per": 8,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "2 Stränge, Hin- und Rückleiter je etwa 20 m bei 10 kWp"
+    },
+    {
+     "op": "dc_ac",
+     "item": "solar.mc4",
+     "per": 4,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Je Strang ein Steckerpaar am Dach und eines am Wechselrichter"
+    },
+    {
+     "op": "dc_ac",
+     "item": "solar.uess_dc",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Ein DC-Überspannungsschutz, wenn der Wechselrichter keinen hat"
+    },
+    {
+     "op": "dc_ac",
+     "item": "solar.wellrohr_uv",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Schutzrohr für die Strangleitungen am Dach und an der Fassade"
+    },
+    {
+     "op": "dc_ac",
+     "item": "solar.erdltg16",
+     "per": 1.5,
+     "basis": "schaetzung",
+     "why": "Gestell in den Potentialausgleich einbinden: rund 15 m bei 10 kWp"
+    },
+    {
+     "op": "ac_material",
+     "item": "solar.ls3_pv",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Bis 10 kWp B16, bei 15 kWp (rund 22 A je Phase) B25; nach Datenblatt des Wechselrichters"
+    },
+    {
+     "op": "ac_material",
+     "item": "solar.fi4",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein FI, wenn der Hersteller einen verlangt"
+    },
+    {
+     "op": "ac_material",
+     "item": "solar.uess",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombiableiter auf der AC-Seite"
+    },
+    {
+     "op": "ac_material",
+     "item": "solar.smartmeter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Zähler am Netzanschlusspunkt für das Energiemanagement"
+    },
+    {
+     "op": "ac_material",
+     "item": "solar.nym5x6",
+     "per": 15,
+     "basis": "schaetzung",
+     "why": "Vom Wechselrichter zum Zählerschrank, angenommen 15 m"
+    },
+    {
+     "op": "zaehlerschrank",
+     "item": "solar.zaehlerschrank",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Zählerschrank"
+    },
+    {
+     "op": "notstrom",
+     "item": "solar.backupbox",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Umschaltbox"
+    },
+    {
+     "op": "speicher",
+     "item": "solar.batteriemodul",
+     "per": 0.4,
+     "basis": "rechnung",
+     "why": "Ein Batteriemodul je 2,5 kWh; die Modulgröße hängt vom Hersteller ab"
+    },
+    {
+     "op": "speicher",
+     "item": "solar.bms",
+     "per": 1,
+     "qty_from": "once",
+     "supply": "betrieb",
+     "basis": "rechnung",
+     "why": "Eine Steuereinheit je Speicher"
+    }
+   ]
+  },
+  "solar.anlagencheck": {
+   "none": "Reine Prüf- und Messleistung"
+  },
+  "solar.speicher_nachruesten": {
+   "lines": [
+    {
+     "op": "speicher",
+     "item": "solar.batteriemodul",
+     "per": 0.4,
+     "basis": "rechnung",
+     "why": "Ein Batteriemodul je 2,5 kWh; die Modulgröße hängt vom Hersteller ab"
+    },
+    {
+     "op": "speicher",
+     "item": "solar.bms",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Eine Steuereinheit je Speicher"
+    },
+    {
+     "op": "wechselrichter",
+     "item": "solar.wr_batterie",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Wechselrichter für den Speicher"
+    },
+    {
+     "op": "montage",
+     "item": "solar.smartmeter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Zähler am Netzanschlusspunkt für das Energiemanagement"
+    },
+    {
+     "op": "montage",
+     "item": "solar.ls3",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein 3-poliger LS für den Speicherwechselrichter"
+    },
+    {
+     "op": "montage",
+     "item": "solar.nym5x25",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Vom Speicher zum Verteiler, angenommen 10 m"
+    }
+   ]
+  },
+  "solar.pv_reinigung": {
+   "lines": [
+    {
+     "op": "taubenschutz",
+     "item": "solar.taubengitter",
+     "per": 30,
+     "basis": "schaetzung",
+     "why": "Umfang des Modulfelds: bei 10 kWp (2 Reihen zu 11 Modulen) rund 30 m"
+    }
+   ],
+   "no_item": {
+    "reinigung": "Reinstwasser und Filterharz, Kleinmengen pauschal"
+   }
+  }
+ }
+}

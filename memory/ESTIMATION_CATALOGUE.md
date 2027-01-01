@@ -326,6 +326,27 @@ demolition, structural sign-off for openings, roof load before PV, buried
 services before excavation, mould beyond 0.5 m², and felling a tree that
 may be protected.
 
+## Material lists
+
+`backend/data/materials/<trade>.json` says what a job needs to buy: one file
+for each of the 19 offered trades, 460 jobs, 392 of them with something to
+buy (the rest is pure labour or service). Each line hangs on one operation of
+the job, so it appears only when that operation is in the estimate, and it
+takes its quantity from there. `backend/services/materials.py` adds the lines
+of several positions together and rounds up to whole packs. The format is in
+its docstring; `backend/tools/materials/check.py` checks the files and shows
+one job's list.
+
+- The list never changes the price of a quote.
+- `basis` says where an amount comes from: `rechnung` (geometry),
+  `datenblatt` (a data sheet, with its source) or `schaetzung`. Estimates are
+  marked on the screen. About half of the lines are estimates, and no
+  practising tradesperson has read them yet.
+- Guide prices are medians of German online shops from January 2027, kept only
+  with at least three offers. 107 of the 1,807 materials have one; the screen
+  says how many of the listed materials the sum covers.
+- Change orders keep no estimate, so their material is not on a job's list.
+
 ## What reads it
 
 `backend/services/estimator.py` is the only consumer, and it reimplements

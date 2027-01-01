@@ -1,0 +1,4852 @@
+{
+ "trade": "garten",
+ "items": {
+  "garten.rasensaat": {
+   "name": "Rasensamen Gebrauchsrasen RSM 2.3 (Spiel- und Sportrasen)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Sack",
+     "gross": 54.96,
+     "shops": 4
+    }
+   ],
+   "search": "Rasensamen Nachsaat 10 kg",
+   "as_of": "2027-01"
+  },
+  "garten.startduenger": {
+   "name": "Rasen-Startdünger, phosphorbetont",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Sack"
+    }
+   ],
+   "search": "Rasen Startdünger 25 kg"
+  },
+  "garten.rasenduenger": {
+   "name": "Rasendünger mit Langzeitwirkung, mineralisch",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack",
+     "gross": 51.45,
+     "shops": 11
+    }
+   ],
+   "search": "Rasendünger Langzeitwirkung 25 kg Sack",
+   "as_of": "2027-01"
+  },
+  "garten.duenger_org": {
+   "name": "Rasendünger organisch",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Rasendünger organisch 25 kg"
+  },
+  "garten.herbstduenger": {
+   "name": "Herbst-Rasendünger, kaliumbetont",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Herbstrasendünger 25 kg"
+  },
+  "garten.rasenkalk": {
+   "name": "Rasenkalk (kohlensaurer Kalk), gekörnt",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Rasenkalk gekörnt 25 kg"
+  },
+  "garten.rts": {
+   "name": "Rasentragschicht-Substrat 0/8 (Sand-Kompost-Gemisch)",
+   "unit": "m3",
+   "search": "Rasentragschicht Substrat lose"
+  },
+  "garten.rollrasen": {
+   "name": "Rollrasen Spiel- und Sportrasen",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Rolle 1 m²",
+     "gross": 5.58,
+     "shops": 10
+    }
+   ],
+   "search": "Rollrasen Spiel- und Sportrasen",
+   "as_of": "2027-01"
+  },
+  "garten.oberboden": {
+   "name": "Oberboden (Mutterboden), gesiebt",
+   "unit": "m3",
+   "search": "Mutterboden gesiebt lose"
+  },
+  "garten.streusplitt": {
+   "name": "Streusplitt 2/5 mm",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack",
+     "gross": 7.99,
+     "shops": 8
+    }
+   ],
+   "search": "Streusplitt 25 kg Sack",
+   "as_of": "2027-01"
+  },
+  "garten.auftausalz": {
+   "name": "Auftausalz (Streusalz)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack",
+     "gross": 14.99,
+     "shops": 12
+    }
+   ],
+   "search": "Auftausalz Streusalz 25 kg Sack",
+   "as_of": "2027-01"
+  },
+  "garten.pflanzerde": {
+   "name": "Pflanzerde",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 70,
+     "label": "Sack",
+     "gross": 11.95,
+     "shops": 10
+    }
+   ],
+   "search": "Pflanzerde 70 l Sack",
+   "as_of": "2027-01"
+  },
+  "garten.rindenmulch": {
+   "name": "Rindenmulch 10–40 mm",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 70,
+     "label": "Sack",
+     "gross": 10.11,
+     "shops": 9
+    }
+   ],
+   "search": "Rindenmulch 70 l Sack",
+   "as_of": "2027-01"
+  },
+  "garten.unkrautvlies": {
+   "name": "Unkrautvlies 150 g/m²",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle 2x25 m",
+     "gross": 55.45,
+     "shops": 3
+    }
+   ],
+   "search": "Unkrautvlies 150 g 2 x 25 m 50 m²",
+   "as_of": "2027-01"
+  },
+  "garten.stauden": {
+   "name": "Stauden und Gräser im Topf (Arten laut Pflanzplan)",
+   "unit": "Stk",
+   "search": "Stauden 9 cm Topf"
+  },
+  "garten.bodendecker": {
+   "name": "Bodendecker im 9-cm-Topf (Arten laut Pflanzplan)",
+   "unit": "Stk",
+   "search": "Bodendecker 9 cm Topf"
+  },
+  "garten.gehoelz": {
+   "name": "Zierstrauch im Container 3–5 l, 40–60 cm",
+   "unit": "Stk",
+   "search": "Zierstrauch Container 40-60 cm"
+  },
+  "garten.solitaer": {
+   "name": "Solitärstrauch im Container, 125–150 cm",
+   "unit": "Stk",
+   "search": "Solitärstrauch 125-150 cm Container"
+  },
+  "garten.hornspaene": {
+   "name": "Hornspäne (organischer Stickstoffdünger)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Sack"
+    }
+   ],
+   "search": "Hornspäne 25 kg"
+  },
+  "garten.hecke_hainbuche": {
+   "name": "Heckenpflanze Hainbuche (Pflanzhöhe laut Angebot)",
+   "unit": "Stk",
+   "search": "Heckenpflanze Hainbuche"
+  },
+  "garten.hecke_zypresse": {
+   "name": "Heckenpflanze Zypresse/Lebensbaum (Pflanzhöhe laut Angebot)",
+   "unit": "Stk",
+   "search": "Heckenpflanze Zypresse"
+  },
+  "garten.hecke_kirschlorbeer": {
+   "name": "Heckenpflanze Kirschlorbeer (Pflanzhöhe laut Angebot)",
+   "unit": "Stk",
+   "search": "Heckenpflanze Kirschlorbeer"
+  },
+  "garten.hecke_eibe": {
+   "name": "Heckenpflanze Eibe (Pflanzhöhe laut Angebot)",
+   "unit": "Stk",
+   "search": "Heckenpflanze Eibe"
+  },
+  "garten.pe25": {
+   "name": "PE-Rohr 25 mm PN 10 (Bewässerung)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring"
+    },
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 25,
+     "label": "Ring"
+    }
+   ],
+   "search": "PE Rohr 25 mm PN 10 50 m"
+  },
+  "garten.pe32": {
+   "name": "PE-Rohr 32 mm PN 12,5",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 25,
+     "label": "Ring"
+    }
+   ],
+   "search": "PE Rohr 32 mm 25 m"
+  },
+  "garten.regner": {
+   "name": "Versenkregner (Getrieberegner oder Sprühdüse laut Plan)",
+   "unit": "Stk",
+   "search": "Versenkregner"
+  },
+  "garten.klemmverbinder": {
+   "name": "Klemmverbinder 25 mm (T-Stück, Winkel, Regneranschluss)",
+   "unit": "Stk",
+   "search": "Klemmverbinder PE 25 mm T-Stück"
+  },
+  "garten.magnetventil": {
+   "name": "Magnetventil 24 V, 1 Zoll (Bewässerung)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Magnetventil 24 V 1 Zoll Bewässerung"
+  },
+  "garten.ventilbox": {
+   "name": "Ventilbox erdverbaut (Größe nach Anzahl der Magnetventile)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ventilbox Bewässerung"
+  },
+  "garten.steuergeraet": {
+   "name": "Bewässerungssteuerung mit Zeitsteuerung, 24 V (Zonenzahl nach Anlage)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Bewässerungscomputer 6 Zonen 24 V"
+  },
+  "garten.steuergeraet_smart": {
+   "name": "Bewässerungssteuerung mit WLAN und Wetterdaten, 24 V (Zonenzahl nach Anlage)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Bewässerungssteuerung WLAN 8 Zonen"
+  },
+  "garten.steuerkabel": {
+   "name": "Steuerkabel erdverlegbar, 7-adrig",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Ring"
+    },
+    {
+     "size": 75,
+     "label": "Ring"
+    }
+   ],
+   "search": "Bewässerung Steuerkabel 7-adrig"
+  },
+  "garten.pumpe_offen": {
+   "name": "Pumpe bzw. Hauswasserwerk für Brunnen- oder Zisternenwasser",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Hauswasserwerk Gartenbewässerung"
+  },
+  "garten.schotter": {
+   "name": "Schotter 0/32 (Frostschutz-Tragschicht)",
+   "unit": "t",
+   "search": "Schotter 0/32 Frostschutz"
+  },
+  "garten.splitt": {
+   "name": "Edelsplitt 2/5 (Bettung)",
+   "unit": "t",
+   "search": "Edelsplitt 2/5 Bettungssplitt"
+  },
+  "garten.pflaster_beton": {
+   "name": "Betonpflasterstein (Dicke nach Belastung: 6/8/10 cm)",
+   "unit": "m2",
+   "search": "Betonpflaster Rechteckpflaster 8 cm"
+  },
+  "garten.pflaster_klinker": {
+   "name": "Pflasterklinker 200x100x52 mm",
+   "unit": "m2",
+   "search": "Pflasterklinker 200x100x52"
+  },
+  "garten.pflaster_granit": {
+   "name": "Granit-Kleinpflaster 8/11 cm",
+   "unit": "t",
+   "search": "Granit Kleinpflaster 8/11"
+  },
+  "garten.fugensand": {
+   "name": "Fugensand 0/2 (Quarz- oder Brechsand)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Fugensand 0/2 25 kg"
+  },
+  "garten.tiefbord": {
+   "name": "Tiefbordstein Beton 8x25x100 cm",
+   "unit": "Stk",
+   "search": "Tiefbordstein 8x25x100"
+  },
+  "garten.rasenbord": {
+   "name": "Rasenbordstein Beton 5x25x100 cm",
+   "unit": "Stk",
+   "search": "Rasenbordstein 5x25x100"
+  },
+  "garten.granitleiste": {
+   "name": "Granit-Leistenstein 8x20 cm, freie Längen",
+   "unit": "lfm",
+   "search": "Granit Leistenstein 8x20"
+  },
+  "garten.metallkante": {
+   "name": "Rasenkante Metall verzinkt, 118 cm lang, 18 cm hoch",
+   "unit": "Stk",
+   "search": "Rasenkante Metall verzinkt 118 cm"
+  },
+  "garten.randbeton": {
+   "name": "Beton C12/15 erdfeucht (Randstein- und Stufenbeton)",
+   "unit": "m3",
+   "search": "Beton C12/15 erdfeucht"
+  },
+  "garten.magerbeton": {
+   "name": "Magerbeton C8/10 erdfeucht (Hinterfüllung)",
+   "unit": "m3",
+   "search": "Magerbeton C8/10"
+  },
+  "garten.trockenbeton": {
+   "name": "Trockenbeton C25/30",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Sack",
+     "gross": 6.55,
+     "shops": 4
+    },
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Estrichbeton 40 kg Sack",
+   "as_of": "2027-01"
+  },
+  "garten.transportbeton": {
+   "name": "Transportbeton C25/30",
+   "unit": "m3",
+   "search": "Transportbeton C25/30"
+  },
+  "garten.gehwegplatte": {
+   "name": "Gehwegplatte Beton 30x30x4 cm (Auflager)",
+   "unit": "Stk",
+   "search": "Gehwegplatte Beton 30x30x4"
+  },
+  "garten.stelzlager": {
+   "name": "Stelzlager höhenverstellbar (Terrasse)",
+   "unit": "Stk",
+   "search": "Stelzlager höhenverstellbar Terrasse"
+  },
+  "garten.terrassenpad": {
+   "name": "Terrassenpad Gummigranulat 90x90x8 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Terrassenpad Gummigranulat 8 mm"
+  },
+  "garten.stuetzenfuss": {
+   "name": "Stützenfuß höhenverstellbar, feuerverzinkt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Stützenfuß höhenverstellbar feuerverzinkt"
+  },
+  "garten.uk_laerche": {
+   "name": "Unterkonstruktionsholz Lärche 45x70 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Stange 4 m"
+    }
+   ],
+   "search": "Unterkonstruktion Lärche 45x70 4 m"
+  },
+  "garten.uk_bangkirai": {
+   "name": "Unterkonstruktionsholz Bangkirai 45x70 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Stange 4 m"
+    }
+   ],
+   "search": "Unterkonstruktion Bangkirai 45x70"
+  },
+  "garten.uk_alu": {
+   "name": "Alu-Unterkonstruktionsprofil 40x60 mm (für WPC)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Stange 4 m"
+    }
+   ],
+   "search": "Alu Unterkonstruktion Terrasse 40x60 4 m"
+  },
+  "garten.diele_laerche": {
+   "name": "Terrassendiele Lärche 28x145 mm",
+   "unit": "lfm",
+   "search": "Terrassendiele Lärche 28x145"
+  },
+  "garten.diele_bangkirai": {
+   "name": "Terrassendiele Bangkirai 25x145 mm",
+   "unit": "lfm",
+   "search": "Terrassendiele Bangkirai 25x145"
+  },
+  "garten.diele_wpc": {
+   "name": "WPC-Terrassendiele 140 mm breit",
+   "unit": "lfm",
+   "search": "WPC Terrassendiele massiv 140 mm"
+  },
+  "garten.terrassenschraube": {
+   "name": "Terrassenschrauben Edelstahl A2 5x60 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 500,
+     "label": "Packung"
+    },
+    {
+     "size": 200,
+     "label": "Packung"
+    }
+   ],
+   "search": "Terrassenschrauben Edelstahl A2 5x60"
+  },
+  "garten.wpc_clip": {
+   "name": "Befestigungsclip für WPC-Dielen mit Schraube",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "WPC Befestigungsclips Edelstahl 100 Stück"
+  },
+  "garten.pfosten_dsm": {
+   "name": "Zaunpfosten 60x40 mm zum Einbetonieren, für Doppelstabmatten (Länge nach Höhe)",
+   "unit": "Stk",
+   "search": "Zaunpfosten für Doppelstabmatten 60x40 mm Einbetonieren"
+  },
+  "garten.pfosten_rund": {
+   "name": "Zaunpfosten Rundrohr 34 mm für Maschendraht (Länge nach Höhe)",
+   "unit": "Stk",
+   "search": "Zaunpfosten Maschendraht 34 mm"
+  },
+  "garten.pfosten_holz": {
+   "name": "Zaunpfosten Holz 9x9 cm (Länge nach Höhe)",
+   "unit": "Stk",
+   "search": "Zaunpfosten Lärche 9x9"
+  },
+  "garten.pfosten_alu": {
+   "name": "Alu-Pfosten für Steckzaun, zum Einbetonieren (Länge nach Höhe)",
+   "unit": "Stk",
+   "search": "Alu Pfosten WPC Zaun einbetonieren"
+  },
+  "garten.pfostentraeger": {
+   "name": "H-Pfostenträger feuerverzinkt zum Einbetonieren",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "H-Pfostenträger feuerverzinkt 91 mm"
+  },
+  "garten.dsm_1030": {
+   "name": "Doppelstabmatte 6/5/6, 2510 mm breit, 1030 mm hoch",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 40.28,
+     "shops": 6
+    }
+   ],
+   "search": "Doppelstabmatte 6/5/6 1030 x 2510 mm anthrazit",
+   "as_of": "2027-01"
+  },
+  "garten.dsm_1430": {
+   "name": "Doppelstabmatte 6/5/6, 2510 mm breit, 1430 mm hoch",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Doppelstabmatte 6/5/6 1430 x 2510 mm anthrazit"
+  },
+  "garten.dsm_2030": {
+   "name": "Doppelstabmatte 6/5/6, 2510 mm breit, 2030 mm hoch",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Doppelstabmatte 6/5/6 2030 x 2510 mm anthrazit"
+  },
+  "garten.dsm_bestand": {
+   "name": "Doppelstabmatte 2510 mm breit, Höhe und Farbe passend zum Bestand",
+   "unit": "Stk",
+   "search": "Doppelstabmatte 6/5/6 2510"
+  },
+  "garten.maschendraht": {
+   "name": "Maschendraht kunststoffummantelt, Höhe passend",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Maschendrahtzaun 25 m Rolle"
+  },
+  "garten.spanndraht": {
+   "name": "Spanndraht kunststoffummantelt 3,1 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 110,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Spanndraht grün 110 m"
+  },
+  "garten.drahtspanner": {
+   "name": "Drahtspanner kunststoffbeschichtet",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Drahtspanner grün"
+  },
+  "garten.zaunfeld_holz": {
+   "name": "Zaunfeld Lärche 180 cm breit (Höhe laut Angebot)",
+   "unit": "Stk",
+   "search": "Zaunfeld Lärche 180 cm"
+  },
+  "garten.zaunfeld_bestand": {
+   "name": "Zaunfeld oder Zaunlatten Holz, passend zum Bestand (Feld 180 cm)",
+   "unit": "Stk",
+   "search": "Zaunfeld Holz 180 cm"
+  },
+  "garten.zaunbeschlag": {
+   "name": "Zaunfeld-Beschlag Edelstahl mit Schrauben",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Packung"
+    }
+   ],
+   "search": "Flechtzaunhalter Edelstahl"
+  },
+  "garten.zaunfeld_wpc": {
+   "name": "WPC-Steckzaun-Feld 180 cm breit (Höhe laut Angebot)",
+   "unit": "Stk",
+   "search": "WPC Zaun Stecksystem 180 cm"
+  },
+  "garten.sichtstreifen": {
+   "name": "Sichtschutzstreifen Hart-PVC 19 cm x 2,53 m mit Klemmschienen",
+   "unit": "Stk",
+   "search": "Sichtschutzstreifen Hart PVC Doppelstabmatte"
+  },
+  "garten.tor_gehtuer_stahl": {
+   "name": "Gartentür einflügelig, 100 cm, Stahl verzinkt, mit Pfosten und Beschlägen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gartentür einflügelig Stahl verzinkt"
+  },
+  "garten.tor_gehtuer_alu": {
+   "name": "Gartentür einflügelig, 100 cm, Aluminium, mit Pfosten und Beschlägen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gartentür einflügelig Aluminium"
+  },
+  "garten.tor_gehtuer_holz": {
+   "name": "Gartentür einflügelig, 100 cm, Holz, mit Pfosten und Beschlägen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gartentür einflügelig Holz"
+  },
+  "garten.tor_zweifluegelig_stahl": {
+   "name": "Gartentor zweiflügelig, 300 cm, Stahl verzinkt, mit Pfosten und Beschlägen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gartentor zweiflügelig 300 cm Stahl verzinkt"
+  },
+  "garten.tor_zweifluegelig_alu": {
+   "name": "Gartentor zweiflügelig, 300 cm, Aluminium, mit Pfosten und Beschlägen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gartentor zweiflügelig 300 cm Aluminium"
+  },
+  "garten.tor_zweifluegelig_holz": {
+   "name": "Gartentor zweiflügelig, 300 cm, Holz, mit Pfosten und Beschlägen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gartentor zweiflügelig 300 cm Holz"
+  },
+  "garten.tor_schiebetor_stahl": {
+   "name": "Schiebetor mit Laufschiene, 350 cm, Stahl verzinkt, mit Pfosten und Beschlägen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schiebetor 350 cm Stahl verzinkt"
+  },
+  "garten.tor_schiebetor_alu": {
+   "name": "Schiebetor mit Laufschiene, 350 cm, Aluminium, mit Pfosten und Beschlägen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schiebetor 350 cm Aluminium"
+  },
+  "garten.tor_schiebetor_holz": {
+   "name": "Schiebetor mit Laufschiene, 350 cm, Holz, mit Pfosten und Beschlägen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schiebetor 350 cm Holz"
+  },
+  "garten.tor_kunde": {
+   "name": "Gartentor mit Pfosten und Beschlägen (bauseits vorhanden)",
+   "unit": "Stk",
+   "search": "Gartentor"
+  },
+  "garten.antrieb_dreh1": {
+   "name": "Drehtorantrieb-Set für einflügeliges Tor",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Drehtorantrieb 1-flügelig Set"
+  },
+  "garten.antrieb_dreh2": {
+   "name": "Drehtorantrieb-Set für zweiflügeliges Tor",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Drehtorantrieb 2-flügelig Set"
+  },
+  "garten.antrieb_schiebe": {
+   "name": "Schiebetorantrieb-Set mit Zahnstange",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Schiebetorantrieb Set Zahnstange"
+  },
+  "garten.antrieb_offen": {
+   "name": "Torantrieb-Set passend zum vorhandenen Tor (Dreh- oder Schiebetor)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Torantrieb Set"
+  },
+  "garten.sicht_holz": {
+   "name": "Sichtschutzelement Holz 180 cm breit (Höhe laut Angebot)",
+   "unit": "Stk",
+   "search": "Sichtschutzzaun Holz 180x180"
+  },
+  "garten.sicht_wpc": {
+   "name": "WPC-Sichtschutz-Steckfeld 180 cm breit (Höhe laut Angebot)",
+   "unit": "Stk",
+   "search": "WPC Sichtschutz Stecksystem 180x180"
+  },
+  "garten.sicht_glas": {
+   "name": "Sichtschutzelement Glas oder Alu 180 cm breit, nach Maß",
+   "unit": "Stk",
+   "search": "Sichtschutz Glas Alu Element 180"
+  },
+  "garten.gabionenkorb": {
+   "name": "Gabionenkorb 100x50x50 cm, Masche 5x10 cm, verzinkt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gabione 100x50x50 Masche 5x10"
+  },
+  "garten.gabionenzaun": {
+   "name": "Gabionenzaun-Set (Gittermatten, Pfosten, Distanzhalter), 20–25 cm tief",
+   "unit": "m2",
+   "search": "Gabionenzaun Set 25 cm"
+  },
+  "garten.fuellsteine": {
+   "name": "Gabionen-Füllsteine 60/120 mm, Bruchstein",
+   "unit": "t",
+   "search": "Gabionensteine 60-120 mm"
+  },
+  "garten.filtervlies": {
+   "name": "Filtervlies 105 g/m²",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Rolle 2x50 m"
+    },
+    {
+     "size": 50,
+     "label": "Rolle 2x25 m"
+    }
+   ],
+   "search": "Filtervlies 105 g 2x50 m"
+  },
+  "garten.drainrohr": {
+   "name": "Drainagerohr DN 100, gelocht",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Drainagerohr DN 100 50 m"
+  },
+  "garten.drainkies": {
+   "name": "Drainagekies 16/32",
+   "unit": "t",
+   "search": "Drainagekies 16/32"
+  },
+  "garten.kontrollschacht": {
+   "name": "Drainage-Kontroll- und Spülschacht DN 315 mit Deckel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Drainage Kontrollschacht DN 315"
+  },
+  "garten.blockstufe": {
+   "name": "Blockstufe Beton 15x35 cm (Länge passend zur Treppenbreite)",
+   "unit": "Stk",
+   "search": "Blockstufe Beton 100x35x15"
+  },
+  "garten.legestufe": {
+   "name": "Legestufe Betonstein mit Stellstufe (Länge passend zur Treppenbreite)",
+   "unit": "Stk",
+   "search": "Legestufe Beton Stellstufe"
+  },
+  "garten.natursteinstufe": {
+   "name": "Blockstufe Naturstein 15x35 cm (Länge passend zur Treppenbreite)",
+   "unit": "Stk",
+   "search": "Blockstufe Granit 100x35x15"
+  },
+  "garten.trassmoertel": {
+   "name": "Trass-Natursteinmörtel",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Trass Natursteinmörtel 25 kg"
+  },
+  "garten.matte": {
+   "name": "Betonstahlmatte Q188A",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 13.8,
+     "label": "Matte 6,0x2,3 m"
+    }
+   ],
+   "search": "Betonstahlmatte Q188A"
+  },
+  "garten.matte257": {
+   "name": "Betonstahlmatte Q257A (Bewehrung laut Statik)",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 13.8,
+     "label": "Matte 6,0x2,3 m"
+    }
+   ],
+   "search": "Betonstahlmatte Q257A"
+  },
+  "garten.pefolie": {
+   "name": "PE-Baufolie 0,2 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Rolle 4x25 m"
+    }
+   ],
+   "search": "PE Baufolie 0,2 mm 4x25 m"
+  },
+  "garten.gfk_becken": {
+   "name": "GFK-Schwimmbecken (Größe und Ausstattung laut Angebot)",
+   "unit": "Stk",
+   "search": "GFK Pool Einbaubecken"
+  },
+  "garten.filteranlage": {
+   "name": "Sandfilteranlage mit Pumpe (Pool)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Sandfilteranlage Pool"
+  },
+  "garten.pool_verrohrung": {
+   "name": "Pool-Verrohrungsset PVC 50 mm (Rohr, Fittings, Kleber)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Pool Verrohrungsset PVC 50 mm"
+  },
+  "garten.pool_wp": {
+   "name": "Pool-Wärmepumpe (Leistung nach Beckenvolumen)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pool Wärmepumpe"
+  },
+  "garten.pool_abdeckung": {
+   "name": "Pool-Rollladenabdeckung nach Beckenmaß",
+   "unit": "Stk",
+   "search": "Pool Rollladenabdeckung"
+  },
+  "garten.gegenstrom": {
+   "name": "Gegenstromanlage (Einbausatz)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Gegenstromanlage Pool Einbau"
+  },
+  "garten.beckenrand": {
+   "name": "Beckenrandsteine (Poolumrandung), Beton oder Naturstein",
+   "unit": "lfm",
+   "search": "Beckenrandsteine Pool"
+  },
+  "garten.platte_beton": {
+   "name": "Terrassenplatte Beton 40x40x4 cm",
+   "unit": "m2",
+   "search": "Terrassenplatte Beton 40x40x4"
+  },
+  "garten.platte_fsz": {
+   "name": "Feinsteinzeug-Terrassenplatte 60x60x2 cm, R11",
+   "unit": "m2",
+   "search": "Feinsteinzeug Terrassenplatte 60x60x2"
+  },
+  "garten.platte_natur": {
+   "name": "Natursteinplatte für Terrassen, 3 cm (Sorte laut Angebot)",
+   "unit": "m2",
+   "search": "Naturstein Terrassenplatte 3 cm"
+  },
+  "garten.platte_kunde": {
+   "name": "Terrassen- oder Gehwegplatten (bauseits vorhanden)",
+   "unit": "m2",
+   "search": "Terrassenplatten"
+  },
+  "garten.drainmoertel": {
+   "name": "Drainagemörtel (Einkornmörtel) für Außenbeläge",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Drainagemörtel 25 kg"
+  },
+  "garten.haftschlaemme": {
+   "name": "Haftschlämme für Naturstein und Feinsteinzeug",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Haftschlämme Naturstein 25 kg"
+  },
+  "garten.pflasterfuge": {
+   "name": "Pflasterfugenmörtel, wasserdurchlässig (Kunstharz)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Eimer"
+    },
+    {
+     "size": 12.5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Pflasterfugenmörtel wasserdurchlässig 25 kg"
+  },
+  "garten.ersatzstein": {
+   "name": "Ersatz-Pflastersteine oder Platten, passend zum Bestand",
+   "unit": "m2",
+   "search": "Betonpflaster"
+  },
+  "garten.lasur": {
+   "name": "Holzschutzlasur außen",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Holzschutzlasur außen 2,5 l"
+  },
+  "garten.holzgrund": {
+   "name": "Holzschutzgrund gegen Bläue und Fäulnis",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Holzschutzgrund Bläueschutz 2,5 l"
+  },
+  "garten.plakette": {
+   "name": "Baumnummernplakette Alu mit Nagel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Baumplakette Alu nummeriert"
+  },
+  "garten.stein_sand": {
+   "name": "Mauersteine Sandstein oder Kalkstein, gespalten",
+   "unit": "t",
+   "search": "Mauersteine Sandstein"
+  },
+  "garten.stein_granit": {
+   "name": "Mauersteine Granit, gespalten",
+   "unit": "t",
+   "search": "Mauersteine Granit"
+  },
+  "garten.stein_kunde": {
+   "name": "Mauersteine Naturstein, gespalten",
+   "unit": "t",
+   "search": "Mauersteine Naturstein"
+  },
+  "garten.trassmauer": {
+   "name": "Trass-Mauermörtel für Naturstein",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    }
+   ],
+   "search": "Trass Mauermörtel 30 kg"
+  },
+  "garten.wintervlies": {
+   "name": "Winterschutzvlies 50 g/m²",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 8,
+     "label": "Rolle 1,6x5 m"
+    }
+   ],
+   "search": "Winterschutzvlies 50 g 1,6x5 m"
+  },
+  "garten.luftpolster": {
+   "name": "Luftpolsterfolie 1 m breit",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    },
+    {
+     "size": 5,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Luftpolsterfolie 1 m"
+  },
+  "garten.graberde": {
+   "name": "Graberde",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Sack"
+    },
+    {
+     "size": 20,
+     "label": "Sack"
+    }
+   ],
+   "search": "Graberde 40 l"
+  },
+  "garten.saisonpflanzen": {
+   "name": "Beet- und Saisonpflanzen im 9–11-cm-Topf (Grabbepflanzung)",
+   "unit": "Stk",
+   "search": "Grabbepflanzung Bodendecker"
+  },
+  "garten.teichfolie": {
+   "name": "Teichfolie PVC 1,0 mm, Zuschnitt",
+   "unit": "m2",
+   "search": "Teichfolie PVC 1 mm"
+  },
+  "garten.teichvlies": {
+   "name": "Teichschutzvlies 300 g/m²",
+   "unit": "m2",
+   "search": "Teichvlies 300 g"
+  },
+  "garten.ufermatte": {
+   "name": "Ufermatte 65 cm breit",
+   "unit": "lfm",
+   "search": "Ufermatte 65 cm"
+  },
+  "garten.flusskiesel": {
+   "name": "Flusskiesel 16/32 gewaschen (Teichrand)",
+   "unit": "t",
+   "search": "Flusskiesel 16/32"
+  },
+  "garten.wasserpflanzen": {
+   "name": "Wasser- und Sumpfpflanzen im Topf",
+   "unit": "Stk",
+   "search": "Teichpflanzen Sumpfpflanzen"
+  },
+  "garten.teichpumpe": {
+   "name": "Teichpumpe mit Filter (Leistung nach Teichvolumen)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Teichfilter Set Pumpe"
+  },
+  "garten.teichschlauch": {
+   "name": "Teichschlauch 32 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Teichschlauch 32 mm 10 m"
+  },
+  "garten.begrenzungsdraht": {
+   "name": "Begrenzungsdraht für Mähroboter 2,7 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 150,
+     "label": "Rolle"
+    },
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Begrenzungskabel Mähroboter 150 m"
+  },
+  "garten.erdnagel": {
+   "name": "Erdnägel (Haken) für Begrenzungsdraht",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Haken Begrenzungskabel 100 Stück"
+  },
+  "garten.kabelverbinder": {
+   "name": "Kabelverbinder wasserdicht für Begrenzungsdraht",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Kabelverbinder Begrenzungskabel"
+  },
+  "garten.maehroboter": {
+   "name": "Mähroboter (Modell laut gesondertem Angebot)",
+   "unit": "Stk",
+   "search": "Mähroboter"
+  },
+  "garten.tank_3000": {
+   "name": "Regenwasser-Erdtank Kunststoff 3.000–4.000 l mit Domschacht und Deckel",
+   "unit": "Stk",
+   "search": "Regenwassertank Erdtank 3000 l"
+  },
+  "garten.tank_5000": {
+   "name": "Regenwasser-Erdtank Kunststoff 5.000 l mit Domschacht und Deckel",
+   "unit": "Stk",
+   "search": "Regenwassertank Erdtank 5000 l"
+  },
+  "garten.tank_8000": {
+   "name": "Regenwasser-Erdtank Kunststoff 8.000 l mit Domschacht und Deckel",
+   "unit": "Stk",
+   "search": "Regenwassertank Erdtank 8000 l"
+  },
+  "garten.rundkies": {
+   "name": "Rundkornkies 8/16 (Bettung und Verfüllung Erdtank)",
+   "unit": "t",
+   "search": "Rundkornkies 8/16"
+  },
+  "garten.kgrohr": {
+   "name": "KG-Rohr DN 110",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Rohr 2 m"
+    },
+    {
+     "size": 1,
+     "label": "Rohr 1 m"
+    },
+    {
+     "size": 0.5,
+     "label": "Rohr 0,5 m"
+    }
+   ],
+   "search": "KG Rohr DN 110 2 m"
+  },
+  "garten.kgbogen": {
+   "name": "KG-Bogen DN 110",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "KG Bogen DN 110 45 Grad"
+  },
+  "garten.zisternenfilter": {
+   "name": "Zisternenfilter mit beruhigtem Zulauf und Überlaufsiphon",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Zisternenfilter Set Überlaufsiphon"
+  },
+  "garten.tauchpumpe": {
+   "name": "Tauchdruckpumpe mit Druckschalter und schwimmender Entnahme",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Zisternenpumpe Tauchdruckpumpe Automatik"
+  },
+  "garten.hauswasserwerk": {
+   "name": "Hauswasserwerk mit schwimmender Entnahme und Saugschlauch",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Hauswasserwerk Regenwasser Set"
+  },
+  "garten.schalstein": {
+   "name": "Schalungsstein Beton 50x24x25 cm",
+   "unit": "Stk",
+   "search": "Schalungsstein 24 cm 50x24x25"
+  },
+  "garten.stab10": {
+   "name": "Betonstabstahl B500B Ø 10 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 6,
+     "label": "Stab 6 m"
+    }
+   ],
+   "search": "Betonstahl 10 mm 6 m"
+  },
+  "garten.noppenbahn": {
+   "name": "Noppenbahn mit Gleit- und Schutzvlies",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Rolle 2x20 m"
+    }
+   ],
+   "search": "Noppenbahn mit Vlies 2x20 m"
+  },
+  "garten.gruenbelag": {
+   "name": "Grünbelag-Entferner, Konzentrat",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Grünbelagentferner Konzentrat 5 l"
+  },
+  "garten.versiegelung": {
+   "name": "Pflaster- und Steinversiegelung",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Pflasterversiegelung 10 l"
+  },
+  "garten.wegekies": {
+   "name": "Zierkies 8/16 (Wegedecke)",
+   "unit": "t",
+   "search": "Zierkies 8/16"
+  },
+  "garten.gartenhaus": {
+   "name": "Gartenhaus-Bausatz mit Dacheindeckung (bauseits)",
+   "unit": "Stk",
+   "search": "Gartenhaus Bausatz"
+  },
+  "garten.holzschraube": {
+   "name": "Holzbauschrauben 4,5x70 mm, verzinkt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 200,
+     "label": "Packung"
+    }
+   ],
+   "search": "Spanplattenschrauben 4,5x70 200 Stück"
+  },
+  "garten.sperrbahn": {
+   "name": "Mauersperrbahn R 500, 11,5 cm breit",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Mauersperrbahn 11,5 cm 10 m"
+  },
+  "garten.baum_klein": {
+   "name": "Baum im Container, bis 2 m (Art laut Angebot)",
+   "unit": "Stk",
+   "search": "Baum Container 150-200"
+  },
+  "garten.baum_mittel": {
+   "name": "Baum Hochstamm oder Heister, 2–4 m, mit Ballen (Art laut Angebot)",
+   "unit": "Stk",
+   "search": "Hochstamm 10-12 mit Ballen"
+  },
+  "garten.baum_gross": {
+   "name": "Baum Hochstamm über 4 m, Stammumfang ab 16–18 cm, mit Drahtballen",
+   "unit": "Stk",
+   "search": "Hochstamm 16-18 Drahtballen"
+  },
+  "garten.baumpfahl": {
+   "name": "Baumpfahl 8 cm x 250 cm, kesseldruckimprägniert",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Baumpfahl 8x250 cm"
+  },
+  "garten.baumbinder": {
+   "name": "Baumbinder (Kokosstrick oder Gurtband)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Baumanbinder Kokosstrick 25 m"
+  },
+  "garten.kunstrasen": {
+   "name": "Kunstrasen, Florhöhe ca. 30 mm (Rolle 2 oder 4 m breit)",
+   "unit": "m2",
+   "search": "Kunstrasen 30 mm 4 m breit"
+  },
+  "garten.nahtband": {
+   "name": "Nahtband für Kunstrasen 30 cm breit",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Kunstrasen Nahtband 10 m"
+  },
+  "garten.kunstrasenkleber": {
+   "name": "Kunstrasenkleber 2K-PU",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5.5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Kunstrasen Kleber 2K"
+  },
+  "garten.quarzsand": {
+   "name": "Quarzsand 0,3–0,8 mm, feuergetrocknet (Einstreusand)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Quarzsand 0,3-0,8 25 kg"
+  },
+  "garten.rasennagel": {
+   "name": "Befestigungsnägel 150 mm für Kunstrasen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    },
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Kunstrasen Erdnägel 150 mm"
+  },
+  "garten.systemtrenner": {
+   "name": "Sicherungseinrichtung EN 1717, freier Auslauf Typ AB (Trennstation)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Trennstation freier Auslauf AB EN 1717 Gartenbewässerung"
+  },
+  "garten.zaunstrebe": {
+   "name": "Zaunstrebe Rundrohr 34 mm mit Schelle, für Maschendraht (Länge nach Höhe)",
+   "unit": "Stk",
+   "search": "Zaunstrebe Maschendrahtzaun 34 mm"
+  }
+ },
+ "jobs": {
+  "garten.rasenmaehen": {
+   "none": "Pflegeleistung ohne Materialeinsatz"
+  },
+  "garten.laub": {
+   "none": "Pflegeleistung ohne Materialeinsatz"
+  },
+  "garten.hecke_schnitt": {
+   "none": "Pflegeleistung ohne Materialeinsatz"
+  },
+  "garten.strauchschnitt": {
+   "none": "Pflegeleistung ohne Materialeinsatz"
+  },
+  "garten.beetpflege": {
+   "none": "Pflegeleistung ohne Materialeinsatz"
+  },
+  "garten.wiese_maehen": {
+   "none": "Pflegeleistung ohne Materialeinsatz"
+  },
+  "garten.baumschnitt": {
+   "none": "Schnittarbeit ohne Material; die Hubarbeitsbühne ist Miete"
+  },
+  "garten.baumfaellung": {
+   "none": "Fällarbeit ohne Material; die Hubarbeitsbühne ist Miete"
+  },
+  "garten.stunde": {
+   "none": "Regiearbeit; Geräte, Treibstoff und Entsorgung sind Kosten, kein Einkauf"
+  },
+  "garten.bewaesserung_wartung": {
+   "none": "Wartung ohne Material; Ersatzteile nach Verbrauch, Kompressor ist Gerät"
+  },
+  "garten.gartenplanung": {
+   "none": "Planungsleistung, kein Material"
+  },
+  "garten.hecke_roden": {
+   "none": "Rodung ohne Material; Wurzelfräse und Minibagger sind Gerätekosten"
+  },
+  "garten.garten_roden": {
+   "none": "Rodung ohne Material; Geräte sind Kosten, kein Einkauf"
+  },
+  "garten.erdarbeiten_regie": {
+   "none": "Maschinenstunden und Transport, kein Material"
+  },
+  "garten.gruenschnitt_abholung": {
+   "none": "Abholung; die Entsorgungsgebühr ist kein Materialeinkauf"
+  },
+  "garten.vertikutieren": {
+   "lines": [
+    {
+     "op": "nachsaat",
+     "item": "garten.rasensaat",
+     "per": 2.5,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "Nachsaat 20–25 g/m² = ca. 2,5 kg je 100 m²"
+    },
+    {
+     "op": "nachsaat",
+     "item": "garten.startduenger",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Startdünger ca. 30 g/m² = 3 kg je 100 m²"
+    }
+   ]
+  },
+  "garten.winterdienst": {
+   "lines": [
+    {
+     "op": "streuen",
+     "item": "garten.streusplitt",
+     "per": 12,
+     "waste": 0.05,
+     "only": {
+      "streumittel": [
+       "splitt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Splitt ca. 100–150 g/m² = 12 kg je 100 m²; Fläche mal Einsätze"
+    },
+    {
+     "op": "streuen",
+     "item": "garten.auftausalz",
+     "per": 2.5,
+     "waste": 0.05,
+     "only": {
+      "streumittel": [
+       "salz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Auftausalz ca. 20–30 g/m² = 2,5 kg je 100 m²; Fläche mal Einsätze"
+    },
+    {
+     "op": "wd_einsatz",
+     "item": "garten.streusplitt",
+     "per": 12,
+     "waste": 0.05,
+     "only": {
+      "streumittel": [
+       "splitt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Splitt ca. 100–150 g/m² = 12 kg je 100 m²; Menge für einen Einsatz"
+    },
+    {
+     "op": "wd_einsatz",
+     "item": "garten.auftausalz",
+     "per": 2.5,
+     "waste": 0.05,
+     "only": {
+      "streumittel": [
+       "salz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Auftausalz ca. 20–30 g/m² = 2,5 kg je 100 m²; Menge für einen Einsatz"
+    }
+   ]
+  },
+  "garten.rasen_neu": {
+   "lines": [
+    {
+     "op": "substrat",
+     "item": "garten.rts",
+     "per": 0.04,
+     "basis": "rechnung",
+     "why": "Rasentragschicht ca. 4 cm eingearbeitet = 0,04 m³/m²"
+    },
+    {
+     "op": "saat",
+     "item": "garten.rasensaat",
+     "per": 0.025,
+     "waste": 0.05,
+     "basis": "datenblatt",
+     "src": "https://eurogreen.de/wp-content/uploads/2024/11/1223_001_Park-Mischung-RSM-2.3-1.pdf",
+     "why": "Aufwandmenge RSM 2.3 laut Datenblatt 25 g/m²"
+    },
+    {
+     "op": "saat",
+     "item": "garten.startduenger",
+     "per": 0.03,
+     "basis": "schaetzung",
+     "why": "Startdünger ca. 30 g/m²"
+    },
+    {
+     "op": "ra_oberboden",
+     "item": "garten.oberboden",
+     "per": 0.2,
+     "waste": 0.15,
+     "basis": "rechnung",
+     "why": "20 cm Schicht = 0,2 m³/m², dazu ca. 15 % Setzmaß"
+    }
+   ]
+  },
+  "garten.rollrasen": {
+   "lines": [
+    {
+     "op": "vorbereitung",
+     "item": "garten.rts",
+     "per": 0.02,
+     "basis": "rechnung",
+     "why": "ca. 2 cm Rasentragschicht als Feinplanum = 0,02 m³/m²"
+    },
+    {
+     "op": "vorbereitung",
+     "item": "garten.startduenger",
+     "per": 0.03,
+     "basis": "schaetzung",
+     "why": "Startdünger ca. 30 g/m² vor dem Verlegen"
+    },
+    {
+     "op": "verlegen",
+     "item": "garten.rollrasen",
+     "per": 1,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² je m², 5 % Verschnitt an Rändern"
+    },
+    {
+     "op": "ra_oberboden",
+     "item": "garten.oberboden",
+     "per": 0.2,
+     "waste": 0.15,
+     "basis": "rechnung",
+     "why": "20 cm Schicht = 0,2 m³/m², dazu ca. 15 % Setzmaß"
+    }
+   ]
+  },
+  "garten.beet_anlegen": {
+   "lines": [
+    {
+     "op": "substrat",
+     "item": "garten.pflanzerde",
+     "per": 50,
+     "basis": "rechnung",
+     "why": "ca. 5 cm Pflanzerde einarbeiten = 50 l/m²"
+    },
+    {
+     "op": "pflanzen",
+     "item": "garten.stauden",
+     "per": 7,
+     "only": {
+      "bepflanzung": [
+       "stauden"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Staudenbeet ca. 6–8 Pflanzen je m²"
+    },
+    {
+     "op": "pflanzen",
+     "item": "garten.bodendecker",
+     "per": 9,
+     "only": {
+      "bepflanzung": [
+       "bodendecker"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Bodendecker ca. 8–10 Pflanzen je m²"
+    },
+    {
+     "op": "pflanzen",
+     "item": "garten.gehoelz",
+     "per": 1,
+     "only": {
+      "bepflanzung": [
+       "gehoelze"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Gehölze ca. 1 Pflanze je m²"
+    },
+    {
+     "op": "mulch",
+     "item": "garten.unkrautvlies",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m², 10 % Überlappung"
+    },
+    {
+     "op": "mulch",
+     "item": "garten.rindenmulch",
+     "per": 50,
+     "basis": "rechnung",
+     "why": "5 cm Mulchschicht = 50 l/m²"
+    }
+   ]
+  },
+  "garten.hecke_pflanzen": {
+   "lines": [
+    {
+     "op": "substrat",
+     "item": "garten.pflanzerde",
+     "per": 20,
+     "basis": "schaetzung",
+     "why": "Pflanzgraben ca. 20 l Pflanzerde je lfm"
+    },
+    {
+     "op": "substrat",
+     "item": "garten.hornspaene",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "ca. 100 g Hornspäne je lfm"
+    },
+    {
+     "op": "pflanzen",
+     "item": "garten.hecke_hainbuche",
+     "per": 3,
+     "only": {
+      "art": [
+       "hainbuche"
+      ]
+     },
+     "factor": {
+      "hoehe": {
+       "bis_100": 1.25,
+       "ueber_175": 0.8
+      }
+     },
+     "basis": "schaetzung",
+     "why": "3 Pflanzen je lfm bei 100–175 cm; kleiner enger, größer weiter"
+    },
+    {
+     "op": "pflanzen",
+     "item": "garten.hecke_zypresse",
+     "per": 2,
+     "only": {
+      "art": [
+       "zypresse"
+      ]
+     },
+     "factor": {
+      "hoehe": {
+       "bis_100": 1.25,
+       "ueber_175": 0.8
+      }
+     },
+     "basis": "schaetzung",
+     "why": "2 Pflanzen je lfm bei 100–175 cm; kleiner enger, größer weiter"
+    },
+    {
+     "op": "pflanzen",
+     "item": "garten.hecke_kirschlorbeer",
+     "per": 2,
+     "only": {
+      "art": [
+       "kirschlorbeer"
+      ]
+     },
+     "factor": {
+      "hoehe": {
+       "bis_100": 1.25,
+       "ueber_175": 0.8
+      }
+     },
+     "basis": "schaetzung",
+     "why": "2 Pflanzen je lfm bei 100–175 cm; kleiner enger, größer weiter"
+    },
+    {
+     "op": "pflanzen",
+     "item": "garten.hecke_eibe",
+     "per": 3,
+     "only": {
+      "art": [
+       "eibe"
+      ]
+     },
+     "factor": {
+      "hoehe": {
+       "bis_100": 1.25,
+       "ueber_175": 0.8
+      }
+     },
+     "basis": "schaetzung",
+     "why": "3 Pflanzen je lfm bei 100–175 cm; kleiner enger, größer weiter"
+    }
+   ]
+  },
+  "garten.bewaesserung": {
+   "lines": [
+    {
+     "op": "rohre",
+     "item": "garten.pe25",
+     "per": 0.5,
+     "waste": 0.08,
+     "basis": "schaetzung",
+     "why": "ca. 0,5 lfm Rohr je m² Fläche (Hauptleitung und Stränge)"
+    },
+    {
+     "op": "rohre",
+     "item": "garten.regner",
+     "per": 0.04,
+     "basis": "schaetzung",
+     "why": "ca. 1 Regner je 25 m²"
+    },
+    {
+     "op": "rohre",
+     "item": "garten.klemmverbinder",
+     "per": 0.08,
+     "basis": "schaetzung",
+     "why": "ca. 2 Verbinder je Regner"
+    },
+    {
+     "op": "rohre",
+     "item": "garten.magnetventil",
+     "per": 0.016,
+     "only": {
+      "steuerung": [
+       "automatik",
+       "smart"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 1 Bewässerungskreis je 60 m², je Kreis 1 Ventil"
+    },
+    {
+     "op": "steuerung",
+     "item": "garten.steuergeraet",
+     "per": 1,
+     "only": {
+      "steuerung": [
+       "automatik"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Steuergerät je Anlage"
+    },
+    {
+     "op": "steuerung",
+     "item": "garten.steuergeraet_smart",
+     "per": 1,
+     "only": {
+      "steuerung": [
+       "smart"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Steuergerät je Anlage"
+    },
+    {
+     "op": "steuerung",
+     "item": "garten.ventilbox",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 Ventilbox je Anlage"
+    },
+    {
+     "op": "steuerung",
+     "item": "garten.steuerkabel",
+     "per": 25,
+     "basis": "schaetzung",
+     "why": "ca. 25 m vom Steuergerät zur Ventilbox"
+    },
+    {
+     "op": "rohre",
+     "item": "garten.pumpe_offen",
+     "per": 1,
+     "qty_from": "once",
+     "only": {
+      "wasserquelle": [
+       "brunnen",
+       "zisterne"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Pumpe ist laut Hinweis nicht im Angebot enthalten"
+    },
+    {
+     "op": "rohre",
+     "item": "garten.systemtrenner",
+     "per": 1,
+     "qty_from": "once",
+     "only": {
+      "wasserquelle": [
+       "hausanschluss"
+      ]
+     },
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Anschluss am Trinkwassernetz: Absicherung laut Hinweis nicht im Angebot enthalten"
+    }
+   ]
+  },
+  "garten.pflaster": {
+   "no_item": {
+    "maschinen": "Maschinenkosten, kein Material",
+    "altpflaster": "Entsorgungskosten, kein Material",
+    "altasphalt": "Entsorgungskosten, kein Material"
+   },
+   "lines": [
+    {
+     "op": "unterbau",
+     "item": "garten.schotter",
+     "per": 0.57,
+     "factor": {
+      "belastung": {
+       "fussweg": 0.67,
+       "lkw": 1.33
+      }
+     },
+     "basis": "rechnung",
+     "why": "30 cm Tragschicht x 1,9 t/m³ (PKW); Fußweg 20 cm, Schwerlast 40 cm"
+    },
+    {
+     "op": "bettung",
+     "item": "garten.splitt",
+     "per": 0.065,
+     "basis": "rechnung",
+     "why": "4 cm Splittbett x 1,6 t/m³"
+    },
+    {
+     "op": "pflastern",
+     "item": "garten.pflaster_beton",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "pf_belag": [
+       "beton"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m², 5 % Verschnitt"
+    },
+    {
+     "op": "pflastern",
+     "item": "garten.pflaster_klinker",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "pf_belag": [
+       "klinker"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² (ca. 48 Stk), 5 % Verschnitt"
+    },
+    {
+     "op": "pflastern",
+     "item": "garten.pflaster_granit",
+     "per": 0.19,
+     "waste": 0.05,
+     "only": {
+      "pf_belag": [
+       "naturstein"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "1 t Kleinpflaster 8/11 reicht für ca. 5 m²"
+    },
+    {
+     "op": "pflastern",
+     "item": "garten.fugensand",
+     "per": 5,
+     "factor": {
+      "pf_belag": {
+       "naturstein": 3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 5 kg/m² bei 8 cm Stein und 4 mm Fuge; Naturstein mit breiten Fugen das Dreifache"
+    },
+    {
+     "op": "rand",
+     "item": "garten.tiefbord",
+     "per": 0.5,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "0,5 lfm Rand je m² Fläche, 1 Stein je lfm"
+    },
+    {
+     "op": "rand",
+     "item": "garten.randbeton",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "0,5 lfm Rand je m², ca. 40 l Beton je lfm für Fundament und Rückenstütze"
+    }
+   ]
+  },
+  "garten.terrasse_holz": {
+   "lines": [
+    {
+     "op": "unterbau",
+     "item": "garten.unkrautvlies",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m², 10 % Überlappung"
+    },
+    {
+     "op": "unterbau",
+     "item": "garten.schotter",
+     "per": 0.29,
+     "only": {
+      "unterkonstruktion": [
+       "splitt",
+       "stelzlager"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "15 cm Tragschicht x 1,9 t/m³"
+    },
+    {
+     "op": "unterbau",
+     "item": "garten.splitt",
+     "per": 0.05,
+     "only": {
+      "unterkonstruktion": [
+       "splitt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "3 cm Splitt als Ausgleich x 1,6 t/m³"
+    },
+    {
+     "op": "unterbau",
+     "item": "garten.gehwegplatte",
+     "per": 3.5,
+     "only": {
+      "unterkonstruktion": [
+       "splitt",
+       "stelzlager"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Auflager alle 60 cm bei 50 cm Balkenabstand = ca. 3,5 je m²"
+    },
+    {
+     "op": "unterbau",
+     "item": "garten.trockenbeton",
+     "per": 100,
+     "only": {
+      "unterkonstruktion": [
+       "punktfundamente"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 1,5 Punktfundamente je m², 25x25x50 cm = je ca. 65 kg"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "garten.stuetzenfuss",
+     "per": 1.5,
+     "only": {
+      "unterkonstruktion": [
+       "punktfundamente"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "1 Stützenfuß je Punktfundament, ca. 1,5 je m²"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "garten.stelzlager",
+     "per": 3.5,
+     "only": {
+      "unterkonstruktion": [
+       "stelzlager"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Stelzlager alle 60 cm bei 50 cm Balkenabstand"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "garten.terrassenpad",
+     "per": 3.5,
+     "only": {
+      "unterkonstruktion": [
+       "splitt",
+       "platte"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Pad unter jedem Auflagepunkt, ca. 3,5 je m²"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "garten.uk_laerche",
+     "per": 2,
+     "waste": 0.1,
+     "only": {
+      "material": [
+       "laerche"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Balkenabstand 50 cm = 2 lfm je m²"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "garten.uk_bangkirai",
+     "per": 2,
+     "waste": 0.1,
+     "only": {
+      "material": [
+       "bangkirai"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Balkenabstand 50 cm = 2 lfm je m²"
+    },
+    {
+     "op": "unterkonstruktion",
+     "item": "garten.uk_alu",
+     "per": 2.5,
+     "waste": 0.1,
+     "only": {
+      "material": [
+       "wpc"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Balkenabstand 40 cm bei WPC = 2,5 lfm je m²"
+    },
+    {
+     "op": "belag",
+     "item": "garten.diele_laerche",
+     "per": 6.7,
+     "waste": 0.08,
+     "only": {
+      "material": [
+       "laerche"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "145 mm Diele + 5 mm Fuge = 6,7 lfm je m²"
+    },
+    {
+     "op": "belag",
+     "item": "garten.diele_bangkirai",
+     "per": 6.7,
+     "waste": 0.08,
+     "only": {
+      "material": [
+       "bangkirai"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "145 mm Diele + 5 mm Fuge = 6,7 lfm je m²"
+    },
+    {
+     "op": "belag",
+     "item": "garten.diele_wpc",
+     "per": 6.9,
+     "waste": 0.08,
+     "only": {
+      "material": [
+       "wpc"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "140 mm Diele + 5 mm Fuge = 6,9 lfm je m²"
+    },
+    {
+     "op": "belag",
+     "item": "garten.terrassenschraube",
+     "per": 28,
+     "waste": 0.05,
+     "only": {
+      "material": [
+       "laerche",
+       "bangkirai"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "2 Schrauben je Kreuzung, 6,7 lfm Diele x 2 Balken je m"
+    },
+    {
+     "op": "belag",
+     "item": "garten.wpc_clip",
+     "per": 18,
+     "waste": 0.05,
+     "only": {
+      "material": [
+       "wpc"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Clip je Kreuzung, 6,9 lfm Diele x 2,5 Profile je m"
+    }
+   ]
+  },
+  "garten.zaun": {
+   "lines": [
+    {
+     "op": "fundamente",
+     "item": "garten.pfosten_dsm",
+     "per": 0.42,
+     "only": {
+      "za_typ": [
+       "dsm",
+       "dsm_streifen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Pfosten alle 2,5 m plus Endpfosten"
+    },
+    {
+     "op": "fundamente",
+     "item": "garten.pfosten_rund",
+     "per": 0.42,
+     "only": {
+      "za_typ": [
+       "maschendraht"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Pfosten alle 2,5 m plus End- und Strebpfosten"
+    },
+    {
+     "op": "fundamente",
+     "item": "garten.zaunstrebe",
+     "per": 0.08,
+     "only": {
+      "za_typ": [
+       "maschendraht"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "je Endpfosten 1 Strebe, je Ecke 2, dazu alle ca. 25 m ein Spannpfosten mit 2 Streben"
+    },
+    {
+     "op": "fundamente",
+     "item": "garten.pfosten_holz",
+     "per": 0.58,
+     "only": {
+      "za_typ": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Feldbreite 1,8 m plus Endpfosten"
+    },
+    {
+     "op": "fundamente",
+     "item": "garten.pfostentraeger",
+     "per": 0.58,
+     "only": {
+      "za_typ": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Pfostenträger je Holzpfosten"
+    },
+    {
+     "op": "fundamente",
+     "item": "garten.pfosten_alu",
+     "per": 0.58,
+     "only": {
+      "za_typ": [
+       "wpc"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Feldbreite 1,8 m plus Endpfosten"
+    },
+    {
+     "op": "fundamente",
+     "item": "garten.trockenbeton",
+     "per": 36,
+     "only": {
+      "za_fundament": [
+       "punkt"
+      ]
+     },
+     "factor": {
+      "za_typ": {
+       "holz": 1.4,
+       "wpc": 1.4,
+       "maschendraht": 0.7
+      },
+      "hoehe": {
+       "100": 0.8,
+       "200": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Fundament ca. 25x25x70 cm = 90 kg je Pfosten, Pfosten alle 2,5 m"
+    },
+    {
+     "op": "za_streifenfundament",
+     "item": "garten.transportbeton",
+     "per": 0.12,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Streifenfundament ca. 20 x 60 cm = 0,12 m³ je lfm"
+    },
+    {
+     "op": "matten",
+     "item": "garten.dsm_1030",
+     "per": 0.4,
+     "only": {
+      "za_typ": [
+       "dsm",
+       "dsm_streifen"
+      ],
+      "hoehe": [
+       "100"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Matte 2,51 m breit = 0,4 Matten je lfm"
+    },
+    {
+     "op": "matten",
+     "item": "garten.dsm_1430",
+     "per": 0.4,
+     "only": {
+      "za_typ": [
+       "dsm",
+       "dsm_streifen"
+      ],
+      "hoehe": [
+       "150"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Matte 2,51 m breit = 0,4 Matten je lfm"
+    },
+    {
+     "op": "matten",
+     "item": "garten.dsm_2030",
+     "per": 0.4,
+     "only": {
+      "za_typ": [
+       "dsm",
+       "dsm_streifen"
+      ],
+      "hoehe": [
+       "200"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Matte 2,51 m breit = 0,4 Matten je lfm"
+    },
+    {
+     "op": "matten",
+     "item": "garten.maschendraht",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "za_typ": [
+       "maschendraht"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm, 5 % für Spannen und Enden"
+    },
+    {
+     "op": "matten",
+     "item": "garten.spanndraht",
+     "per": 3,
+     "waste": 0.05,
+     "only": {
+      "za_typ": [
+       "maschendraht"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "3 Spanndrähte (oben, Mitte, unten)"
+    },
+    {
+     "op": "matten",
+     "item": "garten.drahtspanner",
+     "per": 0.12,
+     "only": {
+      "za_typ": [
+       "maschendraht"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "3 Drahtspanner je 25 m Zaun"
+    },
+    {
+     "op": "matten",
+     "item": "garten.zaunfeld_holz",
+     "per": 0.56,
+     "only": {
+      "za_typ": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Feldbreite 1,8 m = 0,56 Felder je lfm"
+    },
+    {
+     "op": "matten",
+     "item": "garten.zaunbeschlag",
+     "per": 2.2,
+     "only": {
+      "za_typ": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "4 Beschläge je Feld"
+    },
+    {
+     "op": "matten",
+     "item": "garten.zaunfeld_wpc",
+     "per": 0.56,
+     "only": {
+      "za_typ": [
+       "wpc"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Feldbreite 1,8 m = 0,56 Felder je lfm"
+    },
+    {
+     "op": "za_streifen",
+     "item": "garten.sichtstreifen",
+     "per": 2.8,
+     "factor": {
+      "hoehe": {
+       "100": 0.71,
+       "200": 1.43
+      }
+     },
+     "basis": "rechnung",
+     "why": "7 Reihen bei 143 cm Matte x 0,4 Matten je lfm"
+    },
+    {
+     "op": "tor_einfluegelig",
+     "item": "garten.tor_gehtuer_stahl",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 je Tor, Höhe passend zum Zaun"
+    },
+    {
+     "op": "tor_einfluegelig",
+     "item": "garten.trockenbeton",
+     "per": 280,
+     "basis": "schaetzung",
+     "why": "2 Torpfosten-Fundamente ca. 30x30x80 cm (frostfrei) = je ca. 70 l, ca. 140 kg Trockenbeton"
+    },
+    {
+     "op": "tor_zweifluegelig",
+     "item": "garten.tor_zweifluegelig_stahl",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 je Tor, Höhe passend zum Zaun"
+    },
+    {
+     "op": "tor_zweifluegelig",
+     "item": "garten.trockenbeton",
+     "per": 480,
+     "basis": "schaetzung",
+     "why": "2 Torpfosten-Fundamente ca. 40x40x80 cm = je ca. 125 l, ca. 240 kg Trockenbeton"
+    },
+    {
+     "op": "tor_schiebetor",
+     "item": "garten.tor_schiebetor_stahl",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 je Tor, Höhe passend zum Zaun"
+    },
+    {
+     "op": "tor_schiebetor",
+     "item": "garten.transportbeton",
+     "per": 1.0,
+     "basis": "schaetzung",
+     "why": "Streifenfundament unter Laufschiene und Pfosten ca. 4,5 x 0,3 x 0,8 m = ca. 1,1 m³; Herstellerplan geht vor"
+    },
+    {
+     "op": "tor_einfluegelig_elektrisch",
+     "item": "garten.tor_gehtuer_stahl",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 je Tor, Höhe passend zum Zaun"
+    },
+    {
+     "op": "tor_einfluegelig_elektrisch",
+     "item": "garten.antrieb_dreh1",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 Antrieb je Tor"
+    },
+    {
+     "op": "tor_einfluegelig_elektrisch",
+     "item": "garten.trockenbeton",
+     "per": 280,
+     "basis": "schaetzung",
+     "why": "2 Torpfosten-Fundamente ca. 30x30x80 cm (frostfrei) = je ca. 70 l, ca. 140 kg Trockenbeton"
+    },
+    {
+     "op": "tor_schiebetor_antrieb",
+     "item": "garten.tor_schiebetor_stahl",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 je Tor, Höhe passend zum Zaun"
+    },
+    {
+     "op": "tor_schiebetor_antrieb",
+     "item": "garten.antrieb_schiebe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 Antrieb je Tor"
+    },
+    {
+     "op": "tor_schiebetor_antrieb",
+     "item": "garten.transportbeton",
+     "per": 1.0,
+     "basis": "schaetzung",
+     "why": "Streifenfundament unter Laufschiene und Pfosten ca. 4,5 x 0,3 x 0,8 m = ca. 1,1 m³; Herstellerplan geht vor"
+    },
+    {
+     "op": "za_antrieb",
+     "item": "garten.antrieb_dreh2",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 Antrieb je Tor"
+    }
+   ]
+  },
+  "garten.sichtschutz": {
+   "lines": [
+    {
+     "op": "fundamente",
+     "item": "garten.trockenbeton",
+     "per": 90,
+     "factor": {
+      "hoehe": {
+       "150": 0.85,
+       "200": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Pfosten alle 1,8 m, Fundament ca. 30x30x80 cm = 150 kg je Pfosten"
+    },
+    {
+     "op": "fundamente",
+     "item": "garten.pfostentraeger",
+     "per": 0.6,
+     "only": {
+      "material": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Pfostenträger je Holzpfosten"
+    },
+    {
+     "op": "montage",
+     "item": "garten.pfosten_holz",
+     "per": 0.6,
+     "only": {
+      "material": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Feldbreite 1,8 m plus Endpfosten"
+    },
+    {
+     "op": "montage",
+     "item": "garten.sicht_holz",
+     "per": 0.56,
+     "only": {
+      "material": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Feldbreite 1,8 m = 0,56 Elemente je lfm"
+    },
+    {
+     "op": "montage",
+     "item": "garten.zaunbeschlag",
+     "per": 2.2,
+     "only": {
+      "material": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "4 Beschläge je Element"
+    },
+    {
+     "op": "montage",
+     "item": "garten.pfosten_alu",
+     "per": 0.6,
+     "only": {
+      "material": [
+       "wpc",
+       "glas_alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Feldbreite 1,8 m plus Endpfosten"
+    },
+    {
+     "op": "montage",
+     "item": "garten.sicht_wpc",
+     "per": 0.56,
+     "only": {
+      "material": [
+       "wpc"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Feldbreite 1,8 m = 0,56 Felder je lfm"
+    },
+    {
+     "op": "montage",
+     "item": "garten.sicht_glas",
+     "per": 0.56,
+     "only": {
+      "material": [
+       "glas_alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Feldbreite 1,8 m = 0,56 Elemente je lfm"
+    }
+   ]
+  },
+  "garten.mauer_gabione": {
+   "lines": [
+    {
+     "op": "fundament",
+     "item": "garten.schotter",
+     "per": 0.55,
+     "factor": {
+      "mg_dicke": {
+       "zaun_25": 0.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Schotterfundament ca. 70 cm breit, 40 cm tief je lfm bei 1 m Höhe"
+    },
+    {
+     "op": "fundament",
+     "item": "garten.trockenbeton",
+     "per": 40,
+     "only": {
+      "mg_dicke": [
+       "zaun_25"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Gabionenzaun: Pfosten alle 2,5 m einbetoniert, ca. 100 kg je Pfosten"
+    },
+    {
+     "op": "aufbau",
+     "item": "garten.gabionenkorb",
+     "per": 2,
+     "only": {
+      "mg_dicke": [
+       "mauer_50"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Korb 100x50 cm Ansicht = 2 Körbe je m²"
+    },
+    {
+     "op": "aufbau",
+     "item": "garten.gabionenzaun",
+     "per": 1,
+     "only": {
+      "mg_dicke": [
+       "zaun_25"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Set je m² Ansicht"
+    },
+    {
+     "op": "aufbau",
+     "item": "garten.filtervlies",
+     "per": 1.2,
+     "only": {
+      "funktion": [
+       "stuetz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Vlies zwischen Korb und Hinterfüllung, 1 m² je m² plus Überlappung"
+    },
+    {
+     "op": "fuellen",
+     "item": "garten.fuellsteine",
+     "per": 0.8,
+     "waste": 0.05,
+     "factor": {
+      "mg_dicke": {
+       "zaun_25": 0.45
+      }
+     },
+     "basis": "rechnung",
+     "why": "0,5 m³ je m² Ansicht x 1,6 t/m³; Gabionenzaun 22 cm tief"
+    }
+   ]
+  },
+  "garten.drainage": {
+   "lines": [
+    {
+     "op": "verlegen",
+     "item": "garten.drainrohr",
+     "per": 1,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 lfm je lfm, 5 % für Bögen und Anschlüsse"
+    },
+    {
+     "op": "verlegen",
+     "item": "garten.filtervlies",
+     "per": 1.6,
+     "basis": "rechnung",
+     "why": "Kiespackung 30x40 cm umhüllt = ca. 1,6 m² je lfm"
+    },
+    {
+     "op": "verlegen",
+     "item": "garten.drainkies",
+     "per": 0.2,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Kiespackung 0,3 x 0,4 m = 0,12 m³ x 1,6 t/m³"
+    },
+    {
+     "op": "kontrollschacht",
+     "item": "garten.kontrollschacht",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 Schacht je Stück"
+    }
+   ]
+  },
+  "garten.treppe_aussen": {
+   "lines": [
+    {
+     "op": "fundament",
+     "item": "garten.schotter",
+     "per": 0.15,
+     "factor": {
+      "breite": {
+       "bis_150": 1.4,
+       "ueber_150": 1.8
+      }
+     },
+     "basis": "schaetzung",
+     "why": "je Stufe ca. 0,08 m³ Tragschicht bei 1 m Breite"
+    },
+    {
+     "op": "fundament",
+     "item": "garten.randbeton",
+     "per": 0.05,
+     "factor": {
+      "breite": {
+       "bis_150": 1.4,
+       "ueber_150": 1.8
+      }
+     },
+     "basis": "schaetzung",
+     "why": "je Stufe ca. 50 l erdfeuchter Beton als Auflager bei 1 m Breite"
+    },
+    {
+     "op": "setzen",
+     "item": "garten.blockstufe",
+     "per": 1,
+     "only": {
+      "material": [
+       "blockstufen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Stufe je Stufe"
+    },
+    {
+     "op": "setzen",
+     "item": "garten.legestufe",
+     "per": 1,
+     "only": {
+      "material": [
+       "betonstein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Stufe je Stufe"
+    },
+    {
+     "op": "setzen",
+     "item": "garten.natursteinstufe",
+     "per": 1,
+     "only": {
+      "material": [
+       "naturstein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Stufe je Stufe"
+    },
+    {
+     "op": "setzen",
+     "item": "garten.trassmoertel",
+     "per": 15,
+     "only": {
+      "material": [
+       "betonstein",
+       "naturstein"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_150": 1.4,
+       "ueber_150": 1.8
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Mörtelbett ca. 15 kg je Stufe bei 1 m Breite"
+    }
+   ]
+  },
+  "garten.pool": {
+   "lines": [
+    {
+     "op": "bodenplatte",
+     "item": "garten.transportbeton",
+     "per": 9,
+     "waste": 0.05,
+     "factor": {
+      "groesse": {
+       "klein": 0.6,
+       "gross": 1.45
+      }
+     },
+     "basis": "rechnung",
+     "why": "Platte ca. 9 x 5 m x 20 cm bei Becken 8 x 4 m"
+    },
+    {
+     "op": "bodenplatte",
+     "item": "garten.matte",
+     "per": 90,
+     "waste": 0.15,
+     "factor": {
+      "groesse": {
+       "klein": 0.6,
+       "gross": 1.45
+      }
+     },
+     "basis": "rechnung",
+     "why": "2 Lagen auf 45 m², 15 % Überlappung; Bewehrung laut Statik"
+    },
+    {
+     "op": "bodenplatte",
+     "item": "garten.pefolie",
+     "per": 45,
+     "waste": 0.1,
+     "factor": {
+      "groesse": {
+       "klein": 0.6,
+       "gross": 1.45
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 Lage unter der Platte, 10 % Überlappung"
+    },
+    {
+     "op": "bodenplatte",
+     "item": "garten.schotter",
+     "per": 13,
+     "factor": {
+      "groesse": {
+       "klein": 0.6,
+       "gross": 1.45
+      }
+     },
+     "basis": "rechnung",
+     "why": "Sauberkeitsschicht 15 cm auf 45 m² x 1,9 t/m³"
+    },
+    {
+     "op": "becken",
+     "item": "garten.gfk_becken",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 Becken"
+    },
+    {
+     "op": "becken",
+     "item": "garten.filteranlage",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 Filteranlage je Becken"
+    },
+    {
+     "op": "becken",
+     "item": "garten.pool_verrohrung",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 Verrohrungsset je Becken"
+    },
+    {
+     "op": "becken",
+     "item": "garten.pool_wp",
+     "per": 1,
+     "only": {
+      "technik": [
+       "komfort",
+       "premium"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Wärmepumpe"
+    },
+    {
+     "op": "becken",
+     "item": "garten.pool_abdeckung",
+     "per": 1,
+     "only": {
+      "technik": [
+       "premium"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Abdeckung nach Beckenmaß"
+    },
+    {
+     "op": "becken",
+     "item": "garten.gegenstrom",
+     "per": 1,
+     "only": {
+      "technik": [
+       "premium"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Gegenstromanlage"
+    },
+    {
+     "op": "hinterfuellung",
+     "item": "garten.magerbeton",
+     "per": 11,
+     "factor": {
+      "groesse": {
+       "klein": 0.75,
+       "gross": 1.25
+      }
+     },
+     "basis": "rechnung",
+     "why": "ca. 24 m Umfang x 30 cm x 1,5 m Höhe bei Becken 8 x 4 m"
+    },
+    {
+     "op": "umgebung",
+     "item": "garten.beckenrand",
+     "per": 24,
+     "waste": 0.05,
+     "factor": {
+      "groesse": {
+       "klein": 0.75,
+       "gross": 1.25
+      }
+     },
+     "basis": "rechnung",
+     "why": "Beckenumfang bei 8 x 4 m = 24 lfm"
+    },
+    {
+     "op": "umgebung",
+     "item": "garten.trassmoertel",
+     "per": 200,
+     "factor": {
+      "groesse": {
+       "klein": 0.75,
+       "gross": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Mörtelbett ca. 30 cm breit, ca. 8 kg je lfm Rand"
+    }
+   ]
+  },
+  "garten.platten_verlegen": {
+   "no_item": {
+    "maschine": "Maschinenkosten, kein Material"
+   },
+   "lines": [
+    {
+     "op": "unterbau",
+     "item": "garten.schotter",
+     "per": 0.38,
+     "basis": "rechnung",
+     "why": "20 cm Tragschicht x 1,9 t/m³"
+    },
+    {
+     "op": "bettung",
+     "item": "garten.splitt",
+     "per": 0.065,
+     "only": {
+      "pv_art": [
+       "splitt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "4 cm Splittbett x 1,6 t/m³"
+    },
+    {
+     "op": "platten",
+     "item": "garten.platte_beton",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "pv_material": [
+       "beton"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m², 5 % Verschnitt"
+    },
+    {
+     "op": "platten",
+     "item": "garten.platte_fsz",
+     "per": 1,
+     "waste": 0.08,
+     "only": {
+      "pv_material": [
+       "feinsteinzeug"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m², 8 % Verschnitt"
+    },
+    {
+     "op": "platten",
+     "item": "garten.platte_natur",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "pv_material": [
+       "naturstein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m², 10 % Verschnitt und Bruch"
+    },
+    {
+     "op": "verlegen",
+     "item": "garten.platte_kunde",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "pv_material": [
+       "bauseits"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Platten sind laut Formular vorhanden; 5 % Verschnitt einrechnen"
+    },
+    {
+     "op": "verlegen",
+     "item": "garten.fugensand",
+     "per": 2,
+     "only": {
+      "pv_art": [
+       "splitt"
+      ],
+      "pv_fuge": [
+       "False"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fugen einsanden, ca. 2 kg/m² bei 40x40 cm"
+    },
+    {
+     "op": "stelzlager",
+     "item": "garten.stelzlager",
+     "per": 7,
+     "factor": {
+      "pv_material": {
+       "feinsteinzeug": 0.6,
+       "naturstein": 0.6
+      }
+     },
+     "basis": "rechnung",
+     "why": "Platten 40x40 cm: ca. 7 Lager je m² mit Rand; 60x60 cm ca. 4"
+    },
+    {
+     "op": "moertel",
+     "item": "garten.drainmoertel",
+     "per": 68,
+     "basis": "schaetzung",
+     "why": "ca. 17 kg/m² je cm, 4 cm Bettung"
+    },
+    {
+     "op": "moertel",
+     "item": "garten.haftschlaemme",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "ca. 2 kg/m² auf die Plattenrückseite"
+    },
+    {
+     "op": "rand",
+     "item": "garten.tiefbord",
+     "per": 1,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 Stein je lfm"
+    },
+    {
+     "op": "rand",
+     "item": "garten.randbeton",
+     "per": 0.04,
+     "basis": "schaetzung",
+     "why": "ca. 40 l Beton je lfm für Fundament und Rückenstütze"
+    },
+    {
+     "op": "fuge",
+     "item": "garten.pflasterfuge",
+     "per": 1.6,
+     "factor": {
+      "pv_material": {
+       "feinsteinzeug": 0.45,
+       "naturstein": 1.5
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://assets.team.de/f/252999/x/25bd99bb9e/37012-datenblatt-teamtec-pflastermortel-bc-verwaltung-baucenter.pdf",
+     "why": "Platte 40x40 cm, 5 mm Fuge: 0,4 kg/m² je 10 mm Fugentiefe, 4 cm tief; 60x60x2 cm weniger"
+    }
+   ]
+  },
+  "garten.rasen_duengen": {
+   "lines": [
+    {
+     "op": "duengen",
+     "item": "garten.rasenduenger",
+     "per": 3.5,
+     "only": {
+      "rd_duenger": [
+       "mineralisch"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Langzeitdünger 30–40 g/m² = 3,5 kg je 100 m²"
+    },
+    {
+     "op": "duengen",
+     "item": "garten.duenger_org",
+     "per": 7,
+     "only": {
+      "rd_duenger": [
+       "organisch"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "organischer Dünger 60–80 g/m² = 7 kg je 100 m²"
+    },
+    {
+     "op": "duengen",
+     "item": "garten.herbstduenger",
+     "per": 3.5,
+     "only": {
+      "rd_duenger": [
+       "herbst"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Herbstdünger 30–40 g/m² = 3,5 kg je 100 m²"
+    },
+    {
+     "op": "streuen",
+     "item": "garten.rasenduenger",
+     "per": 3.5,
+     "supply": "kunde",
+     "basis": "schaetzung",
+     "why": "Dünger stellt der Kunde; Bedarf 30–40 g/m²"
+    },
+    {
+     "op": "nachsaat",
+     "item": "garten.rasensaat",
+     "per": 2.5,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "Nachsaat 20–25 g/m² = 2,5 kg je 100 m²"
+    },
+    {
+     "op": "kalk",
+     "item": "garten.rasenkalk",
+     "per": 12.5,
+     "basis": "schaetzung",
+     "why": "Rasenkalk 100–150 g/m² = 12,5 kg je 100 m²"
+    }
+   ]
+  },
+  "garten.gartentor": {
+   "lines": [
+    {
+     "op": "fundament",
+     "item": "garten.trockenbeton",
+     "per": 280,
+     "factor": {
+      "gt_art": {
+       "zweifluegelig": 1.7
+      }
+     },
+     "basis": "schaetzung",
+     "why": "2 Pfostenfundamente ca. 30x30x80 cm (frostfrei) = je ca. 140 kg; zweiflügelig 40x40x80 cm",
+     "only": {
+      "gt_art": [
+       "gehtuer",
+       "zweifluegelig"
+      ]
+     }
+    },
+    {
+     "op": "fundament",
+     "item": "garten.transportbeton",
+     "per": 1.0,
+     "only": {
+      "gt_art": [
+       "schiebetor"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Streifenfundament unter Laufschiene und Pfosten ca. 4,5 x 0,3 x 0,8 m = ca. 1,1 m³; Herstellerplan geht vor"
+    },
+    {
+     "op": "tor",
+     "item": "garten.tor_gehtuer_stahl",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "gehtuer"
+      ],
+      "gt_material": [
+       "stahl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Tor je Stück"
+    },
+    {
+     "op": "tor",
+     "item": "garten.tor_gehtuer_alu",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "gehtuer"
+      ],
+      "gt_material": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Tor je Stück"
+    },
+    {
+     "op": "tor",
+     "item": "garten.tor_gehtuer_holz",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "gehtuer"
+      ],
+      "gt_material": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Tor je Stück"
+    },
+    {
+     "op": "tor",
+     "item": "garten.tor_zweifluegelig_stahl",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "zweifluegelig"
+      ],
+      "gt_material": [
+       "stahl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Tor je Stück"
+    },
+    {
+     "op": "tor",
+     "item": "garten.tor_zweifluegelig_alu",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "zweifluegelig"
+      ],
+      "gt_material": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Tor je Stück"
+    },
+    {
+     "op": "tor",
+     "item": "garten.tor_zweifluegelig_holz",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "zweifluegelig"
+      ],
+      "gt_material": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Tor je Stück"
+    },
+    {
+     "op": "tor",
+     "item": "garten.tor_schiebetor_stahl",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "schiebetor"
+      ],
+      "gt_material": [
+       "stahl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Tor je Stück"
+    },
+    {
+     "op": "tor",
+     "item": "garten.tor_schiebetor_alu",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "schiebetor"
+      ],
+      "gt_material": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Tor je Stück"
+    },
+    {
+     "op": "tor",
+     "item": "garten.tor_schiebetor_holz",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "schiebetor"
+      ],
+      "gt_material": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Tor je Stück"
+    },
+    {
+     "op": "einbau",
+     "item": "garten.tor_kunde",
+     "per": 1,
+     "only": {
+      "gt_bauseits": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Tor ist laut Formular vorhanden"
+    },
+    {
+     "op": "antrieb",
+     "item": "garten.antrieb_dreh1",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "gehtuer"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Antrieb je Tor"
+    },
+    {
+     "op": "antrieb",
+     "item": "garten.antrieb_dreh2",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "zweifluegelig"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Antrieb je Tor"
+    },
+    {
+     "op": "antrieb",
+     "item": "garten.antrieb_schiebe",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "schiebetor"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Antrieb je Tor"
+    },
+    {
+     "op": "antrieb",
+     "item": "garten.antrieb_offen",
+     "per": 1,
+     "only": {
+      "gt_art": [
+       "nur_antrieb",
+       "reparatur"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Antrieb je Tor, Bauart nach vorhandenem Tor"
+    }
+   ],
+   "no_item": {
+    "reparatur": "Kleinteile (Schrauben, Bänder, Schloss), pauschal"
+   }
+  },
+  "garten.straeucher_pflanzen": {
+   "lines": [
+    {
+     "op": "erde",
+     "item": "garten.pflanzerde",
+     "per": 10,
+     "factor": {
+      "sp_art": {
+       "staude": 0.3,
+       "gross": 3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 10 l je Strauch; Staude 3 l, Solitär 30 l"
+    },
+    {
+     "op": "ware",
+     "item": "garten.gehoelz",
+     "per": 1,
+     "only": {
+      "sp_art": [
+       "strauch"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Pflanze je Stück"
+    },
+    {
+     "op": "pflanzen",
+     "item": "garten.gehoelz",
+     "per": 1,
+     "only": {
+      "sp_art": [
+       "strauch"
+      ],
+      "sp_ware": [
+       "bauseits"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Pflanzen sind laut Formular vorhanden"
+    },
+    {
+     "op": "ware",
+     "item": "garten.stauden",
+     "per": 1,
+     "only": {
+      "sp_art": [
+       "staude"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Pflanze je Stück"
+    },
+    {
+     "op": "pflanzen",
+     "item": "garten.stauden",
+     "per": 1,
+     "only": {
+      "sp_art": [
+       "staude"
+      ],
+      "sp_ware": [
+       "bauseits"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Pflanzen sind laut Formular vorhanden"
+    },
+    {
+     "op": "ware",
+     "item": "garten.solitaer",
+     "per": 1,
+     "only": {
+      "sp_art": [
+       "gross"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Pflanze je Stück"
+    },
+    {
+     "op": "pflanzen",
+     "item": "garten.solitaer",
+     "per": 1,
+     "only": {
+      "sp_art": [
+       "gross"
+      ],
+      "sp_ware": [
+       "bauseits"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Pflanzen sind laut Formular vorhanden"
+    },
+    {
+     "op": "mulch",
+     "item": "garten.rindenmulch",
+     "per": 25,
+     "factor": {
+      "sp_art": {
+       "staude": 0.4,
+       "gross": 2
+      }
+     },
+     "basis": "rechnung",
+     "why": "ca. 0,5 m² Pflanzscheibe x 5 cm = 25 l je Strauch"
+    }
+   ]
+  },
+  "garten.randsteine": {
+   "lines": [
+    {
+     "op": "setzen",
+     "item": "garten.tiefbord",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "rs_art": [
+       "beton"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Stein je lfm, 5 % für Schnitte"
+    },
+    {
+     "op": "setzen",
+     "item": "garten.granitleiste",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "rs_art": [
+       "granit"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm, 5 % für Schnitte"
+    },
+    {
+     "op": "setzen",
+     "item": "garten.metallkante",
+     "per": 0.87,
+     "only": {
+      "rs_art": [
+       "metall"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Element 118 cm, ca. 115 cm Decklänge"
+    },
+    {
+     "op": "setzen",
+     "item": "garten.randbeton",
+     "per": 0.04,
+     "only": {
+      "rs_art": [
+       "beton",
+       "granit"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 40 l Beton je lfm für Fundament und Rückenstütze"
+    }
+   ],
+   "no_item": {
+    "entfernen": "Entsorgungskosten, kein Material"
+   }
+  },
+  "garten.pflaster_reparatur": {
+   "lines": [
+    {
+     "op": "bettung",
+     "item": "garten.splitt",
+     "per": 0.05,
+     "basis": "rechnung",
+     "why": "ca. 3 cm Splitt zum Ausgleichen x 1,6 t/m³"
+    },
+    {
+     "op": "verlegen",
+     "item": "garten.fugensand",
+     "per": 5,
+     "only": {
+      "pp_fuge": [
+       "False"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 5 kg/m² zum Einsanden"
+    },
+    {
+     "op": "steine",
+     "item": "garten.ersatzstein",
+     "per": 1,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Ersatz für die schadhafte Fläche, 5 % Verschnitt"
+    },
+    {
+     "op": "unterbau",
+     "item": "garten.schotter",
+     "per": 0.48,
+     "basis": "rechnung",
+     "why": "25 cm Tragschicht x 1,9 t/m³"
+    },
+    {
+     "op": "fuge",
+     "item": "garten.pflasterfuge",
+     "per": 3.6,
+     "basis": "datenblatt",
+     "src": "https://assets.team.de/f/252999/x/25bd99bb9e/37012-datenblatt-teamtec-pflastermortel-bc-verwaltung-baucenter.pdf",
+     "why": "Pflaster 10x20 cm, 5 mm Fuge: 1,2 kg/m² je 10 mm Fugentiefe, 3 cm tief"
+    }
+   ]
+  },
+  "garten.zaun_reparatur": {
+   "lines": [
+    {
+     "op": "pfosten",
+     "item": "garten.pfosten_holz",
+     "per": 1,
+     "only": {
+      "zr_typ": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Pfosten je Stück"
+    },
+    {
+     "op": "pfosten",
+     "item": "garten.pfostentraeger",
+     "per": 1,
+     "only": {
+      "zr_typ": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Pfostenträger je Holzpfosten"
+    },
+    {
+     "op": "pfosten",
+     "item": "garten.pfosten_dsm",
+     "per": 1,
+     "only": {
+      "zr_typ": [
+       "metall"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Pfosten je Stück"
+    },
+    {
+     "op": "pfosten",
+     "item": "garten.pfosten_rund",
+     "per": 1,
+     "only": {
+      "zr_typ": [
+       "maschendraht"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Pfosten je Stück"
+    },
+    {
+     "op": "pfosten",
+     "item": "garten.trockenbeton",
+     "per": 80,
+     "basis": "schaetzung",
+     "why": "Fundament ca. 25x25x60 cm = 2 Sack je Pfosten"
+    },
+    {
+     "op": "felder",
+     "item": "garten.zaunfeld_bestand",
+     "per": 0.56,
+     "only": {
+      "zr_typ": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Feldbreite 1,8 m = 0,56 Felder je lfm"
+    },
+    {
+     "op": "felder",
+     "item": "garten.dsm_bestand",
+     "per": 0.4,
+     "only": {
+      "zr_typ": [
+       "metall"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Matte 2,51 m breit = 0,4 Matten je lfm"
+    },
+    {
+     "op": "felder",
+     "item": "garten.maschendraht",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "zr_typ": [
+       "maschendraht"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm, 5 % für Spannen und Enden"
+    },
+    {
+     "op": "felder",
+     "item": "garten.spanndraht",
+     "per": 3,
+     "waste": 0.05,
+     "only": {
+      "zr_typ": [
+       "maschendraht"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "3 Spanndrähte (oben, Mitte, unten)"
+    },
+    {
+     "op": "anstrich",
+     "item": "garten.lasur",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "ca. 1,5 m² Holzfläche je lfm, 2 Anstriche je ca. 100 ml/m²"
+    }
+   ]
+  },
+  "garten.strauch_roden": {
+   "lines": [
+    {
+     "op": "loch",
+     "item": "garten.oberboden",
+     "per": 0.08,
+     "factor": {
+      "sr_groesse": {
+       "klein": 0.5,
+       "gross": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 80 l Erde je Pflanzloch; klein die Hälfte, groß das Doppelte"
+    }
+   ]
+  },
+  "garten.baumkontrolle": {
+   "lines": [
+    {
+     "op": "plan",
+     "item": "garten.plakette",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 Plakette je Baum"
+    }
+   ]
+  },
+  "garten.gelaende_modellieren": {
+   "no_item": {
+    "modellieren": "Maschinenkosten, kein Material"
+   },
+   "lines": [
+    {
+     "op": "humus",
+     "item": "garten.oberboden",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "bestellte Menge laut Formular, 1 m³ je m³"
+    }
+   ]
+  },
+  "garten.natursteinmauer": {
+   "lines": [
+    {
+     "op": "fundament",
+     "item": "garten.schotter",
+     "per": 0.4,
+     "only": {
+      "nm_bauart": [
+       "trocken"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Schotterfundament ca. 50 cm breit, 40 cm tief je lfm bei 1 m Höhe"
+    },
+    {
+     "op": "fundament",
+     "item": "garten.transportbeton",
+     "per": 0.3,
+     "only": {
+      "nm_bauart": [
+       "gemoertelt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Streifenfundament ca. 40 x 80 cm je lfm bei 1 m Höhe"
+    },
+    {
+     "op": "steine",
+     "item": "garten.stein_sand",
+     "per": 0.65,
+     "waste": 0.1,
+     "only": {
+      "nm_stein": [
+       "sandstein"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Mauerdicke 35–40 cm; 1 t reicht für ca. 1,5 m² Ansicht"
+    },
+    {
+     "op": "steine",
+     "item": "garten.stein_granit",
+     "per": 0.7,
+     "waste": 0.1,
+     "only": {
+      "nm_stein": [
+       "granit"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Mauerdicke 35–40 cm; 1 t reicht für ca. 1,4 m² Ansicht"
+    },
+    {
+     "op": "setzen",
+     "item": "garten.stein_kunde",
+     "per": 0.65,
+     "waste": 0.1,
+     "only": {
+      "nm_stein": [
+       "vorhanden"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "schaetzung",
+     "why": "Steine sind laut Formular vorhanden; Bedarf ca. 0,65 t je m² Ansicht"
+    },
+    {
+     "op": "moertel",
+     "item": "garten.trassmauer",
+     "per": 100,
+     "basis": "schaetzung",
+     "why": "Fugenanteil ca. 20 % bei 35 cm Dicke = ca. 0,07 m³ je m²"
+    },
+    {
+     "op": "hinterfuellung",
+     "item": "garten.drainkies",
+     "per": 0.5,
+     "basis": "rechnung",
+     "why": "Kiespackung 30 cm stark hinter der Mauer = 0,3 m³ x 1,6 t/m³"
+    },
+    {
+     "op": "hinterfuellung",
+     "item": "garten.filtervlies",
+     "per": 1.5,
+     "basis": "rechnung",
+     "why": "Vlies zwischen Kies und Erdreich, ca. 1,5 m² je m²"
+    },
+    {
+     "op": "hinterfuellung",
+     "item": "garten.drainrohr",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 lfm Rohr je lfm Mauer bei 1 m Höhe"
+    }
+   ]
+  },
+  "garten.winterfest": {
+   "lines": [
+    {
+     "op": "herbst",
+     "item": "garten.rindenmulch",
+     "per": 140,
+     "factor": {
+      "wf_groesse": {
+       "bis_200": 0.5,
+       "bis_1000": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 2 Sack zum Abdecken empfindlicher Beete; nach Gartengröße"
+    },
+    {
+     "op": "kuebel",
+     "item": "garten.wintervlies",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "ca. 3 m² Vlies je Kübelpflanze (Krone doppelt)"
+    },
+    {
+     "op": "kuebel",
+     "item": "garten.luftpolster",
+     "per": 1.5,
+     "basis": "schaetzung",
+     "why": "ca. 1,5 m² um den Topf"
+    }
+   ]
+  },
+  "garten.grabpflege": {
+   "lines": [
+    {
+     "op": "erde",
+     "item": "garten.graberde",
+     "per": 60,
+     "factor": {
+      "gp_groesse": {
+       "doppel": 1.8,
+       "urne": 0.45
+      }
+     },
+     "basis": "rechnung",
+     "why": "Einzelgrab ca. 2 m² x 3 cm = 60 l"
+    },
+    {
+     "op": "pflanzen",
+     "item": "garten.saisonpflanzen",
+     "per": 20,
+     "factor": {
+      "gp_groesse": {
+       "doppel": 1.8,
+       "urne": 0.45
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Einzelgrab ca. 20 Pflanzen (Bodendecker und Wechselflor)"
+    },
+    {
+     "op": "anlegen",
+     "item": "garten.saisonpflanzen",
+     "per": 20,
+     "only": {
+      "gp_pflanzen": [
+       "bauseits"
+      ]
+     },
+     "factor": {
+      "gp_groesse": {
+       "doppel": 1.8,
+       "urne": 0.45
+      }
+     },
+     "supply": "kunde",
+     "basis": "schaetzung",
+     "why": "Pflanzen stellt der Kunde; Einzelgrab ca. 20 Stück"
+    }
+   ]
+  },
+  "garten.teich_pflege": {
+   "lines": [
+    {
+     "op": "folie_neu",
+     "item": "garten.teichfolie",
+     "per": 2.5,
+     "basis": "rechnung",
+     "why": "Folie = (Länge + 2x Tiefe + 0,6 m) x (Breite + 2x Tiefe + 0,6 m), ca. 2,5-fache Wasserfläche"
+    },
+    {
+     "op": "folie_neu",
+     "item": "garten.teichvlies",
+     "per": 2.5,
+     "basis": "rechnung",
+     "why": "Vlies in Foliengröße"
+    }
+   ]
+  },
+  "garten.stubbenfraesen": {
+   "no_item": {
+    "maschine": "Maschinenkosten, kein Material"
+   },
+   "lines": [
+    {
+     "op": "verfuellen",
+     "item": "garten.oberboden",
+     "per": 0.1,
+     "factor": {
+      "sf_durchmesser": {
+       "bis_30": 0.5,
+       "50_80": 2,
+       "ueber_80": 3.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 100 l Erde bei 30–50 cm Stamm; dünner weniger, dicker mehr"
+    }
+   ]
+  },
+  "garten.maehroboter_installation": {
+   "lines": [
+    {
+     "op": "draht",
+     "item": "garten.begrenzungsdraht",
+     "per": 150,
+     "factor": {
+      "mr_flaeche": {
+       "bis_800": 1.7,
+       "ueber_800": 2.7
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 150 m bis 400 m² (Umfang, Inseln, Suchkabel); größere Flächen entsprechend mehr"
+    },
+    {
+     "op": "draht",
+     "item": "garten.erdnagel",
+     "per": 200,
+     "factor": {
+      "mr_flaeche": {
+       "bis_800": 1.7,
+       "ueber_800": 2.7
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 Haken je 75 cm Draht"
+    },
+    {
+     "op": "draht",
+     "item": "garten.kabelverbinder",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Verbinder für Suchkabel und Reserve"
+    },
+    {
+     "op": "station",
+     "item": "garten.maehroboter",
+     "per": 1,
+     "only": {
+      "mr_geraet": [
+       "liefern"
+      ]
+     },
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Gerät ist laut Hinweis nicht im Preis"
+    }
+   ]
+  },
+  "garten.zisterne": {
+   "no_item": {
+    "maschine": "Maschinenkosten, kein Material"
+   },
+   "lines": [
+    {
+     "op": "tank",
+     "item": "garten.tank_3000",
+     "per": 1,
+     "only": {
+      "zi_volumen": [
+       "3000"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Tank je Stück"
+    },
+    {
+     "op": "tank",
+     "item": "garten.tank_5000",
+     "per": 1,
+     "only": {
+      "zi_volumen": [
+       "5000"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Tank je Stück"
+    },
+    {
+     "op": "tank",
+     "item": "garten.tank_8000",
+     "per": 1,
+     "only": {
+      "zi_volumen": [
+       "8000"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Tank je Stück"
+    },
+    {
+     "op": "einbau",
+     "item": "garten.rundkies",
+     "per": 13,
+     "factor": {
+      "zi_volumen": {
+       "3000": 0.75,
+       "8000": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 8 m³ Kies für Bettung und 30 cm Ummantelung x 1,6 t/m³ (5.000 l)"
+    },
+    {
+     "op": "einbau",
+     "item": "garten.kgrohr",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Zulauf und Überlauf, ca. 10 m"
+    },
+    {
+     "op": "einbau",
+     "item": "garten.kgbogen",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "ca. 4 Bögen für Zulauf und Überlauf"
+    },
+    {
+     "op": "technik",
+     "item": "garten.zisternenfilter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 Filterset je Tank"
+    },
+    {
+     "op": "technik",
+     "item": "garten.tauchpumpe",
+     "per": 1,
+     "only": {
+      "zi_pumpe": [
+       "garten"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Pumpe je Tank"
+    },
+    {
+     "op": "technik",
+     "item": "garten.pe25",
+     "per": 15,
+     "only": {
+      "zi_pumpe": [
+       "garten"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Druckleitung zur Zapfstelle, ca. 15 m"
+    },
+    {
+     "op": "technik",
+     "item": "garten.hauswasserwerk",
+     "per": 1,
+     "only": {
+      "zi_pumpe": [
+       "hauswasserwerk"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Hauswasserwerk je Tank"
+    },
+    {
+     "op": "technik",
+     "item": "garten.pe32",
+     "per": 15,
+     "only": {
+      "zi_pumpe": [
+       "hauswasserwerk"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Saugleitung zum Haus, ca. 15 m"
+    }
+   ]
+  },
+  "garten.stuetzmauer": {
+   "lines": [
+    {
+     "op": "fundament",
+     "item": "garten.transportbeton",
+     "per": 0.32,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Streifenfundament ca. 40 x 80 cm je lfm bei 1 m Mauerhöhe"
+    },
+    {
+     "op": "fundament",
+     "item": "garten.stab10",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "4 Längsstäbe und Anschlussbewehrung alle 25 cm; Statik geht vor"
+    },
+    {
+     "op": "mauer",
+     "item": "garten.schalstein",
+     "per": 8,
+     "waste": 0.03,
+     "only": {
+      "sm_bauart": [
+       "schalstein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Stein 50x25 cm Ansicht = 8 Steine je m²"
+    },
+    {
+     "op": "mauer",
+     "item": "garten.transportbeton",
+     "per": 0.15,
+     "waste": 0.05,
+     "only": {
+      "sm_bauart": [
+       "schalstein"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Füllbeton 24er Schalstein ca. 150 l je m²"
+    },
+    {
+     "op": "mauer",
+     "item": "garten.stab10",
+     "per": 12,
+     "waste": 0.05,
+     "only": {
+      "sm_bauart": [
+       "schalstein"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "2 Stäbe je Lage waagrecht, senkrecht alle 25 cm; Statik geht vor"
+    },
+    {
+     "op": "mauer",
+     "item": "garten.transportbeton",
+     "per": 0.25,
+     "waste": 0.05,
+     "only": {
+      "sm_bauart": [
+       "beton"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Wanddicke 25 cm = 0,25 m³ je m²"
+    },
+    {
+     "op": "mauer",
+     "item": "garten.matte257",
+     "per": 2,
+     "waste": 0.15,
+     "only": {
+      "sm_bauart": [
+       "beton"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "2 Lagen je m², 15 % Überlappung; Statik geht vor"
+    },
+    {
+     "op": "hinterfuellung",
+     "item": "garten.noppenbahn",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m² Mauer, 10 % Überlappung"
+    },
+    {
+     "op": "hinterfuellung",
+     "item": "garten.drainkies",
+     "per": 0.5,
+     "basis": "rechnung",
+     "why": "Kiespackung 30 cm stark hinter der Mauer = 0,3 m³ x 1,6 t/m³"
+    },
+    {
+     "op": "hinterfuellung",
+     "item": "garten.filtervlies",
+     "per": 1.5,
+     "basis": "rechnung",
+     "why": "Vlies zwischen Kies und Erdreich, ca. 1,5 m² je m²"
+    },
+    {
+     "op": "hinterfuellung",
+     "item": "garten.drainrohr",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 lfm Rohr je lfm Mauer bei 1 m Höhe"
+    }
+   ]
+  },
+  "garten.teich": {
+   "lines": [
+    {
+     "op": "folie",
+     "item": "garten.teichfolie",
+     "per": 2.5,
+     "basis": "rechnung",
+     "why": "Folie = (Länge + 2x Tiefe + 0,6 m) x (Breite + 2x Tiefe + 0,6 m), ca. 2,5-fache Wasserfläche"
+    },
+    {
+     "op": "folie",
+     "item": "garten.teichvlies",
+     "per": 2.5,
+     "basis": "rechnung",
+     "why": "Vlies in Foliengröße"
+    },
+    {
+     "op": "rand",
+     "item": "garten.ufermatte",
+     "per": 1,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Uferlänge ca. 4 x Wurzel der Wasserfläche"
+    },
+    {
+     "op": "rand",
+     "item": "garten.flusskiesel",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Uferstreifen 30 cm breit, 15 cm stark, und Kies für Pflanzzonen"
+    },
+    {
+     "op": "pflanzen",
+     "item": "garten.wasserpflanzen",
+     "per": 2.5,
+     "basis": "schaetzung",
+     "why": "ca. 2–3 Pflanzen je m² Wasserfläche"
+    },
+    {
+     "op": "pumpe",
+     "item": "garten.teichpumpe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "1 Pumpe mit Filter je Teich"
+    },
+    {
+     "op": "pumpe",
+     "item": "garten.teichschlauch",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "ca. 10 m vom Teich zum Filter und zurück"
+    }
+   ]
+  },
+  "garten.pflaster_reinigung": {
+   "lines": [
+    {
+     "op": "reinigen",
+     "item": "garten.gruenbelag",
+     "per": 0.015,
+     "only": {
+      "pr_schmutz": [
+       "stark",
+       "extrem"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "1 l Konzentrat reicht für ca. 60–70 m²"
+    },
+    {
+     "op": "versiegeln",
+     "item": "garten.versiegelung",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "ca. 0,25 l/m² in zwei Aufträgen"
+    },
+    {
+     "op": "fugen",
+     "item": "garten.fugensand",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Fugen 2–3 cm tief ausgespült, ca. 4 kg/m²"
+    }
+   ]
+  },
+  "garten.kiesweg": {
+   "lines": [
+    {
+     "op": "unterbau",
+     "item": "garten.unkrautvlies",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m², 10 % Überlappung"
+    },
+    {
+     "op": "unterbau",
+     "item": "garten.schotter",
+     "per": 0.19,
+     "basis": "rechnung",
+     "why": "10 cm Tragschicht x 1,9 t/m³"
+    },
+    {
+     "op": "kies",
+     "item": "garten.wegekies",
+     "per": 0.08,
+     "basis": "rechnung",
+     "why": "5 cm Kiesdecke x 1,6 t/m³"
+    },
+    {
+     "op": "kante",
+     "item": "garten.rasenbord",
+     "per": 1,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 Stein je lfm, 5 % für Schnitte"
+    },
+    {
+     "op": "kante",
+     "item": "garten.randbeton",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "ca. 20 l Beton je lfm als Rückenstütze"
+    }
+   ]
+  },
+  "garten.gartenhaus": {
+   "lines": [
+    {
+     "op": "fundament",
+     "item": "garten.schotter",
+     "per": 1.9,
+     "factor": {
+      "gh_groesse": {
+       "bis_12": 1.8,
+       "bis_20": 3
+      }
+     },
+     "basis": "rechnung",
+     "why": "6,5 m² x 15 cm Tragschicht x 1,9 t/m³"
+    },
+    {
+     "op": "fundament",
+     "item": "garten.transportbeton",
+     "per": 0.8,
+     "factor": {
+      "gh_groesse": {
+       "bis_12": 1.8,
+       "bis_20": 3
+      }
+     },
+     "basis": "rechnung",
+     "why": "Bodenplatte 6,5 m² x 12 cm"
+    },
+    {
+     "op": "fundament",
+     "item": "garten.matte",
+     "per": 6.5,
+     "waste": 0.15,
+     "factor": {
+      "gh_groesse": {
+       "bis_12": 1.8,
+       "bis_20": 3
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 Lage in der Platte, 15 % Überlappung"
+    },
+    {
+     "op": "fundament",
+     "item": "garten.pefolie",
+     "per": 6.5,
+     "waste": 0.1,
+     "factor": {
+      "gh_groesse": {
+       "bis_12": 1.8,
+       "bis_20": 3
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 Lage unter der Platte, 10 % Überlappung"
+    },
+    {
+     "op": "aufbau",
+     "item": "garten.gartenhaus",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Bausatz stellt laut Hinweis der Kunde"
+    },
+    {
+     "op": "aufbau",
+     "item": "garten.holzschraube",
+     "per": 200,
+     "basis": "schaetzung",
+     "why": "1 Packung als Ergänzung zum Bausatz"
+    },
+    {
+     "op": "aufbau",
+     "item": "garten.sperrbahn",
+     "per": 10,
+     "factor": {
+      "gh_groesse": {
+       "bis_12": 1.4,
+       "bis_20": 1.8
+      }
+     },
+     "basis": "schaetzung",
+     "why": "unter die Fundamentbalken, Umfang ca. 10 m"
+    },
+    {
+     "op": "lasur",
+     "item": "garten.holzgrund",
+     "per": 2.5,
+     "factor": {
+      "gh_groesse": {
+       "bis_12": 1.4,
+       "bis_20": 1.7
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 25 m² Wandfläche, 1 Anstrich ca. 100 ml/m²"
+    },
+    {
+     "op": "lasur",
+     "item": "garten.lasur",
+     "per": 5,
+     "factor": {
+      "gh_groesse": {
+       "bis_12": 1.4,
+       "bis_20": 1.7
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 25 m² Wandfläche, 2 Anstriche je ca. 100 ml/m²"
+    }
+   ]
+  },
+  "garten.baum_pflanzen": {
+   "lines": [
+    {
+     "op": "substrat",
+     "item": "garten.pflanzerde",
+     "per": 140,
+     "factor": {
+      "bp_groesse": {
+       "klein": 0.5,
+       "gross": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 2 Sack Pflanzerde je Baum zur Bodenverbesserung"
+    },
+    {
+     "op": "substrat",
+     "item": "garten.baumpfahl",
+     "per": 2,
+     "factor": {
+      "bp_groesse": {
+       "klein": 0.5,
+       "gross": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "2 Pfähle je Baum; klein 1, groß Dreibock"
+    },
+    {
+     "op": "substrat",
+     "item": "garten.baumbinder",
+     "per": 4,
+     "factor": {
+      "bp_groesse": {
+       "klein": 0.5,
+       "gross": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 2 m Bindung je Pfahl"
+    },
+    {
+     "op": "pflanzware",
+     "item": "garten.baum_klein",
+     "per": 1,
+     "only": {
+      "bp_groesse": [
+       "klein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Baum je Stück"
+    },
+    {
+     "op": "pflanzgrube",
+     "item": "garten.baum_klein",
+     "per": 1,
+     "only": {
+      "bp_groesse": [
+       "klein"
+      ],
+      "bp_pflanzware": [
+       "bauseits"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Baum ist laut Formular vorhanden"
+    },
+    {
+     "op": "pflanzware",
+     "item": "garten.baum_mittel",
+     "per": 1,
+     "only": {
+      "bp_groesse": [
+       "mittel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Baum je Stück"
+    },
+    {
+     "op": "pflanzgrube",
+     "item": "garten.baum_mittel",
+     "per": 1,
+     "only": {
+      "bp_groesse": [
+       "mittel"
+      ],
+      "bp_pflanzware": [
+       "bauseits"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Baum ist laut Formular vorhanden"
+    },
+    {
+     "op": "pflanzware",
+     "item": "garten.baum_gross",
+     "per": 1,
+     "only": {
+      "bp_groesse": [
+       "gross"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 Baum je Stück"
+    },
+    {
+     "op": "pflanzgrube",
+     "item": "garten.baum_gross",
+     "per": 1,
+     "only": {
+      "bp_groesse": [
+       "gross"
+      ],
+      "bp_pflanzware": [
+       "bauseits"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Baum ist laut Formular vorhanden"
+    }
+   ]
+  },
+  "garten.kunstrasen": {
+   "lines": [
+    {
+     "op": "unterbau",
+     "item": "garten.schotter",
+     "per": 0.19,
+     "basis": "rechnung",
+     "why": "10 cm Tragschicht x 1,9 t/m³"
+    },
+    {
+     "op": "unterbau",
+     "item": "garten.splitt",
+     "per": 0.05,
+     "basis": "rechnung",
+     "why": "3 cm Splitt als Feinplanum x 1,6 t/m³"
+    },
+    {
+     "op": "unterbau",
+     "item": "garten.unkrautvlies",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m², 10 % Überlappung"
+    },
+    {
+     "op": "verlegen",
+     "item": "garten.kunstrasen",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m², 10 % Verschnitt durch Bahnbreiten"
+    },
+    {
+     "op": "verlegen",
+     "item": "garten.nahtband",
+     "per": 0.25,
+     "basis": "rechnung",
+     "why": "bei 4 m Bahnen ca. 0,25 lfm Naht je m²"
+    },
+    {
+     "op": "verlegen",
+     "item": "garten.kunstrasenkleber",
+     "per": 0.12,
+     "basis": "schaetzung",
+     "why": "ca. 0,5 kg Kleber je lfm Naht"
+    },
+    {
+     "op": "verlegen",
+     "item": "garten.quarzsand",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Einstreusand ca. 5 kg/m²"
+    },
+    {
+     "op": "verlegen",
+     "item": "garten.rasennagel",
+     "per": 1,
+     "qty_from": "sqrt:8",
+     "basis": "rechnung",
+     "why": "Rand alle 50 cm nageln: Umfang ca. 4 x Wurzel der Fläche"
+    }
+   ]
+  }
+ }
+}

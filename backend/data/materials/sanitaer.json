@@ -1,0 +1,6079 @@
+{
+ "trade": "sanitaer",
+ "items": {
+  "sanitaer.silikon": {
+   "name": "Sanitärsilikon",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 7.93,
+     "shops": 30
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Sanitärsilikon 310 ml"
+  },
+  "sanitaer.acryl": {
+   "name": "Acryl, überstreichbar",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 4.89,
+     "shops": 13
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Acryl Dichtstoff überstreichbar 310 ml"
+  },
+  "sanitaer.krepp": {
+   "name": "Malerkrepp 38 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle",
+     "gross": 3.14,
+     "shops": 13
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Malerkrepp 38 mm 50 m"
+  },
+  "sanitaer.folie": {
+   "name": "Abdeckfolie",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle",
+     "gross": 3.8,
+     "shops": 15
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Abdeckfolie 4x12,5 m"
+  },
+  "sanitaer.vlies": {
+   "name": "Abdeckvlies",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Abdeckvlies 1x50 m"
+  },
+  "sanitaer.schaum": {
+   "name": "Montageschaum 750 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Montageschaum 750 ml"
+  },
+  "sanitaer.tiefengrund": {
+   "name": "Tiefengrund",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister",
+     "gross": 19.97,
+     "shops": 17
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Tiefengrund 10 l"
+  },
+  "sanitaer.sack": {
+   "name": "Bauschuttsack",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Bauschuttsack 60 l"
+  },
+  "sanitaer.eckventil": {
+   "name": "Eckventil 1/2\" x 3/8\", verchromt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 6.9,
+     "shops": 12
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Eckventil 1/2 Zoll 3/8 Zoll verchromt"
+  },
+  "sanitaer.kombieck": {
+   "name": "Kombi-Eckventil 1/2\" x 3/8\" x 3/4\" mit Geräteanschluss",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kombi-Eckventil Geräteanschluss 1/2 3/8 3/4"
+  },
+  "sanitaer.flex": {
+   "name": "Flexschlauch 3/8\", 300 mm, Edelstahlgeflecht",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 5.39,
+     "shops": 13
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Flexschlauch 3/8 Zoll 300 mm Edelstahl"
+  },
+  "sanitaer.siphon_wt": {
+   "name": "Röhrensiphon Waschtisch 1 1/4\" x 32 mm, verchromt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 13.95,
+     "shops": 13
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Röhrensiphon Waschtisch 1 1/4 Zoll 32 mm verchromt"
+  },
+  "sanitaer.siphon_sp": {
+   "name": "Spülensiphon 1 1/2\" x 40 mm mit Geräteanschluss",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 7.75,
+     "shops": 10
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Spülensiphon 1 1/2 Zoll 40 mm Geräteanschluss"
+  },
+  "sanitaer.siphon_wm": {
+   "name": "Waschgeräte-Siphon DN 40/50 (Unterputz oder Aufputz) mit Schlauchtülle",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Waschgeräte-Siphon DN 40/50"
+  },
+  "sanitaer.geraetestueck": {
+   "name": "Geräteanschlussstück für Siphon 1 1/4\"–1 1/2\" mit Schlauchtülle",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Geräteanschluss Siphon Zwischenstück Schlauchtülle"
+  },
+  "sanitaer.geraeteventil": {
+   "name": "Geräteanschlussventil 1/2\" x 3/4\" mit Rückflussverhinderer",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Geräteanschlussventil 1/2 3/4 Rückflussverhinderer"
+  },
+  "sanitaer.kugelhahn": {
+   "name": "Kugelhahn DN 15–20 mit Entleerung, Trinkwasser (DVGW/ÖVGW)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kugelhahn Trinkwasser mit Entleerung DVGW 3/4"
+  },
+  "sanitaer.s_anschluss": {
+   "name": "S-Anschlüsse 1/2\" x 3/4\" mit Rosetten",
+   "unit": "Paar",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Paar"
+    }
+   ],
+   "search": "S-Anschluss 1/2 3/4 Rosette Paar"
+  },
+  "sanitaer.dichtsatz_siphon": {
+   "name": "Dichtungssatz Siphon (Gleit- und Flachdichtungen 32/40 mm)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Siphon Dichtungssatz 32 40 mm"
+  },
+  "sanitaer.tstueck38": {
+   "name": "T-Stück 3/8\" für Eckventil (Abzweig für zweites Gerät)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "T-Stück 3/8 Zoll Eckventil Abzweig"
+  },
+  "sanitaer.panzer12": {
+   "name": "Panzerschlauch 1/2\" x 1/2\", 500 mm, Trinkwasser",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Panzerschlauch 1/2 Zoll 500 mm DVGW"
+  },
+  "sanitaer.stockschraube": {
+   "name": "Stockschraube M10 mit Dübel und Mutter (Speicher-Wandbefestigung)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Set"
+    }
+   ],
+   "search": "Stockschraube M10x120 Dübel Set"
+  },
+  "sanitaer.mv16": {
+   "name": "Mehrschichtverbundrohr 16x2 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 25,
+     "label": "Ring"
+    },
+    {
+     "size": 5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Mehrschichtverbundrohr 16x2"
+  },
+  "sanitaer.mv26": {
+   "name": "Mehrschichtverbundrohr 26x3 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Mehrschichtverbundrohr 26x3 Stange"
+  },
+  "sanitaer.press16": {
+   "name": "Pressfitting 16 mm für Mehrschichtverbundrohr (Winkel, T-Stück, Kupplung)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pressfitting 16 mm Mehrschichtverbundrohr Winkel"
+  },
+  "sanitaer.press26": {
+   "name": "Pressfitting 26 mm für Mehrschichtverbundrohr (T-Stück, Winkel, Kupplung)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pressfitting 26 mm Mehrschichtverbundrohr T-Stück"
+  },
+  "sanitaer.wandscheibe": {
+   "name": "Press-Wandwinkel 16 mm x Rp 1/2\" (Wandscheibe)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Wandscheibe 16 x 1/2 Press Mehrschichtverbundrohr"
+  },
+  "sanitaer.daemm16": {
+   "name": "Rohrisolierung mit Schutzfolie für 16–18 mm Rohr, 9–13 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    },
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Rohrisolierung 18 mm 9 mm Schutzschlauch"
+  },
+  "sanitaer.daemm28": {
+   "name": "Rohrisolierung für 26–28 mm Rohr, Dämmdicke 20–30 mm (100 %)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Rohrisolierung 28 mm 100 % Dämmdicke"
+  },
+  "sanitaer.schelle16": {
+   "name": "Rohrschelle 15–19 mm mit Gummieinlage, Stockschraube und Dübel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rohrschelle 15-19 mm Gummieinlage Stockschraube"
+  },
+  "sanitaer.schelle28": {
+   "name": "Rohrschelle 26–30 mm mit Gummieinlage, Stockschraube und Dübel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rohrschelle 26-30 mm Gummieinlage Stockschraube"
+  },
+  "sanitaer.schelle110": {
+   "name": "Rohrschelle DN 110 mit Schalldämmeinlage, Stockschraube und Dübel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rohrschelle 110 mm Schalldämmeinlage Stockschraube"
+  },
+  "sanitaer.ht40": {
+   "name": "HT-Rohr DN 40",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Rohr 2 m"
+    },
+    {
+     "size": 1,
+     "label": "Rohr 1 m"
+    },
+    {
+     "size": 0.5,
+     "label": "Rohr 0,5 m"
+    }
+   ],
+   "search": "HT-Rohr DN 40"
+  },
+  "sanitaer.ht50": {
+   "name": "HT-Rohr DN 50",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Rohr 2 m"
+    },
+    {
+     "size": 1,
+     "label": "Rohr 1 m"
+    },
+    {
+     "size": 0.5,
+     "label": "Rohr 0,5 m"
+    }
+   ],
+   "search": "HT-Rohr DN 50"
+  },
+  "sanitaer.ht110": {
+   "name": "HT-Rohr DN 110",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Rohr 2 m"
+    },
+    {
+     "size": 1,
+     "label": "Rohr 1 m"
+    },
+    {
+     "size": 0.5,
+     "label": "Rohr 0,5 m"
+    }
+   ],
+   "search": "HT-Rohr DN 110"
+  },
+  "sanitaer.ht110s": {
+   "name": "Schallschutz-Abwasserrohr DN 110, mineralverstärkt",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Rohr 2 m"
+    },
+    {
+     "size": 1,
+     "label": "Rohr 1 m"
+    },
+    {
+     "size": 0.5,
+     "label": "Rohr 0,5 m"
+    }
+   ],
+   "search": "Schallschutzrohr Abwasser DN 110"
+  },
+  "sanitaer.htbogen50": {
+   "name": "HT-Bogen DN 50 (45° oder 87°)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "HT-Bogen DN 50"
+  },
+  "sanitaer.htbogen110": {
+   "name": "HT-Bogen DN 110 (45° oder 87°)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "HT-Bogen DN 110"
+  },
+  "sanitaer.htform": {
+   "name": "HT-Formstück DN 50/110 (Bogen, Abzweig, Reduktion nach Bedarf)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "HT-Abzweig DN 110/50"
+  },
+  "sanitaer.htabzweig": {
+   "name": "HT-Abzweig DN 110/110 oder 110/50, 87°",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "HT-Abzweig DN 110 87 Grad"
+  },
+  "sanitaer.htreinigung": {
+   "name": "HT-Reinigungsrohr DN 110 mit Revisionsöffnung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "HT-Reinigungsrohr DN 110"
+  },
+  "sanitaer.uebergang": {
+   "name": "Übergangsverbinder DN 100 von Guss/Steinzeug/Faserzement auf Kunststoffrohr",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Übergangsverbinder Guss auf HT DN 100"
+  },
+  "sanitaer.kg110": {
+   "name": "KG-Rohr DN 110",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Rohr 2 m"
+    },
+    {
+     "size": 1,
+     "label": "Rohr 1 m"
+    },
+    {
+     "size": 0.5,
+     "label": "Rohr 0,5 m"
+    }
+   ],
+   "search": "KG-Rohr DN 110"
+  },
+  "sanitaer.kgmuffe": {
+   "name": "KG-Überschiebmuffe DN 110",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "KG-Überschiebmuffe DN 110"
+  },
+  "sanitaer.brandmanschette": {
+   "name": "Brandschutzmanschette DN 110 für Kunststoff-Abwasserrohr (R 90, mit Zulassung)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Brandschutzmanschette DN 110 R90"
+  },
+  "sanitaer.brandschale": {
+   "name": "Brandschutz-Rohrabschottung R 90 für Verbundrohr bis 32 mm, mit Zulassung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Brandschutz Rohrschale Deckendurchführung R90 Mehrschichtverbundrohr"
+  },
+  "sanitaer.brandacryl": {
+   "name": "Brandschutz-Dichtmasse (Acryl), Kartusche 310 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Brandschutzacryl 310 ml"
+  },
+  "sanitaer.bestandsrohr": {
+   "name": "Rohr passend zum Bestand (Kupfer, Edelstahl oder Verbundrohr), 15–22 mm",
+   "unit": "lfm",
+   "search": "Kupferrohr 15 mm Stange"
+  },
+  "sanitaer.bestandsfitting": {
+   "name": "Pressfitting oder Klemmverbinder passend zum Bestandsrohr (Kupplung, Übergang)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pressfitting Kupplung Übergang 15 mm"
+  },
+  "sanitaer.dichtschelle": {
+   "name": "Rohr-Dichtschelle 1/2\"–1\" (Provisorium)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dichtschelle Rohrbruch 1/2 Zoll"
+  },
+  "sanitaer.uebergang_hws": {
+   "name": "Übergangsverschraubung Rotguss/Messing 3/4\"–1\", passend zum Bestandsrohr",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Übergangsverschraubung Rotguss 3/4 Zoll Trinkwasser"
+  },
+  "sanitaer.moertel": {
+   "name": "Reparatur- und Ausgleichsmörtel, schnell",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Reparaturmörtel schnell 25 kg"
+  },
+  "sanitaer.wc_wand": {
+   "name": "Wand-WC spülrandlos mit WC-Sitz (Absenkautomatik)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 179.99,
+     "shops": 10
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Wand-WC spülrandlos Set mit WC-Sitz Absenkautomatik"
+  },
+  "sanitaer.wc_stand": {
+   "name": "Stand-WC Tiefspüler mit WC-Sitz, Abgang wie Bestand",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Stand-WC Tiefspüler mit WC-Sitz"
+  },
+  "sanitaer.wc_garnitur": {
+   "name": "WC-Anschlussgarnitur für Wand-WC (Spülrohr- und Ablaufstutzen DN 90, Dichtungen)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Anschlussgarnitur Wand-WC DN 90"
+  },
+  "sanitaer.wc_schall": {
+   "name": "Schallschutzset für Wand-WC",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Schallschutzset Wand-WC"
+  },
+  "sanitaer.wc_stutzen": {
+   "name": "WC-Anschlussstutzen DN 100 mit Lippendichtung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "WC-Anschlussstutzen DN 100"
+  },
+  "sanitaer.wc_boden": {
+   "name": "WC-Bodenbefestigung (Set mit Schrauben, Dübeln, Kappen)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "WC-Befestigungsset Boden"
+  },
+  "sanitaer.vorwand": {
+   "name": "Vorwandelement WC mit Unterputz-Spülkasten, 112 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 158.79,
+     "shops": 14
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Vorwandelement WC Unterputz-Spülkasten 112 cm"
+  },
+  "sanitaer.platte": {
+   "name": "Betätigungsplatte WC, 2-Mengen-Spülung, passend zum Spülkasten",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 39.05,
+     "shops": 10
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Betätigungsplatte WC 2-Mengen-Spülung"
+  },
+  "sanitaer.gkbi": {
+   "name": "Gipskartonplatte imprägniert 12,5 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Platte 2000x1250 mm",
+     "gross": 15.95,
+     "shops": 5
+    }
+   ],
+   "search": "Gipskartonplatte imprägniert GKBI 12,5 mm 2000x1250",
+   "as_of": "2027-01"
+  },
+  "sanitaer.ap_kasten": {
+   "name": "Aufputz-Spülkasten mit 2-Mengen-Spülung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Aufputz-Spülkasten 2-Mengen-Spülung"
+  },
+  "sanitaer.spuelrohr": {
+   "name": "Spülrohr für Aufputz-Spülkasten, kürzbar, mit Spülrohrverbinder",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Spülrohr Aufputz-Spülkasten"
+  },
+  "sanitaer.fuellventil": {
+   "name": "Füllventil für Spülkasten 3/8\", universal",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Füllventil Spülkasten 3/8 universal"
+  },
+  "sanitaer.spuelventil": {
+   "name": "Spülventil (Heberglocke) passend zum Spülkasten",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Spülventil Heberglocke Spülkasten"
+  },
+  "sanitaer.glockendichtung": {
+   "name": "Dichtungssatz Spülkasten (Heberglocken- und Spülrohrdichtung), modellpassend",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Heberglockendichtung Spülkasten"
+  },
+  "sanitaer.ap_taste": {
+   "name": "Betätigungstaste mit Gestänge für Aufputz-Spülkasten, passend zum Modell",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Betätigungstaste Aufputz-Spülkasten Ersatz"
+  },
+  "sanitaer.duschwc_aufsatz": {
+   "name": "Dusch-WC-Aufsatz (WC-Sitz mit Duschfunktion)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dusch-WC Aufsatz"
+  },
+  "sanitaer.duschwc_anlage": {
+   "name": "Dusch-WC-Komplettanlage (Wand-WC mit Duschfunktion)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dusch-WC Komplettanlage wandhängend"
+  },
+  "sanitaer.bidet": {
+   "name": "Bidet Keramik mit Befestigung, Bauart wie Bestand (wandhängend oder stehend)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Bidet Keramik weiß"
+  },
+  "sanitaer.bidet_arm": {
+   "name": "Bidetarmatur Einhebelmischer mit Ablaufgarnitur",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Bidetarmatur Einhebelmischer"
+  },
+  "sanitaer.waschtisch": {
+   "name": "Waschtisch Keramik 60 cm mit Hahnloch",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 125.99,
+     "shops": 7
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Waschtisch Keramik 60 cm weiß mit Hahnloch"
+  },
+  "sanitaer.wt_befest": {
+   "name": "Waschtischbefestigung (Stockschrauben M10 mit Dübeln, Set)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Waschtischbefestigung Stockschrauben M10"
+  },
+  "sanitaer.wt_moebel": {
+   "name": "Möbelwaschtisch 60 cm mit Unterschrank",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Möbelwaschtisch 60 cm mit Unterschrank"
+  },
+  "sanitaer.wt_aufsatz": {
+   "name": "Aufsatzwaschbecken Keramik mit Ablaufventil",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Aufsatzwaschbecken Keramik"
+  },
+  "sanitaer.wt_hand": {
+   "name": "Handwaschbecken 40–45 cm mit Unterschrank",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Handwaschbecken 45 cm mit Unterschrank Gäste-WC"
+  },
+  "sanitaer.wt_arm": {
+   "name": "Waschtischarmatur Einhebelmischer mit Ablaufgarnitur",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 134.15,
+     "shops": 13
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Waschtischarmatur Einhebelmischer mit Ablaufgarnitur chrom"
+  },
+  "sanitaer.wt_arm_hoch": {
+   "name": "Waschtischarmatur Einhebelmischer, erhöht, für Aufsatzbecken",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Waschtischarmatur hoch Aufsatzwaschbecken"
+  },
+  "sanitaer.kue_arm": {
+   "name": "Küchenarmatur Einhebelmischer, schwenkbarer Auslauf",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Küchenarmatur Einhebelmischer schwenkbar"
+  },
+  "sanitaer.spuele": {
+   "name": "Einbauspüle Edelstahl mit Abtropffläche und Ablaufgarnitur",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Einbauspüle Edelstahl Abtropffläche"
+  },
+  "sanitaer.brause_ap": {
+   "name": "Brausearmatur Aufputz, Einhebelmischer",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Brausearmatur Aufputz Einhebelmischer"
+  },
+  "sanitaer.brause_up": {
+   "name": "Unterputz-Brausearmatur, Fertigmontageset passend zum Grundkörper",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Unterputz Brausearmatur Fertigmontageset"
+  },
+  "sanitaer.brause_th": {
+   "name": "Brausethermostat Aufputz",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Brausethermostat Aufputz"
+  },
+  "sanitaer.brause_set": {
+   "name": "Brausethermostat Aufputz mit Brausestange, Handbrause und Schlauch",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Duschsystem Thermostat Aufputz Brausegarnitur"
+  },
+  "sanitaer.wannen_arm": {
+   "name": "Wannenarmatur Aufputz, Einhebelmischer, mit Brausegarnitur",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Wannenarmatur Aufputz Einhebelmischer Brausegarnitur"
+  },
+  "sanitaer.kartusche": {
+   "name": "Kartusche oder Ventiloberteil passend zur Armatur (nach Muster)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Armatur Kartusche Ersatz 35 mm"
+  },
+  "sanitaer.wanne_stahl": {
+   "name": "Badewanne Stahl-Email 170x75 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Badewanne Stahl-Email 170x75"
+  },
+  "sanitaer.wanne_acryl": {
+   "name": "Badewanne Acryl 170x75 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Badewanne Acryl 170x75"
+  },
+  "sanitaer.wanne_frei": {
+   "name": "Badewanne freistehend mit Ab- und Überlaufgarnitur",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Badewanne freistehend Acryl"
+  },
+  "sanitaer.wannenfuss": {
+   "name": "Wannenfüße für Badewanne (Set)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Wannenfüße Badewanne universal"
+  },
+  "sanitaer.ablauf_bw": {
+   "name": "Ab- und Überlaufgarnitur Badewanne mit Siphon DN 40/50",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ab- und Überlaufgarnitur Badewanne"
+  },
+  "sanitaer.wannenband": {
+   "name": "Wannenrand-Dichtband (Set mit Ecken, ca. 3,8 m)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Wannendichtband Set 3,8 m"
+  },
+  "sanitaer.wannenanker": {
+   "name": "Wannenanker (Set)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Wannenanker Set"
+  },
+  "sanitaer.schuerze": {
+   "name": "Wannenschürze Front 170 cm, Fertigelement passend zur Wanne",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Wannenschürze Front 170"
+  },
+  "sanitaer.porenbeton": {
+   "name": "Porenbeton-Planbauplatte 50 mm",
+   "unit": "m2",
+   "search": "Porenbeton Planbauplatte 50 mm"
+  },
+  "sanitaer.revi": {
+   "name": "Revisionsrahmen befliesbar 15x15 oder 20x20 cm (Magnet)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Revisionsrahmen Fliesen Magnet 20x20"
+  },
+  "sanitaer.fliese_wand": {
+   "name": "Wandfliesen nach Wahl bzw. passend zum Bestand",
+   "unit": "m2",
+   "search": "Wandfliesen"
+  },
+  "sanitaer.fliese_boden": {
+   "name": "Bodenfliesen Feinsteinzeug, rutschhemmend R10",
+   "unit": "m2",
+   "search": "Bodenfliesen Feinsteinzeug R10"
+  },
+  "sanitaer.flexkleber": {
+   "name": "Flexkleber C2TE S1",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack",
+     "gross": 30.18,
+     "shops": 15
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Flexkleber C2TE S1 25 kg"
+  },
+  "sanitaer.fuge": {
+   "name": "Fugenmörtel flexibel CG2 WA",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Beutel"
+    },
+    {
+     "size": 2,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Fugenmörtel flexibel CG2 WA 5 kg"
+  },
+  "sanitaer.abdichtung": {
+   "name": "Flüssigabdichtung für Verbundabdichtung, streichbar",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 7,
+     "label": "Eimer"
+    },
+    {
+     "size": 4,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Flüssigabdichtung Dichtfolie streichbar 7 kg"
+  },
+  "sanitaer.dichtschlaemme": {
+   "name": "Flexible Dichtschlämme 2-K für Verbundabdichtung",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Gebinde"
+    },
+    {
+     "size": 8,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Dichtschlämme flexibel 2K Verbundabdichtung"
+  },
+  "sanitaer.fliese_wahl": {
+   "name": "Wand- und Bodenfliesen nach Wahl des Kunden",
+   "unit": "m2",
+   "search": "Fliesen Feinsteinzeug"
+  },
+  "sanitaer.dichtband": {
+   "name": "Dichtband 120 mm für Verbundabdichtung",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    },
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Dichtband 120 mm Verbundabdichtung"
+  },
+  "sanitaer.dichtmanschette": {
+   "name": "Dichtmanschette Wand für Rohrdurchführung 1/2\"",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dichtmanschette Wand 120x120"
+  },
+  "sanitaer.dichtecke": {
+   "name": "Dichtecke innen für Verbundabdichtung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dichtecke innen Verbundabdichtung"
+  },
+  "sanitaer.kantenprofil": {
+   "name": "Fliesen-Abschlussprofil Edelstahl oder Alu, 2,5 m",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Fliesenschiene Abschlussprofil 2,5 m"
+  },
+  "sanitaer.schnellestrich": {
+   "name": "Schnellestrich-Fertigmörtel, zementgebunden",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Schnellestrich 25 kg Sack"
+  },
+  "sanitaer.estrichbeton": {
+   "name": "Estrichbeton 40 kg",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Sack",
+     "gross": 6.54,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Estrichbeton 40 kg Sack"
+  },
+  "sanitaer.bodenablauf": {
+   "name": "Bodenablauf DN 50 mit Dichtflansch für Verbundabdichtung und Edelstahlrost",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Bodenablauf Dusche DN 50 Dichtflansch befliesbar"
+  },
+  "sanitaer.duschrinne": {
+   "name": "Duschrinne 70–80 cm mit Dichtflansch und Siphon DN 50",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Duschrinne 80 cm Dichtflansch Siphon"
+  },
+  "sanitaer.glas_walkin": {
+   "name": "Walk-in-Duschwand ESG 8 mm mit Stabilisator (Breite nach Aufmaß)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Walk-in Dusche Glaswand 8 mm ESG"
+  },
+  "sanitaer.glas_nische": {
+   "name": "Duschtür für Nische, ESG 6 mm (Breite nach Aufmaß)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Duschtür Nische ESG 6 mm"
+  },
+  "sanitaer.glas_eck": {
+   "name": "Duschkabine Eckeinstieg, ESG 6 mm (Maß nach Aufmaß)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Duschkabine Eckeinstieg ESG 6 mm"
+  },
+  "sanitaer.glas_rund": {
+   "name": "Runddusche Viertelkreis, ESG 6 mm (Maß nach Aufmaß)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Runddusche Viertelkreis ESG 6 mm"
+  },
+  "sanitaer.haltegriff": {
+   "name": "Haltegriff 60 cm, Edelstahl, belastbar bis 150 kg, mit Befestigung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Haltegriff Edelstahl 60 cm barrierefrei"
+  },
+  "sanitaer.klappsitz": {
+   "name": "Duschklappsitz zur Wandmontage, belastbar bis 150 kg",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Duschklappsitz Wandmontage 150 kg"
+  },
+  "sanitaer.duschwanne": {
+   "name": "Duschwanne 90x90 cm, flach (Stahl-Email oder Acryl)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Duschwanne 90x90 flach"
+  },
+  "sanitaer.dw_traeger": {
+   "name": "Wannenträger oder Fußgestell für Duschwanne 90x90 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Wannenträger Duschwanne 90x90"
+  },
+  "sanitaer.dw_ablauf": {
+   "name": "Ablaufgarnitur Duschwanne 90 mm mit Siphon",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ablaufgarnitur Duschwanne 90 mm"
+  },
+  "sanitaer.paneel_ku": {
+   "name": "Wandpaneel für Dusche und Bad, Kunststoff (SPC/PVC), wasserfest",
+   "unit": "m2",
+   "search": "Wandpaneel Bad Kunststoff SPC Duschrückwand"
+  },
+  "sanitaer.paneel_alu": {
+   "name": "Duschrückwand Alu-Verbundplatte 3 mm",
+   "unit": "m2",
+   "search": "Duschrückwand Alu-Verbundplatte 3 mm"
+  },
+  "sanitaer.paneelkleber": {
+   "name": "Montagekleber MS-Polymer 290 ml, für Nassbereich",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Montagekleber MS-Polymer 290 ml"
+  },
+  "sanitaer.paneelprofil": {
+   "name": "Eck- und Abschlussprofil für Wandpaneele, 2,55 m",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.55,
+     "label": "Stange"
+    }
+   ],
+   "search": "Duschrückwand Eckprofil Abschlussprofil Alu"
+  },
+  "sanitaer.heizkoerper_bad": {
+   "name": "Badheizkörper (Handtuchheizkörper) ca. 1200x600 mm mit Anschlussgarnitur",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Badheizkörper 1200x600 Mittelanschluss"
+  },
+  "sanitaer.therme": {
+   "name": "Gas-Brennwerttherme (Kombigerät) mit Montage- und Anschlusszubehör",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gas-Brennwerttherme Kombi 20 kW"
+  },
+  "sanitaer.neutra": {
+   "name": "Kondensat-Neutralisationsbox mit Granulat, für Gas-Brennwert bis 25 kW",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Neutralisationsbox Gas Brennwert"
+  },
+  "sanitaer.trichter": {
+   "name": "Ablauftrichter mit Geruchsverschluss DN 40",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Trichtersiphon DN 40"
+  },
+  "sanitaer.abgas": {
+   "name": "Abgassystem Kunststoff (PP) DN 80 für Schachteinbau, Bausatz bis ca. 10 m",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Abgassystem PP DN 80 Schacht Bausatz"
+  },
+  "sanitaer.wartset": {
+   "name": "Wartungsset Gastherme, gerätespezifisch (Dichtungen, Elektroden)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Wartungsset Gastherme"
+  },
+  "sanitaer.sp30": {
+   "name": "Elektro-Kleinspeicher bis 30 l",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Elektro-Kleinspeicher 30 l druckfest"
+  },
+  "sanitaer.sp100": {
+   "name": "Elektro-Warmwasserspeicher 80–120 l",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Elektro-Warmwasserspeicher 100 l"
+  },
+  "sanitaer.sp200": {
+   "name": "Elektro-Warmwasserspeicher 150–200 l",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Elektro-Warmwasserspeicher 150 l"
+  },
+  "sanitaer.sp300": {
+   "name": "Elektro-Warmwasserspeicher 250–300 l, Standgerät",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Elektro-Standspeicher 300 l"
+  },
+  "sanitaer.sp_ind": {
+   "name": "Warmwasserspeicher indirekt beheizt (mit Wärmetauscher), Größe wie gewählt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Warmwasserspeicher indirekt beheizt"
+  },
+  "sanitaer.sig": {
+   "name": "Sicherheitsgruppe für geschlossene Warmwasserspeicher DN 15 (über 200 l: DN 20)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Sicherheitsgruppe Warmwasserspeicher DN 15"
+  },
+  "sanitaer.wwwp110": {
+   "name": "Warmwasser-Wärmepumpe 110 l",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Warmwasser-Wärmepumpe 110 l"
+  },
+  "sanitaer.wwwp150": {
+   "name": "Warmwasser-Wärmepumpe 150 l",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Warmwasser-Wärmepumpe 150 l"
+  },
+  "sanitaer.wwwp200": {
+   "name": "Warmwasser-Wärmepumpe 200 l",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Warmwasser-Wärmepumpe 200 l"
+  },
+  "sanitaer.wwwp300": {
+   "name": "Warmwasser-Wärmepumpe 300 l",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Warmwasser-Wärmepumpe 300 l"
+  },
+  "sanitaer.luftkanal": {
+   "name": "Luftkanal-Set DN 160 für Warmwasser-Wärmepumpe (Rohr, Bogen, Wanddurchführung)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Luftkanal DN 160 EPP Warmwasser-Wärmepumpe"
+  },
+  "sanitaer.flanschdichtung": {
+   "name": "Flanschdichtung passend zum Speicher",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Flanschdichtung Warmwasserspeicher"
+  },
+  "sanitaer.entkalker": {
+   "name": "Entkalker für Warmwasserspeicher (Zitronen- oder Amidosulfonsäure)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Entkalker Boiler 1 kg"
+  },
+  "sanitaer.anode": {
+   "name": "Magnesium-Schutzanode (Stab- oder Kettenanode) passend zum Speicher",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Magnesiumanode Warmwasserspeicher"
+  },
+  "sanitaer.gdh_bad": {
+   "name": "Gas-Durchlauferhitzer für Bad (Dusche/Wanne), Kaminanschluss",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gas-Durchlauferhitzer Kamin 14 l/min"
+  },
+  "sanitaer.gdh_klein": {
+   "name": "Gas-Durchlauferhitzer klein (eine Zapfstelle), Kaminanschluss",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gas-Durchlauferhitzer Kamin 11 l/min"
+  },
+  "sanitaer.gashahn": {
+   "name": "Gas-Geräteanschlusshahn 1/2\" mit thermischer Absperreinrichtung (TAE)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gas-Kugelhahn 1/2 TAE Eckform"
+  },
+  "sanitaer.abgasrohr": {
+   "name": "Abgasrohr Aluminium, 1 m, Durchmesser passend zum Gerätestutzen (110/130 mm)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Abgasrohr Alu 110 mm 1 m Gastherme"
+  },
+  "sanitaer.abgasbogen": {
+   "name": "Abgasbogen 87° Aluminium, passend zum Abgasrohr",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Abgasbogen Alu 110 mm 87"
+  },
+  "sanitaer.gasrohr": {
+   "name": "Kupferrohr 15x1 mm für Gas, Stange",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Kupferrohr 15x1 Stange 5 m"
+  },
+  "sanitaer.gaspress": {
+   "name": "Pressfitting Kupfer 15 mm für Gas (gelbe Kennzeichnung)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pressfitting Kupfer Gas 15 mm"
+  },
+  "sanitaer.gasschlauch": {
+   "name": "Gas-Sicherheitsschlauch 1/2\", ca. 1000 mm, Edelstahl, für Gasherd",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gasschlauch Edelstahl 1/2 Zoll 1000 mm Gasherd"
+  },
+  "sanitaer.dh_klein": {
+   "name": "Klein-Durchlauferhitzer 3,5–6,5 kW (Handwaschbecken)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Klein-Durchlauferhitzer 5,7 kW"
+  },
+  "sanitaer.dh_kompakt": {
+   "name": "Kompakt-Durchlauferhitzer 11–13,5 kW, elektronisch",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kompakt-Durchlauferhitzer 11/13,5 kW"
+  },
+  "sanitaer.dh_komfort": {
+   "name": "Durchlauferhitzer elektronisch 18/21/24 kW",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Durchlauferhitzer elektronisch 18/21/24 kW"
+  },
+  "sanitaer.nym56": {
+   "name": "NYM-J 5x6 mm²",
+   "unit": "lfm",
+   "search": "NYM-J 5x6 mm²",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring",
+     "gross": 272.25,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01"
+  },
+  "sanitaer.ls3": {
+   "name": "Leitungsschutzschalter 3-polig, B 32 A (nach Geräteleistung)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Leitungsschutzschalter 3-polig B32"
+  },
+  "sanitaer.nym315": {
+   "name": "NYM-J 3x1,5 mm²",
+   "unit": "lfm",
+   "search": "NYM-J 3x1,5 mm²",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Ring",
+     "gross": 108.95,
+     "shops": 7
+    },
+    {
+     "size": 50,
+     "label": "Ring"
+    },
+    {
+     "size": 10,
+     "label": "Ring"
+    }
+   ],
+   "as_of": "2027-01"
+  },
+  "sanitaer.steckdose": {
+   "name": "Schutzkontakt-Steckdose Unterputz mit Rahmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schuko-Steckdose Unterputz mit Rahmen"
+  },
+  "sanitaer.schalter": {
+   "name": "Lichtschalter Unterputz mit Rahmen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Lichtschalter Unterputz mit Rahmen"
+  },
+  "sanitaer.farbe": {
+   "name": "Dispersionsfarbe innen, weiß",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 12.5,
+     "label": "Eimer",
+     "gross": 54.29,
+     "shops": 16
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 2.5,
+     "label": "Eimer"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Dispersionsfarbe innen weiß 12,5 l"
+  },
+  "sanitaer.dm": {
+   "name": "Druckminderer 3/4\" mit Manometer und Verschraubungen (DVGW/ÖVGW)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Druckminderer 3/4 Zoll Manometer Verschraubung"
+  },
+  "sanitaer.hws": {
+   "name": "Hauswasserstation 3/4\"–1\" (Rückspülfilter mit Druckminderer)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Hauswasserstation Rückspülfilter Druckminderer"
+  },
+  "sanitaer.hwfilter": {
+   "name": "Hauswasserfilter rückspülbar 3/4\"–1\" mit Anschlussflansch",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rückspülfilter Hauswasser 1 Zoll"
+  },
+  "sanitaer.patrone": {
+   "name": "Filterpatrone (Filtereinsatz 90–100 µm) passend zum Filter",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Filtereinsatz Hauswasserfilter 100 µm"
+  },
+  "sanitaer.filtertasse": {
+   "name": "Filtertasse (Klarsichtzylinder) mit O-Ring, passend zum Filter",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Filtertasse Hauswasserfilter Ersatz"
+  },
+  "sanitaer.aussenhahn": {
+   "name": "Frostsichere Außenarmatur 1/2\", Länge kürzbar für Wandstärken bis 500 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "frostsichere Außenarmatur 1/2 Zoll"
+  },
+  "sanitaer.mspolymer": {
+   "name": "Dichtstoff MS-Polymer für außen, 290 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "MS-Polymer Dichtstoff außen 290 ml"
+  },
+  "sanitaer.zaehler": {
+   "name": "Wasserzähler geeicht (MID), Bauart und Baulänge wie Bestand",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Wasserzähler geeicht Q3 4 Baulänge"
+  },
+  "sanitaer.zaehler_garten": {
+   "name": "Gartenwasserzähler (Zapfhahnzähler oder Einbauzähler 3/4\"), geeicht",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gartenwasserzähler geeicht"
+  },
+  "sanitaer.zaehler_verschr": {
+   "name": "Wasserzähler-Verschraubung mit Dichtungen",
+   "unit": "Paar",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Paar"
+    }
+   ],
+   "search": "Wasserzählerverschraubung 3/4 Paar"
+  },
+  "sanitaer.hebe_f": {
+   "name": "Fäkalienhebeanlage (Einzelanlage nach EN 12050-1) mit Steuerung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fäkalienhebeanlage EN 12050-1"
+  },
+  "sanitaer.hebe_s": {
+   "name": "Schmutzwasser-Hebeanlage für fäkalienfreies Abwasser (EN 12050-2)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Schmutzwasserhebeanlage EN 12050-2"
+  },
+  "sanitaer.hebe_klein": {
+   "name": "Kleinhebeanlage für Grauwasser (Waschmaschine, Dusche), steckerfertig",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Kleinhebeanlage Grauwasser Waschmaschine"
+  },
+  "sanitaer.druckrohr": {
+   "name": "Druckrohr PVC-U oder PE, Nennweite passend zur Hebeanlage",
+   "unit": "lfm",
+   "search": "PVC-U Druckrohr DN 40"
+  },
+  "sanitaer.druckform": {
+   "name": "Druckrohr-Formstück (Bogen, Klebemuffe) passend zur Druckleitung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "PVC-U Druckrohr Bogen 90"
+  },
+  "sanitaer.pumpenschacht": {
+   "name": "Pumpenschacht Kunststoff mit Abdeckung, für Erdeinbau",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Pumpenschacht Kunststoff Erdeinbau"
+  },
+  "sanitaer.rueckstau": {
+   "name": "Rückstauverschluss DN 100 Typ 2 mit Notverschluss, für fäkalienfreies Abwasser",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rückstauverschluss DN 100 Typ 2"
+  },
+  "sanitaer.rueckstau_el": {
+   "name": "Rückstauautomat DN 100 Typ 3 F mit Steuerung, für fäkalienhaltiges Abwasser",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rückstauautomat Typ 3 F DN 100"
+  },
+  "sanitaer.enthaertung": {
+   "name": "Enthärtungsanlage (Ionenaustauscher, DVGW/ÖVGW) für Einfamilienhaus",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Enthärtungsanlage Einfamilienhaus DVGW"
+  },
+  "sanitaer.anschlussset1": {
+   "name": "Anschlussschlauch-Set 1\" für Wasserbehandlung (2 Wellschläuche)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Anschlussschlauch Set 1 Zoll Enthärtungsanlage"
+  },
+  "sanitaer.salz": {
+   "name": "Regeneriersalz (Salztabletten) 25 kg",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Regeneriersalz Tabletten 25 kg"
+  },
+  "sanitaer.desinf": {
+   "name": "Desinfektionsmittel für Enthärtungsanlagen (Harzdesinfektion), Portion",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Desinfektion Enthärtungsanlage Harzreiniger"
+  },
+  "sanitaer.zulauf": {
+   "name": "Zulaufschlauch-Verlängerung 3/4\", 2,5 m",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Zulaufschlauch Verlängerung 3/4 2,5 m"
+  },
+  "sanitaer.ablaufschl": {
+   "name": "Ablaufschlauch-Verlängerung 2,5 m mit Verbinder",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Ablaufschlauch Verlängerung Waschmaschine 2,5 m"
+  },
+  "sanitaer.htmuffe110": {
+   "name": "HT-Überschiebmuffe DN 110",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "HT Überschiebmuffe DN 110"
+  },
+  "sanitaer.druckrohr32": {
+   "name": "PVC-U-Druckrohr 32 mm mit Klebemuffe (Druckleitung Kleinhebeanlage)",
+   "unit": "lfm",
+   "search": "PVC-U Druckrohr 32 mm Klebemuffe"
+  },
+  "sanitaer.nym525": {
+   "name": "NYM-J 5x2,5 mm²",
+   "unit": "lfm",
+   "search": "NYM-J 5x2,5 mm²",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Ring",
+     "gross": 130.52,
+     "shops": 12
+    }
+   ],
+   "as_of": "2027-01"
+  },
+  "sanitaer.ls3_20": {
+   "name": "Leitungsschutzschalter 3-polig, B 20 A (nach Geräteleistung)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Leitungsschutzschalter 3-polig B20"
+  }
+ },
+ "jobs": {
+  "sanitaer.wc_tauschen": {
+   "lines": [
+    {
+     "op": "keramik",
+     "item": "sanitaer.wc_wand",
+     "per": 1,
+     "only": {
+      "montageart": [
+       "wandhaengend_bestand",
+       "umbau_wandhaengend"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Wand-WC mit Sitz je WC"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.wc_wand",
+     "per": 1,
+     "only": {
+      "montageart": [
+       "wandhaengend_bestand",
+       "umbau_wandhaengend"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Wand-WC mit Sitz je WC; vom Kunden beigestellt"
+    },
+    {
+     "op": "keramik",
+     "item": "sanitaer.wc_stand",
+     "per": 1,
+     "only": {
+      "montageart": [
+       "stand"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Stand-WC mit Sitz je WC; Abgang (waagerecht/senkrecht) vor Bestellung prüfen"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.wc_stand",
+     "per": 1,
+     "only": {
+      "montageart": [
+       "stand"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Stand-WC mit Sitz je WC; Abgang (waagerecht/senkrecht) vor Bestellung prüfen; vom Kunden beigestellt"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.wc_garnitur",
+     "per": 1,
+     "only": {
+      "montageart": [
+       "wandhaengend_bestand"
+      ],
+      "spuelkasten": [
+       "unterputz_bleibt",
+       "aufputz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Spülrohr- und Ablaufstutzen beim Tausch erneuern; einem neuen Vorwandelement liegt die Garnitur bei"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.wc_schall",
+     "per": 1,
+     "only": {
+      "montageart": [
+       "wandhaengend_bestand",
+       "umbau_wandhaengend"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Schallschutzmatte zwischen Keramik und Wand, je WC eine"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.wc_stutzen",
+     "per": 1,
+     "only": {
+      "montageart": [
+       "stand"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Neuer Anschlussstutzen zum Abflussrohr je Stand-WC"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.wc_boden",
+     "per": 1,
+     "only": {
+      "montageart": [
+       "stand"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Befestigungsset je Stand-WC"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.silikon",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "Anschlussfuge Keramik zu Wand bzw. Boden, rund 1,5 m breite Fuge"
+    },
+    {
+     "op": "vorwandelement",
+     "item": "sanitaer.vorwand",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Element je WC"
+    },
+    {
+     "op": "betaetigungsplatte",
+     "item": "sanitaer.platte",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Platte je Spülkasten"
+    },
+    {
+     "op": "anschluss_umbau",
+     "item": "sanitaer.ht110",
+     "per": 1.5,
+     "basis": "schaetzung",
+     "why": "Abfluss vom Boden in die Wand umlegen, etwa 1,5 m"
+    },
+    {
+     "op": "anschluss_umbau",
+     "item": "sanitaer.htbogen110",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Zwei Bögen für die Umlenkung in die Vorwand"
+    },
+    {
+     "op": "anschluss_umbau",
+     "item": "sanitaer.mv16",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Kaltwasser zum Spülkasten umlegen, etwa 3 m"
+    },
+    {
+     "op": "anschluss_umbau",
+     "item": "sanitaer.press16",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Zwei Winkel und ein Übergang auf den Spülkastenanschluss"
+    },
+    {
+     "op": "vorwand_montage",
+     "item": "sanitaer.gkbi",
+     "per": 2.5,
+     "waste": 0.1,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Vorwand 1,0 x 1,2 m doppelt beplankt; Trockenbau ist laut Hinweis nicht im Preis"
+    }
+   ]
+  },
+  "sanitaer.aufputz_spuelkasten": {
+   "lines": [
+    {
+     "op": "kasten",
+     "item": "sanitaer.ap_kasten",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Spülkasten je Stück"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.ap_kasten",
+     "per": 1,
+     "only": {
+      "as_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Spülkasten je Stück; vom Kunden beigestellt"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.flex",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Neuer Anschlussschlauch vom Eckventil zum Füllventil"
+    },
+    {
+     "op": "rohr",
+     "item": "sanitaer.spuelrohr",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Neues Spülrohr, wenn der Kasten tief gesetzt wird"
+    },
+    {
+     "op": "rohr",
+     "item": "sanitaer.acryl",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Alte Bohrlöcher des hoch hängenden Kastens verschließen"
+    },
+    {
+     "op": "ventil",
+     "item": "sanitaer.eckventil",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Eckventil je Spülkasten"
+    }
+   ]
+  },
+  "sanitaer.spuelkasten": {
+   "lines": [
+    {
+     "op": "material",
+     "item": "sanitaer.fuellventil",
+     "per": 1,
+     "only": {
+      "defekt": [
+       "fuellventil"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Füllventil je Spülkasten"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.spuelventil",
+     "per": 1,
+     "only": {
+      "defekt": [
+       "spuelventil"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Spülventil je Spülkasten; Typ nach Hersteller und Baujahr"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.glockendichtung",
+     "per": 1,
+     "only": {
+      "defekt": [
+       "undicht"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Läuft Wasser nach, wird meist die Heberglockendichtung getauscht"
+    },
+    {
+     "op": "platte",
+     "item": "sanitaer.platte",
+     "per": 1,
+     "only": {
+      "typ": [
+       "up"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Platte je Unterputz-Spülkasten"
+    },
+    {
+     "op": "platte",
+     "item": "sanitaer.ap_taste",
+     "per": 1,
+     "only": {
+      "typ": [
+       "ap"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Taste mit Gestänge je Aufputz-Spülkasten"
+    }
+   ]
+  },
+  "sanitaer.dusch_wc": {
+   "lines": [
+    {
+     "op": "aufsatz",
+     "item": "sanitaer.duschwc_aufsatz",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Aufsatz je WC"
+    },
+    {
+     "op": "aufsatz_montage",
+     "item": "sanitaer.duschwc_aufsatz",
+     "per": 1,
+     "only": {
+      "dc_art": [
+       "aufsatz_kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Aufsatz je WC; vom Kunden beigestellt"
+    },
+    {
+     "op": "anlage",
+     "item": "sanitaer.duschwc_anlage",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Komplettanlage je WC"
+    },
+    {
+     "op": "anlage_montage",
+     "item": "sanitaer.duschwc_anlage",
+     "per": 1,
+     "only": {
+      "dc_art": [
+       "komplett_kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Komplettanlage je WC; vom Kunden beigestellt"
+    },
+    {
+     "op": "anlage_montage",
+     "item": "sanitaer.wc_garnitur",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Spülrohr- und Ablaufstutzen werden beim Tausch erneuert"
+    },
+    {
+     "op": "anlage_montage",
+     "item": "sanitaer.wc_schall",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Schallschutzmatte zwischen Keramik und Wand"
+    },
+    {
+     "op": "anlage_montage",
+     "item": "sanitaer.silikon",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "Anschlussfuge Keramik zur Wand, rund 1,5 m"
+    },
+    {
+     "op": "ventil",
+     "item": "sanitaer.eckventil",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Eckventil für den Wasseranschluss des Dusch-WC"
+    },
+    {
+     "op": "ventil",
+     "item": "sanitaer.tstueck38",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Abzweig vom Spülkastenzulauf"
+    },
+    {
+     "op": "ventil",
+     "item": "sanitaer.flex",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Verbindung vom Abzweig zum Dusch-WC"
+    }
+   ]
+  },
+  "sanitaer.bidet": {
+   "lines": [
+    {
+     "op": "keramik",
+     "item": "sanitaer.bidet",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Bidet je Stück"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.bidet",
+     "per": 1,
+     "only": {
+      "bi_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Bidet je Stück; vom Kunden beigestellt"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.bidet_arm",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Armatur je Bidet"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.bidet_arm",
+     "per": 1,
+     "only": {
+      "bi_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Armatur je Bidet; vom Kunden beigestellt"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.eckventil",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Kalt und warm"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.siphon_wt",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Siphon je Bidet"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.silikon",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Anschlussfuge zu Wand oder Boden, rund 1,2 m"
+    }
+   ]
+  },
+  "sanitaer.waschtisch": {
+   "lines": [
+    {
+     "op": "waschtisch",
+     "item": "sanitaer.waschtisch",
+     "per": 1,
+     "only": {
+      "typ": [
+       "standard"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Waschtisch je Stück"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.waschtisch",
+     "per": 1,
+     "only": {
+      "typ": [
+       "standard"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Waschtisch je Stück; vom Kunden beigestellt"
+    },
+    {
+     "op": "waschtisch",
+     "item": "sanitaer.wt_befest",
+     "per": 1,
+     "only": {
+      "typ": [
+       "standard"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Befestigungsset je Waschtisch"
+    },
+    {
+     "op": "waschtisch",
+     "item": "sanitaer.wt_moebel",
+     "per": 1,
+     "only": {
+      "typ": [
+       "moebel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Möbelwaschtisch mit Unterschrank je Stück"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.wt_moebel",
+     "per": 1,
+     "only": {
+      "typ": [
+       "moebel"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Möbelwaschtisch mit Unterschrank je Stück; vom Kunden beigestellt"
+    },
+    {
+     "op": "waschtisch",
+     "item": "sanitaer.wt_aufsatz",
+     "per": 1,
+     "only": {
+      "typ": [
+       "aufsatz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Aufsatzbecken je Stück; Trägerplatte bzw. Konsole vorhanden"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.wt_aufsatz",
+     "per": 1,
+     "only": {
+      "typ": [
+       "aufsatz"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Aufsatzbecken je Stück; Trägerplatte bzw. Konsole vorhanden; vom Kunden beigestellt"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.wt_arm",
+     "per": 1,
+     "only": {
+      "typ": [
+       "standard",
+       "moebel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Armatur je Waschtisch"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.wt_arm",
+     "per": 1,
+     "only": {
+      "typ": [
+       "standard",
+       "moebel"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Armatur je Waschtisch; vom Kunden beigestellt"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.wt_arm_hoch",
+     "per": 1,
+     "only": {
+      "typ": [
+       "aufsatz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine erhöhte Armatur je Aufsatzbecken"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.wt_arm_hoch",
+     "per": 1,
+     "only": {
+      "typ": [
+       "aufsatz"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine erhöhte Armatur je Aufsatzbecken; vom Kunden beigestellt"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.eckventil",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Kalt und warm"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.siphon_wt",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Siphon je Waschtisch"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.silikon",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Fuge Waschtisch zur Wand, rund 1 m"
+    },
+    {
+     "op": "anschluss_versetzen",
+     "item": "sanitaer.mv16",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Kalt- und Warmwasser, zusammen etwa 4 m"
+    },
+    {
+     "op": "anschluss_versetzen",
+     "item": "sanitaer.press16",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Winkel und T-Stücke für zwei Leitungen"
+    },
+    {
+     "op": "anschluss_versetzen",
+     "item": "sanitaer.wandscheibe",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Je ein Wandwinkel für kalt und warm"
+    },
+    {
+     "op": "anschluss_versetzen",
+     "item": "sanitaer.daemm16",
+     "per": 4,
+     "basis": "rechnung",
+     "why": "Unterputzleitungen werden durchgehend ummantelt"
+    },
+    {
+     "op": "anschluss_versetzen",
+     "item": "sanitaer.ht50",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Abfluss DN 50, etwa 2 m"
+    },
+    {
+     "op": "anschluss_versetzen",
+     "item": "sanitaer.htbogen50",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Zwei Bögen bis zum Wandanschluss"
+    },
+    {
+     "op": "anschluss_versetzen",
+     "item": "sanitaer.moertel",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Schlitz rund 2 m verschließen, etwa 5 kg je Meter"
+    },
+    {
+     "op": "anschluss_neu",
+     "item": "sanitaer.mv16",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Kalt- und Warmwasser, zusammen etwa 6 m"
+    },
+    {
+     "op": "anschluss_neu",
+     "item": "sanitaer.press16",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Winkel und T-Stücke für zwei Leitungen"
+    },
+    {
+     "op": "anschluss_neu",
+     "item": "sanitaer.wandscheibe",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Je ein Wandwinkel für kalt und warm"
+    },
+    {
+     "op": "anschluss_neu",
+     "item": "sanitaer.daemm16",
+     "per": 6,
+     "basis": "rechnung",
+     "why": "Unterputzleitungen werden durchgehend ummantelt"
+    },
+    {
+     "op": "anschluss_neu",
+     "item": "sanitaer.ht50",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Abfluss DN 50, etwa 3 m"
+    },
+    {
+     "op": "anschluss_neu",
+     "item": "sanitaer.htbogen50",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Zwei Bögen bis zum Wandanschluss"
+    },
+    {
+     "op": "anschluss_neu",
+     "item": "sanitaer.moertel",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Schlitz rund 2 m verschließen, etwa 5 kg je Meter"
+    },
+    {
+     "op": "anschluss_neu",
+     "item": "sanitaer.htform",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Abzweig in die bestehende Abflussleitung"
+    }
+   ]
+  },
+  "sanitaer.armatur": {
+   "lines": [
+    {
+     "op": "armatur",
+     "item": "sanitaer.wt_arm",
+     "per": 1,
+     "only": {
+      "art": [
+       "waschtisch"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Armatur je Stück"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.wt_arm",
+     "per": 1,
+     "only": {
+      "art": [
+       "waschtisch"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Armatur je Stück; vom Kunden beigestellt"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.kue_arm",
+     "per": 1,
+     "only": {
+      "art": [
+       "kueche"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Armatur je Stück"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.kue_arm",
+     "per": 1,
+     "only": {
+      "art": [
+       "kueche"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Armatur je Stück; vom Kunden beigestellt"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.brause_ap",
+     "per": 1,
+     "only": {
+      "art": [
+       "dusche_ap"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Armatur je Stück"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.brause_ap",
+     "per": 1,
+     "only": {
+      "art": [
+       "dusche_ap"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Armatur je Stück; vom Kunden beigestellt"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.brause_up",
+     "per": 1,
+     "only": {
+      "art": [
+       "dusche_up"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Armatur je Stück"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.brause_up",
+     "per": 1,
+     "only": {
+      "art": [
+       "dusche_up"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Armatur je Stück; vom Kunden beigestellt"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.brause_th",
+     "per": 1,
+     "only": {
+      "art": [
+       "thermostat"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Armatur je Stück"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.brause_th",
+     "per": 1,
+     "only": {
+      "art": [
+       "thermostat"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Armatur je Stück; vom Kunden beigestellt"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.flex",
+     "per": 2,
+     "only": {
+      "art": [
+       "waschtisch",
+       "kueche"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Kalt und warm; alte Schläuche werden nicht wiederverwendet"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.s_anschluss",
+     "per": 1,
+     "only": {
+      "art": [
+       "dusche_ap",
+       "thermostat"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Paar S-Anschlüsse mit Rosetten je Aufputzarmatur"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.silikon",
+     "per": 0.2,
+     "only": {
+      "art": [
+       "dusche_ap",
+       "dusche_up",
+       "thermostat"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Rosette bzw. Abdeckplatte zur Wand abdichten"
+    }
+   ]
+  },
+  "sanitaer.armatur_reparatur": {
+   "lines": [
+    {
+     "op": "teile",
+     "item": "sanitaer.kartusche",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Eine Kartusche oder ein Oberteil je Armatur; Zweigriffarmatur braucht zwei Oberteile"
+    }
+   ]
+  },
+  "sanitaer.eckventil": {
+   "lines": [
+    {
+     "op": "ventil",
+     "item": "sanitaer.eckventil",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Eckventil je Stück"
+    },
+    {
+     "op": "ventil",
+     "item": "sanitaer.flex",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein neuer Anschlussschlauch je Eckventil"
+    }
+   ]
+  },
+  "sanitaer.siphon": {
+   "lines": [
+    {
+     "op": "siphon",
+     "item": "sanitaer.siphon_wt",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Siphon je Stück; an der Küchenspüle stattdessen Spülensiphon 1 1/2\""
+    }
+   ]
+  },
+  "sanitaer.kuechenanschluss": {
+   "lines": [
+    {
+     "op": "spuele",
+     "item": "sanitaer.spuele",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Spüle je Stück; Ausschnittmaß prüfen"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.spuele",
+     "per": 1,
+     "only": {
+      "ka_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Spüle je Stück; Ausschnittmaß prüfen; vom Kunden beigestellt"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.kue_arm",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Armatur je Spüle"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.kue_arm",
+     "per": 1,
+     "only": {
+      "ka_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Armatur je Spüle; vom Kunden beigestellt"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.eckventil",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Kalt und warm"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.siphon_sp",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Spülensiphon je Spüle"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.silikon",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Spülenrand zur Arbeitsplatte abdichten, rund 3 m dünne Fuge"
+    }
+   ]
+  },
+  "sanitaer.geraet_anschliessen": {
+   "no_item": {
+    "einbau": "Schrauben und Dichtband liegen dem Gerät bei, Kleinmaterial"
+   },
+   "lines": [
+    {
+     "op": "ventil",
+     "item": "sanitaer.kombieck",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Kombi-Eckventil je Gerät"
+    },
+    {
+     "op": "ventil",
+     "item": "sanitaer.geraetestueck",
+     "per": 1,
+     "only": {
+      "ga_geraet": [
+       "waschmaschine"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Anschlussstück am Waschtischsiphon"
+    },
+    {
+     "op": "ventil",
+     "item": "sanitaer.siphon_sp",
+     "per": 1,
+     "only": {
+      "ga_geraet": [
+       "geschirrspueler",
+       "einbau"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Spülensiphon mit Geräteanschluss ersetzt den alten Siphon"
+    },
+    {
+     "op": "schlauch",
+     "item": "sanitaer.zulauf",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Zulaufverlängerung je Gerät"
+    },
+    {
+     "op": "schlauch",
+     "item": "sanitaer.ablaufschl",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Ablaufverlängerung je Gerät"
+    }
+   ]
+  },
+  "sanitaer.waschmaschinenanschluss": {
+   "lines": [
+    {
+     "op": "leitung",
+     "item": "sanitaer.mv16",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Ein Meter Kaltwasserleitung je Meter Entfernung"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.press16",
+     "per": 0.7,
+     "basis": "schaetzung",
+     "why": "T-Stück am Abzweig und Winkel, etwa zwei Fittings je 3 m"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.daemm16",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Leitung durchgehend ummanteln"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.ht50",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "abfluss": [
+       "anschluss_neu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Meter Abfluss DN 50 je Meter Entfernung"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.htform",
+     "per": 0.7,
+     "only": {
+      "abfluss": [
+       "anschluss_neu"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Abzweig und Bögen, etwa zwei Formstücke je 3 m"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.druckrohr32",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "abfluss": [
+       "hebeanlage"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Druckleitung der Kleinhebeanlage: geklebtes Druckrohr, HT-Steckmuffen halten den Pumpendruck nicht"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.moertel",
+     "per": 5,
+     "only": {
+      "montage": [
+       "unterputz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Schlitz verschließen, etwa 5 kg je Meter"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.schelle16",
+     "per": 1.5,
+     "only": {
+      "montage": [
+       "aufputz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Eine Schelle je Meter Wasserleitung, Abfluss alle 2 m"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.geraeteventil",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Geräteanschlussventil je Anschluss"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.wandscheibe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Wandwinkel für das Ventil"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.siphon_wm",
+     "per": 1,
+     "only": {
+      "abfluss": [
+       "vorhanden",
+       "anschluss_neu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Waschgeräte-Siphon je Anschluss"
+    },
+    {
+     "op": "hebeanlage",
+     "item": "sanitaer.hebe_klein",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Kleinhebeanlage, wenn kein Abfluss mit Gefälle erreichbar ist"
+    }
+   ]
+  },
+  "sanitaer.badewanne_tausch": {
+   "lines": [
+    {
+     "op": "wanne",
+     "item": "sanitaer.wanne_stahl",
+     "per": 1,
+     "only": {
+      "wanne_typ": [
+       "stahl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Wanne; Maß 170x75 ist das Standardmaß, vor Bestellung messen"
+    },
+    {
+     "op": "wanne",
+     "item": "sanitaer.wanne_acryl",
+     "per": 1,
+     "only": {
+      "wanne_typ": [
+       "acryl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Wanne; Maß 170x75 ist das Standardmaß, vor Bestellung messen"
+    },
+    {
+     "op": "wanne",
+     "item": "sanitaer.wanne_frei",
+     "per": 1,
+     "only": {
+      "wanne_typ": [
+       "freistehend"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine freistehende Wanne mit eigener Ablaufgarnitur"
+    },
+    {
+     "op": "wanne",
+     "item": "sanitaer.wannenfuss",
+     "per": 1,
+     "only": {
+      "wanne_typ": [
+       "stahl",
+       "acryl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Satz Füße je Einbauwanne"
+    },
+    {
+     "op": "wanne",
+     "item": "sanitaer.ablauf_bw",
+     "per": 1,
+     "only": {
+      "wanne_typ": [
+       "stahl",
+       "acryl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Ab- und Überlaufgarnitur je Einbauwanne"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.wannenband",
+     "per": 1,
+     "only": {
+      "wanne_typ": [
+       "stahl",
+       "acryl"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Ein Set reicht für drei Wandseiten einer 170er Wanne"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.wannenanker",
+     "per": 1,
+     "only": {
+      "wanne_typ": [
+       "stahl",
+       "acryl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Set je Wanne zur Wandbefestigung"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.silikon",
+     "per": 1,
+     "only": {
+      "wanne_typ": [
+       "stahl",
+       "acryl"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Wannenrand rund 3,3 m, breite Fuge; eine Kartusche"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.ht50",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Anschluss an den Bestandsabfluss anpassen"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.htbogen50",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Zwei Bögen zum Siphonanschluss"
+    },
+    {
+     "op": "schuerze",
+     "item": "sanitaer.schuerze",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Frontschürze; bei Ecklage zusätzlich Seitenteil"
+    },
+    {
+     "op": "einmauern",
+     "item": "sanitaer.porenbeton",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Front 1,7 x 0,55 m, rund 1 m²"
+    },
+    {
+     "op": "einmauern",
+     "item": "sanitaer.fliese_wand",
+     "per": 1,
+     "waste": 0.15,
+     "basis": "rechnung",
+     "why": "Front rund 1 m² verfliesen"
+    },
+    {
+     "op": "einmauern",
+     "item": "sanitaer.flexkleber",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Platten setzen und 1 m² verfliesen"
+    },
+    {
+     "op": "einmauern",
+     "item": "sanitaer.fuge",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Je nach Format und Fugenbreite 0,2 bis 0,8 kg je m²"
+    },
+    {
+     "op": "einmauern",
+     "item": "sanitaer.revi",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Revisionsöffnung am Ablauf"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.wannen_arm",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Armatur je Wanne"
+    },
+    {
+     "op": "beiarbeiten",
+     "item": "sanitaer.fliese_wand",
+     "per": 1,
+     "waste": 0.15,
+     "basis": "schaetzung",
+     "why": "Ein bis zwei Reihen am Wannenrand, rund 1 m²; Ersatzfliese muss passen"
+    },
+    {
+     "op": "beiarbeiten",
+     "item": "sanitaer.flexkleber",
+     "per": 2.8,
+     "waste": 0.1,
+     "src": "https://www.linnenbecker.de/product/document/3710699/produktdatenblatt",
+     "basis": "schaetzung",
+     "why": "2,8 kg je m² bei 10 mm Zahnung (8 mm: 2,2 kg), rund 1 m²"
+    },
+    {
+     "op": "beiarbeiten",
+     "item": "sanitaer.fuge",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Je nach Format und Fugenbreite 0,2 bis 0,8 kg je m²"
+    }
+   ]
+  },
+  "sanitaer.duschwanne_tausch": {
+   "lines": [
+    {
+     "op": "wanne",
+     "item": "sanitaer.duschwanne",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Duschwanne; Maß wie Bestand prüfen"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.duschwanne",
+     "per": 1,
+     "only": {
+      "dw_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Duschwanne; Maß wie Bestand prüfen; vom Kunden beigestellt"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.dw_traeger",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Träger oder Fußgestell je Duschwanne"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.dw_ablauf",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Ablaufgarnitur je Duschwanne"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.wannenband",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Set für die Wandseiten"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.silikon",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Wannenrand zur Wand und zum Boden, rund 3,6 m"
+    }
+   ]
+  },
+  "sanitaer.wanne_zu_dusche": {
+   "lines": [
+    {
+     "op": "estrich",
+     "item": "sanitaer.schnellestrich",
+     "per": 150,
+     "basis": "schaetzung",
+     "why": "Rund 1,5 m² Duschfläche, im Mittel 5 cm Gefälleestrich, etwa 2 kg je Liter"
+    },
+    {
+     "op": "ablauf",
+     "item": "sanitaer.bodenablauf",
+     "per": 1,
+     "only": {
+      "ablauf_art": [
+       "punkt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Bodenablauf"
+    },
+    {
+     "op": "ablauf",
+     "item": "sanitaer.duschrinne",
+     "per": 1,
+     "only": {
+      "ablauf_art": [
+       "rinne"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Duschrinne"
+    },
+    {
+     "op": "ablauf",
+     "item": "sanitaer.ht50",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Anschluss an den alten Wannenabfluss, etwa 2 m"
+    },
+    {
+     "op": "ablauf",
+     "item": "sanitaer.htbogen50",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Zwei Bögen zum Anschluss"
+    },
+    {
+     "op": "abdichtung",
+     "item": "sanitaer.abdichtung",
+     "per": 1.2,
+     "qty_from": "fliesenflaeche",
+     "src": "https://www.linnenbecker.de/product/document/3376422/produktdatenblatt",
+     "basis": "datenblatt",
+     "why": "Wände: zwei Aufträge, zusammen 1,2 kg je m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "sanitaer.dichtschlaemme",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Boden der bodengleichen Dusche, rund 1,5 m²: Dichtschlämme statt Flüssigabdichtung, etwa 4 kg je m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "sanitaer.dichtband",
+     "per": 1.1,
+     "qty_from": "fliesenflaeche",
+     "basis": "schaetzung",
+     "why": "Boden-Wand-Anschluss und Wandecken, etwa 9 m bei 8 m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "sanitaer.tiefengrund",
+     "per": 0.15,
+     "qty_from": "fliesenflaeche",
+     "basis": "schaetzung",
+     "why": "Grundierung vor der Abdichtung, etwa 0,15 l je m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "sanitaer.dichtmanschette",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Kalt- und Warmwasseranschluss der Armatur"
+    },
+    {
+     "op": "abdichtung",
+     "item": "sanitaer.dichtecke",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Zwei Innenecken am Boden"
+    },
+    {
+     "op": "fliesen",
+     "item": "sanitaer.flexkleber",
+     "per": 2.8,
+     "waste": 0.1,
+     "src": "https://www.linnenbecker.de/product/document/3710699/produktdatenblatt",
+     "basis": "datenblatt",
+     "why": "2,8 kg je m² bei 10 mm Zahnung (8 mm: 2,2 kg)"
+    },
+    {
+     "op": "fliesen",
+     "item": "sanitaer.fuge",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Je nach Format und Fugenbreite 0,2 bis 0,8 kg je m²"
+    },
+    {
+     "op": "fliesen",
+     "item": "sanitaer.silikon",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Eck- und Anschlussfugen der Dusche, eine Kartusche"
+    },
+    {
+     "op": "fliesen",
+     "item": "sanitaer.fliese_wahl",
+     "per": 1,
+     "waste": 0.1,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Fliesen sind laut Hinweis nicht im Preis; Boden rutschhemmend wählen"
+    },
+    {
+     "op": "dusche",
+     "item": "sanitaer.glas_walkin",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Glasabtrennung für die bodengleiche Dusche"
+    },
+    {
+     "op": "dusche",
+     "item": "sanitaer.brause_set",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Armatur mit Brausegarnitur"
+    },
+    {
+     "op": "haltegriffe",
+     "item": "sanitaer.haltegriff",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Zwei Griffe laut Position"
+    },
+    {
+     "op": "klappsitz",
+     "item": "sanitaer.klappsitz",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Klappsitz laut Position"
+    }
+   ]
+  },
+  "sanitaer.duschkabine": {
+   "lines": [
+    {
+     "op": "kabine",
+     "item": "sanitaer.glas_nische",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "nische"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Abtrennung je Dusche"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.glas_nische",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "nische"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Abtrennung je Dusche; vom Kunden beigestellt"
+    },
+    {
+     "op": "kabine",
+     "item": "sanitaer.glas_eck",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "eckeinstieg"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Abtrennung je Dusche"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.glas_eck",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "eckeinstieg"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Abtrennung je Dusche; vom Kunden beigestellt"
+    },
+    {
+     "op": "kabine",
+     "item": "sanitaer.glas_walkin",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "walk_in"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Abtrennung je Dusche"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.glas_walkin",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "walk_in"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Abtrennung je Dusche; vom Kunden beigestellt"
+    },
+    {
+     "op": "kabine",
+     "item": "sanitaer.glas_rund",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "rund"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Abtrennung je Dusche"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.glas_rund",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "rund"
+      ],
+      "liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Abtrennung je Dusche; vom Kunden beigestellt"
+    },
+    {
+     "op": "silikon",
+     "item": "sanitaer.silikon",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Wandprofile und Anschluss zur Duschwanne, eine Kartusche"
+    }
+   ]
+  },
+  "sanitaer.wandpaneele": {
+   "no_item": {
+    "armatur": "Dichtungen für die Armaturen, Kleinmaterial pauschal"
+   },
+   "lines": [
+    {
+     "op": "paneel",
+     "item": "sanitaer.paneel_ku",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "wp_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein m² je m² Wand, 10 % Verschnitt"
+    },
+    {
+     "op": "paneel",
+     "item": "sanitaer.paneel_alu",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "wp_material": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein m² je m² Wand, 10 % Verschnitt; Platten meist 100x210 oder 150x255 cm"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.paneelkleber",
+     "per": 0.7,
+     "basis": "schaetzung",
+     "why": "Kleberaupen im Abstand von rund 15 cm, etwa zwei Kartuschen je 3 m²"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.paneelprofil",
+     "per": 0.8,
+     "basis": "schaetzung",
+     "why": "Eine Innenecke und zwei Abschlüsse, rund 7 m bei 8 m²"
+    },
+    {
+     "op": "grundierung",
+     "item": "sanitaer.tiefengrund",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Etwa 0,15 l je m² auf Putz"
+    },
+    {
+     "op": "grundierung",
+     "item": "sanitaer.abdichtung",
+     "per": 1.2,
+     "src": "https://www.linnenbecker.de/product/document/3376422/produktdatenblatt",
+     "basis": "datenblatt",
+     "why": "Zwei Aufträge, zusammen 1,2 kg je m²"
+    },
+    {
+     "op": "fugen",
+     "item": "sanitaer.silikon",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Ränder, Ecken und Ausschnitte, rund 12 m Fuge bei 8 m²"
+    }
+   ]
+  },
+  "sanitaer.boiler": {
+   "lines": [
+    {
+     "op": "geraet",
+     "item": "sanitaer.sp30",
+     "per": 1,
+     "only": {
+      "energie": [
+       "elektro"
+      ],
+      "liter": [
+       "bis_30"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Speicher; Wand- oder Standgerät nach Aufstellung wählen"
+    },
+    {
+     "op": "geraet",
+     "item": "sanitaer.sp100",
+     "per": 1,
+     "only": {
+      "energie": [
+       "elektro"
+      ],
+      "liter": [
+       "80_120"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Speicher; Wand- oder Standgerät nach Aufstellung wählen"
+    },
+    {
+     "op": "geraet",
+     "item": "sanitaer.sp200",
+     "per": 1,
+     "only": {
+      "energie": [
+       "elektro"
+      ],
+      "liter": [
+       "150_200"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Speicher; Wand- oder Standgerät nach Aufstellung wählen"
+    },
+    {
+     "op": "geraet",
+     "item": "sanitaer.sp300",
+     "per": 1,
+     "only": {
+      "energie": [
+       "elektro"
+      ],
+      "liter": [
+       "250_300"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Speicher; Wand- oder Standgerät nach Aufstellung wählen"
+    },
+    {
+     "op": "geraet",
+     "item": "sanitaer.sp_ind",
+     "per": 1,
+     "only": {
+      "energie": [
+       "indirekt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Speicher mit Wärmetauscher für den Heizkessel"
+    },
+    {
+     "op": "sicherheitsgruppe",
+     "item": "sanitaer.sig",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Sicherheitsgruppe je Speicher"
+    },
+    {
+     "op": "sicherheitsgruppe",
+     "item": "sanitaer.panzer12",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Kalt- und Warmwasseranschluss"
+    },
+    {
+     "op": "sicherheitsgruppe",
+     "item": "sanitaer.stockschraube",
+     "per": 4,
+     "only": {
+      "montage": [
+       "wand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Wandgerät: zwei bis vier Befestigungspunkte, je nach Konsole"
+    },
+    {
+     "op": "wp_110",
+     "item": "sanitaer.wwwp110",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gerät"
+    },
+    {
+     "op": "wp_150",
+     "item": "sanitaer.wwwp150",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gerät"
+    },
+    {
+     "op": "wp_200",
+     "item": "sanitaer.wwwp200",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gerät"
+    },
+    {
+     "op": "wp_300",
+     "item": "sanitaer.wwwp300",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gerät"
+    },
+    {
+     "op": "wp_montage",
+     "item": "sanitaer.ht40",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Kondensatleitung zum nächsten Abfluss, etwa 2 m"
+    },
+    {
+     "op": "wp_montage",
+     "item": "sanitaer.trichter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Kondensat über freien Auslauf mit Geruchsverschluss"
+    },
+    {
+     "op": "wp_montage",
+     "item": "sanitaer.luftkanal",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Zu- oder Abluft nach außen bzw. in den Nebenraum führen"
+    }
+   ]
+  },
+  "boiler.entkalken": {
+   "lines": [
+    {
+     "op": "dichtung",
+     "item": "sanitaer.flanschdichtung",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Die Flanschdichtung wird nach jedem Öffnen erneuert"
+    },
+    {
+     "op": "dichtung",
+     "item": "sanitaer.entkalker",
+     "per": 1,
+     "factor": {
+      "be_groesse": {
+       "ueber_100": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 1 kg je Speicher bis 100 l"
+    },
+    {
+     "op": "anode",
+     "item": "sanitaer.anode",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Anode je Speicher"
+    },
+    {
+     "op": "sicherheitsgruppe",
+     "item": "sanitaer.sig",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Sicherheitsgruppe je Speicher"
+    }
+   ]
+  },
+  "sanitaer.therme_tausch": {
+   "lines": [
+    {
+     "op": "geraet",
+     "item": "sanitaer.therme",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Heizlast und Warmwasserbedarf"
+    },
+    {
+     "op": "kondensat",
+     "item": "sanitaer.neutra",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Eine Neutralisation, wo der Kanalbetreiber sie verlangt"
+    },
+    {
+     "op": "kondensat",
+     "item": "sanitaer.ht40",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Kondensatleitung zum nächsten Abfluss, etwa 2 m"
+    },
+    {
+     "op": "kondensat",
+     "item": "sanitaer.trichter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Freier Auslauf mit Geruchsverschluss"
+    },
+    {
+     "op": "abgasanlage",
+     "item": "sanitaer.abgas",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Bausatz für den Schacht; Länge nach Kaminhöhe"
+    }
+   ]
+  },
+  "sanitaer.therme_wartung": {
+   "lines": [
+    {
+     "op": "material",
+     "item": "sanitaer.wartset",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Wartungsset je Gerät nach Herstellervorgabe"
+    }
+   ]
+  },
+  "sanitaer.gas_durchlauferhitzer": {
+   "lines": [
+    {
+     "op": "geraet",
+     "item": "sanitaer.gdh_bad",
+     "per": 1,
+     "only": {
+      "gd_geraet": [
+       "bad"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Gasart und Leistung wie Bestand prüfen"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.gdh_bad",
+     "per": 1,
+     "only": {
+      "gd_geraet": [
+       "bad"
+      ],
+      "gd_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Gerät; Gasart und Leistung wie Bestand prüfen; vom Kunden beigestellt"
+    },
+    {
+     "op": "geraet",
+     "item": "sanitaer.gdh_klein",
+     "per": 1,
+     "only": {
+      "gd_geraet": [
+       "klein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Gasart und Leistung wie Bestand prüfen"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.gdh_klein",
+     "per": 1,
+     "only": {
+      "gd_geraet": [
+       "klein"
+      ],
+      "gd_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Gerät; Gasart und Leistung wie Bestand prüfen; vom Kunden beigestellt"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.gashahn",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Der Geräteanschlusshahn wird beim Tausch miterneuert"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.panzer12",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Kalt- und Warmwasseranschluss"
+    },
+    {
+     "op": "abgasrohr",
+     "item": "sanitaer.abgasrohr",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Meter bis zum Kaminanschluss"
+    },
+    {
+     "op": "abgasrohr",
+     "item": "sanitaer.abgasbogen",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Bogen zum Kaminanschluss"
+    }
+   ]
+  },
+  "sanitaer.gasherd": {
+   "lines": [
+    {
+     "op": "leitung",
+     "item": "sanitaer.gasrohr",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Ein Meter Rohr je Meter Leitung"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.gaspress",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Winkel und Abzweig, etwa zwei Fittings je 4 m"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.schelle16",
+     "per": 0.8,
+     "basis": "schaetzung",
+     "why": "Befestigung etwa alle 1,25 m"
+    },
+    {
+     "op": "hahn",
+     "item": "sanitaer.gashahn",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Geräteanschlusshahn je Herd"
+    },
+    {
+     "op": "anschluss",
+     "item": "sanitaer.gasschlauch",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein neuer Sicherheitsschlauch je Herd"
+    }
+   ]
+  },
+  "sanitaer.durchlauferhitzer": {
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf",
+    "montage": "Dichtungen, Dübel und Aderendhülsen, Kleinmaterial pauschal"
+   },
+   "lines": [
+    {
+     "op": "geraet",
+     "item": "sanitaer.dh_klein",
+     "per": 1,
+     "only": {
+      "dh_leistung": [
+       "klein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät je Zapfstelle"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.dh_klein",
+     "per": 1,
+     "only": {
+      "dh_leistung": [
+       "klein"
+      ],
+      "dh_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Gerät je Zapfstelle; vom Kunden beigestellt"
+    },
+    {
+     "op": "geraet",
+     "item": "sanitaer.dh_kompakt",
+     "per": 1,
+     "only": {
+      "dh_leistung": [
+       "kompakt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Absicherung wählen"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.dh_kompakt",
+     "per": 1,
+     "only": {
+      "dh_leistung": [
+       "kompakt"
+      ],
+      "dh_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Absicherung wählen; vom Kunden beigestellt"
+    },
+    {
+     "op": "geraet",
+     "item": "sanitaer.dh_komfort",
+     "per": 1,
+     "only": {
+      "dh_leistung": [
+       "komfort"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Absicherung wählen"
+    },
+    {
+     "op": "montage",
+     "item": "sanitaer.dh_komfort",
+     "per": 1,
+     "only": {
+      "dh_leistung": [
+       "komfort"
+      ],
+      "dh_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Gerät; Leistung nach Absicherung wählen; vom Kunden beigestellt"
+    },
+    {
+     "op": "zuleitung",
+     "item": "sanitaer.nym56",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Zuleitung vom Verteiler, etwa 10 m; 6 mm² deckt 18–24 kW bei üblicher Länge",
+     "only": {
+      "dh_leistung": [
+       "komfort"
+      ]
+     }
+    },
+    {
+     "op": "zuleitung",
+     "item": "sanitaer.ls3",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine dreipolige Absicherung: 32 A bei 18/21 kW, 40 A bei 24 kW",
+     "only": {
+      "dh_leistung": [
+       "komfort"
+      ]
+     }
+    },
+    {
+     "op": "zuleitung",
+     "item": "sanitaer.nym525",
+     "per": 10,
+     "only": {
+      "dh_leistung": [
+       "kompakt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Zuleitung vom Verteiler, etwa 10 m; 2,5 mm² für 11–13,5 kW bei 16–20 A"
+    },
+    {
+     "op": "zuleitung",
+     "item": "sanitaer.ls3_20",
+     "per": 1,
+     "only": {
+      "dh_leistung": [
+       "kompakt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine dreipolige Absicherung: 16 A bei 11 kW, 20 A bei 13,5 kW"
+    }
+   ]
+  },
+  "sanitaer.rohrbruch": {
+   "lines": [
+    {
+     "op": "material",
+     "item": "sanitaer.bestandsrohr",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Meter Rohr für die Schadensstelle"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.bestandsfitting",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Zwei Kupplungen, vor und nach dem neuen Stück"
+    },
+    {
+     "op": "material",
+     "item": "sanitaer.daemm16",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Das neue Stück wird ummantelt"
+    },
+    {
+     "op": "absichern",
+     "item": "sanitaer.dichtschelle",
+     "per": 1,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Provisorium im Notdienst; im Preis ist dafür kein Material kalkuliert"
+    }
+   ]
+  },
+  "sanitaer.steigleitung": {
+   "lines": [
+    {
+     "op": "verlegen",
+     "item": "sanitaer.mv26",
+     "per": 1,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Ein Meter Rohr je Meter Leitung"
+    },
+    {
+     "op": "verlegen",
+     "item": "sanitaer.press26",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "T-Stück je Geschoss und Kupplung je 5-m-Stange, etwa vier Fittings je 10 m"
+    },
+    {
+     "op": "verlegen",
+     "item": "sanitaer.schelle28",
+     "per": 0.67,
+     "basis": "schaetzung",
+     "why": "Befestigung etwa alle 1,5 m"
+    },
+    {
+     "op": "daemmung",
+     "item": "sanitaer.daemm28",
+     "per": 1,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Ein Meter Dämmung je Meter Rohr"
+    },
+    {
+     "op": "verschliessen",
+     "item": "sanitaer.moertel",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Schlitz etwa 6x6 cm, rund 5 kg Trockenmörtel je Meter"
+    },
+    {
+     "op": "abschottung",
+     "item": "sanitaer.brandschale",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Abschottung je Deckendurchführung und Rohr",
+     "qty_from": "each:rohre"
+    },
+    {
+     "op": "abschottung",
+     "item": "sanitaer.brandacryl",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "Ringspalt verschließen, etwa eine viertel Kartusche je Rohr und Durchführung",
+     "qty_from": "each:rohre"
+    }
+   ]
+  },
+  "sanitaer.fallstrang": {
+   "lines": [
+    {
+     "op": "rohr",
+     "item": "sanitaer.ht110",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "fs_schall": [
+       "standard"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Meter Rohr je Meter Leitung"
+    },
+    {
+     "op": "rohr",
+     "item": "sanitaer.ht110s",
+     "per": 1,
+     "waste": 0.05,
+     "only": {
+      "fs_schall": [
+       "schallschutz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Meter Rohr je Meter Leitung"
+    },
+    {
+     "op": "rohr",
+     "item": "sanitaer.schelle110",
+     "per": 0.7,
+     "basis": "schaetzung",
+     "why": "Zwei Schellen je Geschoss, Abstand höchstens 2 m"
+    },
+    {
+     "op": "rohr",
+     "item": "sanitaer.htreinigung",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Eine Reinigungsöffnung am Fuß des Strangs"
+    },
+    {
+     "op": "rohr",
+     "item": "sanitaer.uebergang",
+     "per": 2,
+     "qty_from": "once",
+     "only": {
+      "fs_alt": [
+       "guss",
+       "faserzement",
+       "unbekannt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Übergang auf das Bestandsrohr oben und unten; Material des Altrohrs vor Bestellung prüfen"
+    },
+    {
+     "op": "rohr",
+     "item": "sanitaer.htmuffe110",
+     "per": 2,
+     "qty_from": "once",
+     "only": {
+      "fs_alt": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Anschluss an das bestehende Kunststoffrohr oben und unten"
+    },
+    {
+     "op": "abzweig",
+     "item": "sanitaer.htabzweig",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Abzweig je Anschluss"
+    },
+    {
+     "op": "abzweig",
+     "item": "sanitaer.htform",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Ein Bogen oder eine Reduktion je Anschluss"
+    },
+    {
+     "op": "abschottung",
+     "item": "sanitaer.brandmanschette",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Manschette je Deckendurchführung"
+    },
+    {
+     "op": "abschottung",
+     "item": "sanitaer.brandacryl",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Ringspalt verschließen, eine halbe Kartusche je Durchführung"
+    }
+   ]
+  },
+  "sanitaer.anschluss_versetzen": {
+   "lines": [
+    {
+     "op": "stemmen",
+     "item": "sanitaer.moertel",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Schlitz rund 2 m verschließen, etwa 5 kg je Meter"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.mv16",
+     "per": 4,
+     "only": {
+      "av_art": [
+       "beides",
+       "wasser"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Kalt und warm je 2 m"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.press16",
+     "per": 4,
+     "only": {
+      "av_art": [
+       "beides",
+       "wasser"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Winkel und Kupplungen für zwei Leitungen"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.wandscheibe",
+     "per": 2,
+     "only": {
+      "av_art": [
+       "beides",
+       "wasser"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Je ein Wandwinkel für kalt und warm"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.daemm16",
+     "per": 4,
+     "only": {
+      "av_art": [
+       "beides",
+       "wasser"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Leitungen durchgehend ummanteln"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.ht50",
+     "per": 2,
+     "only": {
+      "av_art": [
+       "beides",
+       "abwasser"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Abfluss DN 50 bis 2 m"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.htbogen50",
+     "per": 2,
+     "only": {
+      "av_art": [
+       "beides",
+       "abwasser"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Zwei Bögen bis zum Wandanschluss"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.schelle16",
+     "per": 4,
+     "only": {
+      "av_verlegung": [
+       "aufputz"
+      ],
+      "av_art": [
+       "beides",
+       "wasser"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Aufputz: Befestigung etwa jeden Meter"
+    },
+    {
+     "op": "mehr",
+     "item": "sanitaer.mv16",
+     "per": 2,
+     "only": {
+      "av_art": [
+       "beides",
+       "wasser"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Kalt und warm je weiterem Meter"
+    },
+    {
+     "op": "mehr",
+     "item": "sanitaer.daemm16",
+     "per": 2,
+     "only": {
+      "av_art": [
+       "beides",
+       "wasser"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Leitungen durchgehend ummanteln"
+    },
+    {
+     "op": "mehr",
+     "item": "sanitaer.press16",
+     "per": 0.5,
+     "only": {
+      "av_art": [
+       "beides",
+       "wasser"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Etwa ein Fitting je 2 m"
+    },
+    {
+     "op": "mehr",
+     "item": "sanitaer.ht50",
+     "per": 1,
+     "only": {
+      "av_art": [
+       "beides",
+       "abwasser"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Meter Abfluss je weiterem Meter"
+    }
+   ]
+  },
+  "sanitaer.rohinstallation": {
+   "lines": [
+    {
+     "op": "stemmen",
+     "item": "sanitaer.moertel",
+     "per": 40,
+     "factor": {
+      "ri_raum": {
+       "bad_gross": 1.4,
+       "gaeste_wc": 0.35,
+       "kueche": 0.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Rund 8 m Schlitz verschließen, etwa 5 kg je Meter"
+    },
+    {
+     "op": "stemmen",
+     "item": "sanitaer.folie",
+     "per": 20,
+     "basis": "schaetzung",
+     "why": "Staubschutz: Tür und angrenzenden Boden abkleben"
+    },
+    {
+     "op": "stemmen",
+     "item": "sanitaer.krepp",
+     "per": 25,
+     "basis": "schaetzung",
+     "why": "Folienränder abkleben"
+    },
+    {
+     "op": "stemmen",
+     "item": "sanitaer.sack",
+     "per": 5,
+     "factor": {
+      "ri_raum": {
+       "bad_gross": 1.4,
+       "gaeste_wc": 0.35,
+       "kueche": 0.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Stemmschutt aus etwa 8 m Schlitz"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.mv16",
+     "per": 40,
+     "factor": {
+      "ri_raum": {
+       "bad_gross": 1.4,
+       "gaeste_wc": 0.35,
+       "kueche": 0.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kalt und warm zu Waschtisch, Dusche, Wanne und WC, zusammen etwa 40 m"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.press16",
+     "per": 30,
+     "factor": {
+      "ri_raum": {
+       "bad_gross": 1.4,
+       "gaeste_wc": 0.35,
+       "kueche": 0.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Winkel und T-Stücke, etwa drei Fittings je 4 m"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.wandscheibe",
+     "per": 7,
+     "factor": {
+      "ri_raum": {
+       "bad_gross": 1.3,
+       "gaeste_wc": 0.43,
+       "kueche": 0.29
+      }
+     },
+     "basis": "rechnung",
+     "why": "Waschtisch 2, Dusche 2, Wanne 2, WC 1"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.daemm16",
+     "per": 40,
+     "factor": {
+      "ri_raum": {
+       "bad_gross": 1.4,
+       "gaeste_wc": 0.35,
+       "kueche": 0.15
+      }
+     },
+     "basis": "rechnung",
+     "why": "Ein Meter je Meter Rohr"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.ht50",
+     "per": 8,
+     "factor": {
+      "ri_raum": {
+       "bad_gross": 1.4,
+       "gaeste_wc": 0.35,
+       "kueche": 0.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Abfluss von Waschtisch, Dusche und Wanne zum Strang"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.ht110",
+     "per": 3,
+     "only": {
+      "ri_raum": [
+       "bad",
+       "bad_gross",
+       "gaeste_wc"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "WC-Abfluss bis zum Fallstrang"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.htform",
+     "per": 15,
+     "factor": {
+      "ri_raum": {
+       "bad_gross": 1.4,
+       "gaeste_wc": 0.4,
+       "kueche": 0.2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Bögen, Abzweige und Reduktionen"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.schelle16",
+     "per": 25,
+     "factor": {
+      "ri_raum": {
+       "bad_gross": 1.4,
+       "gaeste_wc": 0.35,
+       "kueche": 0.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Befestigung etwa alle 1,5 m"
+    },
+    {
+     "op": "vorwand",
+     "item": "sanitaer.vorwand",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Element je Stück; für Waschtisch oder Bidet das passende Element wählen"
+    }
+   ]
+  },
+  "sanitaer.aussenhahn": {
+   "lines": [
+    {
+     "op": "bohrung",
+     "item": "sanitaer.schaum",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "Ringspalt der Wanddurchführung ausschäumen"
+    },
+    {
+     "op": "bohrung",
+     "item": "sanitaer.mspolymer",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "Rosette außen zur Fassade abdichten"
+    },
+    {
+     "op": "hahn",
+     "item": "sanitaer.aussenhahn",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Armatur je Hahn; bei gedämmter Wand die Länge über 500 mm prüfen"
+    },
+    {
+     "op": "ventil",
+     "item": "sanitaer.kugelhahn",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Absperrventil mit Entleerung je Hahn"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.mv16",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Ein Meter Rohr je Meter Leitung"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.press16",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "T-Stück am Abzweig und Winkel, etwa zwei Fittings je 2 m"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.schelle16",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Aufputz: eine Schelle je Meter"
+    },
+    {
+     "op": "leitung",
+     "item": "sanitaer.daemm16",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Leitung durchgehend ummanteln"
+    }
+   ]
+  },
+  "sanitaer.druckminderer": {
+   "lines": [
+    {
+     "op": "druckminderer",
+     "item": "sanitaer.dm",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gerät; Anschlussgröße wie Leitung"
+    },
+    {
+     "op": "station",
+     "item": "sanitaer.hws",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gerät; Anschlussgröße wie Leitung"
+    },
+    {
+     "op": "filter",
+     "item": "sanitaer.hwfilter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Gerät; Anschlussgröße wie Leitung"
+    },
+    {
+     "op": "anpassen",
+     "item": "sanitaer.uebergang_hws",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Je ein Übergang vor und nach dem Gerät"
+    },
+    {
+     "op": "anpassen",
+     "item": "sanitaer.bestandsrohr",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Ein kurzes Passstück für die neue Einbaulänge"
+    },
+    {
+     "op": "ventil",
+     "item": "sanitaer.kugelhahn",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Absperrventil"
+    }
+   ]
+  },
+  "sanitaer.wasserzaehler": {
+   "no_item": {
+    "tausch": "Zählerdichtungen und Plombe, Kleinmaterial"
+   },
+   "lines": [
+    {
+     "op": "zaehler",
+     "item": "sanitaer.zaehler",
+     "per": 1,
+     "only": {
+      "wz_art": [
+       "tausch",
+       "neu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Zähler je Stück"
+    },
+    {
+     "op": "zaehler",
+     "item": "sanitaer.zaehler_garten",
+     "per": 1,
+     "only": {
+      "wz_art": [
+       "garten"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Zähler je Stück"
+    },
+    {
+     "item": "sanitaer.zaehler",
+     "per": 1,
+     "only": {
+      "wz_art": [
+       "tausch",
+       "neu"
+      ],
+      "wz_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Zähler je Stück; vom Kunden beigestellt"
+    },
+    {
+     "item": "sanitaer.zaehler_garten",
+     "per": 1,
+     "only": {
+      "wz_art": [
+       "garten"
+      ],
+      "wz_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Zähler je Stück; vom Kunden beigestellt"
+    },
+    {
+     "op": "garten",
+     "item": "sanitaer.zaehler_verschr",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Paar Verschraubungen je Zähler"
+    },
+    {
+     "op": "neu",
+     "item": "sanitaer.zaehler_verschr",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Paar Verschraubungen je Zähler"
+    },
+    {
+     "op": "neu",
+     "item": "sanitaer.kugelhahn",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Absperrung vor und nach dem Zähler"
+    },
+    {
+     "op": "ventil",
+     "item": "sanitaer.kugelhahn",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Absperrventil"
+    }
+   ]
+  },
+  "sanitaer.wasserfilter_wartung": {
+   "no_item": {
+    "wartung": "O-Ring-Fett, Kleinmaterial"
+   },
+   "lines": [
+    {
+     "op": "patrone",
+     "item": "sanitaer.patrone",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Filtereinsatz je Filter"
+    },
+    {
+     "op": "dichtung",
+     "item": "sanitaer.filtertasse",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Filtertasse mit O-Ring je Filter"
+    }
+   ]
+  },
+  "sanitaer.enthaertung": {
+   "lines": [
+    {
+     "op": "geraet",
+     "item": "sanitaer.enthaertung",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Anlage; Größe nach Haushalt und Wasserhärte"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.enthaertung",
+     "per": 1,
+     "only": {
+      "en_liefert": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Anlage; Größe nach Haushalt und Wasserhärte; vom Kunden beigestellt"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.anschlussset1",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Schlauchset zwischen Anschlussblock und Anlage"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.trichter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Spülwasser über freien Auslauf in den Kanal"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.salz",
+     "per": 25,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Erstbefüllung, ein Sack; Salz ist laut Hinweis nicht im Preis"
+    }
+   ]
+  },
+  "sanitaer.enthaertung_wartung": {
+   "lines": [
+    {
+     "op": "wartung",
+     "item": "sanitaer.desinf",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Eine Desinfektion je Wartung nach Herstellervorgabe"
+    }
+   ]
+  },
+  "sanitaer.hebeanlage": {
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "geraet",
+     "item": "sanitaer.hebe_f",
+     "per": 1,
+     "only": {
+      "hb_typ": [
+       "faekalien"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Anlage; Förderhöhe und Zulauf vor Bestellung festlegen"
+    },
+    {
+     "op": "geraet",
+     "item": "sanitaer.hebe_s",
+     "per": 1,
+     "only": {
+      "hb_typ": [
+       "schmutzwasser"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Anlage; Förderhöhe und Zulauf vor Bestellung festlegen"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.druckrohr",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Druckleitung mit Schleife über die Rückstauebene, etwa 4 m"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.druckform",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Bögen für die Rückstauschleife"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.ht50",
+     "per": 3,
+     "only": {
+      "hb_typ": [
+       "faekalien"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Entlüftung bis zur Lüftungsleitung, etwa 3 m; bei Fäkalien über Dach"
+    },
+    {
+     "op": "schacht",
+     "item": "sanitaer.pumpenschacht",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Schacht"
+    }
+   ]
+  },
+  "sanitaer.rueckstausicherung": {
+   "lines": [
+    {
+     "op": "klappe",
+     "item": "sanitaer.rueckstau",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Rückstauverschluss; Nennweite wie Leitung"
+    },
+    {
+     "op": "geraet_elektrisch",
+     "item": "sanitaer.rueckstau_el",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Rückstauautomat; Nennweite wie Leitung"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.kgmuffe",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Je eine Überschiebmuffe vor und nach dem Gerät"
+    },
+    {
+     "op": "einbau",
+     "item": "sanitaer.kg110",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Passstücke zum Angleichen der Einbaulänge"
+    },
+    {
+     "op": "boden",
+     "item": "sanitaer.estrichbeton",
+     "per": 280,
+     "basis": "schaetzung",
+     "why": "Öffnung rund 0,8 x 0,8 m, 20 cm stark wieder betonieren"
+    }
+   ]
+  },
+  "sanitaer.bad_basis": {
+   "lines": [
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.mv16",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "Anschlüsse von WC, Waschtisch und Dusche an den Bestand anpassen, etwa 8 m"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.press16",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Winkel, T-Stücke und Übergänge auf die Bestandsleitung"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.wandscheibe",
+     "per": 5,
+     "basis": "rechnung",
+     "why": "Waschtisch 2, Dusche 2, WC 1"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.daemm16",
+     "per": 8,
+     "basis": "rechnung",
+     "why": "Ein Meter je Meter Rohr"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.ht50",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Abfluss von Waschtisch und Dusche anpassen"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.htform",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Bögen und Abzweige"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.eckventil",
+     "per": 3,
+     "basis": "rechnung",
+     "why": "Waschtisch 2, WC-Spülkasten 1"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.moertel",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Rund 2 m Schlitz verschließen"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.wc_wand",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein WC mit Sitz"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.wc_garnitur",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Spülrohr- und Ablaufstutzen werden erneuert"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.platte",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Betätigungsplatte"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.waschtisch",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Waschtisch"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.wt_arm",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Waschtischarmatur"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.siphon_wt",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Siphon"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.duschwanne",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Duschwanne"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.dw_traeger",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Träger oder Fußgestell"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.dw_ablauf",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Ablaufgarnitur"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.brause_set",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Duscharmatur mit Brausegarnitur"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.glas_eck",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Duschabtrennung; Bauart nach Grundriss"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.silikon",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "WC, Waschtisch, Duschwanne und Kabine verfugen, rund 10 m breite Fugen"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.mv16",
+     "per": 30,
+     "basis": "schaetzung",
+     "why": "Kalt und warm zu drei Objekten, zusammen etwa 30 m"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.press16",
+     "per": 22,
+     "basis": "schaetzung",
+     "why": "Winkel und T-Stücke, etwa drei Fittings je 4 m"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.daemm16",
+     "per": 30,
+     "basis": "rechnung",
+     "why": "Ein Meter je Meter Rohr"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.ht50",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Abfluss von Waschtisch und Dusche zum Strang"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.ht110",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "WC-Abfluss bis zum Fallstrang"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.htform",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "Bögen, Abzweige und Reduktionen für die neuen Abflussleitungen"
+    },
+    {
+     "op": "leitungen",
+     "item": "sanitaer.schelle16",
+     "per": 20,
+     "basis": "schaetzung",
+     "why": "Befestigung etwa alle 1,5 m"
+    }
+   ]
+  },
+  "sanitaer.bad_komplett": {
+   "lines": [
+    {
+     "op": "demontage",
+     "item": "sanitaer.vlies",
+     "per": 10,
+     "qty_from": "once",
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Laufweg durch die Wohnung schützen; im Preis ist dafür kein Material kalkuliert"
+    },
+    {
+     "op": "demontage",
+     "item": "sanitaer.sack",
+     "per": 3,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Rund 4 m² Fliesen mit Kleber je m² Bad, etwa 25 kg je Sack; alternativ Container"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.mv16",
+     "per": 30,
+     "basis": "schaetzung",
+     "why": "Kalt und warm zu WC, Waschtisch und Dusche, zusammen etwa 30 m"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.press16",
+     "per": 22,
+     "basis": "schaetzung",
+     "why": "Winkel und T-Stücke, etwa drei Fittings je 4 m"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.wandscheibe",
+     "per": 5,
+     "basis": "rechnung",
+     "why": "Waschtisch 2, Dusche 2, WC 1"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.daemm16",
+     "per": 30,
+     "basis": "rechnung",
+     "why": "Ein Meter je Meter Rohr"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.ht50",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Abfluss von Waschtisch und Dusche zum Strang"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.ht110",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "WC-Abfluss bis zum Fallstrang"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.htform",
+     "per": 12,
+     "basis": "schaetzung",
+     "why": "Bögen, Abzweige und Reduktionen"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.vorwand",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein WC-Element mit Unterputz-Spülkasten"
+    },
+    {
+     "op": "rohinstallation",
+     "item": "sanitaer.moertel",
+     "per": 25,
+     "basis": "schaetzung",
+     "why": "Schlitze für Unterputzleitungen verschließen, rund 5 m, etwa 5 kg je Meter"
+    },
+    {
+     "op": "abdichtung",
+     "item": "sanitaer.abdichtung",
+     "per": 2.4,
+     "src": "https://www.linnenbecker.de/product/document/3376422/produktdatenblatt",
+     "basis": "schaetzung",
+     "why": "Boden ganz und Duschwände, rund 2 m² je m² Bad; zwei Aufträge, zusammen 1,2 kg je m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "sanitaer.dichtschlaemme",
+     "per": 6,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Boden der bodengleichen Dusche, rund 1,5 m²: Dichtschlämme statt Flüssigabdichtung, etwa 4 kg je m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "sanitaer.dichtband",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Boden-Wand-Anschluss rundum und Duschecken, rund 15 m bei 7 m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "sanitaer.tiefengrund",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Etwa 0,15 l je m² Abdichtungsfläche"
+    },
+    {
+     "op": "abdichtung",
+     "item": "sanitaer.dichtmanschette",
+     "per": 4,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Rohrdurchführungen an Dusche und Waschtisch"
+    },
+    {
+     "op": "abdichtung",
+     "item": "sanitaer.dichtecke",
+     "per": 4,
+     "qty_from": "once",
+     "basis": "rechnung",
+     "why": "Innenecken am Boden"
+    },
+    {
+     "op": "fliesen",
+     "item": "sanitaer.fliese_boden",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Ein m² Bodenfliese je m² Bad"
+    },
+    {
+     "op": "fliesen",
+     "item": "sanitaer.fliese_wand",
+     "per": 3.2,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Wände raumhoch: Umfang rund 10,6 m x 2,3 m abzüglich Tür, bei 7 m² Bad"
+    },
+    {
+     "op": "fliesen",
+     "item": "sanitaer.flexkleber",
+     "per": 11.8,
+     "waste": 0.1,
+     "src": "https://www.linnenbecker.de/product/document/3710699/produktdatenblatt",
+     "basis": "schaetzung",
+     "why": "Rund 4,2 m² Fliese je m² Bad; 2,8 kg je m² bei 10 mm Zahnung"
+    },
+    {
+     "op": "fliesen",
+     "item": "sanitaer.fuge",
+     "per": 1.7,
+     "basis": "schaetzung",
+     "why": "Rund 4,2 m² Fliese je m² Bad; je nach Format 0,2 bis 0,8 kg je m²"
+    },
+    {
+     "op": "fliesen",
+     "item": "sanitaer.tiefengrund",
+     "per": 0.35,
+     "basis": "schaetzung",
+     "why": "Nur Wandflächen ohne Abdichtung, rund 2,2 m² je m² Bad, 0,15 l je m²; abgedichtete Flächen sind schon grundiert"
+    },
+    {
+     "op": "fliesen",
+     "item": "sanitaer.kantenprofil",
+     "per": 0.7,
+     "basis": "schaetzung",
+     "why": "Außenecken an Vorwand und Nische, rund 5 m bei 7 m²"
+    },
+    {
+     "op": "fliesen",
+     "item": "sanitaer.silikon",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Boden-Wand-Fuge, Ecken und Objekte, rund 3 Kartuschen bei 7 m²"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.wc_wand",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein WC mit Sitz"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.platte",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Betätigungsplatte"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.wt_moebel",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Waschtisch mit Unterschrank"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.wt_arm",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Waschtischarmatur"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.siphon_wt",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Siphon"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.eckventil",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Kalt und warm am Waschtisch"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.duschrinne",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Bodengleiche Dusche: eine Rinne; bei Duschwanne stattdessen Wanne mit Ablauf"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.brause_set",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Duscharmatur mit Brausegarnitur"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.glas_walkin",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Duschabtrennung; Bauart nach Grundriss"
+    },
+    {
+     "op": "objekte",
+     "item": "sanitaer.heizkoerper_bad",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Badheizkörper"
+    }
+   ]
+  },
+  "sanitaer.gaeste_wc": {
+   "lines": [
+    {
+     "op": "wc",
+     "item": "sanitaer.wc_wand",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein WC mit Sitz; ohne Vorwand Bauart wie Bestand prüfen (bei Stand-WC ein Stand-WC bestellen)"
+    },
+    {
+     "op": "wc_montage",
+     "item": "sanitaer.wc_garnitur",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Spülrohr- und Ablaufstutzen erneuern; beim neuen Vorwandelement liegt die Garnitur bei",
+     "only": {
+      "gw_umfang": [
+       "teil"
+      ]
+     }
+    },
+    {
+     "op": "wc_montage",
+     "item": "sanitaer.wc_schall",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Schallschutzmatte zwischen Keramik und Wand"
+    },
+    {
+     "op": "wc_montage",
+     "item": "sanitaer.silikon",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "Anschlussfuge Keramik zur Wand, rund 1,5 m"
+    },
+    {
+     "op": "waschtisch",
+     "item": "sanitaer.wt_hand",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Handwaschbecken mit Unterschrank"
+    },
+    {
+     "op": "armatur",
+     "item": "sanitaer.wt_arm",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Armatur"
+    },
+    {
+     "op": "waschtisch_montage",
+     "item": "sanitaer.eckventil",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "Kalt und warm"
+    },
+    {
+     "op": "waschtisch_montage",
+     "item": "sanitaer.siphon_wt",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Siphon"
+    },
+    {
+     "op": "waschtisch_montage",
+     "item": "sanitaer.silikon",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Fuge Becken zur Wand, rund 1 m"
+    },
+    {
+     "op": "fliesen_teil",
+     "item": "sanitaer.fliese_wand",
+     "per": 2.5,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Spritzbereich bis 2,5 m² laut Position"
+    },
+    {
+     "op": "fliesen_teil",
+     "item": "sanitaer.flexkleber",
+     "per": 7,
+     "waste": 0.1,
+     "src": "https://www.linnenbecker.de/product/document/3710699/produktdatenblatt",
+     "basis": "schaetzung",
+     "why": "2,5 m²; 2,8 kg je m² bei 10 mm Zahnung (8 mm: 2,2 kg)"
+    },
+    {
+     "op": "fliesen_teil",
+     "item": "sanitaer.fuge",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "2,5 m²; je nach Format 0,2 bis 0,8 kg je m²"
+    },
+    {
+     "op": "fliesen_komplett",
+     "item": "sanitaer.fliese_wand",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "Wände halbhoch: Umfang rund 5,5 m x 1,5 m",
+     "waste": 0.1
+    },
+    {
+     "op": "fliesen_komplett",
+     "item": "sanitaer.fliese_boden",
+     "per": 2,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Boden rund 1,8 m²"
+    },
+    {
+     "op": "fliesen_komplett",
+     "item": "sanitaer.flexkleber",
+     "per": 28,
+     "waste": 0.1,
+     "src": "https://www.linnenbecker.de/product/document/3710699/produktdatenblatt",
+     "basis": "schaetzung",
+     "why": "Rund 10 m²; 2,8 kg je m² bei 10 mm Zahnung (8 mm: 2,2 kg)"
+    },
+    {
+     "op": "fliesen_komplett",
+     "item": "sanitaer.fuge",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Rund 10 m²; je nach Format 0,2 bis 0,8 kg je m²"
+    },
+    {
+     "op": "fliesen_komplett",
+     "item": "sanitaer.abdichtung",
+     "per": 3,
+     "src": "https://www.linnenbecker.de/product/document/3376422/produktdatenblatt",
+     "basis": "schaetzung",
+     "why": "Spritzbereich und Boden, rund 2,5 m²; zwei Aufträge, zusammen 1,2 kg je m²"
+    },
+    {
+     "op": "fliesen_komplett",
+     "item": "sanitaer.tiefengrund",
+     "per": 1.5,
+     "basis": "schaetzung",
+     "why": "Rund 10 m² Fliesenfläche, etwa 0,15 l je m²"
+    },
+    {
+     "op": "fliesen_komplett",
+     "item": "sanitaer.dichtband",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Boden-Wand-Anschluss rundum, Umfang rund 5,5 m"
+    },
+    {
+     "op": "fliesen_komplett",
+     "item": "sanitaer.silikon",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Boden-Wand-Fuge und Ecken, rund 8 m"
+    },
+    {
+     "op": "vorwand",
+     "item": "sanitaer.vorwand",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein WC-Element mit Unterputz-Spülkasten"
+    },
+    {
+     "op": "vorwand",
+     "item": "sanitaer.platte",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Betätigungsplatte"
+    },
+    {
+     "op": "elektro",
+     "item": "sanitaer.steckdose",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Steckdose"
+    },
+    {
+     "op": "elektro",
+     "item": "sanitaer.schalter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Lichtschalter"
+    },
+    {
+     "op": "elektro",
+     "item": "sanitaer.nym315",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Leitung zu Schalter, Leuchte und Steckdose, etwa 10 m"
+    },
+    {
+     "op": "maler",
+     "item": "sanitaer.farbe",
+     "per": 2.5,
+     "basis": "schaetzung",
+     "why": "Decke und Wand über den Fliesen, rund 8 m², zwei Anstriche je 0,15 l je m²"
+    },
+    {
+     "op": "maler",
+     "item": "sanitaer.acryl",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Anschlussfuge Decke und Fliesenoberkante"
+    },
+    {
+     "op": "maler",
+     "item": "sanitaer.krepp",
+     "per": 10,
+     "basis": "schaetzung",
+     "why": "Fliesenoberkante und Türzarge abkleben"
+    }
+   ]
+  },
+  "sanitaer.rohrreinigung_waschbecken": {
+   "lines": [
+    {
+     "op": "material",
+     "item": "sanitaer.dichtsatz_siphon",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Nach dem Zerlegen werden die Siphondichtungen erneuert"
+    }
+   ]
+  },
+  "sanitaer.notdienst_anfahrt": {
+   "none": "Anfahrt und Erstdiagnose; Material fällt erst bei der Reparatur an"
+  },
+  "sanitaer.rohrreinigung_wc": {
+   "none": "Reinigung mit Spirale oder Hochdruckgerät; kein Materialeinkauf"
+  },
+  "sanitaer.kamerabefahrung": {
+   "none": "Befahrung mit eigener Kamera; kein Materialeinkauf"
+  },
+  "sanitaer.dichtheitspruefung": {
+   "none": "Prüfung mit eigener Pumpe und Manometer; Stopfen sind wiederverwendbar"
+  },
+  "sanitaer.regie": {
+   "none": "Regiestunden; Material wird nach Verbrauch gesondert verrechnet"
+  },
+  "sanitaer.gaspruefung": {
+   "none": "Prüfung mit Messgerät; Lecksuchspray und Prüfstopfen sind Kleinmaterial"
+  },
+  "sanitaer.kanalreinigung": {
+   "none": "Die Materialbeträge sind Gerätekosten (Spülgerät, Fräse, Kamera); kein Einkauf"
+  },
+  "sanitaer.trocknung": {
+   "none": "Die Materialbeträge sind Gerätemiete je Tag; Bohrlöcher schließt das Folgegewerk"
+  },
+  "sanitaer.hebeanlage_wartung": {
+   "none": "Wartung ohne festen Teilebedarf; Dichtungen und Reiniger sind Kleinmaterial"
+  },
+  "sanitaer.rueckstau_wartung": {
+   "none": "Wartung ohne festen Teilebedarf; Dichtungen nur bei Verschleiß"
+  },
+  "sanitaer.legionellenpruefung": {
+   "none": "Labor und Gutachten sind Fremdleistungen; Probenflaschen stellt das Labor"
+  },
+  "sanitaer.leckortung": {
+   "none": "Gerätepauschale für Messtechnik; Tracergas kommt aus der eigenen Flasche"
+  }
+ }
+}

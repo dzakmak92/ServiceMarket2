@@ -1,0 +1,4979 @@
+{
+ "trade": "dach",
+ "items": {
+  "dach.latte": {
+   "name": "Dachlatte 30x50 mm, S10",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Latte 4 m",
+     "gross": 4.8,
+     "shops": 5
+    }
+   ],
+   "search": "Dachlatte 30x50 S10 4 m",
+   "as_of": "2027-01"
+  },
+  "dach.rauspund": {
+   "name": "Rauspund Fichte 24 mm (Dachschalung)",
+   "unit": "m2",
+   "search": "Rauspund 24 mm Nut und Feder"
+  },
+  "dach.usb": {
+   "name": "Unterspannbahn diffusionsoffen, 135 g/m²",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 75,
+     "label": "Rolle 1,5x50 m",
+     "gross": 92.43,
+     "shops": 4
+    }
+   ],
+   "search": "Unterspannbahn diffusionsoffen 75 m²",
+   "as_of": "2027-01"
+  },
+  "dach.udb": {
+   "name": "Unterdeckbahn mit Selbstklebestreifen (Unterdach)",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 75,
+     "label": "Rolle 1,5x50 m"
+    }
+   ],
+   "search": "Unterdeckbahn verklebbar 75 m²"
+  },
+  "dach.nageldicht": {
+   "name": "Nageldichtband 60 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Nageldichtband 60 mm 30 m"
+  },
+  "dach.falzziegel": {
+   "name": "Tondachziegel Falzziegel, ca. 12 Stk/m² (Form laut Angebot)",
+   "unit": "Stk",
+   "search": "Tondachziegel Falzziegel"
+  },
+  "dach.betonstein": {
+   "name": "Betondachstein, ca. 10 Stk/m²",
+   "unit": "Stk",
+   "search": "Betondachstein"
+  },
+  "dach.biber": {
+   "name": "Biberschwanzziegel 18x38 cm",
+   "unit": "Stk",
+   "search": "Biberschwanzziegel 18x38"
+  },
+  "dach.schiefer": {
+   "name": "Dachschiefer (Deckart und Format laut Angebot)",
+   "unit": "m2",
+   "search": "Dachschiefer Rechteck"
+  },
+  "dach.schiefernagel": {
+   "name": "Schieferstifte Edelstahl 2,8x35 mm",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Packung"
+    }
+   ],
+   "search": "Schieferstifte Edelstahl"
+  },
+  "dach.fz_platte": {
+   "name": "Faserzement-Dachplatte 40x40 cm",
+   "unit": "Stk",
+   "search": "Faserzement Dachplatte 40x40"
+  },
+  "dach.trapez": {
+   "name": "Trapezblech Dach 35/207, Stahl 0,63 mm beschichtet",
+   "unit": "m2",
+   "search": "Trapezblech Dach 35/207 0,63"
+  },
+  "dach.bohrschraube": {
+   "name": "Bohrschraube 4,8x35 mm mit Dichtscheibe",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    },
+    {
+     "size": 250,
+     "label": "Packung"
+    }
+   ],
+   "search": "Spenglerschrauben 4,8x35 Dichtscheibe"
+  },
+  "dach.sturmklammer": {
+   "name": "Sturmklammer für Dachziegel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 250,
+     "label": "Packung",
+     "gross": 23.0,
+     "shops": 3
+    }
+   ],
+   "search": "Sturmklammer Dachziegel 250 Stück",
+   "as_of": "2027-01"
+  },
+  "dach.firstziegel": {
+   "name": "Firstziegel passend zur Deckung",
+   "unit": "Stk",
+   "search": "Firstziegel Ton"
+  },
+  "dach.ortgangziegel": {
+   "name": "Ortgangziegel passend zur Deckung",
+   "unit": "Stk",
+   "search": "Ortgangziegel Ton"
+  },
+  "dach.firstrolle": {
+   "name": "First- und Gratrolle Alu 300 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Firstrolle Alu 300 mm 5 m"
+  },
+  "dach.firstklammer": {
+   "name": "Firstklammer",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Firstklammer"
+  },
+  "dach.kantteil": {
+   "name": "Kantteil Stahl beschichtet (First, Ortgang, Traufe), Zuschnitt 333 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Ortgangblech Stahl beschichtet 2 m"
+  },
+  "dach.plattenbag": {
+   "name": "Asbest-Plattenbag 260x125x30 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Asbest Plattenbag 260x125x30"
+  },
+  "dach.faserbinder": {
+   "name": "Restfaserbindemittel",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Restfaserbindemittel Asbest 5 l"
+  },
+  "dach.overall": {
+   "name": "Einweg-Schutzoverall Kat. III Typ 5/6",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Einweg Schutzoverall Typ 5/6"
+  },
+  "dach.ffp3": {
+   "name": "Atemschutzmaske FFP3 mit Ventil",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Atemschutzmaske FFP3 Ventil 10 Stück"
+  },
+  "dach.klemmfilz": {
+   "name": "Mineralwolle-Klemmfilz WLG 035, 160 mm",
+   "unit": "m2",
+   "search": "Klemmfilz 035 160 mm"
+  },
+  "dach.dampfbremse": {
+   "name": "Dampfbremsfolie, feuchtevariabel",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 75,
+     "label": "Rolle 1,5x50 m",
+     "gross": 153.7,
+     "shops": 7
+    }
+   ],
+   "search": "Dampfbremsfolie feuchtevariabel 75 m²",
+   "as_of": "2027-01"
+  },
+  "dach.dbklebeband": {
+   "name": "Klebeband für Dampfbremse 60 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Dampfbremse Klebeband 60 mm 40 m"
+  },
+  "dach.dbkleber": {
+   "name": "Dichtkleber für Dampfbremse",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml"
+    }
+   ],
+   "search": "Dampfbremse Dichtkleber Kartusche 310 ml"
+  },
+  "dach.pir": {
+   "name": "PIR-Aufsparrendämmplatte 120 mm, alukaschiert",
+   "unit": "m2",
+   "search": "PIR Aufsparrendämmung 120 mm"
+  },
+  "dach.aufsparrenschraube": {
+   "name": "Aufsparren-Doppelgewindeschraube 8x260 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Aufsparrenschraube Doppelgewinde 8x260"
+  },
+  "dach.schneefang": {
+   "name": "Schneefanggitter 200 mm, feuerverzinkt",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Gitter 3 m",
+     "gross": 24.69,
+     "shops": 9
+    }
+   ],
+   "search": "Schneefanggitter 200 mm 3 m verzinkt",
+   "as_of": "2027-01"
+  },
+  "dach.schneestuetze": {
+   "name": "Schneefangstütze passend zur Deckung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 14.15,
+     "shops": 7
+    }
+   ],
+   "search": "Schneefanggitterstütze verzinkt",
+   "as_of": "2027-01"
+  },
+  "dach.rinne_zink": {
+   "name": "Dachrinne halbrund RG 333 Titanzink",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange",
+     "gross": 38.56,
+     "shops": 3
+    }
+   ],
+   "search": "Dachrinne halbrund 333 Titanzink 3 m",
+   "as_of": "2027-01"
+  },
+  "dach.halter_zink": {
+   "name": "Rinnenhalter RG 333 Titanzink",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenhalter 333 Titanzink"
+  },
+  "dach.stutzen_zink": {
+   "name": "Rinnenstutzen Titanzink für Fallrohr DN 100",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenstutzen Titanzink 333 100"
+  },
+  "dach.boden_zink": {
+   "name": "Rinnenendboden Titanzink",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenendboden Titanzink 333"
+  },
+  "dach.fallrohr_zink": {
+   "name": "Fallrohr DN 100 Titanzink",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Fallrohr DN 100 Titanzink 2 m"
+  },
+  "dach.schelle_zink": {
+   "name": "Fallrohrschelle DN 100 Titanzink mit Stift",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fallrohrschelle 100 Titanzink"
+  },
+  "dach.bogen_zink": {
+   "name": "Fallrohrbogen DN 100 Titanzink",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fallrohrbogen 100 Titanzink"
+  },
+  "dach.rinne_alu": {
+   "name": "Dachrinne halbrund RG 333 Aluminium",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange"
+    }
+   ],
+   "search": "Dachrinne halbrund 333 Aluminium 3 m"
+  },
+  "dach.halter_alu": {
+   "name": "Rinnenhalter RG 333 Aluminium",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenhalter 333 Aluminium"
+  },
+  "dach.stutzen_alu": {
+   "name": "Rinnenstutzen Aluminium für Fallrohr DN 100",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenstutzen Aluminium 333 100"
+  },
+  "dach.boden_alu": {
+   "name": "Rinnenendboden Aluminium",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenendboden Aluminium 333"
+  },
+  "dach.fallrohr_alu": {
+   "name": "Fallrohr DN 100 Aluminium",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Fallrohr DN 100 Aluminium 2 m"
+  },
+  "dach.schelle_alu": {
+   "name": "Fallrohrschelle DN 100 Aluminium mit Stift",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fallrohrschelle 100 Aluminium"
+  },
+  "dach.bogen_alu": {
+   "name": "Fallrohrbogen DN 100 Aluminium",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fallrohrbogen 100 Aluminium"
+  },
+  "dach.rinne_kupfer": {
+   "name": "Dachrinne halbrund RG 333 Kupfer",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange"
+    }
+   ],
+   "search": "Dachrinne halbrund 333 Kupfer 3 m"
+  },
+  "dach.halter_kupfer": {
+   "name": "Rinnenhalter RG 333 Kupfer",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenhalter 333 Kupfer"
+  },
+  "dach.stutzen_kupfer": {
+   "name": "Rinnenstutzen Kupfer für Fallrohr DN 100",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenstutzen Kupfer 333 100"
+  },
+  "dach.boden_kupfer": {
+   "name": "Rinnenendboden Kupfer",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenendboden Kupfer 333"
+  },
+  "dach.fallrohr_kupfer": {
+   "name": "Fallrohr DN 100 Kupfer",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Fallrohr DN 100 Kupfer 2 m"
+  },
+  "dach.schelle_kupfer": {
+   "name": "Fallrohrschelle DN 100 Kupfer mit Stift",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fallrohrschelle 100 Kupfer"
+  },
+  "dach.bogen_kupfer": {
+   "name": "Fallrohrbogen DN 100 Kupfer",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fallrohrbogen 100 Kupfer"
+  },
+  "dach.rinne_kunststoff": {
+   "name": "Dachrinne halbrund NW 125 Kunststoff",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange"
+    }
+   ],
+   "search": "Dachrinne Kunststoff NW 125 3 m"
+  },
+  "dach.halter_kunststoff": {
+   "name": "Rinnenhalter NW 125 Kunststoff",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenhalter 333 Kunststoff"
+  },
+  "dach.stutzen_kunststoff": {
+   "name": "Rinnenstutzen Kunststoff für Fallrohr DN 100",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenstutzen Kunststoff 333 100"
+  },
+  "dach.boden_kunststoff": {
+   "name": "Rinnenendboden Kunststoff",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenendboden Kunststoff 333"
+  },
+  "dach.fallrohr_kunststoff": {
+   "name": "Fallrohr DN 100 Kunststoff",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Fallrohr DN 100 Kunststoff 2 m"
+  },
+  "dach.schelle_kunststoff": {
+   "name": "Fallrohrschelle DN 100 Kunststoff mit Stift",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fallrohrschelle 100 Kunststoff"
+  },
+  "dach.bogen_kunststoff": {
+   "name": "Fallrohrbogen DN 100 Kunststoff",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fallrohrbogen 100 Kunststoff"
+  },
+  "dach.rinnenverbinder": {
+   "name": "Rinnenverbinder RG 333",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenverbinder 333"
+  },
+  "dach.verbinder_kunststoff": {
+   "name": "Rinnenverbinder NW 125 Kunststoff mit Dichtung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rinnenverbinder Kunststoff NW 125"
+  },
+  "dach.standrohr": {
+   "name": "Standrohr DN 100 Stahl verzinkt, 1 m, mit Reinigungsöffnung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Standrohr DN 100 verzinkt 1 m Reinigungsöffnung"
+  },
+  "dach.loetzinn": {
+   "name": "Lötzinn für Dachrinnen, Stange",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 0.25,
+     "label": "Stange 250 g"
+    }
+   ],
+   "search": "Lötzinn Stange Dachrinne 250 g"
+  },
+  "dach.rinnenband": {
+   "name": "Reparaturband Butyl-Alu 75 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Butylband Alu 75 mm 10 m"
+  },
+  "dach.laubschutz": {
+   "name": "Laubschutzgitter für Dachrinne",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 6,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Dachrinnen Laubschutz 6 m"
+  },
+  "dach.blech_zink": {
+   "name": "Titanzinkblech 0,7 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Tafel 1x2 m",
+     "gross": 80.5,
+     "shops": 4
+    }
+   ],
+   "search": "Titanzinkblech 0 Tafel 1000x2000",
+   "as_of": "2027-01"
+  },
+  "dach.band_zink": {
+   "name": "Titanzink-Band 0,7 mm, 600 mm breit (Coil für Stehfalz)",
+   "unit": "m2",
+   "search": "Titanzink Band 0 600 mm Coil"
+  },
+  "dach.blech_alu": {
+   "name": "Aluminiumblech 0,7 mm, farbbeschichtet",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Tafel 1x2 m"
+    }
+   ],
+   "search": "Aluminiumblech 0 Tafel 1000x2000"
+  },
+  "dach.band_alu": {
+   "name": "Aluminiumband 0,7 mm, farbbeschichtet, 600 mm breit (Coil für Stehfalz)",
+   "unit": "m2",
+   "search": "Aluminium Band 0 600 mm Coil"
+  },
+  "dach.blech_kupfer": {
+   "name": "Kupferblech 0,6 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Tafel 1x2 m"
+    }
+   ],
+   "search": "Kupferblech 0 Tafel 1000x2000"
+  },
+  "dach.band_kupfer": {
+   "name": "Kupferband 0,6 mm, 600 mm breit (Coil für Stehfalz)",
+   "unit": "m2",
+   "search": "Kupfer Band 0 600 mm Coil"
+  },
+  "dach.blech_edelstahl": {
+   "name": "Edelstahlblech 0,5 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Tafel 1x2 m"
+    }
+   ],
+   "search": "Edelstahlblech 0 Tafel 1000x2000"
+  },
+  "dach.haft": {
+   "name": "Schiebehaft Edelstahl für Stehfalz",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Schiebehafte Edelstahl Stehfalz"
+  },
+  "dach.haftstreifen": {
+   "name": "Haftstreifen Stahl verzinkt 0,8 mm (Vorstoßblech)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Vorstoßblech verzinkt 2 m"
+  },
+  "dach.kappleiste": {
+   "name": "Wandanschlussprofil Alu (Kappleiste)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange"
+    }
+   ],
+   "search": "Wandanschlussprofil Alu Kappleiste 3 m"
+  },
+  "dach.dichtstoff": {
+   "name": "Dachdecker-Dichtstoff für Metallanschlüsse",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml"
+    }
+   ],
+   "search": "Dachdecker Dichtstoff Kartusche 310 ml"
+  },
+  "dach.duebel": {
+   "name": "Dübel 8 mm mit Schraube",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    },
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dübel 8 mm mit Schraube 100 Stück"
+  },
+  "dach.trennlage": {
+   "name": "Strukturierte Trennlage für Metalldach",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 37.5,
+     "label": "Rolle 1,5x25 m"
+    }
+   ],
+   "search": "Strukturierte Trennlage Metalldach"
+  },
+  "dach.blechziegel": {
+   "name": "Dachpfannenprofil Stahl 0,5 mm, beschichtet",
+   "unit": "m2",
+   "search": "Pfannenblech Dachpfannenprofil Stahl"
+  },
+  "dach.sandwich": {
+   "name": "Sandwichpaneel Dach, PUR-Kern 60 mm",
+   "unit": "m2",
+   "search": "Sandwichplatte Dach 60 mm"
+  },
+  "dach.sandwichschraube": {
+   "name": "Sandwich-Bohrschraube mit Dichtscheibe",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Sandwichschrauben Dichtscheibe"
+  },
+  "dach.moertel": {
+   "name": "Trass-Zementmörtel M10",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Trasszementmörtel 25 kg"
+  },
+  "dach.voranstrich": {
+   "name": "Bitumen-Voranstrich, lösemittelhaltig",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Eimer"
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Bitumen Voranstrich 10 l"
+  },
+  "dach.trennvlies": {
+   "name": "Schutz- und Trennvlies 300 g/m²",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Rolle 2x50 m"
+    },
+    {
+     "size": 50,
+     "label": "Rolle 2x25 m"
+    }
+   ],
+   "search": "Schutzvlies 300 g/m² 2x50 m"
+  },
+  "dach.fk_grund": {
+   "name": "Grundierung für Flüssigkunststoff",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Flüssigkunststoff Grundierung"
+  },
+  "dach.dampfsperre": {
+   "name": "Bitumen-Dampfsperrbahn mit Alu-Einlage",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Rolle 1x5 m"
+    }
+   ],
+   "search": "Bitumen Dampfsperrbahn Alu Einlage"
+  },
+  "dach.gefaelle": {
+   "name": "Gefälledämmung EPS DAA dm, im Mittel 160 mm (nach Gefälleplan)",
+   "unit": "m2",
+   "search": "Gefälledämmung EPS Flachdach"
+  },
+  "dach.daemmkleber": {
+   "name": "PU-Dämmstoffkleber für Flachdach",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 6,
+     "label": "Kanne"
+    }
+   ],
+   "search": "Dämmstoffkleber Flachdach PU"
+  },
+  "dach.unterlage": {
+   "name": "Elastomerbitumen-Unterlagsbahn PYE G200 S4",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Rolle 1x5 m"
+    }
+   ],
+   "search": "Elastomerbitumen Schweißbahn G200 S4"
+  },
+  "dach.oberlage": {
+   "name": "Elastomerbitumen-Schweißbahn PYE PV200 S5, beschiefert",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Rolle 1x5 m"
+    }
+   ],
+   "search": "Schweißbahn PYE PV200 S5 beschiefert"
+  },
+  "dach.gas": {
+   "name": "Propangas",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 11,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Propangas 11 kg Füllung"
+  },
+  "dach.fpo": {
+   "name": "Kunststoff-Dachbahn FPO 1,8 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Rolle 1,5x20 m"
+    }
+   ],
+   "search": "FPO Dachbahn 1,8 mm"
+  },
+  "dach.tellerduebel": {
+   "name": "Flachdach-Befestiger mit Halteteller",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Flachdach Befestiger Halteteller"
+  },
+  "dach.epdm": {
+   "name": "EPDM-Dachbahn 1,5 mm (Plane nach Maß)",
+   "unit": "m2",
+   "search": "EPDM Dachfolie 1,5 mm"
+  },
+  "dach.epdmkleber": {
+   "name": "Flächenkleber für EPDM",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "EPDM Flächenkleber 5 l"
+  },
+  "dach.fk": {
+   "name": "Flüssigkunststoff Dachabdichtung (PMMA oder PU)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Gebinde"
+    },
+    {
+     "size": 5,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Flüssigkunststoff Dachabdichtung"
+  },
+  "dach.fkvlies": {
+   "name": "Armierungsvlies 110 g/m² für Flüssigkunststoff",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 52.5,
+     "label": "Rolle 1,05x50 m"
+    },
+    {
+     "size": 50,
+     "label": "Rolle"
+    },
+    {
+     "size": 13,
+     "label": "Rolle 0,26x50 m"
+    }
+   ],
+   "search": "Armierungsvlies Flüssigkunststoff 110 g"
+  },
+  "dach.gully": {
+   "name": "Flachdach-Sanierungsgully DN 100 mit Anschlussmanschette",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Sanierungsgully Flachdach DN 100"
+  },
+  "dach.wurzelschutz": {
+   "name": "Wurzelschutzfolie 0,8 mm",
+   "unit": "m2",
+   "search": "Wurzelschutzfolie Gründach"
+  },
+  "dach.drain25": {
+   "name": "Drän- und Speicherelement 25 mm",
+   "unit": "m2",
+   "search": "Drainageelement Gründach 25 mm"
+  },
+  "dach.drain60": {
+   "name": "Drän- und Speicherelement 60 mm",
+   "unit": "m2",
+   "search": "Drainageelement Gründach 60 mm"
+  },
+  "dach.filtervlies": {
+   "name": "Filtervlies 105 g/m²",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Rolle 2x50 m"
+    },
+    {
+     "size": 50,
+     "label": "Rolle 2x25 m"
+    }
+   ],
+   "search": "Filtervlies Gründach 100 m²"
+  },
+  "dach.substrat_ext": {
+   "name": "Extensivsubstrat für Dachbegrünung",
+   "unit": "m3",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Big Bag"
+    }
+   ],
+   "search": "Dachsubstrat extensiv Big Bag"
+  },
+  "dach.substrat_int": {
+   "name": "Intensivsubstrat für Dachbegrünung",
+   "unit": "m3",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Big Bag"
+    }
+   ],
+   "search": "Dachsubstrat intensiv Big Bag"
+  },
+  "dach.sedum": {
+   "name": "Sedumsprossen-Mischung",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Sedumsprossen 1 kg"
+  },
+  "dach.pflanzen": {
+   "name": "Stauden und Gräser für Dachgarten (nach Pflanzplan)",
+   "unit": "Stk",
+   "search": "Stauden Dachgarten"
+  },
+  "dach.df_klein": {
+   "name": "Dachfenster Schwingfenster 55x78 cm, 2-fach verglast",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dachfenster Schwingfenster 55x78"
+  },
+  "dach.edr_klein": {
+   "name": "Eindeckrahmen 55x78 cm für profilierte Deckung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Eindeckrahmen Dachfenster 55x78"
+  },
+  "dach.df_standard": {
+   "name": "Dachfenster Schwingfenster 78x118 cm, 2-fach verglast",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dachfenster Schwingfenster 78x118"
+  },
+  "dach.edr_standard": {
+   "name": "Eindeckrahmen 78x118 cm für profilierte Deckung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Eindeckrahmen Dachfenster 78x118"
+  },
+  "dach.df_gross": {
+   "name": "Dachfenster Schwingfenster 114x140 cm, 2-fach verglast",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dachfenster Schwingfenster 114x140"
+  },
+  "dach.edr_gross": {
+   "name": "Eindeckrahmen 114x140 cm für profilierte Deckung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Eindeckrahmen Dachfenster 114x140"
+  },
+  "dach.df_schuerze": {
+   "name": "Dämm- und Anschluss-Set für Dachfenster (Größe laut Fenster)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Dachfenster Dämm- und Anschlussset"
+  },
+  "dach.kvh": {
+   "name": "Konstruktionsvollholz KVH C24 (Querschnitte laut Statik)",
+   "unit": "m3",
+   "search": "KVH C24"
+  },
+  "dach.kvh818": {
+   "name": "Konstruktionsvollholz KVH C24 8x18 cm",
+   "unit": "lfm",
+   "search": "KVH 80x180"
+  },
+  "dach.kantholz": {
+   "name": "Kantholz C24 6x10 cm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Stange 5 m"
+    }
+   ],
+   "search": "Kantholz 60x100 5 m"
+  },
+  "dach.anker": {
+   "name": "Sparrenpfettenanker 170 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Sparrenpfettenanker 170"
+  },
+  "dach.tellerkopf": {
+   "name": "Holzbauschraube Tellerkopf 8x240 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Tellerkopfschraube 8x240 50 Stück"
+  },
+  "dach.tellerkopf160": {
+   "name": "Holzbauschraube Tellerkopf 8x160 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Tellerkopfschraube 8x160 50 Stück"
+  },
+  "dach.innenfutter": {
+   "name": "Innenfutter für Dachfenster (Größe laut Fenster)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dachfenster Innenfutter"
+  },
+  "dach.acryl": {
+   "name": "Acryl, überstreichbar",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 4.89,
+     "shops": 13
+    }
+   ],
+   "search": "Acryl überstreichbar 310 ml",
+   "as_of": "2027-01"
+  },
+  "dach.df_antrieb": {
+   "name": "Elektrischer Fensterantrieb für Dachfenster mit Steuerung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Dachfenster Elektroantrieb Nachrüstset"
+  },
+  "dach.plane": {
+   "name": "Abdeckplane gewebeverstärkt 200 g/m²",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 48,
+     "label": "Plane 6x8 m"
+    },
+    {
+     "size": 24,
+     "label": "Plane 4x6 m"
+    }
+   ],
+   "search": "Abdeckplane 200 g/m² 4x6 m"
+  },
+  "dach.dachhaken": {
+   "name": "Dachhaken Edelstahl für Pfannenziegel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dachhaken Edelstahl PV Pfannenziegel"
+  },
+  "dach.tellerkopf100": {
+   "name": "Holzbauschraube Tellerkopf 8x100 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    }
+   ],
+   "search": "Tellerkopfschraube 8x100 50 Stück"
+  },
+  "dach.mc4": {
+   "name": "MC4-Steckverbinder",
+   "unit": "Paar",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Beutel"
+    }
+   ],
+   "search": "MC4 Stecker Paar"
+  },
+  "dach.kabelbinder": {
+   "name": "Kabelbinder UV-beständig 200 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Kabelbinder UV beständig 200 mm 100 Stück"
+  },
+  "dach.modulklemme": {
+   "name": "Modulklemme (Mittel- oder Endklemme) passend zur Schiene",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Modulklemme PV Mittelklemme"
+  },
+  "dach.lasur": {
+   "name": "Holzschutzlasur außen",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Holzschutzlasur außen 2,5 l"
+  },
+  "dach.stirnbrett": {
+   "name": "Stirnbrett Fichte gehobelt 24x200 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Brett 4 m"
+    }
+   ],
+   "search": "Glattkantbrett Fichte gehobelt 24x200"
+  },
+  "dach.fz_streifen": {
+   "name": "Faserzementtafel 8 mm, Zuschnitt 200 mm",
+   "unit": "lfm",
+   "search": "Faserzement Fassadentafel 8 mm"
+  },
+  "dach.edelstahlschraube": {
+   "name": "Edelstahlschrauben 4,5x50 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 200,
+     "label": "Packung"
+    }
+   ],
+   "search": "Edelstahlschrauben 4,5x50 200 Stück"
+  },
+  "dach.profilholz": {
+   "name": "Profilholz Fichte Nut und Feder 19 mm",
+   "unit": "m2",
+   "search": "Profilholz Fichte 19 mm Nut Feder"
+  },
+  "dach.ersatzziegel": {
+   "name": "Ersatz-Dachziegel passend zum Bestand",
+   "unit": "Stk",
+   "search": "Dachziegel Ersatz"
+  },
+  "dach.anschlussband": {
+   "name": "Anschlussband Alu-Butyl 300 mm, selbstklebend",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Anschlussband Alu Butyl 300 mm 5 m"
+  },
+  "dach.impraeg": {
+   "name": "Dachimprägnierung auf Siloxanbasis, farblos",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Dachimprägnierung farblos 10 l"
+  },
+  "dach.dachfarbe": {
+   "name": "Dachbeschichtung Reinacrylat",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Eimer"
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Dachbeschichtung Dachfarbe 20 l"
+  },
+  "dach.dachgrund": {
+   "name": "Haftgrund für Dachbeschichtung",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Dachbeschichtung Grundierung 10 l"
+  },
+  "dach.moosentferner": {
+   "name": "Grünbelag- und Moosentferner, Konzentrat",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Grünbelagentferner Konzentrat 5 l"
+  },
+  "dach.td_alu_glas": {
+   "name": "Terrassenüberdachung Alu mit VSG-Glas, Bausatz nach Maß",
+   "unit": "m2",
+   "search": "Terrassenüberdachung Alu mit VSG-Glas"
+  },
+  "dach.td_alu_stegplatte": {
+   "name": "Terrassenüberdachung Alu mit Stegplatten 16 mm, Bausatz nach Maß",
+   "unit": "m2",
+   "search": "Terrassenüberdachung Alu mit Stegplatten 16 mm"
+  },
+  "dach.td_holz_stegplatte": {
+   "name": "Terrassenüberdachung Leimholz mit Stegplatten 16 mm, Bausatz nach Maß",
+   "unit": "m2",
+   "search": "Terrassenüberdachung Leimholz mit Stegplatten 16 mm"
+  },
+  "dach.td_holz_glas": {
+   "name": "Terrassenüberdachung Leimholz mit VSG-Glas, Bausatz nach Maß",
+   "unit": "m2",
+   "search": "Terrassenüberdachung Leimholz mit VSG-Glas"
+  },
+  "dach.td_alu_lamelle": {
+   "name": "Terrassenüberdachung Alu mit Lamellendach, Bausatz nach Maß",
+   "unit": "m2",
+   "search": "Terrassenüberdachung Alu mit Lamellendach"
+  },
+  "dach.td_seitenwand": {
+   "name": "Seitenwand für Terrassendach (Glas oder Stegplatte), nach Maß",
+   "unit": "Stk",
+   "search": "Terrassendach Seitenwand"
+  },
+  "dach.td_schiebewand": {
+   "name": "Glasschiebewand für Terrassendach, nach Maß",
+   "unit": "Stk",
+   "search": "Glasschiebewand Terrassendach"
+  },
+  "dach.td_markise": {
+   "name": "Unterdachmarkise für Terrassendach, nach Maß",
+   "unit": "Stk",
+   "search": "Unterglasmarkise Terrassendach"
+  },
+  "dach.trockenbeton": {
+   "name": "Trockenbeton C25/30",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Sack",
+     "gross": 6.55,
+     "shops": 4
+    },
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Trockenbeton C25/30 40 kg",
+   "as_of": "2027-01"
+  },
+  "dach.transportbeton": {
+   "name": "Transportbeton C25/30",
+   "unit": "m3",
+   "search": "Transportbeton C25/30"
+  },
+  "dach.pfostenanker": {
+   "name": "H-Pfostenträger feuerverzinkt zum Einbetonieren",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "H-Pfostenträger feuerverzinkt 121 mm"
+  },
+  "dach.schotter": {
+   "name": "Schotter 0/32 (Frostschutz-Tragschicht)",
+   "unit": "t",
+   "search": "Schotter 0/32"
+  },
+  "dach.matte": {
+   "name": "Betonstahlmatte Q188A",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 13.8,
+     "label": "Matte 6,0x2,3 m"
+    }
+   ],
+   "search": "Betonstahlmatte Q188A"
+  },
+  "dach.pefolie": {
+   "name": "PE-Baufolie 0,2 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Rolle 4x25 m"
+    }
+   ],
+   "search": "PE Baufolie 0,2 mm 4x25 m"
+  },
+  "dach.cp_einzel_holz": {
+   "name": "Einzelcarport Holz, Bausatz mit Dacheindeckung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Bausatz"
+    }
+   ],
+   "search": "Einzelcarport Holz Bausatz"
+  },
+  "dach.cp_einzel_alu": {
+   "name": "Einzelcarport Aluminium, Bausatz mit Dacheindeckung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Bausatz"
+    }
+   ],
+   "search": "Einzelcarport Aluminium Bausatz"
+  },
+  "dach.cp_doppel_holz": {
+   "name": "Doppelcarport Holz, Bausatz mit Dacheindeckung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Bausatz"
+    }
+   ],
+   "search": "Doppelcarport Holz Bausatz"
+  },
+  "dach.cp_doppel_alu": {
+   "name": "Doppelcarport Aluminium, Bausatz mit Dacheindeckung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Bausatz"
+    }
+   ],
+   "search": "Doppelcarport Aluminium Bausatz"
+  },
+  "dach.cp_abstellraum": {
+   "name": "Carport Holz mit Abstellraum, Bausatz mit Dacheindeckung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Bausatz"
+    }
+   ],
+   "search": "Carport Holz mit Abstellraum Bausatz"
+  },
+  "dach.lp_3x3": {
+   "name": "Lamellenpergola Aluminium 3x3 m, drehbare Lamellen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Bausatz"
+    }
+   ],
+   "search": "Lamellenpergola Aluminium 3x3 m"
+  },
+  "dach.lp_3x4": {
+   "name": "Lamellenpergola Aluminium 3x4 m, drehbare Lamellen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Bausatz"
+    }
+   ],
+   "search": "Lamellenpergola Aluminium 3x4 m"
+  },
+  "dach.lp_motor": {
+   "name": "Motor mit Steuerung für Lamellenpergola",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Lamellenpergola Motor Set"
+  },
+  "dach.lp_zip": {
+   "name": "ZIP-Screen (Senkrechtmarkise) für Pergola, nach Maß",
+   "unit": "Stk",
+   "search": "ZIP Screen Pergola 3 m"
+  },
+  "dach.lp_led": {
+   "name": "LED-Beleuchtungsset für Pergola",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Pergola LED Beleuchtung Set"
+  },
+  "dach.bolzenanker": {
+   "name": "Bolzenanker M10x100",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Bolzenanker M10x100 25 Stück"
+  },
+  "dach.fertiggaube": {
+   "name": "Fertiggaube nach Maß (gedämmt, ohne Fenster)",
+   "unit": "Stk",
+   "search": "Fertiggaube"
+  },
+  "dach.osb": {
+   "name": "OSB/3-Platte 18 mm, Nut und Feder",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 1.5625,
+     "label": "Platte 2,5x0,625 m"
+    }
+   ],
+   "search": "OSB 3 18 mm Nut Feder 2500x625"
+  }
+ },
+ "jobs": {
+  "dach.ziegel_umdecken": {
+   "lines": [
+    {
+     "op": "lattung",
+     "item": "dach.latte",
+     "per": 4.45,
+     "waste": 0.08,
+     "factor": {
+      "dz_deckung": {
+       "biber": 1.8,
+       "faserzement_neu": 1.45,
+       "trapezblech": 0.75,
+       "schiefer": 0.33
+      }
+     },
+     "basis": "rechnung",
+     "why": "3,0 lfm Traglatten (Lattweite 33 cm) + 1,45 lfm Konterlatten (Sparren 70 cm)"
+    },
+    {
+     "op": "lattung",
+     "item": "dach.rauspund",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "dz_deckung": [
+       "schiefer"
+      ],
+      "dz_unterdach": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Schiefer wird auf Vollschalung gedeckt; entfällt, wenn das Unterdach schon geschalt wird"
+    },
+    {
+     "op": "unterspann",
+     "item": "dach.usb",
+     "per": 1.07,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Bahnbreite 1,5 m, 10 cm Überdeckung"
+    },
+    {
+     "op": "unterspann",
+     "item": "dach.nageldicht",
+     "per": 1.45,
+     "basis": "rechnung",
+     "why": "unter jeder Konterlatte, Sparrenabstand 70 cm"
+    },
+    {
+     "op": "eindecken",
+     "item": "dach.falzziegel",
+     "per": 12,
+     "waste": 0.05,
+     "only": {
+      "dz_deckung": [
+       "falzziegel"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 12 Stk/m²; je nach Ziegelform 10 bis 15"
+    },
+    {
+     "op": "eindecken",
+     "item": "dach.betonstein",
+     "per": 10,
+     "waste": 0.05,
+     "only": {
+      "dz_deckung": [
+       "betondachstein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ca. 10 Stk/m² bei 33 cm Lattweite und 30 cm Deckbreite"
+    },
+    {
+     "op": "eindecken",
+     "item": "dach.sturmklammer",
+     "per": 3,
+     "only": {
+      "dz_deckung": [
+       "falzziegel",
+       "betondachstein"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: jeder dritte bis vierte Ziegel geklammert; Windzone prüfen"
+    },
+    {
+     "op": "eindecken",
+     "item": "dach.biber",
+     "per": 36,
+     "waste": 0.05,
+     "only": {
+      "dz_deckung": [
+       "biber"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Doppeldeckung, ca. 36 Stk/m²"
+    },
+    {
+     "op": "eindecken",
+     "item": "dach.schiefer",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "dz_deckung": [
+       "schiefer"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² gedeckte Fläche; Stückzahl nach Deckart vom Händler"
+    },
+    {
+     "op": "eindecken",
+     "item": "dach.schiefernagel",
+     "per": 0.15,
+     "only": {
+      "dz_deckung": [
+       "schiefer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 3 Stifte je Stein"
+    },
+    {
+     "op": "eindecken",
+     "item": "dach.fz_platte",
+     "per": 10,
+     "waste": 0.05,
+     "only": {
+      "dz_deckung": [
+       "faserzement_neu"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Deutsche Deckung 40x40 cm, ca. 10 Stk/m²"
+    },
+    {
+     "op": "eindecken",
+     "item": "dach.trapez",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "dz_deckung": [
+       "trapezblech"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m², Längs- und Seitenüberdeckung im Zuschlag"
+    },
+    {
+     "op": "eindecken",
+     "item": "dach.bohrschraube",
+     "per": 6,
+     "only": {
+      "dz_deckung": [
+       "trapezblech"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 6 Schrauben je m²"
+    },
+    {
+     "op": "first_ortgang",
+     "item": "dach.firstziegel",
+     "per": 0.2,
+     "only": {
+      "dz_deckung": [
+       "falzziegel",
+       "betondachstein",
+       "biber"
+      ]
+     },
+     "factor": {
+      "dz_dachform": {
+       "walm": 2.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Annahme Satteldach: 0,07 lfm First je m² Dach, 3 Stk/lfm"
+    },
+    {
+     "op": "first_ortgang",
+     "item": "dach.firstklammer",
+     "per": 0.2,
+     "only": {
+      "dz_deckung": [
+       "falzziegel",
+       "betondachstein",
+       "biber"
+      ]
+     },
+     "factor": {
+      "dz_dachform": {
+       "walm": 2.5
+      }
+     },
+     "basis": "rechnung",
+     "why": "eine Klammer je Firstziegel"
+    },
+    {
+     "op": "first_ortgang",
+     "item": "dach.firstrolle",
+     "per": 0.07,
+     "only": {
+      "dz_deckung": [
+       "falzziegel",
+       "betondachstein",
+       "biber"
+      ]
+     },
+     "factor": {
+      "dz_dachform": {
+       "walm": 2.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Annahme Satteldach: 0,07 lfm First je m² Dach"
+    },
+    {
+     "op": "first_ortgang",
+     "item": "dach.ortgangziegel",
+     "per": 0.6,
+     "only": {
+      "dz_deckung": [
+       "falzziegel",
+       "betondachstein",
+       "biber"
+      ],
+      "dz_dachform": [
+       "sattel"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme Satteldach: 0,2 lfm Ortgang je m² Dach, 3 Stk/lfm"
+    },
+    {
+     "op": "first_ortgang",
+     "item": "dach.kantteil",
+     "per": 0.27,
+     "only": {
+      "dz_deckung": [
+       "schiefer",
+       "faserzement_neu",
+       "trapezblech"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "First- und Ortgangbleche, zusammen ca. 0,27 lfm je m² Dach"
+    },
+    {
+     "op": "unterdach",
+     "item": "dach.rauspund",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² Schalung je m² Dach"
+    },
+    {
+     "op": "unterdach",
+     "item": "dach.udb",
+     "per": 1.07,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Bahnbreite 1,5 m, 10 cm Überdeckung"
+    },
+    {
+     "op": "unterdach",
+     "item": "dach.nageldicht",
+     "per": 1.45,
+     "basis": "rechnung",
+     "why": "unter jeder Konterlatte, Sparrenabstand 70 cm"
+    },
+    {
+     "op": "asbest_rueckbau",
+     "item": "dach.plattenbag",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "ca. 1 Plattenbag je 50 m² Platten (rund 750 kg je Bag)"
+    },
+    {
+     "op": "asbest_rueckbau",
+     "item": "dach.faserbinder",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Platten vor dem Abnehmen einsprühen, ca. 0,15 l/m²"
+    },
+    {
+     "op": "asbest_einrichtung",
+     "item": "dach.overall",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Annahme 2 Personen, 3 Einsätze; Overall nach jedem Verlassen des Bereichs wechseln"
+    },
+    {
+     "op": "asbest_einrichtung",
+     "item": "dach.ffp3",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Annahme 2 Personen, 3 Einsätze; Maske je Einsatz neu"
+    },
+    {
+     "op": "daemmung_zwischen",
+     "item": "dach.klemmfilz",
+     "per": 0.9,
+     "waste": 0.03,
+     "basis": "rechnung",
+     "why": "Sparrenanteil rund 10 % abgezogen"
+    },
+    {
+     "op": "daemmung_zwischen",
+     "item": "dach.dampfbremse",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "10 cm Überlappung und Anschlüsse"
+    },
+    {
+     "op": "daemmung_zwischen",
+     "item": "dach.dbklebeband",
+     "per": 0.9,
+     "basis": "schaetzung",
+     "why": "Stöße alle 1,5 m plus Anschlüsse"
+    },
+    {
+     "op": "daemmung_zwischen",
+     "item": "dach.dbkleber",
+     "per": 0.03,
+     "basis": "schaetzung",
+     "why": "Randanschluss, ca. 8 lfm je Kartusche"
+    },
+    {
+     "op": "daemmung_auf",
+     "item": "dach.pir",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² je m² Dach"
+    },
+    {
+     "op": "daemmung_auf",
+     "item": "dach.dampfbremse",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "10 cm Überlappung und Anschlüsse"
+    },
+    {
+     "op": "daemmung_auf",
+     "item": "dach.dbklebeband",
+     "per": 0.9,
+     "basis": "schaetzung",
+     "why": "Stöße alle 1,5 m plus Anschlüsse"
+    },
+    {
+     "op": "daemmung_auf",
+     "item": "dach.aufsparrenschraube",
+     "per": 2.5,
+     "basis": "schaetzung",
+     "why": "ca. 2,5 Schrauben/m²; genaue Zahl nach Bemessung des Herstellers"
+    },
+    {
+     "op": "schneefang",
+     "item": "dach.schneefang",
+     "per": 1.0,
+     "waste": 0.03,
+     "basis": "rechnung",
+     "why": "1 lfm Gitter je lfm Traufe"
+    },
+    {
+     "op": "schneefang",
+     "item": "dach.schneestuetze",
+     "per": 1.25,
+     "basis": "schaetzung",
+     "why": "Stütze höchstens alle 80 cm (je Sparren)"
+    }
+   ]
+  },
+  "dach.rinne": {
+   "lines": [
+    {
+     "op": "rinne",
+     "item": "dach.rinne_zink",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "ri_material": [
+       "zink"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm Rinne je lfm Traufe"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.halter_zink",
+     "per": 1.3,
+     "only": {
+      "ri_material": [
+       "zink"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Halter etwa alle 75 cm (höchstens 90 cm)"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.stutzen_zink",
+     "per": 0.1,
+     "only": {
+      "ri_material": [
+       "zink"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: ein Ablauf je rund 10 lfm Rinne"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.boden_zink",
+     "per": 0.2,
+     "only": {
+      "ri_material": [
+       "zink"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: zwei Endböden je rund 10 lfm Rinne"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.rinne_alu",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "ri_material": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm Rinne je lfm Traufe"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.halter_alu",
+     "per": 1.3,
+     "only": {
+      "ri_material": [
+       "alu"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Halter etwa alle 75 cm (höchstens 90 cm)"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.stutzen_alu",
+     "per": 0.1,
+     "only": {
+      "ri_material": [
+       "alu"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: ein Ablauf je rund 10 lfm Rinne"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.boden_alu",
+     "per": 0.2,
+     "only": {
+      "ri_material": [
+       "alu"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: zwei Endböden je rund 10 lfm Rinne"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.rinne_kupfer",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "ri_material": [
+       "kupfer"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm Rinne je lfm Traufe"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.halter_kupfer",
+     "per": 1.3,
+     "only": {
+      "ri_material": [
+       "kupfer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Halter etwa alle 75 cm (höchstens 90 cm)"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.stutzen_kupfer",
+     "per": 0.1,
+     "only": {
+      "ri_material": [
+       "kupfer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: ein Ablauf je rund 10 lfm Rinne"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.boden_kupfer",
+     "per": 0.2,
+     "only": {
+      "ri_material": [
+       "kupfer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: zwei Endböden je rund 10 lfm Rinne"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.rinne_kunststoff",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "ri_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm Rinne je lfm Traufe"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.halter_kunststoff",
+     "per": 1.3,
+     "only": {
+      "ri_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Halter etwa alle 75 cm (höchstens 90 cm)"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.stutzen_kunststoff",
+     "per": 0.1,
+     "only": {
+      "ri_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: ein Ablauf je rund 10 lfm Rinne"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.boden_kunststoff",
+     "per": 0.2,
+     "only": {
+      "ri_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: zwei Endböden je rund 10 lfm Rinne"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.loetzinn",
+     "per": 0.02,
+     "only": {
+      "ri_material": [
+       "zink",
+       "kupfer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Stoß alle 3 m sowie Stutzen und Böden löten, ca. 40 bis 50 g je Naht"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.rinnenverbinder",
+     "per": 0.33,
+     "only": {
+      "ri_material": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Verbinder je Stoß, Stangen zu 3 m"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.verbinder_kunststoff",
+     "per": 0.33,
+     "only": {
+      "ri_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Verbinder je Stoß, Stangen zu 3 m"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.fallrohr_zink",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "ri_material": [
+       "zink"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm Rohr je lfm Fallstrang"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.schelle_zink",
+     "per": 0.5,
+     "only": {
+      "ri_material": [
+       "zink"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Schelle alle 2 m"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.bogen_zink",
+     "per": 0.3,
+     "only": {
+      "ri_material": [
+       "zink"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: zwei Bögen je Fallstrang von 6 bis 7 m"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.fallrohr_alu",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "ri_material": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm Rohr je lfm Fallstrang"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.schelle_alu",
+     "per": 0.5,
+     "only": {
+      "ri_material": [
+       "alu"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Schelle alle 2 m"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.bogen_alu",
+     "per": 0.3,
+     "only": {
+      "ri_material": [
+       "alu"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: zwei Bögen je Fallstrang von 6 bis 7 m"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.fallrohr_kupfer",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "ri_material": [
+       "kupfer"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm Rohr je lfm Fallstrang"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.schelle_kupfer",
+     "per": 0.5,
+     "only": {
+      "ri_material": [
+       "kupfer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Schelle alle 2 m"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.bogen_kupfer",
+     "per": 0.3,
+     "only": {
+      "ri_material": [
+       "kupfer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: zwei Bögen je Fallstrang von 6 bis 7 m"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.fallrohr_kunststoff",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "ri_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm Rohr je lfm Fallstrang"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.schelle_kunststoff",
+     "per": 0.5,
+     "only": {
+      "ri_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Schelle alle 2 m"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.bogen_kunststoff",
+     "per": 0.3,
+     "only": {
+      "ri_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: zwei Bögen je Fallstrang von 6 bis 7 m"
+    },
+    {
+     "op": "standrohr",
+     "item": "dach.standrohr",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Standrohr je Anschluss"
+    }
+   ]
+  },
+  "dach.flachdach": {
+   "lines": [
+    {
+     "op": "untergrund",
+     "item": "dach.voranstrich",
+     "per": 0.3,
+     "only": {
+      "fd_system": [
+       "bitumen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 0,3 l/m² auf Beton"
+    },
+    {
+     "op": "untergrund",
+     "item": "dach.trennvlies",
+     "per": 1.1,
+     "only": {
+      "fd_system": [
+       "pvc_fpo",
+       "epdm"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "10 cm Überlappung"
+    },
+    {
+     "op": "untergrund",
+     "item": "dach.fk_grund",
+     "per": 0.4,
+     "only": {
+      "fd_system": [
+       "fluessig"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 0,4 kg/m² je nach Untergrund"
+    },
+    {
+     "op": "dampfsperre",
+     "item": "dach.dampfsperre",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "Rollenbreite 1 m, 8 bis 10 cm Überdeckung"
+    },
+    {
+     "op": "daemmung",
+     "item": "dach.gefaelle",
+     "per": 1.0,
+     "waste": 0.03,
+     "basis": "rechnung",
+     "why": "1 m² je m²; Platten werden nach Gefälleplan geliefert"
+    },
+    {
+     "op": "daemmung",
+     "item": "dach.daemmkleber",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Streifenverklebung, ca. 150 g/m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "dach.unterlage",
+     "per": 1.1,
+     "waste": 0.05,
+     "only": {
+      "fd_system": [
+       "bitumen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Rollenbreite 1 m, 8 bis 10 cm Überdeckung"
+    },
+    {
+     "op": "abdichtung",
+     "item": "dach.oberlage",
+     "per": 1.1,
+     "waste": 0.05,
+     "only": {
+      "fd_system": [
+       "bitumen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Rollenbreite 1 m, 8 bis 10 cm Überdeckung"
+    },
+    {
+     "op": "abdichtung",
+     "item": "dach.gas",
+     "per": 0.25,
+     "only": {
+      "fd_system": [
+       "bitumen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Lagen schweißen, zusammen ca. 0,25 kg/m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "dach.fpo",
+     "per": 1.1,
+     "waste": 0.05,
+     "only": {
+      "fd_system": [
+       "pvc_fpo"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Nahtüberdeckung und Aufkantungen"
+    },
+    {
+     "op": "abdichtung",
+     "item": "dach.tellerduebel",
+     "per": 4,
+     "only": {
+      "fd_system": [
+       "pvc_fpo"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 4 Befestiger/m²; genaue Zahl nach Windlastberechnung"
+    },
+    {
+     "op": "abdichtung",
+     "item": "dach.epdm",
+     "per": 1.05,
+     "only": {
+      "fd_system": [
+       "epdm"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Plane nach Maß, Aufkantungen eingerechnet"
+    },
+    {
+     "op": "abdichtung",
+     "item": "dach.epdmkleber",
+     "per": 0.25,
+     "only": {
+      "fd_system": [
+       "epdm"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Teilverklebung, ca. 0,25 l/m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "dach.fk",
+     "per": 3.0,
+     "only": {
+      "fd_system": [
+       "fluessig"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 3 kg/m² in zwei Arbeitsgängen mit Vlies"
+    },
+    {
+     "op": "abdichtung",
+     "item": "dach.fkvlies",
+     "per": 1.05,
+     "only": {
+      "fd_system": [
+       "fluessig"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "5 cm Überlappung"
+    },
+    {
+     "op": "gully",
+     "item": "dach.gully",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Gully je Ablauf"
+    },
+    {
+     "op": "attika",
+     "item": "dach.blech_zink",
+     "per": 0.5,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Annahme Zuschnitt 500 mm"
+    },
+    {
+     "op": "attika",
+     "item": "dach.haftstreifen",
+     "per": 1.0,
+     "basis": "rechnung",
+     "why": "durchlaufender Haftstreifen an der Außenkante"
+    },
+    {
+     "op": "gruen_wurzelschutz",
+     "item": "dach.wurzelschutz",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "Überlappung und Aufkantung"
+    },
+    {
+     "op": "gruen_wurzelschutz",
+     "item": "dach.trennvlies",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "10 cm Überlappung"
+    },
+    {
+     "op": "gruen_extensiv",
+     "item": "dach.drain25",
+     "per": 1.03,
+     "basis": "rechnung",
+     "why": "1 m² je m², Verschnitt am Rand"
+    },
+    {
+     "op": "gruen_extensiv",
+     "item": "dach.filtervlies",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "10 cm Überlappung"
+    },
+    {
+     "op": "gruen_extensiv",
+     "item": "dach.substrat_ext",
+     "per": 0.09,
+     "basis": "rechnung",
+     "why": "8 cm Schicht plus rund 10 % Setzung"
+    },
+    {
+     "op": "gruen_extensiv",
+     "item": "dach.sedum",
+     "per": 0.08,
+     "basis": "schaetzung",
+     "why": "60 bis 100 g Sprossen je m²"
+    },
+    {
+     "op": "gruen_intensiv",
+     "item": "dach.drain60",
+     "per": 1.03,
+     "basis": "rechnung",
+     "why": "1 m² je m², Verschnitt am Rand"
+    },
+    {
+     "op": "gruen_intensiv",
+     "item": "dach.filtervlies",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "10 cm Überlappung"
+    },
+    {
+     "op": "gruen_intensiv",
+     "item": "dach.substrat_int",
+     "per": 0.28,
+     "basis": "rechnung",
+     "why": "25 cm Schicht plus rund 10 % Setzung"
+    },
+    {
+     "op": "gruen_intensiv",
+     "item": "dach.pflanzen",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "ca. 5 Pflanzen/m²; nach Pflanzplan"
+    }
+   ]
+  },
+  "dach.begruenung": {
+   "lines": [
+    {
+     "op": "wurzelschutz",
+     "item": "dach.wurzelschutz",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "Überlappung und Aufkantung"
+    },
+    {
+     "op": "wurzelschutz",
+     "item": "dach.trennvlies",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "10 cm Überlappung"
+    },
+    {
+     "op": "aufbau",
+     "item": "dach.drain25",
+     "per": 1.03,
+     "only": {
+      "gb_art": [
+       "extensiv"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m², Verschnitt am Rand"
+    },
+    {
+     "op": "aufbau",
+     "item": "dach.filtervlies",
+     "per": 1.1,
+     "only": {
+      "gb_art": [
+       "extensiv"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "10 cm Überlappung"
+    },
+    {
+     "op": "aufbau",
+     "item": "dach.substrat_ext",
+     "per": 0.09,
+     "only": {
+      "gb_art": [
+       "extensiv"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "8 cm Schicht plus rund 10 % Setzung"
+    },
+    {
+     "op": "aufbau",
+     "item": "dach.sedum",
+     "per": 0.08,
+     "only": {
+      "gb_art": [
+       "extensiv"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "60 bis 100 g Sprossen je m²"
+    },
+    {
+     "op": "aufbau",
+     "item": "dach.drain60",
+     "per": 1.03,
+     "only": {
+      "gb_art": [
+       "intensiv"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m², Verschnitt am Rand"
+    },
+    {
+     "op": "aufbau",
+     "item": "dach.filtervlies",
+     "per": 1.1,
+     "only": {
+      "gb_art": [
+       "intensiv"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "10 cm Überlappung"
+    },
+    {
+     "op": "aufbau",
+     "item": "dach.substrat_int",
+     "per": 0.28,
+     "only": {
+      "gb_art": [
+       "intensiv"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "25 cm Schicht plus rund 10 % Setzung"
+    },
+    {
+     "op": "aufbau",
+     "item": "dach.pflanzen",
+     "per": 5,
+     "only": {
+      "gb_art": [
+       "intensiv"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 5 Pflanzen/m²; nach Pflanzplan"
+    }
+   ]
+  },
+  "dachfenster.einbau": {
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Material"
+   },
+   "lines": [
+    {
+     "op": "fenster",
+     "item": "dach.df_klein",
+     "per": 1,
+     "only": {
+      "df_groesse": [
+       "klein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Fenster je Öffnung"
+    },
+    {
+     "op": "fenster",
+     "item": "dach.edr_klein",
+     "per": 1,
+     "only": {
+      "df_groesse": [
+       "klein"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Eindeckrahmen je Fenster"
+    },
+    {
+     "op": "fenster",
+     "item": "dach.df_standard",
+     "per": 1,
+     "only": {
+      "df_groesse": [
+       "standard"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Fenster je Öffnung"
+    },
+    {
+     "op": "fenster",
+     "item": "dach.edr_standard",
+     "per": 1,
+     "only": {
+      "df_groesse": [
+       "standard"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Eindeckrahmen je Fenster"
+    },
+    {
+     "op": "fenster",
+     "item": "dach.df_gross",
+     "per": 1,
+     "only": {
+      "df_groesse": [
+       "gross"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Fenster je Öffnung"
+    },
+    {
+     "op": "fenster",
+     "item": "dach.edr_gross",
+     "per": 1,
+     "only": {
+      "df_groesse": [
+       "gross"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Eindeckrahmen je Fenster"
+    },
+    {
+     "op": "einbau",
+     "item": "dach.df_schuerze",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Anschluss-Set je Fenster; die Fuge wird mit dem Dämmrahmen gedämmt, nicht ausgeschäumt"
+    },
+    {
+     "op": "oeffnung",
+     "item": "dach.kvh818",
+     "per": 6,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Annahme: zwei Wechsel und seitliche Verstärkung, zusammen ca. 6 lfm"
+    },
+    {
+     "op": "oeffnung",
+     "item": "dach.anker",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "je Wechselanschluss ein Verbinder"
+    },
+    {
+     "op": "oeffnung",
+     "item": "dach.tellerkopf160",
+     "per": 16,
+     "basis": "schaetzung",
+     "why": "ca. 16 Schrauben für Wechsel und Aufdopplung"
+    },
+    {
+     "op": "innenfutter",
+     "item": "dach.innenfutter",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Futter je Fenster"
+    },
+    {
+     "op": "innenfutter",
+     "item": "dach.klemmfilz",
+     "per": 1.5,
+     "basis": "schaetzung",
+     "why": "Laibung rundum dämmen, ca. 1,5 m²"
+    },
+    {
+     "op": "innenfutter",
+     "item": "dach.acryl",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Anschlussfugen am Futter"
+    },
+    {
+     "op": "antrieb",
+     "item": "dach.df_antrieb",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Antrieb je Fenster"
+    }
+   ]
+  },
+  "dach.kamin_verblechen": {
+   "lines": [
+    {
+     "op": "moertel",
+     "item": "dach.moertel",
+     "per": 40,
+     "basis": "schaetzung",
+     "why": "Annahme: Fugen und Fehlstellen am Kopf, ca. 40 kg"
+    },
+    {
+     "op": "einfassung",
+     "item": "dach.blech_zink",
+     "per": 1.2,
+     "waste": 0.15,
+     "only": {
+      "kv_material": [
+       "zink"
+      ]
+     },
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kamin ca. 50x50 cm: Brust-, Seiten- und Nackenblech, zusammen ca. 1,2 m²"
+    },
+    {
+     "op": "kopf",
+     "item": "dach.blech_zink",
+     "per": 2.0,
+     "waste": 0.15,
+     "only": {
+      "kv_material": [
+       "zink"
+      ]
+     },
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Umfang ca. 2 m, Höhe ca. 1 m"
+    },
+    {
+     "op": "abdeckung",
+     "item": "dach.blech_zink",
+     "per": 0.6,
+     "waste": 0.1,
+     "only": {
+      "kv_material": [
+       "zink"
+      ]
+     },
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Abdeckung ca. 70x70 cm mit Kanten"
+    },
+    {
+     "op": "einfassung",
+     "item": "dach.blech_alu",
+     "per": 1.2,
+     "waste": 0.15,
+     "only": {
+      "kv_material": [
+       "alu"
+      ]
+     },
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kamin ca. 50x50 cm: Brust-, Seiten- und Nackenblech, zusammen ca. 1,2 m²"
+    },
+    {
+     "op": "kopf",
+     "item": "dach.blech_alu",
+     "per": 2.0,
+     "waste": 0.15,
+     "only": {
+      "kv_material": [
+       "alu"
+      ]
+     },
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Umfang ca. 2 m, Höhe ca. 1 m"
+    },
+    {
+     "op": "abdeckung",
+     "item": "dach.blech_alu",
+     "per": 0.6,
+     "waste": 0.1,
+     "only": {
+      "kv_material": [
+       "alu"
+      ]
+     },
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Abdeckung ca. 70x70 cm mit Kanten"
+    },
+    {
+     "op": "einfassung",
+     "item": "dach.blech_kupfer",
+     "per": 1.2,
+     "waste": 0.15,
+     "only": {
+      "kv_material": [
+       "kupfer"
+      ]
+     },
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kamin ca. 50x50 cm: Brust-, Seiten- und Nackenblech, zusammen ca. 1,2 m²"
+    },
+    {
+     "op": "kopf",
+     "item": "dach.blech_kupfer",
+     "per": 2.0,
+     "waste": 0.15,
+     "only": {
+      "kv_material": [
+       "kupfer"
+      ]
+     },
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Umfang ca. 2 m, Höhe ca. 1 m"
+    },
+    {
+     "op": "abdeckung",
+     "item": "dach.blech_kupfer",
+     "per": 0.6,
+     "waste": 0.1,
+     "only": {
+      "kv_material": [
+       "kupfer"
+      ]
+     },
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Abdeckung ca. 70x70 cm mit Kanten"
+    },
+    {
+     "op": "einfassung",
+     "item": "dach.blech_edelstahl",
+     "per": 1.2,
+     "waste": 0.15,
+     "only": {
+      "kv_material": [
+       "edelstahl"
+      ]
+     },
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kamin ca. 50x50 cm: Brust-, Seiten- und Nackenblech, zusammen ca. 1,2 m²"
+    },
+    {
+     "op": "kopf",
+     "item": "dach.blech_edelstahl",
+     "per": 2.0,
+     "waste": 0.15,
+     "only": {
+      "kv_material": [
+       "edelstahl"
+      ]
+     },
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Umfang ca. 2 m, Höhe ca. 1 m"
+    },
+    {
+     "op": "abdeckung",
+     "item": "dach.blech_edelstahl",
+     "per": 0.6,
+     "waste": 0.1,
+     "only": {
+      "kv_material": [
+       "edelstahl"
+      ]
+     },
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Abdeckung ca. 70x70 cm mit Kanten"
+    },
+    {
+     "op": "kopf",
+     "item": "dach.latte",
+     "per": 8,
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Unterkonstruktion am Kaminkopf: vier Latten senkrecht an den Ecken, ca. 8 lfm"
+    },
+    {
+     "op": "kopf",
+     "item": "dach.duebel",
+     "per": 12,
+     "basis": "schaetzung",
+     "why": "Latten am Mauerwerk andübeln, drei Dübel je Latte"
+    },
+    {
+     "op": "einfassung",
+     "item": "dach.kappleiste",
+     "per": 2.2,
+     "factor": {
+      "kv_groesse": {
+       "gross": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kappleiste rund um den Kamin, Umfang ca. 2 m"
+    },
+    {
+     "op": "einfassung",
+     "item": "dach.dichtstoff",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Fuge an der Kappleiste, eine Kartusche"
+    }
+   ]
+  },
+  "dach.blechdach": {
+   "lines": [
+    {
+     "op": "asbest_rueckbau",
+     "item": "dach.plattenbag",
+     "per": 0.02,
+     "basis": "schaetzung",
+     "why": "ca. 1 Plattenbag je 50 m² Platten (rund 750 kg je Bag)"
+    },
+    {
+     "op": "asbest_rueckbau",
+     "item": "dach.faserbinder",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Platten vor dem Abnehmen einsprühen, ca. 0,15 l/m²"
+    },
+    {
+     "op": "asbest_einrichtung",
+     "item": "dach.overall",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Annahme 2 Personen, 3 Einsätze; Overall nach jedem Verlassen des Bereichs wechseln"
+    },
+    {
+     "op": "asbest_einrichtung",
+     "item": "dach.ffp3",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Annahme 2 Personen, 3 Einsätze; Maske je Einsatz neu"
+    },
+    {
+     "op": "schalung",
+     "item": "dach.rauspund",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² Schalung je m² Dach"
+    },
+    {
+     "op": "trennlage",
+     "item": "dach.trennlage",
+     "per": 1.1,
+     "only": {
+      "bd_system": [
+       "stehfalz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "10 cm Überlappung"
+    },
+    {
+     "op": "trennlage",
+     "item": "dach.usb",
+     "per": 1.1,
+     "only": {
+      "bd_system": [
+       "blechziegel",
+       "trapez"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Unterspannbahn unter der Lattung, 10 cm Überdeckung"
+    },
+    {
+     "op": "stehfalz",
+     "item": "dach.band_zink",
+     "per": 1.13,
+     "waste": 0.08,
+     "only": {
+      "bd_system": [
+       "stehfalz"
+      ],
+      "bd_metall": [
+       "zink"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Bandbreite 600 mm ergibt 530 mm Scharbreite; Scharen werden vom Coil profiliert"
+    },
+    {
+     "op": "raender",
+     "item": "dach.blech_zink",
+     "per": 0.14,
+     "waste": 0.1,
+     "only": {
+      "bd_system": [
+       "stehfalz"
+      ],
+      "bd_metall": [
+       "zink"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "First, Traufe, Ortgang: ca. 0,43 lfm je m² Dach, Zuschnitt 333 mm"
+    },
+    {
+     "op": "stehfalz",
+     "item": "dach.band_alu",
+     "per": 1.13,
+     "waste": 0.08,
+     "only": {
+      "bd_system": [
+       "stehfalz"
+      ],
+      "bd_metall": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Bandbreite 600 mm ergibt 530 mm Scharbreite; Scharen werden vom Coil profiliert"
+    },
+    {
+     "op": "raender",
+     "item": "dach.blech_alu",
+     "per": 0.14,
+     "waste": 0.1,
+     "only": {
+      "bd_system": [
+       "stehfalz"
+      ],
+      "bd_metall": [
+       "alu"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "First, Traufe, Ortgang: ca. 0,43 lfm je m² Dach, Zuschnitt 333 mm"
+    },
+    {
+     "op": "stehfalz",
+     "item": "dach.band_kupfer",
+     "per": 1.13,
+     "waste": 0.08,
+     "only": {
+      "bd_system": [
+       "stehfalz"
+      ],
+      "bd_metall": [
+       "kupfer"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Bandbreite 600 mm ergibt 530 mm Scharbreite; Scharen werden vom Coil profiliert"
+    },
+    {
+     "op": "raender",
+     "item": "dach.blech_kupfer",
+     "per": 0.14,
+     "waste": 0.1,
+     "only": {
+      "bd_system": [
+       "stehfalz"
+      ],
+      "bd_metall": [
+       "kupfer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "First, Traufe, Ortgang: ca. 0,43 lfm je m² Dach, Zuschnitt 333 mm"
+    },
+    {
+     "op": "stehfalz",
+     "item": "dach.haft",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Haft alle 33 cm je Falz, Scharbreite 53 cm; am Rand dichter"
+    },
+    {
+     "op": "blechziegel",
+     "item": "dach.blechziegel",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m², Überdeckung im Zuschlag"
+    },
+    {
+     "op": "blechziegel",
+     "item": "dach.bohrschraube",
+     "per": 7,
+     "basis": "schaetzung",
+     "why": "ca. 7 Schrauben je m²"
+    },
+    {
+     "op": "blechziegel",
+     "item": "dach.latte",
+     "per": 4.4,
+     "waste": 0.08,
+     "only": {
+      "bd_schalung": [
+       "False"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Lattung im Pfannenabstand 35 cm plus Konterlatten; nicht eigens kalkuliert"
+    },
+    {
+     "op": "trapez",
+     "item": "dach.trapez",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m², Überdeckung im Zuschlag"
+    },
+    {
+     "op": "trapez",
+     "item": "dach.bohrschraube",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "ca. 6 Schrauben je m²"
+    },
+    {
+     "op": "trapez",
+     "item": "dach.latte",
+     "per": 3.1,
+     "waste": 0.08,
+     "only": {
+      "bd_schalung": [
+       "False"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Konterlatten plus Traglatten etwa alle 60 cm; entfällt auf Vollschalung; nicht eigens kalkuliert"
+    },
+    {
+     "op": "sandwich",
+     "item": "dach.sandwich",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² je m²"
+    },
+    {
+     "op": "sandwich",
+     "item": "dach.sandwichschraube",
+     "per": 2.5,
+     "basis": "schaetzung",
+     "why": "ca. 2,5 Schrauben je m²; nach Statik"
+    },
+    {
+     "op": "raender",
+     "item": "dach.kantteil",
+     "per": 0.43,
+     "only": {
+      "bd_system": [
+       "blechziegel",
+       "trapez",
+       "sandwich"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "First, Traufe, Ortgang: ca. 0,43 lfm je m² Dach"
+    },
+    {
+     "op": "schneefang",
+     "item": "dach.schneefang",
+     "per": 1.0,
+     "waste": 0.03,
+     "basis": "rechnung",
+     "why": "1 lfm Gitter je lfm Traufe"
+    },
+    {
+     "op": "schneefang",
+     "item": "dach.schneestuetze",
+     "per": 1.25,
+     "basis": "schaetzung",
+     "why": "Stütze höchstens alle 80 cm (je Sparren)"
+    }
+   ]
+  },
+  "dach.flachdach_reparatur": {
+   "lines": [
+    {
+     "op": "flicken",
+     "item": "dach.oberlage",
+     "per": 2,
+     "only": {
+      "fr_belag": [
+       "bitumen",
+       "unbekannt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Flicken ca. 1x2 m"
+    },
+    {
+     "op": "flicken",
+     "item": "dach.voranstrich",
+     "per": 0.5,
+     "only": {
+      "fr_belag": [
+       "bitumen",
+       "unbekannt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Haftgrund auf der geöffneten Stelle"
+    },
+    {
+     "op": "flicken",
+     "item": "dach.fk",
+     "per": 3,
+     "only": {
+      "fr_belag": [
+       "folie"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 1 m² Flicken, 3 kg/m² mit Vlies"
+    },
+    {
+     "op": "flicken",
+     "item": "dach.fkvlies",
+     "per": 1,
+     "only": {
+      "fr_belag": [
+       "folie"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Vlieseinlage für ca. 1 m²"
+    },
+    {
+     "op": "wandanschluss",
+     "item": "dach.oberlage",
+     "per": 0.85,
+     "only": {
+      "fr_belag": [
+       "bitumen",
+       "unbekannt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "zweilagig, Zuschnitte 33 und 50 cm"
+    },
+    {
+     "op": "wandanschluss",
+     "item": "dach.fk",
+     "per": 1.5,
+     "only": {
+      "fr_belag": [
+       "folie"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "50 cm Anschlussbreite, 3 kg/m²"
+    },
+    {
+     "op": "wandanschluss",
+     "item": "dach.fkvlies",
+     "per": 0.55,
+     "only": {
+      "fr_belag": [
+       "folie"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "50 cm Anschlussbreite"
+    },
+    {
+     "op": "wandanschluss",
+     "item": "dach.kappleiste",
+     "per": 1.05,
+     "basis": "rechnung",
+     "why": "Abschlussprofil am oberen Rand"
+    },
+    {
+     "op": "wandanschluss",
+     "item": "dach.dichtstoff",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Fuge über dem Profil, ca. 7 lfm je Kartusche"
+    },
+    {
+     "op": "gully",
+     "item": "dach.gully",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Gully je Ablauf"
+    },
+    {
+     "op": "gully",
+     "item": "dach.oberlage",
+     "per": 1,
+     "only": {
+      "fr_belag": [
+       "bitumen",
+       "unbekannt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Anschluss rund um den Gully, ca. 1 m²"
+    },
+    {
+     "op": "gully",
+     "item": "dach.fk",
+     "per": 2,
+     "only": {
+      "fr_belag": [
+       "folie"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Anschluss rund um den Gully, ca. 0,7 m²"
+    },
+    {
+     "op": "teilflaeche",
+     "item": "dach.unterlage",
+     "per": 1.1,
+     "waste": 0.05,
+     "only": {
+      "fr_belag": [
+       "bitumen",
+       "unbekannt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Rollenbreite 1 m, 8 bis 10 cm Überdeckung"
+    },
+    {
+     "op": "teilflaeche",
+     "item": "dach.oberlage",
+     "per": 1.1,
+     "waste": 0.05,
+     "only": {
+      "fr_belag": [
+       "bitumen",
+       "unbekannt"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Rollenbreite 1 m, 8 bis 10 cm Überdeckung"
+    },
+    {
+     "op": "teilflaeche",
+     "item": "dach.fpo",
+     "per": 1.1,
+     "waste": 0.05,
+     "only": {
+      "fr_belag": [
+       "folie"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Nahtüberdeckung"
+    },
+    {
+     "op": "notabdichtung",
+     "item": "dach.plane",
+     "per": 24,
+     "basis": "schaetzung",
+     "why": "eine Plane 4x6 m"
+    }
+   ]
+  },
+  "dach.verblechung": {
+   "lines": [
+    {
+     "op": "blech",
+     "item": "dach.blech_zink",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "bv_material": [
+       "zink"
+      ]
+     },
+     "factor": {
+      "bv_breite": {
+       "bis33": 0.66,
+       "ueber50": 1.34
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zuschnitt 500 mm (33 cm: 0,33 m², über 50 cm: ca. 0,67 m² je lfm)"
+    },
+    {
+     "op": "kehle",
+     "item": "dach.blech_zink",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "bv_material": [
+       "zink"
+      ]
+     },
+     "factor": {
+      "bv_breite": {
+       "bis33": 0.66,
+       "ueber50": 1.34
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zuschnitt 500 mm (33 cm: 0,33 m², über 50 cm: ca. 0,67 m² je lfm)"
+    },
+    {
+     "op": "blech",
+     "item": "dach.blech_alu",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "bv_material": [
+       "alu"
+      ]
+     },
+     "factor": {
+      "bv_breite": {
+       "bis33": 0.66,
+       "ueber50": 1.34
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zuschnitt 500 mm (33 cm: 0,33 m², über 50 cm: ca. 0,67 m² je lfm)"
+    },
+    {
+     "op": "kehle",
+     "item": "dach.blech_alu",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "bv_material": [
+       "alu"
+      ]
+     },
+     "factor": {
+      "bv_breite": {
+       "bis33": 0.66,
+       "ueber50": 1.34
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zuschnitt 500 mm (33 cm: 0,33 m², über 50 cm: ca. 0,67 m² je lfm)"
+    },
+    {
+     "op": "blech",
+     "item": "dach.blech_kupfer",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "bv_material": [
+       "kupfer"
+      ]
+     },
+     "factor": {
+      "bv_breite": {
+       "bis33": 0.66,
+       "ueber50": 1.34
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zuschnitt 500 mm (33 cm: 0,33 m², über 50 cm: ca. 0,67 m² je lfm)"
+    },
+    {
+     "op": "kehle",
+     "item": "dach.blech_kupfer",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "bv_material": [
+       "kupfer"
+      ]
+     },
+     "factor": {
+      "bv_breite": {
+       "bis33": 0.66,
+       "ueber50": 1.34
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zuschnitt 500 mm (33 cm: 0,33 m², über 50 cm: ca. 0,67 m² je lfm)"
+    },
+    {
+     "op": "blech",
+     "item": "dach.blech_edelstahl",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "bv_material": [
+       "edelstahl"
+      ]
+     },
+     "factor": {
+      "bv_breite": {
+       "bis33": 0.66,
+       "ueber50": 1.34
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zuschnitt 500 mm (33 cm: 0,33 m², über 50 cm: ca. 0,67 m² je lfm)"
+    },
+    {
+     "op": "kehle",
+     "item": "dach.blech_edelstahl",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "bv_material": [
+       "edelstahl"
+      ]
+     },
+     "factor": {
+      "bv_breite": {
+       "bis33": 0.66,
+       "ueber50": 1.34
+      }
+     },
+     "basis": "rechnung",
+     "why": "Zuschnitt 500 mm (33 cm: 0,33 m², über 50 cm: ca. 0,67 m² je lfm)"
+    },
+    {
+     "op": "blech",
+     "item": "dach.haftstreifen",
+     "per": 1.0,
+     "only": {
+      "bv_teil": [
+       "mauer",
+       "ortgang"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "durchlaufender Haftstreifen"
+    },
+    {
+     "op": "blech",
+     "item": "dach.duebel",
+     "per": 3,
+     "only": {
+      "bv_teil": [
+       "mauer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Haftstreifen alle 33 cm gedübelt"
+    },
+    {
+     "op": "blech",
+     "item": "dach.kappleiste",
+     "per": 1.05,
+     "only": {
+      "bv_teil": [
+       "wandanschluss"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Abschlussprofil am oberen Rand"
+    },
+    {
+     "op": "blech",
+     "item": "dach.dichtstoff",
+     "per": 0.15,
+     "only": {
+      "bv_teil": [
+       "wandanschluss"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fuge über dem Profil, ca. 7 lfm je Kartusche"
+    }
+   ],
+   "no_item": {
+    "ecke": "Lot und Flussmittel, Kleinmaterial"
+   }
+  },
+  "dach.rinne_reparatur": {
+   "lines": [
+    {
+     "op": "dichten",
+     "item": "dach.loetzinn",
+     "per": 0.05,
+     "only": {
+      "rx_material": [
+       "zink",
+       "kupfer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 50 g Lot je Naht"
+    },
+    {
+     "op": "dichten",
+     "item": "dach.rinnenband",
+     "per": 0.5,
+     "only": {
+      "rx_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 50 cm Band je Stelle"
+    },
+    {
+     "op": "haken",
+     "item": "dach.halter_zink",
+     "per": 1,
+     "only": {
+      "rx_material": [
+       "zink"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: jeder Haken wird getauscht"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.fallrohr_zink",
+     "per": 2,
+     "only": {
+      "rx_material": [
+       "zink"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "eine Stange von 2 m je Stelle"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.schelle_zink",
+     "per": 2,
+     "only": {
+      "rx_material": [
+       "zink"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Schellen je Stelle"
+    },
+    {
+     "op": "stueck",
+     "item": "dach.rinne_zink",
+     "per": 1.0,
+     "only": {
+      "rx_material": [
+       "zink"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm"
+    },
+    {
+     "op": "stueck",
+     "item": "dach.halter_zink",
+     "per": 1.3,
+     "only": {
+      "rx_material": [
+       "zink"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Halter etwa alle 75 cm"
+    },
+    {
+     "op": "haken",
+     "item": "dach.halter_kupfer",
+     "per": 1,
+     "only": {
+      "rx_material": [
+       "kupfer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: jeder Haken wird getauscht"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.fallrohr_kupfer",
+     "per": 2,
+     "only": {
+      "rx_material": [
+       "kupfer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "eine Stange von 2 m je Stelle"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.schelle_kupfer",
+     "per": 2,
+     "only": {
+      "rx_material": [
+       "kupfer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Schellen je Stelle"
+    },
+    {
+     "op": "stueck",
+     "item": "dach.rinne_kupfer",
+     "per": 1.0,
+     "only": {
+      "rx_material": [
+       "kupfer"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm"
+    },
+    {
+     "op": "stueck",
+     "item": "dach.halter_kupfer",
+     "per": 1.3,
+     "only": {
+      "rx_material": [
+       "kupfer"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Halter etwa alle 75 cm"
+    },
+    {
+     "op": "haken",
+     "item": "dach.halter_kunststoff",
+     "per": 1,
+     "only": {
+      "rx_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: jeder Haken wird getauscht"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.fallrohr_kunststoff",
+     "per": 2,
+     "only": {
+      "rx_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "eine Stange von 2 m je Stelle"
+    },
+    {
+     "op": "fallrohr",
+     "item": "dach.schelle_kunststoff",
+     "per": 2,
+     "only": {
+      "rx_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Schellen je Stelle"
+    },
+    {
+     "op": "stueck",
+     "item": "dach.rinne_kunststoff",
+     "per": 1.0,
+     "only": {
+      "rx_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm"
+    },
+    {
+     "op": "stueck",
+     "item": "dach.halter_kunststoff",
+     "per": 1.3,
+     "only": {
+      "rx_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Halter etwa alle 75 cm"
+    },
+    {
+     "op": "stueck",
+     "item": "dach.rinnenverbinder",
+     "per": 2,
+     "qty_from": "once",
+     "only": {
+      "rx_material": [
+       "zink",
+       "kupfer"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "zwei Stöße zum Bestand"
+    },
+    {
+     "op": "stueck",
+     "item": "dach.rinnenband",
+     "per": 0.6,
+     "qty_from": "once",
+     "only": {
+      "rx_material": [
+       "kunststoff"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Stöße zum Bestand abdichten"
+    }
+   ]
+  },
+  "dach.dachstuhl": {
+   "lines": [
+    {
+     "op": "abbund",
+     "item": "dach.kvh",
+     "per": 0.03,
+     "waste": 0.1,
+     "factor": {
+      "ds_form": {
+       "walm": 1.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Sparren 8/18 alle 75 cm (0,019 m³/m²) plus Pfetten und Zangen"
+    },
+    {
+     "op": "abbund",
+     "item": "dach.anker",
+     "per": 0.8,
+     "basis": "schaetzung",
+     "why": "zwei Anker je Auflager des Sparrens"
+    },
+    {
+     "op": "abbund",
+     "item": "dach.tellerkopf",
+     "per": 1.0,
+     "basis": "schaetzung",
+     "why": "ca. eine Schraube je m² für Anschlüsse"
+    },
+    {
+     "op": "aufdoppeln",
+     "item": "dach.kantholz",
+     "per": 1.35,
+     "waste": 0.1,
+     "factor": {
+      "ds_form": {
+       "walm": 1.15
+      }
+     },
+     "basis": "rechnung",
+     "why": "ein Kantholz je Sparren, Sparrenabstand 75 cm"
+    },
+    {
+     "op": "aufdoppeln",
+     "item": "dach.tellerkopf160",
+     "per": 3.3,
+     "basis": "rechnung",
+     "why": "Verschraubung alle 40 cm"
+    },
+    {
+     "op": "sparren",
+     "item": "dach.kvh818",
+     "per": 7,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "Annahme Sparrenlänge 7 m"
+    },
+    {
+     "op": "sparren",
+     "item": "dach.anker",
+     "per": 4,
+     "basis": "rechnung",
+     "why": "zwei Auflager, je zwei Anker"
+    },
+    {
+     "op": "schalung",
+     "item": "dach.rauspund",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² Schalung je m²"
+    }
+   ]
+  },
+  "dach.notabdeckung": {
+   "lines": [
+    {
+     "op": "plane",
+     "item": "dach.plane",
+     "per": 1.15,
+     "basis": "schaetzung",
+     "why": "Überdeckung am Rand und über den First"
+    },
+    {
+     "op": "plane",
+     "item": "dach.latte",
+     "per": 1.2,
+     "basis": "schaetzung",
+     "why": "Latten etwa alle Meter quer über die Plane"
+    }
+   ]
+  },
+  "dach.pv_ab_auf": {
+   "lines": [
+    {
+     "op": "haken",
+     "item": "dach.dachhaken",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Haken je Stück"
+    },
+    {
+     "op": "haken",
+     "item": "dach.tellerkopf100",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "zwei Schrauben je Haken in den Sparren"
+    },
+    {
+     "op": "auf",
+     "item": "dach.kabelbinder",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Kabel neu befestigen, ca. 3 je Modul"
+    },
+    {
+     "op": "auf",
+     "item": "dach.mc4",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Annahme: jeder fünfte Stecker wird ersetzt"
+    },
+    {
+     "op": "auf",
+     "item": "dach.modulklemme",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "Annahme: einzelne Klemmen werden ersetzt"
+    }
+   ]
+  },
+  "dach.windbrett": {
+   "lines": [
+    {
+     "op": "streichen",
+     "item": "dach.lasur",
+     "per": 0.09,
+     "basis": "rechnung",
+     "why": "ca. 0,45 m² je lfm, zwei Anstriche, 10 m²/l"
+    },
+    {
+     "op": "brett",
+     "item": "dach.stirnbrett",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "wb_material": [
+       "holz",
+       "blech"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm"
+    },
+    {
+     "op": "brett",
+     "item": "dach.fz_streifen",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "wb_material": [
+       "faserzement"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm"
+    },
+    {
+     "op": "brett",
+     "item": "dach.edelstahlschraube",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "zwei Schrauben je Sparrenkopf, alle 50 bis 70 cm"
+    },
+    {
+     "op": "verkleidung",
+     "item": "dach.blech_zink",
+     "per": 0.33,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Zuschnitt 333 mm"
+    },
+    {
+     "op": "untersicht",
+     "item": "dach.profilholz",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m²"
+    },
+    {
+     "op": "untersicht",
+     "item": "dach.latte",
+     "per": 2.0,
+     "basis": "rechnung",
+     "why": "Unterkonstruktion alle 50 cm"
+    }
+   ]
+  },
+  "dach.rinne_reinigen": {
+   "lines": [
+    {
+     "op": "laubschutz",
+     "item": "dach.laubschutz",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 lfm je lfm Rinne"
+    }
+   ]
+  },
+  "dach.reparatur": {
+   "lines": [
+    {
+     "op": "reparatur",
+     "item": "dach.ersatzziegel",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Annahme: bis 5 Ziegel je Schadstelle"
+    },
+    {
+     "op": "reparatur",
+     "item": "dach.dichtstoff",
+     "per": 1,
+     "only": {
+      "dr_art": [
+       "undicht"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Anschluss abdichten, eine Kartusche"
+    },
+    {
+     "op": "reparatur",
+     "item": "dach.anschlussband",
+     "per": 2,
+     "only": {
+      "dr_art": [
+       "undicht"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Annahme: 2 lfm Anschluss erneuern"
+    },
+    {
+     "op": "teilbereich",
+     "item": "dach.ersatzziegel",
+     "per": 180,
+     "basis": "schaetzung",
+     "why": "Annahme: Teilfläche ca. 15 m², 12 Stk/m²"
+    },
+    {
+     "op": "teilbereich",
+     "item": "dach.latte",
+     "per": 70,
+     "basis": "schaetzung",
+     "why": "Annahme: ca. 15 m², 4,5 lfm/m²"
+    },
+    {
+     "op": "teilbereich",
+     "item": "dach.usb",
+     "per": 17,
+     "basis": "schaetzung",
+     "why": "Annahme: ca. 15 m² plus Überdeckung"
+    },
+    {
+     "op": "notabdichtung",
+     "item": "dach.plane",
+     "per": 24,
+     "basis": "schaetzung",
+     "why": "eine Plane 4x6 m"
+    },
+    {
+     "op": "notabdichtung",
+     "item": "dach.latte",
+     "per": 12,
+     "basis": "schaetzung",
+     "why": "Plane mit Latten sichern, ca. 12 lfm"
+    }
+   ]
+  },
+  "dach.wartung": {
+   "lines": [
+    {
+     "op": "kleinreparatur",
+     "item": "dach.ersatzziegel",
+     "per": 3,
+     "basis": "schaetzung",
+     "why": "Annahme: bis 3 Ziegel"
+    },
+    {
+     "op": "kleinreparatur",
+     "item": "dach.dichtstoff",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Anschlüsse nachdichten, eine Kartusche"
+    }
+   ]
+  },
+  "dach.reinigung": {
+   "lines": [
+    {
+     "op": "reinigen",
+     "item": "dach.moosentferner",
+     "per": 0.02,
+     "only": {
+      "dre_art": [
+       "moos"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Konzentrat 1:10 verdünnt, ca. 0,2 l Lösung je m²; nicht eigens kalkuliert"
+    },
+    {
+     "op": "impraegnierung",
+     "item": "dach.impraeg",
+     "per": 0.2,
+     "basis": "schaetzung",
+     "why": "ca. 0,2 l/m² auf saugendem Ziegel oder Beton"
+    },
+    {
+     "op": "beschichtung",
+     "item": "dach.dachgrund",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "ca. 0,15 l/m² Haftgrund"
+    },
+    {
+     "op": "beschichtung",
+     "item": "dach.dachfarbe",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "zwei Lagen zu je ca. 0,25 l/m² auf rauem Ziegel oder Betonstein"
+    }
+   ]
+  },
+  "dach.schneefang": {
+   "lines": [
+    {
+     "op": "schneefang",
+     "item": "dach.schneefang",
+     "per": 1.0,
+     "waste": 0.03,
+     "basis": "rechnung",
+     "why": "1 lfm Gitter je lfm Traufe"
+    },
+    {
+     "op": "schneefang",
+     "item": "dach.schneestuetze",
+     "per": 1.25,
+     "basis": "schaetzung",
+     "why": "Stütze höchstens alle 80 cm (je Sparren)"
+    }
+   ]
+  },
+  "ueberdachung.terrassendach": {
+   "lines": [
+    {
+     "op": "system",
+     "item": "dach.td_alu_glas",
+     "per": 1.0,
+     "only": {
+      "tu_material": [
+       "alu_glas"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Bausatz je m² Dachfläche"
+    },
+    {
+     "op": "system",
+     "item": "dach.td_alu_stegplatte",
+     "per": 1.0,
+     "only": {
+      "tu_material": [
+       "alu_stegplatte"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Bausatz je m² Dachfläche"
+    },
+    {
+     "op": "system",
+     "item": "dach.td_holz_stegplatte",
+     "per": 1.0,
+     "only": {
+      "tu_material": [
+       "holz_stegplatte"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Bausatz je m² Dachfläche"
+    },
+    {
+     "op": "system",
+     "item": "dach.td_holz_glas",
+     "per": 1.0,
+     "only": {
+      "tu_material": [
+       "holz_glas"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Bausatz je m² Dachfläche"
+    },
+    {
+     "op": "system",
+     "item": "dach.td_alu_lamelle",
+     "per": 1.0,
+     "only": {
+      "tu_material": [
+       "alu_lamelle"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² Bausatz je m² Dachfläche"
+    },
+    {
+     "op": "punktfundament",
+     "item": "dach.trockenbeton",
+     "per": 270,
+     "basis": "rechnung",
+     "why": "Fundament 40x40x80 cm = 0,13 m³, ca. 2,1 t Trockenbeton je m³"
+    },
+    {
+     "op": "punktfundament",
+     "item": "dach.pfostenanker",
+     "per": 1,
+     "only": {
+      "tu_material": [
+       "holz_stegplatte",
+       "holz_glas"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Pfostenträger je Holzpfosten"
+    },
+    {
+     "op": "seitenwand",
+     "item": "dach.td_seitenwand",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "eine Seitenwand"
+    },
+    {
+     "op": "schiebewand",
+     "item": "dach.td_schiebewand",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "eine Schiebewand"
+    },
+    {
+     "op": "markise",
+     "item": "dach.td_markise",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "eine Markise"
+    }
+   ],
+   "no_item": {
+    "lieferung": "Lieferkosten, kein Material"
+   }
+  },
+  "ueberdachung.carport": {
+   "lines": [
+    {
+     "op": "bausatz",
+     "item": "dach.cp_einzel_holz",
+     "per": 1,
+     "only": {
+      "cp_typ": [
+       "einzel_holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Bausatz je Carport"
+    },
+    {
+     "op": "bausatz",
+     "item": "dach.cp_einzel_alu",
+     "per": 1,
+     "only": {
+      "cp_typ": [
+       "einzel_alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Bausatz je Carport"
+    },
+    {
+     "op": "bausatz",
+     "item": "dach.cp_doppel_holz",
+     "per": 1,
+     "only": {
+      "cp_typ": [
+       "doppel_holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Bausatz je Carport"
+    },
+    {
+     "op": "bausatz",
+     "item": "dach.cp_doppel_alu",
+     "per": 1,
+     "only": {
+      "cp_typ": [
+       "doppel_alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Bausatz je Carport"
+    },
+    {
+     "op": "bausatz",
+     "item": "dach.cp_abstellraum",
+     "per": 1,
+     "only": {
+      "cp_typ": [
+       "abstellraum"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Bausatz je Carport"
+    },
+    {
+     "op": "fund_punkt",
+     "item": "dach.trockenbeton",
+     "per": 270,
+     "basis": "rechnung",
+     "why": "Fundament 40x40x80 cm = 0,13 m³, ca. 2,1 t Trockenbeton je m³"
+    },
+    {
+     "op": "fund_punkt",
+     "item": "dach.pfostenanker",
+     "per": 1,
+     "only": {
+      "cp_typ": [
+       "einzel_holz",
+       "doppel_holz",
+       "abstellraum"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "ein Pfostenträger je Fundament"
+    },
+    {
+     "op": "fund_streifen",
+     "item": "dach.transportbeton",
+     "per": 0.24,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Annahme Querschnitt 30x80 cm"
+    },
+    {
+     "op": "fund_platte",
+     "item": "dach.schotter",
+     "per": 0.35,
+     "basis": "rechnung",
+     "why": "15 cm Tragschicht, verdichtet ca. 2,2 t/m³"
+    },
+    {
+     "op": "fund_platte",
+     "item": "dach.pefolie",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "10 cm Überlappung"
+    },
+    {
+     "op": "fund_platte",
+     "item": "dach.matte",
+     "per": 1.2,
+     "basis": "rechnung",
+     "why": "eine Lage, Stoßüberdeckung rund 20 %"
+    },
+    {
+     "op": "fund_platte",
+     "item": "dach.transportbeton",
+     "per": 0.2,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Annahme Plattendicke 20 cm"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.rinne_kunststoff",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Annahme Carportlänge 6 m"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.halter_kunststoff",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "Halter etwa alle 75 cm"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.boden_kunststoff",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "zwei Endböden"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.stutzen_kunststoff",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Ablauf"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.fallrohr_kunststoff",
+     "per": 2.5,
+     "basis": "schaetzung",
+     "why": "Annahme Traufhöhe 2,5 m"
+    },
+    {
+     "op": "rinne",
+     "item": "dach.schelle_kunststoff",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "zwei Schellen"
+    }
+   ]
+  },
+  "ueberdachung.lamellenpergola": {
+   "lines": [
+    {
+     "op": "pergola",
+     "item": "dach.lp_3x3",
+     "per": 1,
+     "only": {
+      "lp_groesse": [
+       "3x3"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "eine Pergola"
+    },
+    {
+     "op": "pergola",
+     "item": "dach.lp_3x4",
+     "per": 1,
+     "only": {
+      "lp_groesse": [
+       "3x4"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "eine Pergola"
+    },
+    {
+     "op": "montage",
+     "item": "dach.bolzenanker",
+     "per": 16,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "vier Pfosten, je vier Anker; nicht eigens kalkuliert"
+    },
+    {
+     "op": "motor",
+     "item": "dach.lp_motor",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Motor-Set je Pergola"
+    },
+    {
+     "op": "zip",
+     "item": "dach.lp_zip",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Screen je Seite"
+    },
+    {
+     "op": "led",
+     "item": "dach.lp_led",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Set je Pergola"
+    }
+   ]
+  },
+  "dach.gaube": {
+   "lines": [
+    {
+     "op": "material",
+     "item": "dach.fertiggaube",
+     "per": 1,
+     "qty_from": "once",
+     "only": {
+      "dg_art": [
+       "fertig"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "eine Fertiggaube in der bestellten Breite"
+    },
+    {
+     "op": "material",
+     "item": "dach.kvh",
+     "per": 0.12,
+     "waste": 0.1,
+     "only": {
+      "dg_art": [
+       "schlepp",
+       "satteldach"
+      ]
+     },
+     "factor": {
+      "dg_art": {
+       "satteldach": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Ständer, Rähm, Sparren und Wechsel: ca. 0,35 m³ bei 3 m Breite"
+    },
+    {
+     "op": "material",
+     "item": "dach.osb",
+     "per": 4,
+     "waste": 0.1,
+     "only": {
+      "dg_art": [
+       "schlepp",
+       "satteldach"
+      ]
+     },
+     "factor": {
+      "dg_art": {
+       "satteldach": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Wangen, Stirn und Dachfläche beplanken, ca. 4 m² je m Breite"
+    },
+    {
+     "op": "material",
+     "item": "dach.klemmfilz",
+     "per": 4,
+     "only": {
+      "dg_art": [
+       "schlepp",
+       "satteldach"
+      ]
+     },
+     "factor": {
+      "dg_art": {
+       "satteldach": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Dach und Wangen dämmen, ca. 4 m² je m Breite"
+    },
+    {
+     "op": "material",
+     "item": "dach.dampfbremse",
+     "per": 5,
+     "only": {
+      "dg_art": [
+       "schlepp",
+       "satteldach"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "innen rundum mit Anschlüssen"
+    },
+    {
+     "op": "material",
+     "item": "dach.udb",
+     "per": 5,
+     "only": {
+      "dg_art": [
+       "schlepp",
+       "satteldach"
+      ]
+     },
+     "factor": {
+      "dg_art": {
+       "satteldach": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "außen rundum mit Anschlüssen"
+    },
+    {
+     "op": "material",
+     "item": "dach.latte",
+     "per": 15,
+     "only": {
+      "dg_art": [
+       "schlepp",
+       "satteldach"
+      ]
+     },
+     "factor": {
+      "dg_art": {
+       "satteldach": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Konter- und Traglattung auf ca. 3,2 m² Dach je m Breite"
+    },
+    {
+     "op": "material",
+     "item": "dach.falzziegel",
+     "per": 40,
+     "only": {
+      "dg_art": [
+       "schlepp",
+       "satteldach"
+      ]
+     },
+     "factor": {
+      "dg_art": {
+       "satteldach": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 3,2 m² Gaubendach je m Breite, 12 Stk/m²"
+    },
+    {
+     "op": "material",
+     "item": "dach.blech_zink",
+     "per": 2.5,
+     "waste": 0.15,
+     "only": {
+      "dg_art": [
+       "schlepp",
+       "satteldach"
+      ]
+     },
+     "factor": {
+      "dg_art": {
+       "satteldach": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Wangen, Kehlen und Anschlüsse verblechen"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,4895 @@
+{
+ "trade": "maler",
+ "items": {
+  "maler.f_dispersion": {
+   "name": "Dispersionsfarbe innen, weiß, Deckkraftklasse 1-2",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 12.5,
+     "label": "Eimer",
+     "gross": 43.29,
+     "shops": 5
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 2.5,
+     "label": "Eimer"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Dispersionsfarbe innen weiß 12,5 l"
+  },
+  "maler.t_dispersion": {
+   "name": "Dispersionsfarbe innen, getönt (Farbton laut Auftrag)",
+   "unit": "l",
+   "search": "Dispersionsfarbe innen 12,5 l getönt"
+  },
+  "maler.f_latex": {
+   "name": "Latexfarbe innen, seidenmatt, weiß, Nassabriebklasse 1-2",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 12.5,
+     "label": "Eimer"
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 2.5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Latexfarbe seidenmatt weiß 12,5 l"
+  },
+  "maler.t_latex": {
+   "name": "Latexfarbe innen, seidenmatt, getönt (Farbton laut Auftrag)",
+   "unit": "l",
+   "search": "Latexfarbe seidenmatt 12,5 l getönt"
+  },
+  "maler.f_silikat": {
+   "name": "Silikat-Innenfarbe (Dispersionssilikat), weiß",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 12.5,
+     "label": "Eimer"
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 2.5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Silikat Innenfarbe weiß 12,5 l"
+  },
+  "maler.t_silikat": {
+   "name": "Silikat-Innenfarbe, getönt (Farbton laut Auftrag)",
+   "unit": "l",
+   "search": "Silikat Innenfarbe 12,5 l getönt"
+  },
+  "maler.f_premium": {
+   "name": "Premium-Innenfarbe weiß, Deckkraftklasse 1, Nassabriebklasse 1",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 12.5,
+     "label": "Eimer"
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 2.5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Innenfarbe Klasse 1 weiß 12,5 l"
+  },
+  "maler.t_premium": {
+   "name": "Premium-Innenfarbe, getönt (Farbton laut Auftrag)",
+   "unit": "l",
+   "search": "Innenfarbe Klasse 1 12,5 l getönt"
+  },
+  "maler.isolierfarbe": {
+   "name": "Isolier- und Absperrfarbe weiß (Nikotin, Wasserflecken)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 2.5,
+     "label": "Eimer"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Isolierfarbe Nikotin Wasserflecken 5 l"
+  },
+  "maler.fugensp": {
+   "name": "Fugenspachtel für Gipskarton",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack",
+     "gross": 40.99,
+     "shops": 9
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Fugenspachtel Gips 25 kg"
+  },
+  "maler.fugenstreifen": {
+   "name": "Papier-Fugendeckstreifen 52 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 75,
+     "label": "Rolle"
+    },
+    {
+     "size": 23,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Fugendeckstreifen Papier 75 m"
+  },
+  "maler.flaechensp": {
+   "name": "Gips-Flächenspachtel",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Flächenspachtel Gips 25 kg"
+  },
+  "maler.feinsp": {
+   "name": "Fertigspachtel pastös (Feinspachtel für Q4)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Eimer"
+    },
+    {
+     "size": 8,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Fertigspachtel pastös Q4 25 kg"
+  },
+  "maler.reparatursp": {
+   "name": "Füll- und Reparaturspachtel (Gips)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Beutel"
+    },
+    {
+     "size": 1,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Füllspachtel Gips 5 kg"
+  },
+  "maler.tapetenloeser": {
+   "name": "Tapetenlöser, Konzentrat",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Tapetenlöser Konzentrat 1 l"
+  },
+  "maler.raufaser": {
+   "name": "Raufasertapete mittel, Papier",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 17.75,
+     "label": "Rolle 33,5 x 0,53 m"
+    }
+   ],
+   "search": "Raufaser Rolle 33,5 m"
+  },
+  "maler.raufaser_vlies": {
+   "name": "Vliesraufaser",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 18.75,
+     "label": "Rolle 25 x 0,75 m"
+    }
+   ],
+   "search": "Vliesraufaser Rolle 25 m"
+  },
+  "maler.glasfaser": {
+   "name": "Glasgewebetapete, mittlere Struktur",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle 50 x 1 m"
+    }
+   ],
+   "search": "Glasgewebe Tapete 50 m"
+  },
+  "maler.kleister": {
+   "name": "Tapetenkleister Methylcellulose",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 0.2,
+     "label": "Packung 200 g"
+    }
+   ],
+   "search": "Tapetenkleister Methylcellulose 200 g"
+  },
+  "maler.vlieskleister": {
+   "name": "Vliestapetenkleister",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 0.2,
+     "label": "Packung 200 g"
+    }
+   ],
+   "search": "Vlieskleister 200 g"
+  },
+  "maler.gewebekleber": {
+   "name": "Gewebekleber für Glasgewebe, gebrauchsfertig",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 16,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Gewebekleber Glasgewebe 16 kg"
+  },
+  "maler.tapetengrund": {
+   "name": "Tapetengrund, weiß pigmentiert",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Eimer"
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Tapetengrund weiß 5 l"
+  },
+  "maler.vlies_uni": {
+   "name": "Vliestapete uni (laut Auftrag)",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 5.33,
+     "label": "Rolle 10,05 x 0,53 m"
+    }
+   ],
+   "search": "Vliestapete uni"
+  },
+  "maler.vlies_muster": {
+   "name": "Vliestapete mit Muster (laut Auftrag)",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 5.33,
+     "label": "Rolle 10,05 x 0,53 m"
+    }
+   ],
+   "search": "Vliestapete Muster"
+  },
+  "maler.fototapete": {
+   "name": "Design- oder Fototapete auf Vlies (laut Auftrag)",
+   "unit": "m2",
+   "search": "Fototapete Vlies nach Maß"
+  },
+  "maler.tapete_k": {
+   "name": "Tapete (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Vliestapete"
+  },
+  "maler.weisslack": {
+   "name": "Weißlack seidenmatt, Acryl",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    },
+    {
+     "size": 0.375,
+     "label": "Dose"
+    }
+   ],
+   "search": "Weißlack seidenmatt Acryl 0,75 l"
+  },
+  "maler.vorlack": {
+   "name": "Vorlack weiß, Acryl",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Dose"
+    },
+    {
+     "size": 0.375,
+     "label": "Dose"
+    }
+   ],
+   "search": "Vorlack weiß Acryl 0,75 l"
+  },
+  "maler.buntlack": {
+   "name": "Buntlack seidenmatt, Acryl (Farbton laut Auftrag)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Dose"
+    },
+    {
+     "size": 0.375,
+     "label": "Dose"
+    }
+   ],
+   "search": "Buntlack seidenmatt Acryl 0,75 l"
+  },
+  "maler.hklack": {
+   "name": "Heizkörperlack weiß",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Dose",
+     "gross": 14.74,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Heizkörperlack weiß 750 ml"
+  },
+  "maler.fensterlack": {
+   "name": "Fensterlack weiß, Acryl, für außen und innen",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Fensterlack weiß Acryl 0,75 l"
+  },
+  "maler.holzgrund": {
+   "name": "Holzgrundierung außen (Bläueschutz)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Holzgrundierung Bläueschutz 0,75 l"
+  },
+  "maler.holzsp": {
+   "name": "Holzreparaturspachtel 2K",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 0.5,
+     "label": "Dose"
+    }
+   ],
+   "search": "Holzspachtel 2K 500 g"
+  },
+  "maler.schimmelex": {
+   "name": "Schimmelentferner (Desinfektionslösung)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Schimmelentferner 1 l"
+  },
+  "maler.schimmelfarbe": {
+   "name": "Schimmelschutzfarbe innen, weiß",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 2.5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Schimmelschutzfarbe weiß 5 l"
+  },
+  "maler.sanierputz": {
+   "name": "Sanierputz WTA",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Sanierputz WTA 25 kg"
+  },
+  "maler.putzgrund": {
+   "name": "Putzgrund, pigmentiert",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 15,
+     "label": "Eimer"
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Putzgrund weiß 15 l"
+  },
+  "maler.reibeputz": {
+   "name": "Reibeputz innen, Korn 2 mm, gebrauchsfertig",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Reibeputz innen 2 mm 25 kg"
+  },
+  "maler.rollputz": {
+   "name": "Rollputz innen, fein, gebrauchsfertig",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Eimer"
+    },
+    {
+     "size": 16,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Rollputz innen 16 kg"
+  },
+  "maler.dekorsp": {
+   "name": "Dekorspachtelmasse (Kalk-Glättetechnik)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 15,
+     "label": "Eimer"
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Dekorspachtel Kalk Glättetechnik"
+  },
+  "maler.rissband": {
+   "name": "Glasvlies-Rissband 50 mm, selbstklebend",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 45,
+     "label": "Rolle"
+    },
+    {
+     "size": 20,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Rissband Glasvlies 50 mm"
+  },
+  "maler.putzband": {
+   "name": "Putzband 50 mm, UV-beständig",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 33,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Putzband 50 mm 33 m"
+  },
+  "maler.fas_disp": {
+   "name": "Fassadenfarbe Reinacrylat, weiß",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 12.5,
+     "label": "Eimer"
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Fassadenfarbe Reinacrylat weiß 12,5 l"
+  },
+  "maler.fas_sih": {
+   "name": "Silikonharz-Fassadenfarbe, weiß",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 12.5,
+     "label": "Eimer"
+    },
+    {
+     "size": 5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Silikonharz Fassadenfarbe weiß 12,5 l"
+  },
+  "maler.fas_sil": {
+   "name": "Silikat-Fassadenfarbe, weiß",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 12.5,
+     "label": "Eimer",
+     "gross": 90.95,
+     "shops": 3
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Silikat Fassadenfarbe weiß 12,5 l"
+  },
+  "maler.streichfueller": {
+   "name": "Streichfüller faserarmiert, für Fassaden",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Eimer"
+    },
+    {
+     "size": 8,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Streichfüller faserarmiert Fassade"
+  },
+  "maler.kzputz": {
+   "name": "Kalkzementputz (Unterputz)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    }
+   ],
+   "search": "Kalkzementputz 30 kg"
+  },
+  "maler.impraeg": {
+   "name": "Fassadenimprägnierung (Siloxan), farblos",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Fassadenimprägnierung Siloxan 10 l"
+  },
+  "maler.algenex": {
+   "name": "Algen- und Grünbelagentferner, Konzentrat",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Grünbelagentferner Konzentrat 5 l"
+  },
+  "maler.graffitiex": {
+   "name": "Graffiti-Entferner",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Graffiti Entferner 5 l"
+  },
+  "maler.fasreiniger": {
+   "name": "Fassadenreiniger, Konzentrat",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Fassadenreiniger Konzentrat 5 l"
+  },
+  "maler.d_eps_12": {
+   "name": "Fassadendämmplatte EPS 032 WDV, 120 mm",
+   "unit": "m2",
+   "search": "Fassadendämmplatte EPS 032 WDV 120 mm"
+  },
+  "maler.d_eps_16": {
+   "name": "Fassadendämmplatte EPS 032 WDV, 160 mm",
+   "unit": "m2",
+   "search": "Fassadendämmplatte EPS 032 WDV 160 mm"
+  },
+  "maler.d_eps_20": {
+   "name": "Fassadendämmplatte EPS 032 WDV, 200 mm",
+   "unit": "m2",
+   "search": "Fassadendämmplatte EPS 032 WDV 200 mm"
+  },
+  "maler.d_mineralwolle_12": {
+   "name": "Fassadendämmplatte Mineralwolle 035 WDV, 120 mm",
+   "unit": "m2",
+   "search": "Fassadendämmplatte Mineralwolle 035 WDV 120 mm"
+  },
+  "maler.d_mineralwolle_16": {
+   "name": "Fassadendämmplatte Mineralwolle 035 WDV, 160 mm",
+   "unit": "m2",
+   "search": "Fassadendämmplatte Mineralwolle 035 WDV 160 mm"
+  },
+  "maler.d_mineralwolle_20": {
+   "name": "Fassadendämmplatte Mineralwolle 035 WDV, 200 mm",
+   "unit": "m2",
+   "search": "Fassadendämmplatte Mineralwolle 035 WDV 200 mm"
+  },
+  "maler.d_holzfaser_12": {
+   "name": "Fassadendämmplatte Holzfaser WDV, 120 mm",
+   "unit": "m2",
+   "search": "Fassadendämmplatte Holzfaser WDV 120 mm"
+  },
+  "maler.d_holzfaser_16": {
+   "name": "Fassadendämmplatte Holzfaser WDV, 160 mm",
+   "unit": "m2",
+   "search": "Fassadendämmplatte Holzfaser WDV 160 mm"
+  },
+  "maler.d_holzfaser_20": {
+   "name": "Fassadendämmplatte Holzfaser WDV, 200 mm",
+   "unit": "m2",
+   "search": "Fassadendämmplatte Holzfaser WDV 200 mm"
+  },
+  "maler.armmoertel": {
+   "name": "Klebe- und Armierungsmörtel",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Klebe- und Armierungsmörtel WDVS 25 kg"
+  },
+  "maler.gewebe": {
+   "name": "Armierungsgewebe 165 g/m²",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle 1x50 m"
+    },
+    {
+     "size": 10,
+     "label": "Rolle 1x10 m"
+    }
+   ],
+   "search": "Armierungsgewebe 165 g 50 m²"
+  },
+  "maler.wdvsduebel": {
+   "name": "WDVS-Schraubdübel, Länge passend zur Dämmstärke",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "WDVS Schraubdübel 100 Stück"
+  },
+  "maler.oberputz": {
+   "name": "Silikonharz-Oberputz Kratzputz 2 mm",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Silikonharzputz Kratzputz 2 mm 25 kg"
+  },
+  "maler.eckschiene": {
+   "name": "Gewebe-Eckschutzschiene PVC",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Gewebeeckwinkel PVC 2,5 m"
+  },
+  "maler.lasur": {
+   "name": "Holzschutzlasur außen",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Holzschutzlasur außen 2,5 l"
+  },
+  "maler.wetterfarbe": {
+   "name": "Wetterschutzfarbe deckend, für Holz außen",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Wetterschutzfarbe Holz deckend 2,5 l"
+  },
+  "maler.terrassenoel": {
+   "name": "Terrassenöl",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Terrassenöl 2,5 l"
+  },
+  "maler.ep_grund": {
+   "name": "Epoxidharz-Grundierung 2K",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Gebinde"
+    },
+    {
+     "size": 1,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Epoxidharz Grundierung 2K 5 kg"
+  },
+  "maler.ep_besch": {
+   "name": "Epoxidharz-Bodenbeschichtung 2K, farbig",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Gebinde"
+    },
+    {
+     "size": 5,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Epoxidharz Bodenbeschichtung 2K 10 kg"
+  },
+  "maler.betonfarbe": {
+   "name": "Betonfarbe (Bodenfarbe Acryl, 1-komponentig)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 2.5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Betonfarbe Bodenfarbe 5 l"
+  },
+  "maler.rostschutz": {
+   "name": "Rostschutzgrundierung",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Rostschutzgrundierung 0,75 l"
+  },
+  "maler.metalllack": {
+   "name": "Metallschutzlack (Farbton laut Auftrag)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Metallschutzlack 0,75 l"
+  },
+  "maler.mz_base": {
+   "name": "Mikrozement Basis (grob)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Mikrozement Base 20 kg"
+  },
+  "maler.mz_finish": {
+   "name": "Mikrozement Finish (fein)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Mikrozement Finish"
+  },
+  "maler.mz_siegel": {
+   "name": "PU-Versiegelung 2K für Mikrozement, matt",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Mikrozement Versiegelung PU 2K"
+  },
+  "maler.mz_gewebe": {
+   "name": "Glasfasergewebe fein 60 g/m² für Mikrozement",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Glasfasergewebe 60 g Mikrozement"
+  },
+  "maler.haftputz": {
+   "name": "Gips-Haftputz",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    },
+    {
+     "size": 10,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Sack"
+    }
+   ],
+   "search": "Haftputz Gips 5 kg"
+  },
+  "maler.spezialhaft": {
+   "name": "Spezialhaftgrund für Fliesen und glatte Flächen",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Haftgrund Fliesen glatte Flächen 0,75 l"
+  },
+  "maler.fliesenlack": {
+   "name": "Fliesenlack 2K, wasserbasiert (Farbton laut Auftrag)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Fliesenlack 2K"
+  },
+  "maler.kreidefarbe": {
+   "name": "Kreidefarbe (Farbton laut Auftrag)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Kreidefarbe 1 l"
+  },
+  "maler.klarlack": {
+   "name": "Klarlack wasserbasiert, matt (Versiegelung)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Klarlack wasserbasiert matt 0,75 l"
+  },
+  "maler.moebellack": {
+   "name": "Möbel- und Küchenlack, Acryl-PU (Farbton laut Auftrag)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Möbellack Acryl PU 0,75 l"
+  },
+  "maler.isoliergrund": {
+   "name": "Isoliergrund weiß (gegen Holzinhaltsstoffe)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Isoliergrund weiß 2,5 l"
+  },
+  "maler.innenlasur": {
+   "name": "Holzlasur innen, wasserbasiert",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Holzlasur innen 2,5 l"
+  },
+  "maler.abbeizer": {
+   "name": "Abbeizer, lösemittelfrei (Gel)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Abbeizer Gel 0,75 l"
+  },
+  "maler.tuerlack": {
+   "name": "Wetterschutzlack für Türen außen, Acryl-PU (Farbton laut Auftrag)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Türenlack außen 0,75 l"
+  },
+  "maler.dicklasur": {
+   "name": "Dickschichtlasur außen, für maßhaltige Bauteile",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Dickschichtlasur außen 0,75 l"
+  },
+  "maler.parkettgrund": {
+   "name": "Parkettgrundierung wasserbasiert",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Parkettgrundierung wasserbasiert"
+  },
+  "maler.parkettlack": {
+   "name": "Parkettlack wasserbasiert, 1-komponentig",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Parkettlack wasserbasiert 5 l"
+  },
+  "maler.bodenlack": {
+   "name": "Treppen- und Fußbodenlack deckend, PU-Acryl (Farbton laut Auftrag)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Fußbodenlack deckend 2,5 l"
+  },
+  "maler.antislip": {
+   "name": "Rutschhemmender Zusatz für Lack (Dose für ca. 2,5 l)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Antirutsch Zusatz Lack"
+  },
+  "maler.stuck_pu": {
+   "name": "Stuckleiste Polyurethan (Profil laut Auftrag)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Stuckleiste PU 2 m"
+  },
+  "maler.stuck_ps": {
+   "name": "Stuckleiste Polystyrol (Profil laut Auftrag)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Stuckleiste Styropor 2 m"
+  },
+  "maler.stuck_gips": {
+   "name": "Stuckleiste Gips (Profil laut Auftrag)",
+   "unit": "lfm",
+   "search": "Stuckleiste Gips"
+  },
+  "maler.stuck_led": {
+   "name": "Lichtleiste Polyurethan für indirekte Beleuchtung (Profil laut Auftrag)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Lichtleiste PU indirekte Beleuchtung 2 m"
+  },
+  "maler.stuck_k": {
+   "name": "Stuckleisten (Auswahl des Auftraggebers)",
+   "unit": "lfm",
+   "search": "Stuckleiste"
+  },
+  "maler.stuckkleber": {
+   "name": "Montagekleber für Stuckleisten, Kartusche 310 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Stuckleisten Kleber 310 ml"
+  },
+  "maler.stuckgips": {
+   "name": "Stuck- und Ansetzgips",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Stuckgips 5 kg"
+  },
+  "maler.rosette": {
+   "name": "Stuckrosette (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Stuckrosette"
+  },
+  "maler.ksp_25": {
+   "name": "Kalziumsilikatplatte 25 mm",
+   "unit": "m2",
+   "search": "Kalziumsilikatplatte 25 mm"
+  },
+  "maler.ksp_30": {
+   "name": "Kalziumsilikatplatte 30 mm",
+   "unit": "m2",
+   "search": "Kalziumsilikatplatte 30 mm"
+  },
+  "maler.ksp_50": {
+   "name": "Kalziumsilikatplatte 50 mm",
+   "unit": "m2",
+   "search": "Kalziumsilikatplatte 50 mm"
+  },
+  "maler.ksp_laibung": {
+   "name": "Kalziumsilikat-Laibungsplatte 15 mm",
+   "unit": "m2",
+   "search": "Kalziumsilikat Laibungsplatte 15 mm"
+  },
+  "maler.ksp_kleber": {
+   "name": "Kleber für Kalziumsilikatplatten (Kalkkleber)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Sack"
+    }
+   ],
+   "search": "Kalziumsilikat Kleber 20 kg"
+  },
+  "maler.kalkglaette": {
+   "name": "Kalkglätte (Flächenspachtel für Klimaplatten)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Sack"
+    }
+   ],
+   "search": "Kalkglätte 20 kg"
+  },
+  "maler.folie": {
+   "name": "Abdeckfolie",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle",
+     "gross": 3.8,
+     "shops": 15
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Abdeckfolie 4x12,5 m"
+  },
+  "maler.krepp": {
+   "name": "Malerkrepp 38 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle",
+     "gross": 3.14,
+     "shops": 13
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Malerkrepp 38 mm 50 m"
+  },
+  "maler.tiefgrund": {
+   "name": "Tiefengrund",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister",
+     "gross": 19.97,
+     "shops": 17
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Tiefengrund LF 10 l"
+  },
+  "maler.acryl": {
+   "name": "Acryl, überstreichbar",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 4.89,
+     "shops": 13
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Acryl Dichtstoff überstreichbar 310 ml"
+  },
+  "maler.sack": {
+   "name": "Bauschuttsack",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Bauschuttsack 10 Stück"
+  },
+  "maler.haftgrund": {
+   "name": "Haftgrund für nicht saugende Untergründe (Quarzgrund)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 1,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Haftgrund Quarz Fliese auf Fliese 5 kg"
+  },
+  "maler.silikon": {
+   "name": "Sanitärsilikon",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 7.93,
+     "shops": 30
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Sanitärsilikon 310 ml"
+  },
+  "maler.silikatgrund": {
+   "name": "Silikat-Grundierung (Fixativ), farblos",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister"
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "search": "Silikat Grundierung Fixativ 10 l"
+  },
+  "maler.sockelprofil": {
+   "name": "Sockelprofil Alu für WDVS, passend zur Dämmstärke",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Sockelprofil WDVS Alu 2,5 m"
+  },
+  "maler.anputzleiste": {
+   "name": "Anputzleiste mit Gewebe für Fenster- und Türanschluss",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.4,
+     "label": "Stange"
+    }
+   ],
+   "search": "Anputzleiste mit Gewebe 2,4 m"
+  }
+ },
+ "jobs": {
+  "maler.innenanstrich": {
+   "lines": [
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Boden vor den Wänden und Möbel, ca. 0,4 m² je m² Wand"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.krepp",
+     "per": 0.7,
+     "basis": "schaetzung",
+     "why": "Sockel, Zargen, Fenster, Schalter: ca. 0,7 lfm je m² Wand"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_dispersion",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "dispersion"
+      ],
+      "farbton": [
+       "weiss"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/20526/technisches-merkblatt-diessner-malerweiss-hd.pdf",
+     "why": "zwei Anstriche zu je 140-150 ml/m²; Farbwechsel = dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.t_dispersion",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "dispersion"
+      ],
+      "farbton": [
+       "pastell",
+       "intensiv"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      },
+      "farbton": {
+       "intensiv": 1.25
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/20526/technisches-merkblatt-diessner-malerweiss-hd.pdf",
+     "why": "zwei Anstriche zu je 140-150 ml/m²; Farbwechsel = dritter Anstrich; Intensivton oft dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_latex",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "latex"
+      ],
+      "farbton": [
+       "weiss"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²; Farbwechsel = dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.t_latex",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "latex"
+      ],
+      "farbton": [
+       "pastell",
+       "intensiv"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      },
+      "farbton": {
+       "intensiv": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²; Farbwechsel = dritter Anstrich; Intensivton oft dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_silikat",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "silikat"
+      ],
+      "farbton": [
+       "weiss"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²; Farbwechsel = dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.t_silikat",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "silikat"
+      ],
+      "farbton": [
+       "pastell",
+       "intensiv"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      },
+      "farbton": {
+       "intensiv": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²; Farbwechsel = dritter Anstrich; Intensivton oft dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_premium",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "premium"
+      ],
+      "farbton": [
+       "weiss"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²; Farbwechsel = dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.t_premium",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "premium"
+      ],
+      "farbton": [
+       "pastell",
+       "intensiv"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      },
+      "farbton": {
+       "intensiv": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²; Farbwechsel = dritter Anstrich; Intensivton oft dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "untergrund": [
+       "gipskarton_neu",
+       "gipskarton_roh",
+       "altbau_leimfarbe",
+       "schadhaft"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "saugender oder kreidender Untergrund: 150-200 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.isolierfarbe",
+     "per": 0.15,
+     "only": {
+      "nikotin": [
+       "True"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ein Absperranstrich vor der Farbe, ca. 150 ml/m²"
+    },
+    {
+     "op": "anstrich2",
+     "item": "maler.acryl",
+     "per": 0.03,
+     "basis": "schaetzung",
+     "why": "Anschlussfugen an Zargen, Decke und Sockel: eine Kartusche je ca. 35 m² Wand"
+    },
+    {
+     "op": "q2_fugen",
+     "item": "maler.fugensp",
+     "per": 0.3,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Q2: Fugen und Schraubenköpfe zweimal, ca. 0,3 kg je m² Plattenfläche"
+    },
+    {
+     "op": "q2_fugen",
+     "item": "maler.fugenstreifen",
+     "per": 1.3,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Platte 1,25x2,0 m: ca. 1,3 lfm Fuge je m²"
+    }
+   ]
+  },
+  "maler.decke": {
+   "lines": [
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "Boden vollflächig abdecken"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.krepp",
+     "per": 1.0,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Wandanschluss umlaufend abkleben (Umfang aus der Fläche)"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_dispersion",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "dispersion"
+      ],
+      "farbton": [
+       "weiss"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/20526/technisches-merkblatt-diessner-malerweiss-hd.pdf",
+     "why": "zwei Anstriche zu je 140-150 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.t_dispersion",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "dispersion"
+      ],
+      "farbton": [
+       "pastell",
+       "intensiv"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbton": {
+       "intensiv": 1.25
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/20526/technisches-merkblatt-diessner-malerweiss-hd.pdf",
+     "why": "zwei Anstriche zu je 140-150 ml/m²; Intensivton oft dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_latex",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "latex"
+      ],
+      "farbton": [
+       "weiss"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.t_latex",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "latex"
+      ],
+      "farbton": [
+       "pastell",
+       "intensiv"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbton": {
+       "intensiv": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²; Intensivton oft dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_silikat",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "silikat"
+      ],
+      "farbton": [
+       "weiss"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.t_silikat",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "silikat"
+      ],
+      "farbton": [
+       "pastell",
+       "intensiv"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbton": {
+       "intensiv": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²; Intensivton oft dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_premium",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "premium"
+      ],
+      "farbton": [
+       "weiss"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.t_premium",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "premium"
+      ],
+      "farbton": [
+       "pastell",
+       "intensiv"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbton": {
+       "intensiv": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²; Intensivton oft dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "untergrund": [
+       "gipskarton_neu",
+       "gipskarton_roh",
+       "altbau_leimfarbe",
+       "schadhaft"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "saugender oder kreidender Untergrund: 150-200 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.isolierfarbe",
+     "per": 0.15,
+     "only": {
+      "nikotin": [
+       "True"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ein Absperranstrich vor der Farbe, ca. 150 ml/m²"
+    },
+    {
+     "op": "q2_fugen",
+     "item": "maler.fugensp",
+     "per": 0.3,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Q2: Fugen und Schraubenköpfe zweimal, ca. 0,3 kg je m² Plattenfläche"
+    },
+    {
+     "op": "q2_fugen",
+     "item": "maler.fugenstreifen",
+     "per": 1.3,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Platte 1,25x2,0 m: ca. 1,3 lfm Fuge je m²"
+    }
+   ]
+  },
+  "maler.wohnung_komplett": {
+   "lines": [
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "Boden vollflächig abdecken"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.krepp",
+     "per": 2.0,
+     "basis": "schaetzung",
+     "why": "Sockel, Zargen, Fenster in allen Räumen: ca. 2 lfm je m² Wohnfläche"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_dispersion",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "dispersion"
+      ],
+      "farbton": [
+       "weiss"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      },
+      "raumhoehe": {
+       "bis_3_20": 1.15,
+       "ueber_3_20": 1.3
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/20526/technisches-merkblatt-diessner-malerweiss-hd.pdf",
+     "why": "ca. 3,5 m² Wand und Decke je m² Wohnfläche, zwei Anstriche zu je 140-150 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.t_dispersion",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "dispersion"
+      ],
+      "farbton": [
+       "pastell",
+       "intensiv"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      },
+      "raumhoehe": {
+       "bis_3_20": 1.15,
+       "ueber_3_20": 1.3
+      },
+      "farbton": {
+       "intensiv": 1.25
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/20526/technisches-merkblatt-diessner-malerweiss-hd.pdf",
+     "why": "ca. 3,5 m² Wand und Decke je m² Wohnfläche, zwei Anstriche zu je 140-150 ml/m²; Intensivton oft dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_latex",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "latex"
+      ],
+      "farbton": [
+       "weiss"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      },
+      "raumhoehe": {
+       "bis_3_20": 1.15,
+       "ueber_3_20": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 3,5 m² Wand und Decke je m² Wohnfläche, zwei Anstriche zu je ca. 150 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.t_latex",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "latex"
+      ],
+      "farbton": [
+       "pastell",
+       "intensiv"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      },
+      "raumhoehe": {
+       "bis_3_20": 1.15,
+       "ueber_3_20": 1.3
+      },
+      "farbton": {
+       "intensiv": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 3,5 m² Wand und Decke je m² Wohnfläche, zwei Anstriche zu je ca. 150 ml/m²; Intensivton oft dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_silikat",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "silikat"
+      ],
+      "farbton": [
+       "weiss"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      },
+      "raumhoehe": {
+       "bis_3_20": 1.15,
+       "ueber_3_20": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 3,5 m² Wand und Decke je m² Wohnfläche, zwei Anstriche zu je ca. 150 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.t_silikat",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "silikat"
+      ],
+      "farbton": [
+       "pastell",
+       "intensiv"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      },
+      "raumhoehe": {
+       "bis_3_20": 1.15,
+       "ueber_3_20": 1.3
+      },
+      "farbton": {
+       "intensiv": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 3,5 m² Wand und Decke je m² Wohnfläche, zwei Anstriche zu je ca. 150 ml/m²; Intensivton oft dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_premium",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "premium"
+      ],
+      "farbton": [
+       "weiss"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      },
+      "raumhoehe": {
+       "bis_3_20": 1.15,
+       "ueber_3_20": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 3,5 m² Wand und Decke je m² Wohnfläche, zwei Anstriche zu je ca. 150 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.t_premium",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "premium"
+      ],
+      "farbton": [
+       "pastell",
+       "intensiv"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      },
+      "farbwechsel": {
+       "True": 1.5
+      },
+      "raumhoehe": {
+       "bis_3_20": 1.15,
+       "ueber_3_20": 1.3
+      },
+      "farbton": {
+       "intensiv": 1.25
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ca. 3,5 m² Wand und Decke je m² Wohnfläche, zwei Anstriche zu je ca. 150 ml/m²; Intensivton oft dritter Anstrich"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.tiefgrund",
+     "per": 0.6,
+     "only": {
+      "untergrund": [
+       "gipskarton_neu",
+       "gipskarton_roh",
+       "altbau_leimfarbe",
+       "schadhaft"
+      ]
+     },
+     "factor": {
+      "raumhoehe": {
+       "bis_3_20": 1.15,
+       "ueber_3_20": 1.3
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "3,5 m² Fläche je m² Wohnfläche zu 150-200 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.isolierfarbe",
+     "per": 0.5,
+     "only": {
+      "nikotin": [
+       "True"
+      ]
+     },
+     "factor": {
+      "raumhoehe": {
+       "bis_3_20": 1.15,
+       "ueber_3_20": 1.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "3,5 m² Fläche je m² Wohnfläche, ein Absperranstrich ca. 150 ml/m²"
+    },
+    {
+     "op": "ausbessern",
+     "item": "maler.acryl",
+     "per": 0.06,
+     "basis": "schaetzung",
+     "why": "Anschlussfugen: ca. eine Kartusche je 15-20 m² Wohnfläche"
+    },
+    {
+     "op": "ausbessern",
+     "item": "maler.reparatursp",
+     "per": 0.05,
+     "basis": "schaetzung",
+     "why": "Dübellöcher und kleine Schäden: ca. 50 g je m² Wohnfläche"
+    },
+    {
+     "op": "q2_fugen",
+     "item": "maler.fugensp",
+     "per": 1.05,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Q2: Fugen und Schraubenköpfe zweimal, ca. 0,3 kg je m² Plattenfläche"
+    },
+    {
+     "op": "q2_fugen",
+     "item": "maler.fugenstreifen",
+     "per": 4.55,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Platte 1,25x2,0 m: ca. 1,3 lfm Fuge je m²"
+    },
+    {
+     "op": "tueren",
+     "item": "maler.weisslack",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "datenblatt",
+     "src": "https://www.schoener-wohnen-farbe.com/produkte/kat12/tm/de-DE/tm_9426_polarweiss_weisslack_seidenmatt.pdf",
+     "why": "Blatt beidseitig und Zarge ca. 4,6 m², zwei Anstriche zu 100-120 ml/m²"
+    },
+    {
+     "op": "heizkoerper",
+     "item": "maler.hklack",
+     "per": 0.4,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Flachheizkörper ca. 2,5 m² Lackfläche, zwei Aufträge zu ca. 85 ml/m²"
+    },
+    {
+     "op": "fensterrahmen",
+     "item": "maler.weisslack",
+     "per": 0.18,
+     "waste": 0.1,
+     "basis": "datenblatt",
+     "src": "https://www.schoener-wohnen-farbe.com/produkte/kat12/tm/de-DE/tm_9426_polarweiss_weisslack_seidenmatt.pdf",
+     "why": "Rahmen und Flügel innen ca. 0,8 m², zwei Anstriche zu 100-120 ml/m²"
+    }
+   ]
+  },
+  "maler.spachteln_q3": {
+   "lines": [
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Boden vor den Wänden, ca. 0,4 m² je m² Wand"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.krepp",
+     "per": 0.7,
+     "basis": "schaetzung",
+     "why": "Sockel, Zargen, Fenster, Schalter: ca. 0,7 lfm je m² Wand"
+    },
+    {
+     "op": "spachtel_mat",
+     "item": "maler.flaechensp",
+     "per": 1.0,
+     "waste": 0.1,
+     "factor": {
+      "untergrund": {
+       "raufaser": 1.3,
+       "schadhaft": 1.3,
+       "altbau_leimfarbe": 1.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "vollflächig ca. 1 mm abgezogen: ca. 1 kg/m²; rauer Grund mehr"
+    },
+    {
+     "op": "spachtel_mat",
+     "item": "maler.tiefgrund",
+     "per": 0.175,
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "Grundierung vor dem Spachteln: 150-200 ml/m²"
+    }
+   ]
+  },
+  "maler.spachteln_q4": {
+   "lines": [
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Boden vor den Wänden, ca. 0,4 m² je m² Wand"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.krepp",
+     "per": 0.7,
+     "basis": "schaetzung",
+     "why": "Sockel, Zargen, Fenster, Schalter: ca. 0,7 lfm je m² Wand"
+    },
+    {
+     "op": "mat",
+     "item": "maler.flaechensp",
+     "per": 1.0,
+     "waste": 0.1,
+     "factor": {
+      "untergrund": {
+       "raufaser": 1.3,
+       "schadhaft": 1.3,
+       "altbau_leimfarbe": 1.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Grundspachtelung vollflächig ca. 1 mm: ca. 1 kg/m²; rauer Grund mehr"
+    },
+    {
+     "op": "mat",
+     "item": "maler.feinsp",
+     "per": 1.2,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Feinspachtelung vollflächig, ca. 0,7 mm: ca. 1,2 kg/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.tiefgrund",
+     "per": 0.175,
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "Grundierung vor dem Spachteln: 150-200 ml/m²"
+    }
+   ]
+  },
+  "maler.tapete_entfernen": {
+   "lines": [
+    {
+     "op": "loesen",
+     "item": "maler.tapetenloeser",
+     "per": 0.01,
+     "factor": {
+      "tapetenart": {
+       "raufaser_mehrfach": 2.0,
+       "papier_alt": 2.0,
+       "vlies": 0.3
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Konzentrat 1:20 bis 1:50: ca. 1 l je 100 m²; mehrlagig und alte Papiertapete doppelt"
+    },
+    {
+     "op": "loesen",
+     "item": "maler.folie",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Boden vor den Wänden abdecken, ca. 0,4 m² je m² Wand"
+    },
+    {
+     "op": "loesen",
+     "item": "maler.krepp",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Folie am Sockel fixieren, Schalter abkleben"
+    }
+   ]
+  },
+  "maler.tapezieren": {
+   "lines": [
+    {
+     "op": "vorbereiten",
+     "item": "maler.tiefgrund",
+     "per": 0.175,
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "Untergrund grundieren: 150-200 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.raufaser",
+     "per": 1.0,
+     "waste": 0.12,
+     "only": {
+      "tapete_typ": [
+       "raufaser"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt an Decke, Sockel und Öffnungen"
+    },
+    {
+     "op": "mat",
+     "item": "maler.kleister",
+     "per": 0.009,
+     "waste": 0.1,
+     "only": {
+      "tapete_typ": [
+       "raufaser"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "200 g Kleister reichen für ca. 22 m² Raufaser"
+    },
+    {
+     "op": "mat",
+     "item": "maler.raufaser_vlies",
+     "per": 1.0,
+     "waste": 0.12,
+     "only": {
+      "tapete_typ": [
+       "raufaser_vlies"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "mat",
+     "item": "maler.vlieskleister",
+     "per": 0.01,
+     "waste": 0.1,
+     "only": {
+      "tapete_typ": [
+       "raufaser_vlies"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "200 g Kleister reichen für ca. 20 m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.glasfaser",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "tapete_typ": [
+       "glasfaser"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "mat",
+     "item": "maler.gewebekleber",
+     "per": 0.25,
+     "waste": 0.05,
+     "only": {
+      "tapete_typ": [
+       "glasfaser"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Gewebekleber ca. 200-300 g/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.f_dispersion",
+     "per": 0.35,
+     "waste": 0.08,
+     "factor": {
+      "tapete_typ": {
+       "glasfaser": 1.15
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/20526/technisches-merkblatt-diessner-malerweiss-hd.pdf",
+     "why": "zwei Anstriche zu je 140-150 ml/m²; Struktur nimmt ca. 20 % mehr auf"
+    },
+    {
+     "op": "tapezieren",
+     "item": "maler.folie",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Boden vor den Wänden abdecken, ca. 0,4 m² je m² Wand"
+    },
+    {
+     "op": "tapezieren",
+     "item": "maler.krepp",
+     "per": 0.7,
+     "basis": "schaetzung",
+     "why": "Sockel, Zargen, Fenster, Schalter: ca. 0,7 lfm je m² Wand"
+    }
+   ]
+  },
+  "maler.designtapete": {
+   "lines": [
+    {
+     "op": "vorbereiten",
+     "item": "maler.tapetengrund",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "weißer Tapetengrund, damit nichts durchscheint: ca. 150 ml/m²"
+    },
+    {
+     "op": "verlegen",
+     "item": "maler.vlieskleister",
+     "per": 0.012,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Wandklebetechnik: 200 g Kleister für ca. 16 m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.vlies_uni",
+     "per": 1.0,
+     "waste": 0.15,
+     "only": {
+      "tapete_typ": [
+       "vlies_uni"
+      ]
+     },
+     "factor": {
+      "ansatz": {
+       "ohne": 0.93,
+       "versetzt": 1.1
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m²; 15 % Verschnitt, ohne Ansatz weniger"
+    },
+    {
+     "op": "mat",
+     "item": "maler.vlies_muster",
+     "per": 1.0,
+     "waste": 0.15,
+     "only": {
+      "tapete_typ": [
+       "muster"
+      ]
+     },
+     "factor": {
+      "ansatz": {
+       "ohne": 0.93,
+       "versetzt": 1.1
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m²; 15 % Verschnitt bei geradem Ansatz, versetzt mehr"
+    },
+    {
+     "op": "mat",
+     "item": "maler.fototapete",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "tapete_typ": [
+       "design_foto"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m²; Bahnen auf Maß mit Zugabe an Höhe und Breite"
+    },
+    {
+     "op": "verlegen",
+     "item": "maler.tapete_k",
+     "per": 1.0,
+     "waste": 0.15,
+     "only": {
+      "material_bauseits": [
+       "True"
+      ]
+     },
+     "factor": {
+      "ansatz": {
+       "ohne": 0.93,
+       "versetzt": 1.1
+      }
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 15 % Verschnitt, bei versetztem Ansatz mehr"
+    }
+   ]
+  },
+  "maler.tuer_lackieren": {
+   "lines": [
+    {
+     "op": "mat",
+     "item": "maler.weisslack",
+     "per": 1.0,
+     "waste": 0.1,
+     "factor": {
+      "seiten": {
+       "einseitig": 0.6
+      },
+      "tuerart": {
+       "kassette_glas": 1.1
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://www.schoener-wohnen-farbe.com/produkte/kat12/tm/de-DE/tm_9426_polarweiss_weisslack_seidenmatt.pdf",
+     "why": "Blatt beidseitig und Zarge ca. 4,6 m², zwei Anstriche zu 100-120 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.vorlack",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "altlack": [
+       "abblaetternd",
+       "furnier_roh"
+      ]
+     },
+     "factor": {
+      "seiten": {
+       "einseitig": 0.6
+      },
+      "tuerart": {
+       "kassette_glas": 1.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "rohes Furnier oder blanke Stellen: ein Voranstrich ca. 110 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.krepp",
+     "per": 8,
+     "factor": {
+      "seiten": {
+       "einseitig": 0.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Beschläge, Glas und Wandanschluss der Zarge: ca. 8 lfm je Tür"
+    },
+    {
+     "op": "mat",
+     "item": "maler.reparatursp",
+     "per": 0.1,
+     "only": {
+      "altlack": [
+       "abblaetternd"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Dellen und Kanten spachteln, ca. 100 g je Tür"
+    }
+   ]
+  },
+  "maler.heizkoerper_lackieren": {
+   "lines": [
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Wand hinter und Boden unter dem Heizkörper, ca. 4 m²"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.krepp",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Ventil, Anschlüsse und Folie fixieren, ca. 4 lfm"
+    },
+    {
+     "op": "mat",
+     "item": "maler.hklack",
+     "per": 0.4,
+     "waste": 0.1,
+     "factor": {
+      "baulaenge": {
+       "ueber_1m": 1.6
+      },
+      "typ": {
+       "rippen": 1.5,
+       "guss_alt": 1.8
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Flachheizkörper bis 1 m ca. 2,5 m², zwei Aufträge zu ca. 85 ml/m²; Rippen und Guss mehr Fläche"
+    },
+    {
+     "op": "mat",
+     "item": "maler.rostschutz",
+     "per": 0.05,
+     "only": {
+      "typ": [
+       "guss_alt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Roststellen vorstreichen, ca. 50 ml je Heizkörper"
+    }
+   ]
+  },
+  "maler.holzfenster_streichen": {
+   "lines": [
+    {
+     "op": "mat",
+     "item": "maler.fensterlack",
+     "per": 0.4,
+     "waste": 0.1,
+     "factor": {
+      "fenstertyp": {
+       "zweifluegelig": 1.5,
+       "kastenfenster": 2.3
+      },
+      "seiten": {
+       "nur_aussen": 0.65,
+       "nur_innen": 0.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "einflügelig beidseitig ca. 1,8 m², zwei Anstriche zu ca. 110 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.holzgrund",
+     "per": 0.15,
+     "only": {
+      "zustand_holz": [
+       "verwittert",
+       "schaeden"
+      ]
+     },
+     "factor": {
+      "fenstertyp": {
+       "zweifluegelig": 1.5,
+       "kastenfenster": 2.3
+      },
+      "seiten": {
+       "nur_aussen": 0.65,
+       "nur_innen": 0.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "freiliegendes Holz grundieren, ca. 150 ml je Fenster"
+    },
+    {
+     "op": "mat",
+     "item": "maler.holzsp",
+     "per": 0.1,
+     "only": {
+      "zustand_holz": [
+       "schaeden"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fehlstellen spachteln, ca. 100 g je Fenster"
+    },
+    {
+     "op": "mat",
+     "item": "maler.acryl",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "Anschlussfuge Rahmen/Laibung nachziehen, ca. 3 m je Fenster"
+    },
+    {
+     "op": "demontage",
+     "item": "maler.krepp",
+     "per": 10,
+     "factor": {
+      "fenstertyp": {
+       "zweifluegelig": 1.5,
+       "kastenfenster": 2.3
+      },
+      "seiten": {
+       "nur_aussen": 0.65,
+       "nur_innen": 0.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Glaskanten beidseitig und Beschläge: ca. 10 lfm je Flügel"
+    }
+   ]
+  },
+  "maler.schimmelsanierung": {
+   "lines": [
+    {
+     "op": "abschotten",
+     "item": "maler.folie",
+     "per": 12,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Arbeitsbereich mit Folie abschotten, ca. 12 m²"
+    },
+    {
+     "op": "abschotten",
+     "item": "maler.krepp",
+     "per": 25,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Folie ringsum dicht abkleben, ca. 25 lfm"
+    },
+    {
+     "op": "mat",
+     "item": "maler.schimmelex",
+     "per": 0.15,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Fläche zweimal satt einsprühen, ca. 150 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.isolierfarbe",
+     "per": 0.15,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "ein Sperranstrich gegen durchschlagende Flecken, ca. 150 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.schimmelfarbe",
+     "per": 0.3,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²"
+    }
+   ]
+  },
+  "maler.schimmel_putz": {
+   "lines": [
+    {
+     "op": "abschotten",
+     "item": "maler.folie",
+     "per": 12,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Arbeitsbereich mit Folie abschotten, ca. 12 m²"
+    },
+    {
+     "op": "abschotten",
+     "item": "maler.krepp",
+     "per": 25,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Folie ringsum dicht abkleben, ca. 25 lfm"
+    },
+    {
+     "op": "mat",
+     "item": "maler.schimmelex",
+     "per": 0.15,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Fläche zweimal satt einsprühen, ca. 150 ml/m²"
+    },
+    {
+     "op": "entfernen",
+     "item": "maler.sack",
+     "per": 1.5,
+     "basis": "rechnung",
+     "why": "Putz 2 cm = ca. 30 kg/m²; ein Sack trägt ca. 25 kg"
+    },
+    {
+     "op": "verputzen",
+     "item": "maler.sanierputz",
+     "per": 20,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Sanierputz 2 cm dick: ca. 1 kg/m² je mm"
+    },
+    {
+     "op": "mat",
+     "item": "maler.tiefgrund",
+     "per": 0.175,
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "neuen Putz grundieren: 150-200 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.schimmelfarbe",
+     "per": 0.3,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²"
+    }
+   ]
+  },
+  "maler.strukturputz": {
+   "lines": [
+    {
+     "op": "mat",
+     "item": "maler.putzgrund",
+     "per": 0.2,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "pigmentierter Putzgrund, ein Auftrag ca. 200 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.reibeputz",
+     "per": 3.0,
+     "waste": 0.12,
+     "only": {
+      "art": [
+       "reibeputz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Korn 2 mm: ca. 2,8-3,2 kg/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.rollputz",
+     "per": 1.0,
+     "waste": 0.12,
+     "only": {
+      "art": [
+       "rollputz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Rollputz fein: ca. 0,8-1,2 kg/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.dekorsp",
+     "per": 1.5,
+     "waste": 0.12,
+     "only": {
+      "art": [
+       "spachtel_dekor"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Glättetechnik in zwei bis drei Lagen: ca. 1,5 kg/m²"
+    },
+    {
+     "op": "grundieren",
+     "item": "maler.folie",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Boden vor den Wänden abdecken, ca. 0,4 m² je m² Wand"
+    },
+    {
+     "op": "grundieren",
+     "item": "maler.krepp",
+     "per": 0.7,
+     "basis": "schaetzung",
+     "why": "Sockel, Zargen, Fenster, Decke: ca. 0,7 lfm je m² Wand"
+    }
+   ]
+  },
+  "maler.risse_sanieren": {
+   "lines": [
+    {
+     "op": "mat",
+     "item": "maler.rissband",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "art": [
+       "haarriss",
+       "setzriss"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm Band je lfm Riss, Stöße überlappt"
+    },
+    {
+     "op": "mat",
+     "item": "maler.reparatursp",
+     "per": 0.15,
+     "waste": 0.1,
+     "only": {
+      "art": [
+       "haarriss",
+       "setzriss"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_3": 1.5,
+       "ueber_3": 2.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Riss füllen und 15 cm breit überspachteln: ca. 150 g/lfm, breite Risse mehr"
+    },
+    {
+     "op": "mat",
+     "item": "maler.acryl",
+     "per": 0.1,
+     "only": {
+      "art": [
+       "anschlussfuge"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_3": 1.5,
+       "ueber_3": 2.5
+      }
+     },
+     "basis": "rechnung",
+     "why": "Fuge 5x5 mm = 25 ml/m; Kartusche 310 ml reicht gut 10 m, breite Fugen weniger"
+    }
+   ]
+  },
+  "maler.fassade": {
+   "no_item": {
+    "geruest_miete": "Miete, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "Fenster, Türen und Bodenstreifen: ca. 0,25 m² je m² Fassade"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.putzband",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Fenster- und Türrahmen abkleben: ca. 0,4 lfm je m² Fassade"
+    },
+    {
+     "op": "grundierung",
+     "item": "maler.tiefgrund",
+     "per": 0.2,
+     "waste": 0.05,
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "Fassadenputz grundieren: 150-200 ml/m², auf Putz obere Grenze",
+     "only": {
+      "fassadenfarbe_system": [
+       "dispersion",
+       "silikonharz"
+      ]
+     }
+    },
+    {
+     "op": "grundierung",
+     "item": "maler.silikatgrund",
+     "per": 0.2,
+     "waste": 0.05,
+     "only": {
+      "fassadenfarbe_system": [
+       "silikat"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Silikatfarbe verlangt Silikatgrund statt Acryl-Tiefengrund: ca. 200 ml/m² auf Putz"
+    },
+    {
+     "op": "fassadenfarbe",
+     "item": "maler.fas_disp",
+     "per": 0.4,
+     "waste": 0.1,
+     "only": {
+      "fassadenfarbe_system": [
+       "dispersion"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 200 ml/m² auf Putz"
+    },
+    {
+     "op": "fassadenfarbe",
+     "item": "maler.fas_sih",
+     "per": 0.4,
+     "waste": 0.1,
+     "only": {
+      "fassadenfarbe_system": [
+       "silikonharz"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_Sefra_Siloxan_Fss_neu.pdf",
+     "why": "Datenblatt: 150-200 ml/m² je Anstrich auf glattem Grund; Putz: 2 x 200 ml"
+    },
+    {
+     "op": "fassadenfarbe",
+     "item": "maler.fas_sil",
+     "per": 0.4,
+     "waste": 0.1,
+     "only": {
+      "fassadenfarbe_system": [
+       "silikat"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 200 ml/m² auf Putz"
+    },
+    {
+     "op": "risse_fuellen",
+     "item": "maler.streichfueller",
+     "per": 0.15,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Rissbereiche vorstreichen, im Mittel ca. 150 g je m² Fassade"
+    },
+    {
+     "op": "putz_ausbessern",
+     "item": "maler.kzputz",
+     "per": 15,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Fehlstellen ca. 10 mm tief: 1,5 kg/m² je mm"
+    }
+   ]
+  },
+  "maler.fassade_reinigen": {
+   "no_item": {
+    "geruest_miete": "Miete, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 0.25,
+     "basis": "schaetzung",
+     "why": "Fenster, Türen und Bodenstreifen: ca. 0,25 m² je m² Fassade"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.putzband",
+     "per": 0.4,
+     "basis": "schaetzung",
+     "why": "Fenster- und Türrahmen abkleben: ca. 0,4 lfm je m² Fassade"
+    },
+    {
+     "op": "impraegnieren",
+     "item": "maler.impraeg",
+     "per": 0.3,
+     "waste": 0.08,
+     "basis": "schaetzung",
+     "why": "Putz satt fluten: ca. 0,2-0,5 l/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.algenex",
+     "per": 0.03,
+     "waste": 0.08,
+     "only": {
+      "verschmutzung": [
+       "algen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Konzentrat 1:5 verdünnt, ca. 150 ml Lösung je m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.graffitiex",
+     "per": 0.2,
+     "waste": 0.08,
+     "only": {
+      "verschmutzung": [
+       "graffiti"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Graffiti-Entferner satt auftragen, ca. 200 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.fasreiniger",
+     "per": 0.02,
+     "waste": 0.08,
+     "only": {
+      "verschmutzung": [
+       "staub"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Konzentrat stark verdünnt: ca. 1 l je 50 m²"
+    }
+   ]
+  },
+  "maler.wdvs": {
+   "no_item": {
+    "geruest_miete": "Miete, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "mat",
+     "item": "maler.d_eps_12",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "daemmstoff": [
+       "eps"
+      ],
+      "staerke": [
+       "12"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt an Öffnungen und Ecken"
+    },
+    {
+     "op": "mat",
+     "item": "maler.d_eps_16",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "daemmstoff": [
+       "eps"
+      ],
+      "staerke": [
+       "16"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt an Öffnungen und Ecken"
+    },
+    {
+     "op": "mat",
+     "item": "maler.d_eps_20",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "daemmstoff": [
+       "eps"
+      ],
+      "staerke": [
+       "20"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt an Öffnungen und Ecken"
+    },
+    {
+     "op": "mat",
+     "item": "maler.d_mineralwolle_12",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "daemmstoff": [
+       "mineralwolle"
+      ],
+      "staerke": [
+       "12"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt an Öffnungen und Ecken"
+    },
+    {
+     "op": "mat",
+     "item": "maler.d_mineralwolle_16",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "daemmstoff": [
+       "mineralwolle"
+      ],
+      "staerke": [
+       "16"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt an Öffnungen und Ecken"
+    },
+    {
+     "op": "mat",
+     "item": "maler.d_mineralwolle_20",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "daemmstoff": [
+       "mineralwolle"
+      ],
+      "staerke": [
+       "20"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt an Öffnungen und Ecken"
+    },
+    {
+     "op": "mat",
+     "item": "maler.d_holzfaser_12",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "daemmstoff": [
+       "holzfaser"
+      ],
+      "staerke": [
+       "12"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt an Öffnungen und Ecken"
+    },
+    {
+     "op": "mat",
+     "item": "maler.d_holzfaser_16",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "daemmstoff": [
+       "holzfaser"
+      ],
+      "staerke": [
+       "16"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt an Öffnungen und Ecken"
+    },
+    {
+     "op": "mat",
+     "item": "maler.d_holzfaser_20",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "daemmstoff": [
+       "holzfaser"
+      ],
+      "staerke": [
+       "20"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt an Öffnungen und Ecken"
+    },
+    {
+     "op": "mat",
+     "item": "maler.armmoertel",
+     "per": 9.0,
+     "waste": 0.1,
+     "factor": {
+      "daemmstoff": {
+       "mineralwolle": 1.15,
+       "holzfaser": 1.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kleben ca. 4,5 kg/m² und Armierungsschicht ca. 4,5 kg/m²; Mineralwolle mehr"
+    },
+    {
+     "op": "mat",
+     "item": "maler.gewebe",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m², 10 cm Überlappung"
+    },
+    {
+     "op": "mat",
+     "item": "maler.wdvsduebel",
+     "per": 6,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "ca. 6 Dübel je m², Randzonen mehr"
+    },
+    {
+     "op": "mat",
+     "item": "maler.eckschiene",
+     "per": 0.25,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Gebäudeecken und Laibungskanten: ca. 0,25 lfm je m² Fassade"
+    },
+    {
+     "op": "mat",
+     "item": "maler.sockelprofil",
+     "per": 0.2,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "Sockelabschluss umlaufend: ca. 0,2 lfm je m² Fassade (Umfang durch Wandhöhe)"
+    },
+    {
+     "op": "mat",
+     "item": "maler.anputzleiste",
+     "per": 0.35,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Fenster und Türen dreiseitig anschließen: ca. 0,35 lfm je m² Fassade"
+    },
+    {
+     "op": "mat",
+     "item": "maler.putzgrund",
+     "per": 0.2,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "pigmentierter Putzgrund, ein Auftrag ca. 200 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.oberputz",
+     "per": 3.2,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Kratzputz Korn 2 mm: ca. 3,0-3,4 kg/m²"
+    }
+   ]
+  },
+  "maler.holzschutz": {
+   "lines": [
+    {
+     "op": "mat",
+     "item": "maler.lasur",
+     "per": 0.2,
+     "waste": 0.1,
+     "only": {
+      "hs_system": [
+       "lasur",
+       "dickschicht_entfernen"
+      ]
+     },
+     "factor": {
+      "anstriche": {
+       "einmal": 0.5
+      },
+      "zustand_holz": {
+       "lasiert_intakt": 0.85
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je 80-120 ml/m²; intakte Altlasur saugt weniger"
+    },
+    {
+     "op": "mat",
+     "item": "maler.wetterfarbe",
+     "per": 0.22,
+     "waste": 0.1,
+     "only": {
+      "hs_system": [
+       "deckend"
+      ]
+     },
+     "factor": {
+      "anstriche": {
+       "einmal": 0.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 110 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.holzgrund",
+     "per": 0.12,
+     "only": {
+      "hs_system": [
+       "deckend"
+      ],
+      "zustand_holz": [
+       "neu",
+       "vergraut"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "rohes oder vergrautes Holz unter deckendem Anstrich grundieren, ca. 120 ml/m²"
+    },
+    {
+     "op": "oel_mat",
+     "item": "maler.terrassenoel",
+     "per": 0.16,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "zwei Aufträge zu je ca. 80 ml/m² auf geschliffenem Holz"
+    }
+   ]
+  },
+  "maler.bodenbeschichtung": {
+   "lines": [
+    {
+     "op": "feuchtesperre",
+     "item": "maler.ep_grund",
+     "per": 0.4,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "zusätzlicher Sperrauftrag ca. 400 g/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.ep_grund",
+     "per": 0.3,
+     "waste": 0.1,
+     "only": {
+      "bb_system": [
+       "epoxid"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Grundierung ca. 300 g/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.ep_besch",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "bb_system": [
+       "epoxid"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Aufträge zu je ca. 250 g/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.betonfarbe",
+     "per": 0.3,
+     "waste": 0.1,
+     "only": {
+      "bb_system": [
+       "betonfarbe"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m², der erste verdünnt"
+    },
+    {
+     "op": "mat",
+     "item": "maler.krepp",
+     "per": 1.0,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Wandanschluss umlaufend abkleben (Umfang aus der Fläche)"
+    }
+   ]
+  },
+  "maler.treppenhaus": {
+   "lines": [
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Stufen, Podeste und Geländer abdecken, ca. 0,3 m² je m² Fläche"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.krepp",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Türzargen, Sockel, Schalter: ca. 0,5 lfm je m² Fläche"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_dispersion",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "dispersion"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/20526/technisches-merkblatt-diessner-malerweiss-hd.pdf",
+     "why": "zwei Anstriche zu je 140-150 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_latex",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "latex"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_silikat",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "silikat"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.f_premium",
+     "per": 0.29,
+     "waste": 0.08,
+     "only": {
+      "farbsystem": [
+       "premium"
+      ]
+     },
+     "factor": {
+      "untergrund": {
+       "gipskarton_neu": 1.1,
+       "gipskarton_roh": 1.1,
+       "raufaser": 1.2,
+       "altbau_leimfarbe": 1.1,
+       "schadhaft": 1.1
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²"
+    },
+    {
+     "op": "farbe",
+     "item": "maler.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "untergrund": [
+       "gipskarton_neu",
+       "gipskarton_roh",
+       "altbau_leimfarbe",
+       "schadhaft"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "saugender oder kreidender Untergrund: 150-200 ml/m²"
+    },
+    {
+     "op": "handlauf",
+     "item": "maler.buntlack",
+     "per": 0.03,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Handlauf ca. 0,15 m²/lfm, zwei Anstriche zu 100 ml/m²"
+    },
+    {
+     "op": "tueren",
+     "item": "maler.weisslack",
+     "per": 0.45,
+     "waste": 0.1,
+     "basis": "datenblatt",
+     "src": "https://www.schoener-wohnen-farbe.com/produkte/kat12/tm/de-DE/tm_9426_polarweiss_weisslack_seidenmatt.pdf",
+     "why": "eine Seite mit Zarge ca. 2,1 m², zwei Anstriche zu 100-120 ml/m²"
+    },
+    {
+     "op": "sockel_latex",
+     "item": "maler.f_latex",
+     "per": 0.3,
+     "waste": 0.08,
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²"
+    },
+    {
+     "op": "q2_fugen",
+     "item": "maler.fugensp",
+     "per": 0.3,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Q2: Fugen und Schraubenköpfe zweimal, ca. 0,3 kg je m² Plattenfläche"
+    },
+    {
+     "op": "q2_fugen",
+     "item": "maler.fugenstreifen",
+     "per": 1.3,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Platte 1,25x2,0 m: ca. 1,3 lfm Fuge je m²"
+    }
+   ]
+  },
+  "maler.metall_lackieren": {
+   "lines": [
+    {
+     "op": "grundierung",
+     "item": "maler.rostschutz",
+     "per": 0.1,
+     "waste": 0.1,
+     "factor": {
+      "ml_bauteil": {
+       "zaun": 0.8
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ein Auftrag, ca. 100 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.metalllack",
+     "per": 0.2,
+     "waste": 0.1,
+     "factor": {
+      "ml_bauteil": {
+       "zaun": 0.8
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Aufträge zu je ca. 100 ml/m²; Zaunfelder haben weniger Fläche"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Boden und angrenzende Bauteile abdecken, ca. 0,5 m² je m²"
+    }
+   ]
+  },
+  "maler.dachuntersicht": {
+   "no_item": {
+    "geruest_miete": "Miete, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "mat",
+     "item": "maler.lasur",
+     "per": 0.2,
+     "waste": 0.1,
+     "only": {
+      "du_material": [
+       "holz_lasur"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je 80-120 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.fas_disp",
+     "per": 0.4,
+     "waste": 0.1,
+     "only": {
+      "du_material": [
+       "putz_beton"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 200 ml/m² auf Putz oder Beton"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Fassade und Fenster unter der Untersicht abhängen, ca. 0,5 m² je m²"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.putzband",
+     "per": 1.0,
+     "qty_from": "sqrt:4",
+     "basis": "schaetzung",
+     "why": "Wandanschluss und Folie abkleben (Länge aus der Fläche)"
+    }
+   ]
+  },
+  "maler.mikrozement": {
+   "lines": [
+    {
+     "op": "mat",
+     "item": "maler.haftgrund",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Haftbrücke ca. 150 g/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.mz_gewebe",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Gewebe in die erste Lage, 5 cm Überlappung"
+    },
+    {
+     "op": "mat",
+     "item": "maler.mz_base",
+     "per": 2.0,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "zwei Lagen Basis zu je ca. 1 kg/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.mz_finish",
+     "per": 0.8,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "zwei Lagen Finish zu je ca. 0,4 kg/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.mz_siegel",
+     "per": 0.15,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "zwei Aufträge zu je ca. 70-80 g/m²; im Nassbereich ein dritter Auftrag",
+     "factor": {
+      "mz_bereich": {
+       "nassbereich": 1.5
+      }
+     }
+    },
+    {
+     "op": "grundierung",
+     "item": "maler.krepp",
+     "per": 1.0,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Anschlüsse umlaufend abkleben (Umfang aus der Fläche)"
+    }
+   ]
+  },
+  "maler.regie": {
+   "none": "Material nach Verbrauch, je Auftrag verschieden"
+  },
+  "maler.kleinreparatur": {
+   "lines": [
+    {
+     "op": "putz",
+     "item": "maler.haftputz",
+     "per": 2.0,
+     "factor": {
+      "kr_groesse": {
+       "mittel": 2.0,
+       "gross": 3.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Fehlstelle klein ca. 0,1 m², 15 mm tief: ca. 2 kg"
+    },
+    {
+     "op": "mat",
+     "item": "maler.reparatursp",
+     "per": 0.3,
+     "waste": 0.1,
+     "factor": {
+      "kr_groesse": {
+       "mittel": 2.0,
+       "gross": 3.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Stelle füllen und beispachteln, ca. 300 g; größere Stellen mehr"
+    },
+    {
+     "op": "mat",
+     "item": "maler.isolierfarbe",
+     "per": 0.1,
+     "only": {
+      "kr_art": [
+       "wasserfleck"
+      ]
+     },
+     "factor": {
+      "kr_groesse": {
+       "mittel": 2.0,
+       "gross": 3.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Wasserfleck zweimal absperren, ca. 0,3 m² je Stelle"
+    },
+    {
+     "op": "mat",
+     "item": "maler.f_dispersion",
+     "per": 0.15,
+     "factor": {
+      "kr_groesse": {
+       "mittel": 2.0,
+       "gross": 3.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Stelle zweimal beistreichen, ca. 0,5 m²"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Boden und Möbel unter der Stelle, ca. 4 m²"
+    },
+    {
+     "op": "flaeche",
+     "item": "maler.f_dispersion",
+     "per": 0.29,
+     "waste": 0.08,
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/20526/technisches-merkblatt-diessner-malerweiss-hd.pdf",
+     "why": "zwei Anstriche zu je 140-150 ml/m²"
+    }
+   ]
+  },
+  "maler.fliesen_lackieren": {
+   "lines": [
+    {
+     "op": "abdecken",
+     "item": "maler.krepp",
+     "per": 1.5,
+     "qty_from": "sqrt:4",
+     "basis": "schaetzung",
+     "why": "Armaturen, Fugen zu Wanne und Boden abkleben (Länge aus der Fläche)"
+    },
+    {
+     "op": "mat",
+     "item": "maler.spezialhaft",
+     "per": 0.1,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "ein Auftrag Haftgrund, ca. 100 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.fliesenlack",
+     "per": 0.2,
+     "waste": 0.1,
+     "only": {
+      "fl_system": [
+       "lack"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 100 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.kreidefarbe",
+     "per": 0.24,
+     "waste": 0.1,
+     "only": {
+      "fl_system": [
+       "kreide"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 120 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.klarlack",
+     "per": 0.2,
+     "waste": 0.1,
+     "only": {
+      "fl_system": [
+       "kreide"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Kreidefarbe zweimal versiegeln, je ca. 100 ml/m²"
+    },
+    {
+     "op": "zusatzanstrich",
+     "item": "maler.fliesenlack",
+     "per": 0.1,
+     "waste": 0.1,
+     "only": {
+      "fl_system": [
+       "lack"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "dritter Anstrich ca. 100 ml/m²"
+    },
+    {
+     "op": "zusatzanstrich",
+     "item": "maler.kreidefarbe",
+     "per": 0.12,
+     "waste": 0.1,
+     "only": {
+      "fl_system": [
+       "kreide"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "dritter Anstrich ca. 120 ml/m²"
+    },
+    {
+     "op": "silikon",
+     "item": "maler.silikon",
+     "per": 0.1,
+     "basis": "rechnung",
+     "why": "Fuge 5x5 mm = 25 ml/m; Kartusche 310 ml reicht gut 10 m"
+    }
+   ]
+  },
+  "maler.kuechenfronten": {
+   "lines": [
+    {
+     "op": "mat",
+     "item": "maler.spezialhaft",
+     "per": 0.12,
+     "waste": 0.15,
+     "factor": {
+      "kf_seiten": {
+       "beide": 1.9
+      },
+      "kf_verfahren": {
+       "spritzen": 1.4,
+       "werkstatt": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ein Auftrag Haftgrund mit Kanten, ca. 120 ml/m²; Spritzen mit Overspray"
+    },
+    {
+     "op": "mat",
+     "item": "maler.moebellack",
+     "per": 0.25,
+     "waste": 0.15,
+     "factor": {
+      "kf_seiten": {
+       "beide": 1.9
+      },
+      "kf_verfahren": {
+       "spritzen": 1.4,
+       "werkstatt": 1.4
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Aufträge zu je ca. 120 ml/m² mit Kanten; Spritzen mit Overspray"
+    },
+    {
+     "op": "spritzkabine",
+     "item": "maler.folie",
+     "per": 40,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Spritzbereich rundum mit Folie abhängen, ca. 40 m²"
+    },
+    {
+     "op": "spritzkabine",
+     "item": "maler.krepp",
+     "per": 50,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Folien dicht verkleben, eine Rolle"
+    },
+    {
+     "item": "maler.krepp",
+     "per": 15,
+     "qty_from": "once",
+     "only": {
+      "kf_verfahren": [
+       "rolle"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Korpuskanten und Arbeitsplatte abkleben, ca. 15 lfm"
+    }
+   ]
+  },
+  "maler.holzdecke": {
+   "lines": [
+    {
+     "op": "abdecken",
+     "item": "maler.folie",
+     "per": 1.1,
+     "basis": "rechnung",
+     "why": "Boden vollflächig abdecken"
+    },
+    {
+     "op": "abdecken",
+     "item": "maler.krepp",
+     "per": 1.0,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Wandanschluss umlaufend abkleben (Umfang aus der Fläche)"
+    },
+    {
+     "op": "isoliergrund",
+     "item": "maler.isoliergrund",
+     "per": 0.12,
+     "waste": 0.1,
+     "factor": {
+      "hd_nut": {
+       "True": 1.2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ein Auftrag ca. 120 ml/m²; tiefe Nuten mehr"
+    },
+    {
+     "op": "streichen",
+     "item": "maler.weisslack",
+     "per": 0.22,
+     "waste": 0.1,
+     "only": {
+      "hd_ausfuehrung": [
+       "deckend"
+      ]
+     },
+     "factor": {
+      "hd_nut": {
+       "True": 1.2
+      }
+     },
+     "basis": "datenblatt",
+     "src": "https://www.schoener-wohnen-farbe.com/produkte/kat12/tm/de-DE/tm_9426_polarweiss_weisslack_seidenmatt.pdf",
+     "why": "zwei Anstriche zu 100-120 ml/m²; tiefe Nuten mehr"
+    },
+    {
+     "op": "streichen",
+     "item": "maler.innenlasur",
+     "per": 0.16,
+     "waste": 0.1,
+     "only": {
+      "hd_ausfuehrung": [
+       "lasur"
+      ]
+     },
+     "factor": {
+      "hd_nut": {
+       "True": 1.2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 80 ml/m²; tiefe Nuten mehr"
+    }
+   ]
+  },
+  "maler.haustuer_lackieren": {
+   "lines": [
+    {
+     "op": "abbeizen",
+     "item": "maler.abbeizer",
+     "per": 0.5,
+     "factor": {
+      "ht_seiten": {
+       "beide": 2.0
+      }
+     },
+     "basis": "schaetzung",
+     "why": "eine Seite ca. 2,2 m², satt aufgetragen ca. 250 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.vorlack",
+     "per": 0.25,
+     "waste": 0.1,
+     "only": {
+      "ht_system": [
+       "lack"
+      ],
+      "ht_material": [
+       "holz"
+      ]
+     },
+     "factor": {
+      "ht_seiten": {
+       "beide": 1.9
+      }
+     },
+     "basis": "schaetzung",
+     "why": "eine Seite ca. 2,2 m², ein Voranstrich ca. 110 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.rostschutz",
+     "per": 0.25,
+     "waste": 0.1,
+     "only": {
+      "ht_system": [
+       "lack"
+      ],
+      "ht_material": [
+       "metall"
+      ]
+     },
+     "factor": {
+      "ht_seiten": {
+       "beide": 1.9
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Metalltür: Rostschutzgrund statt Vorlack, eine Seite ca. 2,2 m² zu ca. 110 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.spezialhaft",
+     "per": 0.25,
+     "waste": 0.1,
+     "only": {
+      "ht_system": [
+       "lack"
+      ],
+      "ht_material": [
+       "kunststoff"
+      ]
+     },
+     "factor": {
+      "ht_seiten": {
+       "beide": 1.9
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kunststofftür: Haftgrund statt Vorlack, eine Seite ca. 2,2 m² zu ca. 110 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.tuerlack",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "ht_system": [
+       "lack"
+      ]
+     },
+     "factor": {
+      "ht_seiten": {
+       "beide": 1.9
+      }
+     },
+     "basis": "schaetzung",
+     "why": "eine Seite ca. 2,2 m², zwei Anstriche zu ca. 110 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.dicklasur",
+     "per": 0.55,
+     "waste": 0.1,
+     "only": {
+      "ht_system": [
+       "lasur"
+      ]
+     },
+     "factor": {
+      "ht_seiten": {
+       "beide": 1.9
+      }
+     },
+     "basis": "schaetzung",
+     "why": "eine Seite ca. 2,2 m², drei Anstriche zu ca. 80 ml/m²"
+    },
+    {
+     "op": "mat",
+     "item": "maler.krepp",
+     "per": 6,
+     "factor": {
+      "ht_seiten": {
+       "beide": 2.0
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Beschläge, Dichtungen und Rahmen abkleben, ca. 6 lfm je Seite"
+    }
+   ]
+  },
+  "maler.treppe_lackieren": {
+   "lines": [
+    {
+     "op": "grundieren",
+     "item": "maler.parkettgrund",
+     "per": 0.03,
+     "waste": 0.1,
+     "only": {
+      "tl_methode": [
+       "schleifen"
+      ]
+     },
+     "factor": {
+      "tl_flaechen": {
+       "setz": 1.6
+      },
+      "tl_form": {
+       "gewendelt": 1.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Trittfläche ca. 0,3 m², ein Auftrag ca. 100 ml/m²"
+    },
+    {
+     "op": "grundieren",
+     "item": "maler.vorlack",
+     "per": 0.035,
+     "waste": 0.1,
+     "only": {
+      "tl_methode": [
+       "deckend"
+      ]
+     },
+     "factor": {
+      "tl_flaechen": {
+       "setz": 1.6
+      },
+      "tl_form": {
+       "gewendelt": 1.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Trittfläche ca. 0,3 m², ein Voranstrich ca. 110 ml/m²"
+    },
+    {
+     "op": "lackieren",
+     "item": "maler.parkettlack",
+     "per": 0.06,
+     "waste": 0.1,
+     "only": {
+      "tl_methode": [
+       "schleifen"
+      ]
+     },
+     "factor": {
+      "tl_flaechen": {
+       "setz": 1.6
+      },
+      "tl_form": {
+       "gewendelt": 1.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Trittfläche ca. 0,3 m², zwei Aufträge zu 100 ml/m²"
+    },
+    {
+     "op": "lackieren",
+     "item": "maler.bodenlack",
+     "per": 0.07,
+     "waste": 0.1,
+     "only": {
+      "tl_methode": [
+       "deckend"
+      ]
+     },
+     "factor": {
+      "tl_flaechen": {
+       "setz": 1.6
+      },
+      "tl_form": {
+       "gewendelt": 1.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Trittfläche ca. 0,3 m², zwei Aufträge zu ca. 110 ml/m²"
+    },
+    {
+     "op": "gelaender",
+     "item": "maler.parkettlack",
+     "per": 0.12,
+     "waste": 0.1,
+     "only": {
+      "tl_methode": [
+       "schleifen"
+      ]
+     },
+     "factor": {
+      "tl_gelaender_art": {
+       "gedrechselt": 1.2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Geländer ca. 0,6 m²/lfm, zwei Aufträge zu 100 ml/m²"
+    },
+    {
+     "op": "gelaender",
+     "item": "maler.bodenlack",
+     "per": 0.13,
+     "waste": 0.1,
+     "only": {
+      "tl_methode": [
+       "deckend"
+      ]
+     },
+     "factor": {
+      "tl_gelaender_art": {
+       "gedrechselt": 1.2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Geländer ca. 0,6 m²/lfm, zwei Aufträge zu ca. 110 ml/m²"
+    },
+    {
+     "op": "rutschhemmung",
+     "item": "maler.antislip",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "eine Dose Zusatz für den letzten Lackauftrag der ganzen Treppe"
+    },
+    {
+     "op": "lackieren",
+     "item": "maler.krepp",
+     "per": 1.5,
+     "basis": "schaetzung",
+     "why": "Wangen und Wandanschluss je Stufe abkleben, ca. 1,5 lfm"
+    }
+   ]
+  },
+  "maler.stuckleisten": {
+   "lines": [
+    {
+     "op": "leiste",
+     "item": "maler.stuck_pu",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "sl_material": [
+       "pu"
+      ],
+      "sl_led": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm plus Gehrungsverschnitt"
+    },
+    {
+     "op": "leiste",
+     "item": "maler.stuck_ps",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "sl_material": [
+       "styropor"
+      ],
+      "sl_led": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm plus Gehrungsverschnitt"
+    },
+    {
+     "op": "leiste",
+     "item": "maler.stuck_gips",
+     "per": 1.0,
+     "waste": 0.12,
+     "only": {
+      "sl_material": [
+       "gips"
+      ],
+      "sl_led": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm plus Gehrungsverschnitt und Bruch"
+    },
+    {
+     "op": "led_kanal",
+     "item": "maler.stuck_led",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "sl_beistellen": [
+       "False"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Lichtleiste statt Standardprofil: 1 lfm je lfm plus Gehrungsverschnitt"
+    },
+    {
+     "op": "leiste",
+     "item": "maler.stuckkleber",
+     "per": 0.17,
+     "waste": 0.1,
+     "only": {
+      "sl_material": [
+       "pu",
+       "styropor"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Kleberraupen: eine Kartusche für ca. 6 lfm"
+    },
+    {
+     "op": "leiste",
+     "item": "maler.stuckgips",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "sl_material": [
+       "gips"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Gipsleiste ansetzen und Stöße schließen, ca. 0,5 kg/lfm"
+    },
+    {
+     "op": "leiste",
+     "item": "maler.acryl",
+     "per": 0.13,
+     "only": {
+      "sl_material": [
+       "pu",
+       "styropor"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fugen zu Wand und Decke: 2 lfm Fuge je lfm Leiste, Kartusche für ca. 15 m"
+    },
+    {
+     "op": "kleber",
+     "item": "maler.stuckkleber",
+     "per": 0.17,
+     "waste": 0.1,
+     "only": {
+      "sl_material": [
+       "pu",
+       "styropor"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "zwei Kleberraupen: eine Kartusche für ca. 6 lfm"
+    },
+    {
+     "op": "kleber",
+     "item": "maler.stuckgips",
+     "per": 0.5,
+     "waste": 0.1,
+     "only": {
+      "sl_material": [
+       "gips"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Gipsleiste ansetzen und Stöße schließen, ca. 0,5 kg/lfm"
+    },
+    {
+     "op": "kleber",
+     "item": "maler.acryl",
+     "per": 0.13,
+     "only": {
+      "sl_material": [
+       "pu",
+       "styropor"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fugen zu Wand und Decke: 2 lfm Fuge je lfm Leiste, Kartusche für ca. 15 m"
+    },
+    {
+     "op": "kleber",
+     "item": "maler.stuck_k",
+     "per": 1.0,
+     "waste": 0.1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Länge plus 10 % Gehrungsverschnitt"
+    },
+    {
+     "op": "rosette",
+     "item": "maler.rosette",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "eine Rosette je Stück"
+    },
+    {
+     "op": "rosette",
+     "item": "maler.stuckkleber",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Rosette vollflächig kleben, ca. ein Drittel Kartusche"
+    },
+    {
+     "op": "streichen",
+     "item": "maler.f_dispersion",
+     "per": 0.03,
+     "waste": 0.1,
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/20526/technisches-merkblatt-diessner-malerweiss-hd.pdf",
+     "why": "Leiste ca. 0,1 m²/lfm, zwei Anstriche zu je 140-150 ml/m²"
+    }
+   ]
+  },
+  "maler.klimaplatten": {
+   "lines": [
+    {
+     "op": "platte",
+     "item": "maler.schimmelex",
+     "per": 0.15,
+     "only": {
+      "kp_schimmel": [
+       "True"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Schimmelbefall: Wand vor dem Kleben desinfizieren, ca. 150 ml/m²"
+    },
+    {
+     "op": "platte",
+     "item": "maler.ksp_25",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "kp_staerke": [
+       "25"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "platte",
+     "item": "maler.ksp_30",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "kp_staerke": [
+       "30"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "platte",
+     "item": "maler.ksp_50",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "kp_staerke": [
+       "50"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "platte",
+     "item": "maler.ksp_kleber",
+     "per": 5.0,
+     "waste": 0.08,
+     "basis": "schaetzung",
+     "why": "vollflächig mit 10-mm-Zahnung: ca. 4-6 kg/m²"
+    },
+    {
+     "op": "platte",
+     "item": "maler.kalkglaette",
+     "per": 2.5,
+     "waste": 0.08,
+     "basis": "schaetzung",
+     "why": "Fläche ca. 2 mm glätten: ca. 2,5 kg/m²"
+    },
+    {
+     "op": "platte",
+     "item": "maler.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "kp_untergrund": [
+       "gips"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "Gipsputz vor dem Kleben grundieren: 150-200 ml/m²"
+    },
+    {
+     "op": "laibung",
+     "item": "maler.ksp_laibung",
+     "per": 0.2,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Laibung ca. 20 cm tief"
+    },
+    {
+     "op": "laibung",
+     "item": "maler.ksp_kleber",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "0,2 m² je lfm bei ca. 5 kg/m²"
+    },
+    {
+     "op": "streichen",
+     "item": "maler.f_silikat",
+     "per": 0.3,
+     "waste": 0.08,
+     "basis": "schaetzung",
+     "why": "zwei Anstriche zu je ca. 150 ml/m²"
+    }
+   ]
+  },
+  "maler.fensterlaeden": {
+   "lines": [
+    {
+     "op": "mat",
+     "item": "maler.wetterfarbe",
+     "per": 0.3,
+     "waste": 0.1,
+     "only": {
+      "fd_anstrich": [
+       "deckend"
+      ]
+     },
+     "factor": {
+      "fd_bauart": {
+       "lamellen": 1.5
+      },
+      "fd_groesse": {
+       "tuer": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Flügel beidseitig ca. 1,3 m², zwei Anstriche zu ca. 110 ml/m²; Lamellen mehr Fläche"
+    },
+    {
+     "op": "mat",
+     "item": "maler.lasur",
+     "per": 0.26,
+     "waste": 0.1,
+     "only": {
+      "fd_anstrich": [
+       "lasur"
+      ]
+     },
+     "factor": {
+      "fd_bauart": {
+       "lamellen": 1.5
+      },
+      "fd_groesse": {
+       "tuer": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Flügel beidseitig ca. 1,3 m², zwei Anstriche zu ca. 100 ml/m²; Lamellen mehr Fläche"
+    },
+    {
+     "op": "mat",
+     "item": "maler.holzgrund",
+     "per": 0.15,
+     "waste": 0.1,
+     "factor": {
+      "fd_bauart": {
+       "lamellen": 1.5
+      },
+      "fd_groesse": {
+       "tuer": 1.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "nur bei rohem Holz nach Entfernen des Altanstrichs: ca. 1,3 m² je Flügel zu 120 ml/m²",
+     "only": {
+      "fd_zustand": [
+       "blaettert"
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

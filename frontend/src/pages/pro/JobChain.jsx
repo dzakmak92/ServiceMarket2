@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
   Loader2, FileText, CalendarClock, Play, Check, Receipt, Link2, ExternalLink,
+  ShoppingCart,
 } from 'lucide-react';
 import api, { apiBase, formatError } from '../../api/client';
 import CustomerCard, { fmtWhen, relDay } from '../../components/pro/CustomerCard';
@@ -16,6 +17,7 @@ import { billsJob, invoiceWordKey } from '../../utils/invoiceState';
 import ScheduleStep from './pm/ScheduleStep';
 import TasksStep from './pm/TasksStep';
 import MaterialsStep from './pm/MaterialsStep';
+import MaterialListSheet from './material/MaterialListSheet';
 import NotesStep from './pm/NotesStep';
 import BillingStep from './pm/BillingStep';
 import { stepStates } from '../../utils/jobSteps';
@@ -527,6 +529,7 @@ function ScheduleBody({ job, t, onSaved }) {
 /** What has been booked against the job, and the button that starts it. */
 function WorkBody({ job, pl, data, t, state, busy, can, status, onStart, onTimer }) {
   const [now, setNow] = useState(Date.now());
+  const [mats, setMats] = useState(false);
   const running = state === 'run';
   useEffect(() => {
     if (!running || !job.started_at) return undefined;
@@ -558,6 +561,12 @@ function WorkBody({ job, pl, data, t, state, busy, can, status, onStart, onTimer
         <Money label={t('job_costs_so_far')}
                value={fmtEur((pl.labour_cost_eur || 0) + (pl.materials_actual_eur || 0))} strong />
       </Isle>
+      {/* A small job has no material step; what it was calculated with is still
+          worth reading before the drive to the merchant. */}
+      {data?.quote?.id && (
+        <Btn onClick={() => setMats(true)} testid="job-work-materials"><ShoppingCart size={16} />{t('mat_open')}</Btn>
+      )}
+      {mats && <MaterialListSheet t={t} jobId={job.id} onClose={() => setMats(false)} />}
       {state === 'now' && can && (
         <Btn kind="primary" onClick={onStart} disabled={busy} testid="job-work-start">
           {busy ? <Loader2 size={16} className="animate-spin" /> : <Play size={16} />}

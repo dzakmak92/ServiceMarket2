@@ -1,0 +1,2561 @@
+{
+ "trade": "fliesen",
+ "items": {
+  "fliesen.kleber": {
+   "name": "Flexkleber C2TE S1",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack",
+     "gross": 30.18,
+     "shops": 15
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Flexkleber C2TE S1 25 kg"
+  },
+  "fliesen.kleber5": {
+   "name": "Flexkleber C2TE S1, Kleingebinde",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Flexkleber C2TE S1 5 kg"
+  },
+  "fliesen.schnellkleber5": {
+   "name": "Schnell-Flexkleber C2FT S1, Kleingebinde",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Schnellkleber Fliesen C2FT S1 5 kg"
+  },
+  "fliesen.fuge": {
+   "name": "Flexfugenmörtel CG2 WA",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Flexfuge CG2 WA 5 kg"
+  },
+  "fliesen.epoxi": {
+   "name": "Epoxidharz-Fugenmörtel RG, 2-komponentig",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 2,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Epoxidharzfuge RG 5 kg"
+  },
+  "fliesen.haftgrund": {
+   "name": "Haftgrund für nicht saugende Untergründe (Quarzgrund)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    },
+    {
+     "size": 1,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Haftgrund Quarz Fliese auf Fliese 5 kg"
+  },
+  "fliesen.natursilikon": {
+   "name": "Natursteinsilikon",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml"
+    }
+   ],
+   "search": "Natursteinsilikon 310 ml"
+  },
+  "fliesen.folie1k": {
+   "name": "Flüssige Dichtfolie, 1-komponentig (Verbundabdichtung)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 14,
+     "label": "Eimer"
+    },
+    {
+     "size": 7,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Dichtfolie flüssig Verbundabdichtung 7 kg"
+  },
+  "fliesen.dicht2k": {
+   "name": "Flexible Dichtschlämme, 2-komponentig (Verbundabdichtung)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Gebinde"
+    },
+    {
+     "size": 12.5,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Dichtschlämme flexibel 2K Verbundabdichtung"
+  },
+  "fliesen.dichtband": {
+   "name": "Dichtband für Verbundabdichtung 120 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    },
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Dichtband 120 mm Verbundabdichtung 10 m"
+  },
+  "fliesen.dichtecke": {
+   "name": "Dichtecke innen für Verbundabdichtung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dichtecke innen Verbundabdichtung"
+  },
+  "fliesen.manschette": {
+   "name": "Dichtmanschette Wand 120x120 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dichtmanschette Wand 120x120"
+  },
+  "fliesen.bodenmanschette": {
+   "name": "Dichtmanschette Boden 425x425 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dichtmanschette Boden 425x425"
+  },
+  "fliesen.entkoppl": {
+   "name": "Entkopplungsmatte 3 mm, vlieskaschiert",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Rolle"
+    },
+    {
+     "size": 5,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Entkopplungsmatte 1x30 m"
+  },
+  "fliesen.ausgleich": {
+   "name": "Bodenausgleichsmasse, selbstverlaufend, 1-40 mm",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 20,
+     "label": "Sack"
+    }
+   ],
+   "search": "Bodenausgleichsmasse selbstverlaufend 20 kg"
+  },
+  "fliesen.laschen": {
+   "name": "Nivelliersystem Zuglaschen 2 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 250,
+     "label": "Beutel"
+    },
+    {
+     "size": 100,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Fliesen Nivelliersystem Zuglaschen 2 mm"
+  },
+  "fliesen.profil_ueb": {
+   "name": "Übergangsprofil Alu eloxiert, 1 m",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Übergangsprofil Alu 1 m"
+  },
+  "fliesen.abschluss": {
+   "name": "Fliesen-Abschlussprofil Edelstahl 10 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Fliesenschiene Edelstahl 10 mm 2,5 m"
+  },
+  "fliesen.treppenprofil": {
+   "name": "Treppenkantenprofil Edelstahl, rutschhemmend",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Stange"
+    }
+   ],
+   "search": "Treppenkantenprofil Edelstahl Fliese 2,5 m"
+  },
+  "fliesen.f_boden_fsz": {
+   "name": "Bodenfliese Feinsteinzeug (laut Auftrag)",
+   "unit": "m2",
+   "search": "Bodenfliese Feinsteinzeug"
+  },
+  "fliesen.f_boden_ker": {
+   "name": "Bodenfliese Steinzeug glasiert (laut Auftrag)",
+   "unit": "m2",
+   "search": "Bodenfliese Steinzeug glasiert"
+  },
+  "fliesen.f_boden_k": {
+   "name": "Bodenfliese (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Bodenfliese"
+  },
+  "fliesen.f_wand_ker": {
+   "name": "Wandfliese Steingut (laut Auftrag)",
+   "unit": "m2",
+   "search": "Wandfliese Steingut"
+  },
+  "fliesen.f_wand_fsz": {
+   "name": "Wandfliese Feinsteinzeug (laut Auftrag)",
+   "unit": "m2",
+   "search": "Wandfliese Feinsteinzeug"
+  },
+  "fliesen.f_wand_k": {
+   "name": "Wandfliese (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Wandfliese"
+  },
+  "fliesen.f_gross": {
+   "name": "Großformatfliese Feinsteinzeug ab 60x120 cm (laut Auftrag)",
+   "unit": "m2",
+   "search": "Großformatfliese Feinsteinzeug 60x120"
+  },
+  "fliesen.f_gross_k": {
+   "name": "Großformatfliese (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Großformatfliese 60x120"
+  },
+  "fliesen.f_mosaik": {
+   "name": "Mosaik auf Netz (laut Auftrag)",
+   "unit": "m2",
+   "search": "Mosaikfliesen auf Netz"
+  },
+  "fliesen.f_mosaik_k": {
+   "name": "Mosaik auf Netz (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Mosaikfliesen auf Netz"
+  },
+  "fliesen.f_stufe": {
+   "name": "Stufenfliese Feinsteinzeug, rutschhemmend (laut Auftrag)",
+   "unit": "m2",
+   "search": "Treppenfliese Feinsteinzeug R10"
+  },
+  "fliesen.f_stufe_k": {
+   "name": "Fliesen für Treppenstufen (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Treppenfliese Feinsteinzeug"
+  },
+  "fliesen.f_terrasse": {
+   "name": "Terrassenplatte Feinsteinzeug 2 cm, frostsicher (laut Auftrag)",
+   "unit": "m2",
+   "search": "Terrassenplatte Feinsteinzeug 2 cm 60x60"
+  },
+  "fliesen.f_aussen": {
+   "name": "Bodenfliese Feinsteinzeug R11, frostsicher (laut Auftrag)",
+   "unit": "m2",
+   "search": "Feinsteinzeug R11 frostsicher Balkon"
+  },
+  "fliesen.f_ersatz": {
+   "name": "Ersatzfliese passend zum Bestand",
+   "unit": "Stk",
+   "search": "Ersatzfliese"
+  },
+  "fliesen.f_sockel": {
+   "name": "Sockelfliese passend zum Belag (laut Auftrag)",
+   "unit": "lfm",
+   "search": "Sockelfliese 8x60 cm"
+  },
+  "fliesen.f_hohlkehle": {
+   "name": "Hohlkehlsockel Feinsteinzeug (laut Auftrag)",
+   "unit": "lfm",
+   "search": "Hohlkehlsockel Feinsteinzeug"
+  },
+  "fliesen.f_sockel_k": {
+   "name": "Sockelfliesen (Auswahl des Auftraggebers)",
+   "unit": "lfm",
+   "search": "Sockelfliese"
+  },
+  "fliesen.naturstein": {
+   "name": "Natursteinplatte kalibriert, Granit oder Kalkstein (laut Auftrag)",
+   "unit": "m2",
+   "search": "Natursteinfliese Granit kalibriert"
+  },
+  "fliesen.marmor": {
+   "name": "Natursteinplatte Marmor, kalibriert (laut Auftrag)",
+   "unit": "m2",
+   "search": "Marmorfliese kalibriert"
+  },
+  "fliesen.naturstein_k": {
+   "name": "Natursteinplatten (Auswahl des Auftraggebers)",
+   "unit": "m2",
+   "search": "Natursteinfliese"
+  },
+  "fliesen.ns_kleber": {
+   "name": "Naturstein-Flexkleber, schnell, weiß (C2FT S1)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Natursteinkleber schnell weiß C2FT S1 25 kg"
+  },
+  "fliesen.ns_fuge": {
+   "name": "Natursteinfuge, schnell erhärtend",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    },
+    {
+     "size": 5,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Natursteinfuge 5 kg"
+  },
+  "fliesen.drainmatte": {
+   "name": "Drainagematte für Balkon und Terrasse 8 mm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 12.5,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Drainagematte Terrasse 8 mm"
+  },
+  "fliesen.drainmoertel": {
+   "name": "Drainagemörtel mit Trass",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 30,
+     "label": "Sack"
+    }
+   ],
+   "search": "Drainagemörtel Trass 30 kg"
+  },
+  "fliesen.haftschlaemme": {
+   "name": "Haftschlämme für Platten im Mörtelbett",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Haftschlämme Terrassenplatten 25 kg"
+  },
+  "fliesen.estrichbeton": {
+   "name": "Estrichbeton C25, Sackware",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 40,
+     "label": "Sack",
+     "gross": 6.54,
+     "shops": 4
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Estrichbeton 40 kg"
+  },
+  "fliesen.schnellestrich": {
+   "name": "Schnellestrich-Fertigmörtel",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Schnellestrich 25 kg"
+  },
+  "fliesen.stelzlager": {
+   "name": "Stelzlager höhenverstellbar 30-60 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Stelzlager höhenverstellbar 30-60 mm"
+  },
+  "fliesen.splitt": {
+   "name": "Edelsplitt 2/5 mm",
+   "unit": "t",
+   "search": "Edelsplitt 2/5 mm"
+  },
+  "fliesen.mspolymer": {
+   "name": "Dichtstoff MS-Polymer, witterungsbeständig, 290 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "MS-Polymer Dichtstoff 290 ml"
+  },
+  "fliesen.duschboard": {
+   "name": "Duschboard befliesbar, mit Gefälle (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Duschboard befliesbar bodeneben"
+  },
+  "fliesen.diapads": {
+   "name": "Diamant-Schleifpads für Steinböden, Satz mit 7 Körnungen",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Satz"
+    }
+   ],
+   "search": "Diamant Schleifpads Marmor Satz"
+  },
+  "fliesen.steinkitt": {
+   "name": "Steinkitt 2K (Polyester), eingefärbt",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Steinkitt Polyester 1 kg"
+  },
+  "fliesen.polierpulver": {
+   "name": "Polierpulver für Marmor und Terrazzo",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "Polierpulver Marmor 1 kg"
+  },
+  "fliesen.impraeg": {
+   "name": "Steinimprägnierung (Fleckschutz)",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Kanister"
+    },
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Steinimprägnierung Fleckschutz 1 l"
+  },
+  "fliesen.schimmelex": {
+   "name": "Schimmelentferner, chlorhaltig, 500 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Flasche"
+    }
+   ],
+   "search": "Schimmelentferner 500 ml"
+  },
+  "fliesen.kaltbahn": {
+   "name": "Bitumen-Kaltselbstklebebahn (KSK)",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Kaltselbstklebebahn KSK 1x5 m"
+  },
+  "fliesen.voranstrich": {
+   "name": "Bitumen-Voranstrich",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Eimer"
+    }
+   ],
+   "search": "Bitumen Voranstrich 5 l"
+  },
+  "fliesen.fluessigk": {
+   "name": "Flüssigkunststoff Dachabdichtung (PMMA oder PU)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Gebinde"
+    },
+    {
+     "size": 5,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Flüssigkunststoff Abdichtung 10 kg"
+  },
+  "fliesen.armvlies": {
+   "name": "Armierungsvlies 110 g/m² für Flüssigkunststoff",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 52.5,
+     "label": "Rolle 1,05x50 m"
+    },
+    {
+     "size": 50,
+     "label": "Rolle"
+    },
+    {
+     "size": 13,
+     "label": "Rolle 0,26x50 m"
+    }
+   ],
+   "search": "Armierungsvlies 110 g Flüssigkunststoff"
+  },
+  "fliesen.wpc": {
+   "name": "WPC-Klickfliese 30x30 cm",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Paket 11 Stück"
+    }
+   ],
+   "search": "WPC Klickfliese 30x30 11 Stück"
+  },
+  "fliesen.balkonbesch": {
+   "name": "Balkonbeschichtung 2K (PU), Nutzschicht mit Einstreuung",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Gebinde"
+    }
+   ],
+   "search": "Balkonbeschichtung 2K 10 kg"
+  },
+  "fliesen.pcc": {
+   "name": "Beton-Reparaturmörtel (PCC)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Sack"
+    }
+   ],
+   "search": "Betonreparaturmörtel PCC 25 kg"
+  },
+  "fliesen.kappleiste": {
+   "name": "Wandanschlussprofil Alu (Kappleiste)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange"
+    }
+   ],
+   "search": "Kappleiste Alu 3 m"
+  },
+  "fliesen.traufprofil": {
+   "name": "Balkon-Traufprofil Alu (Tropfkante)",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Balkon Traufprofil Alu 2 m"
+  },
+  "fliesen.sack": {
+   "name": "Bauschuttsack",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Bauschuttsack 10 Stück"
+  },
+  "fliesen.staubtuer": {
+   "name": "Staubschutztür mit Reißverschluss",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Staubschutztür Reißverschluss"
+  },
+  "fliesen.folie": {
+   "name": "Abdeckfolie",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle",
+     "gross": 3.8,
+     "shops": 15
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Abdeckfolie 4x12,5 m"
+  },
+  "fliesen.krepp": {
+   "name": "Malerkrepp 38 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle",
+     "gross": 3.14,
+     "shops": 13
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Malerkrepp 38 mm 50 m"
+  },
+  "fliesen.tiefgrund": {
+   "name": "Tiefengrund",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Kanister",
+     "gross": 19.97,
+     "shops": 17
+    },
+    {
+     "size": 5,
+     "label": "Kanister"
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Tiefengrund LF 10 l"
+  },
+  "fliesen.silikon": {
+   "name": "Sanitärsilikon",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 7.93,
+     "shops": 30
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Sanitärsilikon 310 ml"
+  }
+ },
+ "jobs": {
+  "fliesen.entfernen_duennbett": {
+   "lines": [
+    {
+     "op": "abschlagen",
+     "item": "fliesen.sack",
+     "per": 1.0,
+     "basis": "schaetzung",
+     "why": "ca. 20-25 kg Fliesen und Kleber je m²; ein Sack trägt ca. 25 kg"
+    },
+    {
+     "item": "fliesen.staubtuer",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "eine Staubschutztür am Zugang (Staubschutz ist zugesagt)"
+    },
+    {
+     "item": "fliesen.folie",
+     "per": 20,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Staubwand und angrenzende Flächen abdecken, ca. 20 m²"
+    },
+    {
+     "item": "fliesen.krepp",
+     "per": 25,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Folie abkleben, eine halbe Rolle"
+    }
+   ]
+  },
+  "fliesen.entfernen_dickbett": {
+   "lines": [
+    {
+     "op": "abschlagen",
+     "item": "fliesen.sack",
+     "per": 1.0,
+     "basis": "schaetzung",
+     "why": "ca. 20-25 kg Fliesen und Kleber je m²; ein Sack trägt ca. 25 kg"
+    },
+    {
+     "item": "fliesen.staubtuer",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "eine Staubschutztür am Zugang (Staubschutz ist zugesagt)"
+    },
+    {
+     "item": "fliesen.folie",
+     "per": 20,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Staubwand und angrenzende Flächen abdecken, ca. 20 m²"
+    },
+    {
+     "item": "fliesen.krepp",
+     "per": 25,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Folie abkleben, eine halbe Rolle"
+    },
+    {
+     "op": "moertelbett",
+     "item": "fliesen.sack",
+     "per": 2.0,
+     "basis": "rechnung",
+     "why": "Mörtelbett 15-40 mm: ca. 50 kg/m² zusätzlich, zwei Säcke je m²"
+    }
+   ]
+  },
+  "fliesen.verlegen_boden": {
+   "lines": [
+    {
+     "op": "grundierung",
+     "item": "fliesen.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "untergrund": [
+       "estrich_neu",
+       "estrich_alt",
+       "holzdielen",
+       "unbekannt"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "saugender Untergrund: 150-200 ml/m² je Auftrag"
+    },
+    {
+     "op": "grundierung",
+     "item": "fliesen.haftgrund",
+     "per": 0.15,
+     "only": {
+      "untergrund": [
+       "fliesen_bestand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fliese auf Fliese: Haftbrücke ca. 150 g/m²"
+    },
+    {
+     "op": "kleber",
+     "item": "fliesen.kleber",
+     "per": 3.6,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "Boden, 10-mm-Zahnung, ca. 3 mm Bett: ca. 1,2 kg/m² je mm Kleberbett"
+    },
+    {
+     "op": "kleber",
+     "item": "fliesen.fuge",
+     "per": 0.3,
+     "waste": 0.15,
+     "only": {
+      "fuge": [
+       "zement"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "30x60 cm, Fuge 3x9 mm: (a+b)/(a·b)·Breite·Tiefe·1,7 ≈ 0,25 kg/m²; gerundet auf 0,3"
+    },
+    {
+     "op": "epoxid",
+     "item": "fliesen.epoxi",
+     "per": 0.35,
+     "waste": 0.2,
+     "basis": "schaetzung",
+     "why": "ersetzt die Zementfuge; gleiche Fugenmenge, mehr Verlust beim Waschen"
+    },
+    {
+     "op": "silikon",
+     "item": "fliesen.silikon",
+     "per": 0.1,
+     "basis": "rechnung",
+     "why": "Fuge 5x5 mm = 25 ml/m; Kartusche 310 ml reicht gut 10 m"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dicht2k",
+     "per": 3.0,
+     "waste": 0.1,
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_DICHTFOLIE_DF_2K.pdf",
+     "why": "Boden im Nassbereich: mineralische Dichtschlämme, 2 Schichten, 2 mm trocken = 3 kg/m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dichtband",
+     "per": 1.0,
+     "waste": 0.1,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Dichtband umlaufend am Wandanschluss (Raumumfang aus der Fläche)"
+    },
+    {
+     "op": "entkopplung",
+     "item": "fliesen.entkoppl",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² je m², Bahnen stumpf gestoßen"
+    },
+    {
+     "op": "entkopplung",
+     "item": "fliesen.kleber",
+     "per": 1.7,
+     "basis": "schaetzung",
+     "why": "Matte mit 4-mm-Zahnung ins Kleberbett: ca. 1,7 kg/m² zusätzlich"
+    },
+    {
+     "op": "belag",
+     "item": "fliesen.f_boden_fsz",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_qualitaet": [
+       "feinsteinzeug"
+      ]
+     },
+     "factor": {
+      "verlegeart": {
+       "halbverband": 1.02,
+       "diagonal": 1.06,
+       "fischgraet": 1.1,
+       "roemisch": 1.04,
+       "muster": 1.08
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt; Verlegemuster erhöht den Verschnitt"
+    },
+    {
+     "op": "belag",
+     "item": "fliesen.f_boden_ker",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_qualitaet": [
+       "keramik"
+      ]
+     },
+     "factor": {
+      "verlegeart": {
+       "halbverband": 1.02,
+       "diagonal": 1.06,
+       "fischgraet": 1.1,
+       "roemisch": 1.04,
+       "muster": 1.08
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt; Verlegemuster erhöht den Verschnitt"
+    },
+    {
+     "op": "verlegen",
+     "item": "fliesen.f_boden_k",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "factor": {
+      "verlegeart": {
+       "halbverband": 1.02,
+       "diagonal": 1.06,
+       "fischgraet": 1.1,
+       "roemisch": 1.04,
+       "muster": 1.08
+      }
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 10 % Verschnitt, bei Muster mehr"
+    },
+    {
+     "op": "profil",
+     "item": "fliesen.profil_ueb",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Profil je Türdurchgang"
+    }
+   ]
+  },
+  "fliesen.verlegen_wand": {
+   "lines": [
+    {
+     "op": "verlegen",
+     "item": "fliesen.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "untergrund": [
+       "putz",
+       "gipskarton",
+       "unbekannt"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "saugender Untergrund: 150-200 ml/m² je Auftrag"
+    },
+    {
+     "op": "verlegen",
+     "item": "fliesen.haftgrund",
+     "per": 0.15,
+     "only": {
+      "untergrund": [
+       "fliesen_bestand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fliese auf Fliese: Haftbrücke ca. 150 g/m²"
+    },
+    {
+     "op": "kleber",
+     "item": "fliesen.kleber",
+     "per": 2.8,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "Wand, 8-mm-Zahnung, ca. 2,3 mm Bett: ca. 1,2 kg/m² je mm Kleberbett"
+    },
+    {
+     "op": "kleber",
+     "item": "fliesen.fuge",
+     "per": 0.3,
+     "waste": 0.15,
+     "only": {
+      "fuge": [
+       "zement"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "20x25 bis 30x60 cm, Fuge 2-3 mm, 7-9 mm tief: 0,2-0,25 kg/m²; gerundet auf 0,3"
+    },
+    {
+     "op": "epoxid",
+     "item": "fliesen.epoxi",
+     "per": 0.35,
+     "waste": 0.2,
+     "basis": "schaetzung",
+     "why": "ersetzt die Zementfuge; gleiche Fugenmenge, mehr Verlust beim Waschen"
+    },
+    {
+     "op": "silikon",
+     "item": "fliesen.silikon",
+     "per": 0.1,
+     "basis": "rechnung",
+     "why": "Fuge 5x5 mm = 25 ml/m; Kartusche 310 ml reicht gut 10 m"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.folie1k",
+     "per": 0.8,
+     "waste": 0.15,
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_FLUeSSIGFOLIE_1_KS.pdf",
+     "why": "Wand: Dichtfolie in 2 Schichten, 0,5 mm trocken = 0,8 kg/m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dichtband",
+     "per": 0.6,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Dichtband in Ecken und am Boden-Wand-Anschluss, ca. 0,6 m je m² Wand"
+    },
+    {
+     "op": "kantenprofil",
+     "item": "fliesen.abschluss",
+     "per": 1.0,
+     "waste": 0.1,
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Profil in der angegebenen Länge; im Preis steht nur das Setzen"
+    },
+    {
+     "op": "belag",
+     "item": "fliesen.f_wand_ker",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_qualitaet": [
+       "keramik"
+      ]
+     },
+     "factor": {
+      "verlegeart": {
+       "halbverband": 1.02,
+       "diagonal": 1.06,
+       "fischgraet": 1.1,
+       "roemisch": 1.04,
+       "muster": 1.08
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt; Verlegemuster erhöht den Verschnitt"
+    },
+    {
+     "op": "belag",
+     "item": "fliesen.f_wand_fsz",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_qualitaet": [
+       "feinsteinzeug"
+      ]
+     },
+     "factor": {
+      "verlegeart": {
+       "halbverband": 1.02,
+       "diagonal": 1.06,
+       "fischgraet": 1.1,
+       "roemisch": 1.04,
+       "muster": 1.08
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt; Verlegemuster erhöht den Verschnitt"
+    },
+    {
+     "op": "verlegen",
+     "item": "fliesen.f_wand_k",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "factor": {
+      "verlegeart": {
+       "halbverband": 1.02,
+       "diagonal": 1.06,
+       "fischgraet": 1.1,
+       "roemisch": 1.04,
+       "muster": 1.08
+      }
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 10 % Verschnitt, bei Muster mehr"
+    }
+   ]
+  },
+  "fliesen.grossformat": {
+   "lines": [
+    {
+     "op": "nivellieren",
+     "item": "fliesen.ausgleich",
+     "per": 2.6,
+     "only": {
+      "wand_boden": [
+       "boden"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://www.hellweg.de/media/8c/e0/28/1761903323/417493_4011361189736_TM.pdf.pdf",
+     "why": "Boden: Unebenheiten im Mittel 1,5 mm ausgleichen, 1,7 kg/m² je mm"
+    },
+    {
+     "op": "nivellieren",
+     "item": "fliesen.kleber",
+     "per": 1.5,
+     "only": {
+      "wand_boden": [
+       "wand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Wand: Kratzspachtelung mit Kleber, ca. 1 mm"
+    },
+    {
+     "op": "grundierung",
+     "item": "fliesen.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "wand_boden": [
+       "boden"
+      ],
+      "untergrund": [
+       "estrich_neu",
+       "estrich_alt",
+       "holzdielen",
+       "unbekannt"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "saugender Untergrund: 150-200 ml/m² je Auftrag"
+    },
+    {
+     "op": "grundierung",
+     "item": "fliesen.haftgrund",
+     "per": 0.15,
+     "only": {
+      "wand_boden": [
+       "boden"
+      ],
+      "untergrund": [
+       "fliesen_bestand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fliese auf Fliese: Haftbrücke ca. 150 g/m²"
+    },
+    {
+     "op": "grundierung",
+     "item": "fliesen.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "wand_boden": [
+       "wand"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "saugender Wandputz: 150-200 ml/m² je Auftrag"
+    },
+    {
+     "op": "kleber",
+     "item": "fliesen.kleber",
+     "per": 6.0,
+     "waste": 0.08,
+     "factor": {
+      "format": {
+       "120x240": 1.15
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Kombiverfahren: 10-mm-Zahnung am Boden plus Kratzspachtelung der Platte, ca. 5 mm Bett"
+    },
+    {
+     "op": "kleber",
+     "item": "fliesen.fuge",
+     "per": 0.15,
+     "waste": 0.15,
+     "only": {
+      "fuge": [
+       "zement"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "60x120 cm, Fuge 3x10 mm: (a+b)/(a·b)·Breite·Tiefe·1,7 ≈ 0,13 kg/m²"
+    },
+    {
+     "op": "epoxid",
+     "item": "fliesen.epoxi",
+     "per": 0.2,
+     "waste": 0.2,
+     "basis": "schaetzung",
+     "why": "ersetzt die Zementfuge; gleiche Fugenmenge, mehr Verlust beim Waschen"
+    },
+    {
+     "op": "kleber",
+     "item": "fliesen.laschen",
+     "per": 9,
+     "factor": {
+      "format": {
+       "100x100": 0.9,
+       "120x240": 0.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "60x120 cm: Laschen alle 25-30 cm an den Kanten, ca. 9 Stück/m²; Keile mehrfach verwendbar"
+    },
+    {
+     "op": "silikon",
+     "item": "fliesen.silikon",
+     "per": 0.1,
+     "basis": "rechnung",
+     "why": "Fuge 5x5 mm = 25 ml/m; Kartusche 310 ml reicht gut 10 m"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dicht2k",
+     "per": 3.0,
+     "waste": 0.1,
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_DICHTFOLIE_DF_2K.pdf",
+     "why": "Boden im Nassbereich: mineralische Dichtschlämme, 2 Schichten, 2 mm trocken = 3 kg/m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dichtband",
+     "per": 1.0,
+     "waste": 0.1,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Dichtband umlaufend am Wandanschluss (Raumumfang aus der Fläche)"
+    },
+    {
+     "op": "abdichtung_wand",
+     "item": "fliesen.folie1k",
+     "per": 0.8,
+     "waste": 0.15,
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_FLUeSSIGFOLIE_1_KS.pdf",
+     "why": "Wand: Dichtfolie in 2 Schichten, 0,5 mm trocken = 0,8 kg/m²"
+    },
+    {
+     "op": "abdichtung_wand",
+     "item": "fliesen.dichtband",
+     "per": 0.6,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Dichtband in Ecken und am Boden-Wand-Anschluss, ca. 0,6 m je m² Wand"
+    },
+    {
+     "op": "entkopplung",
+     "item": "fliesen.entkoppl",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² je m², Bahnen stumpf gestoßen"
+    },
+    {
+     "op": "entkopplung",
+     "item": "fliesen.kleber",
+     "per": 1.7,
+     "basis": "schaetzung",
+     "why": "Matte mit 4-mm-Zahnung ins Kleberbett: ca. 1,7 kg/m² zusätzlich"
+    },
+    {
+     "op": "belag",
+     "item": "fliesen.f_gross",
+     "per": 1.0,
+     "waste": 0.12,
+     "factor": {
+      "format": {
+       "120x240": 1.08
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m²; bei Großformat fällt mehr Verschnitt an"
+    },
+    {
+     "op": "verlegen",
+     "item": "fliesen.f_gross_k",
+     "per": 1.0,
+     "waste": 0.12,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "factor": {
+      "format": {
+       "120x240": 1.08
+      }
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 12 % Verschnitt"
+    }
+   ]
+  },
+  "fliesen.mosaik": {
+   "lines": [
+    {
+     "op": "grundierung",
+     "item": "fliesen.tiefgrund",
+     "per": 0.175,
+     "only": {
+      "untergrund": [
+       "putz",
+       "gipskarton",
+       "estrich",
+       "unbekannt"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "saugender Untergrund: 150-200 ml/m² je Auftrag"
+    },
+    {
+     "op": "grundierung",
+     "item": "fliesen.haftgrund",
+     "per": 0.15,
+     "only": {
+      "untergrund": [
+       "fliesen_bestand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fliese auf Fliese: Haftbrücke ca. 150 g/m²"
+    },
+    {
+     "op": "kleber",
+     "item": "fliesen.kleber",
+     "per": 2.0,
+     "waste": 0.08,
+     "basis": "schaetzung",
+     "why": "Mosaik, 4-mm-Zahnung, glatt abgezogen: ca. 2 kg/m²"
+    },
+    {
+     "op": "kleber",
+     "item": "fliesen.fuge",
+     "per": 1.1,
+     "waste": 0.15,
+     "only": {
+      "fuge": [
+       "zement"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Mosaik 25x25 mm, Fuge 2x4 mm: (a+b)/(a·b)·Breite·Tiefe·1,7 ≈ 1,1 kg/m²"
+    },
+    {
+     "op": "epoxid",
+     "item": "fliesen.epoxi",
+     "per": 1.3,
+     "waste": 0.2,
+     "basis": "schaetzung",
+     "why": "ersetzt die Zementfuge; Mosaik hat den höchsten Fugenanteil"
+    },
+    {
+     "op": "verfugen",
+     "item": "fliesen.silikon",
+     "per": 0.1,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Fuge 5x5 mm = 25 ml/m; Kartusche 310 ml reicht gut 10 m"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dicht2k",
+     "per": 3.0,
+     "waste": 0.1,
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_DICHTFOLIE_DF_2K.pdf",
+     "why": "Boden im Nassbereich: mineralische Dichtschlämme, 2 Schichten, 2 mm trocken = 3 kg/m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dichtband",
+     "per": 1.0,
+     "waste": 0.1,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Dichtband umlaufend am Wandanschluss (Raumumfang aus der Fläche)"
+    },
+    {
+     "op": "belag",
+     "item": "fliesen.f_mosaik",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt an Rändern und Einbauten"
+    },
+    {
+     "op": "verlegen",
+     "item": "fliesen.f_mosaik_k",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 10 % Verschnitt"
+    }
+   ]
+  },
+  "fliesen.treppe": {
+   "lines": [
+    {
+     "op": "mat",
+     "item": "fliesen.kleber",
+     "per": 2.4,
+     "waste": 0.08,
+     "factor": {
+      "setzstufe": {
+       "False": 0.63
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Tritt 1,0x0,30 m und Setzstufe 1,0x0,18 m = 0,48 m², Kombiverfahren ca. 5 kg/m²"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.fuge",
+     "per": 0.2,
+     "waste": 0.15,
+     "factor": {
+      "setzstufe": {
+       "False": 0.63
+      }
+     },
+     "basis": "schaetzung",
+     "why": "0,48 m² je Stufe bei ca. 0,4 kg/m²"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.treppenprofil",
+     "per": 1.0,
+     "waste": 0.25,
+     "basis": "rechnung",
+     "why": "ein Kantenprofil je Stufe, Annahme 1,0 m Laufbreite; Reststücke aus 2,5-m-Stangen"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.tiefgrund",
+     "per": 0.08,
+     "only": {
+      "untergrund": [
+       "beton",
+       "estrich_stufen",
+       "unbekannt"
+      ]
+     },
+     "factor": {
+      "setzstufe": {
+       "False": 0.63
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Beton oder Estrich saugt: Tiefengrund ca. 175 ml/m² auf 0,48 m² je Stufe"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.haftgrund",
+     "per": 0.07,
+     "only": {
+      "untergrund": [
+       "holz",
+       "fliesen_bestand"
+      ]
+     },
+     "factor": {
+      "setzstufe": {
+       "False": 0.63
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Holz oder alte Fliesen: Haftbrücke ca. 150 g/m² auf 0,48 m²"
+    },
+    {
+     "op": "verfugen",
+     "item": "fliesen.silikon",
+     "per": 0.2,
+     "factor": {
+      "setzstufe": {
+       "False": 0.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Fuge Tritt-/Setzstufe und Wandanschluss, ca. 2 m je Stufe"
+    },
+    {
+     "op": "belag",
+     "item": "fliesen.f_stufe",
+     "per": 0.48,
+     "waste": 0.25,
+     "factor": {
+      "setzstufe": {
+       "False": 0.63
+      }
+     },
+     "basis": "rechnung",
+     "why": "Tritt 1,0x0,30 m und Setzstufe 1,0x0,18 m; viel Verschnitt durch Zuschnitt je Stufe"
+    },
+    {
+     "op": "tritt",
+     "item": "fliesen.f_stufe_k",
+     "per": 0.48,
+     "waste": 0.25,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "factor": {
+      "setzstufe": {
+       "False": 0.63
+      }
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: 0,48 m² je Stufe plus 25 % Verschnitt"
+    }
+   ]
+  },
+  "fliesen.terrasse": {
+   "lines": [
+    {
+     "op": "gefaelle",
+     "item": "fliesen.estrichbeton",
+     "per": 80,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Gefälleestrich im Mittel 4 cm bei ca. 2,0 kg/dm³"
+    },
+    {
+     "op": "abdichtung_neu",
+     "item": "fliesen.dicht2k",
+     "per": 3.0,
+     "waste": 0.1,
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_DICHTFOLIE_DF_2K.pdf",
+     "why": "flexible Dichtschlämme in 2 Schichten, 2 mm trocken = 3 kg/m²"
+    },
+    {
+     "op": "abdichtung_neu",
+     "item": "fliesen.dichtband",
+     "per": 1.0,
+     "waste": 0.1,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Dichtband am Wandanschluss und an Aufkantungen (Umfang aus der Fläche)"
+    },
+    {
+     "op": "abdichten",
+     "item": "fliesen.drainmatte",
+     "per": 1.0,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "1 m² je m², stumpf gestoßen"
+    },
+    {
+     "op": "drainmoertel",
+     "item": "fliesen.drainmoertel",
+     "per": 85,
+     "waste": 0.05,
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/Info_DrainagemoertelTrass_DMT-40.pdf",
+     "why": "Bettung 4-5 cm: 19 kg/m² je cm"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.haftschlaemme",
+     "per": 2.0,
+     "basis": "schaetzung",
+     "why": "Plattenrückseite und Bettung frisch in frisch, ca. 2 kg/m²"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.fuge",
+     "per": 0.6,
+     "waste": 0.15,
+     "basis": "rechnung",
+     "why": "60x60x2 cm, Fuge 5 mm: (a+b)/(a·b)·Breite·Tiefe·1,7 ≈ 0,57 kg/m²"
+    },
+    {
+     "op": "verfugen",
+     "item": "fliesen.mspolymer",
+     "per": 0.1,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Randfuge elastisch, 25 ml/m (Umfang aus der Fläche)"
+    },
+    {
+     "op": "stelzlager",
+     "item": "fliesen.stelzlager",
+     "per": 3.5,
+     "basis": "rechnung",
+     "why": "Platten 60x60 cm: ein Lager je Kreuzpunkt = 2,8 Stück/m², mit Rand ca. 3,5"
+    },
+    {
+     "op": "splittbett",
+     "item": "fliesen.splitt",
+     "per": 0.06,
+     "waste": 0.05,
+     "basis": "rechnung",
+     "why": "Splittbett 4 cm bei ca. 1,5 t/m³"
+    },
+    {
+     "op": "pruefen",
+     "item": "fliesen.f_terrasse",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 5 % Verschnitt"
+    },
+    {
+     "op": "pruefen",
+     "item": "fliesen.f_terrasse",
+     "per": 1.0,
+     "waste": 0.05,
+     "only": {
+      "belag_bauseits": [
+       "False"
+      ]
+     },
+     "supply": "offen",
+     "basis": "rechnung",
+     "why": "Platten sind nicht im Preis und werden gesondert verrechnet: Fläche plus 5 % Verschnitt"
+    }
+   ]
+  },
+  "fliesen.abdichtung": {
+   "lines": [
+    {
+     "op": "vorbereiten",
+     "item": "fliesen.tiefgrund",
+     "per": 0.175,
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "Untergrund grundieren: 150-200 ml/m² je Auftrag",
+     "only": {
+      "untergrund": [
+       "putz",
+       "gipskarton",
+       "estrich",
+       "unbekannt"
+      ]
+     }
+    },
+    {
+     "op": "vorbereiten",
+     "item": "fliesen.haftgrund",
+     "per": 0.15,
+     "only": {
+      "untergrund": [
+       "fliesen_bestand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "alte Fliesen saugen nicht: Haftbrücke statt Tiefengrund, ca. 150 g/m²"
+    },
+    {
+     "op": "dichtband",
+     "item": "fliesen.dichtband",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Dichtband in der kalkulierten Länge"
+    },
+    {
+     "op": "dichtband",
+     "item": "fliesen.dichtecke",
+     "per": 2,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Annahme: zwei Innenecken je Nassbereich"
+    },
+    {
+     "op": "dichtband",
+     "item": "fliesen.manschette",
+     "per": 2,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Annahme: zwei Wandauslässe (warm/kalt)"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.folie1k",
+     "per": 0.8,
+     "waste": 0.15,
+     "only": {
+      "beanspruchung": [
+       "w1"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_FLUeSSIGFOLIE_1_KS.pdf",
+     "why": "W1-I: Dichtfolie in 2 Schichten, 0,5 mm trocken = 0,8 kg/m²"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.dicht2k",
+     "per": 3.0,
+     "waste": 0.1,
+     "only": {
+      "beanspruchung": [
+       "w2",
+       "w3"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_DICHTFOLIE_DF_2K.pdf",
+     "why": "W2-I/W3-I (auch Boden): Dichtschlämme 2 Schichten, 2 mm trocken = 3 kg/m²"
+    }
+   ]
+  },
+  "fliesen.fugen_sanieren": {
+   "lines": [
+    {
+     "op": "mat",
+     "item": "fliesen.fuge",
+     "per": 0.25,
+     "waste": 0.15,
+     "only": {
+      "fuge": [
+       "zement"
+      ]
+     },
+     "factor": {
+      "fliesenformat": {
+       "klein": 2.5,
+       "gross": 0.6
+      },
+      "fugenbreite": {
+       "breit": 2.0
+      }
+     },
+     "basis": "rechnung",
+     "why": "30x30 cm, Fuge 3 mm, 5 mm tief ausgefräst: ca. 0,17 kg/m², mit Verlust 0,25"
+    },
+    {
+     "op": "epoxid",
+     "item": "fliesen.epoxi",
+     "per": 0.3,
+     "waste": 0.2,
+     "factor": {
+      "fliesenformat": {
+       "klein": 2.5,
+       "gross": 0.6
+      },
+      "fugenbreite": {
+       "breit": 2.0
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ersetzt die Zementfuge; gleiche Fugenmenge, mehr Verlust beim Waschen"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.silikon",
+     "per": 0.1,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Fuge 5x5 mm = 25 ml/m; Kartusche 310 ml reicht gut 10 m"
+    }
+   ]
+  },
+  "fliesen.silikonfugen": {
+   "lines": [
+    {
+     "op": "mat",
+     "item": "fliesen.silikon",
+     "per": 0.1,
+     "basis": "rechnung",
+     "why": "Fuge 5x5 mm = 25 ml/m; Kartusche 310 ml reicht gut 10 m"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.schimmelex",
+     "per": 1,
+     "qty_from": "once",
+     "only": {
+      "schimmel": [
+       "True"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Fugenflanken vor dem Neuverfugen behandeln, eine Flasche"
+    }
+   ]
+  },
+  "fliesen.einzelne_ersetzen": {
+   "lines": [
+    {
+     "op": "fliese",
+     "item": "fliesen.f_ersatz",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "eine Fliese je Stelle plus Reserve für Bruch beim Zuschnitt"
+    },
+    {
+     "op": "setzen",
+     "item": "fliesen.f_ersatz",
+     "per": 1,
+     "only": {
+      "ersatz_vorhanden": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ersatzfliesen aus dem Bestand des Auftraggebers"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.kleber5",
+     "per": 0.5,
+     "only": {
+      "termine": [
+       "zweiter_termin"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 0,5 kg je Fliese; kleinstes Gebinde reicht"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.schnellkleber5",
+     "per": 0.5,
+     "only": {
+      "termine": [
+       "schnellkleber"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 0,5 kg je Fliese; Schnellkleber, damit am selben Tag verfugt wird"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.fuge",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "ca. 0,1 kg je Fliese; kleinstes Gebinde im passenden Farbton"
+    }
+   ]
+  },
+  "fliesen.sockelleisten": {
+   "lines": [
+    {
+     "op": "mat",
+     "item": "fliesen.kleber",
+     "per": 0.25,
+     "waste": 0.08,
+     "basis": "schaetzung",
+     "why": "Sockel 7-8 cm hoch = 0,08 m²/lfm bei ca. 3 kg/m²"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.fuge",
+     "per": 0.03,
+     "waste": 0.15,
+     "basis": "schaetzung",
+     "why": "Stoß- und Oberfuge, ca. 30 g/lfm"
+    },
+    {
+     "op": "mat",
+     "item": "fliesen.silikon",
+     "per": 0.1,
+     "basis": "rechnung",
+     "why": "Fuge 5x5 mm = 25 ml/m; Kartusche 310 ml reicht gut 10 m"
+    },
+    {
+     "op": "fertigsockel",
+     "item": "fliesen.f_sockel",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "art": [
+       "geschnitten",
+       "fertig"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm plus Verschnitt"
+    },
+    {
+     "op": "fertigsockel",
+     "item": "fliesen.f_hohlkehle",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "art": [
+       "hohlkehle"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 lfm je lfm plus Verschnitt; Ecken als Formteile"
+    },
+    {
+     "op": "zuschnitt",
+     "item": "fliesen.f_sockel_k",
+     "per": 1.0,
+     "waste": 0.08,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Länge plus 8 % Verschnitt"
+    }
+   ]
+  },
+  "fliesen.dusche_bodengleich": {
+   "lines": [
+    {
+     "op": "gefaelle",
+     "item": "fliesen.schnellestrich",
+     "per": 60,
+     "qty_from": "each:du_boden",
+     "basis": "rechnung",
+     "why": "Gefälleestrich im Mittel 3 cm bei ca. 2,0 kg/dm³, je m² Duschboden"
+    },
+    {
+     "op": "element",
+     "item": "fliesen.duschboard",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "ein Element je Dusche, Maß nach Aufmaß"
+    },
+    {
+     "op": "element",
+     "item": "fliesen.kleber",
+     "per": 5,
+     "basis": "schaetzung",
+     "why": "Element vollflächig ins Kleberbett setzen, ca. 5 kg"
+    },
+    {
+     "op": "ablauf",
+     "item": "fliesen.bodenmanschette",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "eine Dichtmanschette je Ablauf bzw. Rinnenflansch"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.tiefgrund",
+     "per": 0.175,
+     "basis": "schaetzung",
+     "why": "Estrich grundieren: 150-200 ml/m² je Auftrag"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dicht2k",
+     "per": 3.0,
+     "waste": 0.1,
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_DICHTFOLIE_DF_2K.pdf",
+     "why": "Boden im Nassbereich: mineralische Dichtschlämme, 2 Schichten, 2 mm trocken = 3 kg/m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dichtband",
+     "per": 1.0,
+     "waste": 0.1,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Dichtband umlaufend am Wandanschluss (Raumumfang aus der Fläche)"
+    },
+    {
+     "op": "abdichtung_wand",
+     "item": "fliesen.tiefgrund",
+     "per": 0.175,
+     "basis": "datenblatt",
+     "src": "https://produktinfo.blauer-engel.de/uploads/pdf_uploads/9981/technisches-merkblatt-diessner-tiefgrund.pdf",
+     "why": "Wand grundieren: 150-200 ml/m² je Auftrag"
+    },
+    {
+     "op": "abdichtung_wand",
+     "item": "fliesen.folie1k",
+     "per": 0.8,
+     "waste": 0.15,
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_FLUeSSIGFOLIE_1_KS.pdf",
+     "why": "Wand: Dichtfolie in 2 Schichten, 0,5 mm trocken = 0,8 kg/m²"
+    },
+    {
+     "op": "abdichtung_wand",
+     "item": "fliesen.dichtband",
+     "per": 0.6,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Dichtband in Ecken und am Boden-Wand-Anschluss, ca. 0,6 m je m² Wand"
+    },
+    {
+     "op": "ablauf",
+     "item": "fliesen.dichtecke",
+     "per": 2,
+     "basis": "rechnung",
+     "why": "zwei Innenecken je Dusche"
+    },
+    {
+     "op": "ablauf",
+     "item": "fliesen.manschette",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "zwei Wandauslässe (warm/kalt) je Dusche"
+    },
+    {
+     "op": "boden",
+     "item": "fliesen.kleber",
+     "per": 3.6,
+     "waste": 0.1,
+     "factor": {
+      "du_fliese": {
+       "mosaik": 0.6
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Boden im Gefälle, 10-mm-Zahnung: ca. 1,2 kg/m² je mm Kleberbett"
+    },
+    {
+     "op": "boden",
+     "item": "fliesen.fuge",
+     "per": 0.3,
+     "waste": 0.15,
+     "factor": {
+      "du_fliese": {
+       "mosaik": 3.7
+      }
+     },
+     "basis": "rechnung",
+     "why": "Format 30x60: ca. 0,3 kg/m²; Mosaik hat den vierfachen Fugenanteil"
+    },
+    {
+     "op": "wand",
+     "item": "fliesen.kleber",
+     "per": 2.8,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "Wand, 8-mm-Zahnung: ca. 1,2 kg/m² je mm Kleberbett"
+    },
+    {
+     "op": "wand",
+     "item": "fliesen.fuge",
+     "per": 0.3,
+     "waste": 0.15,
+     "basis": "rechnung",
+     "why": "Wandfliese 30x60, Fuge 2-3 mm: ca. 0,3 kg/m²"
+    },
+    {
+     "op": "nische",
+     "item": "fliesen.folie1k",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Nische ca. 0,5 m² innen abdichten"
+    },
+    {
+     "op": "nische",
+     "item": "fliesen.dichtecke",
+     "per": 4,
+     "basis": "rechnung",
+     "why": "vier Innenecken je Nische"
+    },
+    {
+     "op": "nische",
+     "item": "fliesen.abschluss",
+     "per": 2.5,
+     "basis": "rechnung",
+     "why": "Kantenprofil um die Nische, ca. 2,5 m"
+    },
+    {
+     "op": "nische",
+     "item": "fliesen.kleber",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "ca. 0,5 m² Nischenflächen, Kombiverfahren"
+    },
+    {
+     "op": "silikon",
+     "item": "fliesen.silikon",
+     "per": 0.1,
+     "basis": "rechnung",
+     "why": "Fuge 5x5 mm = 25 ml/m; Kartusche 310 ml reicht gut 10 m"
+    },
+    {
+     "op": "belag",
+     "item": "fliesen.f_wand_fsz",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m² Duschwand plus Verschnitt"
+    },
+    {
+     "op": "belag_boden",
+     "item": "fliesen.f_boden_fsz",
+     "per": 1.0,
+     "waste": 0.18,
+     "only": {
+      "du_fliese": [
+       "format"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m²; Gefälleschnitte zum Ablauf erhöhen den Verschnitt"
+    },
+    {
+     "op": "belag_boden",
+     "item": "fliesen.f_mosaik",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "du_fliese": [
+       "mosaik"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "wand",
+     "item": "fliesen.f_wand_k",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Wandfläche plus 10 % Verschnitt"
+    },
+    {
+     "op": "boden",
+     "item": "fliesen.f_boden_k",
+     "per": 1.0,
+     "waste": 0.18,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ],
+      "du_fliese": [
+       "format"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Duschboden plus 18 % Verschnitt (Gefälleschnitte)"
+    },
+    {
+     "op": "boden",
+     "item": "fliesen.f_mosaik_k",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ],
+      "du_fliese": [
+       "mosaik"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Duschboden plus 10 % Verschnitt"
+    }
+   ]
+  },
+  "fliesen.stein_schleifen": {
+   "lines": [
+    {
+     "op": "schleifen",
+     "item": "fliesen.diapads",
+     "per": 0.008,
+     "factor": {
+      "ss_stein": {
+       "granit": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "ein Satz Pads hält ca. 100-150 m² Marmor; Granit verschleißt schneller"
+    },
+    {
+     "op": "micro",
+     "item": "fliesen.diapads",
+     "per": 0.004,
+     "basis": "schaetzung",
+     "why": "nur feine Körnungen: halber Verschleiß eines Satzes"
+    },
+    {
+     "item": "fliesen.folie",
+     "per": 0.5,
+     "qty_from": "sqrt:4",
+     "basis": "schaetzung",
+     "why": "Sockel und Wände 50 cm hoch gegen Schleifschlamm abkleben (Umfang aus der Fläche)"
+    },
+    {
+     "item": "fliesen.krepp",
+     "per": 1.0,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Folie am Sockel umlaufend fixieren (Umfang aus der Fläche)"
+    },
+    {
+     "op": "fuellen",
+     "item": "fliesen.steinkitt",
+     "per": 0.05,
+     "basis": "schaetzung",
+     "why": "Löcher und Risse: ca. 50 g je m² Boden"
+    },
+    {
+     "op": "politur",
+     "item": "fliesen.polierpulver",
+     "per": 0.03,
+     "only": {
+      "ss_stein": [
+       "marmor",
+       "terrazzo"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "ca. 30 g/m² Polierpulver; Granit wird mit Pads poliert"
+    },
+    {
+     "op": "impraegnieren",
+     "item": "fliesen.impraeg",
+     "per": 0.08,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "polierter Stein saugt wenig: ca. 50-100 ml/m²"
+    }
+   ]
+  },
+  "fliesen.regie": {
+   "none": "Material nach Verbrauch, je Auftrag verschieden"
+  },
+  "fliesen.balkon_sanierung": {
+   "lines": [
+    {
+     "op": "altbelag",
+     "item": "fliesen.sack",
+     "per": 1.5,
+     "basis": "schaetzung",
+     "why": "Fliesen mit Mörtelbett: ca. 35 kg/m²; ein Sack trägt ca. 25 kg"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dicht2k",
+     "per": 3.5,
+     "waste": 0.08,
+     "only": {
+      "bs_abdichtung": [
+       "dichtschlaemme"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_DICHTFOLIE_DF_2K.pdf",
+     "why": "Dichtschlämme in 2 Schichten, 2 mm trocken = 3 kg/m², plus Aufkantungen"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dichtband",
+     "per": 1.0,
+     "waste": 0.1,
+     "qty_from": "sqrt:4",
+     "only": {
+      "bs_abdichtung": [
+       "dichtschlaemme"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Dichtband an Wand und Aufkantung (Umfang aus der Fläche)"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.kaltbahn",
+     "per": 1.0,
+     "waste": 0.15,
+     "only": {
+      "bs_abdichtung": [
+       "bitumen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m², 10 cm Überlappung und Aufkantung"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.voranstrich",
+     "per": 0.3,
+     "only": {
+      "bs_abdichtung": [
+       "bitumen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Voranstrich ca. 0,3 l/m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.fluessigk",
+     "per": 3.0,
+     "waste": 0.08,
+     "only": {
+      "bs_abdichtung": [
+       "fluessig"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Flüssigkunststoff mit Vlieseinlage, ca. 3 kg/m² in zwei Lagen"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.armvlies",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "bs_abdichtung": [
+       "fluessig"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Vlies vollflächig, 5 cm Überlappung"
+    },
+    {
+     "op": "fliesen",
+     "item": "fliesen.f_aussen",
+     "per": 1.0,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "fliesen",
+     "item": "fliesen.kleber",
+     "per": 5.0,
+     "waste": 0.08,
+     "basis": "schaetzung",
+     "why": "außen hohlraumfrei im Kombiverfahren: ca. 5 kg/m²"
+    },
+    {
+     "op": "fliesen",
+     "item": "fliesen.fuge",
+     "per": 0.5,
+     "waste": 0.15,
+     "basis": "rechnung",
+     "why": "30x60 cm, Fuge 5 mm außen: ca. 0,4-0,5 kg/m²"
+    },
+    {
+     "op": "wpc",
+     "item": "fliesen.wpc",
+     "per": 1.0,
+     "waste": 0.08,
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Randzuschnitt"
+    },
+    {
+     "op": "beschichtung",
+     "item": "fliesen.balkonbesch",
+     "per": 1.5,
+     "basis": "schaetzung",
+     "why": "Nutzschicht ca. 1,5 kg/m² einschließlich Einstreuung"
+    },
+    {
+     "op": "beton",
+     "item": "fliesen.pcc",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "Ausbrüche und Fehlstellen, im Mittel ca. 4 mm auf der Fläche bei 2 kg/m² je mm"
+    },
+    {
+     "op": "wandanschluss",
+     "item": "fliesen.kappleiste",
+     "per": 4,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Annahme: 4 m Wandanschluss"
+    },
+    {
+     "op": "wandanschluss",
+     "item": "fliesen.mspolymer",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Kappleiste oben abdichten, eine Kartusche"
+    },
+    {
+     "op": "entwaesserung",
+     "item": "fliesen.traufprofil",
+     "per": 4,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Annahme: 4 m Vorderkante mit Tropfkante"
+    }
+   ]
+  },
+  "fliesen.naturstein": {
+   "lines": [
+    {
+     "op": "grundierung",
+     "item": "fliesen.tiefgrund",
+     "per": 0.175,
+     "basis": "schaetzung",
+     "why": "Estrich grundieren: 150-200 ml/m² je Auftrag"
+    },
+    {
+     "op": "kleber",
+     "item": "fliesen.ns_kleber",
+     "per": 6.0,
+     "waste": 0.05,
+     "basis": "schaetzung",
+     "why": "Kombiverfahren, ca. 5 mm Bett: ca. 1,2 kg/m² je mm Kleberbett"
+    },
+    {
+     "op": "kleber",
+     "item": "fliesen.ns_fuge",
+     "per": 0.4,
+     "waste": 0.15,
+     "basis": "rechnung",
+     "why": "40x60x1,2 cm, Fuge 3 mm: (a+b)/(a·b)·Breite·Tiefe·1,7 ≈ 0,26 kg/m²; gerundet 0,4"
+    },
+    {
+     "op": "silikon",
+     "item": "fliesen.natursilikon",
+     "per": 0.1,
+     "basis": "rechnung",
+     "why": "Fuge 5x5 mm = 25 ml/m; Kartusche 310 ml reicht gut 10 m"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dicht2k",
+     "per": 3.0,
+     "waste": 0.1,
+     "basis": "datenblatt",
+     "src": "https://cdn.shopify.com/s/files/1/0054/9866/7123/files/T_DICHTFOLIE_DF_2K.pdf",
+     "why": "Boden im Nassbereich: mineralische Dichtschlämme, 2 Schichten, 2 mm trocken = 3 kg/m²"
+    },
+    {
+     "op": "abdichtung",
+     "item": "fliesen.dichtband",
+     "per": 1.0,
+     "waste": 0.1,
+     "qty_from": "sqrt:4",
+     "basis": "rechnung",
+     "why": "Dichtband umlaufend am Wandanschluss (Raumumfang aus der Fläche)"
+    },
+    {
+     "op": "belag",
+     "item": "fliesen.naturstein",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_qualitaet": [
+       "standard"
+      ]
+     },
+     "factor": {
+      "ns_muster": {
+       "aufwendig": 1.08
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "belag",
+     "item": "fliesen.marmor",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_qualitaet": [
+       "marmor"
+      ]
+     },
+     "factor": {
+      "ns_muster": {
+       "aufwendig": 1.08
+      }
+     },
+     "basis": "rechnung",
+     "why": "1 m² je m² plus Verschnitt"
+    },
+    {
+     "op": "verlegen",
+     "item": "fliesen.naturstein_k",
+     "per": 1.0,
+     "waste": 0.1,
+     "only": {
+      "belag_bauseits": [
+       "True"
+      ]
+     },
+     "factor": {
+      "ns_muster": {
+       "aufwendig": 1.08
+      }
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "stellt der Auftraggeber bei: Fläche plus 10 % Verschnitt, bei Muster mehr"
+    }
+   ]
+  }
+ }
+}

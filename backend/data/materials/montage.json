@@ -1,0 +1,3828 @@
+{
+ "trade": "montage",
+ "items": {
+  "montage.zyl_std": {
+   "name": "Profilzylinder 30/30 mm, 3 Schlüssel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 10.9,
+     "shops": 12
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Profilzylinder 30/30 3 Schlüssel"
+  },
+  "montage.zyl_sich": {
+   "name": "Sicherheits-Profilzylinder mit Sicherungskarte, Not- und Gefahrenfunktion",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Sicherheitszylinder Sicherungskarte Not- und Gefahrenfunktion 30/30"
+  },
+  "montage.zyl_knauf": {
+   "name": "Knaufzylinder 30/30 mm, 3 Schlüssel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Knaufzylinder 30/30"
+  },
+  "montage.zyl_anlage": {
+   "name": "Profilzylinder für Schließanlage, nach Schließplan",
+   "unit": "Stk",
+   "search": "Profilzylinder Schließanlage gleichschließend"
+  },
+  "montage.hohlraum": {
+   "name": "Hohlraumdübel Metall M5x52 mit Schraube",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Packung"
+    },
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Hohlraumdübel Metall M5x52"
+  },
+  "montage.porenbeton": {
+   "name": "Porenbetondübel 8 mm mit Schraube",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Porenbetondübel 8 mm"
+  },
+  "montage.duebel6": {
+   "name": "Dübel 6 mm mit Schraube",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    },
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dübel 6 mm mit Schraube"
+  },
+  "montage.ap_verbinder": {
+   "name": "Arbeitsplattenverbinder 150 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Packung"
+    }
+   ],
+   "search": "Arbeitsplattenverbinder 150 mm"
+  },
+  "montage.ap_oel": {
+   "name": "Arbeitsplattenöl, lebensmittelecht",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 0.75,
+     "label": "Dose"
+    }
+   ],
+   "search": "Arbeitsplattenöl 0,75 l"
+  },
+  "montage.fg_spann": {
+   "name": "Insektenschutz-Spannrahmen für Fenster, nach Maß",
+   "unit": "Stk",
+   "search": "Insektenschutz Spannrahmen Fenster nach Maß"
+  },
+  "montage.fg_dreh": {
+   "name": "Insektenschutz-Drehrahmen für Türen, nach Maß",
+   "unit": "Stk",
+   "search": "Insektenschutz Drehrahmen Tür nach Maß"
+  },
+  "montage.fg_plissee": {
+   "name": "Insektenschutz-Plissee für Türen, nach Maß",
+   "unit": "Stk",
+   "search": "Insektenschutz Plissee Tür nach Maß"
+  },
+  "montage.tuerblatt": {
+   "name": "Innentürblatt (Röhrenspan, gefälzt)",
+   "unit": "Stk",
+   "search": "Innentür Türblatt Röhrenspan 860x1985"
+  },
+  "montage.zarge_holz": {
+   "name": "Holzzarge (Umfassungszarge) passend zur Wandstärke",
+   "unit": "Stk",
+   "search": "Türzarge Holz Umfassungszarge"
+  },
+  "montage.zarge_stahl": {
+   "name": "Stahlzarge (Umfassungszarge) passend zur Wandstärke",
+   "unit": "Stk",
+   "search": "Stahlzarge Umfassungszarge"
+  },
+  "montage.zargenschaum": {
+   "name": "2K-Zargenschaum 400 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "2K Zargenschaum 400 ml"
+  },
+  "montage.druecker": {
+   "name": "Drückergarnitur Rosette BB, Edelstahl",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Garnitur"
+    }
+   ],
+   "search": "Drückergarnitur Rosette BB Edelstahl"
+  },
+  "montage.mk_gelenk": {
+   "name": "Gelenkarmmarkise mit Wandkonsolen",
+   "unit": "Stk",
+   "search": "Gelenkarmmarkise"
+  },
+  "montage.mk_kassette": {
+   "name": "Kassettenmarkise mit Wandkonsolen",
+   "unit": "Stk",
+   "search": "Kassettenmarkise"
+  },
+  "montage.mk_senkrecht": {
+   "name": "Senkrechtmarkise mit Führungsschienen",
+   "unit": "Stk",
+   "search": "Senkrechtmarkise"
+  },
+  "montage.injektion": {
+   "name": "Injektionsmörtel 300 ml, styrolfrei",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Injektionsmörtel 300 ml styrolfrei"
+  },
+  "montage.ankerstange": {
+   "name": "Ankerstange M12x160 mit Mutter und Scheibe, Edelstahl A4",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Ankerstange M12x160 Edelstahl A4 10 Stück"
+  },
+  "montage.siebhuelse": {
+   "name": "Siebhülse 20x85 mm (für Ankerstange M12)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Siebhülse 20x85 Injektionsmörtel"
+  },
+  "montage.siebhuelse16": {
+   "name": "Siebhülse 16x85 mm (für Ankerstange M10)",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Siebhülse 16x85 10 Stück"
+  },
+  "montage.duebel8_a2": {
+   "name": "Dübel 8 mm mit Edelstahlschraube A2",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dübel 8 mm mit Edelstahlschraube A2"
+  },
+  "montage.rahmenduebel": {
+   "name": "Rahmendübel 10 mm mit Edelstahlschraube, Länge nach Dämmstärke",
+   "unit": "Stk",
+   "search": "Rahmendübel 10 mm Edelstahl A2"
+  },
+  "montage.kueche_bauseits": {
+   "name": "Einbauküche mit Arbeitsplatte, Spüle und Geräten (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Einbauküche mit Arbeitsplatte, Spüle und Geräten (laut Auftrag)"
+  },
+  "montage.stuetzplatte": {
+   "name": "Montageplatte oder Traverse für Stützklappgriff in der Vorwand",
+   "unit": "Stk",
+   "search": "Montageplatte Stützklappgriff Vorwand Trockenbau"
+  },
+  "montage.wdvs_anker": {
+   "name": "Abstandsmontagesystem für WDVS, thermisch getrennt, Gewinde wie Anker",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Abstandsmontagesystem WDVS thermisch getrennt M12"
+  },
+  "montage.sparrenhalter": {
+   "name": "Dachsparrenhalter für Markisen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Dachsparrenhalter Markise"
+  },
+  "montage.holzschraube10": {
+   "name": "Sechskant-Holzschraube 10x120 mm mit Scheibe",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Sechskant Holzschraube 10x120"
+  },
+  "montage.gurt": {
+   "name": "Rollladengurt 23 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    },
+    {
+     "size": 6,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Rollladengurt 23 mm"
+  },
+  "montage.wickler": {
+   "name": "Gurtwickler Unterputz für 23-mm-Gurt, Lochabstand 135 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gurtwickler Unterputz 23 mm Lochabstand 135"
+  },
+  "montage.welle": {
+   "name": "Achtkant-Stahlwelle SW 60, 2 m",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Achtkantwelle SW 60 Stahl 2 m"
+  },
+  "montage.walzenkapsel": {
+   "name": "Walzenkapsel SW 60 mit Kugellager",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Walzenkapsel SW 60 Kugellager"
+  },
+  "montage.aufhaengefeder": {
+   "name": "Aufhängefeder (Stahlband) für Rollladenpanzer",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Packung"
+    }
+   ],
+   "search": "Rollladen Aufhängefeder Stahlband"
+  },
+  "montage.panzer": {
+   "name": "Rollladenpanzer Kunststoff nach Maß, mit Endleiste",
+   "unit": "Stk",
+   "search": "Rollladenpanzer nach Maß Kunststoff"
+  },
+  "montage.rohrmotor": {
+   "name": "Rollladen-Rohrmotor SW 60, 10 Nm, mit Wandlager",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Rohrmotor Rollladen SW 60 10 Nm"
+  },
+  "montage.gips": {
+   "name": "Füll- und Reparaturspachtel (Gips)",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 5,
+     "label": "Beutel"
+    },
+    {
+     "size": 1,
+     "label": "Beutel"
+    }
+   ],
+   "search": "Reparaturspachtel Gips 5 kg"
+  },
+  "montage.tv_fix": {
+   "name": "TV-Wandhalterung fix, bis 75 Zoll",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "TV Wandhalterung fix flach bis 75 Zoll"
+  },
+  "montage.tv_neig": {
+   "name": "TV-Wandhalterung neigbar, bis 75 Zoll",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "TV Wandhalterung neigbar bis 75 Zoll"
+  },
+  "montage.tv_schwenk": {
+   "name": "TV-Wandhalterung schwenkbar (Schwenkarm), bis 75 Zoll",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "TV Wandhalterung schwenkbar ausziehbar bis 75 Zoll"
+  },
+  "montage.kabelkanal": {
+   "name": "Kabelkanal 40x25 mm, weiß",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 2,
+     "label": "Stange"
+    }
+   ],
+   "search": "Kabelkanal 40x25 weiß 2 m"
+  },
+  "montage.leerrohr": {
+   "name": "Installationsrohr flexibel M25",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Ring"
+    }
+   ],
+   "search": "Wellrohr flexibel M25 10 m"
+  },
+  "montage.herdkabel": {
+   "name": "Herdanschlussleitung H05VV-F 5x2,5 mm², 1,5 m, mit Aderendhülsen",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Herdanschlusskabel 5x2,5 1,5 m"
+  },
+  "montage.flexrohr": {
+   "name": "Aluminium-Flexrohr 125 mm",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stück 3 m"
+    }
+   ],
+   "search": "Alu Flexrohr 125 mm 3 m"
+  },
+  "montage.g_spueler": {
+   "name": "Einbau-Geschirrspüler (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Einbau-Geschirrspüler (laut Auftrag)"
+  },
+  "montage.g_backofen": {
+   "name": "Einbau-Backofen (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Einbau-Backofen (laut Auftrag)"
+  },
+  "montage.g_kochfeld": {
+   "name": "Einbau-Kochfeld (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Einbau-Kochfeld (laut Auftrag)"
+  },
+  "montage.g_kuehl": {
+   "name": "Einbau-Kühlschrank (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Einbau-Kühlschrank (laut Auftrag)"
+  },
+  "montage.g_dunst": {
+   "name": "Dunstabzugshaube (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Dunstabzugshaube (laut Auftrag)"
+  },
+  "montage.h_wm": {
+   "name": "Waschmaschine (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Waschmaschine (laut Auftrag)"
+  },
+  "montage.h_trockner": {
+   "name": "Wäschetrockner (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Wäschetrockner (laut Auftrag)"
+  },
+  "montage.h_spueler": {
+   "name": "Geschirrspüler, Standgerät (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Geschirrspüler, Standgerät (laut Auftrag)"
+  },
+  "montage.h_kuehl": {
+   "name": "Kühlschrank, Standgerät (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Kühlschrank, Standgerät (laut Auftrag)"
+  },
+  "montage.rw_glas": {
+   "name": "Küchenrückwand ESG-Glas 6 mm, lackiert, nach Maß",
+   "unit": "m2",
+   "search": "Küchenrückwand Glas ESG 6 mm nach Maß"
+  },
+  "montage.rw_acryl": {
+   "name": "Küchenrückwand Acrylglas 4 mm, nach Maß",
+   "unit": "m2",
+   "search": "Küchenrückwand Acrylglas nach Maß"
+  },
+  "montage.rw_edelstahl": {
+   "name": "Küchenrückwand Edelstahl gebürstet 1 mm, nach Maß",
+   "unit": "m2",
+   "search": "Küchenrückwand Edelstahl nach Maß"
+  },
+  "montage.rw_holz": {
+   "name": "Küchenrückwand Schichtstoff/Holzdekor 10 mm, nach Maß",
+   "unit": "m2",
+   "search": "Küchenrückwand Schichtstoff Holzdekor nach Maß"
+  },
+  "montage.montagekleber": {
+   "name": "Montagekleber MS-Polymer 290 ml, spiegel- und glasgeeignet",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "Montagekleber MS-Polymer 290 ml"
+  },
+  "montage.bauschuttsack": {
+   "name": "Bauschuttsack",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Bauschuttsack 10 Stück"
+  },
+  "montage.spuelsiphon": {
+   "name": "Spülensiphon 1 1/2 Zoll x 40 mm mit Geräteanschluss",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück",
+     "gross": 8.9,
+     "shops": 6
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Spülensiphon 1 1/2 Zoll 40 mm Geräteanschluss"
+  },
+  "montage.spuele": {
+   "name": "Einbauspüle Edelstahl mit Abtropffläche und Ablaufgarnitur",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Einbauspüle Edelstahl Abtropffläche Ablaufgarnitur"
+  },
+  "montage.armatur": {
+   "name": "Küchenarmatur Einhebelmischer, Hochdruck",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Küchenarmatur Einhebelmischer Hochdruck"
+  },
+  "montage.scharnier": {
+   "name": "Topfscharnier 35 mm mit Dämpfung und Montageplatte",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    },
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Topfscharnier 35 mm Dämpfung Montageplatte"
+  },
+  "montage.auszug": {
+   "name": "Vollauszug mit Dämpfung, 500 mm",
+   "unit": "Paar",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Paar"
+    }
+   ],
+   "search": "Vollauszug Dämpfung 500 mm Paar"
+  },
+  "montage.klappe": {
+   "name": "Klappenbeschlag (Hochklappbeschlag) für Oberschrank, Satz",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Satz"
+    }
+   ],
+   "search": "Klappenbeschlag Oberschrank Hochklappe Satz"
+  },
+  "montage.sockel": {
+   "name": "Küchensockelblende 150 mm, mit Dichtprofil",
+   "unit": "lfm",
+   "search": "Küchensockelblende 150 mm"
+  },
+  "montage.st_quarz": {
+   "name": "Arbeitsplatte Quarzkomposit 20 mm, nach Schablone",
+   "unit": "lfm",
+   "search": "Arbeitsplatte Quarzkomposit nach Maß"
+  },
+  "montage.st_granit": {
+   "name": "Arbeitsplatte Granit 30 mm, nach Schablone",
+   "unit": "lfm",
+   "search": "Arbeitsplatte Granit nach Maß"
+  },
+  "montage.st_keramik": {
+   "name": "Arbeitsplatte Keramik 12 mm, nach Schablone",
+   "unit": "lfm",
+   "search": "Arbeitsplatte Keramik nach Maß"
+  },
+  "montage.natursteinsilikon": {
+   "name": "Natursteinsilikon",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml"
+    }
+   ],
+   "search": "Natursteinsilikon 310 ml"
+  },
+  "montage.sonnenschutz": {
+   "name": "Sonnenschutz nach Maß (Plissee, Rollo oder Jalousie laut Auftrag)",
+   "unit": "Stk",
+   "search": "Plissee nach Maß"
+  },
+  "montage.bs_pavillon": {
+   "name": "Pavillon-Bausatz",
+   "unit": "Stk",
+   "search": "Pavillon-Bausatz"
+  },
+  "montage.bs_gewaechs": {
+   "name": "Gewächshaus-Bausatz",
+   "unit": "Stk",
+   "search": "Gewächshaus-Bausatz"
+  },
+  "montage.bs_gartenhaus": {
+   "name": "Gartenhaus-Bausatz",
+   "unit": "Stk",
+   "search": "Gartenhaus-Bausatz"
+  },
+  "montage.bolzenanker": {
+   "name": "Bolzenanker M10x90, Edelstahl A4",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Packung"
+    },
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Bolzenanker M10x90 Edelstahl A4"
+  },
+  "montage.winkel": {
+   "name": "Schwerlast-Winkelverbinder 90x90x65 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Winkelverbinder 90x90x65 mit Rippe"
+  },
+  "montage.schindeln": {
+   "name": "Bitumen-Dachschindeln, Rechteck",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Paket"
+    }
+   ],
+   "search": "Bitumenschindeln Rechteck 3 m²"
+  },
+  "montage.pappstifte": {
+   "name": "Dachpappstifte 2,8x25 mm, verzinkt",
+   "unit": "kg",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dachpappstifte 2,8x25 1 kg"
+  },
+  "montage.badmoebel": {
+   "name": "Waschtisch mit Unterschrank (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Waschtisch mit Unterschrank (laut Auftrag)"
+  },
+  "montage.raumsparsiphon": {
+   "name": "Raumspar-Siphon für Waschtisch 1 1/4 Zoll x 32 mm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Raumsparsiphon Waschtisch 1 1/4 32 mm"
+  },
+  "montage.zwischenrahmen": {
+   "name": "Zwischenbaurahmen Waschmaschine/Trockner mit Auszug und Spanngurt",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Zwischenbaurahmen Waschmaschine Trockner Auszug"
+  },
+  "montage.einsteckschloss": {
+   "name": "Einsteckschloss BB, Dornmaß 55 mm, Klasse 1",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Einsteckschloss Zimmertür BB Dornmaß 55"
+  },
+  "montage.holzspachtel": {
+   "name": "Holzreparaturspachtel, 2-Komponenten, 250 g",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Dose"
+    }
+   ],
+   "search": "2K Holzspachtel 250 g"
+  },
+  "montage.weisslack": {
+   "name": "Weißlack seidenmatt, Acryl",
+   "unit": "l",
+   "packs": [
+    {
+     "size": 2.5,
+     "label": "Dose"
+    },
+    {
+     "size": 0.75,
+     "label": "Dose"
+    },
+    {
+     "size": 0.375,
+     "label": "Dose"
+    }
+   ],
+   "search": "Weißlack seidenmatt Acryl 0,375 l"
+  },
+  "montage.tuerdichtung": {
+   "name": "Türdichtung für Zimmertürzargen (Hohlkammer), weiß",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 25,
+     "label": "Rolle"
+    },
+    {
+     "size": 5,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Türdichtung Zimmertür Zarge 5 m"
+  },
+  "montage.gm_moebel": {
+   "name": "Gartenmöbel-Bausatz (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Gartenmöbel-Bausatz (laut Auftrag)"
+  },
+  "montage.gm_grill": {
+   "name": "Grill-Bausatz (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Grill-Bausatz (laut Auftrag)"
+  },
+  "montage.gm_trampolin": {
+   "name": "Trampolin mit Sicherheitsnetz (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Trampolin mit Sicherheitsnetz (laut Auftrag)"
+  },
+  "montage.gm_spielturm": {
+   "name": "Spielgerät-Bausatz (laut Auftrag)",
+   "unit": "Stk",
+   "search": "Spielgerät-Bausatz (laut Auftrag)"
+  },
+  "montage.bodenanker": {
+   "name": "Eindreh-Bodenanker, verzinkt, mit Befestigung",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 4,
+     "label": "Set"
+    }
+   ],
+   "search": "Bodenanker Eindrehanker Spielturm 4 Stück"
+  },
+  "montage.bkw": {
+   "name": "Balkonkraftwerk-Set (2 Module, Wechselrichter, Anschlusskabel)",
+   "unit": "Set",
+   "search": "Balkonkraftwerk-Set (2 Module, Wechselrichter, Anschlusskabel)"
+  },
+  "montage.bkw_balkon": {
+   "name": "Balkonhalterung für 2 PV-Module, geprüft, für Geländer",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Balkonkraftwerk Halterung Balkon 2 Module"
+  },
+  "montage.bkw_flach": {
+   "name": "Aufständerung Flachdach/Boden für 2 PV-Module, mit Ballastwanne",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Balkonkraftwerk Aufständerung Flachdach 2 Module"
+  },
+  "montage.bkw_fassade": {
+   "name": "Fassadenhalterung für 2 PV-Module, geprüft",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Balkonkraftwerk Halterung Fassade Wand 2 Module"
+  },
+  "montage.bkw_ziegel": {
+   "name": "Dachhaken-Montageset Ziegeldach für 2 PV-Module",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Balkonkraftwerk Halterung Ziegeldach Dachhaken 2 Module"
+  },
+  "montage.kabelbinder": {
+   "name": "Kabelbinder UV-beständig 200 x 4,8 mm, schwarz",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    }
+   ],
+   "search": "Kabelbinder UV-beständig 200x4,8 100 Stück"
+  },
+  "montage.ub_terrasse": {
+   "name": "Terrassendach-Bausatz",
+   "unit": "Stk",
+   "search": "Terrassendach-Bausatz"
+  },
+  "montage.ub_carport": {
+   "name": "Carport-Bausatz",
+   "unit": "Stk",
+   "search": "Carport-Bausatz"
+  },
+  "montage.ub_pergola": {
+   "name": "Pergola-Bausatz",
+   "unit": "Stk",
+   "search": "Pergola-Bausatz"
+  },
+  "montage.ms_dicht": {
+   "name": "Dichtstoff MS-Polymer, witterungsbeständig, 290 ml",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche"
+    }
+   ],
+   "search": "MS Polymer Dichtstoff 290 ml"
+  },
+  "montage.vd_glas": {
+   "name": "Vordach Glas (VSG) mit Wandhaltern",
+   "unit": "Stk",
+   "search": "Glasvordach VSG Edelstahl Wandhalter"
+  },
+  "montage.vd_edelstahl": {
+   "name": "Vordach Edelstahlrahmen mit VSG-Glas",
+   "unit": "Stk",
+   "search": "Vordach Edelstahl VSG Glas"
+  },
+  "montage.vd_holz": {
+   "name": "Vordach Holz mit Eindeckung",
+   "unit": "Stk",
+   "search": "Vordach Holz Haustür"
+  },
+  "montage.vd_alu": {
+   "name": "Vordach Aluminium mit Kunststoffglas",
+   "unit": "Stk",
+   "search": "Vordach Aluminium Haustür"
+  },
+  "montage.ankerstange10": {
+   "name": "Ankerstange M10x130 mit Mutter und Scheibe, Edelstahl A4",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Ankerstange M10x130 A4"
+  },
+  "montage.lift_sitz_gerade": {
+   "name": "Treppenlift Sitzlift, gerade Fahrschiene",
+   "unit": "Stk",
+   "search": "Treppenlift Sitzlift, gerade Fahrschiene"
+  },
+  "montage.lift_sitz_kurvig": {
+   "name": "Treppenlift Sitzlift, kurvige Fahrschiene nach Aufmaß",
+   "unit": "Stk",
+   "search": "Treppenlift Sitzlift, kurvige Fahrschiene nach Aufmaß"
+  },
+  "montage.lift_steh_gerade": {
+   "name": "Treppenlift Stehlift, gerade Fahrschiene",
+   "unit": "Stk",
+   "search": "Treppenlift Stehlift, gerade Fahrschiene"
+  },
+  "montage.lift_steh_kurvig": {
+   "name": "Treppenlift Stehlift, kurvige Fahrschiene nach Aufmaß",
+   "unit": "Stk",
+   "search": "Treppenlift Stehlift, kurvige Fahrschiene nach Aufmaß"
+  },
+  "montage.lift_plattform_gerade": {
+   "name": "Treppenlift Plattformlift, gerade Fahrschiene",
+   "unit": "Stk",
+   "search": "Treppenlift Plattformlift, gerade Fahrschiene"
+  },
+  "montage.lift_plattform_kurvig": {
+   "name": "Treppenlift Plattformlift, kurvige Fahrschiene nach Aufmaß",
+   "unit": "Stk",
+   "search": "Treppenlift Plattformlift, kurvige Fahrschiene nach Aufmaß"
+  },
+  "montage.griff_gerade": {
+   "name": "Haltegriff gerade 40 cm, Edelstahl",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Haltegriff Edelstahl 40 cm Bad"
+  },
+  "montage.griff_winkel": {
+   "name": "Winkelgriff 90°, ca. 40 x 40 cm, Edelstahl",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Winkelgriff 90 Grad Edelstahl Bad"
+  },
+  "montage.griff_klapp": {
+   "name": "Stützklappgriff für WC, wandmontiert",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Stützklappgriff WC Edelstahl"
+  },
+  "montage.kippduebel": {
+   "name": "Hohlraum-Metalldübel M6x65 mit Schraube",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 10,
+     "label": "Packung"
+    }
+   ],
+   "search": "Hohlraumdübel Metall M6x65"
+  },
+  "montage.rampe": {
+   "name": "Rollstuhlrampe Aluminium, klappbar (Länge nach Höhe)",
+   "unit": "Stk",
+   "search": "Rollstuhlrampe Aluminium klappbar"
+  },
+  "montage.schwellenrampe": {
+   "name": "Schwellenrampe Gummi (Höhe nach Schwelle)",
+   "unit": "Stk",
+   "search": "Schwellenrampe Gummi"
+  },
+  "montage.eb_pilz": {
+   "name": "Pilzkopf-Nachrüstsatz je Flügel (Pilzkopfzapfen, Sicherheitsschließstücke)",
+   "unit": "Set",
+   "search": "Pilzkopfverriegelung Nachrüstsatz Fenster"
+  },
+  "montage.eb_griff": {
+   "name": "Fenstergriff abschließbar, 100 Nm, mit Schlüssel",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fenstergriff abschließbar 100 Nm"
+  },
+  "montage.eb_zusatz": {
+   "name": "Fenster-Zusatzschloss zum Aufschrauben, mit Zylinder",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Fenster Zusatzschloss aufschrauben Zylinder"
+  },
+  "montage.eb_riegel": {
+   "name": "Panzerriegel (Querriegelschloss) für Türen, mit Zylinder",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Panzerriegel Querriegelschloss Tür"
+  },
+  "montage.eb_mauerset": {
+   "name": "Mauerwerks-Befestigungsset für Querriegel (Maueranker)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Panzerriegel Befestigungsset Mauerwerk"
+  },
+  "montage.platte_holz": {
+   "name": "Arbeitsplatte Massivholz 40 mm, 600 mm tief",
+   "unit": "lfm",
+   "search": "Arbeitsplatte Massivholz Buche 40 mm 600 mm"
+  },
+  "montage.wandleiste": {
+   "name": "Wandabschlussleiste für Arbeitsplatten, mit Endkappen",
+   "unit": "lfm",
+   "packs": [
+    {
+     "size": 3,
+     "label": "Stange"
+    }
+   ],
+   "search": "Wandabschlussleiste Arbeitsplatte 3 m"
+  },
+  "montage.front_melamin": {
+   "name": "Küchenfront nach Maß, Melamin 19 mm, gebohrt",
+   "unit": "Stk",
+   "search": "Küchenfront nach Maß Melamin 19 mm"
+  },
+  "montage.front_folie": {
+   "name": "Küchenfront nach Maß, Folie auf MDF, gebohrt",
+   "unit": "Stk",
+   "search": "Küchenfront nach Maß Folie auf MDF"
+  },
+  "montage.front_lack": {
+   "name": "Küchenfront nach Maß, MDF lackiert, gebohrt",
+   "unit": "Stk",
+   "search": "Küchenfront nach Maß MDF lackiert"
+  },
+  "montage.front_furnier": {
+   "name": "Küchenfront nach Maß, Echtholzfurnier, gebohrt",
+   "unit": "Stk",
+   "search": "Küchenfront nach Maß Echtholzfurnier"
+  },
+  "montage.front_massiv": {
+   "name": "Küchenfront nach Maß, Massivholz, gebohrt",
+   "unit": "Stk",
+   "search": "Küchenfront nach Maß Massivholz"
+  },
+  "montage.moebelgriff": {
+   "name": "Möbelgriff Bügel, Lochabstand 128 mm, Edelstahloptik",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Möbelgriff Bügelgriff 128 mm Edelstahloptik"
+  },
+  "montage.gardinenstange": {
+   "name": "Gardinenstange 20 mm mit Trägern und Endstücken, ausziehbar 120-210 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Gardinenstange ausziehbar 120-210 cm 20 mm Träger"
+  },
+  "montage.vorhangschiene": {
+   "name": "Vorhangschiene Aluminium 2-läufig mit Gleitern, 2 m",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Vorhangschiene Aluminium 2-läufig 200 cm Decke"
+  },
+  "montage.katzennetz": {
+   "name": "Katzennetz transparent, 8 x 3 m",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Katzennetz transparent 8x3 m"
+  },
+  "montage.kn_set": {
+   "name": "Katzennetz-Befestigungsset (Spannseil, Haken, Dübel)",
+   "unit": "Set",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Set"
+    }
+   ],
+   "search": "Katzennetz Befestigungsset Spannseil Haken"
+  },
+  "montage.kn_stange": {
+   "name": "Teleskop-Klemmstange für Katzennetz, bis 300 cm",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Stück"
+    }
+   ],
+   "search": "Katzennetz Teleskopstange ohne Bohren 300 cm"
+  },
+  "montage.duebel8": {
+   "name": "Dübel 8 mm mit Schraube",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 100,
+     "label": "Packung"
+    },
+    {
+     "size": 25,
+     "label": "Packung"
+    }
+   ],
+   "search": "Dübel 8 mm mit Schraube"
+  },
+  "montage.silikon": {
+   "name": "Sanitärsilikon",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 7.93,
+     "shops": 30
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Sanitärsilikon 310 ml"
+  },
+  "montage.acryl": {
+   "name": "Acryl, überstreichbar",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Kartusche 310 ml",
+     "gross": 4.89,
+     "shops": 13
+    }
+   ],
+   "as_of": "2027-01",
+   "search": "Acryl Dichtstoff überstreichbar 310 ml"
+  },
+  "montage.luftpolster": {
+   "name": "Luftpolsterfolie 1 m breit",
+   "unit": "m2",
+   "packs": [
+    {
+     "size": 50,
+     "label": "Rolle"
+    },
+    {
+     "size": 5,
+     "label": "Rolle"
+    }
+   ],
+   "search": "Luftpolsterfolie 1 m x 50 m"
+  },
+  "montage.stretch": {
+   "name": "Stretchfolie 500 mm, 23 µm, Handrolle",
+   "unit": "Stk",
+   "packs": [
+    {
+     "size": 1,
+     "label": "Rolle 300 m"
+    }
+   ],
+   "search": "Stretchfolie 500 mm 23 my Handrolle 300 m"
+  },
+  "montage.platte_hpl": {
+   "name": "Arbeitsplatte Schichtstoff 38 mm, 600 mm tief",
+   "unit": "lfm",
+   "search": "Arbeitsplatte Schichtstoff 38 mm 600 mm"
+  }
+ },
+ "jobs": {
+  "schluessel.tueroeffnung": {
+   "lines": [
+    {
+     "op": "zylinder",
+     "item": "montage.zyl_std",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein neuer Zylinder je aufgebohrter Tür; Länge nach Türstärke messen"
+    }
+   ]
+  },
+  "montage.stunde": {
+   "none": "Regiestunde; Material wird nach Aufwand gesondert verrechnet"
+  },
+  "montage.kueche": {
+   "lines": [
+    {
+     "op": "montage",
+     "item": "montage.kueche_bauseits",
+     "per": 1,
+     "qty_from": "once",
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Möbel, Arbeitsplatte und Geräte stellt der Auftraggeber bei"
+    },
+    {
+     "op": "anschluss",
+     "item": "montage.duebel8",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Hängeschränke und Aufhängeschiene: etwa 4 Dübel je lfm Küche"
+    },
+    {
+     "op": "anschluss",
+     "item": "montage.silikon",
+     "per": 0.1,
+     "only": {
+      "arbeitsplatte": [
+       "laminat",
+       "holz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Wandanschlussfuge der Arbeitsplatte; Kartusche 310 ml reicht rechnerisch für 12 m Fuge 5x5 mm"
+    },
+    {
+     "op": "anschluss",
+     "item": "montage.natursteinsilikon",
+     "per": 0.1,
+     "only": {
+      "arbeitsplatte": [
+       "stein"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Wandanschlussfuge der Steinplatte; normales Silikon färbt Naturstein an den Rändern"
+    },
+    {
+     "op": "anschluss",
+     "item": "montage.spuelsiphon",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Ein Siphon mit Geräteanschluss für Spüle und Geschirrspüler; entfällt, wenn er der Spüle beiliegt"
+    },
+    {
+     "op": "anschluss",
+     "item": "montage.ap_verbinder",
+     "per": 3,
+     "qty_from": "once",
+     "only": {
+      "form": [
+       "winkel",
+       "u_form"
+      ],
+      "arbeitsplatte": [
+       "laminat",
+       "holz"
+      ]
+     },
+     "factor": {
+      "form": {
+       "u_form": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "3 Verbinder je Eckstoß der Arbeitsplatte (U-Form: 2 Stöße); Steinplatten verklebt der Steinmetz"
+    },
+    {
+     "op": "anschluss",
+     "item": "montage.ap_oel",
+     "per": 0.07,
+     "only": {
+      "arbeitsplatte": [
+       "holz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Holzplatte nach dem Einbau ölen: 0,6 m² je lfm, 2 Aufträge, ca. 60 ml/m² je Auftrag"
+    }
+   ]
+  },
+  "montage.fliegengitter": {
+   "no_item": {
+    "montage": "Befestigungsteile liegen dem Gitter bei; Schrauben pauschal"
+   },
+   "lines": [
+    {
+     "op": "gitter",
+     "item": "montage.fg_spann",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "spannrahmen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gitter je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "montage.fg_spann",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "spannrahmen"
+      ],
+      "fg_mitliefern": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Gitter je Öffnung; stellt der Auftraggeber bei"
+    },
+    {
+     "op": "gitter",
+     "item": "montage.fg_dreh",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "drehrahmen"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gitter je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "montage.fg_dreh",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "drehrahmen"
+      ],
+      "fg_mitliefern": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Gitter je Öffnung; stellt der Auftraggeber bei"
+    },
+    {
+     "op": "gitter",
+     "item": "montage.fg_plissee",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "plissee"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gitter je Öffnung, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "montage.fg_plissee",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "plissee"
+      ],
+      "fg_mitliefern": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Gitter je Öffnung; stellt der Auftraggeber bei"
+    }
+   ]
+  },
+  "montage.innentuer": {
+   "no_item": {
+    "entsorgung": "Entsorgungsgebühr, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "einbau",
+     "item": "montage.tuerblatt",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Türblatt je Tür; stellt der Auftraggeber bei"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.zarge_holz",
+     "per": 1,
+     "only": {
+      "zarge": [
+       "neu_holz"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Zarge je Tür; stellt der Auftraggeber bei"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.zarge_stahl",
+     "per": 1,
+     "only": {
+      "zarge": [
+       "neu_stahl"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Zarge je Tür; stellt der Auftraggeber bei"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.zargenschaum",
+     "per": 1,
+     "only": {
+      "zarge": [
+       "neu_holz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "6 Schaumpunkte je Holzzarge; die aktivierte 2K-Dose ist nach 3 bis 6 Minuten hart, daher eine Dose je Zarge"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.zargenschaum",
+     "per": 1,
+     "only": {
+      "zarge": [
+       "neu_stahl"
+      ]
+     },
+     "basis": "datenblatt",
+     "src": "https://datasheets.tdx.henkel.com/SISTA-2K-Express-Montageschaum-de_DE.pdf",
+     "why": "Merkblatt: Der Inhalt einer 400-ml-Dose reicht für eine Stahlzarge (14,5 cm Wand) bei voller Hinterfüllung"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.acryl",
+     "per": 0.8,
+     "only": {
+      "zarge": [
+       "neu_holz",
+       "neu_stahl"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Anschlussfuge Zarge zur Wand: 4,9 m je Seite, beidseitig rund 10 m; Kartusche reicht für 12 m"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.druecker",
+     "per": 1,
+     "only": {
+      "beschlag": [
+       "True"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Drückergarnitur je Tür"
+    }
+   ]
+  },
+  "montage.markise": {
+   "lines": [
+    {
+     "op": "montage",
+     "item": "montage.mk_gelenk",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "gelenkarm"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Markise stellt der Auftraggeber bei"
+    },
+    {
+     "op": "montage",
+     "item": "montage.mk_kassette",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "kassette"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Markise stellt der Auftraggeber bei"
+    },
+    {
+     "op": "montage",
+     "item": "montage.mk_senkrecht",
+     "per": 1,
+     "only": {
+      "bauart": [
+       "senkrecht"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Markise stellt der Auftraggeber bei"
+    },
+    {
+     "op": "montage",
+     "item": "montage.ankerstange",
+     "per": 12,
+     "only": {
+      "bauart": [
+       "gelenkarm",
+       "kassette"
+      ],
+      "befestigung": [
+       "massiv",
+       "wdvs"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_300": 0.66,
+       "ueber_500": 1.33
+      }
+     },
+     "basis": "schaetzung",
+     "why": "3 Konsolen zu je 4 Ankern bis 5 m Breite; 2 Konsolen bis 3 m, 4 darüber; außen Edelstahl A4"
+    },
+    {
+     "op": "montage",
+     "item": "montage.siebhuelse",
+     "per": 12,
+     "only": {
+      "bauart": [
+       "gelenkarm",
+       "kassette"
+      ],
+      "befestigung": [
+       "massiv"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_300": 0.66,
+       "ueber_500": 1.33
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Eine Siebhülse je Anker im Lochstein; im Vollstein und Beton entfällt sie"
+    },
+    {
+     "op": "montage",
+     "item": "montage.injektion",
+     "per": 2,
+     "only": {
+      "bauart": [
+       "gelenkarm",
+       "kassette"
+      ],
+      "befestigung": [
+       "massiv",
+       "wdvs"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_300": 0.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Siebhülse 20x85 fasst rund 27 ml: 12 Anker brauchen etwa 320 ml, also 2 Kartuschen; bis 3 m reicht eine"
+    },
+    {
+     "op": "montage",
+     "item": "montage.wdvs_anker",
+     "per": 12,
+     "only": {
+      "bauart": [
+       "gelenkarm",
+       "kassette"
+      ],
+      "befestigung": [
+       "wdvs"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_300": 0.66,
+       "ueber_500": 1.33
+      }
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Ein Abstandselement je Anker durch die Dämmung; nach Befund"
+    },
+    {
+     "op": "montage",
+     "item": "montage.sparrenhalter",
+     "per": 3,
+     "only": {
+      "bauart": [
+       "gelenkarm",
+       "kassette"
+      ],
+      "befestigung": [
+       "sparren"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_300": 0.66,
+       "ueber_500": 1.33
+      }
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Ein Sparrenhalter je Konsole; im Montagepreis nicht enthalten"
+    },
+    {
+     "op": "montage",
+     "item": "montage.holzschraube10",
+     "per": 12,
+     "only": {
+      "bauart": [
+       "gelenkarm",
+       "kassette"
+      ],
+      "befestigung": [
+       "sparren"
+      ]
+     },
+     "factor": {
+      "breite": {
+       "bis_300": 0.66,
+       "ueber_500": 1.33
+      }
+     },
+     "basis": "schaetzung",
+     "why": "4 Holzschrauben je Sparrenhalter"
+    },
+    {
+     "op": "montage",
+     "item": "montage.duebel8_a2",
+     "per": 12,
+     "only": {
+      "bauart": [
+       "senkrecht"
+      ],
+      "befestigung": [
+       "massiv"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Senkrechtmarkise: Kasten 4 und je Führungsschiene 4 Befestigungspunkte; außen Edelstahlschrauben"
+    },
+    {
+     "op": "montage",
+     "item": "montage.rahmenduebel",
+     "per": 12,
+     "only": {
+      "bauart": [
+       "senkrecht"
+      ],
+      "befestigung": [
+       "wdvs"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Senkrechtmarkise auf WDVS: lange Rahmendübel bis ins Mauerwerk; nach Befund"
+    }
+   ]
+  },
+  "montage.moebel": {
+   "none": "Beschläge und Kippsicherung liegen dem Möbel bei; Dübel aus dem Fahrzeugbestand"
+  },
+  "montage.regal": {
+   "lines": [
+    {
+     "op": "montage",
+     "item": "montage.duebel8",
+     "per": 4,
+     "only": {
+      "wand": [
+       "ziegel"
+      ]
+     },
+     "factor": {
+      "traglast": {
+       "leicht": 0.5,
+       "schwer": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "4 Befestigungspunkte je Regal oder Hängeschrank, bei schwerer Last 6"
+    },
+    {
+     "op": "montage",
+     "item": "montage.hohlraum",
+     "per": 4,
+     "only": {
+      "wand": [
+       "hohlwand"
+      ]
+     },
+     "factor": {
+      "traglast": {
+       "leicht": 0.5,
+       "schwer": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "4 Hohlraumdübel je Stück in der Ständerwand, bei schwerer Last 6"
+    },
+    {
+     "op": "montage",
+     "item": "montage.porenbeton",
+     "per": 4,
+     "only": {
+      "wand": [
+       "porenbeton"
+      ]
+     },
+     "factor": {
+      "traglast": {
+       "leicht": 0.5,
+       "schwer": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "4 Porenbetondübel je Stück, bei schwerer Last 6"
+    }
+   ]
+  },
+  "montage.rollladen": {
+   "lines": [
+    {
+     "op": "reparatur",
+     "item": "montage.gurt",
+     "per": 5,
+     "only": {
+      "fehler": [
+       "gurt",
+       "wickler"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 5 m Gurt je Rollladen (Fensterhöhe mal 2,5)"
+    },
+    {
+     "op": "reparatur",
+     "item": "montage.wickler",
+     "per": 1,
+     "only": {
+      "fehler": [
+       "wickler"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Gurtwickler je Rollladen; der Gurt wird mitgetauscht"
+    },
+    {
+     "op": "reparatur",
+     "item": "montage.welle",
+     "per": 1,
+     "only": {
+      "fehler": [
+       "welle"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Welle je Rollladen, auf Kastenbreite gekürzt"
+    },
+    {
+     "op": "reparatur",
+     "item": "montage.walzenkapsel",
+     "per": 1,
+     "only": {
+      "fehler": [
+       "welle"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Walzenkapsel mit Lager je Welle"
+    },
+    {
+     "op": "reparatur",
+     "item": "montage.aufhaengefeder",
+     "per": 3,
+     "only": {
+      "fehler": [
+       "welle",
+       "panzer",
+       "motor"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 3 Aufhängefedern je Panzer bis 1,5 m Breite"
+    },
+    {
+     "op": "reparatur",
+     "item": "montage.panzer",
+     "per": 1,
+     "only": {
+      "fehler": [
+       "panzer"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Panzer je Rollladen, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "reparatur",
+     "item": "montage.rohrmotor",
+     "per": 1,
+     "only": {
+      "fehler": [
+       "motor"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Ein Rohrmotor je Rollladen; 10 Nm heben etwa 4 m² Kunststoffpanzer"
+    },
+    {
+     "op": "kasten",
+     "item": "montage.gips",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Kastendeckel wieder einputzen: etwa 1 kg Spachtel je Kasten"
+    },
+    {
+     "op": "kasten",
+     "item": "montage.acryl",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Anschlussfuge des Kastendeckels, etwa 3 m"
+    }
+   ]
+  },
+  "montage.schliesszylinder": {
+   "lines": [
+    {
+     "op": "tausch",
+     "item": "montage.zyl_std",
+     "per": 1,
+     "only": {
+      "art": [
+       "standard"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Zylinder je Tür; Länge innen/außen am alten Zylinder messen"
+    },
+    {
+     "op": "tausch",
+     "item": "montage.zyl_sich",
+     "per": 1,
+     "only": {
+      "art": [
+       "sicherheit"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Sicherheitszylinder je Tür; Länge am alten Zylinder messen"
+    },
+    {
+     "op": "tausch",
+     "item": "montage.zyl_knauf",
+     "per": 1,
+     "only": {
+      "art": [
+       "knauf"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Knaufzylinder je Tür; Länge am alten Zylinder messen"
+    },
+    {
+     "op": "tausch",
+     "item": "montage.zyl_anlage",
+     "per": 1,
+     "only": {
+      "art": [
+       "schliessanlage"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Zylinder je Tür, beim Anlagenhersteller nach Schließplan bestellt"
+    }
+   ]
+  },
+  "montage.tv_wandhalterung": {
+   "lines": [
+    {
+     "op": "montage",
+     "item": "montage.tv_fix",
+     "per": 1,
+     "only": {
+      "halterung": [
+       "fix"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Halterung je Fernseher; VESA-Maß und Gewicht vorher prüfen"
+    },
+    {
+     "op": "montage",
+     "item": "montage.tv_neig",
+     "per": 1,
+     "only": {
+      "halterung": [
+       "neigbar"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Halterung je Fernseher; VESA-Maß und Gewicht vorher prüfen"
+    },
+    {
+     "op": "montage",
+     "item": "montage.tv_schwenk",
+     "per": 1,
+     "only": {
+      "halterung": [
+       "schwenkarm"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Halterung je Fernseher; VESA-Maß und Gewicht vorher prüfen"
+    },
+    {
+     "op": "montage",
+     "item": "montage.duebel8",
+     "per": 4,
+     "only": {
+      "wand": [
+       "ziegel"
+      ]
+     },
+     "factor": {
+      "halterung": {
+       "schwenkarm": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "4 bis 6 Befestigungspunkte je Halterung"
+    },
+    {
+     "op": "montage",
+     "item": "montage.hohlraum",
+     "per": 6,
+     "only": {
+      "wand": [
+       "hohlwand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "6 Hohlraumdübel je Halterung in der Ständerwand"
+    },
+    {
+     "op": "montage",
+     "item": "montage.porenbeton",
+     "per": 6,
+     "only": {
+      "wand": [
+       "porenbeton"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "6 Porenbetondübel je Halterung"
+    },
+    {
+     "op": "montage",
+     "item": "montage.kabelkanal",
+     "per": 1,
+     "only": {
+      "kabel": [
+       "kanal"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 1 m Kanal vom Fernseher zur Steckdose"
+    },
+    {
+     "op": "montage",
+     "item": "montage.leerrohr",
+     "per": 1.5,
+     "only": {
+      "kabel": [
+       "unterputz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 1,5 m Leerrohr im Schlitz hinter dem Fernseher"
+    },
+    {
+     "op": "montage",
+     "item": "montage.gips",
+     "per": 1,
+     "only": {
+      "kabel": [
+       "unterputz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Schlitz wieder schließen: etwa 1 kg Spachtel"
+    }
+   ]
+  },
+  "kueche.geraet_tauschen": {
+   "no_item": {
+    "front": "Schrauben und Beschlagteile, Kleinmaterial pauschal",
+    "altgeraet": "Entsorgungsgebühr, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "einbau",
+     "item": "montage.g_spueler",
+     "per": 1,
+     "only": {
+      "kg_art": [
+       "geschirrspueler"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das neue Gerät stellt der Auftraggeber bei"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.g_backofen",
+     "per": 1,
+     "only": {
+      "kg_art": [
+       "backofen"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das neue Gerät stellt der Auftraggeber bei"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.g_kochfeld",
+     "per": 1,
+     "only": {
+      "kg_art": [
+       "kochfeld"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das neue Gerät stellt der Auftraggeber bei"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.g_kuehl",
+     "per": 1,
+     "only": {
+      "kg_art": [
+       "kuehlschrank"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das neue Gerät stellt der Auftraggeber bei"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.g_dunst",
+     "per": 1,
+     "only": {
+      "kg_art": [
+       "dunstabzug"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das neue Gerät stellt der Auftraggeber bei"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.herdkabel",
+     "per": 1,
+     "only": {
+      "kg_art": [
+       "kochfeld"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Kochfelder kommen meist ohne Leitung; Leitung und Anschluss durch die Elektrofachkraft sind nicht im Preis"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.flexrohr",
+     "per": 1.5,
+     "only": {
+      "kg_art": [
+       "dunstabzug"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 1,5 m Abluftrohr vom Gerät zum Mauerkasten"
+    },
+    {
+     "op": "ausschnitt",
+     "item": "montage.silikon",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Schnittkante der Arbeitsplatte versiegeln, etwa 2,5 m Umfang"
+    }
+   ]
+  },
+  "kueche.uebersiedeln": {
+   "no_item": {
+    "geraete": "Dichtungen und Schlauchschellen, Kleinmaterial pauschal"
+   },
+   "lines": [
+    {
+     "op": "abbau",
+     "item": "montage.luftpolster",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Fronten, Glas und Geräte polstern: etwa 2 m² je lfm Küche"
+    },
+    {
+     "op": "abbau",
+     "item": "montage.stretch",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Korpusse und Schubladen sichern: eine Rolle reicht für etwa 10 lfm Küche"
+    },
+    {
+     "op": "aufbau",
+     "item": "montage.duebel8",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "Hängeschränke und Aufhängeschiene neu dübeln: etwa 4 Dübel je lfm"
+    },
+    {
+     "op": "platte_alt",
+     "item": "montage.silikon",
+     "per": 0.15,
+     "basis": "schaetzung",
+     "why": "Wandfuge und Ausschnitte neu abdichten; Kartusche 310 ml reicht rechnerisch für 12 m Fuge 5x5 mm"
+    },
+    {
+     "op": "platte_alt",
+     "item": "montage.wandleiste",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "schaetzung",
+     "why": "Die alte Wandabschlussleiste passt in der neuen Küche selten: Plattenlänge plus 10 % Verschnitt"
+    },
+    {
+     "op": "platte_neu",
+     "item": "montage.platte_hpl",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Laufmeter laut Aufmaß plus 10 % Verschnitt"
+    }
+   ]
+  },
+  "kueche.rueckwand": {
+   "no_item": {
+    "ausschnitt": "Bearbeitung im Werk; wird mit der Platte beim Lieferanten bestellt"
+   },
+   "lines": [
+    {
+     "op": "platte",
+     "item": "montage.rw_glas",
+     "per": 1,
+     "only": {
+      "kr_material": [
+       "glas"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Fläche laut Aufmaß, nach Maß gefertigt (kein Verschnitt)"
+    },
+    {
+     "op": "platte",
+     "item": "montage.rw_acryl",
+     "per": 1,
+     "only": {
+      "kr_material": [
+       "acryl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Fläche laut Aufmaß, nach Maß gefertigt (kein Verschnitt)"
+    },
+    {
+     "op": "platte",
+     "item": "montage.rw_edelstahl",
+     "per": 1,
+     "only": {
+      "kr_material": [
+       "edelstahl"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Fläche laut Aufmaß, nach Maß gefertigt (kein Verschnitt)"
+    },
+    {
+     "op": "platte",
+     "item": "montage.rw_holz",
+     "per": 1,
+     "only": {
+      "kr_material": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Fläche laut Aufmaß, nach Maß gefertigt (kein Verschnitt)"
+    },
+    {
+     "op": "montage",
+     "item": "montage.montagekleber",
+     "per": 0.7,
+     "basis": "schaetzung",
+     "why": "Kleberaupen alle 15 cm: etwa 7 m Raupe je m², eine Kartusche reicht für 10 m"
+    },
+    {
+     "op": "montage",
+     "item": "montage.silikon",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Fuge zu Arbeitsplatte und Oberschrank, etwa 3,6 m je m² bei 60 cm Höhe; Kartusche 310 ml reicht rechnerisch für 12 m Fuge 5x5 mm"
+    },
+    {
+     "op": "fliesen",
+     "item": "montage.bauschuttsack",
+     "per": 1.5,
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Fliesen mit Kleber etwa 25 kg je m²; ein Sack trägt rund 20 kg"
+    }
+   ]
+  },
+  "kueche.spuele_tauschen": {
+   "no_item": {
+    "nur_armatur": "Dichtungen, Kleinmaterial pauschal"
+   },
+   "lines": [
+    {
+     "op": "einbau",
+     "item": "montage.spuele",
+     "per": 1,
+     "only": {
+      "ks_produkt": [
+       "kunde",
+       "armatur"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Spüle stellt der Auftraggeber bei; sie muss zum Ausschnitt passen"
+    },
+    {
+     "item": "montage.armatur",
+     "per": 1,
+     "only": {
+      "ks_produkt": [
+       "kunde"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Armatur stellt der Auftraggeber bei"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.spuelsiphon",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Der alte Siphon passt selten zur neuen Spüle; entfällt, wenn er der Spüle beiliegt"
+    },
+    {
+     "op": "einbau",
+     "item": "montage.silikon",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Spülenrand eindichten, etwa 3 m Umfang, und Wandfuge nachziehen"
+    },
+    {
+     "op": "spuele",
+     "item": "montage.spuele",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Einbauspüle, passend zum Ausschnitt"
+    },
+    {
+     "op": "armatur",
+     "item": "montage.armatur",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Küchenarmatur"
+    },
+    {
+     "op": "ausschnitt",
+     "item": "montage.silikon",
+     "per": 0.3,
+     "basis": "schaetzung",
+     "why": "Schnittkante der Arbeitsplatte versiegeln, etwa 2,5 m Umfang"
+    }
+   ]
+  },
+  "kueche.reparatur": {
+   "lines": [
+    {
+     "op": "scharniere",
+     "item": "montage.scharnier",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Scharnier je getauschtem Scharnier; Topfmaß und Anschlag prüfen"
+    },
+    {
+     "op": "auszuege",
+     "item": "montage.auszug",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Paar Auszüge je Schublade; Nennlänge am alten Auszug messen"
+    },
+    {
+     "op": "klappen",
+     "item": "montage.klappe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Beschlagsatz je Klappe; Kraftstufe nach Klappengewicht"
+    },
+    {
+     "op": "sockel",
+     "item": "montage.sockel",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Laufmeter laut Aufmaß plus 10 % Verschnitt"
+    },
+    {
+     "op": "silikon",
+     "item": "montage.silikon",
+     "per": 0.1,
+     "basis": "rechnung",
+     "why": "Kartusche 310 ml reicht rechnerisch für 12 m Fuge 5x5 mm"
+    }
+   ]
+  },
+  "kueche.arbeitsplatte_stein": {
+   "no_item": {
+    "ausschnitte": "Bearbeitung im Steinwerk; wird mit der Platte bestellt"
+   },
+   "lines": [
+    {
+     "op": "platte",
+     "item": "montage.st_quarz",
+     "per": 1,
+     "only": {
+      "kt_stein": [
+       "quarz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Laufmeter laut Schablone, im Werk gefertigt (kein Verschnitt)"
+    },
+    {
+     "op": "platte",
+     "item": "montage.st_granit",
+     "per": 1,
+     "only": {
+      "kt_stein": [
+       "granit"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Laufmeter laut Schablone, im Werk gefertigt (kein Verschnitt)"
+    },
+    {
+     "op": "platte",
+     "item": "montage.st_keramik",
+     "per": 1,
+     "only": {
+      "kt_stein": [
+       "keramik"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Laufmeter laut Schablone, im Werk gefertigt (kein Verschnitt)"
+    },
+    {
+     "op": "montage",
+     "item": "montage.natursteinsilikon",
+     "per": 2,
+     "basis": "schaetzung",
+     "why": "Platte auf den Korpussen verkleben und Wandfuge schließen: etwa 2 Kartuschen"
+    }
+   ]
+  },
+  "kueche.planung": {
+   "none": "Aufmaß und Planung, kein Material"
+  },
+  "montage.plissee_rollo": {
+   "no_item": {
+    "montage": "Träger und Schrauben liegen dem Sonnenschutz bei"
+   },
+   "lines": [
+    {
+     "op": "produkt",
+     "item": "montage.sonnenschutz",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Sonnenschutz je Fenster, nach Aufmaß gefertigt"
+    },
+    {
+     "op": "montage",
+     "item": "montage.sonnenschutz",
+     "per": 1,
+     "only": {
+      "pl_mitliefern": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Sonnenschutz je Fenster; stellt der Auftraggeber bei"
+    }
+   ]
+  },
+  "montage.kueche_abbau": {
+   "none": "Abbau und Entsorgung; nur Entsorgungsgebühren, kein Einkauf"
+  },
+  "montage.bilder_spiegel": {
+   "lines": [
+    {
+     "op": "bild",
+     "item": "montage.duebel6",
+     "per": 2,
+     "only": {
+      "bs_wand": [
+       "massiv",
+       "fliesen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "2 Dübel je Bild"
+    },
+    {
+     "op": "bild",
+     "item": "montage.hohlraum",
+     "per": 2,
+     "only": {
+      "bs_wand": [
+       "hohlwand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "2 Hohlraumdübel je Bild in der Ständerwand"
+    },
+    {
+     "op": "schwer",
+     "item": "montage.duebel8",
+     "per": 4,
+     "only": {
+      "bs_wand": [
+       "massiv",
+       "fliesen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "4 Befestigungspunkte je Stück"
+    },
+    {
+     "op": "schwer",
+     "item": "montage.hohlraum",
+     "per": 4,
+     "only": {
+      "bs_wand": [
+       "hohlwand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "4 Hohlraumdübel je Stück in der Ständerwand"
+    },
+    {
+     "op": "spiegelschrank",
+     "item": "montage.duebel8",
+     "per": 4,
+     "only": {
+      "bs_wand": [
+       "massiv",
+       "fliesen"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "4 Befestigungspunkte je Stück"
+    },
+    {
+     "op": "spiegelschrank",
+     "item": "montage.hohlraum",
+     "per": 4,
+     "only": {
+      "bs_wand": [
+       "hohlwand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "4 Hohlraumdübel je Stück in der Ständerwand"
+    }
+   ]
+  },
+  "montage.gartenbausatz": {
+   "no_item": {
+    "pavillon": "Schrauben und Beschläge liegen dem Bausatz bei; Ersatz-Kleinmaterial pauschal",
+    "gewaechshaus": "Schrauben und Beschläge liegen dem Bausatz bei; Ersatz-Kleinmaterial pauschal",
+    "gartenhaus": "Schrauben und Beschläge liegen dem Bausatz bei; Ersatz-Kleinmaterial pauschal"
+   },
+   "lines": [
+    {
+     "op": "pavillon",
+     "item": "montage.bs_pavillon",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Bausatz stellt der Auftraggeber bei"
+    },
+    {
+     "op": "gewaechshaus",
+     "item": "montage.bs_gewaechs",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Bausatz stellt der Auftraggeber bei"
+    },
+    {
+     "op": "gartenhaus",
+     "item": "montage.bs_gartenhaus",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Bausatz stellt der Auftraggeber bei"
+    },
+    {
+     "op": "anker",
+     "item": "montage.bolzenanker",
+     "per": 8,
+     "basis": "schaetzung",
+     "why": "4 Eckpunkte zu je 2 Ankern in das vorhandene Fundament"
+    },
+    {
+     "op": "anker",
+     "item": "montage.winkel",
+     "per": 4,
+     "only": {
+      "gb_art": [
+       "gewaechshaus",
+       "gartenhaus"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Ein Winkel je Ecke zwischen Schwelle und Fundament"
+    },
+    {
+     "op": "dach",
+     "item": "montage.schindeln",
+     "per": 8,
+     "waste": 0.1,
+     "factor": {
+      "gb_gross": {
+       "True": 1.75
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 8 m² Dachfläche bis 6 m² Grundfläche, darüber etwa 14 m²"
+    },
+    {
+     "op": "dach",
+     "item": "montage.pappstifte",
+     "per": 0.5,
+     "factor": {
+      "gb_gross": {
+       "True": 1.75
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Etwa 60 g Stifte je m² Schindeln"
+    }
+   ]
+  },
+  "montage.badmoebel": {
+   "lines": [
+    {
+     "op": "waschplatz",
+     "item": "montage.badmoebel",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Möbel stellt der Auftraggeber bei"
+    },
+    {
+     "op": "waschplatz",
+     "item": "montage.duebel8",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "4 Befestigungspunkte je Unterschrank oder Waschtisch"
+    },
+    {
+     "op": "waschplatz",
+     "item": "montage.raumsparsiphon",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Im Unterschrank passt meist nur ein Raumspar-Siphon; entfällt, wenn er beiliegt"
+    },
+    {
+     "op": "waschplatz",
+     "item": "montage.silikon",
+     "per": 0.5,
+     "basis": "schaetzung",
+     "why": "Waschtisch zur Wand und zum Möbel abdichten, etwa 2 m Fuge"
+    },
+    {
+     "op": "schrank",
+     "item": "montage.duebel8",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "4 Befestigungspunkte je Schrank"
+    },
+    {
+     "op": "spiegel",
+     "item": "montage.duebel8",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "4 Befestigungspunkte je Spiegelschrank"
+    }
+   ]
+  },
+  "montage.hausgeraet": {
+   "no_item": {
+    "anschluss": "Schläuche liegen dem Gerät bei; Dichtungen und Schlauchschelle pauschal",
+    "altgeraet": "Entsorgungsgebühr, kein Einkauf"
+   },
+   "lines": [
+    {
+     "op": "anschluss",
+     "item": "montage.h_wm",
+     "per": 1,
+     "only": {
+      "hg_geraet": [
+       "waschmaschine"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das neue Gerät stellt der Auftraggeber bei"
+    },
+    {
+     "op": "anschluss",
+     "item": "montage.h_trockner",
+     "per": 1,
+     "only": {
+      "hg_geraet": [
+       "trockner"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das neue Gerät stellt der Auftraggeber bei"
+    },
+    {
+     "op": "anschluss",
+     "item": "montage.h_spueler",
+     "per": 1,
+     "only": {
+      "hg_geraet": [
+       "geschirrspueler"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das neue Gerät stellt der Auftraggeber bei"
+    },
+    {
+     "op": "anschluss",
+     "item": "montage.h_kuehl",
+     "per": 1,
+     "only": {
+      "hg_geraet": [
+       "kuehlschrank"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Das neue Gerät stellt der Auftraggeber bei"
+    },
+    {
+     "op": "saeule",
+     "item": "montage.zwischenrahmen",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Zwischenbaurahmen je Wasch-Trocken-Säule"
+    }
+   ]
+  },
+  "montage.tuer_reparatur": {
+   "no_item": {
+    "einstellen": "Schrauben und Fitschenringe, Kleinmaterial pauschal",
+    "kuerzen": "Kantenversiegelung aus dem Bestand, Kleinmaterial"
+   },
+   "lines": [
+    {
+     "op": "schloss",
+     "item": "montage.einsteckschloss",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Einsteckschloss je Tür; Dornmaß und DIN-Richtung am alten Schloss prüfen"
+    },
+    {
+     "op": "schloss",
+     "item": "montage.druecker",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Drückergarnitur je Tür"
+    },
+    {
+     "op": "ausbessern",
+     "item": "montage.holzspachtel",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Eine Dose reicht für mehrere Schadstellen"
+    },
+    {
+     "op": "ausbessern",
+     "item": "montage.weisslack",
+     "per": 0.1,
+     "basis": "schaetzung",
+     "why": "Schadstelle zweimal lackieren: etwa 0,1 l je Tür"
+    },
+    {
+     "op": "dichtung",
+     "item": "montage.tuerdichtung",
+     "per": 5,
+     "basis": "rechnung",
+     "why": "Zwei Längsseiten und oben bei 86 x 201 cm: 4,9 m, gerundet 5 m"
+    }
+   ]
+  },
+  "montage.garten_klein": {
+   "no_item": {
+    "spielturm": "Schrauben liegen dem Bausatz bei; Kleinmaterial pauschal"
+   },
+   "lines": [
+    {
+     "op": "moebel",
+     "item": "montage.gm_moebel",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Bausatz stellt der Auftraggeber bei"
+    },
+    {
+     "op": "grill",
+     "item": "montage.gm_grill",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Bausatz stellt der Auftraggeber bei"
+    },
+    {
+     "op": "trampolin",
+     "item": "montage.gm_trampolin",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Bausatz stellt der Auftraggeber bei"
+    },
+    {
+     "op": "spielturm",
+     "item": "montage.gm_spielturm",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Bausatz stellt der Auftraggeber bei"
+    },
+    {
+     "op": "anker",
+     "item": "montage.bodenanker",
+     "per": 4,
+     "basis": "schaetzung",
+     "why": "4 Bodenanker je Spielgerät oder Trampolin"
+    }
+   ]
+  },
+  "montage.balkonkraftwerk": {
+   "lines": [
+    {
+     "op": "montage",
+     "item": "montage.bkw",
+     "per": 1,
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Module und Wechselrichter stellt der Auftraggeber bei"
+    },
+    {
+     "op": "halterung",
+     "item": "montage.bkw_balkon",
+     "per": 1,
+     "only": {
+      "bk_ort": [
+       "balkon"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Halterungsset für zwei Module"
+    },
+    {
+     "op": "montage",
+     "item": "montage.bkw_balkon",
+     "per": 1,
+     "only": {
+      "bk_ort": [
+       "balkon"
+      ],
+      "bk_halterung": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Halterungsset für zwei Module; stellt der Auftraggeber bei"
+    },
+    {
+     "op": "halterung",
+     "item": "montage.bkw_flach",
+     "per": 1,
+     "only": {
+      "bk_ort": [
+       "flach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Halterungsset für zwei Module"
+    },
+    {
+     "op": "montage",
+     "item": "montage.bkw_flach",
+     "per": 1,
+     "only": {
+      "bk_ort": [
+       "flach"
+      ],
+      "bk_halterung": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Halterungsset für zwei Module; stellt der Auftraggeber bei"
+    },
+    {
+     "op": "halterung",
+     "item": "montage.bkw_fassade",
+     "per": 1,
+     "only": {
+      "bk_ort": [
+       "fassade"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Halterungsset für zwei Module"
+    },
+    {
+     "op": "montage",
+     "item": "montage.bkw_fassade",
+     "per": 1,
+     "only": {
+      "bk_ort": [
+       "fassade"
+      ],
+      "bk_halterung": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Halterungsset für zwei Module; stellt der Auftraggeber bei"
+    },
+    {
+     "op": "halterung",
+     "item": "montage.bkw_ziegel",
+     "per": 1,
+     "only": {
+      "bk_ort": [
+       "ziegeldach"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Halterungsset für zwei Module"
+    },
+    {
+     "op": "montage",
+     "item": "montage.bkw_ziegel",
+     "per": 1,
+     "only": {
+      "bk_ort": [
+       "ziegeldach"
+      ],
+      "bk_halterung": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Ein Halterungsset für zwei Module; stellt der Auftraggeber bei"
+    },
+    {
+     "op": "montage",
+     "item": "montage.kabelbinder",
+     "per": 20,
+     "basis": "schaetzung",
+     "why": "Leitungen am Geländer oder Gestell alle 30 cm fixieren"
+    }
+   ]
+  },
+  "montage.ueberdachung_bausatz": {
+   "lines": [
+    {
+     "op": "montage",
+     "item": "montage.ub_terrasse",
+     "per": 1,
+     "only": {
+      "mb_art": [
+       "terrassendach"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Bausatz stellt der Auftraggeber bei"
+    },
+    {
+     "op": "montage",
+     "item": "montage.ub_carport",
+     "per": 1,
+     "only": {
+      "mb_art": [
+       "carport"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Bausatz stellt der Auftraggeber bei"
+    },
+    {
+     "op": "montage",
+     "item": "montage.ub_pergola",
+     "per": 1,
+     "only": {
+      "mb_art": [
+       "pergola"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Den Bausatz stellt der Auftraggeber bei"
+    },
+    {
+     "op": "befestigung",
+     "item": "montage.bolzenanker",
+     "per": 12,
+     "factor": {
+      "mb_art": {
+       "carport": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "3 bis 4 Pfostenträger zu je 4 Ankern in die vorhandenen Fundamente"
+    },
+    {
+     "op": "befestigung",
+     "item": "montage.ankerstange",
+     "per": 8,
+     "only": {
+      "mb_art": [
+       "terrassendach"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Wandpfette des Terrassendachs: ein Anker etwa alle 60 cm bei 4 bis 5 m Breite"
+    },
+    {
+     "op": "befestigung",
+     "item": "montage.siebhuelse",
+     "per": 8,
+     "only": {
+      "mb_art": [
+       "terrassendach"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Eine Siebhülse je Anker im Lochstein"
+    },
+    {
+     "op": "befestigung",
+     "item": "montage.injektion",
+     "per": 1,
+     "only": {
+      "mb_art": [
+       "terrassendach"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Siebhülse 20x85 fasst rund 27 ml: 8 Anker brauchen etwa 220 ml"
+    },
+    {
+     "op": "befestigung",
+     "item": "montage.ms_dicht",
+     "per": 2,
+     "only": {
+      "mb_art": [
+       "terrassendach"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Wandanschluss abdichten, etwa 5 m Fuge 10x10 mm"
+    }
+   ]
+  },
+  "vordach.montage": {
+   "lines": [
+    {
+     "op": "vordach",
+     "item": "montage.vd_glas",
+     "per": 1,
+     "only": {
+      "vd_material": [
+       "glas"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Vordach laut Auftrag"
+    },
+    {
+     "op": "vordach",
+     "item": "montage.vd_edelstahl",
+     "per": 1,
+     "only": {
+      "vd_material": [
+       "edelstahl_glas"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Vordach laut Auftrag"
+    },
+    {
+     "op": "vordach",
+     "item": "montage.vd_holz",
+     "per": 1,
+     "only": {
+      "vd_material": [
+       "holz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Vordach laut Auftrag"
+    },
+    {
+     "op": "vordach",
+     "item": "montage.vd_alu",
+     "per": 1,
+     "only": {
+      "vd_material": [
+       "alu"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Vordach laut Auftrag"
+    },
+    {
+     "op": "vordach",
+     "item": "montage.ankerstange10",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "2 bis 3 Wandhalter zu je 2 bis 3 Ankern"
+    },
+    {
+     "op": "vordach",
+     "item": "montage.siebhuelse16",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "Eine Siebhülse je Anker im Lochstein; im Vollstein und Beton entfällt sie"
+    },
+    {
+     "op": "vordach",
+     "item": "montage.injektion",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Eine Kartusche reicht für 6 Anker M10 mit Siebhülse 16x85 (rund 17 ml je Hülse)"
+    },
+    {
+     "op": "vordach",
+     "item": "montage.ms_dicht",
+     "per": 1,
+     "basis": "schaetzung",
+     "why": "Wandanschluss oben abdichten, etwa 1,5 m"
+    },
+    {
+     "op": "montage",
+     "item": "montage.wdvs_anker",
+     "per": 6,
+     "only": {
+      "vd_wdvs": [
+       "True"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Ein Abstandselement je Anker durch die Dämmung; Mehraufwand nach Befund"
+    }
+   ]
+  },
+  "barrierefrei.treppenlift": {
+   "lines": [
+    {
+     "op": "lift",
+     "item": "montage.lift_sitz_gerade",
+     "per": 1,
+     "only": {
+      "tl_art": [
+       "sitzlift"
+      ],
+      "tl_verlauf": [
+       "gerade"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Lift mit Schiene, beim Hersteller nach Aufmaß bestellt"
+    },
+    {
+     "op": "lift",
+     "item": "montage.lift_sitz_kurvig",
+     "per": 1,
+     "only": {
+      "tl_art": [
+       "sitzlift"
+      ],
+      "tl_verlauf": [
+       "kurvig"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Lift mit Schiene, beim Hersteller nach Aufmaß bestellt"
+    },
+    {
+     "op": "lift",
+     "item": "montage.lift_steh_gerade",
+     "per": 1,
+     "only": {
+      "tl_art": [
+       "stehlift"
+      ],
+      "tl_verlauf": [
+       "gerade"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Lift mit Schiene, beim Hersteller nach Aufmaß bestellt"
+    },
+    {
+     "op": "lift",
+     "item": "montage.lift_steh_kurvig",
+     "per": 1,
+     "only": {
+      "tl_art": [
+       "stehlift"
+      ],
+      "tl_verlauf": [
+       "kurvig"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Lift mit Schiene, beim Hersteller nach Aufmaß bestellt"
+    },
+    {
+     "op": "lift",
+     "item": "montage.lift_plattform_gerade",
+     "per": 1,
+     "only": {
+      "tl_art": [
+       "plattformlift"
+      ],
+      "tl_verlauf": [
+       "gerade"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Lift mit Schiene, beim Hersteller nach Aufmaß bestellt"
+    },
+    {
+     "op": "lift",
+     "item": "montage.lift_plattform_kurvig",
+     "per": 1,
+     "only": {
+      "tl_art": [
+       "plattformlift"
+      ],
+      "tl_verlauf": [
+       "kurvig"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Lift mit Schiene, beim Hersteller nach Aufmaß bestellt"
+    },
+    {
+     "op": "montage",
+     "item": "montage.duebel8",
+     "per": 16,
+     "factor": {
+      "tl_verlauf": {
+       "kurvig": 1.5
+      }
+     },
+     "basis": "schaetzung",
+     "why": "4 Stützen zu je 4 Schrauben auf den Stufen; kurvige Schiene braucht mehr Stützen"
+    }
+   ]
+  },
+  "barrierefrei.haltegriffe": {
+   "lines": [
+    {
+     "op": "griff",
+     "item": "montage.griff_gerade",
+     "per": 1,
+     "only": {
+      "hg_art": [
+       "gerade"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Griff je Montagestelle"
+    },
+    {
+     "op": "griff",
+     "item": "montage.griff_winkel",
+     "per": 1,
+     "only": {
+      "hg_art": [
+       "winkel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Griff je Montagestelle"
+    },
+    {
+     "op": "griff",
+     "item": "montage.griff_klapp",
+     "per": 1,
+     "only": {
+      "hg_art": [
+       "stuetzklapp"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Griff je Montagestelle"
+    },
+    {
+     "op": "montage",
+     "item": "montage.duebel8_a2",
+     "per": 6,
+     "only": {
+      "hg_art": [
+       "gerade",
+       "winkel"
+      ],
+      "hg_wand": [
+       "massiv"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "2 Rosetten zu je 3 Schrauben; im Nassbereich Edelstahlschrauben"
+    },
+    {
+     "op": "montage",
+     "item": "montage.kippduebel",
+     "per": 6,
+     "only": {
+      "hg_art": [
+       "gerade",
+       "winkel"
+      ],
+      "hg_wand": [
+       "vorwand"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "6 Hohlraumdübel je Griff; die Vorwand braucht eine Traverse oder Doppelbeplankung"
+    },
+    {
+     "op": "montage",
+     "item": "montage.ankerstange10",
+     "per": 4,
+     "only": {
+      "hg_art": [
+       "stuetzklapp"
+      ],
+      "hg_wand": [
+       "massiv"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Stützklappgriff: 4 Anker M10 je Wandplatte, die Hebellast trägt kein Kunststoffdübel"
+    },
+    {
+     "op": "montage",
+     "item": "montage.siebhuelse16",
+     "per": 4,
+     "only": {
+      "hg_art": [
+       "stuetzklapp"
+      ],
+      "hg_wand": [
+       "massiv"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Eine Siebhülse je Anker im Lochstein; im Vollstein und Beton entfällt sie"
+    },
+    {
+     "op": "montage",
+     "item": "montage.injektion",
+     "per": 1,
+     "qty_from": "once",
+     "only": {
+      "hg_art": [
+       "stuetzklapp"
+      ],
+      "hg_wand": [
+       "massiv"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Eine Kartusche reicht für alle Anker M10 (rund 17 ml je Siebhülse)"
+    },
+    {
+     "op": "montage",
+     "item": "montage.stuetzplatte",
+     "per": 1,
+     "only": {
+      "hg_art": [
+       "stuetzklapp"
+      ],
+      "hg_wand": [
+       "vorwand"
+      ]
+     },
+     "supply": "offen",
+     "basis": "schaetzung",
+     "why": "Stützklappgriff in der Vorwand nur auf Montageplatte oder Traverse; nach Befund, nicht im Preis"
+    },
+    {
+     "op": "montage",
+     "item": "montage.silikon",
+     "per": 1,
+     "qty_from": "once",
+     "basis": "schaetzung",
+     "why": "Bohrlöcher in der Fliese abdichten; eine Kartusche reicht für alle Griffe"
+    }
+   ]
+  },
+  "barrierefrei.rampe": {
+   "lines": [
+    {
+     "op": "rampe",
+     "item": "montage.rampe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Rampe; Länge nach Höhe und zulässiger Steigung wählen"
+    },
+    {
+     "op": "schwellenrampe",
+     "item": "montage.schwellenrampe",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Eine Schwellenrampe in Schwellenhöhe"
+    },
+    {
+     "op": "anpassen",
+     "item": "montage.duebel8_a2",
+     "per": 4,
+     "only": {
+      "rp_art": [
+       "mobil"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Auflage oder Anschlag der Rampe mit 4 Schrauben sichern; am Eingang Edelstahlschrauben"
+    },
+    {
+     "op": "anpassen",
+     "item": "montage.montagekleber",
+     "per": 1,
+     "only": {
+      "rp_art": [
+       "schwelle"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Schwellenrampe vollflächig verkleben: eine Kartusche"
+    }
+   ]
+  },
+  "montage.einbruchschutz": {
+   "lines": [
+    {
+     "op": "satz",
+     "item": "montage.eb_pilz",
+     "per": 1,
+     "only": {
+      "eb_massnahme": [
+       "pilzkopf"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Nachrüstsatz je Flügel; Beschlagsystem vorher bestimmen"
+    },
+    {
+     "op": "satz",
+     "item": "montage.eb_griff",
+     "per": 1,
+     "only": {
+      "eb_massnahme": [
+       "griff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein abschließbarer Griff je Flügel"
+    },
+    {
+     "op": "satz",
+     "item": "montage.eb_zusatz",
+     "per": 1,
+     "only": {
+      "eb_massnahme": [
+       "zusatzschloss"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Zusatzschloss je Flügel (Griffseite)"
+    },
+    {
+     "op": "satz",
+     "item": "montage.eb_riegel",
+     "per": 1,
+     "only": {
+      "eb_massnahme": [
+       "panzerriegel"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Ein Querriegel je Tür, Breite nach Türblatt"
+    },
+    {
+     "op": "montage",
+     "item": "montage.eb_mauerset",
+     "per": 1,
+     "only": {
+      "eb_massnahme": [
+       "panzerriegel"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Ein Maueranker-Set je Querriegel für die Befestigung im Mauerwerk"
+    }
+   ]
+  },
+  "montage.arbeitsplatte_tauschen": {
+   "lines": [
+    {
+     "op": "platte",
+     "item": "montage.platte_hpl",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "ap_material": [
+       "schichtstoff"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Laufmeter laut Aufmaß plus 10 % Verschnitt"
+    },
+    {
+     "op": "platte",
+     "item": "montage.platte_holz",
+     "per": 1,
+     "waste": 0.1,
+     "only": {
+      "ap_material": [
+       "massivholz"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Laufmeter laut Aufmaß plus 10 % Verschnitt"
+    },
+    {
+     "op": "montage",
+     "item": "montage.platte_hpl",
+     "per": 1,
+     "only": {
+      "ap_material": [
+       "schichtstoff"
+      ],
+      "ap_bauseits": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Platte stellt der Auftraggeber bei"
+    },
+    {
+     "op": "montage",
+     "item": "montage.platte_holz",
+     "per": 1,
+     "only": {
+      "ap_material": [
+       "massivholz"
+      ],
+      "ap_bauseits": [
+       "True"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Die Platte stellt der Auftraggeber bei"
+    },
+    {
+     "op": "montage",
+     "item": "montage.wandleiste",
+     "per": 1,
+     "waste": 0.1,
+     "basis": "rechnung",
+     "why": "Wandabschluss über die ganze Plattenlänge plus 10 % Verschnitt"
+    },
+    {
+     "op": "montage",
+     "item": "montage.silikon",
+     "per": 0.1,
+     "basis": "rechnung",
+     "why": "Fuge unter der Wandabschlussleiste; Kartusche 310 ml reicht rechnerisch für 12 m Fuge 5x5 mm"
+    },
+    {
+     "op": "montage",
+     "item": "montage.ap_oel",
+     "per": 0.07,
+     "only": {
+      "ap_material": [
+       "massivholz"
+      ]
+     },
+     "basis": "schaetzung",
+     "why": "Holzplatte ölen: 0,6 m² je lfm, 2 Aufträge, ca. 60 ml/m² je Auftrag"
+    },
+    {
+     "op": "ausschnitte",
+     "item": "montage.silikon",
+     "per": 0.6,
+     "basis": "schaetzung",
+     "why": "Schnittkanten versiegeln und Spüle eindichten, etwa 6 m"
+    }
+   ]
+  },
+  "montage.kuechenfronten_tauschen": {
+   "no_item": {
+    "montage": "Schrauben, Kleinmaterial pauschal"
+   },
+   "lines": [
+    {
+     "op": "front",
+     "item": "montage.front_melamin",
+     "per": 1,
+     "only": {
+      "kf_material": [
+       "melamin"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Front je Tür oder Schublade, nach Aufmaß gefertigt und gebohrt"
+    },
+    {
+     "op": "front",
+     "item": "montage.front_folie",
+     "per": 1,
+     "only": {
+      "kf_material": [
+       "folie"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Front je Tür oder Schublade, nach Aufmaß gefertigt und gebohrt"
+    },
+    {
+     "op": "front",
+     "item": "montage.front_lack",
+     "per": 1,
+     "only": {
+      "kf_material": [
+       "lack"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Front je Tür oder Schublade, nach Aufmaß gefertigt und gebohrt"
+    },
+    {
+     "op": "front",
+     "item": "montage.front_furnier",
+     "per": 1,
+     "only": {
+      "kf_material": [
+       "furnier"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Front je Tür oder Schublade, nach Aufmaß gefertigt und gebohrt"
+    },
+    {
+     "op": "front",
+     "item": "montage.front_massiv",
+     "per": 1,
+     "only": {
+      "kf_material": [
+       "massiv"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Front je Tür oder Schublade, nach Aufmaß gefertigt und gebohrt"
+    },
+    {
+     "op": "griffe",
+     "item": "montage.moebelgriff",
+     "per": 1,
+     "basis": "rechnung",
+     "why": "Ein Griff je Front"
+    }
+   ]
+  },
+  "montage.gardinen_sonnenschutz": {
+   "lines": [
+    {
+     "op": "stange",
+     "item": "montage.gardinenstange",
+     "per": 1,
+     "only": {
+      "gs_decke": [
+       "wand"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Stange oder Schiene je Fenster; Länge nach Fensterbreite plus 30 cm"
+    },
+    {
+     "op": "montage",
+     "item": "montage.gardinenstange",
+     "per": 1,
+     "only": {
+      "gs_decke": [
+       "wand"
+      ],
+      "gs_mitliefern": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Stange oder Schiene je Fenster; stellt der Auftraggeber bei"
+    },
+    {
+     "op": "stange",
+     "item": "montage.vorhangschiene",
+     "per": 1,
+     "only": {
+      "gs_decke": [
+       "decke"
+      ]
+     },
+     "basis": "rechnung",
+     "why": "Eine Stange oder Schiene je Fenster; Länge nach Fensterbreite plus 30 cm"
+    },
+    {
+     "op": "montage",
+     "item": "montage.vorhangschiene",
+     "per": 1,
+     "only": {
+      "gs_decke": [
+       "decke"
+      ],
+      "gs_mitliefern": [
+       "False"
+      ]
+     },
+     "supply": "kunde",
+     "basis": "rechnung",
+     "why": "Eine Stange oder Schiene je Fenster; stellt der Auftraggeber bei"
+    },
+    {
+     "op": "montage",
+     "item": "montage.duebel6",
+     "per": 6,
+     "basis": "schaetzung",
+     "why": "3 Träger zu je 2 Dübeln; die Deckenschiene braucht alle 40 cm einen Dübel"
+    }
+   ]
+  },
+  "montage.katzennetz": {
+   "lines": [
+    {
+     "op": "netz",
+     "item": "montage.katzennetz",
+     "per": 1,
+     "factor": {
+      "kn_groesse": {
+       "bis_10m": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Front 5 m und zwei Seiten zu 1,5 m sind 8 m Abwicklung: ein Netz 8 x 3 m; bis 10 m Breite zwei Netze"
+    },
+    {
+     "op": "befestigung",
+     "item": "montage.kn_set",
+     "per": 1,
+     "factor": {
+      "kn_groesse": {
+       "bis_10m": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "Ein Set mit 25 m Spannseil je 5 m Balkonbreite"
+    },
+    {
+     "op": "befestigung",
+     "item": "montage.kn_stange",
+     "per": 2,
+     "only": {
+      "kn_klemm": [
+       "True"
+      ]
+     },
+     "factor": {
+      "kn_groesse": {
+       "bis_10m": 2
+      }
+     },
+     "basis": "schaetzung",
+     "why": "2 Klemmstangen bis 5 m Balkonbreite, 4 bis 10 m"
+    }
+   ]
+  }
+ }
+}

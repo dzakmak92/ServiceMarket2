@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, ChevronDown, Loader2, MapPin, Info, Repeat2, CopyPlus, Ruler, MessageSquareText,
-         Trash2 } from 'lucide-react';
+         ShoppingCart, Trash2 } from 'lucide-react';
 import AufmassSheet from './AufmassSheet';
 import KalkCatalog from './kalk/KalkCatalog';
 import KalkPrice from './kalk/KalkPrice';
+import MaterialListSheet from './material/MaterialListSheet';
 import ArticlePicker from './kataloge/ArticlePicker';
 import AiQuotePanel from '../../components/pro/aiquote/AiQuotePanel';
 import { aiOpen, aiFlag, confirmAi } from '../../components/pro/aiquote/aiQuoteLogic';
@@ -2285,6 +2286,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      quote — the same rules the quote applies (estimate_merge.py), so this bar
      is the document's total. Each position's Nachlass applies to what the
      merge left of it; the trade top-ups carry none. */
+  const [matPositions, setMatPositions] = useState(null);
   /* Only offered when the positions span two trades or more; one trade
      already shares its setup and minimum. */
   const multiTrade = new Set(chosen.map(([, p]) => tradeOf(p.est))).size > 1;
@@ -2660,6 +2662,12 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
        a different one (see estimate_routes, price_changed). */
   })), { binding: bindingNow, oneVisit: oneVisitOn, workTime: workTimeOn,
          expected: Math.round(merged.total * 100) / 100 });
+  /* The positions as they are now: the sheet keeps what it was opened with. */
+  const canList = chosen.length > 0 && !stale && unconfirmed.length === 0;
+  const openMaterials = () => setMatPositions(positions);
+  const materialSheet = matPositions && (
+    <MaterialListSheet t={t} positions={matPositions} onClose={() => setMatPositions(null)} />
+  );
   const retryAll = () => {
     ticked.forEach(([k, p]) => { if (!p.form) retry(k); });
     bump();
@@ -2708,6 +2716,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
       } : null),
       setPct: (v) => setWorkTime({ ...workTime, pct: v }),
       toggleVat, retryAll, quoting, quoteLabel, onQuote: sendQuote,
+      openMaterials: canList ? openMaterials : null,
     };
     return (
       <div className="grid gap-4 items-start grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[228px_minmax(0,1fr)_284px]"
@@ -2769,6 +2778,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           <div className="[&>div]:!mb-0">{ownRateEl}</div>
           {asideBottom}
         </div>
+        {materialSheet}
       </div>
     );
   };
@@ -2777,6 +2787,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
 
   return (
     <>
+      {materialSheet}
       {aiPanel}
       {ownRateEl}
 
@@ -2953,6 +2964,13 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
               </span>
             )}
           </div>
+          )}
+          {canList && (
+            <button type="button" onClick={openMaterials} data-testid="estimate-materials"
+                    className="mb-1.5 w-full min-h-[40px] rounded-[10px] border border-sm-border bg-cream-soft
+                               flex items-center justify-center gap-2 text-[13px] font-semibold text-teal">
+              <ShoppingCart size={15} aria-hidden="true" />{t('mat_open')}
+            </button>
           )}
           <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">

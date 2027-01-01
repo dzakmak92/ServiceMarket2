@@ -145,8 +145,9 @@ async def generate(pro_id: str, job_id: str, lang: str = "de") -> bytes:
 
     approved_extras = round(sum(float(c["net_amount"] or 0) for c in change_orders
                                 if c["status"] in ("approved", "invoiced")), 2)
+    # Both prices are per unit (repositories/pm.py), so each counts times qty.
     materials_actual = round(sum(float(m["actual_cost"] if m["actual_cost"] is not None
-                                       else m["planned_cost"] or 0)
+                                       else m["planned_cost"] or 0) * float(m["qty"] or 0)
                                  for m in materials), 2)
 
     # The contract value, then the accepted quote, then nothing. Guessing a
