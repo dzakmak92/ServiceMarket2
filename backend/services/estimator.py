@@ -408,8 +408,8 @@ _FOLD = str.maketrans({"ä": "a", "ö": "o", "ü": "u", "ß": "s",
 # The trades the picker offers, and the order it offers them in.
 #
 # The catalogue holds 25 trades and 526 job types. A trade that is not in
-# this list is hidden rather than removed: their jobs stay in the file, keep their prices,
-# and `get_job` still resolves them, so an estimate or quote that already cites
+# this list is hidden rather than removed: its jobs stay in the file, keep their
+# prices, and `get_job` still resolves them, so an estimate or quote that already cites
 # one goes on working and reprints correctly. Only the picker is narrowed.
 #
 # Widening this list is the whole change needed to offer a trade again.
@@ -421,16 +421,12 @@ OFFERED_TRADES = (
     # Each has its own hourly rates in the catalogue, and since catalogue
     # Wave C every Dach and Heizung template asks its own price drivers and
     # names its market sources in `sources` (geb-17). Not every band is
-    # sourced in both countries — `confidence` says where it is not. The
-    # trades below these (one to three jobs each) stay hidden: a trade card
-    # that opens onto one template promises a calculator that is not there.
+    # sourced in both countries — `confidence` says where it is not.
     "boden", "fenster", "dach", "heizung",
     # Catalogue Wave D (inn-01, svc-17, mon-10): the size rule above gives way
     # to the forms. Every job these offer asks at least two price drivers and
     # names a dated source (`sources`); `confidence` says where a band rests
-    # on one page or one country. Polster stays hidden: one template is still
-    # a card onto a single calculator. Küche too: its two jobs were folded
-    # into `montage.kueche` (`superseded_by`).
+    # on one page or one country.
     "trockenbau", "maurer", "abriss", "tischler", "umzug",
     # Catalogue Wave E merge: three trades whose jobs now carry sourced bands.
     # Gerüst: the Fassadengerüst (meister-job DE, expert-zoom AT), which the
@@ -439,6 +435,9 @@ OFFERED_TRADES = (
     # (42watt) (P09b). Gutachter: the Bauschadengutachten (meister-job) and,
     # Germany only, the iSFP (42watt) (P12); the asbestos sampling has no band
     # and stays off the picker, but the asbestos notes now link to it.
+    # Not on the picker: kfz, fahrrad, metallbau, rauchfangkehrer, kueche and
+    # polster. Since the catalogue audit each has 7 to 17 jobs; which of them
+    # go live is the owner's decision (memory/ESTIMATION_CATALOGUE.md).
     # Steinmetz is not a trade of its own: its Grabmal jobs price under Maurer.
     "geruest", "solar", "gutachter",
 )

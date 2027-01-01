@@ -31,6 +31,14 @@ bill by tonne. Quoting by container size systematically underprices.
 
 ## Coverage
 
+**Six trades are ready but not on the picker.** Kfz (17 jobs), Metallbau (13),
+Rauchfangkehrer (12), Küche (8), Fahrrad (8) and Polster (7) are not in
+`estimator.OFFERED_TRADES`, so no business can open these 65 jobs. Which of them
+go live is the owner's decision (open on 1 January 2027). To open one: add it to
+`OFFERED_TRADES` and `TRADE_LABELS`, to `services/trades.py`,
+`services/quote_titles.py`, the sign-up categories, the four languages and
+`frontend/src/utils/trade.js`. A business can open 453 jobs in 19 trades.
+
 **Count on 1 January 2027:** 526 job types, 516 with a guided form, 2171 questions,
 153 with a site visit, 34 of them Maler (ten added by the Maler audit,
 `tools/catalogue/audit_maler.py`), 45 Elektrik (twelve added by the Elektrik
