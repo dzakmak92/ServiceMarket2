@@ -428,7 +428,7 @@ ELEKTRIK = [
 TROCKENBAU = [
     JobType(
         key="trockenbau.staenderwand", trade="trockenbau",
-        label_de="Ständerwand (doppelt beplankt)", unit="m2",
+        label_de="Ständerwand (Gipskarton)", unit="m2",
         setup_hours=(1.0, 1.8), typical_size=(8, 30),
         market_band_at=(45, 85), market_band_de=(45, 90),
         confidence="low",
@@ -438,7 +438,7 @@ TROCKENBAU = [
             # double (clean-invoice: doppelt +20-30 %).
             Q("beplankung", "Beplankung", "choice", affects="variant",
               options=[("doppelt", "Doppelt beplankt"), ("einfach", "Einfach beplankt")],
-              default="doppelt"),
+              default="doppelt", op_labels={"einfach": {"beplankung": "Einfach beplanken"}}),
             # Q3 +8-12, Q4 +15-25 EUR/m² brutto (clean-invoice) as extra
             # Spachtel hours at the Trockenbau rate.
             Q("qstufe", "Oberflächengüte", "choice", affects="variant",
@@ -474,7 +474,7 @@ ABRISS = [
         setup_hours=(1.5, 2.5), typical_size=(15, 60),
         market_band_at=(20, 45), market_band_de=(20, 48),
         confidence="low",
-        note_keys=["asbest_vor_1990", "staub", "abtransport"],
+        note_keys=["asbest_altbau", "staub", "abtransport"],
         guided_form=[
             # inn-11: a bonded screed has to be chiselled off the slab, a
             # floating one lifts off its insulation (review: +50-100 %).
@@ -482,6 +482,13 @@ ABRISS = [
               options=[("schwimmend", "Schwimmend, auf Dämmung"),
                        ("verbund", "Verbundestrich, auf Beton")],
               default="schwimmend"),
+            # Bau audit: Austria keeps this screed apart (Recyclinggips-VO).
+            Q("ae_material", "Estrichmaterial", "choice", affects="note",
+              options=[("zement", "Zementestrich"),
+                       ("calciumsulfat", "Calciumsulfatestrich (Anhydrit)")],
+              default="zement", note_if={"calciumsulfat": "recyclinggips"}),
+            Q("ae_daemmung", "Alte Dämmung darunter entfernen", "bool", affects="variant",
+              default=False, adds={True: ["daemmung_alt"]}),
         ],
         operations=[
             # 5-7 cm cement screed at ~2,000 kg/m3 = 100-140 kg/m2.
@@ -489,6 +496,9 @@ ABRISS = [
             # disposal is the debris above.
             Op("abbruch", "Estrich abbrechen", "m2", (0.28, 0.50),
                debris_kg_per_unit=(100, 145)),
+            # Bau audit: estimate.
+            Op("daemmung_alt", "Alte Dämmung aufnehmen und entsorgen", "m2", (0.04, 0.08),
+               debris_kg_per_unit=(1, 3), debris_type="baumischabfall", optional=True),
         ],
     ),
     JobType(
@@ -497,14 +507,14 @@ ABRISS = [
         setup_hours=(1.2, 2.2), typical_size=(6, 25),
         market_band_at=(30, 70), market_band_de=(30, 75),
         confidence="low",
-        note_keys=["statik_nicht_tragend", "asbest_vor_1990", "staub"],
+        note_keys=["statik_nicht_tragend", "asbest_altbau", "staub"],
         guided_form=[
             # inn-10: a plasterboard wall weighs 25-35 kg/m², not 140-175, and
             # comes down in a fraction of the time (BKI 40 vs 58 EUR/m²).
             Q("wandart", "Wandart", "choice", affects="variant",
               options=[("mauerwerk", "Mauerwerk, Ziegel oder Porenbeton"),
                        ("staenderwand", "Gipskarton-Ständerwand")],
-              default="mauerwerk"),
+              default="mauerwerk", note_if={"staenderwand": "recyclinggips"}),
         ],
         operations=[
             # 10-12 cm brick/block at ~1,400 kg/m3 = 140-170 kg/m2.
@@ -513,6 +523,10 @@ ABRISS = [
             Op("rueckbau_gk", "Ständerwand rückbauen", "m2", (0.15, 0.25),
                debris_kg_per_unit=(25, 35), debris_type="baumischabfall",
                optional=True),
+            # Bau audit: the strip the wall leaves on floor, walls and ceiling
+            # (estimate).
+            Op("streifen", "Streifen an Wand, Boden und Decke schließen", "lfm",
+               (0.25, 0.45), material_per_unit=(3, 7), qty_from="an_streifen"),
         ],
     ),
 ]

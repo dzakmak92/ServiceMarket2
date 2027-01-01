@@ -376,6 +376,35 @@ NOTE_CLAIMS.update({
     "einzelraum_strom": Claim(forbids=r"Steckdose|Stromanschluss"),
     "fbh_spuelen_rohr": Claim(forbids=r"[Rr]eparatur"),
     "pv_umbau_zustand": Claim(forbids=r"defekte"),
+    # Bau audit
+    "asbest_altbau": Claim(forbids=r"TRGS|[Ll]aboranalyse"),
+    "recyclinggips": N("how the waste is kept apart"),
+    "bodenplatte_umfang": Claim(forbids=r"Erdung|Gefälle|Randdämmung"),
+    "kellergraben_umfang": Claim(needs=r"[Vv]erfüllen", forbids=r"Verbau|abpumpen"),
+    "estg_35c_daemmwert": N("points at a tax rule"),
+    "gmodg_36_dach_innen": N("points at a legal duty"),
+    "trockenestrich_untergrund": Claim(forbids=r"Tür"),
+    "trockenestrich_fbh": Claim(forbids=r"[Ff]ußbodenheizung"),
+    "anstrich_extra": Claim(forbids=r"[Ss]treichen|Anstrich"),
+    "wc_element_extra": Claim(forbids=r"WC-Element"),
+    "brandschutz_nachweis": N("who sets the class"),
+    "trocknung_vorher": Claim(forbids=r"[Tt]rocknung"),
+    "decke_ueber_raster": Claim(forbids=r"Leuchten anschließen|Kabel"),
+    "regie_material_bau": N("how material is billed"),
+    "material_beigestellt_bau": N("who brings the material"),
+    "bauschutt_regie": N("how rubble is billed"),
+    "putz_trocknet": N("drying time"),
+    "aussenwand_daemmung": Claim(forbids=r"[Dd]ämm"),
+    "aussenwand_umfang": Claim(forbids=r"Fundament|[Pp]utz|[Dd]ämm"),
+    "gartenmauer_bewilligung": Claim(forbids=r"Bewilligung|Genehmigung"),
+    "riss_ursache": Claim(forbids=r"Statiker|Gutachte"),
+    "beton_saegen_wasser": N("what the site has to offer"),
+    "haus_leitungen": Claim(forbids=r"abmelden|Hausanschluss"),
+    "rueckbau_750t": Claim(forbids=r"[Ee]rkundung"),
+    "haus_richtwert": N("the price is a guide"),
+    "nachbar_beweis": Claim(forbids=r"Nachbar"),
+    "alte_mineralwolle": Claim(needs=r"[Dd]ämmung"),
+    "bad_wasser_ab": Claim(forbids=r"Abdichtung|neue Leitung"),
     # Dach audit
     "gmodg_36_flachdach": N("points at a legal duty"),
     "flachdach_nur_abdichtung": Claim(forbids=r"Rückbau|abtragen|ausbauen"),
@@ -509,7 +538,8 @@ def check(jobs, notes: dict) -> list[str]:
                     if hit:
                         fail.append(f"priced line(s) {hit} contradict it")
                 if c.debris is not None:
-                    carted = any(op.debris_kg_per_unit[1] > 0 and op.key not in no_disposal
+                    carted = any((op.debris_kg_per_unit[1] > 0 or op.kind == "disposal")
+                                 and op.key not in no_disposal
                                  for op in active)
                     if carted != c.debris:
                         fail.append("nothing is carted away" if c.debris

@@ -140,6 +140,12 @@ PAGES = {
     "sh_wanddurchbruch": ("https://www.schwaebisch-hall.de/ratgeber/sanieren-und-modernisieren/waende-decken-boeden/wanddurchbruch.html", "2026-02", "unknown", "DE"),
     "sanier_wanddurchbruch": ("https://www.sanier.de/ratgeber/wanddurchbruch-kosten", "2025-10-27", "net", "DE"),
     "ci_metallbau": ("https://www.clean-invoice.com/metallbau/kosten-und-kalkulation-metallbau", "2026-02-11", "unknown", "DE"),
+    # Bau audit, opened 1.1.2027.
+    "ab_db_maurer": ("https://www.daibau.at/baukostenrechner/maurerarbeit", "2027-01", "unknown", "AT"),
+    "ab_ci_wanddb": ("https://www.clean-invoice.com/lexikon/wanddurchbruch", "2027-01", "unknown", "DE"),
+    "ab_sanier_wd": ("https://www.sanier.de/ratgeber/wanddurchbruch-kosten", "2027-01", "net", "DE"),
+    "ab_ci_maurer": ("https://www.clean-invoice.com/maurer/kosten-und-kalkulation-maurer", "2026-12-30", "unknown", "DE"),
+    "ab_sanier_kern": ("https://www.sanier.de/ratgeber/wie-viel-kostet-eine-kernbohrung", "2027-01", "unknown", "DE"),
     # Dach audit, opened 1.1.2027; ad_db_dach was read by the market study.
     "ad_ci_geruest": ("https://www.clean-invoice.com/lexikon/geruestkosten", "2026-12-25", "unknown", "DE"),
     "ad_ci_rinne": ("https://www.clean-invoice.com/klempner-spengler/kosten-und-kalkulation-klempner-spengler", "2026-02-11", "unknown", "DE"),
@@ -639,7 +645,7 @@ JOB_SOURCES = {
     "schluessel.tueroeffnung": [
         c("ak_wien_hw", "Aufsperrdienst Werktag zugefallen 60-200, Ø 133,22; verschlossen Ø 209,35", "psch")],
     "steinmetz.fensterbank": [
-        c("mj_fensterbank", "Naturstein 17-50 Material, Montage 21-45, Demontage und Entsorgung 20-25", "lfm")],
+        c("mj_fensterbank", "Naturstein 17-50 Material, Montage 21-45, Demontage und Entsorgung 20-25 (brutto)", "lfm")],
     # Tischler, Küche
     "tischler.innentuer": [
         c("ci_tuer", "CPL komplett 250-450, furniert 400-700, gesamt 350-760; Tischler 50-70/h", "Stk")],
@@ -1508,6 +1514,26 @@ BAND_VAT_DECLARED.update({"sanitaer.regie": {"AT": "net"},
 
 # Heizung audit: the new jobs carry their own pages (audit_heizung.py); the
 # pages below back what changed on the existing ones (opened 1 January 2027).
+# Bau audit: the same (audit_bau.py), and the pages behind what changed.
+import audit_bau as _audit_bau  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_bau.JOBS})
+for _k, _rows in {
+    "maurer.durchbruch": [
+        c("ab_sanier_wd", "Entsorgung ab 100, Werkzeug ab 100 je m²; Betonwand ab +80 je m²", "m²"),
+        c("ab_ci_wanddb", "nichttragend 2 m 800-1.800; tragend 2,5 m 3.100-5.000; HEB 200 mit etwa 3 m fertig 850-1.400", "psch")],
+    "maurer.wand_mauern": [
+        c("ab_db_maurer", "Mauern mit Ziegeln 150-220", "m²"),
+        c("ab_ci_maurer", "Porenbeton 55-90, Kalksandstein 60-100, Poroton 70-120; Sturz +30-60 je lfm", "m²")],
+    "beton.kernbohrung": [
+        c("ab_sanier_kern", "je cm Tiefe: Ø 100 1,50-2,20, Ø 150 2,30-2,60, Ø 200 2,30-3,40; Einrichten 50-100, Anfahrt ab 25", "cm")],
+}.items():
+    JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows
+BAND_VAT_DECLARED.update({
+    # gross pages, converted; no band where None.
+    "trockenbau.trockenestrich": {"DE": "net"}, "trockenbau.reparatur": {"AT": "net", "DE": "net"},
+    "maurer.oeffnung_zumauern": {"AT": "net", "DE": "net"},
+    "maurer.riss_sanieren": {"AT": "net", "DE": "net"}})
+
 # Dach audit: the same (audit_dach.py), and the pages behind what changed on
 # the existing roof jobs. daibau.at was read by the audit's market study.
 import audit_dach as _audit_dach  # noqa: E402

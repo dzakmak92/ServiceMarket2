@@ -205,7 +205,9 @@ def test_a_note_without_countries_is_printed_in_both():
                        "legionellen_gewerbe", "legionellen_stelle",
                        # Heizung audit: AwSV, KÜO and the Länder tariffs.
                        "oeltank_fachbetrieb_de", "abnahme_zustaendig_de", "fss_hoheitlich",
-                       "kehrtarif_land", "kehrtarif_anderes_land", "tarif_land_at"}
+                       "kehrtarif_land", "kehrtarif_anderes_land", "tarif_land_at",
+                       # Bau audit: § 35c EStG, and ÖNORM B 3151.
+                       "estg_35c_daemmwert", "rueckbau_750t"}
     assert all(set(table[k]["countries"]) <= {"AT", "DE"} for k in limited)
 
 

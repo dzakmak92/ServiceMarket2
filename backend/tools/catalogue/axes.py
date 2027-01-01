@@ -474,6 +474,10 @@ FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_HEIZUNG)
 import audit_dach as _audit_dach  # noqa: E402
 JOB_AXES.update(_audit_dach.AXES)
 FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_dach.AXES) - _audit_dach.WITH_HIDDEN_UPLIFT
+# Bau audit: the same for Trockenbau, Maurer and Abriss.
+import audit_bau as _audit_bau  # noqa: E402
+JOB_AXES.update(_audit_bau.AXES)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_bau.AXES)
 # Wave E P09a (heizung_gold.py): service visits and a cellar tank have no
 # flat to be occupied; fitted with no hidden uplift like the Wave D jobs.
 JOB_AXES.update({

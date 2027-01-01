@@ -143,7 +143,9 @@ NOTES = {
   # nicht enthalten" contradicted its own last line.
   "wasserschaden_trocknung": {"severity":"medium","de":"Nach einem Wasserschaden muss das Bauteil vor der Sanierung ausgetrocknet sein. Eine technische Trocknung ist nicht enthalten."},
   "oeffnung_wand": {"severity":"medium","de":"Öffnen und Verschließen von Wand bzw. Boden ist enthalten; Oberflächenwiederherstellung nicht."},
-  "abtransport": {"severity":"low","de":"Abtransport und Deponiegebühren sind kalkuliert; Mulde bauseits stellplatzpflichtig."},
+  "abtransport": {"severity":"low","de":"Abtransport und Deponiegebühren sind kalkuliert. Den Stellplatz für die Mulde und eine eventuell nötige Genehmigung stellt der Auftraggeber.",
+    "de_country":{"AT":"Abtransport und Deponiegebühren sind kalkuliert. Den Stellplatz für die Mulde und eine allfällige Genehmigung stellt der Auftraggeber.",
+                  "DE":"Abtransport und Deponiegebühren sind kalkuliert. Den Stellplatz für die Mulde und eine gegebenenfalls nötige Genehmigung stellt der Auftraggeber."}},
 
   # ── added with the wide build ────────────────────────────────────────
   "statik_pflicht": {"severity":"critical","de":"Eingriffe in tragende Bauteile erfordern eine statische Berechnung und Freigabe. Diese ist nicht im Angebot enthalten und muss vor Arbeitsbeginn vorliegen."},
@@ -1086,6 +1088,51 @@ NOTES.update(_AUDIT_DACH_NOTES)
 # Made to measure, or a statics question: a visit first.
 SITE_VISIT |= _audit_dach.SITE_VISIT | {"ueberdachung.terrassendach", "metallbau.gelaender"}
 # ── end Dach audit ──
+
+# ── Bau audit (audit_bau.py): Trockenbau, Maurer, Abriss ──
+# § 5a GefStoffV (lxgesetze.de), Recyclinggips-Verordnung BGBl. II 415/2024
+# (wko.at), § 8 GewAbfV (lxgesetze.de), ÖNORM B 3151 above 750 t (usp.gv.at), ESanMV Anlage 1 and 3
+# (gesetze-im-internet.de): all opened 1.1.2027.
+import audit_bau as _audit_bau  # noqa: E402
+_AUDIT_BAU_NOTES = {
+  "asbest_altbau": {"severity":"critical","de":"In älteren Gebäuden können Kleber, Beläge, Putze, Spachtelmassen und Platten Asbest enthalten. Bei Verdacht wird vor dem Abbruch eine Probe untersucht. Untersuchung und Asbestarbeiten sind nicht im Angebot enthalten.",
+    "de_country":{"DE":"In Gebäuden, deren Bau vor dem 31.10.1993 begonnen hat, können Kleber, Beläge, Putze, Spachtelmassen und Platten Asbest enthalten. Der Auftraggeber teilt dem Betrieb vor Beginn das Baujahr schriftlich mit, bei Baujahr 1993 bis 1996 das Datum des Baubeginns (§ 5a GefStoffV, auch für private Haushalte). Bei Verdacht wird vor dem Abbruch eine Probe untersucht. Untersuchung und Asbestarbeiten sind nicht im Angebot enthalten."}},
+  "recyclinggips": {"severity":"medium","de":"Gipsplatten und Calciumsulfatestrich werden getrennt vom übrigen Bauschutt gesammelt.",
+    "de_country":{"AT":"Gipsplatten, Gipsfaserplatten und Calciumsulfatestrich sind nach der Recyclinggips-Verordnung ab der kleinsten Menge getrennt zu sammeln und trocken zu lagern. Dafür ist ein trockener, abgedeckter Platz nötig.",
+                  "DE":"Baustoffe auf Gipsbasis werden getrennt vom übrigen Bauschutt gesammelt, soweit das technisch möglich und zumutbar ist (§ 8 GewAbfV)."}},
+  "bodenplatte_umfang": {"severity":"medium","de":"Leitungen unter der Platte, Erdung, Randdämmung und ein Gefälle außen sind nicht im Angebot enthalten. Ob eine Frostschürze nötig ist, hängt von Boden und Nutzung ab."},
+  "kellergraben_umfang": {"severity":"high","de":"Der Graben wird mit dem ausgehobenen Boden wieder verfüllt. Überschüssiger Boden, ein Verbau der Grube und das Abpumpen von Wasser sind nicht im Angebot enthalten."},
+  "estg_35c_daemmwert": {"countries":["DE"],"severity":"medium","de":"Für die Steuerermäßigung nach § 35c EStG darf der U-Wert höchstens 0,14 W/(m²K) bei der obersten Geschossdecke und 0,25 W/(m²K) bei der Kellerdecke betragen. Die Dämmdicke ist danach festzulegen."},
+  "gmodg_36_dach_innen": {"severity":"medium","de":"Die Dämmdicke richtet sich nach der Sparrenhöhe. Ob Mindestanforderungen an den Wärmeschutz gelten, bitte vor Auftrag prüfen."},
+  "trockenestrich_untergrund": {"severity":"medium","de":"Der Untergrund muss trocken und tragfähig sein. Der Boden wird höher; das Kürzen von Türen ist nicht enthalten."},
+  "trockenestrich_fbh": {"severity":"medium","de":"Die Fußbodenheizung und dafür geeignete Platten sind nicht enthalten und werden gesondert angeboten."},
+  "anstrich_extra": {"severity":"low","de":"Das Streichen danach ist nicht enthalten."},
+  "wc_element_extra": {"severity":"medium","de":"Das WC-Element und der Anschluss durch den Installateur sind nicht enthalten."},
+  "brandschutz_nachweis": {"severity":"high","de":"Ausgeführt wird ein geprüftes System nach Angabe des Herstellers. Die nötige Brandschutzklasse gibt der Auftraggeber oder der Planer vor."},
+  "trocknung_vorher": {"severity":"high","de":"Das Leck muss behoben und die Konstruktion trocken sein, bevor neue Platten montiert werden. Die Trocknung ist nicht enthalten."},
+  "decke_ueber_raster": {"severity":"medium","de":"Leuchten, Lüftung und Kabel über der Decke sind nicht enthalten. Sie müssen vor dem Schließen der Decke fertig sein."},
+  "regie_material_bau": {"severity":"medium","de":"Material wird nach tatsächlichem Verbrauch zusätzlich abgerechnet."},
+  "material_beigestellt_bau": {"severity":"medium","de":"Das Material stellt der Auftraggeber bei. Es muss bei Arbeitsbeginn vollständig vor Ort sein."},
+  "bauschutt_regie": {"severity":"medium","de":"Bauschutt und Container werden nach tatsächlichem Anfall zusätzlich abgerechnet."},
+  "putz_trocknet": {"severity":"low","de":"Frischer Putz muss vor dem Streichen einige Wochen trocknen. Die Stelle kann danach sichtbar bleiben."},
+  "aussenwand_daemmung": {"severity":"medium","de":"Die Dämmung und der Außenputz der geschlossenen Öffnung sind nicht enthalten und werden gesondert angeboten."},
+  "aussenwand_umfang": {"severity":"medium","de":"Fundament, Putz, Dämmung, Fenster und Türen sind nicht enthalten."},
+  "gartenmauer_bewilligung": {"severity":"medium","de":"Ab welcher Höhe eine Mauer eine Genehmigung braucht, regelt das Baurecht; die Abklärung ist nicht im Angebot enthalten.",
+    "de_country":{"AT":"Ab welcher Höhe eine Mauer eine Bewilligung braucht, regelt die Bauordnung des Bundeslandes; die Abklärung ist nicht im Angebot enthalten.",
+                  "DE":"Ab welcher Höhe eine Mauer eine Genehmigung braucht, regelt die Landesbauordnung; die Abklärung ist nicht im Angebot enthalten."}},
+  "riss_ursache": {"severity":"high","de":"Bewegt sich der Riss noch, kommt er wieder. Die Ursache ist vorher zu klären; ein Statiker oder Gutachter ist nicht im Angebot enthalten."},
+  "beton_saegen_wasser": {"severity":"medium","de":"Beim Sägen fallen Kühlwasser und Betonschlamm an. Wasser- und Stromanschluss stellt der Auftraggeber. Leitungen im Schnittbereich sind vorher anzugeben."},
+  "haus_leitungen": {"severity":"high","de":"Strom, Gas, Wasser, Fernwärme und Telefon müssen vor Beginn von den Versorgern abgetrennt sein. Die Abmeldung und deren Kosten sind nicht im Angebot enthalten."},
+  "rueckbau_750t": {"countries":["AT"],"severity":"high","de":"Fallen mehr als 750 Tonnen Abbruchabfälle an, erkundet eine rückbaukundige Person vorher die Schad- und Störstoffe (ÖNORM B 3151). Diese Erkundung ist nicht im Angebot enthalten."},
+  "haus_richtwert": {"severity":"high","de":"Der Preis ist ein Richtwert. Verbindlich wird er nach einer Begehung, wenn Bauart, Keller und Schadstoffe bekannt sind."},
+  "nachbar_beweis": {"severity":"high","de":"Der Zustand des Nachbargebäudes wird vor Beginn dokumentiert. Das Abdichten und Verputzen der freigelegten Nachbarwand ist nicht enthalten."},
+  "alte_mineralwolle": {"severity":"high","de":"Alte Mineralwolle kann krebsverdächtige Fasern abgeben. Sie wird staubarm ausgebaut und in Säcken verpackt."},
+  "bad_wasser_ab": {"severity":"medium","de":"Nach dem Rückbau ist das Bad nicht benutzbar. Neue Leitungen, Abdichtung und Fliesen sind nicht enthalten."},
+}
+assert not set(_AUDIT_BAU_NOTES) & set(NOTES), "Bau audit note duplicates a note"
+NOTES.update(_AUDIT_BAU_NOTES)
+SITE_VISIT |= _audit_bau.SITE_VISIT
+# ── end Bau audit ──
 
 # ── Wave E P14-data-service (wide3.py Umzug/Reinigung, service_gold.py) ──
 # Worded without the scope words of note_claims.py: none of these says what

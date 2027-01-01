@@ -290,6 +290,25 @@ for _k, _rows in {
     CROSS_SELL[_k] = _rows
 assert "estrich_folgt" not in NOTE_TARGETS
 NOTE_TARGETS["estrich_folgt"] = "estrich.verlegen"
+BUYER_NOTES.update({  # Bau audit
+    "asbest_altbau": ("risiko", "In älteren Häusern kann Asbest verbaut sein. Nennen Sie uns bitte "
+                                "das Baujahr. Eine Probe und eine Sanierung sind nicht im Preis."),
+    "anstrich_extra": ("exkl", "Das Streichen danach ist nicht im Preis."),
+    "wc_element_extra": ("exkl", "Das WC-Element und der Installateur sind nicht im Preis."),
+    "trocknung_vorher": ("vorbereitung", "Das Leck muss behoben und die Wand trocken sein. Die "
+                                         "Trocknung ist nicht im Preis."),
+    "haus_leitungen": ("vorbereitung", "Strom, Gas und Wasser müssen vor Beginn abgemeldet sein."),
+    "haus_richtwert": ("risiko", "Der Preis ist ein Richtwert. Verbindlich wird er nach einer "
+                                 "Besichtigung."),
+    "bad_wasser_ab": ("vorbereitung", "Danach ist das Bad nicht benutzbar. Ohne zweites WC "
+                                      "brauchen Sie eine Ersatzlösung."),
+    "aussenwand_umfang": ("exkl", "Fundament, Putz, Dämmung, Fenster und Türen sind nicht im "
+                                  "Preis."),
+    "riss_ursache": ("risiko", "Bewegt sich der Riss noch, kommt er wieder. Ein Gutachter ist "
+                               "nicht im Preis."),
+    "kellergraben_umfang": ("exkl", "Überschüssige Erde und eine Sicherung der Grube sind nicht "
+                                    "im Preis."),
+})
 for _k, _row in {
     "belag_enthalten": ("inkl", "Der Bodenbelag ist im Preis, samt Verlegen und Verlegematerial."),
     "moebel_boden": ("vorbereitung", "Bitte räumen Sie den Raum vorher leer; Möbelrücken ist "
@@ -650,6 +669,48 @@ BUYER_NOTES.update({
                                                "wegräumen."),
 })
 # ── end Dach audit ──
+
+# ── Bau audit (audit_bau.py): Trockenbau, Maurer, Abriss ──
+# § 35a Abs. 4 EStG (gesetze-im-internet.de, opened 1.1.2027): only work "in
+# einem ... Haushalt des Steuerpflichtigen". A grave is not one. The BMF's
+# Anlage 1 names "Abriss eines baufälligen Gebäudes mit anschließendem
+# Neubau" as not favoured, and a whole house is pulled down for that.
+TAX_35A_CLASS.update({"steinmetz.grabmal_neu": "none", "steinmetz.nachbeschriftung": "none",
+                      "steinmetz.grabmal_abbau": "none", "abriss.haus": "none"})
+for _k, _rows in {
+    "trockenbau.staenderwand": [
+        _x("trockenbau.brandschutzwand", "Muss die Wand Feuer aufhalten, als Brandschutzwand "
+                                         "ausführen.")],
+    "trockenbau.trockenestrich": [
+        _x("abriss.estrich", "Liegt noch alter Estrich, diesen vorher abbrechen.")],
+    "trockenbau.decke_abhaengen": [
+        _x("trockenbau.rasterdecke", "Im Büro oder Lokal als Rasterdecke, dann bleiben die "
+                                     "Leitungen zugänglich.")],
+    "maurer.durchbruch": [
+        _x("maurer.oeffnung_zumauern", "Die alte Tür gleich zumauern."),
+        _x("maurer.putz_ausbessern", "Schäden am Putz rundherum ausbessern.")],
+    "maurer.gartenmauer": [
+        _x("abriss.gartenmauer", "Die alte Mauer vorher abbrechen.")],
+    "maurer.riss_sanieren": [
+        _x("maurer.putz_ausbessern", "Losen Putz neben dem Riss gleich erneuern.")],
+    "abriss.decke": [
+        _x("trockenbau.decke_abhaengen", "Danach eine neue Decke aus Gipskarton einbauen.")],
+    "abriss.putz": [
+        _x("putz.innenputz", "Danach die Wände neu verputzen.")],
+    "abriss.bad": [
+        _x("abriss.estrich", "Den Estrich in den Nachbarräumen gleich mit entfernen.")],
+    "abriss.gebaeude": [
+        _x("abriss.betonplatte", "Die Zufahrt oder Terrasse daneben gleich mit abbrechen.")],
+    "abriss.gartenmauer": [
+        _x("maurer.gartenmauer", "Danach eine neue Gartenmauer mauern.")],
+    "abriss.faserzement": [
+        _x("asbest.probe_analyse", "Ist nicht klar, ob Asbest enthalten ist, zuerst eine Probe "
+                                   "untersuchen.")],
+}.items():
+    assert _k not in CROSS_SELL, _k
+    CROSS_SELL[_k] = _rows
+NOTE_TARGETS.update({"asbest_altbau": "asbest.probe_analyse", "aussenwand_daemmung": "putz.fassade_verputzen"})
+# ── end Bau audit ──
 
 
 def apply(jobs) -> None:

@@ -126,7 +126,16 @@ SRC_KESSELTAUSCH = {
 # A new roof is funded for its insulation: new tiles alone are not.
 ROOF_ONLY_INSULATED = {
     "dach.ziegel_umdecken": {"dz_daemmung": ["zwischensparren", "aufsparren"]},
-    "dach.flachdach": {"fd_umfang": ["komplett", "auf_bestand"]}}
+    "dach.flachdach": {"fd_umfang": ["komplett", "auf_bestand"]},
+    # Bau audit: lining a slope that is already insulated is not insulation.
+    "daemmung.zwischensparren": {"zs_verfahren": ["matten", "einblasen"]}}
+
+# Bau audit. ESanMV (gesetze-im-internet.de/esanmv/anlage_3.html, opened
+# 1.1.2027) names "Oberste Geschossdecken" (0,14) and "Kellerdecken" (0,25
+# W/(m²K)) among the Geschossdecken of § 35c; the core of a cavity wall is a
+# wall (Anlage 1). BEG EM pays for the insulation of the building envelope.
+DAEMMUNG = ("daemmung.zwischensparren", "daemmung.oberste_geschossdecke",
+            "daemmung.kellerdecke", "daemmung.kerndaemmung")
 
 SUBSIDIES = {
     "kfw_458": {
@@ -156,7 +165,7 @@ SUBSIDIES = {
         "country": "DE", "kind": "grant", "model": "beg_em_huelle",
         "label_de": "BAFA-Förderung Gebäudehülle (BEG EM)",
         "jobs": ["fenster.tausch", "haustuer.tausch", "dachfenster.einbau", "maler.wdvs",
-                 "dach.ziegel_umdecken", "dach.flachdach", "daemmung.zwischensparren"],
+                 "dach.ziegel_umdecken", "dach.flachdach", *DAEMMUNG],
         "only_if": ROOF_ONLY_INSULATED,
         "base_pct": 15, "isfp_pct": 5,
         "caps": [30000, 15000, 8000], "caps_isfp": [60000, 30000, 15000],
@@ -173,7 +182,7 @@ SUBSIDIES = {
         "jobs": ["fenster.tausch", "haustuer.tausch", "dachfenster.einbau", "maler.wdvs",
                  "heizung.waermepumpe", "heizung.hydraulischer_abgleich",
                  "heizung.pelletheizung", "heizung.solarthermie", "heizung.fernwaerme",
-                 "dach.ziegel_umdecken", "dach.flachdach", "daemmung.zwischensparren"],
+                 "dach.ziegel_umdecken", "dach.flachdach", *DAEMMUNG],
         "only_if": ROOF_ONLY_INSULATED,
         "pct_years": [5, 5, 5], "year_caps": [10000, 10000, 10000], "cap_total": 40000,
         "until": [{"before": "2027-01-01", "pct_years": [7, 7, 6],

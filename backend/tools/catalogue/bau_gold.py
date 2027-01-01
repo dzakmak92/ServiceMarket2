@@ -119,6 +119,15 @@ SANIER_KERNBOHRUNG = S("https://www.sanier.de/ratgeber/wie-viel-kostet-eine-kern
 CI_BODENPLATTE = S("https://www.clean-invoice.com/wissen/allgemein/bodenplatte-giessen-kosten",
                    "unbedämmt 70–100, gedämmt 100–170, Thermobodenplatte 130–200 €/m²; "
                    "Bodengutachten 500–1.500 €", "m²", "2026-02", "unknown", "DE")
+# Opened 1.1.2027. None of the daibau pages states its VAT.
+DAIBAU_BODENPLATTE = S("https://www.daibau.at/baukostenrechner/fundamente_und_bodenplatten",
+                       "Stahlbetonplatte 20 cm 125–195 €/m² (Schalung, Bewehrung, Beton); Aushub "
+                       "bis 20 cm 15–35, Schotter 50 cm 35–75, Abdichtung 35–85 €/m²; "
+                       "Streifenfundament 180–280 €/lfm", "m²", "2026-07-24", "unknown", "AT")
+DAIBAU_ABBRUCH = S("https://www.daibau.at/baukostenrechner/abriss_grosserer",
+                   "Entkernung 40–90, Haus maschinell mit Entsorgung 170–230, Betonfundament "
+                   "60–100, Stahlbeton 80–120, Gartenmauer 25–50 €/m²", "m²", "2027-01", "unknown",
+                   "AT")
 MJ_ABBRUCH = S("https://meister-job.de/was-kostet-abbrucharbeiten/",
                "Entkernung 25–50 €/m²; Schadstoffzuschlag 30–50 €/m²; Garage Standard "
                "1.500–4.000 € pauschal; Fundament entfernen 70–120 €/m²; Haus 50–120 €/m³; "
@@ -151,7 +160,9 @@ DAIBAU_TB_PLATTEN = S("https://www.daibau.at/baukostenrechner/trockenbau",
 def _einrichtung_einblas():
     # meister-job: Baustelleneinrichtung, Anfahrt und Maschine 300-400 €
     # pauschal; the example states it gross (350 brutto) → 252.10-336.13 net.
-    return Op("einblas_einrichtung", "Einblasmaschine, Anfahrt und Einrichtung", "psch",
+    # Bau audit: the travel is on the job's own setup line, so this line no
+    # longer names it a second time.
+    return Op("einblas_einrichtung", "Einblasmaschine bereitstellen", "psch",
               (0.0, 0.0), kind="material", material_per_unit=(252.10, 336.13),
               optional=True, qty_from="once")
 
@@ -167,8 +178,9 @@ OGD = J(
     label_de="Oberste Geschossdecke dämmen", unit="m2",
     messy=False, setup_hours=(1.0, 2.0), typical_size=(40, 100),
     market_band_at=None, market_band_de=(20, 35), confidence="medium",
+    offer_without_band=["AT"],   # daibau's 40-60 is 30 cm, another build-up
     sources=[W42_OGD, CO2_OGD, DAIBAU_OGD, MJ_EINBLAS],
-    note_keys=["gmodg_35_geschossdecke", "foerderung"],
+    note_keys=["gmodg_35_geschossdecke", "foerderung", "estg_35c_daemmwert"],
     band_by_answer={"og_ausfuehrung": {
         "begehbar": {"AT": (45, 75), "DE": (40, 80)},
         "einblasen": {"AT": None, "DE": (25, 50)}}},
@@ -179,8 +191,9 @@ OGD = J(
                    ("begehbar", "Dämmplatten mit begehbarem Belag"),
                    ("einblasen", "Einblasdämmung (Zellulose)")],
           default="nicht_begehbar",
-          drops={"einblasen": ["daemmung"]},
-          adds={"begehbar": ["belag"], "einblasen": ["einblasen", "einblas_einrichtung"]}),
+          # Mats do not carry a floor: boards that take the load, same price.
+          drops={"einblasen": ["daemmung"], "begehbar": ["daemmung"]},
+          adds={"begehbar": ["daemmung_druckfest", "belag"], "einblasen": ["einblasen", "einblas_einrichtung"]}),
         Q("og_bodentreppe", "Bodentreppe gedämmt erneuern", "bool", affects="variant",
           default=False, adds={True: ["bodentreppe"]}),
     ],
@@ -189,6 +202,8 @@ OGD = J(
         # material alone: Mineralwolle for U ≤ 0.24, nicht begehbar.
         Op("daemmung", "Dämmmatten mit Dampfbremse verlegen", "m2", (0.12, 0.20),
            material_per_unit=(14, 20)),
+        Op("daemmung_druckfest", "Druckfeste Dämmplatten mit Dampfbremse verlegen", "m2",
+           (0.12, 0.20), material_per_unit=(14, 20), optional=True),
         # 40-80 (mid 60) against 27.55: Verlegeplatten and laying.
         Op("belag", "Begehbaren Belag (Verlegeplatten) verlegen", "m2", (0.25, 0.35),
            material_per_unit=(12, 18), optional=True),
@@ -211,8 +226,8 @@ KELLERDECKE = J(
     segment="Trockenbauer", label_de="Kellerdecke dämmen", unit="m2",
     messy=False, setup_hours=(1.0, 1.5), typical_size=(30, 90),
     market_band_at=None, market_band_de=(40, 100), confidence="medium",
-    sources=[ADAC_KD],
-    note_keys=["foerderung"],
+    offer_without_band=["AT"], sources=[ADAC_KD],
+    note_keys=["foerderung", "estg_35c_daemmwert"],
     guided_form=[
         Q("kd_flaeche", "Deckenfläche", "number", unit="m2", affects="qty", default=60),
         # ADAC material per m², against EPS 10-20, end to end.
@@ -242,12 +257,14 @@ KELLERDECKE = J(
 # ── Kerndämmung (critic, meister-job Einblasdämmung) ────────────────────
 # meister-job: zweischaliges Mauerwerk 28-30 €/m² brutto; the band is
 # stored net (23.53-25.21). At 140 m² (the page's example): 0.14 h x
-# 59.25 = 8.30 + Granulat 13.60 + Einrichtung 294.12 / 140 = 2.10 +
-# Einrichten 0.75 h x 50 / 140 = 0.27 → 24.27.
+# 59.25 = 8.30 + Granulat 13.60 + Einrichtung 294.12 / 140 = 2.10 → 24.00.
+# Bau audit: that flat rate is the page's whole travel and set-up, so the job
+# has no set-up hours beside it.
 KERNDAEMMUNG = J(
     key="daemmung.kerndaemmung", trade="trockenbau", group="Trockenbau & Verputzen",
     segment="Trockenbauer", label_de="Kerndämmung einblasen (zweischaliges Mauerwerk)",
-    unit="m2", messy=False, setup_hours=(0.5, 1.0), typical_size=(80, 200),
+    unit="m2", messy=False, setup_hours=(0.0, 0.0), typical_size=(80, 200),
+    offer_without_band=["AT"], 
     market_band_at=None, market_band_de=G((28, 30)), band_vat={"DE": "net"},
     confidence="medium", sources=[MJ_EINBLAS],
     note_keys=["kerndaemmung_voraussetzung", "foerderung"],
@@ -283,25 +300,36 @@ ZWISCHENSPARREN = J(
     setup_hours=(1.0, 1.8), typical_size=(20, 60),
     market_band_at=(95, 145), market_band_de=(60, 120), confidence="medium",
     sources=[W42_ZWISCHEN, DAIBAU_DACH, SH_DACHAUSBAU, MJ_EINBLAS],
-    note_keys=["gmodg_36_daemmpflicht", "foerderung"],
-    band_by_answer={"zs_verfahren": {"einblasen": {"AT": None, "DE": (29.41, 46.22)}}},
+    note_keys=["gmodg_36_dach_innen", "foerderung"],
+    # clean-invoice Kalkulation: Dachschräge verkleiden 55-95 (no VAT stated).
+    band_by_answer={"zs_verfahren": {"einblasen": {"AT": None, "DE": (29.41, 46.22)},
+                                     "nur_verkleiden": {"AT": None, "DE": (46.22, 95)}}},
     guided_form=[
         Q("zs_flaeche", "Dachschrägenfläche", "number", unit="m2", affects="qty", default=40),
         Q("zs_verfahren", "Verfahren", "choice", affects="variant",
           options=[("matten", "Dämmmatten, Dampfbremse und neue Verkleidung"),
-                   ("einblasen", "Einblasen hinter die bestehende Verkleidung")],
+                   ("einblasen", "Einblasen hinter die bestehende Verkleidung"),
+                   ("nur_verkleiden", "Nur verkleiden, Dämmung ist schon da")],
           default="matten",
-          drops={"einblasen": ["daemmung", "dampfbremse", "verkleidung"]},
+          drops={"einblasen": ["daemmung", "dampfbremse", "verkleidung"],
+                 "nur_verkleiden": ["daemmung", "dampfbremse"]},
           adds={"einblasen": ["einblasen", "einblas_einrichtung"]}),
         # 42watt material: Holzfaser 25-45 against Mineralwolle 15-35.
         Q("zs_material", "Dämmstoff", "choice", affects="variant",
           options=[("mineralwolle", "Mineralwolle"), ("holzfaser", "Holzfaser")],
           default="mineralwolle",
+          ignored_if={"zs_verfahren": ["einblasen", "nur_verkleiden"]},
           material_uplift={"holzfaser": (0.29, 0.67)},
           material_uplift_ops={"holzfaser": ["daemmung"]}),
         # 42watt: Aufdopplung +30-80 €/m² (0.6 h x 59.25 + 17.50 = 53).
         Q("zs_aufdopplung", "Sparren aufdoppeln (zu geringe Sparrenhöhe)", "bool",
-          affects="variant", default=False, adds={True: ["aufdopplung"]}),
+          affects="variant", default=False, adds={True: ["aufdopplung"]},
+          ignored_if={"zs_verfahren": ["einblasen", "nur_verkleiden"]}),
+        # Estimate, as on trockenbau.decke_abbrechen.
+        Q("zs_altverkleidung", "Alte Verkleidung entfernen und entsorgen", "bool",
+          affects="variant", default=False, adds={True: ["altverkleidung"]},
+          ignored_if={"zs_verfahren": ["einblasen"]},
+          note_if={True: "asbest_altbau"}),
     ],
     operations=[
         Op("daemmung", "Dämmmatten zwischen die Sparren klemmen", "m2", (0.25, 0.40),
@@ -315,6 +343,8 @@ ZWISCHENSPARREN = J(
         _einrichtung_einblas(),
         Op("aufdopplung", "Sparren aufdoppeln", "m2", (0.40, 0.80),
            material_per_unit=(10, 25), optional=True),
+        Op("altverkleidung", "Alte Verkleidung entfernen und entsorgen", "m2", (0.15, 0.30),
+           debris_kg_per_unit=(12, 25), debris_type="baumischabfall", optional=True),
     ],
 )
 
@@ -331,6 +361,7 @@ HORIZONTALSPERRE = J(
     # 22.40 + Injektion 0.625 h x 63.99 = 39.99 + 45 + Einrichten 3.6 h x 54
     # / 20 = 9.72 → 117.11.
     market_band_at=None, market_band_de=(80, 150), confidence="low",
+    offer_without_band=["AT"],
     sources=[CI_KELLER, CI_ABDICHTUNG, SH_KELLER, DAIBAU_FEUCHT],
     note_keys=["feuchte_ursache"],
     guided_form=[
@@ -363,6 +394,7 @@ KELLER_INNEN = J(
     # Sanierputz 25-40). DE at 25 m²: 14.40 + 3.15 + 17.60 + 11 + 25.60 +
     # 11.50 + Einrichten 3.1 h x 54 / 25 = 6.70 → about 90.
     market_band_at=None, market_band_de=(50, 120), confidence="low",
+    offer_without_band=["AT"],
     sources=[CI_KELLER, SH_KELLER],
     note_keys=["feuchte_ursache"],
     guided_form=[
@@ -380,6 +412,8 @@ KELLER_INNEN = J(
     ],
 )
 
+_KA_TIEFE = ["aushub", "untergrund", "abdichtung", "xps", "noppenbahn", "verfuellen"]
+
 KELLER_AUSSEN = J(
     key="maurer.kellerabdichtung_aussen", trade="maurer", group="Bauen & Renovieren",
     segment="Maurer & Betonbau",
@@ -389,10 +423,21 @@ KELLER_AUSSEN = J(
     # Noppenbahn 15-25, Verfüllung 30-60). DE at 16.5 lfm, each line at 63.99
     # plus its material, + Einrichten 6 h x 54 / 16.5 = 19.64 → about 390.
     market_band_at=None, market_band_de=(300, 600), confidence="low",
+    offer_without_band=["AT"],
     sources=[CI_KELLER, CI_ABDICHTUNG, SH_KELLER],
-    note_keys=["feuchte_ursache", "leitungen_erdreich"],
+    note_keys=["feuchte_ursache", "leitungen_erdreich", "kellergraben_umfang"],
     guided_form=[
-        Q("ka_laenge", "Wandlänge", "number", unit="lfm", affects="qty", default=16),
+        Q("ka_laenge", "Wandlänge", "number", unit="lfm", affects="qty", default=16.5),
+        # The page's metre is an ordinary cellar wall; every line goes with the
+        # depth, the digging a little faster (estimate). Deeper is a visit.
+        Q("ka_tiefe", "Tiefe ab Gelände", "choice", affects="variant",
+          options=[("bis_15", "Bis 1,5 m"), ("bis_20", "1,5 bis 2 m"),
+                   ("bis_25", "2 bis 2,5 m")],
+          default="bis_20",
+          uplift={"bis_15": (-0.35, -0.20), "bis_25": (0.25, 0.45)},
+          uplift_ops={k: _KA_TIEFE for k in ("bis_15", "bis_25")},
+          material_uplift={"bis_15": (-0.35, -0.20), "bis_25": (0.25, 0.45)},
+          material_uplift_ops={k: _KA_TIEFE for k in ("bis_15", "bis_25")}),
         Q("ka_daemmung", "Perimeterdämmung (XPS)", "bool", affects="variant", default=True,
           drops={False: ["xps"]}),
         # BKI Drainage 110 €/m net: 0.8 h x 63.99 + 60.
@@ -467,7 +512,7 @@ FASSADENPUTZ = J(
     unit="m2", messy=False, setup_hours=(2.0, 3.0), typical_size=(60, 200),
     market_band_at=(25, 65), market_band_de=G((35, 60)), band_vat={"DE": "net"},
     confidence="medium", sources=[DAIBAU_FASSADE, CI_PUTZ],
-    note_keys=["geruest_erforderlich", "untergrund_tragfaehig"],
+    note_keys=["geruest_falls_noetig", "untergrund_tragfaehig"],
     band_by_answer={"fp_umfang": {"nur_oberputz": {"AT": (17, 31), "DE": G((18, 28))}}},
     guided_form=[
         Q("fp_flaeche", "Fassadenfläche", "number", unit="m2", affects="qty", default=130),
@@ -477,6 +522,15 @@ FASSADENPUTZ = J(
                    ("abschlagen", "Altputz abschlagen, Unter- und Oberputz neu")],
           default="komplett",
           drops={"nur_oberputz": ["unterputz"]}, adds={"abschlagen": ["abschlagen"]}),
+        # clean-invoice (gross): Kunstharz 15-25, Silikat 18-28 (the default),
+        # Silikonharz 22-35 €/m²: the difference of the mids, net, on the
+        # Oberputz material (5.50 mid).
+        Q("fp_putzart", "Oberputz", "choice", affects="variant",
+          options=[("silikat", "Silikatputz"), ("silikonharz", "Silikonharzputz"),
+                   ("kunstharz", "Kunstharzputz")],
+          default="silikat",
+          material_uplift={"silikonharz": (0.60, 1.00), "kunstharz": (-0.50, -0.35)},
+          material_uplift_ops={k: ["oberputz"] for k in ("silikonharz", "kunstharz")}),
         Q("fp_sockel", "Sockelputz", "number", unit="lfm", affects="variant", default=0),
     ],
     operations=[
@@ -484,7 +538,7 @@ FASSADENPUTZ = J(
            material_per_unit=(1, 2)),
         Op("unterputz", "Unterputz mit Armierungsgewebe", "m2", (0.15, 0.22),
            material_per_unit=(3, 5)),
-        Op("oberputz", "Oberputz (Silikatputz) auftragen und strukturieren", "m2",
+        Op("oberputz", "Oberputz auftragen und strukturieren", "m2",
            (0.11, 0.17), material_per_unit=(4, 7)),
         # clean-invoice: abschlagen außen 12-25 €/m² brutto.
         Op("abschlagen", "Altputz abschlagen und entsorgen", "m2", (0.15, 0.30),
@@ -496,18 +550,21 @@ FASSADENPUTZ = J(
 )
 
 # ── Kernbohrung (innenausbau-08) ────────────────────────────────────────
-# clean-invoice: 20 cm Beton, Ø 100 mm 60-120 € (the default). DE: Einrichten
-# 0.75 h x 54 = 40.50 + 0.75 h x 63.99 = 47.99 + 5.50 → 93.99.
+# clean-invoice: 20 cm Beton, Ø 100 mm 60-120 € (the default) + Anfahrt 30-60,
+# and a Mindestauftrag of 100-150 €. Bau audit: the band is the whole visit,
+# 100-180 (Ø 150 110-220, Ø 200 130-260), the lower end / 1.19 because the page
+# names no VAT. sanier.de gets 105-169 for the same hole. DE: Einrichten
+# 1.2 h x 54 = 64.80 + 0.75 h x 63.99 = 47.99 + 5.50 → 118.29.
 KERNBOHRUNG = J(
     key="beton.kernbohrung", trade="maurer", group="Bauen & Renovieren",
-    segment="Maurer & Betonbau", label_de="Kernbohrung (Beton, bis 20 cm)", unit="Stk",
-    messy=False, setup_hours=(0.5, 1.0), typical_size=(1, 1), band_basis="total",
-    market_band_at=None, market_band_de=(60, 120), confidence="medium",
-    sources=[CI_KERNBOHRUNG, SANIER_KERNBOHRUNG],
+    segment="Maurer & Betonbau", label_de="Kernbohrung in Beton", unit="Stk",
+    messy=False, setup_hours=(0.9, 1.5), typical_size=(1, 1), band_basis="total",
+    market_band_at=None, market_band_de=(84.03, 180), confidence="medium",
+    offer_without_band=["AT"], sources=[CI_KERNBOHRUNG, SANIER_KERNBOHRUNG],
     note_keys=["kernbohrung_bewehrung"],
     band_by_answer={"kb_durchmesser": {
-        "d150": {"AT": None, "DE": (80, 160)},
-        "d200": {"AT": None, "DE": (100, 200)}}},
+        "d150": {"AT": None, "DE": (92.44, 220)},
+        "d200": {"AT": None, "DE": (109.24, 260)}}},
     guided_form=[
         Q("kb_durchmesser", "Durchmesser", "choice", affects="variant",
           options=[("d100", "Bis 100 mm"), ("d150", "125 bis 150 mm (z. B. Dunstabzug)"),
@@ -515,6 +572,13 @@ KERNBOHRUNG = J(
           default="d100",
           uplift={"d150": (0.25, 0.45), "d200": (0.50, 0.80)},
           uplift_ops={"d150": ["bohrung"], "d200": ["bohrung"]}),
+        # sanier.de prices the hole per cm of depth; 25 and 35 cm against 20.
+        Q("kb_dicke", "Wand- oder Deckenstärke", "choice", affects="variant",
+          options=[("bis_20", "Bis 20 cm"), ("bis_30", "20 bis 30 cm"),
+                   ("bis_40", "30 bis 40 cm")],
+          default="bis_20",
+          uplift={"bis_30": (0.25, 0.50), "bis_40": (0.75, 1.00)},
+          uplift_ops={"bis_30": ["bohrung"], "bis_40": ["bohrung"]}),
         # clean-invoice: Stahlbeton +30-50 %, Überkopf +20-40 %.
         Q("kb_stahlbeton", "Stahlbeton (bewehrt)", "bool", affects="variant", default=False,
           uplift={True: (0.30, 0.50)}, uplift_ops={True: ["bohrung"]}),
@@ -528,49 +592,70 @@ KERNBOHRUNG = J(
 )
 
 # ── Bodenplatte (innenausbau-14) ────────────────────────────────────────
-# clean-invoice: unbedämmt 70-100 €/m² (the default), gedämmt 100-170. At
-# 27.5 m²: the lines below at 63.99 plus material, Aushub to the tip, +
-# Einrichten 4 h x 54 / 27.5 = 7.85 → about 94. The split is reasoned.
+# clean-invoice: a plain slab 70-100 €/m², gedämmt 100-170. Bau audit: the
+# page's own lines for 100 m² (Auskofferung 30-50 cm 15-35, Schotter 8-20,
+# Abdichtung 3-8, Schalung 4-8, Bewehrung 8-15, Beton 25-40, Pumpe 5-10) add
+# up to 68-136 €/m² without insulation, pipes and frost apron; the band is that
+# sum, lower end / 1.19. AT: daibau's lines for a house slab start at 175 €/m²
+# (20 cm slab 125-195, Aushub 15-35, Schotter 35-75), far above this job, so
+# AT shows no range. The split is reasoned.
 BODENPLATTE = J(
     key="beton.bodenplatte", trade="maurer", group="Bauen & Renovieren",
     segment="Maurer & Betonbau", label_de="Bodenplatte betonieren (Garage, Gartenhaus)",
     unit="m2", messy=False, setup_hours=(3.0, 5.0), typical_size=(15, 40),
-    market_band_at=None, market_band_de=(70, 100), confidence="medium",
-    sources=[CI_BODENPLATTE],
-    note_keys=["bodenplatte_baugrund"],
-    band_by_answer={"bp_daemmung": {"gedaemmt": {"AT": None, "DE": (100, 170)}}},
+    market_band_at=None, market_band_de=(57.14, 136), confidence="low",
+    offer_without_band=["AT"],
+    sources=[CI_BODENPLATTE, DAIBAU_BODENPLATTE],
+    note_keys=["bodenplatte_baugrund", "bodenplatte_umfang"],
+    band_by_answer={"bp_daemmung": {"gedaemmt": {"AT": None, "DE": (84.03, 170)}}},
     guided_form=[
-        Q("bp_flaeche", "Fläche", "number", unit="m2", affects="qty", default=27),
+        Q("bp_flaeche", "Fläche", "number", unit="m2", affects="qty", default=27.5),
         Q("bp_daemmung", "Dämmung unter der Platte", "choice", affects="variant",
           options=[("unbedaemmt", "Ohne Dämmung"), ("gedaemmt", "Mit Dämmung (XPS)")],
           default="unbedaemmt", adds={"gedaemmt": ["daemmung"]}),
+        # Concrete, steel and formwork go with the thickness (estimate).
+        Q("bp_dicke", "Dicke der Platte", "choice", affects="variant",
+          options=[("d15", "15 cm"), ("d20", "20 cm"), ("d25", "25 cm")], default="d20",
+          uplift={"d15": (-0.15, -0.05), "d25": (0.05, 0.15)},
+          uplift_ops={k: ["beton"] for k in ("d15", "d25")},
+          material_uplift={"d15": (-0.25, -0.20), "d25": (0.20, 0.25)},
+          material_uplift_ops={k: ["beton", "schalung"] for k in ("d15", "d25")}),
+        # clean-invoice: Frostschürze 80 cm deep round 100 m² 1,200-2,500 €,
+        # so 30-62 €/lfm.
+        Q("bp_frost", "Frostschürze rundum", "number", unit="lfm", affects="variant", default=0),
     ],
     operations=[
-        Op("aushub", "Mutterboden abtragen, Planum herstellen", "m2", (0.12, 0.20),
-           debris_kg_per_unit=(100, 200), debris_type="aushub"),
+        # 30-50 cm at about 1.7 t/m³; the page digs that deep.
+        Op("aushub", "Boden 30 bis 50 cm ausheben, Planum herstellen", "m2", (0.12, 0.20),
+           debris_kg_per_unit=(500, 850), debris_type="aushub"),
         Op("schotter", "Schottertragschicht einbauen und verdichten", "m2", (0.10, 0.15),
            material_per_unit=(4, 8)),
+        Op("folie", "Folie als Abdichtung verlegen", "m2", (0.02, 0.04),
+           material_per_unit=(1.5, 4)),
         Op("schalung", "Schalung und Bewehrung", "m2", (0.15, 0.25),
            material_per_unit=(6, 10)),
         Op("beton", "Beton C25/30 einbringen und abziehen (ca. 20 cm)", "m2", (0.10, 0.15),
            material_per_unit=(25, 35)),
         Op("daemmung", "Perimeterdämmung XPS unter der Platte", "m2", (0.12, 0.20),
            material_per_unit=(18, 30), optional=True),
+        Op("frostschuerze", "Frostschürze ausheben und betonieren", "lfm", (0.30, 0.50),
+           material_per_unit=(18, 32), qty_from="bp_frost"),
     ],
 )
 
 # ── Entkernung (innenausbau-06) ─────────────────────────────────────────
 # meister-job: Entkernung 25-50 €/m². At 100 m²: 0.45 h x 55.10 = 24.80 +
 # 40 kg Baumischabfall x 268 €/t = 10.72 + Einrichten 3.6 h x 46.50 / 100 =
-# 1.67 → 37.19. With the plaster off to the brick (reasoned) more time and
+# 1.67 → 37.19, in DE the skip on top (economics.CONTAINER: KAEV prices it
+# beside the tonne). AT: daibau Entkernung 40-90 €/m² (no VAT stated). With the plaster off to the brick (reasoned) more time and
 # more rubble; clean-invoice's 80-150 €/m² is a whole Kernsanierung.
 ENTKERNUNG = J(
     key="abriss.entkernung", trade="abriss", group="Abriss & Entsorgung",
     segment="Abrissunternehmen", label_de="Wohnung oder Haus entkernen", unit="m2",
     setup_hours=(2.0, 4.0), typical_size=(50, 150),
-    market_band_at=None, market_band_de=(25, 50), confidence="low",
-    sources=[MJ_ABBRUCH, CI_KERNSANIERUNG],
-    note_keys=["abtransport", "statik_nicht_tragend"],
+    market_band_at=(33.33, 90), market_band_de=(25, 50), confidence="low",
+    sources=[MJ_ABBRUCH, CI_KERNSANIERUNG, DAIBAU_ABBRUCH],
+    note_keys=["abtransport", "statik_nicht_tragend", "asbest_altbau", "recyclinggips"],
     guided_form=[
         Q("en_flaeche", "Wohnfläche", "number", unit="m2", affects="qty", default=100),
         Q("en_umfang", "Umfang", "choice", affects="variant",
@@ -586,34 +671,61 @@ ENTKERNUNG = J(
 )
 
 # ── Garage oder Nebengebäude abreißen (innenausbau-19) ──────────────────
-# meister-job: Garage Standard 1,500-4,000 € pauschal. DE: Einrichten 2.5 h
-# x 46.50 = 116.25 + 11 h x 55.10 = 606.10 + 20 t Bauschutt x 105 €/t =
-# 2,100 → 2,822. The tonnage of a single masonry garage is reasoned.
+# meister-job: Garage Standard 1,500-4,000 € pauschal. Bau audit: priced by
+# footprint and kind of building; the default is the page's garage, 18 m² of
+# masonry. DE: Einrichten 2.5 h x 46.50 = 116.25 + 11 h x 55.10 = 606.10 + 20 t
+# Bauschutt x 105 €/t = 2,100 (+ two skips 324) → 3,146. Every tonnage is an
+# estimate: a precast garage has thinner walls, a shed is timber.
 GEBAEUDE = J(
     key="abriss.gebaeude", trade="abriss", group="Abriss & Entsorgung",
     segment="Abrissunternehmen", label_de="Garage oder Nebengebäude abreißen", unit="Stk",
     messy=False, setup_hours=(2.0, 3.0), typical_size=(1, 1), band_basis="total",
     market_band_at=None, market_band_de=(1500, 4000), confidence="low",
+    offer_without_band=["AT"],
     sources=[MJ_ABBRUCH],
-    note_keys=["abbruch_anzeige", "abtransport"],
+    note_keys=["abbruch_anzeige", "abtransport", "asbest_altbau"],
+    band_by_answer={"ag_bauart": {"holz": {"AT": None, "DE": None},
+                                  "fertig": {"AT": None, "DE": None}}},
     guided_form=[
+        Q("ag_bauart", "Bauart", "choice", affects="variant",
+          options=[("massiv", "Gemauert (Garage, Nebengebäude)"),
+                   ("fertig", "Fertiggarage aus Beton"),
+                   ("holz", "Gartenhaus oder Schuppen aus Holz")],
+          default="massiv",
+          drops={"fertig": ["abbruch"], "holz": ["abbruch"]},
+          adds={"fertig": ["abbruch_fertig"], "holz": ["abbruch_holz"]}),
+        Q("ag_flaeche", "Grundfläche", "number", unit="m2", affects="variant", default=18,
+          help_de="Länge mal Breite, außen gemessen. Eine Einzelgarage hat etwa 18 m²."),
         # meister-job: Fundament entfernen 70-120 €/m² (1.25 h x 55.10 +
         # 250 kg Bauschutt).
         Q("ag_fundament", "Fundament oder Bodenplatte entfernen", "number", unit="m2",
           affects="variant", default=0),
+        # A choice, so that the asbestos line never comes without its note.
+        Q("ag_dach", "Dach", "choice", affects="variant",
+          options=[("ohne", "Blech, Ziegel oder Bitumen"),
+                   ("asbest", "Alte Wellplatten, Asbest möglich")],
+          default="ohne", adds={"asbest": ["asbest_zuschlag"]},
+          note_if={"asbest": "asbest_nach_begehung"}),
         # meister-job: Asbestzuschlag 30-50 €/m².
-        Q("ag_asbest", "Asbesthaltiges Dach (Wellplatten)", "number", unit="m2",
-          affects="variant", default=0,
-          help_de="Fläche des Dachs aus Faserzement-Wellplatten vor 1990."),
+        Q("ag_asbest", "Fläche der Wellplatten", "number", unit="m2",
+          affects="variant", default=20, ignored_if={"ag_dach": ["ohne"]},
+          help_de="Faserzement-Wellplatten, die bis Ende Oktober 1993 verlegt wurden, können "
+                  "Asbest enthalten."),
     ],
     operations=[
-        Op("abbruch", "Gebäude maschinell abbrechen, Material trennen", "Stk", (8.0, 14.0),
-           debris_kg_per_unit=(15000, 25000)),
+        # Per m² of the 18 m² garage: 8-14 h and 15-25 t.
+        Op("abbruch", "Gebäude maschinell abbrechen, Material trennen", "m2",
+           (0.4444, 0.7778), debris_kg_per_unit=(833.3, 1388.9), qty_from="ag_flaeche"),
+        Op("abbruch_fertig", "Fertiggarage maschinell abbrechen, Material trennen", "m2",
+           (0.35, 0.60), debris_kg_per_unit=(600, 900), qty_from="ag_flaeche", optional=True),
+        Op("abbruch_holz", "Holzgebäude von Hand abbauen, Material trennen", "m2",
+           (0.60, 1.10), debris_kg_per_unit=(60, 120), debris_type="altholz_a4",
+           qty_from="ag_flaeche", optional=True),
         Op("fundament", "Fundament bzw. Bodenplatte abbrechen", "m2", (1.0, 1.5),
            debris_kg_per_unit=(200, 300), qty_from="ag_fundament"),
         Op("asbest_zuschlag", "Faserzement-Wellplatten emissionsarm abnehmen und verpacken",
            "m2", (0.55, 0.90), debris_kg_per_unit=(15, 15), debris_type="asbestzement",
-           qty_from="ag_asbest"),
+           qty_from="ag_asbest", optional=True),
     ],
 )
 
@@ -647,6 +759,7 @@ ASBEST_BODEN = J(
     label_de="Asbesthaltigen Bodenbelag entfernen", unit="m2",
     messy=False, setup_hours=(2.0, 4.0), typical_size=(10, 50),
     market_band_at=None, market_band_de=None, confidence="low",
+    offer_without_band=["AT", "DE"],
     sources=[RP_ASBEST, DGUV_BT40],
     note_keys=["asbest_nach_begehung"],
     guided_form=[
@@ -679,7 +792,7 @@ GRABMAL_NEU = J(
     # Einzelgrab 1,500-4,000 € (the default). DE: 40.50 + Grabstein 2,250 +
     # Aufstellen 5 h x 63.99 = 319.95 + Transport 187.50 → 2,797.95.
     market_band_at=None, market_band_de=(1500, 4000), confidence="medium",
-    sources=[ALLIANZ_GRAB],
+    offer_without_band=["AT"], sources=[ALLIANZ_GRAB],
     note_keys=["grabmal_genehmigung"],
     band_by_answer={"gm_art": {
         "doppel": {"AT": None, "DE": (2500, 7000)},
@@ -717,6 +830,7 @@ NACHBESCHRIFTUNG = J(
     messy=False, setup_hours=(1.0, 2.0), typical_size=(10, 30),
     setup_label_de="Anfahrt zum Friedhof und Einrichten",
     market_band_at=None, market_band_de=(8, 55), confidence="medium",
+    offer_without_band=["AT"],
     sources=[ALLIANZ_GRAB],
     note_keys=["grabmal_genehmigung"],
     guided_form=[
@@ -741,6 +855,7 @@ GRABMAL_ABBAU = J(
     segment="Steinmetz", label_de="Grabmal abbauen und entsorgen", unit="Stk",
     messy=False, setup_hours=(0.5, 1.0), typical_size=(1, 1), band_basis="total",
     market_band_at=None, market_band_de=(300, 1200), confidence="medium",
+    offer_without_band=["AT"],
     sources=[ALLIANZ_GRAB],
     note_keys=["grabmal_genehmigung"],
     guided_form=[
@@ -853,10 +968,17 @@ def apply(jobs) -> None:
 def apply_after_pricing(jobs) -> None:
     """`maurer.durchbruch/wand` is priced in `pricing.PRICING`, which writes
     the question's drops; the Statiker joins the shoring there, and the
-    load-bearing answer's note says the calculation is now in the price."""
+    load-bearing answer's note says the calculation is now in the price.
+
+    Bau audit: a wall that carries nothing needs no steel beam (180-420 €) but
+    a small lintel, and the labour share goes on the breaking only."""
     md = next(j for j in jobs if j.key == "maurer.durchbruch")
     wand = next(q for q in md.guided_form if q.key == "wand")
     assert wand.drops.get("nichttragend") == ["statik"], wand.drops
-    wand.drops = {**wand.drops, "nichttragend": ["statik", "statiker"]}
+    wand.drops = {**wand.drops, "nichttragend": ["statik", "statiker", "sturz"],
+                  # A drywall is cut, not broken.
+                  "leicht": ["statik", "statiker", "sturz", "durchbruch", "entsorgung"]}
+    wand.adds = {**wand.adds, "nichttragend": ["sturz_klein"], "leicht": ["durchbruch_gk"]}
+    wand.uplift_ops = {**wand.uplift_ops, "nichttragend": ["durchbruch"]}
     assert wand.note_if.get("tragend") == "statik_pflicht", wand.note_if
     wand.note_if = {**wand.note_if, "tragend": "statik_enthalten"}

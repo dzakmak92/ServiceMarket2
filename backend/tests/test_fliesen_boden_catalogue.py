@@ -31,7 +31,8 @@ P12_JOBS = {j.key for j in _p12_dach.NEW_JOBS + _p12_bau.NEW_JOBS}
 
 def _p12_unpriced(key, country):
     job = E.get_job(key)
-    return key in P12_JOBS and not job["market_band_" + country.lower()]
+    return not job["market_band_" + country.lower()] and (
+        key in P12_JOBS or country in (job.get("offer_without_band") or ()))
 
 
 def _lines(r):

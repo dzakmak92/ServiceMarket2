@@ -855,9 +855,6 @@ JOB_TITLES: dict[str, dict[str, str]] = {
     'Möbelmontage (Kaufmöbel)': {
         "en": 'Furniture assembly (flat-pack)', "tr": 'Mobilya montajı (hazır mobilya)',
         "es": 'Montaje de muebles (comprados)'},
-    'Ständerwand (doppelt beplankt)': {
-        "en": 'Stud wall (double-boarded)', "tr": 'Alçıpan duvar (çift kat)',
-        "es": 'Tabique de perfiles (doble placa)'},
     'Wohnungsumzug': {
         "en": 'House move', "tr": 'Ev taşıma',
         "es": 'Mudanza de vivienda'},
@@ -4164,9 +4161,6 @@ QUOTE_LINES: dict[str, dict[str, str]] = {
     'Altdeckung abnehmen': {
         "en": 'Strip the old roof covering', "tr": 'Eski çatı örtüsünü sökme',
         "es": 'Retirar la cubierta antigua'},
-    'Alte Bank entfernen': {
-        "en": 'Remove the old sill', "tr": 'Eski denizliği sökme',
-        "es": 'Retirar el alféizar antiguo'},
     'Alte Tür ausbauen': {
         "en": 'Remove the old door', "tr": 'Eski kapıyı sökme',
         "es": 'Desmontar la puerta antigua'},
@@ -4892,9 +4886,6 @@ NOTES: dict[str, dict[str, str]] = {
     'Abschleifen setzt eine ausreichende Nutzschicht voraus. Bei zu geringer Restdicke oder durchgeschliffenen Stellen ist eine Sanierung nicht möglich; die Prüfung erfolgt vor Ort.': {
         "en": 'Sanding requires enough wear layer. Where too little remains, or where it has been sanded through, restoration is not possible; this is checked on site.', "tr": 'Zımpara için yeterli aşınma tabakası gerekir. Kalan kalınlık azsa veya delinmişse restorasyon mümkün değildir; kontrol yerinde yapılır.',
         "es": 'El acuchillado exige capa de uso suficiente. Si queda poco espesor o hay zonas pasadas, no es posible restaurar; se comprueba in situ.'},
-    'Abtransport und Deponiegebühren sind kalkuliert; Mulde bauseits stellplatzpflichtig.': {
-        "en": 'Haulage and tip fees are included; the customer must provide a permit for the skip.', "tr": 'Nakliye ve döküm ücretleri hesaba dahildir; konteyner yeri müşteri tarafından izinlendirilir.',
-        "es": 'Transporte y tasas de vertedero incluidos; el cliente debe gestionar el permiso del contenedor.'},
     'Abtransport und Entsorgung des Grünschnitts sind kalkuliert.': {
         "en": 'Removal and disposal of the green waste are included.', "tr": 'Yeşil atığın nakli ve bertarafı hesaba dahildir.',
         "es": 'La retirada y el vertido de los restos vegetales están incluidos.'},
@@ -10874,10 +10865,6 @@ _P12_ROWS: dict[str, dict[str, tuple[str, str, str]]] = {
             'Waterproof a basement wall from inside (sealing slurry, renovation plaster)',
             'Bodrum duvarını içten yalıtma (yalıtım harcı, sanasyon sıvası)',
             'Impermeabilizar el muro del sótano por dentro (mortero impermeable, revoco de saneamiento)'),
-        'Kernbohrung (Beton, bis 20 cm)': (
-            'Core drilling (concrete, up to 20 cm)',
-            "Karot delme (beton, 20 cm'e kadar)",
-            'Perforación con corona (hormigón, hasta 20 cm)'),
         'Kerndämmung einblasen (zweischaliges Mauerwerk)': (
             'Blow-in cavity wall insulation (double-leaf masonry)',
             'Boşluk yalıtımı üfleme (çift cidarlı duvar)',
@@ -10920,10 +10907,6 @@ _P12_ROWS: dict[str, dict[str, tuple[str, str, str]]] = {
             'Hack off old plaster',
             'Eski sıvayı kazıma',
             'Picar el revoco antiguo'),
-        'Asbesthaltiges Dach (Wellplatten)': (
-            'Asbestos-containing roof (corrugated sheets)',
-            'Asbestli çatı (oluklu levhalar)',
-            'Tejado con amianto (placas onduladas)'),
         'Bausatz': (
             'Kit',
             'Kit',
@@ -11604,10 +11587,6 @@ _P12_ROWS: dict[str, dict[str, tuple[str, str, str]]] = {
             'How many square metres of basement wall are damp?',
             'Kaç metrekare bodrum duvarı nemli?',
             '¿Cuántos metros cuadrados de muro del sótano están húmedos?'),
-        'Wie viele Quadratmeter des Dachs sind aus Wellplatten (vor 1990)?': (
-            'How many square metres of the roof are corrugated sheets (before 1990)?',
-            'Çatının kaç metrekaresi oluklu levha (1990 öncesi)?',
-            '¿Cuántos metros cuadrados del tejado son placas onduladas (anteriores a 1990)?'),
         'Wie viele Stellen sollen geprüft werden?': (
             'How many spots should be tested?',
             'Kaç nokta test edilmeli?',
@@ -12216,18 +12195,10 @@ _P12_ROWS: dict[str, dict[str, tuple[str, str, str]]] = {
             'Motor with control, fitting and adjustment',
             'Kumandalı motor, montaj ve ayar',
             'Motor con control, montaje y ajuste'),
-        'Mutterboden abtragen, Planum herstellen': (
-            'Strip topsoil, prepare the formation',
-            'Üst toprağı alma, tesviye yapma',
-            'Retirar tierra vegetal, nivelar la explanada'),
         'Noppenbahn als Schutzschicht': (
             'Dimpled membrane as protection layer',
             'Koruma katmanı olarak kabarcıklı membran',
             'Lámina de nódulos como capa protectora'),
-        'Oberputz (Silikatputz) auftragen und strukturieren': (
-            'Apply and texture finish coat (silicate render)',
-            'Üst sıvayı (silikat sıva) uygulama ve dokulandırma',
-            'Aplicar y texturizar la capa de acabado (revoco de silicato)'),
         'Pergola aufstellen, ausrichten und verankern': (
             'Erect, align and anchor the pergola',
             'Pergolayı kurma, hizalama ve sabitleme',
@@ -24238,6 +24209,1847 @@ for _name, _rows in _AUDIT_DACH.items():
     assert not set(_rows) & set(_table), "Dach audit row duplicates an existing row"
     _table.update(_rows)
 # ── end Dach audit ──
+
+# ── Bau audit (tools/catalogue/audit_bau.py): Trockenbau, Maurer, Abriss ──
+_AUDIT_BAU: dict[str, dict] = {
+    "JOB_TITLES": {
+        "Ständerwand (Gipskarton)": {
+            "en": "Stud wall (plasterboard)",
+            "tr": "Bölme duvar (alçıpan)",
+            "es": "Tabique de montantes (yeso laminado)"},
+        "Trockenestrich verlegen": {
+            "en": "Lay dry screed",
+            "tr": "Kuru şap döşeme",
+            "es": "Colocar solado seco"},
+        "Rohre, Schacht oder Vorwand verkleiden": {
+            "en": "Box in pipes, shaft or pre-wall",
+            "tr": "Boru, şaft veya ön duvar kaplama",
+            "es": "Revestir tuberías, patinillo o trasdosado"},
+        "Gipskarton reparieren": {
+            "en": "Repair plasterboard",
+            "tr": "Alçıpan onarımı",
+            "es": "Reparar yeso laminado"},
+        "Brandschutzwand aus Gipskarton": {
+            "en": "Fire-rated plasterboard wall",
+            "tr": "Alçıpan yangın duvarı",
+            "es": "Pared cortafuegos de yeso laminado"},
+        "Rasterdecke oder Akustikdecke montieren": {
+            "en": "Install grid or acoustic ceiling",
+            "tr": "Karolam veya akustik tavan montajı",
+            "es": "Montar techo registrable o acústico"},
+        "Trockenbauarbeiten nach Stunden (Regie)": {
+            "en": "Drywall work by the hour",
+            "tr": "Saatlik alçıpan işleri",
+            "es": "Trabajos de yeso laminado por horas"},
+        "Maurerarbeiten nach Stunden (Regie)": {
+            "en": "Masonry work by the hour",
+            "tr": "Saatlik duvarcı işleri",
+            "es": "Trabajos de albañilería por horas"},
+        "Tür oder Fenster zumauern": {
+            "en": "Brick up a door or window",
+            "tr": "Kapı veya pencere boşluğunu örme",
+            "es": "Tapiar una puerta o ventana"},
+        "Putz ausbessern, Schlitze schließen": {
+            "en": "Patch plaster, close chases",
+            "tr": "Sıva onarımı, kanal kapatma",
+            "es": "Reparar enlucido, cerrar rozas"},
+        "Tragende Wand oder Außenwand mauern": {
+            "en": "Build a load-bearing or external wall",
+            "tr": "Taşıyıcı duvar veya dış duvar örme",
+            "es": "Levantar muro de carga o exterior"},
+        "Gartenmauer mauern": {
+            "en": "Build a garden wall",
+            "tr": "Bahçe duvarı örme",
+            "es": "Levantar muro de jardín"},
+        "Mauerriss sanieren": {
+            "en": "Repair a wall crack",
+            "tr": "Duvar çatlağı onarımı",
+            "es": "Reparar grieta en muro"},
+        "Klinker oder Naturstein neu verfugen": {
+            "en": "Repoint clinker or natural stone",
+            "tr": "Klinker veya doğal taş derz yenileme",
+            "es": "Rejuntar ladrillo visto o piedra natural"},
+        "Öffnung in Beton sägen": {
+            "en": "Saw an opening in concrete",
+            "tr": "Betonda boşluk kesme",
+            "es": "Cortar un hueco en hormigón"},
+        "Einfamilienhaus abbrechen": {
+            "en": "Demolish a detached house",
+            "tr": "Müstakil ev yıkımı",
+            "es": "Derribar una vivienda unifamiliar"},
+        "Decken- oder Wandverkleidung abbrechen": {
+            "en": "Remove ceiling or wall lining",
+            "tr": "Tavan veya duvar kaplaması sökme",
+            "es": "Retirar revestimiento de techo o pared"},
+        "Bad komplett rückbauen": {
+            "en": "Strip out a bathroom",
+            "tr": "Banyoyu komple sökme",
+            "es": "Desmontar un baño completo"},
+        "Betonplatte, Fundament oder Terrasse abbrechen": {
+            "en": "Break up slab, foundation or patio",
+            "tr": "Beton plaka, temel veya teras kırma",
+            "es": "Demoler losa, cimiento o terraza"},
+        "Gartenmauer abbrechen": {
+            "en": "Demolish a garden wall",
+            "tr": "Bahçe duvarı yıkma",
+            "es": "Derribar muro de jardín"},
+        "Faserzementplatten (Asbest) abbauen": {
+            "en": "Remove fibre cement sheets (asbestos)",
+            "tr": "Asbestli fibercement levha sökümü",
+            "es": "Retirar placas de fibrocemento (amianto)"},
+        "Kernbohrung in Beton": {
+            "en": "Core drilling in concrete",
+            "tr": "Betonda karot delme",
+            "es": "Perforación con corona en hormigón"},
+    },
+    "QUESTIONS": {
+        "Estrichmaterial": {
+            "en": "Screed material",
+            "tr": "Şap malzemesi",
+            "es": "Material del solado"},
+        "Alte Dämmung darunter entfernen": {
+            "en": "Remove old insulation underneath",
+            "tr": "Alttaki eski yalıtımı sök",
+            "es": "Retirar el aislamiento antiguo de debajo"},
+        "Beplankung der Ständerwand": {
+            "en": "Boarding of the stud wall",
+            "tr": "Bölme duvarın levha katı",
+            "es": "Placas del tabique"},
+        "Wandmaterial": {
+            "en": "Wall material",
+            "tr": "Duvar malzemesi",
+            "es": "Material de la pared"},
+        "Türöffnungen mit Sturz": {
+            "en": "Door openings with lintel",
+            "tr": "Lentolu kapı boşluğu",
+            "es": "Huecos de puerta con dintel"},
+        "Ausschnitte für Spots oder Lampen": {
+            "en": "Cut-outs for spots or lamps",
+            "tr": "Spot veya lamba delikleri",
+            "es": "Recortes para focos o lámparas"},
+        "Revisionsklappen": {
+            "en": "Access panels",
+            "tr": "Müdahale kapakları",
+            "es": "Trampillas de registro"},
+        "Alte Deckenverkleidung vorher abbrechen": {
+            "en": "Remove the old ceiling lining first",
+            "tr": "Önce eski tavan kaplamasını sök",
+            "es": "Retirar antes el revestimiento viejo del techo"},
+        "Elemente": {
+            "en": "Panels",
+            "tr": "Elemanlar",
+            "es": "Elementos"},
+        "Ausgleichsschüttung": {
+            "en": "Levelling fill",
+            "tr": "Tesviye dolgusu",
+            "es": "Relleno de nivelación"},
+        "Fußbodenheizung geplant": {
+            "en": "Underfloor heating planned",
+            "tr": "Yerden ısıtma planlanıyor",
+            "es": "Suelo radiante previsto"},
+        "Was wird verkleidet?": {
+            "en": "What is being boxed in?",
+            "tr": "Ne kaplanacak?",
+            "es": "¿Qué se reviste?"},
+        "Länge der Verkleidung": {
+            "en": "Length of the casing",
+            "tr": "Kaplama uzunluğu",
+            "es": "Longitud del revestimiento"},
+        "Fläche der Vorwand": {
+            "en": "Area of the pre-wall",
+            "tr": "Ön duvar alanı",
+            "es": "Superficie del trasdosado"},
+        "Sichtbare Seiten": {
+            "en": "Visible sides",
+            "tr": "Görünen yüzler",
+            "es": "Lados visibles"},
+        "Brandschutz gefordert": {
+            "en": "Fire protection required",
+            "tr": "Yangın koruması gerekli",
+            "es": "Se exige protección contra incendios"},
+        "Rohre gegen Geräusche dämmen": {
+            "en": "Insulate pipes against noise",
+            "tr": "Boruları sese karşı yalıt",
+            "es": "Aislar las tuberías contra el ruido"},
+        "Anzahl der Stellen": {
+            "en": "Number of spots",
+            "tr": "Onarılacak yer sayısı",
+            "es": "Número de puntos"},
+        "Nasse Fläche": {
+            "en": "Wet area",
+            "tr": "Islak alan",
+            "es": "Superficie mojada"},
+        "Nasse Dämmung dahinter tauschen": {
+            "en": "Replace wet insulation behind",
+            "tr": "Arkadaki ıslak yalıtımı değiştir",
+            "es": "Cambiar el aislamiento mojado de detrás"},
+        "Feuerwiderstand": {
+            "en": "Fire resistance",
+            "tr": "Yangın dayanımı",
+            "es": "Resistencia al fuego"},
+        "Öffnungen für Brandschutztüren": {
+            "en": "Openings for fire doors",
+            "tr": "Yangın kapısı boşlukları",
+            "es": "Huecos para puertas cortafuegos"},
+        "Durchführungen von Kabeln oder Rohren": {
+            "en": "Cable or pipe penetrations",
+            "tr": "Kablo veya boru geçişleri",
+            "es": "Pasos de cables o tubos"},
+        "Ausschnitte für Leuchten oder Lüftung": {
+            "en": "Cut-outs for lights or ventilation",
+            "tr": "Aydınlatma veya havalandırma delikleri",
+            "es": "Recortes para luminarias o ventilación"},
+        "Dämmung auf die Decke legen": {
+            "en": "Lay insulation on the ceiling",
+            "tr": "Tavanın üstüne yalıtım ser",
+            "es": "Colocar aislamiento sobre el techo"},
+        "Lage der Wand": {
+            "en": "Position of the wall",
+            "tr": "Duvarın konumu",
+            "es": "Situación de la pared"},
+        "Alte Zarge oder altes Fenster ausbauen und entsorgen": {
+            "en": "Remove and dispose of the old frame or window",
+            "tr": "Eski kasa veya pencereyi sök ve at",
+            "es": "Desmontar y retirar el marco o la ventana vieja"},
+        "Fläche zum Ausbessern": {
+            "en": "Area to patch",
+            "tr": "Onarılacak alan",
+            "es": "Superficie a reparar"},
+        "Alter Putz": {
+            "en": "Old plaster",
+            "tr": "Eski sıva",
+            "es": "Enlucido viejo"},
+        "Wand ist feucht oder hat Salzausblühungen": {
+            "en": "Wall is damp or has salt deposits",
+            "tr": "Duvar nemli veya tuzlanmış",
+            "es": "La pared tiene humedad o salitre"},
+        "Schlitze von Leitungen schließen": {
+            "en": "Close chases for pipes or cables",
+            "tr": "Tesisat kanallarını kapat",
+            "es": "Cerrar rozas de instalaciones"},
+        "Bewehrung": {
+            "en": "Reinforcement",
+            "tr": "Donatı",
+            "es": "Armadura"},
+        "Anzahl der Fundamente": {
+            "en": "Number of footings",
+            "tr": "Temel sayısı",
+            "es": "Número de zapatas"},
+        "Pfostenträger einbetonieren": {
+            "en": "Cast in post anchors",
+            "tr": "Direk ayağı betona gömülsün",
+            "es": "Hormigonar anclajes de poste"},
+        "Stürze über Fenstern und Türen": {
+            "en": "Lintels over windows and doors",
+            "tr": "Pencere ve kapı lentoları",
+            "es": "Dinteles sobre ventanas y puertas"},
+        "Ringanker oder Ringbalken": {
+            "en": "Ring beam",
+            "tr": "Hatıl",
+            "es": "Zuncho perimetral"},
+        "Länge der Mauer": {
+            "en": "Length of the wall",
+            "tr": "Duvar uzunluğu",
+            "es": "Longitud del muro"},
+        "Mauer verputzen (Fläche, alle Seiten)": {
+            "en": "Render the wall (area, all sides)",
+            "tr": "Duvarı sıva (alan, tüm yüzler)",
+            "es": "Enfoscar el muro (superficie, todas las caras)"},
+        "Länge des Risses": {
+            "en": "Length of the crack",
+            "tr": "Çatlak uzunluğu",
+            "es": "Longitud de la grieta"},
+        "Alte Fugen": {
+            "en": "Old joints",
+            "tr": "Eski derzler",
+            "es": "Juntas viejas"},
+        "Betonstärke": {
+            "en": "Concrete thickness",
+            "tr": "Beton kalınlığı",
+            "es": "Espesor del hormigón"},
+        "Ist das Bauteil tragend?": {
+            "en": "Is the element load-bearing?",
+            "tr": "Yapı elemanı taşıyıcı mı?",
+            "es": "¿Es un elemento de carga?"},
+        "Zufahrt": {
+            "en": "Vehicle access",
+            "tr": "Araç girişi",
+            "es": "Acceso de vehículos"},
+        "Nachbargebäude": {
+            "en": "Neighbouring building",
+            "tr": "Komşu bina",
+            "es": "Edificio vecino"},
+        "Haus ist noch eingerichtet, bitte räumen": {
+            "en": "House is still furnished, please clear it",
+            "tr": "Ev hâlâ eşyalı, lütfen boşaltın",
+            "es": "La casa está amueblada, hay que vaciarla"},
+        "Alte Faserzementplatten": {
+            "en": "Old fibre cement sheets",
+            "tr": "Eski fibercement levhalar",
+            "es": "Placas viejas de fibrocemento"},
+        "Fläche der Faserzementplatten": {
+            "en": "Area of the fibre cement sheets",
+            "tr": "Fibercement levha alanı",
+            "es": "Superficie de las placas de fibrocemento"},
+        "Verkleidung": {
+            "en": "Lining",
+            "tr": "Kaplama",
+            "es": "Revestimiento"},
+        "Dämmung dahinter mit entfernen": {
+            "en": "Also remove the insulation behind",
+            "tr": "Arkadaki yalıtımı da sök",
+            "es": "Retirar también el aislamiento de detrás"},
+        "Putzdicke": {
+            "en": "Plaster thickness",
+            "tr": "Sıva kalınlığı",
+            "es": "Espesor del enlucido"},
+        "Fugen auskratzen": {
+            "en": "Rake out the joints",
+            "tr": "Derzleri kazı",
+            "es": "Vaciar las juntas"},
+        "Bodenfläche des Bads": {
+            "en": "Floor area of the bathroom",
+            "tr": "Banyo taban alanı",
+            "es": "Superficie del suelo del baño"},
+        "Verflieste Wandfläche": {
+            "en": "Tiled wall area",
+            "tr": "Fayanslı duvar alanı",
+            "es": "Superficie de pared alicatada"},
+        "Fliesen verlegt": {
+            "en": "Tiles are laid",
+            "tr": "Fayansların döşenme şekli",
+            "es": "Azulejos colocados"},
+        "WC, Waschtisch, Wanne, Dusche": {
+            "en": "Toilet, washbasin, bath, shower",
+            "tr": "Klozet, lavabo, küvet, duş",
+            "es": "Inodoro, lavabo, bañera, ducha"},
+        "Estrich mit entfernen": {
+            "en": "Also remove the screed",
+            "tr": "Şapı da sök",
+            "es": "Retirar también el solado"},
+        "Abgehängte Decke mit abbrechen": {
+            "en": "Also remove the suspended ceiling",
+            "tr": "Asma tavanı da sök",
+            "es": "Retirar también el falso techo"},
+        "Weg zum Container": {
+            "en": "Way to the skip",
+            "tr": "Konteynere giden yol",
+            "es": "Camino hasta el contenedor"},
+        "Dicke": {
+            "en": "Thickness",
+            "tr": "Kalınlık",
+            "es": "Espesor"},
+        "Fläche auffüllen und planieren": {
+            "en": "Fill and level the area",
+            "tr": "Alanı doldur ve düzelt",
+            "es": "Rellenar y nivelar la superficie"},
+        "Fläche der Mauer (Länge x Höhe)": {
+            "en": "Area of the wall (length x height)",
+            "tr": "Duvar alanı (uzunluk x yükseklik)",
+            "es": "Superficie del muro (largo x alto)"},
+        "Mauerstärke": {
+            "en": "Wall thickness",
+            "tr": "Duvar kalınlığı",
+            "es": "Espesor del muro"},
+        "Fundament mit entfernen": {
+            "en": "Also remove the foundation",
+            "tr": "Temeli de sök",
+            "es": "Retirar también el cimiento"},
+        "Fläche der Platten": {
+            "en": "Area of the sheets",
+            "tr": "Levha alanı",
+            "es": "Superficie de las placas"},
+        "Wo sind die Platten?": {
+            "en": "Where are the sheets?",
+            "tr": "Levhalar nerede?",
+            "es": "¿Dónde están las placas?"},
+        "Dach danach mit Plane sichern": {
+            "en": "Cover the roof with a tarpaulin afterwards",
+            "tr": "Sonra çatıyı brandayla ört",
+            "es": "Proteger después el tejado con lona"},
+        "Tiefe ab Gelände": {
+            "en": "Depth from ground level",
+            "tr": "Zeminden derinlik",
+            "es": "Profundidad desde el terreno"},
+        "Oberputz": {
+            "en": "Finishing render",
+            "tr": "Son kat sıva",
+            "es": "Revoco de acabado"},
+        "Wand- oder Deckenstärke": {
+            "en": "Wall or ceiling thickness",
+            "tr": "Duvar veya tavan kalınlığı",
+            "es": "Espesor de pared o techo"},
+        "Dicke der Platte": {
+            "en": "Slab thickness",
+            "tr": "Plaka kalınlığı",
+            "es": "Espesor de la losa"},
+        "Frostschürze rundum": {
+            "en": "Frost apron all round",
+            "tr": "Çevresel don perdesi",
+            "es": "Zócalo antihelada perimetral"},
+        "Fläche der Wellplatten": {
+            "en": "Area of the corrugated sheets",
+            "tr": "Oluklu levha alanı",
+            "es": "Superficie de las placas onduladas"},
+    },
+    "OPTIONS": {
+        "Zementestrich": {
+            "en": "Cement screed",
+            "tr": "Çimento şap",
+            "es": "Solado de cemento"},
+        "Calciumsulfatestrich (Anhydrit)": {
+            "en": "Calcium sulphate screed (anhydrite)",
+            "tr": "Kalsiyum sülfat şap (anhidrit)",
+            "es": "Solado de sulfato cálcico (anhidrita)"},
+        "Leichtbauwand aus Gipskarton": {
+            "en": "Lightweight plasterboard wall",
+            "tr": "Hafif alçıpan duvar",
+            "es": "Tabique ligero de yeso laminado"},
+        "Sehr breit, 2,5 bis 4 m": {
+            "en": "Very wide, 2.5 to 4 m",
+            "tr": "Çok geniş, 2,5 ile 4 m",
+            "es": "Muy ancho, de 2,5 a 4 m"},
+        "Ziegel oder Porenbeton": {
+            "en": "Brick or aerated concrete",
+            "tr": "Tuğla veya gazbeton",
+            "es": "Ladrillo u hormigón celular"},
+        "25 bis 40 cm": {
+            "en": "25 to 40 cm",
+            "tr": "25 ile 40 cm",
+            "es": "De 25 a 40 cm"},
+        "40 bis 60 cm": {
+            "en": "40 to 60 cm",
+            "tr": "40 ile 60 cm",
+            "es": "De 40 a 60 cm"},
+        "Porenbeton": {
+            "en": "Aerated concrete",
+            "tr": "Gazbeton",
+            "es": "Hormigón celular"},
+        "Kalksandstein": {
+            "en": "Sand-lime brick",
+            "tr": "Kireç kumtaşı",
+            "es": "Ladrillo silicocalcáreo"},
+        "Trockenestrich-Elemente": {
+            "en": "Dry screed panels",
+            "tr": "Kuru şap elemanları",
+            "es": "Placas de solado seco"},
+        "Elemente mit Dämmung (Trittschall)": {
+            "en": "Panels with insulation (impact sound)",
+            "tr": "Yalıtımlı elemanlar (darbe sesi)",
+            "es": "Placas con aislamiento (ruido de impacto)"},
+        "Nicht nötig, der Boden ist eben": {
+            "en": "Not needed, the floor is level",
+            "tr": "Gerek yok, zemin düz",
+            "es": "No hace falta, el suelo está nivelado"},
+        "Bis 3 cm": {
+            "en": "Up to 3 cm",
+            "tr": "3 cm'ye kadar",
+            "es": "Hasta 3 cm"},
+        "3 bis 6 cm": {
+            "en": "3 to 6 cm",
+            "tr": "3 ile 6 cm",
+            "es": "De 3 a 6 cm"},
+        "6 bis 10 cm": {
+            "en": "6 to 10 cm",
+            "tr": "6 ile 10 cm",
+            "es": "De 6 a 10 cm"},
+        "Betondecke": {
+            "en": "Concrete floor",
+            "tr": "Beton döşeme",
+            "es": "Forjado de hormigón"},
+        "Holzbalkendecke": {
+            "en": "Timber joist floor",
+            "tr": "Ahşap kirişli döşeme",
+            "es": "Forjado de vigas de madera"},
+        "Rohre in der Ecke (Rohrkasten)": {
+            "en": "Pipes in the corner (boxing)",
+            "tr": "Köşedeki borular (boru kutusu)",
+            "es": "Tubos en la esquina (cajón)"},
+        "Installationsschacht, raumhoch": {
+            "en": "Service shaft, full height",
+            "tr": "Tesisat şaftı, tavana kadar",
+            "es": "Patinillo, hasta el techo"},
+        "WC-Vorwand, halbhoch": {
+            "en": "Toilet pre-wall, half height",
+            "tr": "Klozet ön duvarı, yarım boy",
+            "es": "Trasdosado de inodoro, media altura"},
+        "Vorwand im Bad, ganze Wand": {
+            "en": "Bathroom pre-wall, whole wall",
+            "tr": "Banyo ön duvarı, tüm duvar",
+            "es": "Trasdosado en el baño, pared entera"},
+        "Zwei, in der Ecke": {
+            "en": "Two, in the corner",
+            "tr": "İki, köşede",
+            "es": "Dos, en la esquina"},
+        "Eine, in einer Nische": {
+            "en": "One, in a recess",
+            "tr": "Bir, niş içinde",
+            "es": "Uno, en un nicho"},
+        "Drei, frei an der Wand": {
+            "en": "Three, free on the wall",
+            "tr": "Üç, duvarda serbest",
+            "es": "Tres, libre en la pared"},
+        "Kleines Loch, bis etwa 10 cm": {
+            "en": "Small hole, up to about 10 cm",
+            "tr": "Küçük delik, yaklaşık 10 cm'ye kadar",
+            "es": "Agujero pequeño, hasta unos 10 cm"},
+        "Größeres Loch, Platte wird ausgeschnitten": {
+            "en": "Larger hole, board is cut out",
+            "tr": "Büyük delik, levha kesilir",
+            "es": "Agujero grande, se recorta la placa"},
+        "Platten nach Wasserschaden tauschen": {
+            "en": "Replace boards after water damage",
+            "tr": "Su hasarından sonra levha değişimi",
+            "es": "Cambiar placas tras daños por agua"},
+        "Decke oder Dachschräge": {
+            "en": "Ceiling or sloping roof",
+            "tr": "Tavan veya çatı eğimi",
+            "es": "Techo o faldón"},
+        "EI 90 / F 90": {
+            "en": "EI 90 / F 90",
+            "tr": "EI 90 / F 90",
+            "es": "EI 90 / F 90"},
+        "EI 30 / F 30": {
+            "en": "EI 30 / F 30",
+            "tr": "EI 30 / F 30",
+            "es": "EI 30 / F 30"},
+        "Rasterdecke mit Mineralfaserplatten": {
+            "en": "Grid ceiling with mineral fibre tiles",
+            "tr": "Taşyünü karolam tavan",
+            "es": "Techo registrable de fibra mineral"},
+        "Akustikdecke aus gelochtem Gipskarton": {
+            "en": "Acoustic ceiling of perforated plasterboard",
+            "tr": "Delikli alçıpan akustik tavan",
+            "es": "Techo acústico de yeso laminado perforado"},
+        "4 bis 5 m": {
+            "en": "4 to 5 m",
+            "tr": "4 ile 5 m",
+            "es": "De 4 a 5 m"},
+        "Tür, etwa 1 x 2,2 m": {
+            "en": "Door, about 1 x 2.2 m",
+            "tr": "Kapı, yaklaşık 1 x 2,2 m",
+            "es": "Puerta, unos 1 x 2,2 m"},
+        "Fenster, etwa 1,2 x 1,3 m": {
+            "en": "Window, about 1.2 x 1.3 m",
+            "tr": "Pencere, yaklaşık 1,2 x 1,3 m",
+            "es": "Ventana, unos 1,2 x 1,3 m"},
+        "Breiter Durchgang, etwa 2 x 2,2 m": {
+            "en": "Wide passage, about 2 x 2.2 m",
+            "tr": "Geniş geçiş, yaklaşık 2 x 2,2 m",
+            "es": "Paso ancho, unos 2 x 2,2 m"},
+        "15 bis 25 cm": {
+            "en": "15 to 25 cm",
+            "tr": "15 ile 25 cm",
+            "es": "De 15 a 25 cm"},
+        "30 bis 40 cm": {
+            "en": "30 to 40 cm",
+            "tr": "30 ile 40 cm",
+            "es": "De 30 a 40 cm"},
+        "Innenwand": {
+            "en": "Internal wall",
+            "tr": "İç duvar",
+            "es": "Pared interior"},
+        "Eine Seite": {
+            "en": "One side",
+            "tr": "Bir taraf",
+            "es": "Un lado"},
+        "Gar nicht": {
+            "en": "Not at all",
+            "tr": "Hiç",
+            "es": "Nada"},
+        "Lose oder hohl, muss runter": {
+            "en": "Loose or hollow, has to come off",
+            "tr": "Gevşek veya boş, sökülmeli",
+            "es": "Suelto o hueco, hay que quitarlo"},
+        "Ist schon ab": {
+            "en": "Already removed",
+            "tr": "Zaten sökülmüş",
+            "es": "Ya está quitado"},
+        "Außen, vom Boden erreichbar": {
+            "en": "Outside, reachable from the ground",
+            "tr": "Dışarıda, yerden erişilebilir",
+            "es": "Exterior, accesible desde el suelo"},
+        "Glatt, streichfertig": {
+            "en": "Smooth, ready to paint",
+            "tr": "Düz, boyaya hazır",
+            "es": "Liso, listo para pintar"},
+        "Gerieben oder strukturiert": {
+            "en": "Rubbed or textured",
+            "tr": "Dokulu",
+            "es": "Fratasado o texturado"},
+        "80 cm": {
+            "en": "80 cm",
+            "tr": "80 cm",
+            "es": "80 cm"},
+        "120 cm": {
+            "en": "120 cm",
+            "tr": "120 cm",
+            "es": "120 cm"},
+        "Laut Plan oder Statik": {
+            "en": "As per drawing or structural design",
+            "tr": "Plana veya statik hesaba göre",
+            "es": "Según plano o cálculo estructural"},
+        "30 cm": {
+            "en": "30 cm",
+            "tr": "30 cm",
+            "es": "30 cm"},
+        "40 cm": {
+            "en": "40 cm",
+            "tr": "40 cm",
+            "es": "40 cm"},
+        "60 cm": {
+            "en": "60 cm",
+            "tr": "60 cm",
+            "es": "60 cm"},
+        "Mit dem Bagger": {
+            "en": "With an excavator",
+            "tr": "Kepçe ile",
+            "es": "Con excavadora"},
+        "Von Hand, kein Platz für den Bagger": {
+            "en": "By hand, no room for an excavator",
+            "tr": "Elle, kepçe için yer yok",
+            "es": "A mano, sin sitio para la excavadora"},
+        "Mit Bewehrung": {
+            "en": "With reinforcement",
+            "tr": "Donatılı",
+            "es": "Con armadura"},
+        "Ohne Bewehrung": {
+            "en": "Without reinforcement",
+            "tr": "Donatısız",
+            "es": "Sin armadura"},
+        "40 x 40 cm, 80 cm tief": {
+            "en": "40 x 40 cm, 80 cm deep",
+            "tr": "40 x 40 cm, 80 cm derin",
+            "es": "40 x 40 cm, 80 cm de profundidad"},
+        "60 x 60 cm, 80 cm tief": {
+            "en": "60 x 60 cm, 80 cm deep",
+            "tr": "60 x 60 cm, 80 cm derin",
+            "es": "60 x 60 cm, 80 cm de profundidad"},
+        "Mit Erdbohrer oder Minibagger": {
+            "en": "With auger or mini excavator",
+            "tr": "Toprak burgusu veya mini kepçe ile",
+            "es": "Con ahoyadora o miniexcavadora"},
+        "Hochlochziegel": {
+            "en": "Perforated clay block",
+            "tr": "Delikli tuğla",
+            "es": "Bloque cerámico perforado"},
+        "24 oder 25 cm": {
+            "en": "24 or 25 cm",
+            "tr": "24 veya 25 cm",
+            "es": "24 o 25 cm"},
+        "36,5 oder 38 cm": {
+            "en": "36.5 or 38 cm",
+            "tr": "36,5 veya 38 cm",
+            "es": "36,5 o 38 cm"},
+        "Obergeschoss": {
+            "en": "Upper floor",
+            "tr": "Üst kat",
+            "es": "Planta superior"},
+        "1,5 bis 2 m": {
+            "en": "1.5 to 2 m",
+            "tr": "1,5 ile 2 m",
+            "es": "De 1,5 a 2 m"},
+        "Schalsteine, mit Beton gefüllt": {
+            "en": "Formwork blocks filled with concrete",
+            "tr": "Betonla doldurulan kalıp blok",
+            "es": "Bloques de encofrado rellenos de hormigón"},
+        "Neu herstellen": {
+            "en": "Build new",
+            "tr": "Yeni yapılacak",
+            "es": "Hacer nuevo"},
+        "Ist vorhanden und tragfähig": {
+            "en": "Already there and sound",
+            "tr": "Mevcut ve taşıyıcı",
+            "es": "Existe y es resistente"},
+        "Mit Spiralankern und Injektion": {
+            "en": "With helical bars and injection",
+            "tr": "Spiral ankraj ve enjeksiyonla",
+            "es": "Con varillas helicoidales e inyección"},
+        "Nur Injektion (Rissverpressung)": {
+            "en": "Injection only",
+            "tr": "Sadece enjeksiyon",
+            "es": "Solo inyección"},
+        "Nur aufweiten und schließen": {
+            "en": "Only widen and fill",
+            "tr": "Sadece aç ve kapat",
+            "es": "Solo abrir y cerrar"},
+        "Außen": {
+            "en": "Outside",
+            "tr": "Dışarıda",
+            "es": "Exterior"},
+        "Klinker oder Ziegel": {
+            "en": "Clinker or brick",
+            "tr": "Klinker veya tuğla",
+            "es": "Ladrillo visto o común"},
+        "Naturstein, unregelmäßige Fugen": {
+            "en": "Natural stone, irregular joints",
+            "tr": "Doğal taş, düzensiz derzler",
+            "es": "Piedra natural, juntas irregulares"},
+        "Alle Fugen auskratzen": {
+            "en": "Rake out all joints",
+            "tr": "Tüm derzleri kazı",
+            "es": "Vaciar todas las juntas"},
+        "Nur lose Stellen, etwa ein Drittel": {
+            "en": "Loose spots only, about a third",
+            "tr": "Sadece gevşek yerler, yaklaşık üçte bir",
+            "es": "Solo zonas sueltas, un tercio más o menos"},
+        "Tür, etwa 1 x 2 m": {
+            "en": "Door, about 1 x 2 m",
+            "tr": "Kapı, yaklaşık 1 x 2 m",
+            "es": "Puerta, unos 1 x 2 m"},
+        "Fenster, etwa 1 x 1 m": {
+            "en": "Window, about 1 x 1 m",
+            "tr": "Pencere, yaklaşık 1 x 1 m",
+            "es": "Ventana, unos 1 x 1 m"},
+        "Breit, etwa 2,5 x 2 m": {
+            "en": "Wide, about 2.5 x 2 m",
+            "tr": "Geniş, yaklaşık 2,5 x 2 m",
+            "es": "Ancho, unos 2,5 x 2 m"},
+        "20 bis 30 cm": {
+            "en": "20 to 30 cm",
+            "tr": "20 ile 30 cm",
+            "es": "De 20 a 30 cm"},
+        "Nein, von einem Statiker bestätigt": {
+            "en": "No, confirmed by a structural engineer",
+            "tr": "Hayır, statikçi onayladı",
+            "es": "No, confirmado por un estructurista"},
+        "Gemauert oder Beton": {
+            "en": "Masonry or concrete",
+            "tr": "Yığma veya beton",
+            "es": "Ladrillo u hormigón"},
+        "Holz- oder Fertighaus": {
+            "en": "Timber or prefabricated house",
+            "tr": "Ahşap veya prefabrik ev",
+            "es": "Casa de madera o prefabricada"},
+        "Kein Keller": {
+            "en": "No basement",
+            "tr": "Bodrum yok",
+            "es": "Sin sótano"},
+        "Bleibt im Boden, wird verfüllt": {
+            "en": "Stays in the ground, is filled in",
+            "tr": "Yerinde kalır, doldurulur",
+            "es": "Se queda en el suelo, se rellena"},
+        "Wird mit ausgebaggert": {
+            "en": "Is dug out too",
+            "tr": "O da kazılıp çıkarılır",
+            "es": "Se excava también"},
+        "Platz für großen Bagger und Lkw": {
+            "en": "Room for a large excavator and lorry",
+            "tr": "Büyük kepçe ve kamyon için yer var",
+            "es": "Sitio para excavadora grande y camión"},
+        "Eng, nur kleine Geräte": {
+            "en": "Tight, small machines only",
+            "tr": "Dar, sadece küçük makineler",
+            "es": "Estrecho, solo máquinas pequeñas"},
+        "Haus steht frei": {
+            "en": "House stands alone",
+            "tr": "Ev ayrık duruyor",
+            "es": "La casa está aislada"},
+        "An ein anderes Haus angebaut": {
+            "en": "Attached to another house",
+            "tr": "Başka bir eve bitişik",
+            "es": "Adosada a otra casa"},
+        "Keine am Haus": {
+            "en": "None on the house",
+            "tr": "Evde yok",
+            "es": "Ninguna en la casa"},
+        "Vorhanden, Asbest möglich": {
+            "en": "Present, asbestos possible",
+            "tr": "Var, asbest olabilir",
+            "es": "Hay, posible amianto"},
+        "Holz oder Paneele": {
+            "en": "Wood or panels",
+            "tr": "Ahşap veya panel",
+            "es": "Madera o paneles"},
+        "Schilf mit Putz": {
+            "en": "Reed with plaster",
+            "tr": "Sıvalı kamış",
+            "es": "Cañizo con yeso"},
+        "Kalk- oder Gipsputz, löst sich gut": {
+            "en": "Lime or gypsum plaster, comes off easily",
+            "tr": "Kireç veya alçı sıva, kolay sökülür",
+            "es": "Enlucido de cal o yeso, se suelta bien"},
+        "Zementputz, sitzt fest": {
+            "en": "Cement render, sits tight",
+            "tr": "Çimento sıva, sıkı tutunmuş",
+            "es": "Enfoscado de cemento, muy adherido"},
+        "Bis 2 cm": {
+            "en": "Up to 2 cm",
+            "tr": "2 cm'ye kadar",
+            "es": "Hasta 2 cm"},
+        "2 bis 5 cm": {
+            "en": "2 to 5 cm",
+            "tr": "2 ile 5 cm",
+            "es": "De 2 a 5 cm"},
+        "Im Kleber": {
+            "en": "In adhesive",
+            "tr": "Yapıştırıcıyla",
+            "es": "Con adhesivo"},
+        "Im dicken Mörtelbett (älteres Haus)": {
+            "en": "In a thick mortar bed (older house)",
+            "tr": "Kalın harç yatağında (eski ev)",
+            "es": "En lecho grueso de mortero (casa antigua)"},
+        "Bis 15 cm": {
+            "en": "Up to 15 cm",
+            "tr": "15 cm'ye kadar",
+            "es": "Hasta 15 cm"},
+        "15 bis 20 cm": {
+            "en": "15 to 20 cm",
+            "tr": "15 ile 20 cm",
+            "es": "De 15 a 20 cm"},
+        "Ohne Stahl": {
+            "en": "Without steel",
+            "tr": "Demirsiz",
+            "es": "Sin acero"},
+        "Mit Stahl (Stahlbeton)": {
+            "en": "With steel (reinforced concrete)",
+            "tr": "Demirli (betonarme)",
+            "es": "Con acero (hormigón armado)"},
+        "Mit dem Bagger erreichbar": {
+            "en": "Reachable with an excavator",
+            "tr": "Kepçeyle ulaşılabilir",
+            "es": "Accesible con excavadora"},
+        "Nur von Hand": {
+            "en": "By hand only",
+            "tr": "Sadece elle",
+            "es": "Solo a mano"},
+        "20 bis 40 cm": {
+            "en": "20 to 40 cm",
+            "tr": "20 ile 40 cm",
+            "es": "De 20 a 40 cm"},
+        "Fest und trocken": {
+            "en": "Firm and dry",
+            "tr": "Sağlam ve kuru",
+            "es": "Firme y seco"},
+        "Gebrochen oder stark verwittert": {
+            "en": "Broken or badly weathered",
+            "tr": "Kırık veya çok yıpranmış",
+            "es": "Roto o muy deteriorado"},
+        "Nur verkleiden, Dämmung ist schon da": {
+            "en": "Lining only, insulation is already there",
+            "tr": "Sadece kaplama, yalıtım zaten var",
+            "es": "Solo revestir, el aislamiento ya está"},
+        "2 bis 2,5 m": {
+            "en": "2 to 2.5 m",
+            "tr": "2 ile 2,5 m",
+            "es": "De 2 a 2,5 m"},
+        "Silikatputz": {
+            "en": "Silicate render",
+            "tr": "Silikat sıva",
+            "es": "Revoco de silicato"},
+        "Silikonharzputz": {
+            "en": "Silicone resin render",
+            "tr": "Silikon reçineli sıva",
+            "es": "Revoco de resina de silicona"},
+        "Kunstharzputz": {
+            "en": "Synthetic resin render",
+            "tr": "Sentetik reçineli sıva",
+            "es": "Revoco de resina sintética"},
+        "15 cm": {
+            "en": "15 cm",
+            "tr": "15 cm",
+            "es": "15 cm"},
+        "25 cm": {
+            "en": "25 cm",
+            "tr": "25 cm",
+            "es": "25 cm"},
+        "Gemauert (Garage, Nebengebäude)": {
+            "en": "Masonry (garage, outbuilding)",
+            "tr": "Yığma (garaj, ek bina)",
+            "es": "De obra (garaje, anexo)"},
+        "Fertiggarage aus Beton": {
+            "en": "Precast concrete garage",
+            "tr": "Prefabrik beton garaj",
+            "es": "Garaje prefabricado de hormigón"},
+        "Gartenhaus oder Schuppen aus Holz": {
+            "en": "Wooden garden house or shed",
+            "tr": "Ahşap bahçe evi veya kulübe",
+            "es": "Caseta o cobertizo de madera"},
+        "Blech, Ziegel oder Bitumen": {
+            "en": "Metal, tiles or bitumen",
+            "tr": "Sac, kiremit veya bitüm",
+            "es": "Chapa, teja o bitumen"},
+        "Alte Wellplatten, Asbest möglich": {
+            "en": "Old corrugated sheets, asbestos possible",
+            "tr": "Eski oluklu levha, asbest olabilir",
+            "es": "Placas onduladas viejas, posible amianto"},
+        "Ja, tragend": {
+            "en": "Yes, load-bearing",
+            "tr": "Evet, taşıyıcı",
+            "es": "Sí, de carga"},
+    },
+    "QUOTE_LINES": {
+        "Einfach beplanken": {
+            "en": "Board with a single layer",
+            "tr": "Tek kat levha kaplama",
+            "es": "Aplacado simple"},
+        "Alte Dämmung aufnehmen und entsorgen": {
+            "en": "Take up and dispose of old insulation",
+            "tr": "Eski yalıtımı kaldırma ve atma",
+            "es": "Levantar y retirar aislamiento viejo"},
+        "Streifen an Wand, Boden und Decke schließen": {
+            "en": "Close the strip on wall, floor and ceiling",
+            "tr": "Duvar, zemin ve tavandaki izi kapatma",
+            "es": "Cerrar la franja en pared, suelo y techo"},
+        "Fertigsturz einsetzen": {
+            "en": "Fit a precast lintel",
+            "tr": "Hazır lento yerleştirme",
+            "es": "Colocar dintel prefabricado"},
+        "Öffnung in Gipskartonwand schneiden und einfassen": {
+            "en": "Cut and frame an opening in a plasterboard wall",
+            "tr": "Alçıpan duvarda boşluk açma ve çerçeveleme",
+            "es": "Cortar y rematar hueco en tabique de yeso laminado"},
+        "Bauschutt abtransportieren und entsorgen": {
+            "en": "Remove and dispose of rubble",
+            "tr": "Molozu taşıma ve atma",
+            "es": "Transportar y eliminar escombros"},
+        "Stahlträger (HEB) einbauen": {
+            "en": "Fit a steel beam (HEB)",
+            "tr": "Çelik kiriş (HEB) montajı",
+            "es": "Montar viga de acero (HEB)"},
+        "Türöffnung anlegen, Sturz einbauen": {
+            "en": "Form door opening, fit lintel",
+            "tr": "Kapı boşluğu bırakma, lento montajı",
+            "es": "Formar hueco de puerta, colocar dintel"},
+        "Alte Bank entfernen und entsorgen": {
+            "en": "Remove and dispose of the old sill",
+            "tr": "Eski denizliği sökme ve atma",
+            "es": "Retirar y eliminar el alféizar viejo"},
+        "Alte Deckenverkleidung abbrechen und entsorgen": {
+            "en": "Remove and dispose of the old ceiling lining",
+            "tr": "Eski tavan kaplamasını sökme ve atma",
+            "es": "Retirar y eliminar el revestimiento viejo del techo"},
+        "Ausschnitt für Spot oder Lampe": {
+            "en": "Cut-out for spot or lamp",
+            "tr": "Spot veya lamba deliği",
+            "es": "Recorte para foco o lámpara"},
+        "Revisionsklappe einbauen": {
+            "en": "Fit access panel",
+            "tr": "Müdahale kapağı montajı",
+            "es": "Colocar trampilla de registro"},
+        "Alten Bodenbelag entfernen und entsorgen": {
+            "en": "Remove and dispose of the old floor covering",
+            "tr": "Eski zemin kaplamasını sökme ve atma",
+            "es": "Retirar y eliminar el pavimento viejo"},
+        "Rieselschutz verlegen": {
+            "en": "Lay a dust barrier sheet",
+            "tr": "Dökülme önleyici örtü serme",
+            "es": "Colocar lámina antipolvo"},
+        "Ausgleichsschüttung einbringen und abziehen": {
+            "en": "Spread and level the fill",
+            "tr": "Tesviye dolgusunu serme ve mastarlama",
+            "es": "Extender y nivelar el relleno"},
+        "Trockenestrich-Elemente verlegen, verkleben, verschrauben": {
+            "en": "Lay, glue and screw dry screed panels",
+            "tr": "Kuru şap elemanlarını döşeme, yapıştırma, vidalama",
+            "es": "Colocar, encolar y atornillar placas de solado seco"},
+        "Fugen und Schraubenköpfe spachteln": {
+            "en": "Fill joints and screw heads",
+            "tr": "Derz ve vida başlarını macunlama",
+            "es": "Emplastecer juntas y cabezas de tornillo"},
+        "Unterkonstruktion aus Metallprofilen": {
+            "en": "Metal stud framing",
+            "tr": "Metal profil karkas",
+            "es": "Estructura de perfiles metálicos"},
+        "Mineralwolle um die Rohre legen": {
+            "en": "Lay mineral wool round the pipes",
+            "tr": "Boruların etrafına mineral yün sarma",
+            "es": "Colocar lana mineral alrededor de los tubos"},
+        "Gipskartonplatten zuschneiden und beplanken": {
+            "en": "Cut and fix plasterboard",
+            "tr": "Alçıpan levhaları kesme ve kaplama",
+            "es": "Cortar y fijar placas de yeso laminado"},
+        "Zweite Lage aus Feuerschutzplatten": {
+            "en": "Second layer of fire-resistant board",
+            "tr": "Yangına dayanıklı ikinci kat levha",
+            "es": "Segunda capa de placas ignífugas"},
+        "Kanten schützen, Fugen spachteln, schleifen": {
+            "en": "Protect edges, fill joints, sand",
+            "tr": "Köşe koruma, derz macunu, zımpara",
+            "es": "Proteger cantos, emplastecer juntas, lijar"},
+        "WC-Vorwand mit Ablage bauen, beplanken, spachteln": {
+            "en": "Build, board and fill the toilet pre-wall with shelf",
+            "tr": "Raflı klozet ön duvarı yapma, kaplama, macunlama",
+            "es": "Construir, aplacar y emplastecer trasdosado de inodoro con repisa"},
+        "Unterkonstruktion der Vorwand": {
+            "en": "Framing of the pre-wall",
+            "tr": "Ön duvar karkası",
+            "es": "Estructura del trasdosado"},
+        "Vorwand doppelt beplanken": {
+            "en": "Board the pre-wall with two layers",
+            "tr": "Ön duvarı çift kat kaplama",
+            "es": "Aplacado doble del trasdosado"},
+        "Fugen spachteln und schleifen": {
+            "en": "Fill and sand joints",
+            "tr": "Derzleri macunlama ve zımparalama",
+            "es": "Emplastecer y lijar juntas"},
+        "Loch schließen und spachteln": {
+            "en": "Close and fill the hole",
+            "tr": "Deliği kapatma ve macunlama",
+            "es": "Cerrar y emplastecer el agujero"},
+        "Platte ausschneiden, Flicken einsetzen und spachteln": {
+            "en": "Cut out board, fit patch and fill",
+            "tr": "Levhayı kesme, yama yerleştirme ve macunlama",
+            "es": "Recortar placa, colocar parche y emplastecer"},
+        "Nasse Platten entfernen und entsorgen": {
+            "en": "Remove and dispose of wet boards",
+            "tr": "Islak levhaları sökme ve atma",
+            "es": "Retirar y eliminar placas mojadas"},
+        "Nasse Dämmung tauschen": {
+            "en": "Replace wet insulation",
+            "tr": "Islak yalıtımı değiştirme",
+            "es": "Cambiar el aislamiento mojado"},
+        "Neue Platten einpassen und verschrauben": {
+            "en": "Fit and screw new boards",
+            "tr": "Yeni levhaları yerleştirme ve vidalama",
+            "es": "Encajar y atornillar placas nuevas"},
+        "Fugen spachteln": {
+            "en": "Fill joints",
+            "tr": "Derzleri macunlama",
+            "es": "Emplastecer juntas"},
+        "Zweiter Termin: nachspachteln und schleifen": {
+            "en": "Second visit: refill and sand",
+            "tr": "İkinci randevu: tekrar macun ve zımpara",
+            "es": "Segunda visita: repasar y lijar"},
+        "Ständerwerk aus Metallprofilen": {
+            "en": "Metal stud frame",
+            "tr": "Metal profil dikmeler",
+            "es": "Entramado de perfiles metálicos"},
+        "Mineralwolle für Brandschutz einlegen": {
+            "en": "Insert fire-rated mineral wool",
+            "tr": "Yangın koruma mineral yünü yerleştirme",
+            "es": "Colocar lana mineral ignífuga"},
+        "Feuerschutzplatten beidseitig in zwei Lagen montieren": {
+            "en": "Fix two layers of fire-resistant board on both sides",
+            "tr": "İki yüze iki kat yangın levhası montajı",
+            "es": "Montar dos capas de placa ignífuga por ambos lados"},
+        "Fugen und Anschlüsse spachteln": {
+            "en": "Fill joints and connections",
+            "tr": "Derz ve bağlantıları macunlama",
+            "es": "Emplastecer juntas y encuentros"},
+        "Verstärkte Türöffnung ausbilden": {
+            "en": "Form a reinforced door opening",
+            "tr": "Güçlendirilmiş kapı boşluğu yapma",
+            "es": "Formar hueco de puerta reforzado"},
+        "Durchführung brandschutzgerecht verschließen": {
+            "en": "Seal penetration to fire standard",
+            "tr": "Geçişi yangına uygun kapatma",
+            "es": "Sellar el paso con protección contra incendios"},
+        "Abhänger und Tragprofile montieren": {
+            "en": "Fit hangers and main runners",
+            "tr": "Askı ve taşıyıcı profil montajı",
+            "es": "Montar cuelgues y perfiles portantes"},
+        "Randwinkel setzen": {
+            "en": "Fix edge trims",
+            "tr": "Kenar profili montajı",
+            "es": "Colocar perfil perimetral"},
+        "Mineralwolle auflegen": {
+            "en": "Lay mineral wool on top",
+            "tr": "Üste mineral yün serme",
+            "es": "Colocar lana mineral encima"},
+        "Mineralfaserplatten einlegen": {
+            "en": "Lay in mineral fibre tiles",
+            "tr": "Taşyünü plakaları yerleştirme",
+            "es": "Colocar placas de fibra mineral"},
+        "Gelochte Gipskartonplatten montieren und spachteln": {
+            "en": "Fix and fill perforated plasterboard",
+            "tr": "Delikli alçıpan montajı ve macunu",
+            "es": "Montar y emplastecer placas perforadas"},
+        "Ausschnitt für Leuchte oder Lüftung": {
+            "en": "Cut-out for light or ventilation",
+            "tr": "Aydınlatma veya havalandırma deliği",
+            "es": "Recorte para luminaria o ventilación"},
+        "Zarge oder Fenster ausbauen und entsorgen": {
+            "en": "Remove and dispose of frame or window",
+            "tr": "Kasa veya pencereyi sökme ve atma",
+            "es": "Desmontar y retirar marco o ventana"},
+        "Anschluss vorbereiten, Maueranker setzen": {
+            "en": "Prepare the joint, set wall ties",
+            "tr": "Bağlantıyı hazırlama, duvar ankrajı",
+            "es": "Preparar el encuentro, colocar anclajes"},
+        "Öffnung ausmauern": {
+            "en": "Brick up the opening",
+            "tr": "Boşluğu örme",
+            "es": "Tapiar el hueco"},
+        "Beide Seiten verputzen und glätten": {
+            "en": "Plaster and smooth both sides",
+            "tr": "İki yüzü sıvama ve düzeltme",
+            "es": "Enlucir y alisar ambos lados"},
+        "Eine Seite verputzen und glätten": {
+            "en": "Plaster and smooth one side",
+            "tr": "Bir yüzü sıvama ve düzeltme",
+            "es": "Enlucir y alisar un lado"},
+        "Zweiter Termin: nacharbeiten und reinigen": {
+            "en": "Second visit: finish and clean",
+            "tr": "İkinci randevu: rötuş ve temizlik",
+            "es": "Segunda visita: repasar y limpiar"},
+        "Losen Putz abschlagen und entsorgen": {
+            "en": "Knock off and dispose of loose plaster",
+            "tr": "Gevşek sıvayı kırma ve atma",
+            "es": "Picar y retirar enlucido suelto"},
+        "Putz von Hand auftragen": {
+            "en": "Apply plaster by hand",
+            "tr": "Elle sıva yapma",
+            "es": "Aplicar enlucido a mano"},
+        "Zulage für Sanierputz": {
+            "en": "Extra for renovation plaster",
+            "tr": "Nem sıvası farkı",
+            "es": "Suplemento por mortero de saneamiento"},
+        "Oberfläche fertigstellen": {
+            "en": "Finish the surface",
+            "tr": "Yüzeyi bitirme",
+            "es": "Acabar la superficie"},
+        "Schlitz ausfüllen und verputzen": {
+            "en": "Fill and plaster the chase",
+            "tr": "Kanalı doldurma ve sıvama",
+            "es": "Rellenar y enlucir la roza"},
+        "Graben mit Minibagger ausheben, Erde entsorgen": {
+            "en": "Dig trench with mini excavator, dispose of soil",
+            "tr": "Mini kepçeyle hendek kazma, toprağı atma",
+            "es": "Excavar zanja con miniexcavadora, retirar tierra"},
+        "Graben von Hand ausheben, Erde entsorgen": {
+            "en": "Dig trench by hand, dispose of soil",
+            "tr": "Elle hendek kazma, toprağı atma",
+            "es": "Excavar zanja a mano, retirar tierra"},
+        "Ränder schalen": {
+            "en": "Form the edges",
+            "tr": "Kenar kalıbı",
+            "es": "Encofrar los bordes"},
+        "Beton einbringen, verdichten, abziehen": {
+            "en": "Pour, compact and level concrete",
+            "tr": "Beton dökme, sıkıştırma, mastarlama",
+            "es": "Verter, compactar y nivelar hormigón"},
+        "Loch ausheben, Erde entsorgen": {
+            "en": "Dig hole, dispose of soil",
+            "tr": "Çukur kazma, toprağı atma",
+            "es": "Excavar hoyo, retirar tierra"},
+        "Schalen, betonieren und abziehen": {
+            "en": "Form, pour and level",
+            "tr": "Kalıp, beton ve mastarlama",
+            "es": "Encofrar, hormigonar y nivelar"},
+        "Pfostenträger ausrichten und einbetonieren": {
+            "en": "Align and cast in post anchor",
+            "tr": "Direk ayağını hizalama ve betona gömme",
+            "es": "Alinear y hormigonar anclaje de poste"},
+        "Sperrbahn und erste Schicht im Mörtelbett ausrichten": {
+            "en": "Lay damp course and align first course in mortar",
+            "tr": "Su yalıtım bandı ve ilk sırayı harçla ayarlama",
+            "es": "Colocar barrera y nivelar la primera hilada"},
+        "Ringanker schalen, bewehren, betonieren": {
+            "en": "Form, reinforce and pour ring beam",
+            "tr": "Hatıl kalıbı, donatısı ve betonu",
+            "es": "Encofrar, armar y hormigonar zuncho"},
+        "Streifenfundament ausheben und betonieren": {
+            "en": "Dig and pour strip foundation",
+            "tr": "Sürekli temel kazma ve betonlama",
+            "es": "Excavar y hormigonar zapata corrida"},
+        "Schalsteine setzen, bewehren und mit Beton füllen": {
+            "en": "Set, reinforce and fill formwork blocks",
+            "tr": "Kalıp blokları dizme, donatı ve beton dolgu",
+            "es": "Colocar, armar y rellenar bloques de encofrado"},
+        "Natursteinmauer setzen": {
+            "en": "Build natural stone wall",
+            "tr": "Doğal taş duvar örme",
+            "es": "Levantar muro de piedra natural"},
+        "Abdeckplatten versetzen": {
+            "en": "Set coping slabs",
+            "tr": "Harpuşta plakaları yerleştirme",
+            "es": "Colocar albardillas"},
+        "Mauer verputzen": {
+            "en": "Render the wall",
+            "tr": "Duvarı sıvama",
+            "es": "Enfoscar el muro"},
+        "Riss aufweiten und reinigen": {
+            "en": "Widen and clean the crack",
+            "tr": "Çatlağı açma ve temizleme",
+            "es": "Abrir y limpiar la grieta"},
+        "Spiralanker einschlitzen und vermörteln": {
+            "en": "Slot in and mortar helical bars",
+            "tr": "Spiral ankraj kanalı ve harcı",
+            "es": "Empotrar y morterear varillas helicoidales"},
+        "Riss verpressen": {
+            "en": "Inject the crack",
+            "tr": "Çatlağa enjeksiyon",
+            "es": "Inyectar la grieta"},
+        "Riss schließen und beiputzen": {
+            "en": "Close the crack and make good",
+            "tr": "Çatlağı kapatma ve sıva rötuşu",
+            "es": "Cerrar la grieta y repasar"},
+        "Alte Fugen auskratzen, Reste entsorgen": {
+            "en": "Rake out old joints, dispose of debris",
+            "tr": "Eski derzleri kazıma, artıkları atma",
+            "es": "Vaciar juntas viejas, retirar restos"},
+        "Fugen reinigen und vornässen": {
+            "en": "Clean and pre-wet joints",
+            "tr": "Derzleri temizleme ve ıslatma",
+            "es": "Limpiar y humedecer juntas"},
+        "Beton mit Wand- oder Fugensäge schneiden": {
+            "en": "Cut concrete with wall or floor saw",
+            "tr": "Duvar veya derz testeresiyle beton kesme",
+            "es": "Cortar hormigón con sierra mural o de suelo"},
+        "Betonstücke zerlegen und hinaustragen": {
+            "en": "Break up and carry out concrete pieces",
+            "tr": "Beton parçalarını bölme ve taşıma",
+            "es": "Trocear y sacar piezas de hormigón"},
+        "Betonschutt abtransportieren und entsorgen": {
+            "en": "Remove and dispose of concrete rubble",
+            "tr": "Beton molozunu taşıma ve atma",
+            "es": "Transportar y eliminar escombros de hormigón"},
+        "Kanten glätten und verputzen": {
+            "en": "Smooth and plaster the edges",
+            "tr": "Kenarları düzeltme ve sıvama",
+            "es": "Alisar y enlucir los cantos"},
+        "Baustelle einrichten, absperren, Geräte antransportieren": {
+            "en": "Set up and fence the site, bring machines",
+            "tr": "Şantiye kurma, çevirme, makine getirme",
+            "es": "Montar y vallar la obra, traer máquinas"},
+        "Einrichtung ausräumen und entsorgen": {
+            "en": "Clear and dispose of furnishings",
+            "tr": "Eşyaları boşaltma ve atma",
+            "es": "Vaciar y eliminar el mobiliario"},
+        "Haus entkernen, Stoffe trennen": {
+            "en": "Strip out the house, separate materials",
+            "tr": "Evin içini sökme, malzemeleri ayırma",
+            "es": "Vaciar la casa, separar materiales"},
+        "Faserzementplatten emissionsarm abnehmen und verpacken": {
+            "en": "Remove and wrap fibre cement sheets with low emissions",
+            "tr": "Fibercement levhaları tozsuz sökme ve paketleme",
+            "es": "Retirar y embalar placas de fibrocemento con baja emisión"},
+        "Haus mit dem Bagger abbrechen und verladen": {
+            "en": "Demolish the house by excavator and load",
+            "tr": "Evi kepçeyle yıkma ve yükleme",
+            "es": "Derribar la casa con excavadora y cargar"},
+        "Bodenplatte und Fundamente abbrechen": {
+            "en": "Break up slab and foundations",
+            "tr": "Temel plakası ve temelleri kırma",
+            "es": "Demoler losa y cimientos"},
+        "Kellerdecke abbrechen, Keller verfüllen und verdichten": {
+            "en": "Break out basement ceiling, fill and compact basement",
+            "tr": "Bodrum tavanını kırma, doldurma ve sıkıştırma",
+            "es": "Demoler techo del sótano, rellenar y compactar"},
+        "Keller ausbaggern, Schutt entsorgen, Grube verfüllen": {
+            "en": "Dig out basement, dispose of rubble, fill the pit",
+            "tr": "Bodrumu kazma, molozu atma, çukuru doldurma",
+            "es": "Excavar sótano, retirar escombros, rellenar hoyo"},
+        "Grundstück grob planieren": {
+            "en": "Roughly level the plot",
+            "tr": "Arsayı kabaca düzleme",
+            "es": "Nivelar el terreno"},
+        "Gipskarton samt Unterkonstruktion abbrechen und entsorgen": {
+            "en": "Remove and dispose of plasterboard and framing",
+            "tr": "Alçıpan ve karkası sökme ve atma",
+            "es": "Retirar y eliminar yeso laminado y estructura"},
+        "Holzverkleidung abbrechen und entsorgen": {
+            "en": "Remove and dispose of wood lining",
+            "tr": "Ahşap kaplamayı sökme ve atma",
+            "es": "Retirar y eliminar revestimiento de madera"},
+        "Schilf und Putz abbrechen und entsorgen": {
+            "en": "Remove and dispose of reed and plaster",
+            "tr": "Kamış ve sıvayı sökme ve atma",
+            "es": "Retirar y eliminar cañizo y yeso"},
+        "Alte Dämmung entfernen und entsorgen": {
+            "en": "Remove and dispose of old insulation",
+            "tr": "Eski yalıtımı sökme ve atma",
+            "es": "Retirar y eliminar aislamiento viejo"},
+        "Putz abschlagen und verladen": {
+            "en": "Knock off plaster and load",
+            "tr": "Sıvayı kırma ve yükleme",
+            "es": "Picar enlucido y cargar"},
+        "Mauerfugen auskratzen, Wand abbürsten": {
+            "en": "Rake out joints, brush down the wall",
+            "tr": "Duvar derzlerini kazıma, fırçalama",
+            "es": "Vaciar juntas, cepillar la pared"},
+        "Wasser absperren, Anschlüsse verschließen": {
+            "en": "Shut off water, cap connections",
+            "tr": "Suyu kapatma, bağlantıları tapalama",
+            "es": "Cortar el agua, tapar conexiones"},
+        "Sanitärobjekt ausbauen und entsorgen": {
+            "en": "Remove and dispose of sanitary fixture",
+            "tr": "Vitrifiye sökme ve atma",
+            "es": "Desmontar y retirar aparato sanitario"},
+        "Wandfliesen abschlagen": {
+            "en": "Knock off wall tiles",
+            "tr": "Duvar fayanslarını kırma",
+            "es": "Picar azulejos de pared"},
+        "Mörtelbett an der Wand abstemmen": {
+            "en": "Chisel off mortar bed on the wall",
+            "tr": "Duvardaki harç yatağını kırma",
+            "es": "Picar lecho de mortero de la pared"},
+        "Bodenfliesen abschlagen": {
+            "en": "Knock off floor tiles",
+            "tr": "Yer karolarını kırma",
+            "es": "Picar baldosas de suelo"},
+        "Mörtelbett am Boden abstemmen": {
+            "en": "Chisel off mortar bed on the floor",
+            "tr": "Zemindeki harç yatağını kırma",
+            "es": "Picar lecho de mortero del suelo"},
+        "Estrich stemmen und abtragen": {
+            "en": "Break up and remove screed",
+            "tr": "Şapı kırma ve kaldırma",
+            "es": "Picar y retirar el solado"},
+        "Abgehängte Decke abbrechen": {
+            "en": "Remove suspended ceiling",
+            "tr": "Asma tavanı sökme",
+            "es": "Retirar falso techo"},
+        "Besenrein übergeben": {
+            "en": "Hand over swept clean",
+            "tr": "Süpürülmüş teslim",
+            "es": "Entregar barrido"},
+        "Beton mit dem Bagger abbrechen und verladen": {
+            "en": "Break up concrete by excavator and load",
+            "tr": "Betonu kepçeyle kırma ve yükleme",
+            "es": "Demoler hormigón con excavadora y cargar"},
+        "Beton von Hand abbrechen und hinaustragen": {
+            "en": "Break up concrete by hand and carry out",
+            "tr": "Betonu elle kırma ve taşıma",
+            "es": "Demoler hormigón a mano y sacarlo"},
+        "Fläche auffüllen, verdichten, planieren": {
+            "en": "Fill, compact and level the area",
+            "tr": "Alanı doldurma, sıkıştırma, düzleme",
+            "es": "Rellenar, compactar y nivelar"},
+        "Mauer mit dem Bagger abbrechen und verladen": {
+            "en": "Demolish wall by excavator and load",
+            "tr": "Duvarı kepçeyle yıkma ve yükleme",
+            "es": "Derribar muro con excavadora y cargar"},
+        "Mauer von Hand abbrechen und hinaustragen": {
+            "en": "Demolish wall by hand and carry out",
+            "tr": "Duvarı elle yıkma ve taşıma",
+            "es": "Derribar muro a mano y sacarlo"},
+        "Fundament ausgraben, abbrechen und entsorgen": {
+            "en": "Dig out, break up and dispose of foundation",
+            "tr": "Temeli kazma, kırma ve atma",
+            "es": "Excavar, demoler y eliminar cimiento"},
+        "Dachfläche mit Plane sichern": {
+            "en": "Secure the roof with tarpaulin",
+            "tr": "Çatıyı brandayla koruma",
+            "es": "Proteger el tejado con lona"},
+        "Druckfeste Dämmplatten mit Dampfbremse verlegen": {
+            "en": "Lay load-bearing insulation boards with vapour control layer",
+            "tr": "Basınca dayanıklı yalıtım levhası ve buhar kesici",
+            "es": "Colocar placas aislantes resistentes con freno de vapor"},
+        "Einblasmaschine bereitstellen": {
+            "en": "Provide the blowing machine",
+            "tr": "Üfleme makinesi sağlama",
+            "es": "Aportar la máquina de insuflado"},
+        "Alte Verkleidung entfernen und entsorgen": {
+            "en": "Remove and dispose of old lining",
+            "tr": "Eski kaplamayı sökme ve atma",
+            "es": "Retirar y eliminar revestimiento viejo"},
+        "Oberputz auftragen und strukturieren": {
+            "en": "Apply and texture the finishing render",
+            "tr": "Son kat sıvayı sürme ve doku verme",
+            "es": "Aplicar y texturar el revoco de acabado"},
+        "Boden 30 bis 50 cm ausheben, Planum herstellen": {
+            "en": "Excavate 30 to 50 cm, form level base",
+            "tr": "30 ile 50 cm kazma, zemini düzeltme",
+            "es": "Excavar de 30 a 50 cm, preparar la explanada"},
+        "Folie als Abdichtung verlegen": {
+            "en": "Lay membrane as waterproofing",
+            "tr": "Su yalıtım folyosu serme",
+            "es": "Colocar lámina impermeable"},
+        "Frostschürze ausheben und betonieren": {
+            "en": "Dig and pour frost apron",
+            "tr": "Don perdesi kazma ve betonlama",
+            "es": "Excavar y hormigonar zócalo antihelada"},
+        "Fertiggarage maschinell abbrechen, Material trennen": {
+            "en": "Demolish precast garage by machine, separate materials",
+            "tr": "Prefabrik garajı makineyle yıkma, malzeme ayırma",
+            "es": "Derribar garaje prefabricado con máquina, separar materiales"},
+        "Holzgebäude von Hand abbauen, Material trennen": {
+            "en": "Dismantle timber building by hand, separate materials",
+            "tr": "Ahşap yapıyı elle sökme, malzeme ayırma",
+            "es": "Desmontar edificio de madera a mano, separar materiales"},
+        "Stahlsturz einbauen": {
+            "en": "Fit steel lintel",
+            "tr": "Çelik lento montajı",
+            "es": "Colocar dintel de acero"},
+    },
+    "NOTES": {
+        "Abtransport und Deponiegebühren sind kalkuliert. Den Stellplatz für die Mulde und eine eventuell nötige Genehmigung stellt der Auftraggeber.": {
+            "en": "Removal and tipping fees are included. The client provides the space for the skip and any permit needed.",
+            "tr": "Taşıma ve döküm ücretleri hesaba katılmıştır. Konteyner yerini ve gerekirse izni müşteri sağlar.",
+            "es": "El transporte y las tasas de vertedero están calculados. El cliente aporta el sitio para el contenedor y el permiso, si hace falta."},
+        "Abtransport und Deponiegebühren sind kalkuliert. Den Stellplatz für die Mulde und eine allfällige Genehmigung stellt der Auftraggeber.": {
+            "en": "Removal and tipping fees are included. The client provides the space for the skip and any permit.",
+            "tr": "Taşıma ve döküm ücretleri hesaba katılmıştır. Konteyner yerini ve olası izni müşteri sağlar.",
+            "es": "El transporte y las tasas de vertedero están calculados. El cliente aporta el sitio para el contenedor y el posible permiso."},
+        "Abtransport und Deponiegebühren sind kalkuliert. Den Stellplatz für die Mulde und eine gegebenenfalls nötige Genehmigung stellt der Auftraggeber.": {
+            "en": "Removal and tipping fees are included. The client provides the space for the skip and a permit where one is needed.",
+            "tr": "Taşıma ve döküm ücretleri hesaba katılmıştır. Konteyner yerini ve gerekli olursa izni müşteri sağlar.",
+            "es": "El transporte y las tasas de vertedero están calculados. El cliente aporta el sitio para el contenedor y, en su caso, el permiso."},
+        "In älteren Gebäuden können Kleber, Beläge, Putze, Spachtelmassen und Platten Asbest enthalten. Bei Verdacht wird vor dem Abbruch eine Probe untersucht. Untersuchung und Asbestarbeiten sind nicht im Angebot enthalten.": {
+            "en": "In older buildings, adhesives, floor coverings, plasters, fillers and boards can contain asbestos. If suspected, a sample is tested before demolition. Testing and asbestos work are not included in the quote.",
+            "tr": "Eski binalarda yapıştırıcı, kaplama, sıva, macun ve levhalar asbest içerebilir. Şüphe varsa yıkımdan önce numune incelenir. İnceleme ve asbest işleri teklife dahil değildir.",
+            "es": "En edificios antiguos, adhesivos, pavimentos, enlucidos, masillas y placas pueden contener amianto. Si hay sospecha, se analiza una muestra antes de demoler. El análisis y los trabajos con amianto no están incluidos."},
+        "In Gebäuden, deren Bau vor dem 31.10.1993 begonnen hat, können Kleber, Beläge, Putze, Spachtelmassen und Platten Asbest enthalten. Der Auftraggeber teilt dem Betrieb vor Beginn das Baujahr schriftlich mit, bei Baujahr 1993 bis 1996 das Datum des Baubeginns (§ 5a GefStoffV, auch für private Haushalte). Bei Verdacht wird vor dem Abbruch eine Probe untersucht. Untersuchung und Asbestarbeiten sind nicht im Angebot enthalten.": {
+            "en": "In buildings whose construction began before 31 October 1993, adhesives, floor coverings, plasters, fillers and boards can contain asbestos. Before work starts the client tells the business the year of construction in writing, and for 1993 to 1996 the date construction began (§ 5a GefStoffV, private households too). If suspected, a sample is tested before demolition. Testing and asbestos work are not included in the quote.",
+            "tr": "Yapımına 31.10.1993'ten önce başlanan binalarda yapıştırıcı, kaplama, sıva, macun ve levhalar asbest içerebilir. Müşteri işten önce yapım yılını yazılı bildirir, 1993 ile 1996 arası yapılarda inşaatın başlama tarihini (§ 5a GefStoffV, özel haneler için de geçerli). Şüphe varsa yıkımdan önce numune incelenir. İnceleme ve asbest işleri teklife dahil değildir.",
+            "es": "En edificios cuya obra empezó antes del 31.10.1993, adhesivos, pavimentos, enlucidos, masillas y placas pueden contener amianto. Antes de empezar, el cliente comunica por escrito el año de construcción y, de 1993 a 1996, la fecha de inicio de la obra (§ 5a GefStoffV, también hogares privados). Si hay sospecha, se analiza una muestra antes de demoler. El análisis y los trabajos con amianto no están incluidos."},
+        "Gipsplatten und Calciumsulfatestrich werden getrennt vom übrigen Bauschutt gesammelt.": {
+            "en": "Plasterboard and calcium sulphate screed are collected separately from other rubble.",
+            "tr": "Alçı levha ve kalsiyum sülfat şap diğer molozdan ayrı toplanır.",
+            "es": "Las placas de yeso y el solado de sulfato cálcico se recogen separados del resto de escombros."},
+        "Gipsplatten, Gipsfaserplatten und Calciumsulfatestrich sind nach der Recyclinggips-Verordnung ab der kleinsten Menge getrennt zu sammeln und trocken zu lagern. Dafür ist ein trockener, abgedeckter Platz nötig.": {
+            "en": "Under the Recyclinggips-Verordnung, plasterboard, gypsum fibreboard and calcium sulphate screed must be collected separately and stored dry from the smallest quantity. This needs a dry, covered space.",
+            "tr": "Recyclinggips-Verordnung uyarınca alçı levha, alçı elyaf levha ve kalsiyum sülfat şap en küçük miktardan itibaren ayrı toplanmalı ve kuru saklanmalıdır. Bunun için kuru, üstü kapalı bir yer gerekir.",
+            "es": "Según la Recyclinggips-Verordnung, las placas de yeso, las de fibra de yeso y el solado de sulfato cálcico se recogen por separado y se guardan secos desde la menor cantidad. Hace falta un lugar seco y cubierto."},
+        "Baustoffe auf Gipsbasis werden getrennt vom übrigen Bauschutt gesammelt, soweit das technisch möglich und zumutbar ist (§ 8 GewAbfV).": {
+            "en": "Gypsum-based materials are collected separately from other rubble as far as technically possible and reasonable (§ 8 GewAbfV).",
+            "tr": "Alçı esaslı malzemeler, teknik olarak mümkün ve makul olduğu ölçüde diğer molozdan ayrı toplanır (§ 8 GewAbfV).",
+            "es": "Los materiales a base de yeso se recogen separados del resto de escombros en la medida en que sea técnicamente posible y razonable (§ 8 GewAbfV)."},
+        "Leitungen unter der Platte, Erdung, Randdämmung und ein Gefälle außen sind nicht im Angebot enthalten. Ob eine Frostschürze nötig ist, hängt von Boden und Nutzung ab.": {
+            "en": "Pipes under the slab, earthing, edge insulation and an outdoor fall are not included in the quote. Whether a frost apron is needed depends on soil and use.",
+            "tr": "Plaka altı tesisat, topraklama, kenar yalıtımı ve dış eğim teklife dahil değildir. Don perdesi gerekip gerekmediği zemine ve kullanıma bağlıdır.",
+            "es": "Las tuberías bajo la losa, la toma de tierra, el aislamiento de borde y la pendiente exterior no están incluidos. Si hace falta zócalo antihelada depende del terreno y del uso."},
+        "Der Graben wird mit dem ausgehobenen Boden wieder verfüllt. Überschüssiger Boden, ein Verbau der Grube und das Abpumpen von Wasser sind nicht im Angebot enthalten.": {
+            "en": "The trench is filled again with the excavated soil. Surplus soil, shoring of the pit and pumping out water are not included in the quote.",
+            "tr": "Hendek kazılan toprakla geri doldurulur. Artan toprak, çukur iksası ve su tahliyesi teklife dahil değildir.",
+            "es": "La zanja se rellena con la tierra excavada. La tierra sobrante, la entibación y el bombeo de agua no están incluidos."},
+        "Für die Steuerermäßigung nach § 35c EStG darf der U-Wert höchstens 0,14 W/(m²K) bei der obersten Geschossdecke und 0,25 W/(m²K) bei der Kellerdecke betragen. Die Dämmdicke ist danach festzulegen.": {
+            "en": "For the tax reduction under § 35c EStG the U-value may be at most 0.14 W/(m²K) for the top-floor ceiling and 0.25 W/(m²K) for the basement ceiling. The insulation thickness has to be set accordingly.",
+            "tr": "§ 35c EStG vergi indirimi için U değeri en üst kat tavanında en fazla 0,14 W/(m²K), bodrum tavanında en fazla 0,25 W/(m²K) olabilir. Yalıtım kalınlığı buna göre belirlenir.",
+            "es": "Para la deducción del § 35c EStG, el valor U puede ser como máximo 0,14 W/(m²K) en el último forjado y 0,25 W/(m²K) en el techo del sótano. El espesor del aislamiento se fija según eso."},
+        "Die Dämmdicke richtet sich nach der Sparrenhöhe. Ob Mindestanforderungen an den Wärmeschutz gelten, bitte vor Auftrag prüfen.": {
+            "en": "The insulation thickness follows the rafter depth. Please check before ordering whether minimum thermal requirements apply.",
+            "tr": "Yalıtım kalınlığı mertek yüksekliğine göredir. Asgari ısı yalıtım şartları olup olmadığını lütfen siparişten önce kontrol edin.",
+            "es": "El espesor del aislamiento depende de la altura de los cabios. Compruebe antes del encargo si hay requisitos mínimos de aislamiento térmico."},
+        "Der Untergrund muss trocken und tragfähig sein. Der Boden wird höher; das Kürzen von Türen ist nicht enthalten.": {
+            "en": "The base must be dry and sound. The floor becomes higher; shortening doors is not included.",
+            "tr": "Alt zemin kuru ve taşıyıcı olmalıdır. Zemin yükselir; kapıların kısaltılması dahil değildir.",
+            "es": "La base debe estar seca y ser resistente. El suelo sube; recortar puertas no está incluido."},
+        "Die Fußbodenheizung und dafür geeignete Platten sind nicht enthalten und werden gesondert angeboten.": {
+            "en": "The underfloor heating and boards suited to it are not included and are quoted separately.",
+            "tr": "Yerden ısıtma ve buna uygun levhalar dahil değildir, ayrıca teklif edilir.",
+            "es": "El suelo radiante y las placas adecuadas no están incluidos y se ofertan aparte."},
+        "Das Streichen danach ist nicht enthalten.": {
+            "en": "Painting afterwards is not included.",
+            "tr": "Sonrasındaki boya dahil değildir.",
+            "es": "Pintar después no está incluido."},
+        "Das WC-Element und der Anschluss durch den Installateur sind nicht enthalten.": {
+            "en": "The toilet frame and its connection by the plumber are not included.",
+            "tr": "Klozet elemanı ve tesisatçı bağlantısı dahil değildir.",
+            "es": "El bastidor del inodoro y su conexión por el fontanero no están incluidos."},
+        "Ausgeführt wird ein geprüftes System nach Angabe des Herstellers. Die nötige Brandschutzklasse gibt der Auftraggeber oder der Planer vor.": {
+            "en": "A tested system is built to the manufacturer's instructions. The client or planner states the fire class needed.",
+            "tr": "Üretici talimatına göre test edilmiş bir sistem uygulanır. Gerekli yangın sınıfını müşteri veya planlamacı belirler.",
+            "es": "Se ejecuta un sistema ensayado según el fabricante. La clase de resistencia al fuego la indica el cliente o el proyectista."},
+        "Das Leck muss behoben und die Konstruktion trocken sein, bevor neue Platten montiert werden. Die Trocknung ist nicht enthalten.": {
+            "en": "The leak must be fixed and the structure dry before new boards are fitted. Drying is not included.",
+            "tr": "Yeni levhalar takılmadan önce kaçak giderilmiş ve yapı kurumuş olmalıdır. Kurutma dahil değildir.",
+            "es": "La fuga debe estar reparada y la construcción seca antes de montar placas nuevas. El secado no está incluido."},
+        "Leuchten, Lüftung und Kabel über der Decke sind nicht enthalten. Sie müssen vor dem Schließen der Decke fertig sein.": {
+            "en": "Lights, ventilation and cables above the ceiling are not included. They must be finished before the ceiling is closed.",
+            "tr": "Tavan üstündeki aydınlatma, havalandırma ve kablolar dahil değildir. Tavan kapanmadan önce bitmiş olmalıdır.",
+            "es": "Las luminarias, la ventilación y los cables sobre el techo no están incluidos. Deben estar listos antes de cerrar el techo."},
+        "Das Material stellt der Auftraggeber bei. Es muss bei Arbeitsbeginn vollständig vor Ort sein.": {
+            "en": "The client supplies the material. It must be complete on site when work starts.",
+            "tr": "Malzemeyi müşteri sağlar. İş başında eksiksiz olarak yerinde olmalıdır.",
+            "es": "El cliente aporta el material. Debe estar completo en la obra al empezar."},
+        "Bauschutt und Container werden nach tatsächlichem Anfall zusätzlich abgerechnet.": {
+            "en": "Rubble and skips are billed in addition by actual quantity.",
+            "tr": "Moloz ve konteyner gerçek miktara göre ayrıca faturalanır.",
+            "es": "Los escombros y contenedores se facturan aparte según la cantidad real."},
+        "Frischer Putz muss vor dem Streichen einige Wochen trocknen. Die Stelle kann danach sichtbar bleiben.": {
+            "en": "Fresh plaster has to dry for some weeks before painting. The spot may stay visible afterwards.",
+            "tr": "Taze sıva boyadan önce birkaç hafta kurumalıdır. Yer sonradan belli olabilir.",
+            "es": "El enlucido fresco debe secar unas semanas antes de pintar. La zona puede seguir notándose."},
+        "Die Dämmung und der Außenputz der geschlossenen Öffnung sind nicht enthalten und werden gesondert angeboten.": {
+            "en": "Insulation and external render of the closed opening are not included and are quoted separately.",
+            "tr": "Kapatılan boşluğun yalıtımı ve dış sıvası dahil değildir, ayrıca teklif edilir.",
+            "es": "El aislamiento y el revoco exterior del hueco cerrado no están incluidos y se ofertan aparte."},
+        "Fundament, Putz, Dämmung, Fenster und Türen sind nicht enthalten.": {
+            "en": "Foundation, plaster, insulation, windows and doors are not included.",
+            "tr": "Temel, sıva, yalıtım, pencere ve kapılar dahil değildir.",
+            "es": "Cimiento, enlucido, aislamiento, ventanas y puertas no están incluidos."},
+        "Ab welcher Höhe eine Mauer eine Genehmigung braucht, regelt das Baurecht; die Abklärung ist nicht im Angebot enthalten.": {
+            "en": "Building law sets the height from which a wall needs a permit; finding out is not included in the quote.",
+            "tr": "Duvarın hangi yükseklikten itibaren izin gerektirdiğini imar hukuku belirler; bunun araştırılması teklife dahil değildir.",
+            "es": "La normativa urbanística fija a partir de qué altura un muro necesita permiso; la consulta no está incluida."},
+        "Ab welcher Höhe eine Mauer eine Bewilligung braucht, regelt die Bauordnung des Bundeslandes; die Abklärung ist nicht im Angebot enthalten.": {
+            "en": "The building code of the federal province sets the height from which a wall needs a permit; finding out is not included in the quote.",
+            "tr": "Duvarın hangi yükseklikten itibaren izin gerektirdiğini eyaletin imar yönetmeliği belirler; bunun araştırılması teklife dahil değildir.",
+            "es": "El código de edificación del estado federado fija a partir de qué altura un muro necesita permiso; la consulta no está incluida."},
+        "Ab welcher Höhe eine Mauer eine Genehmigung braucht, regelt die Landesbauordnung; die Abklärung ist nicht im Angebot enthalten.": {
+            "en": "The state building code sets the height from which a wall needs a permit; finding out is not included in the quote.",
+            "tr": "Duvarın hangi yükseklikten itibaren izin gerektirdiğini eyalet imar kanunu belirler; bunun araştırılması teklife dahil değildir.",
+            "es": "La ordenanza de edificación del Land fija a partir de qué altura un muro necesita permiso; la consulta no está incluida."},
+        "Bewegt sich der Riss noch, kommt er wieder. Die Ursache ist vorher zu klären; ein Statiker oder Gutachter ist nicht im Angebot enthalten.": {
+            "en": "If the crack is still moving, it will come back. The cause has to be settled first; a structural engineer or surveyor is not included in the quote.",
+            "tr": "Çatlak hâlâ hareket ediyorsa geri gelir. Neden önce belirlenmelidir; statikçi veya bilirkişi teklife dahil değildir.",
+            "es": "Si la grieta sigue moviéndose, volverá. Hay que aclarar antes la causa; un estructurista o perito no está incluido."},
+        "Beim Sägen fallen Kühlwasser und Betonschlamm an. Wasser- und Stromanschluss stellt der Auftraggeber. Leitungen im Schnittbereich sind vorher anzugeben.": {
+            "en": "Sawing produces cooling water and concrete slurry. The client provides water and power. Pipes and cables in the cutting area have to be named beforehand.",
+            "tr": "Kesim sırasında soğutma suyu ve beton çamuru oluşur. Su ve elektriği müşteri sağlar. Kesim alanındaki tesisat önceden bildirilmelidir.",
+            "es": "Al cortar se produce agua de refrigeración y lodo de hormigón. El cliente aporta agua y electricidad. Las instalaciones en la zona de corte deben indicarse antes."},
+        "Strom, Gas, Wasser, Fernwärme und Telefon müssen vor Beginn von den Versorgern abgetrennt sein. Die Abmeldung und deren Kosten sind nicht im Angebot enthalten.": {
+            "en": "Power, gas, water, district heating and telephone must be disconnected by the suppliers before work starts. Deregistration and its cost are not included in the quote.",
+            "tr": "Elektrik, gaz, su, bölgesel ısıtma ve telefon iş başlamadan önce kurumlarca kesilmiş olmalıdır. Kapatma işlemi ve masrafı teklife dahil değildir.",
+            "es": "Electricidad, gas, agua, calefacción urbana y teléfono deben estar cortados por las compañías antes de empezar. La baja y sus costes no están incluidos."},
+        "Fallen mehr als 750 Tonnen Abbruchabfälle an, erkundet eine rückbaukundige Person vorher die Schad- und Störstoffe (ÖNORM B 3151). Diese Erkundung ist nicht im Angebot enthalten.": {
+            "en": "If more than 750 tonnes of demolition waste arise, a person qualified in dismantling first surveys pollutants and contaminants (ÖNORM B 3151). This survey is not included in the quote.",
+            "tr": "750 tondan fazla yıkım atığı çıkarsa, yetkin bir kişi önce zararlı ve yabancı maddeleri inceler (ÖNORM B 3151). Bu inceleme teklife dahil değildir.",
+            "es": "Si se generan más de 750 toneladas de residuos, una persona cualificada en desmontaje examina antes las sustancias nocivas (ÖNORM B 3151). Este examen no está incluido."},
+        "Der Preis ist ein Richtwert. Verbindlich wird er nach einer Begehung, wenn Bauart, Keller und Schadstoffe bekannt sind.": {
+            "en": "The price is a guide. It becomes binding after a site visit, once construction, basement and pollutants are known.",
+            "tr": "Fiyat bir yaklaşık değerdir. Yapı türü, bodrum ve zararlı maddeler bilinince, yerinde incelemeden sonra bağlayıcı olur.",
+            "es": "El precio es orientativo. Será vinculante tras una visita, cuando se conozcan la construcción, el sótano y los contaminantes."},
+        "Der Zustand des Nachbargebäudes wird vor Beginn dokumentiert. Das Abdichten und Verputzen der freigelegten Nachbarwand ist nicht enthalten.": {
+            "en": "The condition of the neighbouring building is recorded before work starts. Sealing and rendering the exposed neighbouring wall is not included.",
+            "tr": "Komşu binanın durumu işten önce belgelenir. Açığa çıkan komşu duvarın yalıtımı ve sıvası dahil değildir.",
+            "es": "El estado del edificio vecino se documenta antes de empezar. Impermeabilizar y enfoscar la pared vecina descubierta no está incluido."},
+        "Alte Mineralwolle kann krebsverdächtige Fasern abgeben. Sie wird staubarm ausgebaut und in Säcken verpackt.": {
+            "en": "Old mineral wool can release fibres suspected of causing cancer. It is removed with little dust and packed in bags.",
+            "tr": "Eski mineral yün kanser şüpheli lifler yayabilir. Az tozla sökülür ve torbalanır.",
+            "es": "La lana mineral antigua puede soltar fibras sospechosas de causar cáncer. Se retira con poco polvo y se embolsa."},
+        "Nach dem Rückbau ist das Bad nicht benutzbar. Neue Leitungen, Abdichtung und Fliesen sind nicht enthalten.": {
+            "en": "The bathroom cannot be used after the strip-out. New pipes, waterproofing and tiles are not included.",
+            "tr": "Söküm sonrası banyo kullanılamaz. Yeni tesisat, su yalıtımı ve fayans dahil değildir.",
+            "es": "Tras el desmontaje el baño no se puede usar. Tuberías nuevas, impermeabilización y azulejos no están incluidos."},
+    },
+    "ESTIMATE_STRINGS": {
+        "Muss die Wand Feuer aufhalten, als Brandschutzwand ausführen.": {
+            "en": "If the wall has to hold back fire, build it as a fire-rated wall.",
+            "tr": "Duvar yangını tutacaksa yangın duvarı olarak yapılsın.",
+            "es": "Si la pared debe frenar el fuego, hacerla cortafuegos."},
+        "Die alte Tür gleich zumauern.": {
+            "en": "Brick up the old door at the same time.",
+            "tr": "Eski kapıyı da hemen örün.",
+            "es": "Tapiar de paso la puerta vieja."},
+        "Schäden am Putz rundherum ausbessern.": {
+            "en": "Patch damaged plaster all round.",
+            "tr": "Çevredeki sıva hasarlarını onarın.",
+            "es": "Reparar los daños del enlucido alrededor."},
+        "Im Büro oder Lokal als Rasterdecke, dann bleiben die Leitungen zugänglich.": {
+            "en": "In an office or shop as a grid ceiling, so the services stay accessible.",
+            "tr": "Ofis veya dükkânda karolam tavan olursa tesisata erişilebilir.",
+            "es": "En oficina o local como techo registrable, así las instalaciones quedan accesibles."},
+        "Liegt noch alter Estrich, diesen vorher abbrechen.": {
+            "en": "If old screed is still there, remove it first.",
+            "tr": "Eski şap duruyorsa önce sökülsün.",
+            "es": "Si aún hay solado viejo, retirarlo antes."},
+        "Die alte Mauer vorher abbrechen.": {
+            "en": "Demolish the old wall first.",
+            "tr": "Önce eski duvarı yıkın.",
+            "es": "Derribar antes el muro viejo."},
+        "Losen Putz neben dem Riss gleich erneuern.": {
+            "en": "Renew loose plaster next to the crack at the same time.",
+            "tr": "Çatlağın yanındaki gevşek sıvayı da yenileyin.",
+            "es": "Renovar de paso el enlucido suelto junto a la grieta."},
+        "Danach eine neue Decke aus Gipskarton einbauen.": {
+            "en": "Then fit a new plasterboard ceiling.",
+            "tr": "Sonra yeni alçıpan tavan yapın.",
+            "es": "Después montar un techo nuevo de yeso laminado."},
+        "Danach die Wände neu verputzen.": {
+            "en": "Then replaster the walls.",
+            "tr": "Sonra duvarları yeniden sıvayın.",
+            "es": "Después enlucir de nuevo las paredes."},
+        "Den Estrich in den Nachbarräumen gleich mit entfernen.": {
+            "en": "Remove the screed in the adjoining rooms too.",
+            "tr": "Bitişik odalardaki şapı da sökün.",
+            "es": "Retirar también el solado de las habitaciones contiguas."},
+        "Danach eine neue Gartenmauer mauern.": {
+            "en": "Then build a new garden wall.",
+            "tr": "Sonra yeni bahçe duvarı örün.",
+            "es": "Después levantar un muro de jardín nuevo."},
+        "Ist nicht klar, ob Asbest enthalten ist, zuerst eine Probe untersuchen.": {
+            "en": "If it is not clear whether asbestos is present, test a sample first.",
+            "tr": "Asbest olup olmadığı belli değilse önce numune inceletin.",
+            "es": "Si no está claro si hay amianto, analizar antes una muestra."},
+        "Die Zufahrt oder Terrasse daneben gleich mit abbrechen.": {
+            "en": "Break up the drive or patio beside it too.",
+            "tr": "Yanındaki giriş yolunu veya terası da kırın.",
+            "es": "Demoler también la entrada o terraza de al lado."},
+        "Wie groß ist der Boden (m²)?": {
+            "en": "How large is the floor (m²)?",
+            "tr": "Zemin kaç m²?",
+            "es": "¿Qué superficie tiene el suelo (m²)?"},
+        "Wie viel muss ausgeglichen werden?": {
+            "en": "How much has to be levelled?",
+            "tr": "Ne kadar tesviye gerekiyor?",
+            "es": "¿Cuánto hay que nivelar?"},
+        "Nichts, der Boden ist eben": {
+            "en": "Nothing, the floor is level",
+            "tr": "Hiç, zemin düz",
+            "es": "Nada, el suelo está nivelado"},
+        "Muss ein alter Belag vorher weg?": {
+            "en": "Does an old covering have to go first?",
+            "tr": "Önce eski kaplama sökülmeli mi?",
+            "es": "¿Hay que quitar antes un pavimento viejo?"},
+        "Was soll verkleidet werden?": {
+            "en": "What should be boxed in?",
+            "tr": "Ne kaplansın?",
+            "es": "¿Qué hay que revestir?"},
+        "Wie viele Klappen zu Absperrhähnen oder Zählern brauchen Sie?": {
+            "en": "How many panels to stopcocks or meters do you need?",
+            "tr": "Vana veya sayaçlar için kaç kapak gerekli?",
+            "es": "¿Cuántas trampillas a llaves de paso o contadores necesita?"},
+        "Die ganze Wand oder Decke": {
+            "en": "The whole wall or ceiling",
+            "tr": "Tüm duvar veya tavan",
+            "es": "La pared o el techo entero"},
+        "Platten sind nass geworden": {
+            "en": "Boards have got wet",
+            "tr": "Levhalar ıslandı",
+            "es": "Las placas se han mojado"},
+        "Wie groß soll die Wand werden (m²)?": {
+            "en": "How large should the wall be (m²)?",
+            "tr": "Duvar kaç m² olacak?",
+            "es": "¿Qué superficie tendrá la pared (m²)?"},
+        "Welcher Brandschutz ist vorgeschrieben?": {
+            "en": "Which fire class is required?",
+            "tr": "Hangi yangın sınıfı isteniyor?",
+            "es": "¿Qué resistencia al fuego se exige?"},
+        "Wie viele Türen kommen in die Wand?": {
+            "en": "How many doors go into the wall?",
+            "tr": "Duvara kaç kapı gelecek?",
+            "es": "¿Cuántas puertas lleva la pared?"},
+        "Wie groß ist die Decke (m²)?": {
+            "en": "How large is the ceiling (m²)?",
+            "tr": "Tavan kaç m²?",
+            "es": "¿Qué superficie tiene el techo (m²)?"},
+        "Welche Decke wünschen Sie?": {
+            "en": "Which ceiling would you like?",
+            "tr": "Hangi tavanı istersiniz?",
+            "es": "¿Qué techo desea?"},
+        "Wie viele Stunden Arbeit sind es ungefähr?": {
+            "en": "Roughly how many hours of work is it?",
+            "tr": "Yaklaşık kaç saatlik iş?",
+            "es": "¿Cuántas horas de trabajo son, más o menos?"},
+        "Wer besorgt das Material?": {
+            "en": "Who gets the material?",
+            "tr": "Malzemeyi kim alacak?",
+            "es": "¿Quién consigue el material?"},
+        "Was soll zugemauert werden?": {
+            "en": "What should be bricked up?",
+            "tr": "Ne örülecek?",
+            "es": "¿Qué hay que tapiar?"},
+        "Wie dick ist die Wand?": {
+            "en": "How thick is the wall?",
+            "tr": "Duvar ne kadar kalın?",
+            "es": "¿Qué grosor tiene la pared?"},
+        "Ist die alte Zarge oder das Fenster noch drin?": {
+            "en": "Is the old frame or window still in?",
+            "tr": "Eski kasa veya pencere hâlâ yerinde mi?",
+            "es": "¿Sigue puesto el marco o la ventana vieja?"},
+        "Wie viele Quadratmeter Putz sind kaputt?": {
+            "en": "How many square metres of plaster are damaged?",
+            "tr": "Kaç metrekare sıva bozuk?",
+            "es": "¿Cuántos metros cuadrados de enlucido están dañados?"},
+        "Ist die Stelle innen oder außen?": {
+            "en": "Is the spot inside or outside?",
+            "tr": "Yer içeride mi dışarıda mı?",
+            "es": "¿La zona está dentro o fuera?"},
+        "Ist die Wand feucht oder hat sie weiße Ränder?": {
+            "en": "Is the wall damp or does it have white edges?",
+            "tr": "Duvar nemli mi veya beyaz lekeleri var mı?",
+            "es": "¿La pared está húmeda o tiene cercos blancos?"},
+        "Wie viele Meter Fundament brauchen Sie?": {
+            "en": "How many metres of foundation do you need?",
+            "tr": "Kaç metre temel gerekli?",
+            "es": "¿Cuántos metros de cimiento necesita?"},
+        "Kommt ein kleiner Bagger hin?": {
+            "en": "Can a small excavator get there?",
+            "tr": "Küçük bir kepçe ulaşabilir mi?",
+            "es": "¿Llega una excavadora pequeña?"},
+        "Den Platz im Ganzen": {
+            "en": "The whole site",
+            "tr": "Alanın tamamı",
+            "es": "El lugar completo"},
+        "Die Zufahrt für Bagger und Lkw": {
+            "en": "The access for excavator and lorry",
+            "tr": "Kepçe ve kamyon girişi",
+            "es": "El acceso para excavadora y camión"},
+        "Wie viele Fundamente brauchen Sie?": {
+            "en": "How many footings do you need?",
+            "tr": "Kaç temel gerekli?",
+            "es": "¿Cuántas zapatas necesita?"},
+        "Wie groß sollen sie sein?": {
+            "en": "How large should they be?",
+            "tr": "Ne büyüklükte olsun?",
+            "es": "¿De qué tamaño?"},
+        "Welchen Stein wünschen Sie?": {
+            "en": "Which block would you like?",
+            "tr": "Hangi tuğlayı istersiniz?",
+            "es": "¿Qué ladrillo desea?"},
+        "Wie lang soll die Mauer werden (Meter)?": {
+            "en": "How long should the wall be (metres)?",
+            "tr": "Duvar kaç metre uzun olacak?",
+            "es": "¿Qué longitud tendrá el muro (metros)?"},
+        "Wie hoch soll die Mauer werden?": {
+            "en": "How high should the wall be?",
+            "tr": "Duvar ne kadar yüksek olacak?",
+            "es": "¿Qué altura tendrá el muro?"},
+        "Wie lang ist der Riss ungefähr (Meter)?": {
+            "en": "Roughly how long is the crack (metres)?",
+            "tr": "Çatlak yaklaşık kaç metre?",
+            "es": "¿Qué longitud tiene la grieta (metros)?"},
+        "Ist der Riss innen oder außen?": {
+            "en": "Is the crack inside or outside?",
+            "tr": "Çatlak içeride mi dışarıda mı?",
+            "es": "¿La grieta está dentro o fuera?"},
+        "Wie viele Quadratmeter sollen verfugt werden?": {
+            "en": "How many square metres should be repointed?",
+            "tr": "Kaç metrekare derz yapılacak?",
+            "es": "¿Cuántos metros cuadrados hay que rejuntar?"},
+        "Was für ein Mauerwerk ist es?": {
+            "en": "What kind of masonry is it?",
+            "tr": "Ne tür bir duvar?",
+            "es": "¿Qué tipo de fábrica es?"},
+        "Wie groß soll die Öffnung werden?": {
+            "en": "How large should the opening be?",
+            "tr": "Boşluk ne kadar büyük olacak?",
+            "es": "¿De qué tamaño será el hueco?"},
+        "Wie dick ist der Beton?": {
+            "en": "How thick is the concrete?",
+            "tr": "Beton ne kadar kalın?",
+            "es": "¿Qué grosor tiene el hormigón?"},
+        "Wie groß ist die Wohnfläche (m²)?": {
+            "en": "How large is the living area (m²)?",
+            "tr": "Yaşam alanı kaç m²?",
+            "es": "¿Qué superficie habitable tiene (m²)?"},
+        "Gibt es einen Keller?": {
+            "en": "Is there a basement?",
+            "tr": "Bodrum var mı?",
+            "es": "¿Hay sótano?"},
+        "Ja, er soll verfüllt werden": {
+            "en": "Yes, it should be filled in",
+            "tr": "Evet, doldurulsun",
+            "es": "Sí, hay que rellenarlo"},
+        "Ja, er soll mit weg": {
+            "en": "Yes, it should go too",
+            "tr": "Evet, o da kaldırılsın",
+            "es": "Sí, también hay que quitarlo"},
+        "Woraus ist das Haus?": {
+            "en": "What is the house built of?",
+            "tr": "Ev neden yapılmış?",
+            "es": "¿De qué es la casa?"},
+        "Muss das Haus noch ausgeräumt werden?": {
+            "en": "Does the house still have to be cleared?",
+            "tr": "Evin boşaltılması gerekiyor mu?",
+            "es": "¿Hay que vaciar aún la casa?"},
+        "Das Haus von allen Seiten": {
+            "en": "The house from all sides",
+            "tr": "Evin her yönden görünüşü",
+            "es": "La casa por todos los lados"},
+        "Wie viele Quadratmeter sollen weg?": {
+            "en": "How many square metres should go?",
+            "tr": "Kaç metrekare sökülecek?",
+            "es": "¿Cuántos metros cuadrados hay que quitar?"},
+        "Woraus ist die Verkleidung?": {
+            "en": "What is the lining made of?",
+            "tr": "Kaplama neden yapılmış?",
+            "es": "¿De qué es el revestimiento?"},
+        "Wie viele Quadratmeter Putz sollen weg?": {
+            "en": "How many square metres of plaster should go?",
+            "tr": "Kaç metrekare sıva sökülecek?",
+            "es": "¿Cuántos metros cuadrados de enlucido hay que quitar?"},
+        "Wie dick ist der Putz?": {
+            "en": "How thick is the plaster?",
+            "tr": "Sıva ne kadar kalın?",
+            "es": "¿Qué grosor tiene el enlucido?"},
+        "Wie viele Quadratmeter Wand sind gefliest?": {
+            "en": "How many square metres of wall are tiled?",
+            "tr": "Kaç metrekare duvar fayanslı?",
+            "es": "¿Cuántos metros cuadrados de pared están alicatados?"},
+        "Gibt es einen Lift oder liegt das Bad im Erdgeschoss?": {
+            "en": "Is there a lift or is the bathroom on the ground floor?",
+            "tr": "Asansör var mı veya banyo zemin katta mı?",
+            "es": "¿Hay ascensor o está el baño en la planta baja?"},
+        "Wie viele Quadratmeter Beton sollen weg?": {
+            "en": "How many square metres of concrete should go?",
+            "tr": "Kaç metrekare beton kaldırılacak?",
+            "es": "¿Cuántos metros cuadrados de hormigón hay que quitar?"},
+        "Wie groß ist die Mauer (Länge mal Höhe in m²)?": {
+            "en": "How large is the wall (length times height in m²)?",
+            "tr": "Duvar ne kadar büyük (uzunluk çarpı yükseklik, m²)?",
+            "es": "¿Qué superficie tiene el muro (largo por alto en m²)?"},
+        "Wie viele Quadratmeter Platten sind es?": {
+            "en": "How many square metres of sheets are there?",
+            "tr": "Kaç metrekare levha var?",
+            "es": "¿Cuántos metros cuadrados de placas son?"},
+        "Die Platten, ganz im Bild": {
+            "en": "The sheets, fully in the picture",
+            "tr": "Levhaların tamamı",
+            "es": "Las placas enteras en la foto"},
+        "Eine Platte aus der Nähe": {
+            "en": "One sheet close up",
+            "tr": "Bir levha yakından",
+            "es": "Una placa de cerca"},
+        "Muss eine alte Verkleidung vorher weg?": {
+            "en": "Does an old lining have to go first?",
+            "tr": "Önce eski kaplama sökülmeli mi?",
+            "es": "¿Hay que quitar antes un revestimiento viejo?"},
+        "Wie tief liegt der Keller im Boden?": {
+            "en": "How deep is the basement in the ground?",
+            "tr": "Bodrum ne kadar derinde?",
+            "es": "¿A qué profundidad está el sótano?"},
+        "Wie dick ist die Wand oder Decke?": {
+            "en": "How thick is the wall or ceiling?",
+            "tr": "Duvar veya tavan ne kadar kalın?",
+            "es": "¿Qué grosor tiene la pared o el techo?"},
+        "Was soll abgerissen werden?": {
+            "en": "What should be demolished?",
+            "tr": "Ne yıkılacak?",
+            "es": "¿Qué hay que derribar?"},
+        "Wie groß ist die Grundfläche (Länge mal Breite in m²)?": {
+            "en": "How large is the footprint (length times width in m²)?",
+            "tr": "Taban alanı ne kadar (uzunluk çarpı genişlik, m²)?",
+            "es": "¿Qué superficie ocupa (largo por ancho en m²)?"},
+        "Woraus ist das Dach?": {
+            "en": "What is the roof made of?",
+            "tr": "Çatı neden yapılmış?",
+            "es": "¿De qué es el tejado?"},
+        "Alte graue Wellplatten": {
+            "en": "Old grey corrugated sheets",
+            "tr": "Eski gri oluklu levhalar",
+            "es": "Placas onduladas grises viejas"},
+        "In älteren Häusern kann Asbest verbaut sein. Nennen Sie uns bitte das Baujahr. Eine Probe und eine Sanierung sind nicht im Preis.": {
+            "en": "Older houses can contain asbestos. Please tell us the year of construction. A sample test and removal are not in the price.",
+            "tr": "Eski evlerde asbest olabilir. Lütfen yapım yılını bildirin. Numune ve temizleme fiyata dahil değildir.",
+            "es": "En casas antiguas puede haber amianto. Díganos el año de construcción. El análisis y la retirada no están en el precio."},
+        "Überschüssige Erde und eine Sicherung der Grube sind nicht im Preis.": {
+            "en": "Surplus soil and securing the pit are not in the price.",
+            "tr": "Artan toprak ve çukurun güvenliği fiyata dahil değildir.",
+            "es": "La tierra sobrante y la entibación no están en el precio."},
+        "Das Streichen danach ist nicht im Preis.": {
+            "en": "Painting afterwards is not in the price.",
+            "tr": "Sonraki boya fiyata dahil değildir.",
+            "es": "Pintar después no está en el precio."},
+        "Das WC-Element und der Installateur sind nicht im Preis.": {
+            "en": "The toilet frame and the plumber are not in the price.",
+            "tr": "Klozet elemanı ve tesisatçı fiyata dahil değildir.",
+            "es": "El bastidor del inodoro y el fontanero no están en el precio."},
+        "Das Leck muss behoben und die Wand trocken sein. Die Trocknung ist nicht im Preis.": {
+            "en": "The leak must be fixed and the wall dry. Drying is not in the price.",
+            "tr": "Kaçak giderilmiş ve duvar kuru olmalıdır. Kurutma fiyata dahil değildir.",
+            "es": "La fuga debe estar reparada y la pared seca. El secado no está en el precio."},
+        "Fundament, Putz, Dämmung, Fenster und Türen sind nicht im Preis.": {
+            "en": "Foundation, plaster, insulation, windows and doors are not in the price.",
+            "tr": "Temel, sıva, yalıtım, pencere ve kapılar fiyata dahil değildir.",
+            "es": "Cimiento, enlucido, aislamiento, ventanas y puertas no están en el precio."},
+        "Bewegt sich der Riss noch, kommt er wieder. Ein Gutachter ist nicht im Preis.": {
+            "en": "If the crack is still moving, it will come back. A surveyor is not in the price.",
+            "tr": "Çatlak hâlâ hareket ediyorsa geri gelir. Bilirkişi fiyata dahil değildir.",
+            "es": "Si la grieta sigue moviéndose, volverá. Un perito no está en el precio."},
+        "Strom, Gas und Wasser müssen vor Beginn abgemeldet sein.": {
+            "en": "Power, gas and water must be disconnected before work starts.",
+            "tr": "Elektrik, gaz ve su işten önce kapatılmış olmalıdır.",
+            "es": "Electricidad, gas y agua deben estar dados de baja antes de empezar."},
+        "Der Preis ist ein Richtwert. Verbindlich wird er nach einer Besichtigung.": {
+            "en": "The price is a guide. It becomes binding after a visit.",
+            "tr": "Fiyat yaklaşıktır. Yerinde incelemeden sonra bağlayıcı olur.",
+            "es": "El precio es orientativo. Será vinculante tras una visita."},
+        "Danach ist das Bad nicht benutzbar. Ohne zweites WC brauchen Sie eine Ersatzlösung.": {
+            "en": "The bathroom cannot be used afterwards. Without a second toilet you need an alternative.",
+            "tr": "Sonrasında banyo kullanılamaz. İkinci tuvalet yoksa başka bir çözüm gerekir.",
+            "es": "Después el baño no se puede usar. Sin un segundo inodoro necesita una alternativa."},
+    },
+}
+for _name, _rows in _AUDIT_BAU.items():
+    _table = globals()[_name]
+    assert not set(_rows) & set(_table), "Bau audit row duplicates an existing row"
+    _table.update(_rows)
+# ── end Bau audit ──
 
 
 

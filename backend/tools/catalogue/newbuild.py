@@ -262,7 +262,11 @@ TB_DECKE = J(
                    ("abgehaengt", "Bis 100 cm, Noniusabhänger")],
           default="direkt",
           uplift={"abgehaengt": (0.20, 0.35)},
-          material_uplift={"abgehaengt": (0.25, 0.45)}),
+          uplift_ops={"abgehaengt": ["unterkonstruktion", "beplankung", "spachteln",
+                                     "daemmung", "q3", "q4"]},
+          material_uplift={"abgehaengt": (0.25, 0.45)},
+          material_uplift_ops={"abgehaengt": ["unterkonstruktion", "beplankung", "spachteln",
+                                              "daemmung", "q4"]}),
         # daibau: Dämmung einbringen 6-10 €/m² (labour); material as on the
         # Ständerwand.
         Q("tbd_daemmung", "Dämmung einlegen", "bool", affects="variant",
@@ -273,8 +277,26 @@ TB_DECKE = J(
                    ("q3", "Q3, für glatte Anstriche"),
                    ("q4", "Q4, für Streiflicht und Glanz")],
           default="q2", adds={"q3": ["q3"], "q4": ["q3", "q4"]}),
+        # clean-invoice (gross): Gipskarton 3-5, Feuchtraum 6-9 €/m².
+        Q("tbd_platte", "Plattenart", "choice", affects="variant",
+          options=[("gk", "Gipskarton"), ("feuchtraum", "Gipskarton imprägniert (Feuchtraum)")],
+          default="gk", material_uplift={"feuchtraum": (0.40, 0.70)},
+          material_uplift_ops={"feuchtraum": ["beplankung"]}),
+        Q("tbd_spots", "Ausschnitte für Spots oder Lampen", "number", unit="Stk",
+          affects="variant", default=0),
+        # clean-invoice: Revisionsklappe +30-80 € gross.
+        Q("tbd_revision", "Revisionsklappen", "number", unit="Stk", affects="variant",
+          default=0),
+        Q("tbd_altdecke", "Alte Deckenverkleidung vorher abbrechen", "bool", affects="variant",
+          default=False, adds={True: ["altdecke"]}, note_if={True: "asbest_altbau"}),
     ],
     operations=[
+        Op("altdecke", "Alte Deckenverkleidung abbrechen und entsorgen", "m2", (0.18, 0.30),
+           debris_kg_per_unit=(12, 22), debris_type="baumischabfall", optional=True),
+        Op("spots", "Ausschnitt für Spot oder Lampe", "Stk", (0.10, 0.20),
+           qty_from="tbd_spots"),
+        Op("revision", "Revisionsklappe einbauen", "Stk", (0.25, 0.50),
+           material_per_unit=(12, 30), qty_from="tbd_revision"),
         Op("unterkonstruktion", "Unterkonstruktion mit Abhängern", "m2", (0.20, 0.30),
            material_per_unit=(5.0, 8.0)),
         Op("beplankung", "Gipskarton beplanken (Decke)", "m2", (0.20, 0.30),
@@ -397,18 +419,50 @@ FORMS: dict[str, list] = {
         Q("an_dicke", "Wanddicke", "choice", affects="variant",
           options=[("bis_12", "Bis 12 cm"), ("bis_25", "12 bis 25 cm")],
           default="bis_12",
-          uplift={"bis_25": (0.50, 0.90)},
+          ignored_if={"wandart": ["staenderwand"]},
+          uplift={"bis_25": (0.50, 0.90)}, uplift_ops={"bis_25": ["abbruch"]},
           debris_uplift={"bis_25": (0.80, 1.10)}),
+        # A stud wall is not measured in thickness but in layers of board
+        # (estimate: a second layer is about 20 kg/m² more on both sides).
+        Q("an_lagen", "Beplankung der Ständerwand", "choice", affects="variant",
+          options=[("einfach", "Einfach beplankt"), ("doppelt", "Doppelt beplankt")],
+          default="einfach", ignored_if={"wandart": ["mauerwerk"]},
+          uplift={"doppelt": (0.25, 0.45)}, uplift_ops={"doppelt": ["rueckbau_gk"]},
+          debris_uplift={"doppelt": (0.60, 0.80)}),
+        Q("an_streifen", "Streifen an Wand, Boden und Decke schließen", "number", unit="lfm",
+          affects="variant", default=0),
     ],
+    # Bau audit: clean-invoice Wanddurchbruch, a beam of about 3 m (HEB 200)
+    # fitted 850-1,400 €, a load-bearing wall with a 2.5 m opening all in
+    # 3,100-5,000 €; sanier.de, concrete at least +80 €, disposal at least
+    # 100 €/m². The wall's share of the breaking time is an estimate.
     # A wide opening (up to 2.5 m) is a longer lintel, more breaking and
     # more rubble than a door opening; sanier.de prices the labour per m².
     "maurer.durchbruch": [
         Q("md_breite", "Breite der Öffnung", "choice", affects="variant",
-          options=[("tuer", "Türbreite, bis 1 m"), ("breit", "Breit, bis 2,5 m")],
+          options=[("tuer", "Türbreite, bis 1 m"), ("breit", "Breit, bis 2,5 m"),
+                   ("sehr_breit", "Sehr breit, 2,5 bis 4 m")],
           default="tuer",
-          uplift={"breit": (0.50, 0.90)},
-          material_uplift={"breit": (0.60, 1.00)},
-          debris_uplift={"breit": (1.00, 1.50)}),
+          uplift={"breit": (0.50, 0.90), "sehr_breit": (0.80, 1.20)},
+          uplift_ops={k: ["statik", "durchbruch", "sturz", "sturz_klein", "durchbruch_gk",
+                          "laibung"] for k in ("breit", "sehr_breit")},
+          material_uplift={"breit": (0.90, 1.60), "sehr_breit": (1.60, 2.60)},
+          material_uplift_ops={k: ["sturz", "sturz_klein", "durchbruch_gk", "laibung",
+                                   "entsorgung"] for k in ("breit", "sehr_breit")},
+          op_labels={"sehr_breit": {"sturz": "Stahlträger (HEB) einbauen"}}),
+        Q("md_wandart", "Wandmaterial", "choice", affects="variant",
+          options=[("ziegel", "Ziegel oder Porenbeton"), ("beton", "Beton")],
+          default="ziegel", uplift={"beton": (0.60, 1.00)},
+          uplift_ops={"beton": ["durchbruch"]}, ignored_if={"wand": ["leicht"]}),
+        Q("md_dicke", "Wandstärke", "choice", affects="variant",
+          options=[("bis_25", "Bis 25 cm"), ("bis_40", "25 bis 40 cm"),
+                   ("bis_60", "40 bis 60 cm")],
+          default="bis_25", ignored_if={"wand": ["leicht"]},
+          uplift={"bis_40": (0.30, 0.50), "bis_60": (0.70, 1.10)},
+          uplift_ops={k: ["durchbruch", "laibung"] for k in ("bis_40", "bis_60")},
+          material_uplift={"bis_40": (0.50, 0.70), "bis_60": (1.10, 1.50)},
+          material_uplift_ops={k: ["entsorgung", "sturz", "sturz_klein"]
+                               for k in ("bis_40", "bis_60")}),
     ],
     # meister-job: 11.5 cm Porenbeton about 25.10 €/m² of material, 24-25 cm
     # 29.60-43.51 €/m².
@@ -417,7 +471,23 @@ FORMS: dict[str, list] = {
           options=[("d115", "11,5 cm"), ("d175", "17,5 cm"), ("d240", "24 cm")],
           default="d115",
           uplift={"d175": (0.10, 0.20), "d240": (0.20, 0.35)},
-          material_uplift={"d175": (0.10, 0.25), "d240": (0.25, 0.60)}),
+          uplift_ops={k: ["mauern"] for k in ("d175", "d240")},
+          material_uplift={"d175": (0.10, 0.25), "d240": (0.25, 0.60)},
+          material_uplift_ops={k: ["mauern"] for k in ("d175", "d240")}),
+        # clean-invoice, material of a 24 cm wall: Ytong 28-42, Kalksandstein
+        # 22-34 €/m²; wall complete Porenbeton 55-90, KS 60-100, Poroton
+        # 70-120, so the heavier brick is the slower one.
+        Q("mw_stein", "Stein", "choice", affects="variant",
+          options=[("porenbeton", "Porenbeton"), ("ks", "Kalksandstein"),
+                   ("ziegel", "Ziegel")],
+          default="porenbeton",
+          uplift={"ks": (0.15, 0.30), "ziegel": (0.15, 0.30)},
+          uplift_ops={k: ["mauern"] for k in ("ks", "ziegel")},
+          material_uplift={"ks": (-0.25, -0.15), "ziegel": (0.10, 0.30)},
+          material_uplift_ops={k: ["mauern"] for k in ("ks", "ziegel")}),
+        # clean-invoice: Sturz +30-60 €/lfm.
+        Q("mw_tueren", "Türöffnungen mit Sturz", "number", unit="Stk",
+          affects="variant", default=0),
         Q("mw_putz", "Verputzen", "choice", affects="variant",
           options=[("beidseitig", "Beidseitig verputzen"),
                    ("ohne", "Ohne Putz, Folgegewerk")],
@@ -504,9 +574,10 @@ EXTRA_OPS: dict[str, list] = {
 EXTRA_SOURCES: dict[str, list] = {
     "trockenbau.staenderwand": [DAIBAU_TB, CI_TB_QM],
     "umzug.entruempelung": [CI_ENT],
-    # The band (55-110 incl. plaster both sides) is unchanged. meister-job
-    # gives 55-75 €/m² for the wall without plaster; daibau's "massive Wand
-    # 120-200 €/m²" (AT) is far above the AT band and was not used to move it.
+    # The DE band (55-115 incl. plaster both sides) is unchanged: meister-job
+    # 55-75, clean-invoice Porenbeton 55-90 €/m² for the wall without plaster.
+    # Bau audit: the Austrian pages say 120-200 and 150-220 €/m² (daibau), far
+    # above what this job prices, so AT shows no range.
     "maurer.wand_mauern": [MJ_PB, DAIBAU_TB],
 }
 

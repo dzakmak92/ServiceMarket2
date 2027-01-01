@@ -110,6 +110,9 @@ PER_PIECE_DISPOSAL = {
 # tonne, not in a skip, and no source prices that.
 CONTAINER = {
     ("abriss.estrich", "abbruch"): "skip_7_10m3",
+    # Bau audit: KAEV prices the skip beside the tonne, mixed waste included.
+    ("abriss.entkernung", "rueckbau"): "skip_7_10m3",
+    ("abriss.gebaeude", "abbruch"): "skip_7_10m3",
     ("dach.ziegel_umdecken", "abdecken"): "skip_7_10m3",
     ("umzug.entruempelung", "raeumen"): "skip_7_10m3",
     # Heizung audit: the old screed comes out as on `abriss.estrich`.

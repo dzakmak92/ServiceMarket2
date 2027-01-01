@@ -14,27 +14,41 @@ BAUEN = [
       note_keys=["staub", "abtransport"],
       guided_form=[
           Q("wand", "Wand", "choice", affects="variant",
-            options=[("tragend", "Tragende Wand"), ("nichttragend", "Nichttragende Wand")],
+            options=[("tragend", "Tragende Wand"), ("nichttragend", "Nichttragende Wand"),
+                     ("leicht", "Leichtbauwand aus Gipskarton")],
             default="tragend",
-            note_if={"tragend": "statik_pflicht", "nichttragend": "statik_nicht_tragend"}),
+            note_if={"tragend": "statik_pflicht", "nichttragend": "statik_nicht_tragend",
+                     "leicht": "recyclinggips"}),
       ],
       operations=[
           Op("statik", "Abstützung stellen", "Stk", (1.5, 3.0)),
-          Op("durchbruch", "Durchbruch herstellen", "Stk", (4.0, 8.0),
-             debris_kg_per_unit=(350, 900)),
+          Op("durchbruch", "Durchbruch herstellen", "Stk", (4.0, 8.0)),
           Op("sturz", "Sturz einbauen", "Stk", (2.0, 4.0),
              material_per_unit=(180, 420)),
+          Op("sturz_klein", "Fertigsturz einsetzen", "Stk", (0.8, 1.5),
+             material_per_unit=(25, 60), optional=True),
+          Op("durchbruch_gk", "Öffnung in Gipskartonwand schneiden und einfassen", "Stk",
+             (1.5, 2.5), material_per_unit=(20, 45), optional=True,
+             debris_kg_per_unit=(40, 70), debris_type="baumischabfall"),
+          # sanier.de: disposal at least 100 €/m², so 200 for a door opening of
+          # 2 m²; the wide openings of 5 m² and 8 m² and a thick wall go by
+          # the answer (newbuild.py).
+          Op("entsorgung", "Bauschutt abtransportieren und entsorgen", "Stk", (0.0, 0.0),
+             kind="disposal", material_per_unit=(170, 230)),
           Op("laibung", "Laibungen verputzen", "Stk", (2.0, 4.0),
              material_per_unit=(40, 90)),
       ]),
     J(key="maurer.wand_mauern", trade="maurer", group="Bauen & Renovieren",
       segment="Maurer & Betonbau", label_de="Wand mauern (nichttragend)", unit="m2",
       setup_hours=(1.0, 2.0), typical_size=(6, 25),
-      market_band_at=(55, 110), market_band_de=(55, 115), confidence="low",
+      market_band_at=None, market_band_de=(55, 115), confidence="low",
+      offer_without_band=["AT"],
       note_keys=["statik_nicht_tragend"],
       operations=[
           Op("mauern", "Mauerwerk herstellen", "m2", (0.40, 0.68),
              material_per_unit=(18, 32)),
+          Op("tuersturz", "Türöffnung anlegen, Sturz einbauen", "Stk", (0.5, 0.9),
+             material_per_unit=(15, 35), qty_from="mw_tueren"),
           Op("verputzen", "Verputzen beidseitig", "m2", (0.24, 0.42),
              material_per_unit=(6, 12)),
       ]),
@@ -123,20 +137,22 @@ BAUEN = [
     # now, from meister-job.de (02.09.2026, DE, Beispiel brutto): Naturstein
     # innen 17-50 EUR/lfm material, Montage 21-45, Demontage und Entsorgung
     # 20-25 EUR/lfm; two 1.5 m banks about 320 EUR brutto, 90 EUR/lfm net.
-    # Hours are those figures at the Maurer mid rate. 1.5 m stone of 3 cm at
-    # 25 cm depth is about 20 kg/lfm.
+    # Bau audit: the page's figures are gross, so every one is divided by 1.19
+    # (material 14.3-42, Montage 17.6-37.8, Demontage und Entsorgung
+    # 16.8-21); the disposal is inside the last one and no longer a second
+    # line. Hours are those figures at the Maurer mid rate. Band: the three
+    # lines and the page's 30 € travel over 3 m, net. No Austrian page.
     J(key="steinmetz.fensterbank", trade="maurer", group="Bauen & Renovieren",
       segment="Steinmetz", label_de="Fensterbank Naturstein tauschen", unit="lfm",
       setup_hours=(0.5, 0.8), typical_size=(1.5, 6),
-      market_band_at=(60, 140), market_band_de=(60, 140),
-      confidence="low",
+      market_band_at=None, market_band_de=(57.14, 109.24),
+      confidence="low", offer_without_band=["AT"],
       note_keys=["aufmass_vor_fertigung"],
       operations=[
-          Op("demontage", "Alte Bank entfernen", "lfm", (0.28, 0.35),
-             debris_kg_per_unit=(15, 25)),
+          Op("demontage", "Alte Bank entfernen und entsorgen", "lfm", (0.26, 0.33)),
           Op("platte", "Steinplatte nach Maß", "lfm", (0.0, 0.0), kind="material",
-             material_per_unit=(17, 50)),
-          Op("montage", "Versetzen und verfugen", "lfm", (0.33, 0.71)),
+             material_per_unit=(14.3, 42)),
+          Op("montage", "Versetzen und verfugen", "lfm", (0.28, 0.60)),
       ]),
 ]
 

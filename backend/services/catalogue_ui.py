@@ -778,8 +778,6 @@ _P12_LABELS = {
                        "es": "Marquesina y techo de terraza"},
     "maurer.keller": {"en": "Damp and waterproofing", "tr": "Nem ve su yalıtımı",
                       "es": "Humedad e impermeabilización"},
-    "maurer.beton": {"en": "Drilling, concreting, rendering", "tr": "Delme, beton, sıva",
-                     "es": "Perforar, hormigonar, revocar"},
     "maurer.grabmal": {"en": "Grave monuments", "tr": "Mezar anıtı", "es": "Monumentos funerarios"},
     "trockenbau.daemmung": {"en": "Insulating", "tr": "Yalıtım", "es": "Aislar"},
     "trockenbau.putz": {"en": "Plastering", "tr": "Sıva", "es": "Enlucir"},
@@ -795,10 +793,6 @@ _P12_SUBS = {
                        "tr": "Evde ve bahçede", "es": "En la casa y en el jardín"},
     "maurer.keller": {"de": "Ursache klären, dann abdichten", "en": "Find the cause, then seal",
                       "tr": "Önce nedeni bul, sonra yalıt", "es": "Aclarar la causa y luego impermeabilizar"},
-    "maurer.beton": {"de": "Kernbohrung, Bodenplatte, Fassadenputz",
-                     "en": "Core drilling, base slab, facade render",
-                     "tr": "Karot, zemin plakası, cephe sıvası",
-                     "es": "Perforación, losa, revoco de fachada"},
     "maurer.grabmal": {"de": "Aufstellen, beschriften, abbauen", "en": "Set, inscribe, remove",
                        "tr": "Dikme, yazı, sökme", "es": "Colocar, inscribir, desmontar"},
     "trockenbau.daemmung": {"de": "Decke, Dachschräge, Hohlwand",
@@ -1441,6 +1435,86 @@ SECTION_SUBS.update({
                       "tr": "Yerinde ölçüm ile", "es": "Con medición en obra"},
 })
 # ── end Dach audit ──
+
+# ── Bau audit (tools/catalogue/audit_bau.py) ─────────────────────────────
+# Trockenbau and Maurer get hourly work, repairs and garden walls; Abriss was
+# one flat list and is grouped for the first time.
+def _audit_bau_sections() -> None:
+    rows = SECTIONS["trockenbau"]
+    by_key = {k: jobs for k, _t, jobs in rows}
+    by_key["wand"] += ["trockenbau.brandschutzwand", "trockenbau.rohrverkleidung"]
+    by_key["decke"].append("trockenbau.rasterdecke")
+    at = [k for k, _t, _j in rows].index("decke") + 1
+    rows.insert(at, ("boden", "Boden", ["trockenbau.trockenestrich"]))
+    rows.insert(0, ("reparatur", "Reparatur und Stundenarbeit", [
+        "trockenbau.reparatur", "trockenbau.regie"]))
+
+    rows = SECTIONS["maurer"]
+    by_key = {k: jobs for k, _t, jobs in rows}
+    by_key["wand"][:] = ["maurer.durchbruch", "barrierefrei.tuerverbreiterung",
+                         "maurer.oeffnung_zumauern", "maurer.wand_mauern",
+                         "maurer.aussenwand_mauern"]
+    by_key["beton"][:] = ["beton.kernbohrung", "maurer.beton_saegen", "beton.bodenplatte",
+                          "maurer.streifenfundament", "maurer.punktfundament"]
+    titles = {"beton": "Beton und Fundament"}
+    rows[:] = [(k, titles.get(k, t), jobs) for k, t, jobs in rows]
+    at = [k for k, _t, _j in rows].index("beton") + 1
+    rows.insert(at, ("fassade", "Putz, Fassade und Gartenmauer", [
+        "putz.fassade_verputzen", "maurer.fassade_verfugen", "maurer.gartenmauer"]))
+    rows.insert(0, ("reparatur", "Reparatur und Stundenarbeit", [
+        "maurer.putz_ausbessern", "maurer.riss_sanieren", "maurer.regie"]))
+
+    SECTIONS["abriss"] = [
+        ("innen", "Innen abbrechen", [
+            "abriss.nichttragende_wand", "abriss.decke", "abriss.putz", "abriss.estrich",
+            "abriss.bad", "abriss.entkernung"]),
+        ("aussen", "Außen und Gebäude", [
+            "abriss.betonplatte", "abriss.gartenmauer", "abriss.gebaeude", "abriss.haus"]),
+        ("asbest", "Asbest", ["asbest.sanierung_boden", "abriss.faserzement"])]
+
+
+_audit_bau_sections()
+SECTION_LABELS.update({
+    "trockenbau.reparatur": {"en": "Repairs and hourly work", "tr": "Onarım ve saatlik iş",
+                             "es": "Reparaciones y trabajo por horas"},
+    "trockenbau.boden": {"en": "Floor", "tr": "Zemin", "es": "Suelo"},
+    "maurer.reparatur": {"en": "Repairs and hourly work", "tr": "Onarım ve saatlik iş",
+                         "es": "Reparaciones y trabajo por horas"},
+    "maurer.beton": {"en": "Concrete and foundations", "tr": "Beton ve temel",
+                     "es": "Hormigón y cimientos"},
+    "maurer.fassade": {"en": "Render, facade and garden wall",
+                       "tr": "Sıva, cephe ve bahçe duvarı",
+                       "es": "Revoco, fachada y muro de jardín"},
+    "abriss.innen": {"en": "Indoor demolition", "tr": "İç mekân söküm",
+                     "es": "Demolición interior"},
+    "abriss.aussen": {"en": "Outdoors and buildings", "tr": "Dış mekân ve binalar",
+                      "es": "Exterior y edificios"},
+    "abriss.asbest": {"en": "Asbestos", "tr": "Asbest", "es": "Amianto"},
+})
+SECTION_SUBS.update({
+    "trockenbau.reparatur": {"de": "Löcher, Wasserschaden, kleine Arbeiten",
+                             "en": "Holes, water damage, small jobs",
+                             "tr": "Delikler, su hasarı, küçük işler",
+                             "es": "Agujeros, daños por agua, trabajos pequeños"},
+    "trockenbau.boden": {"de": "Trockenestrich", "en": "Dry screed", "tr": "Kuru şap",
+                         "es": "Solado seco"},
+    "maurer.reparatur": {"de": "Putz, Schlitze, Mauerrisse", "en": "Plaster, chases, wall cracks",
+                         "tr": "Sıva, kanallar, duvar çatlakları",
+                         "es": "Enlucido, rozas, grietas"},
+    "maurer.beton": {"de": "Bohren, sägen, betonieren", "en": "Drill, saw, pour",
+                     "tr": "Delme, kesme, beton dökme",
+                     "es": "Perforar, cortar, hormigonar"},
+    "maurer.fassade": {"de": "Verputzen, verfugen, mauern", "en": "Render, repoint, build",
+                       "tr": "Sıva, derz, örme", "es": "Enfoscar, rejuntar, levantar"},
+    "abriss.innen": {"de": "Wand, Decke, Putz, Estrich, Bad", "en": "Wall, ceiling, plaster, screed, bathroom",
+                     "tr": "Duvar, tavan, sıva, şap, banyo",
+                     "es": "Pared, techo, enlucido, solado, baño"},
+    "abriss.aussen": {"de": "Beton, Mauer, Garage, Haus", "en": "Concrete, wall, garage, house",
+                      "tr": "Beton, duvar, garaj, ev", "es": "Hormigón, muro, garaje, casa"},
+    "abriss.asbest": {"de": "Nur mit Fachbetrieb", "en": "Licensed firms only",
+                      "tr": "Sadece yetkili firma", "es": "Solo empresa autorizada"},
+})
+# ── end Bau audit ──
 
 # ── Heizung audit (tools/catalogue/audit_heizung.py) ─────────────────────
 # Heating gets "check and clean" and "stove and chimney" of their own; solar
@@ -2099,6 +2173,21 @@ FIELD_HELP_I18N.update({  # Dach audit
 
 # ── Axis help ───────────────────────────────────────────────────────────
 #
+FIELD_HELP_I18N.update({  # Bau audit
+    "ag_flaeche": {
+        "en": "Length times width, measured outside. A single garage is about 18 m².",
+        "tr": "Uzunluk çarpı genişlik, dıştan ölçülür. Tek garaj yaklaşık 18 m²'dir.",
+        "es": "Largo por ancho, medido por fuera. Un garaje individual tiene unos 18 m²."},
+    "ag_asbest": {
+        "en": "Corrugated fibre cement sheets laid up to the end of October 1993 can contain asbestos.",
+        "tr": "Ekim 1993 sonuna kadar döşenen fibercement oluklu levhalar asbest içerebilir.",
+        "es": "Las placas onduladas de fibrocemento colocadas hasta finales de octubre de 1993 pueden contener amianto."},
+    "ab_kleber": {
+        "en": "Bituminous adhesive is milled off in addition.",
+        "tr": "Bitümlü yapıştırıcı ayrıca frezelenir.",
+        "es": "Los adhesivos bituminosos se fresan aparte."},
+})
+
 # `condition` and `access` no longer have one help line between them. They are
 # asked in whichever vocabulary the job's trade uses — see
 # `tools/catalogue/axes.py` — and the sentence under the field has to describe

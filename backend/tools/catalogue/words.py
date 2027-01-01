@@ -1720,6 +1720,7 @@ _P12_BUYER = {
         ("zs_flaeche", "Wie viele Quadratmeter Dachschräge sind es ungefähr?", None),
         ("zs_verfahren", "Ist die Dachschräge innen schon verkleidet und soll das bleiben?",
          [("matten", "Nein, bitte neu verkleiden"), ("einblasen", "Ja, bitte einblasen")]),
+        ("zs_altverkleidung", "Muss eine alte Verkleidung vorher weg?", None),
     ],
     "maurer.horizontalsperre": [
         ("hs_laenge", "Wie viele Meter Wand sind feucht?", None),
@@ -1731,6 +1732,8 @@ _P12_BUYER = {
     ],
     "maurer.kellerabdichtung_aussen": [
         ("ka_laenge", "Wie viele Meter Kellerwand sollen außen abgedichtet werden?", None),
+        ("ka_tiefe", "Wie tief liegt der Keller im Boden?",
+         [("bis_15", None), ("bis_20", None), ("bis_25", None)]),
         ("access", "Kommt ein Bagger bis an die Hauswand?",
          [("eg_oder_lift", None), ("og_ohne_lift", None), ("enge_treppe", None)]),
     ],
@@ -1748,6 +1751,8 @@ _P12_BUYER = {
     "beton.kernbohrung": [
         ("kb_durchmesser", "Wie groß soll das Loch sein?",
          [("d100", None), ("d150", None), ("d200", None)]),
+        ("kb_dicke", "Wie dick ist die Wand oder Decke?",
+         [("bis_20", None), ("bis_30", None), ("bis_40", None)]),
         ("kb_ueberkopf", "Soll in die Decke gebohrt werden?", None),
     ],
     "beton.bodenplatte": [
@@ -1761,9 +1766,12 @@ _P12_BUYER = {
          [("ausbau", "Nein, nur Einbauten und Beläge"), ("mit_putz", "Ja, bis aufs Mauerwerk")]),
     ],
     "abriss.gebaeude": [
+        ("ag_bauart", "Was soll abgerissen werden?",
+         [("massiv", None), ("fertig", None), ("holz", None)]),
+        ("ag_flaeche", "Wie groß ist die Grundfläche (Länge mal Breite in m²)?", None),
         ("ag_fundament", "Wie viele Quadratmeter Boden- oder Fundamentplatte sollen mit weg?",
          None),
-        ("ag_asbest", "Wie viele Quadratmeter des Dachs sind aus Wellplatten (vor 1990)?", None),
+        ("ag_dach", "Woraus ist das Dach?", [("ohne", None), ("asbest", "Alte graue Wellplatten")]),
     ],
     "asbest.probe_analyse": [
         ("qty", "Wie viele Stellen sollen geprüft werden?", None),
@@ -3693,3 +3701,188 @@ _dup = set(_AUDIT_DACH_PHOTOS) & set(PHOTO_REQUESTS)
 assert not _dup, _dup
 PHOTO_REQUESTS.update(_AUDIT_DACH_PHOTOS)
 # ── end Dach audit ──
+
+# ── Bau audit (1 January 2027): Trockenbau, Maurer, Abriss ──
+for _k, _at, _de, _both in (
+    ("maurer.durchbruch", [], [], ["tragende Wand abreißen", "Wand öffnen Küche Wohnzimmer"]),
+    ("abriss.gebaeude", [], [], ["Fertiggarage abreißen"]),
+    ("abriss.nichttragende_wand", [], [], ["Gipswand abreißen"]),
+):
+    _row = ALIASES.setdefault(_k, {})
+    _row["both"] = [*_row.get("both", []), *(w for w in _both if w not in _row.get("both", []))]
+_AUDIT_BAU_ALIASES = {
+    "trockenbau.trockenestrich": {"both": ["Trockenestrich", "Trockenestrich verlegen",
+                                           "Fertigteilestrich", "Boden ausgleichen Altbau"]},
+    "trockenbau.rohrverkleidung": {"both": ["Rohre verkleiden", "Rohrkasten", "Vorwand Bad",
+                                            "Schacht verkleiden", "WC Vorwand"]},
+    "trockenbau.reparatur": {"both": ["Gipskarton reparieren", "Loch in Gipswand",
+                                      "Wasserschaden Decke reparieren"],
+                             "AT": ["Loch in Rigipswand"], "DE": ["Rigips reparieren"]},
+    "trockenbau.brandschutzwand": {"both": ["Brandschutzwand", "F90 Wand", "EI 90 Wand",
+                                            "Brandwand Trockenbau"]},
+    "trockenbau.rasterdecke": {"both": ["Rasterdecke", "Akustikdecke", "Odenwalddecke",
+                                        "Bürodecke"]},
+    "trockenbau.regie": {"both": ["Trockenbauer Stundenlohn", "Regiestunden Trockenbau",
+                                  "Trockenbau stundenweise"]},
+    "maurer.regie": {"both": ["Maurer Stundenlohn", "Regiestunden Maurer", "Maurer stundenweise",
+                              "kleine Maurerarbeiten"]},
+    "maurer.oeffnung_zumauern": {"both": ["Tür zumauern", "Fenster zumauern",
+                                          "Durchgang schließen", "Türöffnung verschließen"]},
+    "maurer.putz_ausbessern": {"both": ["Putz ausbessern", "Putz reparieren",
+                                        "Schlitze verputzen", "Putz bröckelt"],
+                               "AT": ["Verputz ausbessern"], "DE": ["Putzschaden beheben"]},
+    "maurer.streifenfundament": {"both": ["Streifenfundament", "Fundament betonieren",
+                                          "Fundament Mauer"]},
+    "maurer.punktfundament": {"both": ["Punktfundament", "Fundament Terrassenüberdachung",
+                                       "Fundament Carport", "Pfosten einbetonieren"]},
+    "maurer.aussenwand_mauern": {"both": ["Außenwand mauern", "tragende Wand mauern",
+                                          "Zubau mauern", "Ziegelwand mauern"],
+                                 "AT": ["Hochlochziegel mauern"], "DE": ["Anbau mauern"]},
+    "maurer.gartenmauer": {"both": ["Gartenmauer", "Gartenmauer bauen", "Grundstücksmauer",
+                                    "Schalsteinmauer", "Natursteinmauer"],
+                           "AT": ["Einfriedung mauern"], "DE": ["Einfriedungsmauer"]},
+    "maurer.riss_sanieren": {"both": ["Riss in der Wand", "Mauerriss sanieren", "Setzriss",
+                                      "Spiralanker", "Rissverpressung"]},
+    "maurer.fassade_verfugen": {"both": ["Klinker verfugen", "Fassade neu verfugen",
+                                         "Fugen auskratzen", "Ziegelfassade verfugen"]},
+    "maurer.beton_saegen": {"both": ["Betonwand öffnen", "Beton schneiden", "Beton sägen",
+                                     "Türöffnung in Betonwand"]},
+    "abriss.haus": {"both": ["Haus abreißen", "Hausabriss", "Einfamilienhaus abreißen",
+                             "Haus abbrechen"]},
+    "abriss.decke": {"both": ["Decke abreißen", "Holzdecke entfernen", "Gipskartondecke entfernen",
+                              "Schilfdecke entfernen", "Paneele entfernen"],
+                     "AT": ["Rigipsdecke entfernen"], "DE": ["Rigipsdecke abreißen"]},
+    "abriss.putz": {"both": ["Putz abschlagen", "Putz entfernen", "Putz abstemmen"],
+                    "AT": ["Verputz abschlagen"], "DE": ["Altputz entfernen"]},
+    "abriss.bad": {"both": ["Bad abreißen", "Bad entkernen", "Badezimmer rückbauen",
+                            "altes Bad raus"]},
+    "abriss.betonplatte": {"both": ["Betonplatte entfernen", "Terrasse abreißen",
+                                    "Fundament entfernen", "Beton abbrechen"]},
+    "abriss.gartenmauer": {"both": ["Gartenmauer abreißen", "Mauer abreißen Garten"]},
+    "abriss.faserzement": {"both": ["Asbestplatten entfernen", "Eternitplatten entsorgen",
+                                    "Asbestdach abbauen", "Wellplatten entfernen"],
+                           "AT": ["Eternitdach abtragen"], "DE": ["Eternitdach entsorgen"]},
+}
+for _k, _row in _AUDIT_BAU_ALIASES.items():
+    assert _k not in ALIASES, _k
+    ALIASES[_k] = _row
+
+_AB_JN = [("bagger", "Ja"), ("hand", "Nein")]
+_AUDIT_BAU_BUYER = {
+    "trockenbau.trockenestrich": [
+        ("te_flaeche", "Wie groß ist der Boden (m²)?", None),
+        ("te_schuettung", "Wie viel muss ausgeglichen werden?",
+         [("keine", "Nichts, der Boden ist eben"), ("bis3", None), ("bis6", None),
+          ("ueber6", None)]),
+        ("te_altbelag", "Muss ein alter Belag vorher weg?", None)],
+    "trockenbau.rohrverkleidung": [
+        ("rk_art", "Was soll verkleidet werden?",
+         [("rohrkasten", None), ("schacht", None), ("wc_vorwand", None), ("bad_vorwand", None)]),
+        ("rk_revision", "Wie viele Klappen zu Absperrhähnen oder Zählern brauchen Sie?", None)],
+    "trockenbau.reparatur": [
+        ("gr_art", "Was ist kaputt?",
+         [("klein", None), ("gross", None), ("wasser", "Platten sind nass geworden")]),
+        ("gr_bauteil", "Wo ist der Schaden?", [("wand", None), ("decke", None)])],
+    "trockenbau.brandschutzwand": [
+        ("bw_flaeche", "Wie groß soll die Wand werden (m²)?", None),
+        ("bw_klasse", "Welcher Brandschutz ist vorgeschrieben?", [("f90", None), ("f30", None)]),
+        ("bw_tueren", "Wie viele Türen kommen in die Wand?", None)],
+    "trockenbau.rasterdecke": [
+        ("rd_flaeche", "Wie groß ist die Decke (m²)?", None),
+        ("rd_art", "Welche Decke wünschen Sie?", [("mineral", None), ("akustik", None)])],
+    "trockenbau.regie": [
+        ("tr_stunden", "Wie viele Stunden Arbeit sind es ungefähr?", None),
+        ("tr_material", "Wer besorgt das Material?",
+         [("betrieb", "Der Betrieb"), ("kunde", "Ich selbst")])],
+    "maurer.regie": [
+        ("mr_stunden", "Wie viele Stunden Arbeit sind es ungefähr?", None),
+        ("mr_material", "Wer besorgt das Material?",
+         [("betrieb", "Der Betrieb"), ("kunde", "Ich selbst")])],
+    "maurer.oeffnung_zumauern": [
+        ("oz_art", "Was soll zugemauert werden?",
+         [("tuer", None), ("fenster", None), ("breit", None)]),
+        ("oz_dicke", "Wie dick ist die Wand?", [("d12", None), ("d25", None), ("d40", None)]),
+        ("oz_zarge", "Ist die alte Zarge oder das Fenster noch drin?", None)],
+    "maurer.putz_ausbessern": [
+        ("pa_flaeche", "Wie viele Quadratmeter Putz sind kaputt?", None),
+        ("pa_ort", "Ist die Stelle innen oder außen?", [("innen", "Innen"), ("aussen", "Außen")]),
+        ("pa_feucht", "Ist die Wand feucht oder hat sie weiße Ränder?", None)],
+    "maurer.streifenfundament": [
+        ("fu_laenge", "Wie viele Meter Fundament brauchen Sie?", None),
+        ("fu_zugang", "Kommt ein kleiner Bagger hin?", _AB_JN)],
+    "maurer.punktfundament": [
+        ("pf_anzahl", "Wie viele Fundamente brauchen Sie?", None),
+        ("pf_groesse", "Wie groß sollen sie sein?",
+         [("g40", None), ("g60", None), ("plan", None)])],
+    "maurer.aussenwand_mauern": [
+        ("aw_flaeche", "Wie groß soll die Wand werden (m²)?", None),
+        ("aw_stein", "Welchen Stein wünschen Sie?",
+         [("ziegel", None), ("ks", None), ("porenbeton", None)])],
+    "maurer.gartenmauer": [
+        ("gm_laenge", "Wie lang soll die Mauer werden (Meter)?", None),
+        ("gm_hoehe", "Wie hoch soll die Mauer werden?",
+         [("h100", None), ("h150", None), ("h200", None)]),
+        ("gm_stein", "Welches Material wünschen Sie?", [("schalstein", None), ("naturstein", None)])],
+    "maurer.riss_sanieren": [
+        ("rs_laenge", "Wie lang ist der Riss ungefähr (Meter)?", None),
+        ("rs_lage", "Ist der Riss innen oder außen?", [("innen", None), ("aussen", None)])],
+    "maurer.fassade_verfugen": [
+        ("vf_flaeche", "Wie viele Quadratmeter sollen verfugt werden?", None),
+        ("vf_stein", "Was für ein Mauerwerk ist es?", [("klinker", None), ("naturstein", None)])],
+    "maurer.beton_saegen": [
+        ("bs_groesse", "Wie groß soll die Öffnung werden?",
+         [("tuer", None), ("fenster", None), ("breit", None)]),
+        ("bs_dicke", "Wie dick ist der Beton?",
+         [("bis20", None), ("bis30", None), ("bis40", None)])],
+    "abriss.haus": [
+        ("ha_flaeche", "Wie groß ist die Wohnfläche (m²)?", None),
+        ("ha_keller", "Gibt es einen Keller?",
+         [("kein", "Nein"), ("verfuellen", "Ja, er soll verfüllt werden"),
+          ("ausbaggern", "Ja, er soll mit weg")]),
+        ("ha_bauart", "Woraus ist das Haus?", [("massiv", None), ("holz", None)]),
+        ("ha_raeumen", "Muss das Haus noch ausgeräumt werden?", None)],
+    "abriss.decke": [
+        ("da_flaeche", "Wie viele Quadratmeter sollen weg?", None),
+        ("da_art", "Woraus ist die Verkleidung?",
+         [("gk", None), ("holz", None), ("schilf", None)])],
+    "abriss.putz": [
+        ("pu_flaeche", "Wie viele Quadratmeter Putz sollen weg?", None),
+        ("pu_dicke", "Wie dick ist der Putz?", [("bis2", None), ("bis5", None)])],
+    "abriss.bad": [
+        ("br_flaeche", "Wie groß ist das Bad (m²)?", None),
+        ("br_wand", "Wie viele Quadratmeter Wand sind gefliest?", None),
+        ("br_tragen", "Gibt es einen Lift oder liegt das Bad im Erdgeschoss?",
+         [("kurz", "Ja"), ("lang", "Nein")])],
+    "abriss.betonplatte": [
+        ("fb_flaeche", "Wie viele Quadratmeter Beton sollen weg?", None),
+        ("fb_dicke", "Wie dick ist der Beton?",
+         [("bis15", None), ("bis20", None), ("bis30", None)]),
+        ("fb_zugang", "Kommt ein kleiner Bagger hin?", _AB_JN)],
+    "abriss.gartenmauer": [
+        ("gw_flaeche", "Wie groß ist die Mauer (Länge mal Höhe in m²)?", None),
+        ("gw_zugang", "Kommt ein kleiner Bagger hin?", _AB_JN)],
+    "abriss.faserzement": [
+        ("fz_flaeche", "Wie viele Quadratmeter Platten sind es?", None),
+        ("fz_ort", "Wo sind die Platten?", [("dach", None), ("fassade", None)])],
+}
+_AB_P_STELLE = ["Die Stelle aus der Nähe", "Die ganze Wand oder Decke"]
+_AB_P_GARTEN = ["Den Platz im Ganzen", "Die Zufahrt für Bagger und Lkw"]
+_AUDIT_BAU_PHOTOS = {
+    **{k: _AB_P_STELLE for k in (
+        "trockenbau.rohrverkleidung", "trockenbau.reparatur", "maurer.oeffnung_zumauern",
+        "maurer.putz_ausbessern", "maurer.riss_sanieren", "maurer.beton_saegen",
+        "maurer.fassade_verfugen", "abriss.putz", "abriss.decke")},
+    **{k: _AB_P_GARTEN for k in (
+        "maurer.streifenfundament", "maurer.punktfundament", "maurer.gartenmauer",
+        "maurer.aussenwand_mauern", "abriss.betonplatte", "abriss.gartenmauer")},
+    **{k: [P_ROOM] for k in ("trockenbau.trockenestrich", "trockenbau.rasterdecke",
+                             "trockenbau.brandschutzwand", "trockenbau.regie", "maurer.regie",
+                             "abriss.bad")},
+    "abriss.haus": ["Das Haus von allen Seiten", "Die Zufahrt für Bagger und Lkw"],
+    "abriss.faserzement": ["Die Platten, ganz im Bild", "Eine Platte aus der Nähe"],
+}
+assert not set(_AUDIT_BAU_BUYER) & set(BUYER_QUESTIONS)
+BUYER_QUESTIONS.update(_AUDIT_BAU_BUYER)
+assert not set(_AUDIT_BAU_PHOTOS) & set(PHOTO_REQUESTS)
+PHOTO_REQUESTS.update(_AUDIT_BAU_PHOTOS)
+# ── end Bau audit ──

@@ -66,6 +66,10 @@ ALL_JOBS = ALL_JOBS + audit_heizung.JOBS
 import audit_dach  # noqa: E402
 audit_dach.check_keys(pricing.PRICING)
 ALL_JOBS = ALL_JOBS + audit_dach.JOBS
+# Bau audit: Trockenbau, Maurer and Abriss (audit_bau.py).
+import audit_bau  # noqa: E402
+audit_bau.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_bau.JOBS
 # Wave E P07-data-boden-fliesen: new floor jobs (boden_gold.py).
 import boden_gold  # noqa: E402
 ALL_JOBS = ALL_JOBS + boden_gold.NEW_JOBS

@@ -108,13 +108,17 @@ def test_there_are_debris_answers_to_check():
 def test_debris_uplift_parity(key, qkey, ans, country):
     if not (APP[key]["market_band_at"] if country == "AT" else APP[key]["market_band_de"]):
         pytest.skip("no band in this country")
-    answers = {qkey: ans}
-    app = _lnbm(key, country, {qkey: ans if not isinstance(ans, bool) else ans})
+    # A question that another answer switches off is asked with one that does not.
+    form = {q.key: q for q in GEN[key].guided_form}
+    on = {k: next(v for v, _ in form[k].options if v not in off)
+          for k, off in (form[qkey].ignored_if or {}).items()}
+    answers = {**on, qkey: ans}
+    app = _lnbm(key, country, answers)
     gen = _gen(key, country, answers)
     assert app == pytest.approx(gen, rel=0.005), (key, qkey, ans, country)
     # And it moves the price the way the tonnage moves.
-    lo, hi = next(q for q in GEN[key].guided_form if q.key == qkey).debris_uplift[ans]
-    base = _lnbm(key, country)
+    lo, hi = form[qkey].debris_uplift[ans]
+    base = _lnbm(key, country, on)
     if lo > 0:
         assert app > base
     elif hi < 0:

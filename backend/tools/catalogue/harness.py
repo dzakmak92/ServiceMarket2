@@ -234,8 +234,7 @@ UNSCOPED_MATERIAL_UPLIFT = {
     "heizung.waermepumpe/wp_abgabe",
     "heizung.waermepumpe/wp_leistung", "heizung.waermepumpe/wp_zaehler",
     "maler.schimmel_putz/umfang_gross",
-    "maurer.durchbruch/md_breite", "maurer.wand_mauern/mw_dicke",
-    "trockenbau.decke_abhaengen/tbd_hoehe", "trockenbau.staenderwand/beplankung",
+    "trockenbau.staenderwand/beplankung",
     "trockenbau.vorsatzschale/tbv_feuchtraum",
 }
 # Wave E P09a: the heat pump's unit size and emitter answers name the unit

@@ -184,11 +184,17 @@ TUERVERBREITERUNG = J(
     setup_hours=(1.0, 1.5), typical_size=(1, 1), band_basis="total",
     market_band_at=(500, 2000), market_band_de=(500, 2000), confidence="low",
     sources=[CI_BAD_BF, CI_TUER],
-    note_keys=["statik_nicht_tragend", "foerderung_barrierefrei", "staub"],
+    note_keys=["foerderung_barrierefrei", "staub"],
     guided_form=[
-        Q("tv_wand", "Ist die Wand tragend?", "choice", affects="note",
-          options=[("nein", "Nein, Zwischenwand"), ("weiss_nicht", "Weiß ich nicht")],
-          default="nein", note_if={"weiss_nicht": "statik_pflicht"}),
+        # Bau audit: shoring and the engineer's flat rate as on
+        # maurer.durchbruch; a wider steel lintel (estimate).
+        Q("tv_wand", "Ist die Wand tragend?", "choice", affects="variant",
+          options=[("nein", "Nein, Zwischenwand"), ("ja", "Ja, tragend"),
+                   ("weiss_nicht", "Weiß ich nicht")],
+          default="nein", adds={"ja": ["abstuetzung", "statiker", "sturz_stahl"]},
+          drops={"ja": ["sturz"]},
+          note_if={"nein": "statik_nicht_tragend", "ja": "statik_enthalten",
+                   "weiss_nicht": "statik_pflicht"}),
         # clean-invoice: Schwelle abbauen 350 €.
         Q("tv_schwelle", "Türschwelle entfernen", "bool", affects="variant",
           default=False, adds={True: ["schwelle"]}),
@@ -198,8 +204,13 @@ TUERVERBREITERUNG = J(
           default=False, adds={True: ["tuer"]}),
     ],
     operations=[
-        Op("aufweiten", "Öffnung aufweiten, Zarge ausbauen", "Stk", (5.0, 8.0),
-           debris_kg_per_unit=(150, 300)),
+        Op("abstuetzung", "Abstützung stellen", "Stk", (1.5, 3.0), optional=True),
+        Op("statiker", "Statiker: Bemessung des Sturzes und Freigabe (Pauschale)", "psch",
+           (0.0, 0.0), kind="other", fee_net={"AT": [350, 350], "DE": [350, 350]},
+           optional=True, qty_from="once"),
+        Op("sturz_stahl", "Stahlsturz einbauen", "Stk", (2.0, 4.0),
+           material_per_unit=(180, 420), optional=True),
+        Op("aufweiten", "Öffnung aufweiten, Zarge ausbauen", "Stk", (5.0, 8.0)),
         Op("sturz", "Sturz setzen", "Stk", (1.5, 2.5), material_per_unit=(60, 140)),
         Op("laibung", "Laibungen verputzen", "Stk", (2.0, 3.0), material_per_unit=(30, 60)),
         Op("entsorgung", "Entsorgung Bauschutt", "Stk", (0.0, 0.0), kind="disposal",
