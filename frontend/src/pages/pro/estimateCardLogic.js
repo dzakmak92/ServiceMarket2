@@ -13,6 +13,19 @@ export function qtyQuestion(form) {
 /** The shared price levers: building condition and access. */
 export const isLever = (q) => q.affects === 'condition' || q.affects === 'access';
 
+/** A question another answer makes meaningless (`ignored_if`): the estimator
+    does not price it, so the card does not ask it. A question that is itself
+    void voids nothing (`services/answer_match.ignored_questions`). */
+export function isIgnored(q, form, answers) {
+  return Object.entries(q.ignored_if || {}).some(([other, values]) => {
+    const ctrl = (form || []).find((x) => x.key === other);
+    if (ctrl && isIgnored(ctrl, form, answers)) return false;
+    const given = (answers || {})[other] ?? ctrl?.default;
+    const key = given === true ? 'True' : given === false ? 'False' : String(given);
+    return !!ctrl && values.includes(key);
+  });
+}
+
 /**
  * The questions drawn under the quantity, Zustand and Zugang first.
  *
@@ -22,9 +35,9 @@ export const isLever = (q) => q.affects === 'condition' || q.affects === 'access
  * a narrow stair came out ×1.37–1.48 too cheap. They lead because they move
  * the price more than any other answer on the form.
  */
-export function cardFields(form) {
+export function cardFields(form, answers) {
   const qq = qtyQuestion(form);
-  const rest = (form || []).filter((q) => q !== qq);
+  const rest = (form || []).filter((q) => q !== qq && !(answers && isIgnored(q, form, answers)));
   return [...rest.filter(isLever), ...rest.filter((q) => !isLever(q))];
 }
 
@@ -52,6 +65,16 @@ export function optionSurcharges(est, key) {
   if (!alts || !alts.length || alts.some((a) => typeof a.lines_net !== 'number')) return null;
   const floor = Math.min(...alts.map((a) => a.lines_net));
   return new Map(alts.map((a) => [String(a.value), Math.round((a.lines_net - floor) * 100) / 100]));
+}
+
+/**
+ * The market range on the collapsed card, or nothing. A job can be offered
+ * without one (`offer_without_band`: no page prices it in this country), and
+ * the card then printed a bare "– €/Stk".
+ */
+export function bandText(job, unitLabel) {
+  const band = job?.market_band;
+  return Array.isArray(band) && band.length === 2 ? `${band[0]}–${band[1]} €/${unitLabel}` : '';
 }
 
 /**
@@ -278,6 +301,20 @@ export function sellFromEk(ek, pct) {
   return r2(e * (1 + p / 100));
 }
 
+/** One container line for all positions: the loads (by volume or weight)
+ *  added up, in whole skips — `estimate_merge._share_skips`. Returns what the
+ *  line gained. A quantity the pro typed is never lowered. */
+function shareSkips(keep, found) {
+  const load = found.reduce((n, ln) => n + (Number(ln.container_load) || 0), 0);
+  const typed = found.filter((ln) => ln.qty_source === 'pro').map((ln) => Number(ln.qty));
+  const n = Math.max(1, Math.ceil(load - 1e-6), ...typed);
+  if (n <= Number(keep.qty)) return 0;
+  const before = lineNet(keep);
+  keep.qty = n;
+  keep.unit = 'Stk';
+  return lineNet(keep) - before;
+}
+
 export function mergeQuote(parts, { oneVisit = false, workTime = null } = {}) {
   const groupOf = (est) => (oneVisit ? ONE_VISIT : tradeOf(est));
   const pos = (parts || []).map((p) => {
@@ -301,6 +338,7 @@ export function mergeQuote(parts, { oneVisit = false, workTime = null } = {}) {
       dropped += lineNet(ln);
       pos[i].lines = pos[i].lines.filter((x) => x !== ln);
     });
+    if (role === ROLE.container) dropped -= shareSkips(keep[1], found.map((f) => f[1]));
   });
 
   let setupCut = 0;
@@ -623,7 +661,8 @@ export function credit35a(parts) {
     const keep = 1 - (Number(p.pct) || 0) / 100;
     const gross = 1 + (Number(p.rate) || 0) / 100;
     (p.lines || []).forEach((ln) => {
-      if (KINDS_35A.has(ln.kind)) {
+      // Workshop labour is not work in the household (BFH VI R 4/18).
+      if (KINDS_35A.has(ln.kind) && !ln.offsite) {
         byClass[cls] = (byClass[cls] || 0) + (printedCents(ln) / 100) * keep * gross;
       }
     });

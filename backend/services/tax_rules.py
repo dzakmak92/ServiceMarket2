@@ -420,12 +420,30 @@ def retention_notice(country: str, customer_is_business: bool) -> Optional[str]:
 KINDS_35A = ("labor", "travel")
 
 
+def is_offsite(job_key, rate_key) -> bool:
+    """Whether a catalogue line is workshop labour. § 35a covers only work done
+    in the household: "Soweit Arbeiten in der Werkstatt eines Handwerkers
+    erbracht werden, sind die darauf entfallenden Lohnkosten nicht nach § 35a
+    Abs. 3 EStG begünstigt" (BFH 13.05.2020, VI R 4/18). A line holds its job
+    and its rate key (`{job}.{operation}`), so nothing new is stored."""
+    if not job_key or not str(rate_key or "").startswith(f"{job_key}."):
+        return False
+    from services import estimator  # lazy: estimator imports this module
+    op = str(rate_key)[len(job_key) + 1:]
+    return any(o["key"] == op and o.get("offsite")
+               for o in (estimator.get_job(job_key) or {}).get("operations") or [])
+
+
 def split_35a(lines: list, discount_pct=0) -> dict:
     """The § 35a figures for a German household, from the invoice's lines.
 
     Gross: the deduction is 20 % of the labour cost *including* VAT, so a net
     figure cost the household the VAT part of its claim. Each line is reduced
     by the document discount and rounded per line, as issue() does.
+
+    A line whose job has the class "none" (a grave, the demolition of a house,
+    a rental) never counts, and neither does workshop labour (`is_offsite`):
+    it stands with the material.
     """
     from decimal import Decimal, ROUND_HALF_UP
     cent = Decimal("0.01")
@@ -435,7 +453,7 @@ def split_35a(lines: list, discount_pct=0) -> dict:
     for l in lines or []:
         net = (Decimal(str(l.get("net_amount") or 0)) * keep).quantize(cent, ROUND_HALF_UP)
         vat = (Decimal(str(l.get("vat_amount") or 0)) * keep).quantize(cent, ROUND_HALF_UP)
-        if l.get("kind") in KINDS_35A:
+        if l.get("kind") in KINDS_35A and l.get("tax_35a_class") != "none":
             out["deductible_gross"] += net + vat
             out["deductible_vat"] += vat
         else:
@@ -496,7 +514,9 @@ def quote_credit_35a(lines: list, discount_pct=0, classes: Optional[dict] = None
         net = Decimal(str(l.get("net_amount") or 0))
         vat = (net * Decimal(str(l.get("vat_rate") or 0)) / Decimal(100)).quantize(
             Decimal("0.01"), ROUND_HALF_UP)
-        picked[cls].append({"kind": l.get("kind"), "net_amount": net, "vat_amount": vat})
+        none = l.get("offsite") or is_offsite(l.get("job_key"), l.get("rate_key"))
+        picked[cls].append({"kind": l.get("kind"), "net_amount": net, "vat_amount": vat,
+                            "tax_35a_class": "none" if none else cls})
     parts = []
     for cls, cap in (("haushaltsnah", CAP_35A_HAUSHALTSNAH), ("handwerker", CAP_35A_HANDWERKER)):
         labour = split_35a(picked[cls], discount_pct)["deductible_gross"]

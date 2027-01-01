@@ -221,6 +221,15 @@ ACCESS_AXES: dict[str, Axis] = {
         "eg_oder_lift",
         "Je steiler und verwinkelter, desto langsamer. Gerüst und Fangschutz werden gesondert angeboten."),
 
+    # Roof audit: a flat roof has no slope. Same three shares as `dach`.
+    "flachdach": Axis(
+        "Zugang zum Dach",
+        {"eg_oder_lift": "Über Dachausstieg oder Gerüst",
+         "og_ohne_lift": "Nur über die Leiter, Material mit Aufzug",
+         "enge_treppe": "Nur mit Kran"},
+        "eg_oder_lift",
+        "Wie Leute und Material auf das Dach kommen. Kran und Gerüst werden gesondert angeboten."),
+
     "werkstatt": Axis(
         "Wo wird gearbeitet",
         {"eg_oder_lift": "In der Werkstatt",
@@ -264,8 +273,9 @@ TRADE_AXES: dict[str, tuple[str, str]] = {
     # The scaffolder builds the access; asking how the work surface is
     # reached ("Nur über Gerüst erreichbar") is the question with no answer.
     "geruest":    ("umfeld", "none"),
-    "kfz":        ("fahrzeug", "werkstatt"),
-    "fahrrad":    ("fahrzeug", "werkstatt"),
+    # Service audit: the place is the job's own question, with the drive.
+    "kfz":        ("fahrzeug", "none"),
+    "fahrrad":    ("fahrzeug", "none"),
     "polster":    ("moebel", "werkstatt"),
     # A chimney sweep's tariff knows neither (geb-07): no building condition
     # and no access surcharge.
@@ -280,14 +290,19 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     # can answer; the Gerüst itself is asked by `geruest`.
     "maler.fassade":               ("umfeld", "none"),
     "maler.fassade_reinigen":      ("umfeld", "hoehe"),
-    "maler.wdvs":                  ("umfeld", "hoehe"),
+    # The scaffold is a priced line there too, and the storeys are a question
+    # of the job: "Nur über Gerüst erreichbar" charged it a second time.
+    "maler.wdvs":                  ("umfeld", "none"),
     "maler.holzfenster_streichen": ("umfeld", "hoehe"),
+    "maler.fensterlaeden":         ("umfeld", "hoehe"),
+    "maler.regie":                 ("none", "gebaeude"),
     # "Holzfassade oder Zaun lasieren" — a fence has no storeys and is not
     # broom-clean. It is reached from the ground, which is what `hoehe` says.
     "maler.holzschutz":            ("umfeld", "hoehe"),
     # Wave E P06-data-maler-geruest: outside work reached from the ground, a ladder or a lift.
     "maler.metall_lackieren":      ("umfeld", "hoehe"),
-    "maler.dachuntersicht":        ("umfeld", "hoehe"),
+    # Its Gerüst answer prices the scaffold, so the access axis is not asked.
+    "maler.dachuntersicht":        ("umfeld", "none"),
 
     # ── Fliesen: one of them is outdoors on the ground ──
     "fliesen.terrasse":            ("flaeche", "grundstueck"),
@@ -334,12 +349,14 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     # at two addresses, so the form asks the floor of each (svc-06) and the
     # one shared access question would ask it a third time.
     "umzug.wohnung":               ("none", "none"),
-    "umzug.entruempelung":         ("fuellgrad", "gebaeude"),
+    "umzug.entruempelung":         ("fuellgrad", "none"),   # asks the floor itself
 
     # ── Reinigung: three of the nine are not a dwelling ──
     "reinigung.tiefgarage":        ("verschmutzung", "grundstueck"),
-    "reinigung.graffiti":          ("verschmutzung", "hoehe"),
-    "reinigung.fenster":           ("verschmutzung", "hoehe"),
+    # Both ask it themselves (`fe_zugang`, `gf_zugang`): the note about what is
+    # reachable follows the answer.
+    "reinigung.graffiti":          ("verschmutzung", "none"),
+    "reinigung.fenster":           ("verschmutzung", "none"),
 
     # ── Montage: mounted on the facade, worked from a ladder ──
     "montage.markise":             ("umfeld", "hoehe"),
@@ -379,7 +396,7 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     # access; Solarthermie is roof work like the solar trade.
     "solar.speicher_nachruesten":  ("none", "none"),
     "elektrik.pv_check":           ("none", "none"),
-    "solar.pv_reinigung":          ("verschmutzung", "dach"),
+    "solar.pv_reinigung":          ("verschmutzung", "none"),  # pr_zugang asks
     "heizung.solarthermie":        ("umfeld", "dach"),
 }
 
@@ -388,7 +405,10 @@ JOB_AXES: dict[str, tuple[str, str]] = {
 # neither axis (the default uplift is folded into its hours, the price is
 # the same).
 JOB_AXES.update({
-    "dach.rinne_reinigen":          ("umfeld", "hoehe"),
+    "dach.rinne_reinigen":          ("umfeld", "none"),  # rr_zugang asks
+    "dach.wartung":                 ("umfeld", "none"),  # dw_neigung asks
+    "dach.flachdach":               ("umfeld", "flachdach"),
+    "dach.begruenung":              ("umfeld", "flachdach"),
     "putz.fassade_verputzen":       ("umfeld", "hoehe"),
     "daemmung.kerndaemmung":        ("umfeld", "hoehe"),
     "vordach.montage":              ("umfeld", "hoehe"),
@@ -409,6 +429,8 @@ JOB_AXES.update({
 # condition uplift in the price, so there is nothing to fold into their hours
 # (`fold_none_axis_uplift` below). Wave D, Heizung und Klima.
 FITTED_WITHOUT_HIDDEN_UPLIFT = {
+    # Maler audit: an hour ordered is an hour billed, as on montage.stunde.
+    "maler.regie",
     "klima.split_montage", "klima.wartung", "heizung.notdienst_ausfall",
     "heizung.entlueften_check", "heizung.thermostatventile",
     "heizung.hydraulischer_abgleich", "boiler.entkalken",
@@ -419,6 +441,67 @@ FITTED_WITHOUT_HIDDEN_UPLIFT = {
     # Wave E P09b: fitted to their bands with no hidden uplift.
     "solar.speicher_nachruesten", "elektrik.pv_check",
 }
+# Elektrik audit: a new house is not a flat with tenants in it, and a
+# lightning conductor or a dish is slowed by the roof, not by the state of the
+# wiring. Their fitted prices stay (the old default uplift is folded in).
+JOB_AXES.update({
+    "elektrik.neubau_haus":          ("none", "none"),
+    "elektrik.blitzschutz":          ("none", "dach"),
+    "elektrik.blitzschutz_pruefung": ("none", "hoehe"),
+    "elektrik.sat_anlage":           ("none", "hoehe"),
+})
+# The new jobs (audit_elektrik.py) ask what slows them in their own form; no
+# hidden condition uplift was ever in their hours, so there is none to fold.
+_AUDIT_ELEKTRIK = {
+    "elektrik.regie": "gebaeude", "elektrik.erdung": "grundstueck",
+    "elektrik.erdkabel": "grundstueck", "elektrik.badluefter": "gebaeude",
+    "elektrik.baustrom": "none", "elektrik.gartenbeleuchtung": "grundstueck",
+    "elektrik.notstrom": "gebaeude", "elektrik.wechselrichter": "gebaeude",
+    "elektrik.pv_anschluss": "gebaeude", "elektrik.notlicht_pruefung": "gebaeude",
+    "elektrik.wlan": "gebaeude", "elektrik.treppenhauslicht": "gebaeude"}
+JOB_AXES.update({k: ("none", v) for k, v in _AUDIT_ELEKTRIK.items()})
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_ELEKTRIK)
+# Garten audit: the same for the new garden jobs (audit_garten.py).
+from audit_garten import ACCESS as _AUDIT_GARTEN  # noqa: E402
+JOB_AXES.update({k: ("none", v) for k, v in _AUDIT_GARTEN.items()})
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_GARTEN)
+# Sanitär audit: the same for the new plumbing jobs (audit_sanitaer.py).
+from audit_sanitaer import ACCESS as _AUDIT_SANITAER  # noqa: E402
+JOB_AXES.update({k: ("none", v) for k, v in _AUDIT_SANITAER.items()})
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_SANITAER)
+# Heizung audit: the same for the three trades of audit_heizung.py.
+from audit_heizung import AXES as _AUDIT_HEIZUNG  # noqa: E402
+JOB_AXES.update(_AUDIT_HEIZUNG)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_HEIZUNG)
+# Dach audit: the same for the three trades of audit_dach.py.
+import audit_dach as _audit_dach  # noqa: E402
+JOB_AXES.update(_audit_dach.AXES)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_dach.AXES) - _audit_dach.WITH_HIDDEN_UPLIFT
+# Bau audit: the same for Trockenbau, Maurer and Abriss.
+import audit_bau as _audit_bau  # noqa: E402
+JOB_AXES.update(_audit_bau.AXES)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_bau.AXES)
+# Holz audit: the same for Fenster, Tischler, Küche and Polster. Outside
+# blinds are fitted from a ladder like the awning; a front door and a garage
+# door stand at ground level, so the floor is not a question.
+import audit_holz as _audit_holz  # noqa: E402
+JOB_AXES.update(_audit_holz.AXES)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_holz.AXES)
+# Fliesen/Boden audit: the same.
+import audit_fliesenboden as _audit_fliesenboden  # noqa: E402
+JOB_AXES.update(_audit_fliesenboden.AXES)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_fliesenboden.AXES)
+# Montage audit: the same for Montage and Umzug.
+import audit_montage as _audit_montage  # noqa: E402
+JOB_AXES.update(_audit_montage.AXES)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_montage.AXES)
+# Service audit: Reinigung, KFZ, Fahrrad, Gutachter.
+import audit_service as _audit_service  # noqa: E402
+JOB_AXES.update(_audit_service.AXES)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_service.AXES)
+# `fenster_gold.AXES` holds the same for the jobs that are added later.
+JOB_AXES["fenster.rolladen"] = ("umfeld", "hoehe")
+JOB_AXES.update({k: ("gebaeude", "none") for k in ("haustuer.tausch", "garagentor.tausch")})
 # Wave E P09a (heizung_gold.py): service visits and a cellar tank have no
 # flat to be occupied; fitted with no hidden uplift like the Wave D jobs.
 JOB_AXES.update({

@@ -134,9 +134,7 @@ def _baujahr_live(j):
 
 # Questions that are asked and change nothing; the family owners' to fix
 # (int-12 / cov-17), listed so no new one slips in.
-DEAD_KNOWN = {
-    "sanitaer.therme_tausch/baujahr_anlage", "sanitaer.bad_basis/groesse",
-}
+DEAD_KNOWN: set[str] = set()
 
 
 def dead_questions(jobs):
@@ -221,48 +219,26 @@ def bands_hold(jobs):
 # the scope arrived; the data packages scope them (an answer that really does
 # scale every material line lists them all) and take them off this list.
 UNSCOPED_MATERIAL_UPLIFT = {
-    "boden.ausgleich/hoehe",
-    "boden.teppich/verlegung", "dach.flachdach/fd_attika",
-    "dach.flachdach/fd_gully", "dach.rinne/ri_material", "dach.rinne/ri_standrohr",
-    "dach.ziegel_umdecken/dz_deckung",
-    "elektrik.aussensteckdose/montageort", "elektrik.datendose/patchfeld",
-    "elektrik.gegensprechanlage/leitung", "elektrik.gegensprechanlage/video",
-    "elektrik.herdanschluss/geraet", "elektrik.wallbox/verlegung",
-    "elektrik.wohnung_neuinstallation/ausstattung",
+    "elektrik.aussensteckdose/montageort",
     "fliesen.abdichtung/beanspruchung",
     "fliesen.abdichtung/untergrund",
-    "fliesen.sockelleisten/art", "fliesen.terrasse/aufbau",
     "garten.beet_anlegen/bepflanzung",
     "garten.hecke_pflanzen/art", "garten.hecke_pflanzen/hoehe",
-    "garten.mauer_gabione/funktion", "garten.pflaster/belastung", "garten.pool/groesse",
-    "garten.pool/technik", "garten.sichtschutz/hoehe", "garten.sichtschutz/material",
+    "garten.mauer_gabione/funktion", "garten.pflaster/belastung",
+    "garten.sichtschutz/hoehe", "garten.sichtschutz/material",
     "garten.terrasse_holz/material", "garten.terrasse_holz/unterkonstruktion",
     "garten.treppe_aussen/breite", "garten.treppe_aussen/material", "garten.zaun/hoehe",
-    "heizung.fussbodenheizung/fbh_abstand", "heizung.fussbodenheizung/fbh_system",
-    "heizung.kaminofen/ko_anschluss", "heizung.kaminofen/ko_rohr",
-    "heizung.thermostatventile/tv_kopf", "heizung.waermepumpe/wp_abgabe",
+    "heizung.waermepumpe/wp_abgabe",
     "heizung.waermepumpe/wp_leistung", "heizung.waermepumpe/wp_zaehler",
     "maler.schimmel_putz/umfang_gross",
-    "maurer.durchbruch/md_breite", "maurer.wand_mauern/mw_dicke",
-    "sanitaer.armatur/art", "sanitaer.bad_basis/leitungen",
-    "sanitaer.badewanne_tausch/verkleidung", "sanitaer.badewanne_tausch/wanne_typ",
-    "sanitaer.boiler/energie", "sanitaer.boiler/liter", "sanitaer.boiler/montage",
-    "sanitaer.duschkabine/bauart", "sanitaer.duschkabine/glas",
-    "sanitaer.steigleitung/verlegung", "sanitaer.therme_tausch/abgas",
-    "sanitaer.wanne_zu_dusche/ablauf_art", "sanitaer.wanne_zu_dusche/aufbauhoehe",
-    "sanitaer.waschmaschinenanschluss/abfluss", "sanitaer.waschtisch/anschluesse",
-    "sanitaer.waschtisch/typ",
-    "sanitaer.wc_tauschen/spuelkasten",
-    "trockenbau.decke_abhaengen/tbd_hoehe", "trockenbau.staenderwand/beplankung",
+    "trockenbau.staenderwand/beplankung",
     "trockenbau.vorsatzschale/tbv_feuchtraum",
 }
 # Wave E P09a: the heat pump's unit size and emitter answers name the unit
-# line, the Zählerschrank is a line of its own, and the stove's connection
-# answers name the connection line.
+# line, the Zählerschrank is a line of its own.
 UNSCOPED_MATERIAL_UPLIFT = UNSCOPED_MATERIAL_UPLIFT - {
     "heizung.waermepumpe/wp_abgabe", "heizung.waermepumpe/wp_leistung",
-    "heizung.waermepumpe/wp_zaehler", "heizung.kaminofen/ko_anschluss",
-    "heizung.kaminofen/ko_rohr"}
+    "heizung.waermepumpe/wp_zaehler"}
 
 
 def material_uplift_scoped(jobs):
@@ -307,49 +283,23 @@ RULES = {
 # by `stale_job_words` for its package to take off the list. The lists may
 # only shrink.
 WORDS_ALLOW_NO_DE_ALIAS = frozenset({
-    "boden.ausgleich", "dachfenster.einbau", "elektrik.leitung_verlegen",
-    "elektrik.smarthome", "elektrik.zaehlerschrank",
-    "fenster.markise", "fliesen.entfernen_dickbett",
-    "garten.beet_anlegen", "garten.bewaesserung", "garten.drainage",
-    "garten.hecke_pflanzen", "garten.mauer_gabione", "garten.pool", "garten.rasen_neu",
-    "garten.treppe_aussen", "garten.vertikutieren",
+    "dachfenster.einbau",
     "maurer.wand_mauern",
-    "montage.markise", "reinigung.graffiti", "reinigung.tiefgarage", "sanitaer.bad_basis",
-    "steinmetz.fensterbank", "tischler.einbauschrank",
+    "steinmetz.fensterbank",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
 })
 WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
-    "abriss.estrich", "abriss.nichttragende_wand", "boden.ausgleich",
-    "boden.belag_entfernen", "boden.parkett", "boden.teppich", "boiler.entkalken",
-    "dach.flachdach", "dach.ziegel_umdecken", "dachfenster.einbau",
+    "abriss.estrich", "abriss.nichttragende_wand", "boiler.entkalken",
+    "dachfenster.einbau",
     "elektrik.aussensteckdose", "elektrik.datendose", "elektrik.einbauspots",
     "elektrik.gegensprechanlage", "elektrik.geraetepruefung", "elektrik.herdanschluss",
     "elektrik.leitung_verlegen", "elektrik.leuchte_montieren",
     "elektrik.schalter_tauschen", "elektrik.smarthome", "elektrik.verteiler_klein",
-    "elektrik.wohnung_neuinstallation", "elektrik.zaehlerschrank", "fenster.markise",
-    "fenster.rolladen", "fliesen.abdichtung", "fliesen.einzelne_ersetzen",
-    "fliesen.entfernen_dickbett", "fliesen.entfernen_duennbett", "fliesen.fugen_sanieren",
-    "fliesen.grossformat", "fliesen.mosaik", "fliesen.sockelleisten", "fliesen.terrasse",
-    "fliesen.treppe", "garagentor.tausch", "garten.baumfaellung", "garten.baumschnitt",
-    "garten.beet_anlegen", "garten.bewaesserung", "garten.drainage",
-    "garten.hecke_pflanzen", "garten.laub", "garten.mauer_gabione", "garten.pool",
-    "garten.rasen_neu", "garten.rollrasen", "garten.sichtschutz", "garten.terrasse_holz",
-    "garten.treppe_aussen", "garten.vertikutieren", "garten.winterdienst", "garten.zaun",
-    "glaser.scheibe", "haustuer.tausch", "heizung.entlueften_check",
-    "heizung.fussbodenheizung", "heizung.heizkoerper", "heizung.hydraulischer_abgleich",
-    "heizung.kaminofen", "heizung.notdienst_ausfall", "heizung.thermostatventile",
+    "elektrik.wohnung_neuinstallation", "elektrik.zaehlerschrank",
     "maurer.durchbruch", "maurer.wand_mauern",
-    "montage.fliegengitter", "montage.innentuer", "montage.kueche", "montage.markise",
-    "montage.moebel", "montage.regal", "montage.rollladen", "montage.schliesszylinder",
-    "montage.stunde", "montage.tv_wandhalterung", "reinigung.bauendreinigung",
-    "reinigung.fenster", "reinigung.graffiti", "reinigung.hausbetreuung",
-    "reinigung.polster", "reinigung.polstermoebel", "reinigung.schaedlinge",
-    "reinigung.tiefgarage", "reinigung.unterhalt_buero", "sanitaer.bad_basis",
-    "sanitaer.badewanne_tausch", "sanitaer.dichtheitspruefung", "sanitaer.duschkabine",
-    "sanitaer.kamerabefahrung", "sanitaer.notdienst_anfahrt", "sanitaer.rohrbruch",
-    "sanitaer.spuelkasten", "sanitaer.steigleitung", "sanitaer.therme_tausch",
-    "sanitaer.waschmaschinenanschluss", "sanitaer.waschtisch", "schluessel.tueroeffnung",
-    "steinmetz.fensterbank", "tischler.einbauschrank", "tischler.innentuer",
+    "sanitaer.dichtheitspruefung",
+    "sanitaer.kamerabefahrung", "sanitaer.notdienst_anfahrt",
+    "steinmetz.fensterbank",
     "trockenbau.decke_abhaengen", "trockenbau.staenderwand", "trockenbau.vorsatzschale",
 })
 # Wave E P09a: the stove has its lead form now (words.py).

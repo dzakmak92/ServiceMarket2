@@ -22,7 +22,6 @@ there is any.
 
 Not priced, no source (the note keeps saying "gesondert angeboten"):
   · maler.wohnung_komplett / maler.strukturputz — Musteranstrich
-  · garten.treppe_aussen — Geländer und Handlauf
   · garten.drainage — Sickerschacht
   · elektrik.verteiler_klein — Verteilererweiterung
   · heizung.waermepumpe — Öltank entleeren und entsorgen
@@ -69,7 +68,7 @@ def _abgleich():
 OPTIONAL_OPS = {
     "garten.baumfaellung": [
         Op("wurzelstock", "Wurzelstock fräsen bzw. entfernen", "Stk", (2.2, 3.7),
-           optional=True, uplift_exempt=True)],
+           optional=True, uplift_exempt=True, sourced_hours=True)],
     "sanitaer.therme_tausch": [_abgleich()],
     "heizung.heizkoerper": [_abgleich()],
 }
@@ -133,10 +132,29 @@ RECURRENCE = {
         "basis_de": "Wöchentliche Reinigung (Marktbeispiel trustlocal.de 2026)"},
     "reinigung.unterhalt_buero": {
         # meister-job.de (2.9.2026) prices Unterhaltsreinigung per m² and
-        # month; how often is the customer's choice.
-        "cadence": "weekly", "price_from_quote": True, "billing": "monthly",
+        # month; how often is the customer's choice. Service audit: a contract
+        # holds one visit per period. Three visits a week or a daily round
+        # came out as one a week, a third or a fifth of the work, so only the
+        # weekly round is offered as a contract. The form opens on three.
+        "cadence": None, "price_from_quote": True, "billing": "monthly",
+        "cadence_from": {"frequenz": {"woechentlich": "weekly", "dreimal": None,
+                                      "taeglich": None}},
         "basis_de": "Vorschlag, mit dem Kunden zu vereinbaren; "
                     "Marktpreise je m² und Monat (meister-job.de 2026)"},
+    # Service audit. As above: several visits a week are no contract yet.
+    "reinigung.ordination": {
+        "cadence": None, "price_from_quote": True, "billing": "monthly",
+        "cadence_from": {"op_frequenz": {"woechentlich": "weekly", "dreimal": None,
+                                         "taeglich": None}},
+        "basis_de": "Vorschlag, mit dem Kunden zu vereinbaren"},
+    "reinigung.muelltonnen": {
+        "cadence": None, "price_from_quote": True,
+        "cadence_from": {"mu_rhythmus": {"einmal": None, "vierzehntaegig": "fortnightly",
+                                         "woechentlich": "weekly"}},
+        "basis_de": "Rhythmus wie im Angebot gewählt"},
+    "kfz.jahresservice": {
+        "cadence": "yearly", "price_from_quote": False,
+        "basis_de": "Nach dem Plan des Herstellers; Preis je Termin bitte selbst festlegen"},
     "reinigung.fenster": {
         "cadence": "every_n_months", "interval_months": 6, "price_from_quote": True,
         "basis_de": "Vorschlag, mit dem Kunden zu vereinbaren"},
@@ -346,8 +364,9 @@ INTERVAL_RECURRENCE.update({
     "sanitaer.legionellenpruefung": {
         **_EVERY(36), "price_from_quote": True,
         "cadence_from": {"lg_objekt": {"wohnen": _EVERY(36), "gewerbe": _EVERY(12)}},
-        "basis_de": "Trinkwasserverordnung laut TÜV NORD: Wohngebäude mindestens alle drei "
-                    "Jahre, gewerblich oder öffentlich mindestens jährlich (bitte prüfen)",
+        # § 31 TrinkwV (Sanitär audit): purely commercial also three years.
+        "basis_de": "Trinkwasserverordnung: Vermietung mindestens alle drei Jahre, öffentliche "
+                    "Nutzung mindestens jährlich (bitte prüfen)",
         "source": _p08b.TUEV_LEGIO},
 })
 INSTALL_SERVICE.update({
@@ -415,6 +434,47 @@ INSTALL_SERVICE["elektrik.blitzschutz"] = {"service_job": "elektrik.blitzschutz_
 # ── end Wave E P10-data-elektrik ──
 
 
+# Elektrik audit (1 January 2027): Austria has intervals of its own, so a
+# rule may carry `by_country`, whose fields replace the general ones there
+# (services/recurring_offer.for_country). ESV 2012 § 9 and § 15 Abs. 3
+# (jusline.at, 1.1.2027; the AUVA checklist says the same): installations and
+# class I devices in workplaces 5 years, 10 at low load, 1 on building sites;
+# lightning protection 3 years. WKO (01.01.2026): Sicherheitsbeleuchtung
+# yearly, at most 15 months.
+for _k, _at in {
+    "elektrik.geraetepruefung": {
+        **_EVERY(120),
+        "cadence_from": {"geraeteart": {"buero": _EVERY(120), "werkstatt": _EVERY(60),
+                                        "baustelle": _EVERY(12)}},
+        "basis_de": "ESV 2012 § 9: in Arbeitsstätten längstens alle 5 Jahre, bei geringer "
+                    "Belastung (Büro) alle 10 Jahre, auf Baustellen jährlich."},
+    "elektrik.e_befund": {
+        **_EVERY(60),
+        "cadence_from": {"objekt": {"gewerbe": _EVERY(60), "wohnung": None, "haus": None}},
+        "basis_de": "ESV 2012 § 9: in Arbeitsstätten längstens alle 5 Jahre, bei geringer "
+                    "Belastung (Büro, Handel) alle 10 Jahre; für Wohnungen kein fester Vertrag."},
+}.items():
+    INTERVAL_RECURRENCE[_k]["by_country"] = {"AT": _at}
+    INTERVAL_RECURRENCE[_k]["basis_de"] = INTERVAL_RECURRENCE[_k]["basis_de"].replace(
+        " In Österreich bitte nach eigener Vorgabe anpassen.", "").replace(
+        " In Österreich bitte anpassen.", "")
+RECURRENCE["elektrik.blitzschutz_pruefung"]["by_country"] = {"AT": {
+    **_EVERY(36),
+    "basis_de": "ESV 2012 § 15: in Arbeitsstätten längstens alle 3 Jahre, in "
+                "explosionsgefährdeten Bereichen jährlich; für Wohnhäuser als Vorschlag."}}
+INSTALL_SERVICE["elektrik.blitzschutz"]["by_country"] = {"AT": {
+    "first_after_months": 36,
+    "basis_de": "Erste Prüfung 36 Monate nach dem Einbau, danach alle 3 Jahre (ESV 2012 § 15, "
+                "für Arbeitsstätten; für Wohnhäuser als Vorschlag)."}}
+RECURRENCE["elektrik.notlicht_pruefung"] = {
+    "cadence": "yearly", "price_from_quote": True,
+    "basis_de": "Sicherheitsbeleuchtung jährlich, längstens alle 15 Monate (WKO für Österreich, "
+                "01.01.2026); in Deutschland bitte prüfen."}
+INSTALL_SERVICE["elektrik.pv_anschluss"] = {"service_job": "elektrik.pv_check",
+                                            "first_after_months": 24}
+# ── end Elektrik audit ──
+
+
 # Wave E P11-data-fenster-montage (fenster_tueren-05/-09): the two
 # maintenance jobs of fenster_gold.py. aroundhome (27.08.2025): Fenster
 # warten "alle 1–2 Jahre"; clean-invoice (17.03.2026): Garagentor Wartung
@@ -468,6 +528,77 @@ _P13_RECURRENCE = {
 for _k, _v in _P13_RECURRENCE.items():
     assert _k not in RECURRENCE, _k
     RECURRENCE[_k] = _v
+# Garten audit (audit_garten.py): no page states the cadence, so each one is
+# a suggestion and says so.
+_AUDIT_GARTEN_RECURRENCE = {
+    "garten.rasen_duengen": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Vorschlag: einmal im Jahr, im Frühjahr; bitte mit dem Kunden vereinbaren"},
+    "garten.bewaesserung_wartung": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Vorschlag: jeden Herbst vor dem ersten Frost, bitte mit dem Kunden "
+                    "vereinbaren"},
+    "garten.winterfest": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Vorschlag: einmal im Jahr im Herbst, bitte mit dem Kunden vereinbaren"},
+    "garten.baumkontrolle": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Vorschlag: einmal im Jahr; den Abstand legt der Kontrolleur je Baum fest"},
+    "garten.teich_pflege": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Vorschlag: einmal im Jahr, bitte mit dem Kunden vereinbaren"},
+}
+for _k, _v in _AUDIT_GARTEN_RECURRENCE.items():
+    assert _k not in RECURRENCE, _k
+    RECURRENCE[_k] = _v
+INSTALL_SERVICE["garten.bewaesserung"] = {"service_job": "garten.bewaesserung_wartung",
+                                          "first_after_months": 6}
+# Sanitär audit (audit_sanitaer.py).
+_AUDIT_SANITAER_RECURRENCE = {
+    "sanitaer.wasserfilter_wartung": {
+        "cadence": "every_n_months", "interval_months": 6, "price_from_quote": True,
+        "basis_de": "Nicht rückspülbare Filter werden alle sechs Monate getauscht (hausjournal); "
+                    "bitte nach Herstellerangabe anpassen"},
+}
+for _k, _v in _AUDIT_SANITAER_RECURRENCE.items():
+    assert _k not in RECURRENCE, _k
+    RECURRENCE[_k] = _v
+INSTALL_SERVICE["sanitaer.druckminderer"] = {"service_job": "sanitaer.wasserfilter_wartung",
+                                             "first_after_months": 6}
+
+# Heizung audit (audit_heizung.py). A heating firm does not sell the sweep's
+# yearly visit: a stove starts its cleaning, a pellet boiler its own service
+# (`answers`: priced as a pellet boiler, services/recurring_offer.py).
+for _k, _v in {
+    "rauchfangkehrer.kehrung_tarif": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Jahrestarif; wie oft gekehrt wird, regelt das Kehrrecht des Landes"},
+    "rauchfangkehrer.ofen_reinigen": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Einmal im Jahr vor der Heizsaison (Vorschlag)"},
+    "heizung.ofen_reinigen": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Einmal im Jahr vor der Heizsaison (Vorschlag)"},
+    "heizung.solarthermie_wartung": {
+        **_EVERY(24), "price_from_quote": True,
+        "basis_de": "Alle zwei Jahre (Vorschlag); bitte nach Herstellerangabe anpassen"},
+    "solar.anlagencheck": dict(RECURRENCE["elektrik.pv_check"]),
+}.items():
+    assert _k not in RECURRENCE, _k
+    RECURRENCE[_k] = _v
+INSTALL_SERVICE.update({
+    "heizung.kaminofen": {"service_job": "heizung.ofen_reinigen", "first_after_months": 12},
+    "heizung.pelletheizung": {"service_job": "heizung.wartung", "first_after_months": 12,
+                              "answers": {"hw_typ": "pellet"}},
+    "heizung.kessel_tausch": {"service_job": "heizung.wartung", "first_after_months": 12,
+                              "answers": {"hw_typ": "gas"}},
+    "heizung.solarthermie": {"service_job": "heizung.solarthermie_wartung",
+                             "first_after_months": 24},
+    "solar.pv_dach": {"service_job": "solar.anlagencheck", "first_after_months": 24},
+    "solar.pv_flachdach": {"service_job": "solar.anlagencheck", "first_after_months": 24},
+    "solar.speicher_nachruesten": {"service_job": "solar.anlagencheck",
+                                   "first_after_months": 24},
+})
 
 
 def _p04_recurrence(by_key, problems) -> dict:
@@ -545,7 +676,8 @@ def apply(jobs) -> None:
                       | {v["service_job"] for v in INSTALL_SERVICE.values()}) - set(by_key))
     assert not unknown, f"recur.py (Wave E P04) names jobs that do not exist: {unknown}"
     for key, rec in {**RECURRENCE, **_p04_recurrence(by_key, problems)}.items():
-        if rec["cadence"] not in CADENCES:
+        if rec["cadence"] not in CADENCES and not (rec["cadence"] is None
+                                                   and rec.get("cadence_from")):
             problems.append(f"{key}: cadence {rec['cadence']!r}")
         if rec["cadence"] == "every_n_months" and not rec.get("interval_months"):
             problems.append(f"{key}: every_n_months needs interval_months")

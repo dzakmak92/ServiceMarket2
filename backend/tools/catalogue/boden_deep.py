@@ -83,6 +83,9 @@ Q_UNTERGRUND_WAND = Q("untergrund", "Untergrund", "choice", affects="variant",
                       note_if={"gipskarton": "untergrund_tragfaehig",
                                "fliesen_bestand": "aufbauhoehe",
                                "unbekannt": "untergrund_tragfaehig"})
+# Audit 2027: the job that lays wall tiles offered a screed as its substrate.
+Q_UNTERGRUND_NUR_WAND = replace(
+    Q_UNTERGRUND_WAND, options=[o for o in Q_UNTERGRUND_WAND.options if o[0] != "estrich"])
 Q_UNTERGRUND_TREPPE = Q("untergrund", "Untergrund der Stufen", "choice",
                         affects="variant",
                         options=[("beton", "Betontreppe, roh"),
@@ -120,10 +123,11 @@ Q_FBH = Q("fussbodenheizung", "Fußbodenheizung vorhanden", "bool", affects="not
 # the chiselling — slower, by hand, round the pipes — and that is priced.
 Q_FBH_ABBRUCH = Q("fbh_rohre", "Fußbodenheizung im Boden", "bool", affects="variant",
                   default=False, note_if={"True": "fbh_rohre_schonend"})
-# The removal jobs attach the asbestos note unless the year is 1990 or later
-# (estimator.ASBEST_UNLESS_NEWER, fl-08).
+# The removal jobs attach the asbestos note unless the building is newer than
+# the country's limit (estimator.ASBEST_UNLESS_NEWER, ASBEST_JAHR_DE; fl-08).
 Q_BAUJAHR = Q("baujahr", "Baujahr", "number", unit="Jahr", affects="note",
-              help_de="Vor 1990 kann der Kleber Asbest enthalten.")
+              help_de="In älteren Gebäuden kann der Kleber Asbest enthalten (Österreich: vor 1990, "
+                      "Deutschland: Baubeginn bis Oktober 1993).")
 # inn-16: sanding meets old varnish, not floor adhesive. The asbestos help
 # line promised a note this job never prints; the lead note is what it gets.
 Q_BAUJAHR_LACK = replace(Q_BAUJAHR,
@@ -143,6 +147,10 @@ Q_RAUM = Q("raum", "Raum", "choice", affects="variant",
                     ("bad", "Bad oder Dusche"), ("aussen", "Außenbereich")],
            default="wohnraum",
            note_if={"aussen": "frostsicher_aussen"})
+# Audit 2027: "outdoors" on the indoor floor job laid a terrace without fall,
+# sealing or drainage; `fliesen.terrasse` is the job for that.
+Q_RAUM_BODEN = replace(Q_RAUM, options=[o for o in Q_RAUM.options if o[0] != "aussen"],
+                       note_if={})
 # The wall job asks how much of the wall is sealed instead (fl-02), and a wall
 # job has no frost-proof outdoor build-up to offer.
 Q_RAUM_WAND = Q("raum", "Raum", "choice", affects="variant",
@@ -209,7 +217,8 @@ BODEN_DEEP = [
     J(key="fliesen.entfernen_duennbett", trade="fliesen", group=G, segment=S_FL,
       label_de="Fliesen entfernen (Dünnbett)", unit="m2",
       setup_hours=(1.0, 1.8), typical_size=(6, 30),
-      market_band_at=(15, 30), market_band_de=(15, 32),
+      # Audit 2027: fixbuddy 25-42, skylinebau 18-32 and 22-48 net.
+      market_band_at=(18, 42), market_band_de=(15, 32),
       confidence="medium",
       note_keys=["staub"],
       guided_form=[Q_BAUJAHR, Q_FBH_ABBRUCH],
@@ -235,8 +244,9 @@ BODEN_DEEP = [
             options=[("duennbett", "Dünnbett, Kleber sichtbar"),
                      ("dickbett", "Dickbett, Mörtelbett 15-40 mm"),
                      ("unbekannt", "Unbekannt")],
-            default="unbekannt", note_if={"unbekannt": "dickbett_mehraufwand"},
-            help_de="An einer Fliesenkante ablesbar — die wertvollste Frage im Formular"),
+            default="unbekannt", note_if={"unbekannt": "dickbett_staerke",
+                                          "dickbett": "dickbett_staerke"},
+            help_de="An einer Fliesenkante ablesbar: dünner Kleber oder mehrere Zentimeter Mörtel."),
           Q_BAUJAHR, Q_FBH_ABBRUCH],
       operations=[
           # The tile and its adhesive: the same coefficients as the Dünnbett job.
@@ -257,7 +267,7 @@ BODEN_DEEP = [
       # fl-14: "high" rested on three sources that serve no figure.
       confidence="medium",
       note_keys=["untergrund_eben"],
-      guided_form=[Q_UNTERGRUND_FLIESE, Q_VERLEGEART, Q_RAUM, Q_FBH, Q_TUEREN,
+      guided_form=[Q_UNTERGRUND_FLIESE, Q_VERLEGEART, Q_RAUM_BODEN, Q_FBH, Q_TUEREN,
                    Q_BELAG_BAUSEITS],
       operations=[
           Op("grundierung", "Grundierung", "m2", (0.03, 0.05)),
@@ -283,7 +293,9 @@ BODEN_DEEP = [
       market_band_at=(40, 70), market_band_de=(40, 75),
       confidence="medium",
       note_keys=[],
-      guided_form=[Q_UNTERGRUND_WAND, Q_VERLEGEART, Q_RAUM_WAND,
+      note_rules=[{"if": {"raum": ["bad"], "abdichtung_m2": [0]},
+                   "note": "abdichtung_wand_fehlt"}],
+      guided_form=[Q_UNTERGRUND_NUR_WAND, Q_VERLEGEART, Q_RAUM_WAND,
                    Q("abdichtung_m2", "Davon abzudichten (Spritzwasserbereich)", "number",
                      unit="m2", affects="variant", default=0),
                    Q("kantenprofil_lfm", "Kantenprofile an Außenecken", "number",
@@ -314,6 +326,8 @@ BODEN_DEEP = [
       # the same trade doing a materially different job, and quoting it at the
       # 30x60 rate is how a tiler loses a day.
       note_keys=["ausgleich_teilweise", "grossformat_zweiter_mann"],
+      note_rules=[{"if": {"wand_boden": ["wand"], "raum_wand": ["bad"],
+                          "abdichtung_wand_m2": [0]}, "note": "abdichtung_wand_fehlt"}],
       guided_form=[
           Q("format", "Format", "choice", affects="variant",
             options=[("60x120", "60 x 120"), ("100x100", "100 x 100"),
@@ -322,7 +336,17 @@ BODEN_DEEP = [
           # A wall in large format needs supports and a Saugheber at height.
           Q("wand_boden", "Fläche", "choice", affects="variant",
             options=[("boden", "Boden"), ("wand", "Wand")], default="boden"),
-          Q_UNTERGRUND_FLIESE_GESPACHTELT, Q_RAUM, Q_FBH, Q_BELAG_BAUSEITS],
+          # Audit 2027: a wall has no floorboards under it, and only the part
+          # that gets wet is sealed. The floor keeps its whole area.
+          replace(Q_UNTERGRUND_FLIESE_GESPACHTELT, ignored_if={"wand_boden": ["wand"]}),
+          replace(Q_RAUM, ignored_if={"wand_boden": ["wand"]}),
+          Q("raum_wand", "Raum (Wand)", "choice", affects="variant",
+            options=list(Q_RAUM_WAND.options), default="wohnraum",
+            uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20)},
+            ignored_if={"wand_boden": ["boden"]}),
+          Q("abdichtung_wand_m2", "Davon abzudichten (Spritzwasserbereich)", "number",
+            unit="m2", affects="variant", default=0, ignored_if={"wand_boden": ["boden"]}),
+          replace(Q_FBH, ignored_if={"wand_boden": ["wand"]}), Q_BELAG_BAUSEITS],
       operations=[
           Op("nivellieren", "Untergrund prüfen und nivellieren", "m2", (0.10, 0.18),
              material_per_unit=(2.00, 4.50)),
@@ -334,6 +358,9 @@ BODEN_DEEP = [
           Op("kleber", "Fließbettkleber, Fuge, Nivellierkeile", "m2", (0, 0),
              kind="material", material_per_unit=(7.00, 12.00), waste_factor=0.08),
           _abdichtung(optional=True),
+          replace(_abdichtung(hours=(0.25, 0.40), material=(8.00, 12.00),
+                              qty_from="abdichtung_wand_m2"),
+                  key="abdichtung_wand", label_de="Verbundabdichtung Spritzwasserbereich"),
           _entkopplung()]),
 
     J(key="fliesen.mosaik", hours_factor={"DE": 0.78},  # DE fitted to German sources, see de_bands.py
@@ -345,11 +372,12 @@ BODEN_DEEP = [
       note_keys=[],
       guided_form=[Q_UNTERGRUND_WAND, Q_RAUM,
                    # Epoxy grout, common in shower mosaics: skylinebau +22-45
-                   # EUR/m². +25-40 % labour (review) and +100-150 % on the
-                   # material line lands at about +39 EUR/m² at 7 m².
+                   # EUR/m². A line of its own (audit 2027): as a share of
+                   # all labour and adhesive it came to more than the page's
+                   # top. Mosaic has the most joint per m², so it sits near 45.
                    Q("fuge", "Fugenmaterial", "choice", affects="variant",
                      options=[("zement", "Zementfuge"), ("epoxid", "Epoxidharzfuge")],
-                     default="zement"),
+                     default="zement", adds={"epoxid": ["epoxid"]}),
                    Q_BELAG_BAUSEITS],
       operations=[
           Op("grundierung", "Grundierung", "m2", (0.04, 0.07)),
@@ -363,6 +391,8 @@ BODEN_DEEP = [
           Op("verfugen", "Verfugen und Silikon", "m2", (0.22, 0.40)),
           Op("kleber", "Kleber und Fugenmasse", "m2", (0, 0), kind="material",
              material_per_unit=(6.00, 12.00), waste_factor=0.08),
+          Op("epoxid", "Mehraufwand Epoxidharzfuge", "m2", (0.32, 0.48),
+             material_per_unit=(14.00, 22.00), optional=True),
           _abdichtung(optional=True)]),
 
     # fl-10: shape is the biggest driver (hausjournal 2021: a curved stair cost
@@ -370,13 +400,18 @@ BODEN_DEEP = [
     # 0.80-1.40 h per step all-in for a straight stair (review); trustlocal
     # Treppe 90-150 EUR/m², about 45-80 EUR/Stufe. Riser as its own position.
     # confidence stays "low": the stair figures were not re-opened.
+    #
+    # Audit 2027: the band took trustlocal's 90-150 EUR per m² as a price per
+    # step. A step is about 0.5 m²: 38-75 EUR in Germany, where the job now
+    # lands at about 66. No Austrian page was opened, so Austria shows no range.
     J(key="fliesen.treppe", trade="fliesen", group=G, segment=S_FL,
+      hours_factor={"DE": 0.72},
       label_de="Treppe fliesen", unit="Stufe",
       setup_hours=(1.0, 1.8), typical_size=(3, 16),
       # per_unit, not total. Priced as a total band it would validate at one
       # step — a call-out price, roughly double the per-step rate anyone quotes
       # for a run of fourteen.
-      market_band_at=(70, 160), market_band_de=(70, 170),
+      market_band_at=None, market_band_de=(37.8, 75), offer_without_band=["AT"],
       confidence="low",
       note_keys=["treppe_aufmass"],
       guided_form=[
@@ -394,30 +429,47 @@ BODEN_DEEP = [
           Op("mat", "Kleber, Fuge, Kantenprofil", "Stufe", (0, 0), kind="material",
              material_per_unit=(8.00, 18.00), waste_factor=0.08)]),
 
-    # fl-03: the bonded bed was priced at 9-18 EUR/m² for mortar, Haftschlämme
-    # and grout together. Drainmörtel alone at a 4-5 cm bed is 64-80 kg/m²
-    # (Sopro 16 kg/m² per cm); at Baumit 12.65 / PCI 19.85 EUR per 25 kg
-    # (brutto) that is 27-53 EUR/m² net retail. The review's 20-45 EUR/m²
-    # for the whole bed is reached with the old 9-18 for grout, slurry or
-    # pedestals plus 11-27 for the drain mortar, which Splitt and Stelzlager
-    # do not use. Neither has a bonded Abdichtung. No fall: a Gefälleestrich
-    # at 0.25-0.40 h/m² plus 8-14 EUR/m² (review). Stelzlager labour -30-40 %.
+    # fl-03: the bonded bed: Drainmörtel at a 4-5 cm bed is 64-80 kg/m² (Sopro
+    # 16 kg/m² per cm); at Baumit 12.65 / PCI 19.85 EUR per 25 kg (brutto) that
+    # is 27-53 EUR/m² net retail, 11-27 here at trade prices. No fall: a
+    # Gefälleestrich at 0.25-0.40 h/m² plus 8-14 EUR/m² (review).
+    #
+    # Audit 2027. Pedestals and a chippings bed are built without mortar, slurry
+    # or grout, so each answer now drops those lines and brings its own:
+    #   Stelzlager: skylinebau 85-150 EUR/m² net (Wien), lands near 95.
+    #   Splittbett: no page; 0.20-0.35 h and 6-12 EUR/m² are an estimate.
+    # fixbuddy's terrace (40-130 EUR/m² without tiles) leaves the sealing out.
+    # It was promised here by a note and not priced. It is asked now, and
+    # priced at the coefficients of the balcony job (clean-invoice).
     J(key="fliesen.terrasse", trade="fliesen", group=G, segment=S_FL,
       label_de="Terrasse fliesen (frostsicher)", unit="m2",
       setup_hours=(2.0, 3.5), typical_size=(10, 35),
-      market_band_at=(60, 120), market_band_de=(60, 130),
+      market_band_at=(40, 130), market_band_de=None, offer_without_band=["DE"],
+      band_by_answer={"aufbau": {"stelzlager": {"AT": (85, 150), "DE": None}}},
       confidence="low",
       note_keys=["witterung"],
+      note_rules=[{"if": {"aufbau": ["stelzlager"]}, "note": "stelzlager_gefaelle"}],
       guided_form=[
           Q("aufbau", "Aufbau", "choice", affects="variant",
             options=[("drainmoertel", "Drainmörtel, gebunden"),
                      ("stelzlager", "Stelzlager, lose"),
                      ("splitt", "Splittbett")],
-            default="drainmoertel"),
+            default="drainmoertel",
+            drops={"stelzlager": ["verlegen", "verfugen", "mat", "drainmoertel", "abdichten"],
+                   "splitt": ["verfugen", "mat", "drainmoertel", "abdichten"]},
+            adds={"stelzlager": ["stelzlager"], "splitt": ["splittbett"]}),
+          Q("te_abdichtung", "Abdichtung unter dem Belag", "choice", affects="variant",
+            options=[("vorhanden", "Vorhanden oder nicht nötig (Terrasse am Erdreich)"),
+                     ("neu", "Neu herstellen")],
+            default="vorhanden", adds={"neu": ["abdichtung_neu"]},
+            note_if={"vorhanden": "terrasse_abdichtung_bestand",
+                     "neu": "terrasse_abdichtung"}),
           # "Gefälle vorausgesetzt" only when the customer says there is one;
-          # "nein" prices the Gefälleestrich instead of assuming it.
+          # "nein" prices the Gefälleestrich instead of assuming it. Pedestals
+          # are levelled by their own height; the fall is in the layer below.
           Q("gefaelle_vorhanden", "Gefälle vorhanden", "bool", affects="variant",
-            default=True, note_if={"True": "gefaelle"}),
+            default=True, note_if={"True": "gefaelle"},
+            ignored_if={"aufbau": ["stelzlager"]}),
           # No `Q_UNTERGRUND` here. `aufbau` above already asks what the
           # terrace is built on.
           Q_BELAG_BAUSEITS],
@@ -425,13 +477,19 @@ BODEN_DEEP = [
           Op("pruefen", "Untergrund und Gefälle prüfen", "m2", (0.08, 0.15)),
           Op("gefaelle", "Gefälleestrich herstellen", "m2", (0.25, 0.40),
              material_per_unit=(8.00, 14.00), waste_factor=0.08, optional=True),
-          Op("abdichten", "Abdichtung und Drainage", "m2", (0.15, 0.28),
-             material_per_unit=(5.00, 10.00), note_keys=["terrasse_abdichtung"]),
+          Op("abdichtung_neu", "Abdichtung mit Anschlüssen herstellen", "m2", (0.50, 0.80),
+             material_per_unit=(15.00, 30.00), waste_factor=0.08, optional=True),
+          Op("abdichten", "Drainagematte verlegen", "m2", (0.06, 0.12),
+             material_per_unit=(5.00, 10.00), waste_factor=0.05),
+          Op("stelzlager", "Stelzlager setzen, Platten verlegen und ausrichten", "m2",
+             (0.85, 1.35), material_per_unit=(12.00, 24.00), optional=True),
+          Op("splittbett", "Splittbett herstellen und abziehen", "m2", (0.20, 0.35),
+             material_per_unit=(6.00, 12.00), waste_factor=0.05, optional=True),
           Op("verlegen", "Frostsicher verlegen", "m2", (0.45, 0.75)),
           Op("verfugen", "Verfugen, Randfugen elastisch", "m2", (0.12, 0.22)),
           Op("drainmoertel", "Drainmörtel, Bettung 4-5 cm", "m2", (0, 0), kind="material",
              material_per_unit=(11.00, 27.00), waste_factor=0.08),
-          Op("mat", "Fuge, Haftschlämme bzw. Lager", "m2", (0, 0), kind="material",
+          Op("mat", "Fuge und Haftschlämme", "m2", (0, 0), kind="material",
              material_per_unit=(9.00, 18.00), waste_factor=0.08)]),
 
     # ── Fliesen: Reparatur und Wartung ────────────────────────────────
@@ -468,7 +526,10 @@ BODEN_DEEP = [
     # 5 at 30x60), so the format is asked; "nur Silikon" is a different job
     # (`fliesen.silikonfugen`, per lfm) and is no longer an answer here.
     # Band AT 25-60 (skylinebau 25-55), DE 30-70 (meister-job 30-116).
+    # Audit 2027: meister-job's 10 m² example is 45 to cut out, 13 to grout and
+    # 1.80 for material, net, so the German hours are 1.3 times as long.
     J(key="fliesen.fugen_sanieren", trade="fliesen", group=G, segment=S_FL,
+      hours_factor={"DE": 1.30},
       label_de="Fugen erneuern", unit="m2",
       setup_hours=(1.0, 1.8), typical_size=(4, 20),
       market_band_at=(25, 60), market_band_de=(30, 70),
@@ -566,12 +627,15 @@ BODEN_DEEP = [
       note_keys=[],
       guided_form=[
           Q("laenge", "Länge", "number", unit="lfm", affects="qty", default=20),
-          Q_BELAG_BAUSEITS],
+          replace(Q_BELAG_BAUSEITS, adds={"False": ["fertigsockel"]},
+                  note_if={"True": "belag_beigestellt", "False": "belag_enthalten"})],
       operations=[
           Op("zuschnitt", "Zuschnitt und Ansetzen", "lfm", (0.07, 0.12)),
           Op("verfugen", "Verfugen und Silikon", "lfm", (0.04, 0.08)),
-          # 3-10 EUR/lfm (review), added by the answer "Fertigsockel" (`adds`).
-          Op("fertigsockel", "Fertigsockel liefern", "lfm", (0, 0), kind="material",
+          # 3-10 EUR/lfm (review), added when the firm supplies it. Audit 2027:
+          # the answer "Fertigsockel" used to add it even when the customer
+          # had it already, and a firm supplying cut skirting got no line.
+          Op("fertigsockel", "Sockelfliesen bzw. Fertigsockel liefern", "lfm", (0, 0), kind="material",
              material_per_unit=(3.00, 10.00), waste_factor=0.08, optional=True),
           Op("mat", "Kleber, Fuge, Silikon", "lfm", (0, 0), kind="material",
              material_per_unit=(1.20, 2.50), waste_factor=0.08)]),
@@ -654,12 +718,17 @@ BODEN_DEEP = [
           Q("verlegung", "Verlegung", "choice", affects="variant",
             options=[("klick", "Klick, schwimmend"),
                      ("vollflaechig", "Vollflächig verklebt")],
-            default="klick", note_if={"vollflaechig": "kleber_aushaerten"}),
+            default="klick", note_if={"vollflaechig": "kleber_aushaerten"},
+            adds={"vollflaechig": ["kleber"]}),
           Q_UNTERGRUND_VINYL, Q_FBH, Q_TUEREN, Q_BELAG_BAUSEITS],
       operations=[
           Op("spachteln", "Untergrund spachteln", "m2", (0.08, 0.14),
              material_per_unit=(2.00, 3.50), optional=True),
           Op("verlegen", "Belag verlegen", "m2", (0.16, 0.28)),
+          # Audit 2027: gluing bought no glue, it made the skirting dearer.
+          # aroundhome, Vinyl: "Klebstoffe ca. 3-10" EUR/m².
+          Op("kleber", "Vinylkleber", "m2", (0, 0), kind="material",
+             material_per_unit=(3.00, 10.00), waste_factor=0.05, optional=True),
           _leisten()]),
 
     # inn-02: sanding and sealing were always priced (tier "standard"), which
@@ -673,7 +742,7 @@ BODEN_DEEP = [
       setup_hours=(1.0, 1.8), typical_size=(15, 60),
       market_band_at=(30, 60), market_band_de=(32, 65),
       confidence="medium",
-      note_keys=["ausgleich_teilweise", "raumklima"],
+      note_keys=["raumklima"],
       guided_form=[
           Q("parkettart", "Parkettart", "choice", affects="variant",
             options=[("fertig", "Fertigparkett, oberflächenfertig"),
@@ -683,7 +752,7 @@ BODEN_DEEP = [
           Q_BELAG_BAUSEITS],
       operations=[
           Op("spachteln", "Untergrund spachteln", "m2", (0.08, 0.14),
-             material_per_unit=(2.00, 3.50)),
+             material_per_unit=(2.00, 3.50), note_keys=["ausgleich_teilweise"]),
           Op("verkleben", "Parkett vollflächig verkleben", "m2", (0.28, 0.45),
              material_per_unit=(4.00, 7.00)),
           Op("schleifen", "Schleifen und versiegeln", "m2", (0.25, 0.40),
@@ -708,7 +777,11 @@ BODEN_DEEP = [
             default="stark"),
           Q("oberflaeche", "Neue Oberfläche", "choice", affects="variant",
             options=[("versiegelung", "Versiegelung"), ("oel", "Öl oder Hartwachs")],
-            default="versiegelung", note_if={"oel": "oel_nachpflege"}),
+            default="versiegelung", note_if={"oel": "oel_nachpflege"},
+            # Audit 2027: oil replaces the lacquer, it is not a surcharge on
+            # the sanding. aroundhome: sanding with lacquer 25-55, with oil
+            # the same 25-55 EUR/m².
+            drops={"oel": ["versiegeln"]}, adds={"oel": ["oelen"]}),
           Q("sockelleisten", "Sockelleisten ab- und wieder anbauen", "bool",
             affects="variant", default=False),
           Q_BAUJAHR_LACK],
@@ -719,6 +792,8 @@ BODEN_DEEP = [
           Op("feinschliff", "Fein- und Zwischenschliff", "m2", (0.08, 0.14)),
           Op("versiegeln", "Dreimal versiegeln", "m2", (0.10, 0.18),
              material_per_unit=(5.00, 9.00), waste_factor=0.08),
+          Op("oelen", "Ölen bzw. Hartwachs auftragen und einpolieren", "m2", (0.10, 0.18),
+             material_per_unit=(5.00, 9.00), waste_factor=0.08, optional=True),
           # Off and on again: demontieren 0.03-0.07 (belag_entfernen) plus
           # montieren 0.06-0.10 h/lfm (laminat).
           Op("leisten", "Sockelleisten ab- und wieder anbauen", "lfm", (0.09, 0.17),

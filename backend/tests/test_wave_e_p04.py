@@ -80,14 +80,15 @@ def test_kfw_458_multi_family_caps():
     assert k["range_eur"][1] == round(0.30 * k["cap_eur"] + 0.50 * 28000, 2)
 
 
-def test_austrian_kesseltausch_shows_the_flow_but_no_amount():
+def test_austrian_kesseltausch_is_applied_for_before_the_work():
     rows = E.subsidy("heizung.waermepumpe", _wp_gross("AT"), country="AT",
                      application_date=TODAY)
     assert [r["key"] for r in rows] == ["at_kesseltausch"]
     r = rows[0]
-    # Amounts not confirmed on umweltfoerderung.at (COMMON.json critic).
-    assert r["range_eur"] is None and r["apply_before_start"] is False
-    assert r["register_first"] and r["opens_on"] == "2027-01-04"
+    # Heizung audit: the 2027 round is applied for before the start (WKO,
+    # 28.10.2026); its maximum amounts are words, no range is calculated.
+    assert r["range_eur"] is None and r["apply_before_start"] is True
+    assert not r["register_first"] and r["opens_on"] == "2027-01-04"
     assert "opens_on" not in E.subsidy("heizung.waermepumpe", 30000, country="AT",
                                        application_date=date(2027, 1, 4))[0]
 
@@ -188,7 +189,7 @@ def test_cross_sell_returned_with_the_estimate():
     r = E.estimate("fenster.tausch", {}, country="AT")
     out = L.decorate(dict(r), lang="en")
     keys = [c["job_key"] for c in out["cross_sell"]]
-    assert keys == ["fenster.rolladen", "montage.fliegengitter"]
+    assert keys == ["fenster.rolladen", "fenster.insektenschutz"]
     assert all(c["reason"] != c["reason_de"] for c in out["cross_sell"])
     for j in CAT["jobs"]:
         for c in j.get("cross_sell") or []:

@@ -42,6 +42,50 @@ ALL_JOBS = (MALER_DEEP + BODEN_DEEP + GARTEN_DEEP + CORE + SANITAER_DEEP + ELEKT
             + newbuild.NEW_JOBS
             # Wave E P06-data-maler-geruest: Treppenhaus, Metall, Dachuntersicht, Mikrozement.
             + maler_gold.NEW_JOBS)
+# Maler audit: ten new jobs (audit_maler.py), priced with the rest.
+import audit_maler  # noqa: E402
+audit_maler.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_maler.JOBS
+# Elektrik audit: twelve new jobs (audit_elektrik.py), priced with the rest.
+import audit_elektrik  # noqa: E402
+audit_elektrik.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_elektrik.JOBS
+# Garten audit: eighteen new jobs (audit_garten.py), priced with the rest.
+import audit_garten  # noqa: E402
+audit_garten.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_garten.JOBS
+# Sanitär audit: seventeen new jobs (audit_sanitaer.py), priced with the rest.
+import audit_sanitaer  # noqa: E402
+audit_sanitaer.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_sanitaer.JOBS
+# Heizung audit: Heizung, Solar and Rauchfangkehrer (audit_heizung.py).
+import audit_heizung  # noqa: E402
+audit_heizung.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_heizung.JOBS
+# Dach audit: Dach, Gerüst and Metallbau (audit_dach.py).
+import audit_dach  # noqa: E402
+audit_dach.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_dach.JOBS
+# Bau audit: Trockenbau, Maurer and Abriss (audit_bau.py).
+import audit_bau  # noqa: E402
+audit_bau.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_bau.JOBS
+# Holz audit: Fenster, Tischler, Küche and Polster (audit_holz.py).
+import audit_holz  # noqa: E402
+audit_holz.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_holz.JOBS
+# Montage audit: Montage and Umzug (audit_montage.py).
+import audit_montage  # noqa: E402
+audit_montage.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_montage.JOBS
+# Fliesen/Boden audit (audit_fliesenboden.py).
+import audit_fliesenboden  # noqa: E402
+audit_fliesenboden.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_fliesenboden.JOBS
+# Service audit: Reinigung, KFZ, Fahrrad, Gutachter (audit_service.py).
+import audit_service  # noqa: E402
+audit_service.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_service.JOBS
 # Wave E P07-data-boden-fliesen: new floor jobs (boden_gold.py).
 import boden_gold  # noqa: E402
 ALL_JOBS = ALL_JOBS + boden_gold.NEW_JOBS
@@ -161,10 +205,11 @@ assert not _p11_clash, f"P11 question keys priced by pricing.PRICING: {_p11_clas
 ALL_JOBS = ALL_JOBS + P11_JOBS
 axes.validate(ALL_JOBS)
 for j in P11_JOBS:
-    j.condition_axis, j.access_axis = axes.axes_for(j)
+    j.condition_axis, j.access_axis = fenster_gold.AXES.get(j.key) or axes.axes_for(j)
 fenster_gold.apply_existing(ALL_JOBS)
 # Wave E P12-data-dach-bau: the Statiker on `maurer.durchbruch/wand`.
 bau_gold.apply_after_pricing(ALL_JOBS)
+audit_service.apply_after_pricing(ALL_JOBS)
 
 # Wave E P13-data-garten: new garden jobs (`garten_gold.py`), added after
 # the answer prices: they carry their own, and no bare `pricing.PRICING`
@@ -214,6 +259,10 @@ maler_gold.apply_bands(ALL_JOBS)
 # package's operations; it fails the build when one it names is gone.
 import de_fit  # noqa: E402
 de_fit.apply(ALL_JOBS)
+
+# Lines that cost a few cent per m², counted per 100 m² (see `per_hundred.py`).
+import per_hundred  # noqa: E402
+per_hundred.apply(ALL_JOBS)
 
 # What each answer is allowed to do to the price. See `Question` in schema.py:
 # the rule that matters is that the default answer costs nothing, because every

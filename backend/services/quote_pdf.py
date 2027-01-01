@@ -627,7 +627,8 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
     # Not when the contract waits for a Förderzusage: § 35a Abs. 3 Satz 2
     # EStG excludes öffentlich geförderte Maßnahmen (buyer_vu-01).
     if tax_rules.show_35a_on_quote(supplier, customer) and not quote.get("subject_to_funding"):
-        credit = tax_rules.quote_credit_35a(lines, quote.get("discount_pct"))
+        credit = tax_rules.quote_credit_35a(lines, quote.get("discount_pct"),
+                                            classes=quote.get("classes_35a"))
         if credit["credit"] > 0:
             el.append(Spacer(1, 2.5 * mm))
             el.append(Paragraph(_esc(tax_rules.line_35a(credit)),
@@ -890,6 +891,35 @@ async def aufmass_sheets(quote_id: str) -> list[dict]:
     return out
 
 
+async def classes_35a(quote_id: str, lines: list) -> dict | None:
+    """job_key -> § 35a class of this quote's lines, read with the answers of
+    the estimates behind them: where an answer decides the class
+    (`tax_35a_by_answer`, a lightning conductor on a new house) the key alone
+    would promise a deduction nobody gets. None when no job of the quote has
+    such a question, so every other quote counts as before. Two estimates of
+    the same job with different answers: "none" wins, it can only understate."""
+    from db import pg
+    from services import estimate_links
+    from services import estimator as _est
+    jobs = {k: _est.get_job(k) or {} for k in {l.get("job_key") for l in lines or []} if k}
+    if not any(j.get("tax_35a_by_answer") for j in jobs.values()):
+        return None
+    out = {k: estimate_links.tax_class(j) for k, j in jobs.items()}
+    try:
+        rows = await pg.fetch(
+            "select job_key, answers from job_estimates where quote_id = $1", quote_id)
+    except Exception:  # noqa: BLE001 — the line falls back to the job's class
+        return out
+    for r in rows:
+        job = jobs.get(r["job_key"])
+        if not job or not job.get("tax_35a_by_answer"):
+            continue
+        a = json.loads(r["answers"]) if isinstance(r["answers"], str) else (r["answers"] or {})
+        if estimate_links.tax_class(job, a) == "none":
+            out[r["job_key"]] = "none"
+    return out
+
+
 def file_name(quote: dict) -> str:
     return f"Angebot-{quote.get('quote_number') or str(quote.get('id') or '')[:8]}.pdf"
 
@@ -934,6 +964,7 @@ async def build_for_pro(pro_id: str, quote: dict, *, base_url: str) -> tuple[byt
 
     quote = dict(quote)
     quote["aufmass_sheets"] = await aufmass_sheets(str(quote["id"]))
+    quote["classes_35a"] = await classes_35a(str(quote["id"]), quote.get("lines") or [])
     # The business's logo in the letterhead, when there is one; a missing or
     # unreadable file leaves the initials badge (pdf_logo never raises).
     logo = await pdf_logo.load(pro.get("logo_file_id"))

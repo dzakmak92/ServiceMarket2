@@ -166,7 +166,12 @@ PRICING: dict[str, dict] = {
         uplift={"putz_kreidend": (0.15, 0.30), "wdvs_bestand": (0.05, 0.12),
                 "sichtbeton": (0.10, 0.25)},
         material={"putz_kreidend": (0.15, 0.30), "sichtbeton": (0.10, 0.20)}),
+    # Its own line (`impraegnieren`), not the percentage of the bare entry.
+    "maler.fassade_reinigen/impraegnierung": {},
     "maler.fassade/hoehe": _u(uplift={"bis_4": (0.08, 0.15), "ueber_4": (0.18, 0.32)}),
+    # The same storeys on the insulated façade, in place of the access axis
+    # that charged "Nur über Gerüst" on top of the priced scaffold.
+    "maler.wdvs/hoehe": _u(uplift={"bis_4": (0.08, 0.15), "ueber_4": (0.18, 0.32)}),
     # Wave C (mal-10): dust needs no biocide, so "Staub" drops that step and
     # most of the material instead of a blanket labour discount.
     "maler.fassade_reinigen/verschmutzung": _u(
@@ -179,7 +184,6 @@ PRICING: dict[str, dict] = {
     "untergrund_boden": _u(
         uplift={"beton_neu": (-0.10, -0.05), "estrich": (0.00, 0.08),
                 "beschichtet": (0.35, 0.70)}),
-    "feuchte": _u(uplift={"True": (0.15, 0.30)}, material={"True": (0.25, 0.50)}),
     # Default is True — the catalogue prices the containment case. Below the
     # threshold there is no Abschottung. Wave C (mal-07): the answer is now
     # derived from the area (`derive`), and "no" drops the step it means
@@ -246,9 +250,10 @@ PRICING: dict[str, dict] = {
     "verlegeart": _u(uplift={"diagonal": (0.10, 0.18), "muster": (0.20, 0.35)},
                      material={"diagonal": (0.06, 0.12), "muster": (0.10, 0.20)}),
     # Two different questions share the key `verlegung`. Vinyl defaults to
-    # click-fit and teppich to loose-laid, so on both it is gluing that costs.
+    # click-fit: gluing costs labour on the laying line (scoped in
+    # boden_gold.apply) and the glue, a line of its own.
     "boden.vinyl/verlegung": _u(uplift={"vollflaechig": (0.15, 0.30)},
-                                material={"vollflaechig": (0.15, 0.30)}),
+                                adds={"vollflaechig": ["kleber"]}),
     # Carpet defaults to fully bonded, so it is loose-laying that saves.
     "boden.teppich/verlegung": _u(uplift={"lose": (-0.25, -0.15)},
                                   material={"lose": (-0.25, -0.15)}),
@@ -261,7 +266,6 @@ PRICING: dict[str, dict] = {
     # instead of discounting the Dickbett hours by a percentage.
     "bett": _u(uplift={"dickbett": (0.30, 0.55)}, drops={"duennbett": ["moertelbett"]}),
     "zustand_belag": _u(uplift={"leicht": (-0.18, -0.10), "lack_alt": (0.20, 0.40)}),
-    "oberflaeche": _u(uplift={"oel": (0.08, 0.18)}, material={"oel": (0.10, 0.25)}),
     # Default is the thinnest pour, so both other answers add.
     "boden.ausgleich/hoehe": _u(
         uplift={"bis_15": (0.15, 0.30), "ueber_15": (0.40, 0.75)},
@@ -273,21 +277,12 @@ PRICING: dict[str, dict] = {
     # The riser is a position of its own now (fl-10); no riser drops it.
     "setzstufe": _u(drops={"False": ["setz"]},
                     material={"False": (-0.25, -0.15)}),
-    # fl-03: neither Stelzlager nor Splitt has a bonded Abdichtung or a
-    # Drainmörtel bed. Pedestal laying is -30-40 % labour (no mortar, no
-    # slurry, no grout; review): dropping `abdichten` is about -20 % of the
-    # labour, the uplift the rest. 4-5 pedestals per m² keep the +10-25 %.
-    "aufbau": _u(uplift={"stelzlager": (-0.20, -0.12), "splitt": (-0.05, 0.00)},
-                 material={"stelzlager": (0.10, 0.25)},
-                 drops={"stelzlager": ["abdichten", "drainmoertel"],
-                        "splitt": ["abdichten", "drainmoertel"]}),
     # ── Wave C, Fliesen und Boden ─────────────────────────────────────
     # A wall job offers no outdoor answer (fl-02); same uplifts otherwise.
     "fliesen.verlegen_wand/raum": _u(uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20)}),
     # fl-01: a bathroom floor adds the Verbundabdichtung (REPORT 4.2);
     # the uplifts are those of the shared `raum` entry.
-    "fliesen.verlegen_boden/raum": _u(uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20),
-                                              "aussen": (0.12, 0.25)},
+    "fliesen.verlegen_boden/raum": _u(uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20)},
                                       adds={"bad": ["abdichtung"]}),
     "fliesen.grossformat/raum": _u(uplift={"kueche": (0.05, 0.10), "bad": (0.10, 0.20),
                                            "aussen": (0.12, 0.25)},
@@ -319,9 +314,6 @@ PRICING: dict[str, dict] = {
     "treppenform": _u(uplift={"viertel": (0.25, 0.40), "gewendelt": (0.50, 0.90)}),
     # Grossformat on a wall: supports and a Saugheber (review, +20-35 %).
     "fliesen.grossformat/wand_boden": _u(uplift={"wand": (0.20, 0.35)}),
-    # Epoxidharzfuge (skylinebau +22-45 EUR/m²): see fliesen.mosaik.
-    "fliesen.mosaik/fuge": _u(uplift={"epoxid": (0.25, 0.40)},
-                              material={"epoxid": (1.00, 1.50)}),
     # inn-04: restated against click laminate, the default. Kleberreste is a
     # position the glued answers add (`requires` on the operation).
     # Hidden trades (inn-10..13).
@@ -336,17 +328,23 @@ PRICING: dict[str, dict] = {
     "maurer.durchbruch/wand": _u(uplift={"nichttragend": (-0.45, -0.30)},
                                  drops={"nichttragend": ["statik"]}),
     "boden.belag_entfernen/belagsart": _u(
-        uplift={"teppich_geklebt": (0.25, 0.50), "pvc_geklebt": (0.40, 0.80),
+        # Audit 2027, on the lifting and the adhesive only (boden_gold.apply),
+        # not on the skirting. Glued carpet: trustlocal 5-20 to lift plus 4-10
+        # to dispose, aroundhome 5-25, clean-invoice 8-20, skylinebau 8-25.
+        uplift={"teppich_geklebt": (0.60, 1.00), "pvc_geklebt": (0.40, 0.80),
                 "parkett_geklebt": (1.00, 1.60)},
+        # Glued parquet is 8-14 kg/m² (14 mm at 700 kg/m³), not 3-8 of laminate.
+        debris={"parkett_geklebt": (0.80, 1.20)},
         adds={"teppich_geklebt": ["kleberreste"], "pvc_geklebt": ["kleberreste"],
               "parkett_geklebt": ["kleberreste"]}),
 
     # ══ Garten ══════════════════════════════════════════════════════════
 
     # The note has always read "der Entsorgungsanteil entfällt". Now it does.
-    "gruenschnitt": _u(no_disposal={"verbleibt": ["schnittgut", "abrechen",
-                                                  "zusammen", "gruenschnitt",
-                                                  "haeckseln"]}),
+    # Garten audit: and nothing is loaded. Collecting clippings, loading
+    # leaves, cuttings and chippings are off too; raking and chipping stay.
+    "gruenschnitt": _u(drops={"verbleibt": ["schnittgut", "verladen", "gruenschnitt"]},
+                       no_disposal={"verbleibt": ["abrechen", "zusammen"]}),
     "aushub_abtransport": _u(no_disposal={"verbleibt": ["aushub"]}),
     # The trunk stays as firewood: the cutting happens, the tip fee does not
     # (S4: keeping the wood lowers the cost; gar-16).
@@ -419,12 +417,13 @@ PRICING: dict[str, dict] = {
     "garten.pflaster/altbelag": _u(adds={"pflaster": ["altpflaster"],
                                          "asphalt_beton": ["altasphalt"]}),
     "garten.pflaster/rand": _u(drops={"vorhanden": ["rand"]}),
-    "garten.terrasse_holz/untergrund": _u(drops={"platte": ["unterbau"]}),
     # gar-09, aroundhome Zaun 12.01.2026: manual gates from 550 / 1,000 /
     # 1,400 EUR, once per fence.
     "garten.zaun/tor": _u(adds={"einfluegelig": ["tor_einfluegelig"],
                                 "zweifluegelig": ["tor_zweifluegelig"],
-                                "schiebetor": ["tor_schiebetor"]}),
+                                "schiebetor": ["tor_schiebetor"],
+                                "einfluegelig_elektrisch": ["tor_einfluegelig_elektrisch"],
+                                "schiebetor_antrieb": ["tor_schiebetor_antrieb"]}),
     # Wider steps are more concrete and heavier to set. Reasoned from the
     # width alone (S18's example is 80 cm): 150 cm is about 1.5x the
     # material, over 150 about 1.8-2x.
@@ -442,7 +441,9 @@ PRICING: dict[str, dict] = {
         material={"betonstein": (-0.20, -0.10), "naturstein": (0.35, 0.80)}),
     "unterkonstruktion": _u(uplift={"splitt": (0.10, 0.20),
                                     "punktfundamente": (0.25, 0.45)},
-                            material={"punktfundamente": (0.10, 0.25)}),
+                            material={"punktfundamente": (0.10, 0.25)},
+                            # Nothing to dig on an existing slab.
+                            drops={"platte": ["unterbau"]}),
     # gar-12 (Wave D): the spoil follows the pit. Default 6 x 3 to 8 x 4 m at
     # 40-70 t; up to 6 x 3 is about 0.6x of that, over 8 x 4 x 1.5 m (50-65 m³
     # in situ, 100-125 t) about 1.8x — the review's factors.
@@ -465,25 +466,13 @@ PRICING: dict[str, dict] = {
     "sanitaer.therme_wartung/letzte": _u(uplift={"ueber_2j": (0.15, 0.30)},
                                          material={"ueber_2j": (0.15, 0.35)}),
 
-    "montageart": _u(uplift={"stand": (-0.15, -0.08),
-                             "umbau_wandhaengend": (0.60, 1.10)},
-                     material={"umbau_wandhaengend": (0.50, 1.00)}),
-    "spuelkasten": _u(uplift={"unterputz_neu": (0.35, 0.65), "aufputz": (-0.10, -0.05)},
-                      material={"unterputz_neu": (0.40, 0.80)}),
     # Wave C (san-02): the basin is a line now, so the cabinet is priced on
     # it — WT 120-450 against a Möbelwaschtisch 350-1,000 (the review,
     # jobs.md), as a share of the job's material (45-95 + 120-450 + 60-250).
-    "sanitaer.waschtisch/typ": _u(
-        uplift={"moebel": (0.15, 0.30), "aufsatz": (0.10, 0.25)},
-        material={"moebel": (0.69, 1.02), "aufsatz": (0.15, 0.35)}),
-    "anschluesse": _u(uplift={"versetzen": (0.35, 0.65), "neu": (0.55, 1.00)},
-                      material={"versetzen": (0.10, 0.25), "neu": (0.20, 0.45)}),
     # Wave C (san-18): a new flue was +20-45 % on the device and +25-50 % on
     # the hours. reduco 12/2026 prices the Abgasanlage at 600-2,500 (VAT not
     # stated, not re-opened): as a share of the job's material (device
     # 1,800-2,900 + Kondensat 40-120) that is +33-83 %, fitting included.
-    "abgas": _u(uplift={"ungeklaert": (0.10, 0.25)},
-                material={"neu_erforderlich": (0.33, 0.83)}),
     "standort": _u(uplift={"keller": (0.05, 0.12), "dachboden": (0.12, 0.28)}),
     # Wave C (san-07): a visible leak is neither located nor opened up — the
     # two lines go, instead of a 25-35 % discount on all of them.
@@ -495,14 +484,8 @@ PRICING: dict[str, dict] = {
     "sanitaer.rohrreinigung_waschbecken/art": _u(uplift={"kueche": (0.10, 0.25)}),
     "sanitaer.rohrreinigung_wc/umfang": _u(uplift={"mehrere": (0.45, 0.90)}),
     "sanitaer.dichtheitspruefung/umfang": _u(uplift={"haus": (0.50, 1.00)}),
-    "sanitaer.bad_basis/leitungen": _u(uplift={"True": (0.35, 0.70)},
-                                       material={"True": (0.20, 0.45)}),
-    "fliesen_alt": _u(uplift={"dickbett": (0.15, 0.30), "duennbett": (-0.10, -0.05)}),
     # Default is "nein / unbekannt" — the catalogue prices the case where the
     # floor has to come up. Confirming 12 cm of build-up is the saving.
-    "aufbauhoehe": _u(uplift={"ja": (-0.35, -0.20)}, material={"ja": (-0.25, -0.12)}),
-    "sanitaer.steigleitung/verlegung": _u(
-        uplift={"aufputz": (-0.25, -0.15)}, material={"aufputz": (0.05, 0.15)}),
     "elektrik.steckdose/wand": _u(
         uplift={"beton": (0.25, 0.50), "hohlwand": (-0.15, -0.08)}),
     "sanitaer.duschkabine/wand": _u(uplift={"False": (0.20, 0.45)}),
@@ -516,20 +499,17 @@ PRICING: dict[str, dict] = {
     # The device class, on the device line: 80-120 l 400-800, up to 30 l
     # 200-400, 150-200 l 800-1,500 (the review, jobs.md), as a share of the
     # job's material (device + Sicherheitsgruppe 84).
-    "sanitaer.boiler/liter": _u(material={"bis_30": (-0.45, -0.41),
-                                          "150_200": (0.79, 0.83)}),
     # A Duschrinne instead of a point drain: +250-600 EUR (the review,
     # jobs.md), as a share of the job's material at the default answers.
-    "sanitaer.wanne_zu_dusche/ablauf_art": _u(material={"rinne": (0.22, 0.24)}),
     "sanitaer.wanne_zu_dusche/fliesen_folgegewerk": _u(drops={"True": ["fliesen"]}),
-    "sanitaer.badewanne_tausch/fliesen": _u(drops={"False": ["beiarbeiten"]}),
 
     # ══ Elektrik ════════════════════════════════════════════════════════
 
-    "elektrik.steckdose/leitung": _u(uplift={"neue_zuleitung": (0.45, 0.90)},
-                                     material={"neue_zuleitung": (0.30, 0.70)}),
-    "elektrik.gegensprechanlage/leitung": _u(
-        uplift={"nein": (0.35, 0.70)}, material={"nein": (0.25, 0.55)}),
+    # Elektrik audit (1 January 2027): the new feed of a socket, the control
+    # cable of a door station, holes, the patch panel, the wallbox route, the
+    # wall of a cable run and the flat's Ausstattung are lines or scoped
+    # answers now, written beside their questions (trades.py,
+    # elektrik_deep.py, extra_forms.py).
     # elek-08: no chase on the surface or in a cavity, so the two chase
     # positions go (with their rubble) and the Kanal or Leerrohr comes in.
     # The old -20..-35 % on the hours stood in for the chase and kept it on
@@ -538,11 +518,9 @@ PRICING: dict[str, dict] = {
         drops={"hohlraum": ["schlitz", "verschliessen"],
                "aufputz": ["schlitz", "verschliessen"]},
         adds={"hohlraum": ["kanal"], "aufputz": ["kanal"]}),
+    # The ranges are unchanged; trades.py scopes them to the chase.
     "elektrik.leitung_verlegen/untergrund": _u(
         uplift={"gipskarton": (-0.25, -0.15), "beton": (0.35, 0.70)}),
-    "elektrik.wallbox/verlegung": _u(
-        uplift={"unterputz": (0.20, 0.40), "erdverlegt": (0.55, 1.10)},
-        material={"erdverlegt": (0.25, 0.55)}),
     # Spots are their own job (`elektrik.einbauspots`, elek-13).
     "elektrik.leuchte_montieren/art": _u(
         uplift={"haengeleuchte": (0.10, 0.20)}),
@@ -550,13 +528,8 @@ PRICING: dict[str, dict] = {
     # elektroklar.at EFH 590-890 gross (492-742 net) against 329 for a flat.
     "elektrik.e_befund/objekt": _u(uplift={"haus": (0.90, 1.50),
                                            "gewerbe": (0.55, 1.10)}),
-    # Labelled Einfach / Standard / Gehoben (elek-05); the keys are the tier
-    # names, and the labels used to be one step off.
-    "ausstattung": _u(uplift={"basic": (-0.15, -0.08), "premium": (0.35, 0.70)},
-                      material={"basic": (-0.20, -0.12), "premium": (0.60, 1.20)}),
     "symptom": _u(uplift={"teilausfall": (0.15, 0.30), "flackern": (0.20, 0.40)}),
     "vernetzt": _u(uplift={"True": (0.10, 0.25)}, material={"True": (0.30, 0.60)}),
-    "durchbruch": _u(uplift={"True": (0.20, 0.45)}),
     # The outdoor socket prices its wall penetration as an operation of its
     # own and defaults to needing one, so "no" removes the operation rather
     # than "yes" adding a surcharge on top of it.
@@ -568,7 +541,7 @@ PRICING: dict[str, dict] = {
     "elektrik.wallbox/verteiler_platz": _u(adds={"False": ["verteiler_erweitern"]}),
     "elektrik.wallbox/liefern": _u(adds={"True": ["geraet"]}),
     "elektrik.aussensteckdose/fi_vorhanden": _u(adds={"False": ["fi"]}),
-    "elektrik.herdanschluss/vorhanden": _u(adds={"False": ["zuleitung"]}),
+    "elektrik.herdanschluss/vorhanden": _u(adds={"False": ["absicherung", "zuleitung"]}),
     "elektrik.smarthome/neutral": _u(adds={"nein": ["neutralleiter"]}),
     "elektrik.wohnung_neuinstallation/rueckbau": _u(adds={"True": ["rueckbau"]}),
     "elektrik.verteiler/uess": _u(adds={"True": ["uess"]}),
@@ -602,20 +575,21 @@ PRICING: dict[str, dict] = {
                 "grossflaeche": (0.15, 0.35)}),
     "rahmen": _u(uplift={"False": (-0.25, -0.15)}),
     "bauschluss": _u(uplift={"True": (0.40, 0.80)}, material={"True": (0.30, 0.70)}),
-    "geschosse": _u(uplift={"bis_6": (0.35, 0.65), "ueber_6": (0.70, 1.30)}),
+    # Service audit: ÖNORM D 2050 Tab. 1, 65 m²/h in a staircase of flats, at
+    # about 25 m² a floor: 3 floors 1.15 h, 5 floors 1.9 h, 8 floors 3.1 h.
+    "geschosse": _u(uplift={"bis_6": (0.50, 0.85), "ueber_6": (1.30, 2.00)}),
     "leistungen": _u(uplift={"komplett": (0.30, 0.60), "aussen": (0.55, 1.00)},
                      material={"komplett": (0.15, 0.35), "aussen": (0.25, 0.55)}),
     "schaedling": _u(
-        uplift={"ameisen": (-0.25, -0.15), "wespen": (-0.15, -0.05),
+        uplift={"ameisen": (-0.25, -0.15),
                 "nager": (0.10, 0.25), "bettwanzen": (0.50, 0.95)},
         material={"ameisen": (-0.30, -0.20), "nager": (0.10, 0.25),
-                  "bettwanzen": (0.40, 0.90)}),
+                  "bettwanzen": (0.40, 0.90)},
+        # Priced after the visit: only the visit is quoted (service audit).
+        drops={"marder": ["behandlung"]}),
     "befall": _u(uplift={"ein_raum": (-0.35, -0.25), "gebaeude": (0.60, 1.10)},
                  material={"ein_raum": (-0.35, -0.25), "gebaeude": (0.60, 1.10)}),
-    "bauphase": _u(uplift={"grob": (-0.30, -0.20), "feinreinigung": (0.25, 0.50)},
-                   material={"feinreinigung": (0.15, 0.35)}),
     "estrich_zement": _u(uplift={"False": (-0.15, -0.08)}),
-    "fenster_mit": _u(uplift={"False": (-0.20, -0.12)}),
     # Porous surfaces absorb the paint; a sealed one lets it wipe off.
     "reinigung.graffiti/untergrund": _u(
         uplift={"glatt": (-0.40, -0.25), "klinker": (0.35, 0.70), "holz": (0.25, 0.55)},
@@ -627,11 +601,14 @@ PRICING: dict[str, dict] = {
                   material={"keine": (-0.20, -0.12), "stark": (0.30, 0.60)}),
     "impraegnierung": _u(uplift={"True": (0.15, 0.30)},
                          material={"True": (0.35, 0.70)}),
+    # The hours are lines of their own (service audit).
     "reinigung.tiefgarage/verfahren": _u(
-        uplift={"nass": (0.45, 0.85), "hochdruck": (0.90, 1.60)},
-        material={"nass": (0.30, 0.70), "hochdruck": (0.60, 1.20)}),
+        adds={"nass": ["nass"], "hochdruck": ["hochdruck"]},
+        drops={"nass": ["kehren"], "hochdruck": ["kehren"]},
+        material={"nass": (0.10, 0.40), "hochdruck": (0.30, 0.70)}),
+    "reinigung.polstermoebel/impraegnierung": _u(adds={"True": ["impraegnierung"]}),
     "oel": _u(uplift={"False": (-0.12, -0.06)}, material={"False": (-0.15, -0.08)}),
-    "belegung": _u(uplift={"leer": (-0.20, -0.12), "belegt": (0.30, 0.60)}),
+    "belegung": _u(uplift={"leer": (-0.20, -0.12)}, adds={"belegt": ["etappen"]}),
     # More often is cheaper per visit: less has accumulated since the last one.
     "frequenz": _u(uplift={"taeglich": (-0.15, -0.08), "woechentlich": (0.20, 0.40)}),
     "sanitaer_umfang": _u(uplift={"keine": (-0.15, -0.08), "mehrere": (0.25, 0.50)},
@@ -677,9 +654,10 @@ PRICING: dict[str, dict] = {
                                    drops={"gurt": ["elektro"]}),
     # aroundhome 16.05.2025: PVC from 200, Alu from 230 (+15 %).
     "fenster.rolladen/panzer": _u(material={"alu": (0.15, 0.15)}),
-    # meister-job 09/2026: Panzer PVC 20-50 EUR/m². A balcony door adds about
-    # 0.7 m² of curtain, 14-35 EUR on the 310 EUR element mid.
-    "fenster.rolladen/groesse": _u(material={"tuer": (0.05, 0.11)}),
+    # Holz audit: clean-invoice "Größere Fenster (Balkon-/Terrassentür)
+    # +30-50 %" of the whole price, on the 310 EUR element mid. The curtain
+    # area alone (+5-11 %) missed the longer box, rails and motor.
+    "fenster.rolladen/groesse": _u(material={"tuer": (0.55, 0.91)}),
 
     # The same awning as `montage.markise`, supplied as well as fitted; the
     # answers are priced as there (`breite`, `befestigung`, `motor` below).
@@ -697,7 +675,10 @@ PRICING: dict[str, dict] = {
     # trustlocal (02.09.2026, net): 2-fach 95-140 EUR/m², 3-fach 140-220, plus
     # 35 Zuschnitt. Against 150-210 for 1.2 m²: 0.5 m² is 82-105 (-50..-45 %),
     # 2.2 m² is 244-343 (+60..+66 %), 3-fach at 1.2 m² is 203-299 (+35..+42 %).
-    "glaser.scheibe/groesse": _u(material={"klein": (-0.50, -0.45),
+    # Holz audit: the hours move too (two people for a pane over 2 m²); no
+    # page states by how much, so that part is an estimate.
+    "glaser.scheibe/groesse": _u(uplift={"klein": (-0.20, -0.10), "gross": (0.50, 1.00)},
+                                 material={"klein": (-0.50, -0.45),
                                            "gross": (0.60, 0.66)}),
     "glaser.scheibe/glasart": _u(material={"dreifach": (0.35, 0.42)}),
 
@@ -753,7 +734,9 @@ PRICING: dict[str, dict] = {
         # absolute (meister-job 09/2026: Motor 100-160, up to 200).
         material={"wickler": (0.59, 1.37), "welle": (1.57, 3.14),
                   "panzer": (2.36, 4.71), "motor": (9.00, 9.50)}),
-    "zugang_kasten": _u(uplift={"aussen": (0.15, 0.35), "zugeputzt": (0.60, 1.20)}),
+    # A plastered-in box is the line `kasten` (wide3.py).
+    "zugang_kasten": _u(uplift={"aussen": (0.15, 0.35)},
+                        adds={"zugeputzt": ["kasten"]}),
     "montage.schliesszylinder/art": _u(
         uplift={"sicherheit": (0.05, 0.15), "knauf": (0.00, 0.10),
                 "schliessanlage": (0.25, 0.55)},
@@ -810,27 +793,9 @@ PRICING: dict[str, dict] = {
     # Wave C (san-02): the tap is a line now (60-250), so the dearer kinds
     # are priced on it: Thermostat 150-400, Unterputz-Fertigset 250-600 (the
     # review, jobs.md), as a share of the job's material (18-45 + 60-250).
-    "sanitaer.armatur/art": _u(
-        uplift={"kueche": (0.10, 0.25), "dusche_ap": (0.15, 0.35),
-                "dusche_up": (0.80, 1.60), "thermostat": (0.20, 0.45)},
-        material={"dusche_up": (1.19, 2.44), "thermostat": (0.51, 1.15)}),
-    "wanne_typ": _u(uplift={"acryl": (-0.10, -0.05), "freistehend": (0.25, 0.55)},
-                    material={"acryl": (-0.15, -0.08), "freistehend": (0.50, 1.20)}),
-    "verkleidung": _u(uplift={"bestand": (-0.25, -0.15), "gemauert": (0.45, 0.90)},
-                      material={"bestand": (-0.30, -0.18), "gemauert": (0.35, 0.75)}),
     # Wave C (san-02): the screen is a line now (184-504 net); a walk-in
     # 600-1,500 (the review, jobs.md; read as gross like meister-job's
     # figures, 504-1,261 net) as a share of the job's material.
-    "sanitaer.duschkabine/bauart": _u(
-        uplift={"eckeinstieg": (0.10, 0.25), "walk_in": (0.15, 0.35),
-                "rund": (0.25, 0.55)},
-        material={"walk_in": (1.42, 1.63), "rund": (0.30, 0.65)}),
-    "glas": _u(uplift={"sondermass": (0.20, 0.45)},
-               material={"sondermass": (0.40, 0.90)}),
-    "abfluss": _u(uplift={"vorhanden": (-0.25, -0.15), "hebeanlage": (0.60, 1.20)},
-                  material={"vorhanden": (-0.20, -0.12), "hebeanlage": (0.90, 1.90)}),
-    "sanitaer.waschmaschinenanschluss/montage": _u(
-        uplift={"aufputz": (-0.30, -0.20)}),
     # san-14: the sewer test left this job (see sanitaer_deep.py).
     "medium": _u(uplift={"luft": (-0.15, -0.08)}),
     "zugang_kanal": _u(uplift={"wc": (0.15, 0.30), "oeffnen": (0.55, 1.10)}),
@@ -842,25 +807,12 @@ PRICING: dict[str, dict] = {
     "sanitaer.rohrreinigung_waschbecken/verfahren": _u(
         uplift={"spirale": (0.25, 0.50), "hochdruck": (0.55, 1.10)},
         material={"hochdruck": (0.25, 0.55)}),
-    "sanitaer.boiler/montage": _u(uplift={"stand": (0.15, 0.35)},
-                                  material={"stand": (0.20, 0.50)}),
-    "energie": _u(uplift={"indirekt": (0.20, 0.45), "waermepumpe": (0.35, 0.75)},
-                  material={"indirekt": (0.15, 0.40), "waermepumpe": (0.90, 1.90)}),
     # Wave C (san-08): spare parts are 25-90 now; a Betätigungsplatte is
     # 40-250 (the review, jobs.md), as a share of that line.
-    "defekt": _u(uplift={"spuelventil": (0.10, 0.25), "undicht": (0.15, 0.35),
-                         "druckerplatte": (-0.15, -0.08)},
-                 material={"druckerplatte": (0.60, 1.78)}),
-    "abgasmessung": _u(uplift={"False": (-0.20, -0.12)}),
 
     # Elektrik
     "geraeteart": _u(uplift={"werkstatt": (0.25, 0.50), "baustelle": (0.35, 0.70)}),
     "protokoll": _u(uplift={"datenbank": (0.15, 0.35)}),
-    # elek-16 review: what changes the work is how many connections, not the
-    # hob type (a Herd is 400 V either way). A separate hob and oven are the
-    # "Anschließen" position twice — and, with no box there, two feeds.
-    "elektrik.herdanschluss/geraet": _u(uplift={"getrennt": (1.00, 1.00)},
-                                        material={"getrennt": (1.00, 1.00)}),
     "typ_schalter": _u(uplift={"dimmer": (0.10, 0.25), "jalousie": (0.20, 0.45),
                                "bewegungsmelder": (0.15, 0.35)},
                        material={"dimmer": (0.40, 0.90), "jalousie": (0.35, 0.80),
@@ -871,10 +823,9 @@ PRICING: dict[str, dict] = {
     # elek-08: as on `leitung_verlegen`, the Kanal answers drop the chase and
     # add the Kanal, instead of a discount that kept "Schlitz" on the quote.
     "elektrik.datendose/verlegung": _u(
-        drops={"kanal": ["schlitz"], "aufputz": ["schlitz"]},
+        drops={"kanal": ["schlitz", "verschliessen"],
+               "aufputz": ["schlitz", "verschliessen"]},
         adds={"kanal": ["kanal"], "aufputz": ["kanal"]}),
-    "patchfeld": _u(uplift={"False": (0.35, 0.70)},
-                    material={"False": (0.60, 1.30)}),
     # Retrofitting an RCD is the difference between two hours and half a day.
     # It is its own position now, once per job (elek-06): "Unbekannt" prices
     # it, an existing FI removes it. As a percentage of the whole job it grew
@@ -882,7 +833,6 @@ PRICING: dict[str, dict] = {
     "elektrik.verteiler_klein/fi": _u(drops={"vorhanden": ["fi"]}),
     # A wired bus is no longer offered on the retrofit (elek-16 review).
     "system": _u(uplift={"wlan": (-0.10, -0.05)}),
-    "video": _u(uplift={"video": (0.15, 0.35)}, material={"video": (0.45, 1.00)}),
 
     # Maler und Fliesen
     # Wave C (mal-15): the fence pointed the wrong way. daibau.at (08.06.2026,
@@ -895,22 +845,15 @@ PRICING: dict[str, dict] = {
                     material={"einmal": (-0.40, -0.30)}),
     "maler.fassade_reinigen/verfahren": _u(
         uplift={"hochdruck": (-0.10, -0.05), "heisswasser": (0.25, 0.50)}),
-    # Wave C (mal-10): default no. Yes adds the old application hours
-    # (0.03-0.055 h/m², about +18-32 % of the base labour) and 1.5-3 EUR/m² of
-    # product, which lands at 4-8 EUR/m² all-in (REPORT 4.2; aroundhome
-    # 04.08.2026: impregnation 5-20 EUR/m² extra).
-    "maler.fassade_reinigen/impraegnierung": _u(
-        uplift={"True": (0.18, 0.32)}, material={"True": (1.00, 2.00)}),
     "demontage": _u(uplift={"True": (0.30, 0.60)}),
     "maler.risse_sanieren/breite": _u(
         uplift={"bis_3": (0.25, 0.50), "ueber_3": (0.60, 1.20)},
         material={"bis_3": (0.20, 0.45), "ueber_3": (0.50, 1.10)}),
-    # fl-15: a Fertigsockel is a line of its own (3-10 EUR/lfm) that the
-    # answer adds; it replaced the +15-40 % on the adhesive that stood for it.
+    # fl-15, audit 2027: the skirting is a line of its own (3-10 EUR/lfm) that
+    # "Belag wird beigestellt: nein" adds, whichever way it is made.
     "fliesen.sockelleisten/art": _u(
         uplift={"fertig": (-0.25, -0.15), "hohlkehle": (0.20, 0.45)},
-        material={"hohlkehle": (0.10, 0.30)},
-        adds={"fertig": ["fertigsockel"]}),
+        material={"hohlkehle": (0.10, 0.30)}),
     "fugenbreite": _u(uplift={"breit": (0.10, 0.25)}),
     "wand_boden": _u(uplift={"wand": (0.15, 0.35), "beides": (0.10, 0.25)}),
 }
@@ -921,22 +864,13 @@ PRICING: dict[str, dict] = {
 # is 10-25 x (2.0-2.2). `vernetzt` is asked by `elektrik.rauchmelder` only.
 assert "vernetzt" in PRICING
 PRICING["vernetzt"] = _u(uplift={"True": (0.10, 0.25)}, material={"True": (1.00, 1.20)})
-# elektrik-21: elektroklar.at (2026, inkl. USt) "Waschmaschine oder
-# Geschirrspüler elektrisch anschließen 89 €" against "Herd oder Kochfeld
-# anschließen 129 €": the connection at 0.69 of the Herd's, -27..-35 %.
-PRICING["elektrik.herdanschluss/geraet"]["uplift"]["spueler"] = (-0.35, -0.27)
-PRICING["elektrik.herdanschluss/geraet"]["material_uplift"]["spueler"] = (-0.35, -0.27)
+# elektrik-21: the Geschirrspüler answer is priced in elektrik_gold.apply.
 # ── end Wave E P10-data-elektrik ──
 
 
-# Wave E P08-data-sanitaer (sanitaer-01): the Stand-WC to wall-hung
-# conversion adds its Vorwand lines (sanitaer_gold_a.WC_VORWAND_OPS, daibau.at
-# and clean-invoice figures there) instead of 60-110 % on the hours and
-# 50-100 % on all material, which also scaled the ceramic away when the
-# customer supplied it. "stand" keeps its discount.
-import sanitaer_gold_a as _p08a  # noqa: E402
-PRICING["montageart"] = _u(uplift={"stand": (-0.15, -0.08)},
-                           adds={"umbau_wandhaengend": list(_p08a.WC_VORWAND_ADDS)})
+# Sanitär audit: most Sanitär answers price lines of their own or name the
+# operations they scale, so they are priced on the question itself
+# (trades.py, sanitaer_deep.py, extra_forms.py), not here.
 
 # ── Wave E P14-data-service ─────────────────────────────────────────────
 # Umzug (wide3.py UMZUG): "Über einen Möbellift" on either floor question

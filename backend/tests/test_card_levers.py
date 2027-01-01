@@ -116,8 +116,10 @@ def _band_value(r):
     return r["lines_net_before_minimum"] / r["qty"]
 
 
+# Montage audit: the insect screen is no longer one of them. Its range priced
+# the screen with fitting; the job now opens on fitting alone and has no range.
 NAMED = ("maler.holzfenster_streichen", "elektrik.rauchmelder", "elektrik.datendose",
-         "elektrik.smarthome", "montage.fliegengitter", "montage.regal",
+         "elektrik.smarthome", "montage.regal",
          "elektrik.e_befund", "elektrik.verteiler_klein")
 
 
@@ -136,7 +138,7 @@ def test_untouched_default_is_never_over_a_per_piece_band_because_of_the_basis(j
 
 
 @pytest.mark.parametrize("job_key", NAMED)
-def test_the_eight_reported_templates_open_inside_or_under(job_key):
+def test_the_reported_templates_open_inside_or_under(job_key):
     assert job_key in OFFERED
     form = estimator.survey(job_key)["form"]
     for c in ("AT", "DE"):

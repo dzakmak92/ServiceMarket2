@@ -19,16 +19,22 @@ cannot back.
 
 ### The catalogue
 
-`backend/data/estimation_catalogue.json` holds **149 job types across 24
-trades**, priced for **two countries (AT and DE)**.
+`backend/data/estimation_catalogue.json` holds **526 job types across 25
+trades**, priced for **two countries (AT and DE)**. A business can open 453 of
+them in 19 trades (414 in Austria, 440 in Germany); six trades are not on the
+picker yet (`OFFERED_TRADES`), so public copy counts only the 453.
 
 | trade | jobs | trade | jobs | trade | jobs |
 |---|---|---|---|---|---|
-| Garten | 20 | Montage | 11 | Maurer | 3 |
-| Sanitär | 20 | Reinigung | 9 | Tischler | 3 |
-| Maler | 19 | Boden | 7 | Abriss, Küche, Umzug, Kfz | 2 each |
-| Elektrik | 17 | Fenster, Dach, Heizung | 4 each | Trockenbau, Metallbau, Gerüst, Polster, Solar, Gutachter, Fahrrad | 1 each |
-| Fliesen | 13 | | | | |
+| Sanitär | 55 | Fenster | 22 | Rauchfangkehrer | 12 |
+| Garten | 54 | Boden | 21 | Küche | 10 |
+| Elektrik | 45 | Fliesen | 18 | Gutachter | 10 |
+| Maler | 34 | Kfz | 17 | Photovoltaik | 9 |
+| Montage | 31 | Trockenbau | 14 | Gerüst | 8 |
+| Heizung | 31 | Metallbau | 13 | Fahrrad | 8 |
+| Maurer | 23 | Tischler | 13 | Polster | 7 |
+| Dach | 23 | Umzug | 13 |  |  |
+| Reinigung | 23 | Abriss | 12 |  |  |
 
 Each job carries a unit (`m2`, `lfm`, `Stk`, `h`, `psch`), a typical size
 range, and a price band. Hourly rates are per trade *and* per country — Maler
@@ -36,7 +42,7 @@ range, and a price band. Hourly rates are per trade *and* per country — Maler
 axes adjust the band: condition uplift, condition setup, access uplift, and
 the two axis definitions behind them.
 
-**55 of the 149 are flagged `site_visit_required`.** That is a feature, not a
+**153 of the 526 are flagged `site_visit_required`.** That is a feature, not a
 gap, and the homepage should say so: the product refuses to quote a burst
 pipe sight-unseen. Honesty about what cannot be estimated remotely is the
 most credible thing on the page.
@@ -170,8 +176,8 @@ Sanieren und beschichten 2, Fassade streichen und dämmen 5.
 
 **The number that lands.** A counter rolls up beside it:
 
-> **149 Leistungen. 24 Gewerke. Österreich und Deutschland.**
-> *149 job types. 24 trades. Austria and Germany.*
+> **453 Leistungen. 19 Gewerke. Österreich und Deutschland.**
+> *453 job types. 19 trades. Austria and Germany.*
 
 **The motion.** The wedge count is read from the catalogue at build time, so
 the figures on the homepage cannot drift from the catalogue the app ships.
@@ -208,9 +214,9 @@ sits under the title holding both fields, empty:
 card slides up — `Rohrbruch orten und reparieren`, unit `psch` — and instead
 of a price it shows the red `Besichtigung` flag:
 
-> **55 von 149 Leistungen schätzt die App nicht aus der Ferne. Ein Rohrbruch
+> **140 von 453 Leistungen schätzt die App nicht aus der Ferne. Ein Rohrbruch
 > wird besichtigt, nicht geraten.**
-> *55 of the 149 are not estimated remotely. A burst pipe gets a site visit,
+> *140 of the 453 are not estimated remotely. A burst pipe gets a site visit,
 > not a guess.*
 
 ---

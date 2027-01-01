@@ -188,7 +188,7 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
             # Wave D: the Austrian word for the hot-water cylinder.
             "boiler.entkalken",
         ]),
-        ("bad", "Bad und Leitungen erneuern", [
+        ("bad", "Bad erneuern", [
             "sanitaer.wanne_zu_dusche", "sanitaer.bad_basis",
             "sanitaer.bad_komplett", "sanitaer.steigleitung",
         ]),
@@ -239,7 +239,7 @@ SECTIONS: dict[str, list[tuple[str, str, list[str]]]] = {
             "fliesen.grossformat", "fliesen.mosaik",
             "fliesen.naturstein",  # Wave E P07
         ]),
-        ("sonder", "Treppen, Balkone, Terrassen, Sockel", [
+        ("sonder", "Duschen, Treppen, Balkone, Terrassen, Sockel", [
             "fliesen.treppe", "fliesen.terrasse", "fliesen.sockelleisten",
             "fliesen.balkon_sanierung",  # Wave E P07
         ]),
@@ -438,9 +438,9 @@ SECTION_LABELS: dict[str, dict[str, str]] = {
                         "es": "Sustituir un aparato"},
     "sanitaer.waerme": {"en": "Heat and hot water", "tr": "Isı ve sıcak su",
                         "es": "Calefacción y agua caliente"},
-    "sanitaer.bad": {"en": "Renewing a bathroom or pipework",
-                     "tr": "Banyo ve tesisat yenileme",
-                     "es": "Renovar baño o instalación"},
+    "sanitaer.bad": {"en": "Renewing a bathroom",
+                     "tr": "Banyo yenileme",
+                     "es": "Renovar el baño"},
     "sanitaer.pruefen": {"en": "Testing and certifying",
                          "tr": "Kontrol ve belgeleme",
                          "es": "Comprobar y certificar"},
@@ -460,9 +460,9 @@ SECTION_LABELS: dict[str, dict[str, str]] = {
     "fliesen.vorbereiten": {"en": "Removing and sealing",
                             "tr": "Sökme ve su yalıtımı", "es": "Retirar e impermeabilizar"},
     "fliesen.verlegen": {"en": "Laying", "tr": "Döşeme", "es": "Colocación"},
-    "fliesen.sonder": {"en": "Stairs, balconies, terraces, skirting",
-                       "tr": "Merdiven, balkon, teras, süpürgelik",
-                       "es": "Escaleras, balcones, terrazas, rodapiés"},
+    "fliesen.sonder": {"en": "Showers, stairs, balconies, terraces, skirting",
+                       "tr": "Duş, merdiven, balkon, teras, süpürgelik",
+                       "es": "Duchas, escaleras, balcones, terrazas, rodapiés"},
     "fliesen.reparatur": {"en": "Grout and repairs", "tr": "Derz ve onarım",
                           "es": "Juntas y reparación"},
 
@@ -655,10 +655,10 @@ SECTION_SUBS: dict[str, dict[str, str]] = {
         "tr": "Eski kaplama çıkar, şap, zemin düzlenir",
         "es": "Fuera lo viejo, solera, superficie a nivel"},
     "boden.verlegen": {
-        "de": "Laminat, Vinyl, Parkett, Teppich, Linoleum, Leisten",
-        "en": "Laminate, vinyl, parquet, carpet, linoleum, skirting",
-        "tr": "Laminat, vinil, parke, halı, linolyum, süpürgelik",
-        "es": "Laminado, vinilo, parqué, moqueta, linóleo, rodapiés"},
+        "de": "Laminat, Vinyl, Parkett, Kork, Teppich, Linoleum, Steinteppich",
+        "en": "Laminate, vinyl, parquet, cork, carpet, linoleum, stone carpet",
+        "tr": "Laminat, vinil, parke, mantar, halı, linolyum, taş halı",
+        "es": "Laminado, vinilo, parqué, corcho, moqueta, linóleo, alfombra de piedra"},
     "boden.aufarbeiten": {
         "de": "Aufarbeiten statt tauschen", "en": "Refinishing instead of replacing",
         "tr": "Değiştirmek yerine yenilemek",
@@ -778,8 +778,6 @@ _P12_LABELS = {
                        "es": "Marquesina y techo de terraza"},
     "maurer.keller": {"en": "Damp and waterproofing", "tr": "Nem ve su yalıtımı",
                       "es": "Humedad e impermeabilización"},
-    "maurer.beton": {"en": "Drilling, concreting, rendering", "tr": "Delme, beton, sıva",
-                     "es": "Perforar, hormigonar, revocar"},
     "maurer.grabmal": {"en": "Grave monuments", "tr": "Mezar anıtı", "es": "Monumentos funerarios"},
     "trockenbau.daemmung": {"en": "Insulating", "tr": "Yalıtım", "es": "Aislar"},
     "trockenbau.putz": {"en": "Plastering", "tr": "Sıva", "es": "Enlucir"},
@@ -795,10 +793,6 @@ _P12_SUBS = {
                        "tr": "Evde ve bahçede", "es": "En la casa y en el jardín"},
     "maurer.keller": {"de": "Ursache klären, dann abdichten", "en": "Find the cause, then seal",
                       "tr": "Önce nedeni bul, sonra yalıt", "es": "Aclarar la causa y luego impermeabilizar"},
-    "maurer.beton": {"de": "Kernbohrung, Bodenplatte, Fassadenputz",
-                     "en": "Core drilling, base slab, facade render",
-                     "tr": "Karot, zemin plakası, cephe sıvası",
-                     "es": "Perforación, losa, revoco de fachada"},
     "maurer.grabmal": {"de": "Aufstellen, beschriften, abbauen", "en": "Set, inscribe, remove",
                        "tr": "Dikme, yazı, sökme", "es": "Colocar, inscribir, desmontar"},
     "trockenbau.daemmung": {"de": "Decke, Dachschräge, Hohlwand",
@@ -1022,7 +1016,7 @@ for _sec, _keys in _P08_SECTIONS.items():
     assert not set(_keys) & set(_row[2]), _sec
     _row[2].extend(_keys)
 _P08_NEW_SECTIONS = [
-    ("anschliessen", "Spüle, Bidet und Duschwanne", [
+    ("anschliessen", "Spüle, Geräte und Dusche", [
         "sanitaer.kuechenanschluss", "sanitaer.bidet", "sanitaer.duschwanne_tausch"]),
     ("haustechnik", "Hebeanlage, Rückstau und Enthärtung", [
         "sanitaer.hebeanlage", "sanitaer.hebeanlage_wartung", "sanitaer.rueckstausicherung",
@@ -1099,24 +1093,729 @@ SECTION_SUBS.update({
         "es": "Cimentación y montaje"},
 })
 
+# ── Maler audit (tools/catalogue/audit_maler.py) ─────────────────────────
+# Ten new jobs. Doors, stairs and furniture would put nine under "Lackieren",
+# so the joinery gets a group of its own; the hour and the small repair open
+# the page, because they are what a caller asks for first.
+def _audit_maler_sections() -> None:
+    have = {k: list(jobs) for k, _t, jobs in SECTIONS["maler"]}
+    title = {k: t for k, t, _jobs in SECTIONS["maler"]}
+    have["streichen"].append("maler.holzdecke")
+    have["wandbelag"].append("maler.stuckleisten")
+    have["lackieren"] += ["maler.fliesen_lackieren", "maler.kuechenfronten"]
+    have["sanieren"].append("maler.klimaplatten")
+    have["fassade"].append("maler.fensterlaeden")
+    have["klein"] = ["maler.kleinreparatur", "maler.regie"]
+    have["tueren"] = ["maler.haustuer_lackieren", "maler.tuer_lackieren",
+                      "maler.treppe_lackieren"]
+    have["lackieren"].remove("maler.tuer_lackieren")
+    title["klein"] = "Kleinauftrag und Regie"
+    title["tueren"] = "Türen und Treppen"
+    order = ["klein", "vorbereiten", "streichen", "wandbelag", "tueren", "lackieren",
+             "sanieren", "fassade"]
+    SECTIONS["maler"] = [(k, title[k], have[k]) for k in order]
+    ZONES["maler"] = [(k, t, order[:-1] if k == "innen" else secs)
+                      for k, t, secs in ZONES["maler"]]
+
+
+_audit_maler_sections()
+SECTION_LABELS.update({
+    "maler.klein": {"en": "Small jobs and hourly work", "tr": "Küçük işler ve saatlik çalışma",
+                    "es": "Trabajos pequeños y por horas"},
+    "maler.tueren": {"en": "Doors and stairs", "tr": "Kapılar ve merdivenler",
+                     "es": "Puertas y escaleras"},
+})
+SECTION_SUBS.update({
+    "maler.klein": {"de": "Flecken, Löcher, Arbeit nach Stunden",
+                    "en": "Stains, holes, work by the hour",
+                    "tr": "Lekeler, delikler, saatlik iş",
+                    "es": "Manchas, agujeros, trabajo por horas"},
+    "maler.tueren": {"de": "Haustür, Zimmertüren, Holztreppe",
+                     "en": "Entrance door, interior doors, wooden stairs",
+                     "tr": "Dış kapı, iç kapılar, ahşap merdiven",
+                     "es": "Puerta de entrada, puertas interiores, escalera de madera"},
+})
+
+# ── Elektrik audit (tools/catalogue/audit_elektrik.py) ───────────────────
+# Twelve new jobs. What lies in the garden or on a site, and what belongs to
+# the PV system, get groups of their own; the electrician's hour opens the
+# page, because it is what a caller asks for first.
+def _audit_elektrik_sections() -> None:
+    have = {k: jobs for k, _t, jobs in SECTIONS["elektrik"]}
+    devices = ["elektrik.herdanschluss", "elektrik.geraete_zuleitung",
+               "elektrik.infrarotheizung"]
+    for key in devices:
+        have["licht"].remove(key)
+    have["licht"].append("elektrik.treppenhauslicht")
+    have["dosen"].append("elektrik.wlan")
+    have["nachruesten"] += ["elektrik.erdung", "elektrik.notstrom"]
+    have["pruefen"].append("elektrik.notlicht_pruefung")
+    have["pruefen"].remove("elektrik.pv_check")
+    have["dosen"].remove("elektrik.balkonkraftwerk")
+    rows = SECTIONS["elektrik"]
+    at = [k for k, _t, _j in rows].index("licht")
+    rows[at] = ("licht", "Licht und Melder", have["licht"])
+    rows.insert(at + 1, ("geraete", "Geräte anschließen", [*devices, "elektrik.badluefter"]))
+    rows.insert(0, ("klein", "Arbeit nach Stunden", ["elektrik.regie"]))
+    at = [k for k, _t, _j in rows].index("leitungen") + 1
+    rows.insert(at, ("aussen", "Garten und Baustelle", [
+        "elektrik.erdkabel", "elektrik.gartenbeleuchtung", "elektrik.baustrom"]))
+    at = [k for k, _t, _j in rows].index("sicherheit")
+    rows.insert(at, ("pv", "Photovoltaik", [
+        "elektrik.pv_anschluss", "elektrik.wechselrichter", "elektrik.balkonkraftwerk",
+        "elektrik.pv_check"]))
+    zones = {k: secs for k, _t, secs in ZONES["elektrik"]}
+    zones["punkte"].insert(0, "klein")
+    zones["punkte"].append("geraete")
+    zones["anlage"].insert(zones["anlage"].index("leitungen") + 1, "aussen")
+    zones["anlage"].insert(zones["anlage"].index("sicherheit"), "pv")
+
+
+_audit_elektrik_sections()
+SECTION_LABELS.update({
+    "elektrik.licht": {"en": "Lights and detectors", "tr": "Işık ve dedektörler",
+                       "es": "Luz y detectores"},
+    "elektrik.geraete": {"en": "Connecting devices", "tr": "Cihaz bağlantıları",
+                         "es": "Conectar aparatos"},
+    "elektrik.klein": {"en": "Work by the hour", "tr": "Saatlik çalışma",
+                       "es": "Trabajo por horas"},
+    "elektrik.aussen": {"en": "Garden and building site", "tr": "Bahçe ve şantiye",
+                        "es": "Jardín y obra"},
+    "elektrik.pv": {"en": "Photovoltaics", "tr": "Fotovoltaik", "es": "Fotovoltaica"},
+})
+SECTION_SUBS.update({
+    "elektrik.licht": {"de": "Leuchten, Spots, Rauchmelder, Smart Home",
+                       "en": "Lights, spots, smoke detectors, smart home",
+                       "tr": "Armatür, spot, duman dedektörü, akıllı ev",
+                       "es": "Luminarias, focos, detectores de humo, domótica"},
+    "elektrik.geraete": {"de": "Herd, Lüfter, Heizpaneel, eigene Zuleitung",
+                         "en": "Cooker, fan, heating panel, own supply cable",
+                         "tr": "Ocak, fan, ısıtma paneli, ayrı hat",
+                         "es": "Cocina, extractor, panel calefactor, línea propia"},
+    "elektrik.klein": {"de": "Reparatur, Mängel, kleine Umbauten",
+                       "en": "Repairs, defects, small changes",
+                       "tr": "Onarım, kusurlar, küçük değişiklikler",
+                       "es": "Reparaciones, defectos, pequeños cambios"},
+    "elektrik.aussen": {"de": "Erdkabel, Wegleuchten, Baustrom",
+                        "en": "Underground cable, path lights, site power",
+                        "tr": "Yeraltı kablosu, yol ışıkları, şantiye elektriği",
+                        "es": "Cable enterrado, luces de camino, electricidad de obra"},
+    "elektrik.pv": {"de": "Anschluss, Wechselrichter, Balkonkraftwerk",
+                    "en": "Connection, inverter, balcony solar",
+                    "tr": "Bağlantı, invertör, balkon güneş sistemi",
+                    "es": "Conexión, inversor, kit solar de balcón"},
+})
+
+# ── Garten audit (tools/catalogue/audit_garten.py) ───────────────────────
+# Eighteen new jobs. The gardener's hour opens the page, like the other
+# trades' hourly jobs; planning gets a group of its own before building.
+def _audit_garten_sections() -> None:
+    rows = SECTIONS["garten"]
+    season = ["garten.laub", "garten.winterfest", "garten.winterdienst"]
+    add = {
+        "pflege_flaechen": ["garten.rasen_duengen", "garten.wiese_maehen"],
+        "baeume": ["garten.baumkontrolle"],
+        "anlegen": ["garten.straeucher_pflanzen"],
+        "wege": ["garten.platten_verlegen", "garten.randsteine", "garten.pflaster_reparatur"],
+        "grenzen": ["garten.gartentor", "garten.zaun_reparatur", "garten.natursteinmauer"],
+        "wasser": ["garten.bewaesserung_wartung", "garten.teich_pflege"],
+        "raeumen": ["garten.strauch_roden", "garten.gelaende_modellieren"],
+    }
+    for i, (key, title, have) in enumerate(rows):
+        # Leaves and snow share a season, not a lawn, and nine in one group
+        # is more than a list should hold.
+        rows[i] = (key, title, [k for k in [*have, *add.pop(key, [])] if k not in season])
+    assert not add, f"Garten audit: unknown sections {sorted(add)}"
+    rows.insert(1, ("saison", "Herbst und Winter", season))
+    at = [k for k, _t, _j in rows].index("anlegen")
+    rows.insert(at, ("planen", "Garten planen", ["garten.gartenplanung"]))
+    rows.insert(0, ("klein", "Arbeit nach Stunden und Grabpflege", [
+        "garten.stunde", "garten.grabpflege"]))
+    zones = {k: secs for k, _t, secs in ZONES["garten"]}
+    zones["pflege"].insert(0, "klein")
+    zones["pflege"].insert(2, "saison")
+    zones["projekt"].insert(zones["projekt"].index("anlegen"), "planen")
+
+
+_audit_garten_sections()
+SECTION_LABELS.update({
+    "garten.klein": {"en": "Hourly work and grave care",
+                     "tr": "Saatlik çalışma ve mezar bakımı",
+                     "es": "Trabajo por horas y cuidado de tumbas"},
+    "garten.saison": {"en": "Autumn and winter", "tr": "Sonbahar ve kış",
+                      "es": "Otoño e invierno"},
+    "garten.planen": {"en": "Garden planning", "tr": "Bahçe planlama",
+                      "es": "Planificar el jardín"},
+})
+SECTION_SUBS.update({
+    "garten.klein": {"de": "Jäten, aufräumen, Grab bepflanzen",
+                     "en": "Weeding, tidying, planting a grave",
+                     "tr": "Ot temizliği, toplama, mezar çiçeklendirme",
+                     "es": "Desherbar, ordenar, plantar una tumba"},
+    "garten.saison": {"de": "Laub, winterfest machen, Winterdienst",
+                      "en": "Leaves, winter preparation, snow clearing",
+                      "tr": "Yaprak, kışa hazırlık, kar temizliği",
+                      "es": "Hojas, preparar para el invierno, retirar nieve"},
+    "garten.planen": {"de": "Entwurf, 3D-Ansicht, Pflanzplan",
+                      "en": "Draft, 3D view, planting plan",
+                      "tr": "Taslak, 3D görünüm, bitki planı",
+                      "es": "Boceto, vista 3D, plan de plantación"},
+})
+
+# ── Sanitär audit (tools/catalogue/audit_sanitaer.py) ────────────────────
+# Seventeen new jobs. The plumber's hour opens the page; gas, the house water
+# supply, toilets, water damage and the pipes get groups of their own, so that
+# none grows past seven (tests/test_sections.py).
+def _audit_sanitaer_sections() -> None:
+    rows = SECTIONS["sanitaer"]
+    add = {
+        "verstopfung": ["sanitaer.kanalreinigung"],
+        "anschliessen": ["sanitaer.geraet_anschliessen", "sanitaer.wandpaneele"],
+        "waerme": ["sanitaer.gas_durchlauferhitzer"],
+    }
+    moved = {"sanitaer.leckortung", "sanitaer.wc_tauschen", "sanitaer.steigleitung"}
+    for key, _title, have in rows:
+        have[:] = [j for j in have if j not in moved]
+        have.extend(add.pop(key, []))
+    assert not add, f"Sanitär audit: unknown sections {sorted(add)}"
+
+    def after(key: str) -> int:
+        return [k for k, _t, _j in rows].index(key) + 1
+
+    rows.insert(after("leck"), ("wasserschaden", "Leck suchen und trocknen", [
+        "sanitaer.leckortung", "sanitaer.trocknung"]))
+    rows.insert(after("geraet"), ("wc", "WC und Spülkasten", [
+        "sanitaer.wc_tauschen", "sanitaer.aufputz_spuelkasten", "sanitaer.dusch_wc"]))
+    rows.insert(after("bad"), ("leitungen", "Leitungen und Anschlüsse", [
+        "sanitaer.steigleitung", "sanitaer.fallstrang", "sanitaer.rohinstallation",
+        "sanitaer.anschluss_versetzen"]))
+    at = after("haustechnik")
+    rows[at:at] = [
+        ("wasser", "Wasserzähler, Filter und Außenhahn", [
+            "sanitaer.druckminderer", "sanitaer.wasserfilter_wartung", "sanitaer.wasserzaehler",
+            "sanitaer.aussenhahn"]),
+        ("gas", "Gas", ["sanitaer.gaspruefung", "sanitaer.gasherd"])]
+    rows.insert(0, ("stunde", "Arbeit nach Stunden", ["sanitaer.regie"]))
+    zones = {k: secs for k, _t, secs in ZONES["sanitaer"]}
+    zones["stoerung"][:] = ["stunde", *zones["stoerung"], "wasserschaden"]
+    for key, new in (("geraet", ["wc"]), ("haustechnik", ["wasser", "gas"]),
+                     ("bad", ["leitungen"])):
+        i = zones["geplant"].index(key) + 1
+        zones["geplant"][i:i] = new
+
+
+_audit_sanitaer_sections()
+SECTION_LABELS.update({
+    "sanitaer.stunde": {"en": "Hourly work", "tr": "Saatlik çalışma", "es": "Trabajo por horas"},
+    "sanitaer.wasser": {"en": "Water meter, filter and outside tap",
+                        "tr": "Su sayacı, filtre ve dış musluk",
+                        "es": "Contador de agua, filtro y grifo exterior"},
+    "sanitaer.gas": {"en": "Gas", "tr": "Gaz", "es": "Gas"},
+    "sanitaer.wasserschaden": {"en": "Find a leak and dry out",
+                               "tr": "Kaçak bulma ve kurutma",
+                               "es": "Buscar fugas y secar"},
+    "sanitaer.wc": {"en": "Toilet and cistern", "tr": "Klozet ve rezervuar",
+                    "es": "Inodoro y cisterna"},
+    "sanitaer.leitungen": {"en": "Pipes and connections", "tr": "Borular ve bağlantılar",
+                           "es": "Tuberías y conexiones"},
+    "sanitaer.anschliessen": {"en": "Sink, appliances and shower",
+                              "tr": "Evye, cihazlar ve duş",
+                              "es": "Fregadero, aparatos y ducha"},
+})
+SECTION_SUBS.update({
+    "sanitaer.stunde": {"de": "Kleine Arbeiten und Fehlersuche",
+                        "en": "Small jobs and fault finding",
+                        "tr": "Küçük işler ve arıza arama",
+                        "es": "Trabajos pequeños y búsqueda de averías"},
+    "sanitaer.wasser": {"de": "Druckminderer, Filter, Zähler, Gartenwasser",
+                        "en": "Pressure reducer, filter, meter, garden water",
+                        "tr": "Basınç düşürücü, filtre, sayaç, bahçe suyu",
+                        "es": "Reductor de presión, filtro, contador, agua del jardín"},
+    "sanitaer.wasserschaden": {"de": "Ortung, Trocknung nach Wasserschaden",
+                               "en": "Leak detection, drying after water damage",
+                               "tr": "Kaçak tespiti, su hasarından sonra kurutma",
+                               "es": "Localización, secado tras daños por agua"},
+    "sanitaer.wc": {"de": "WC tauschen, Spülkasten, Dusch-WC",
+                    "en": "Replace a toilet, cistern, shower toilet",
+                    "tr": "Klozet değişimi, rezervuar, duşlu klozet",
+                    "es": "Cambiar inodoro, cisterna, inodoro con ducha"},
+    "sanitaer.leitungen": {"de": "Steigleitung, Fallstrang, Rohinstallation",
+                           "en": "Riser, soil stack, first fix",
+                           "tr": "Kolon hattı, pis su kolonu, kaba tesisat",
+                           "es": "Montante, bajante, preinstalación"},
+    "sanitaer.gas": {"de": "Anlage prüfen, Herd anschließen",
+                     "en": "Check the system, connect a cooker",
+                     "tr": "Tesisatı kontrol et, ocak bağla",
+                     "es": "Revisar la instalación, conectar la cocina"},
+    "sanitaer.anschliessen": {"de": "Küchenspüle, Waschmaschine, Bidet, Dusche",
+                              "en": "Kitchen sink, washing machine, bidet, shower",
+                              "tr": "Mutfak evyesi, çamaşır makinesi, bide, duş",
+                              "es": "Fregadero, lavadora, bidé, ducha"},
+})
+
+# ── Dach audit (tools/catalogue/audit_dach.py) ───────────────────────────
+def _audit_dach_sections() -> None:
+    dach = SECTIONS["dach"]
+    by_key = {k: jobs for k, _t, jobs in dach}
+    by_key["flaeche"][:] = ["dach.ziegel_umdecken", "dach.blechdach", "dach.flachdach",
+                            "dach.dachstuhl", "dach.begruenung"]
+    by_key["anschluesse"] += ["dach.kamin_verblechen", "dach.verblechung", "dach.windbrett"]
+    by_key["aufbauten"].append("dach.pv_ab_auf")
+    titles = {"anschluesse": "Dachrinne und Bleche",
+              "aufbauten": "Gaube, Schneefang, Photovoltaik"}
+    dach[:] = [(k, titles.get(k, t), jobs) for k, t, jobs in dach]
+    dach.insert(0, ("reparatur", "Reparatur und Notdienst", [
+        "dach.reparatur", "dach.flachdach_reparatur", "dach.rinne_reparatur",
+        "dach.notabdeckung"]))
+    SECTIONS["geruest"] = [
+        ("stellen", "Gerüst stellen", [
+            "geruest.standard", "geruest.dachfang", "geruest.klein", "geruest.raum",
+            "geruest.schutzdach"]),
+        ("aendern", "Verlängern und umbauen", ["geruest.verlaengerung", "geruest.umbau"]),
+        ("miete", "Vermieten", ["geruest.fahrgeruest"])]
+    SECTIONS["metallbau"] = [
+        ("reparatur", "Reparatur", ["metallbau.reparatur"]),
+        ("tor", "Tor und Zaun", ["metallbau.tor", "metallbau.torantrieb", "metallbau.zaun"]),
+        ("gelaender", "Geländer und Gitter", [
+            "metallbau.gelaender", "metallbau.handlauf", "metallbau.glasgelaender",
+            "metallbau.franz_balkon", "metallbau.fenstergitter"]),
+        ("bau", "Treppe, Balkon, Stahlbau", [
+            "metallbau.stahltreppe", "metallbau.balkon", "metallbau.stahltraeger",
+            "metallbau.vordach"])]
+
+
+_audit_dach_sections()
+SECTION_LABELS.update({
+    "dach.reparatur": {"en": "Repairs and emergencies", "tr": "Onarım ve acil servis",
+                       "es": "Reparaciones y urgencias"},
+    "dach.anschluesse": {"en": "Gutters and flashing", "tr": "Yağmur oluğu ve saclar",
+                         "es": "Canalones y remates de chapa"},
+    "dach.aufbauten": {"en": "Dormer, snow guards, solar panels",
+                       "tr": "Çatı penceresi, kar tutucu, güneş paneli",
+                       "es": "Buhardilla, paranieves, placas solares"},
+    "geruest.stellen": {"en": "Put up scaffolding", "tr": "İskele kur", "es": "Montar andamios"},
+    "geruest.aendern": {"en": "Extend and alter", "tr": "Uzat ve değiştir",
+                        "es": "Prolongar y modificar"},
+    "geruest.miete": {"en": "Hire out", "tr": "Kiraya ver", "es": "Alquilar"},
+    "metallbau.reparatur": {"en": "Repairs", "tr": "Onarım", "es": "Reparaciones"},
+    "metallbau.tor": {"en": "Gate and fence", "tr": "Kapı ve çit", "es": "Puerta y valla"},
+    "metallbau.gelaender": {"en": "Railings and grilles", "tr": "Korkuluk ve parmaklık",
+                            "es": "Barandillas y rejas"},
+    "metallbau.bau": {"en": "Stairs, balcony, structural steel",
+                      "tr": "Merdiven, balkon, çelik yapı",
+                      "es": "Escalera, balcón, estructura de acero"},
+})
+SECTION_SUBS.update({
+    "dach.reparatur": {"de": "Ziegel, Flachdach, Rinne, Sturmschaden",
+                       "en": "Tiles, flat roof, gutter, storm damage",
+                       "tr": "Kiremit, düz çatı, oluk, fırtına hasarı",
+                       "es": "Tejas, cubierta plana, canalón, daños de tormenta"},
+    "dach.anschluesse": {"de": "Rinne, Kamin, Mauer, Windbrett",
+                         "en": "Gutter, chimney, wall, bargeboard",
+                         "tr": "Oluk, baca, duvar, rüzgâr tahtası",
+                         "es": "Canalón, chimenea, muro, tabla de alero"},
+    "geruest.stellen": {"de": "Fassade, Dach, Kamin, Innenraum, Gehweg",
+                        "en": "Facade, roof, chimney, indoors, pavement",
+                        "tr": "Cephe, çatı, baca, iç mekân, kaldırım",
+                        "es": "Fachada, tejado, chimenea, interior, acera"},
+    "geruest.aendern": {"de": "Ein Gerüst, das schon steht",
+                        "en": "Scaffolding that is already up",
+                        "tr": "Kurulu duran iskele", "es": "Un andamio ya montado"},
+    "geruest.miete": {"de": "Rollgerüst je Woche", "en": "Mobile tower by the week",
+                      "tr": "Haftalık tekerlekli iskele", "es": "Andamio móvil por semana"},
+    "metallbau.reparatur": {"de": "Tor, Tür, Geländer, Schweißen",
+                            "en": "Gate, door, railing, welding",
+                            "tr": "Kapı, korkuluk, kaynak",
+                            "es": "Portón, puerta, barandilla, soldadura"},
+    "metallbau.tor": {"de": "Tor, Antrieb, Zaun", "en": "Gate, drive, fence",
+                      "tr": "Kapı, motor, çit", "es": "Puerta, motor, valla"},
+    "metallbau.gelaender": {"de": "Balkon, Stiege, Fenster", "en": "Balcony, stairs, windows",
+                            "tr": "Balkon, merdiven, pencere", "es": "Balcón, escalera, ventanas"},
+    "metallbau.bau": {"de": "Mit Aufmaß vor Ort", "en": "With measuring on site",
+                      "tr": "Yerinde ölçüm ile", "es": "Con medición en obra"},
+})
+# ── end Dach audit ──
+
+# ── Bau audit (tools/catalogue/audit_bau.py) ─────────────────────────────
+# Trockenbau and Maurer get hourly work, repairs and garden walls; Abriss was
+# one flat list and is grouped for the first time.
+def _audit_bau_sections() -> None:
+    rows = SECTIONS["trockenbau"]
+    by_key = {k: jobs for k, _t, jobs in rows}
+    by_key["wand"] += ["trockenbau.brandschutzwand", "trockenbau.rohrverkleidung"]
+    by_key["decke"].append("trockenbau.rasterdecke")
+    at = [k for k, _t, _j in rows].index("decke") + 1
+    rows.insert(at, ("boden", "Boden", ["trockenbau.trockenestrich"]))
+    rows.insert(0, ("reparatur", "Reparatur und Stundenarbeit", [
+        "trockenbau.reparatur", "trockenbau.regie"]))
+
+    rows = SECTIONS["maurer"]
+    by_key = {k: jobs for k, _t, jobs in rows}
+    by_key["wand"][:] = ["maurer.durchbruch", "barrierefrei.tuerverbreiterung",
+                         "maurer.oeffnung_zumauern", "maurer.wand_mauern",
+                         "maurer.aussenwand_mauern"]
+    by_key["beton"][:] = ["beton.kernbohrung", "maurer.beton_saegen", "beton.bodenplatte",
+                          "maurer.streifenfundament", "maurer.punktfundament"]
+    titles = {"beton": "Beton und Fundament"}
+    rows[:] = [(k, titles.get(k, t), jobs) for k, t, jobs in rows]
+    at = [k for k, _t, _j in rows].index("beton") + 1
+    rows.insert(at, ("fassade", "Putz, Fassade und Gartenmauer", [
+        "putz.fassade_verputzen", "maurer.fassade_verfugen", "maurer.gartenmauer"]))
+    rows.insert(0, ("reparatur", "Reparatur und Stundenarbeit", [
+        "maurer.putz_ausbessern", "maurer.riss_sanieren", "maurer.regie"]))
+
+    SECTIONS["abriss"] = [
+        ("innen", "Innen abbrechen", [
+            "abriss.nichttragende_wand", "abriss.decke", "abriss.putz", "abriss.estrich",
+            "abriss.bad", "abriss.entkernung"]),
+        ("aussen", "Außen und Gebäude", [
+            "abriss.betonplatte", "abriss.gartenmauer", "abriss.gebaeude", "abriss.haus"]),
+        ("asbest", "Asbest", ["asbest.sanierung_boden", "abriss.faserzement"])]
+
+
+_audit_bau_sections()
+SECTION_LABELS.update({
+    "trockenbau.reparatur": {"en": "Repairs and hourly work", "tr": "Onarım ve saatlik iş",
+                             "es": "Reparaciones y trabajo por horas"},
+    "trockenbau.boden": {"en": "Floor", "tr": "Zemin", "es": "Suelo"},
+    "maurer.reparatur": {"en": "Repairs and hourly work", "tr": "Onarım ve saatlik iş",
+                         "es": "Reparaciones y trabajo por horas"},
+    "maurer.beton": {"en": "Concrete and foundations", "tr": "Beton ve temel",
+                     "es": "Hormigón y cimientos"},
+    "maurer.fassade": {"en": "Render, facade and garden wall",
+                       "tr": "Sıva, cephe ve bahçe duvarı",
+                       "es": "Revoco, fachada y muro de jardín"},
+    "abriss.innen": {"en": "Indoor demolition", "tr": "İç mekân söküm",
+                     "es": "Demolición interior"},
+    "abriss.aussen": {"en": "Outdoors and buildings", "tr": "Dış mekân ve binalar",
+                      "es": "Exterior y edificios"},
+    "abriss.asbest": {"en": "Asbestos", "tr": "Asbest", "es": "Amianto"},
+})
+SECTION_SUBS.update({
+    "trockenbau.reparatur": {"de": "Löcher, Wasserschaden, kleine Arbeiten",
+                             "en": "Holes, water damage, small jobs",
+                             "tr": "Delikler, su hasarı, küçük işler",
+                             "es": "Agujeros, daños por agua, trabajos pequeños"},
+    "trockenbau.boden": {"de": "Trockenestrich", "en": "Dry screed", "tr": "Kuru şap",
+                         "es": "Solado seco"},
+    "maurer.reparatur": {"de": "Putz, Schlitze, Mauerrisse", "en": "Plaster, chases, wall cracks",
+                         "tr": "Sıva, kanallar, duvar çatlakları",
+                         "es": "Enlucido, rozas, grietas"},
+    "maurer.beton": {"de": "Bohren, sägen, betonieren", "en": "Drill, saw, pour",
+                     "tr": "Delme, kesme, beton dökme",
+                     "es": "Perforar, cortar, hormigonar"},
+    "maurer.fassade": {"de": "Verputzen, verfugen, mauern", "en": "Render, repoint, build",
+                       "tr": "Sıva, derz, örme", "es": "Enfoscar, rejuntar, levantar"},
+    "abriss.innen": {"de": "Wand, Decke, Putz, Estrich, Bad", "en": "Wall, ceiling, plaster, screed, bathroom",
+                     "tr": "Duvar, tavan, sıva, şap, banyo",
+                     "es": "Pared, techo, enlucido, solado, baño"},
+    "abriss.aussen": {"de": "Beton, Mauer, Garage, Haus", "en": "Concrete, wall, garage, house",
+                      "tr": "Beton, duvar, garaj, ev", "es": "Hormigón, muro, garaje, casa"},
+    "abriss.asbest": {"de": "Nur mit Fachbetrieb", "en": "Licensed firms only",
+                      "tr": "Sadece yetkili firma", "es": "Solo empresa autorizada"},
+})
+# ── end Bau audit ──
+
+# ── Holz audit (tools/catalogue/audit_holz.py) ───────────────────────────
+# Windows get repairs and inside shading; Tischler, Küche and Polster were too
+# short to group before.
+def _audit_holz_sections() -> None:
+    SECTIONS["fenster"] = [
+        ("reparatur", "Reparatur und Wartung", [
+            "fenster.reparatur", "fenster.wartung", "fenster.sonnenschutz_reparatur",
+            "fenster.kastenfenster_sanieren", "garagentor.service"]),
+        ("tauschen", "Fenster und Türen tauschen", [
+            "fenster.tausch", "fenster.balkontuer_tauschen", "fenster.hebeschiebetuer"]),
+        ("glas", "Glas", [
+            "glaser.notverglasung", "glaser.scheibe", "glaser.duschwand",
+            "glaser.spiegel_nach_mass"]),
+        ("beschattung", "Rollladen und Beschattung", [
+            "fenster.rolladen", "fenster.rollladen_motorisieren", "fenster.raffstore",
+            "fenster.markise", "fenster.markise_bespannen", "fenster.innensonnenschutz",
+            "fenster.insektenschutz"]),
+        ("tueren", "Haustür und Garagentor", [
+            "haustuer.tausch", "garagentor.tausch", "fenster.sicherheitstuer"])]
+    SECTIONS["tischler"] = [
+        ("reparatur", "Reparieren und auffrischen", [
+            "tischler.moebel_reparatur", "tischler.massivholz_aufarbeiten",
+            "tischler.innentuer_richten"]),
+        ("tueren", "Türen innen", [
+            "tischler.innentuer", "tischler.tuerblatt_tauschen", "tischler.schiebetuer_innen"]),
+        ("moebel", "Möbel nach Maß", [
+            "tischler.einbauschrank", "tischler.moebel_nach_mass", "tischler.kueche_nach_mass"]),
+        ("treppe", "Treppe und Fensterbank", [
+            "tischler.stufen_belegen", "tischler.holztreppe_neu", "tischler.fensterbank_holz"])]
+    SECTIONS["kueche"] = [
+        ("reparatur", "Reparieren und tauschen", [
+            "kueche.reparatur", "kueche.geraet_tauschen", "kueche.spuele_tauschen"]),
+        ("erneuern", "Küche erneuern", [
+            "kueche.auffrischen", "kueche.arbeitsplatte_stein", "kueche.rueckwand"]),
+        ("planung", "Planung und Umzug", ["kueche.planung", "kueche.uebersiedeln"])]
+    SECTIONS["polster"] = [
+        ("beziehen", "Neu beziehen", ["polster.sofa", "polster.sessel", "polster.stuhl"]),
+        ("reparatur", "Reparieren und auffrischen", [
+            "polster.reparatur", "polster.auffrischen"]),
+        ("naehen", "Nach Maß nähen", ["polster.kissen", "polster.vorhaenge"])]
+
+
+_audit_holz_sections()
+SECTION_LABELS.update({
+    "fenster.reparatur": {"en": "Repairs and servicing", "tr": "Onarım ve bakım",
+                          "es": "Reparación y mantenimiento"},
+    "fenster.tauschen": {"en": "Replacing windows and doors", "tr": "Pencere ve kapı değişimi",
+                         "es": "Cambiar ventanas y puertas"},
+    "fenster.glas": {"en": "Glass", "tr": "Cam", "es": "Vidrio"},
+    "tischler.reparatur": {"en": "Repair and refresh", "tr": "Onarım ve yenileme",
+                           "es": "Reparar y renovar"},
+    "tischler.tueren": {"en": "Interior doors", "tr": "İç kapılar", "es": "Puertas interiores"},
+    "tischler.moebel": {"en": "Made-to-measure furniture", "tr": "Ölçüye göre mobilya",
+                        "es": "Muebles a medida"},
+    "tischler.treppe": {"en": "Stairs and window sills", "tr": "Merdiven ve pencere denizliği",
+                        "es": "Escaleras y repisas de ventana"},
+    "kueche.reparatur": {"en": "Repair and replace", "tr": "Onarım ve değişim",
+                         "es": "Reparar y cambiar"},
+    "kueche.erneuern": {"en": "Renewing the kitchen", "tr": "Mutfağı yenileme",
+                        "es": "Renovar la cocina"},
+    "kueche.planung": {"en": "Planning and moving", "tr": "Planlama ve taşınma",
+                       "es": "Planificación y traslado"},
+    "polster.beziehen": {"en": "Re-covering", "tr": "Yeniden kaplama", "es": "Retapizar"},
+    "polster.reparatur": {"en": "Repair and refresh", "tr": "Onarım ve yenileme",
+                          "es": "Reparar y renovar"},
+    "polster.naehen": {"en": "Sewn to measure", "tr": "Ölçüye göre dikim",
+                       "es": "Costura a medida"},
+})
+SECTION_SUBS.update({
+    "fenster.reparatur": {"de": "Einstellen, Beschlag, Rollladen, Kastenfenster",
+                          "en": "Adjusting, hardware, shutters, box windows",
+                          "tr": "Ayar, donanım, panjur, çift kasalı pencere",
+                          "es": "Ajuste, herrajes, persianas, ventanas dobles"},
+    "fenster.tauschen": {"de": "Fenster, Balkontür, Hebeschiebetür",
+                         "en": "Windows, balcony doors, lift-and-slide doors",
+                         "tr": "Pencere, balkon kapısı, kaldır-sür kapı",
+                         "es": "Ventanas, puertas de balcón, correderas elevables"},
+    "fenster.glas": {"de": "Scheibe, Dusche, Spiegel", "en": "Pane, shower, mirror",
+                     "tr": "Cam, duş, ayna", "es": "Cristal, ducha, espejo"},
+    "tischler.reparatur": {"de": "Möbel, Tischplatte, Innentür",
+                           "en": "Furniture, table top, interior door",
+                           "tr": "Mobilya, masa tablası, iç kapı",
+                           "es": "Muebles, tablero, puerta interior"},
+    "tischler.tueren": {"de": "Neue Tür, Türblatt, Schiebetür",
+                        "en": "New door, door leaf, sliding door",
+                        "tr": "Yeni kapı, kapı kanadı, sürgülü kapı",
+                        "es": "Puerta nueva, hoja, corredera"},
+    "tischler.moebel": {"de": "Schrank, Kommode, Küche", "en": "Wardrobe, chest, kitchen",
+                        "tr": "Dolap, komodin, mutfak", "es": "Armario, cómoda, cocina"},
+    "tischler.treppe": {"de": "Neu bauen oder belegen", "en": "Build new or clad",
+                        "tr": "Yeni yapım veya kaplama", "es": "Construir o revestir"},
+    "kueche.reparatur": {"de": "Scharniere, Geräte, Spüle", "en": "Hinges, appliances, sink",
+                         "tr": "Menteşe, cihaz, evye", "es": "Bisagras, aparatos, fregadero"},
+    "kueche.erneuern": {"de": "Fronten, Arbeitsplatte, Rückwand",
+                        "en": "Fronts, worktop, splashback",
+                        "tr": "Kapaklar, tezgâh, tezgâh arası panel",
+                        "es": "Frentes, encimera, panel de pared"},
+    "kueche.planung": {"de": "Aufmessen, planen, übersiedeln", "en": "Measure, plan, move",
+                       "tr": "Ölçü, plan, taşıma", "es": "Medir, planificar, trasladar"},
+    "polster.beziehen": {"de": "Sofa, Sessel, Stühle", "en": "Sofa, armchair, chairs",
+                         "tr": "Kanepe, koltuk, sandalye", "es": "Sofá, sillón, sillas"},
+    "polster.reparatur": {"de": "Naht, Federn, Schaumstoff", "en": "Seam, springs, foam",
+                          "tr": "Dikiş, yay, sünger", "es": "Costura, muelles, espuma"},
+    "polster.naehen": {"de": "Kissen und Vorhänge", "en": "Cushions and curtains",
+                       "tr": "Minder ve perde", "es": "Cojines y cortinas"},
+})
+# ── end Holz audit ──
+
+# ── Fliesen/Boden audit (tools/catalogue/audit_fliesenboden.py) ──────────
+def _audit_fliesenboden_sections() -> None:
+    fl = {k: jobs for k, _, jobs in SECTIONS["fliesen"]}
+    fl["sonder"].insert(0, "fliesen.dusche_bodengleich")
+    fl["reparatur"] += ["fliesen.stein_schleifen", "fliesen.regie"]
+    bo = {k: jobs for k, _, jobs in SECTIONS["boden"]}
+    bo["untergrund"] += ["estrich.trocken", "estrich.sanieren", "boden.belegreife"]
+    bo["verlegen"].remove("boden.sockelleisten")
+    bo["verlegen"] += ["boden.kork", "boden.steinteppich"]
+    bo["aufarbeiten"].remove("boden.treppe_renovieren")
+    bo["aufarbeiten"] += ["boden.parkett_reparieren", "boden.regie"]
+    rows = SECTIONS["boden"]
+    at = [k for k, _t, _j in rows].index("aufarbeiten")
+    rows.insert(at, ("treppen", "Treppen, Leisten und Türen", [
+        "boden.treppe_teppich", "boden.treppe_renovieren", "boden.sockelleisten",
+        "boden.tueren_kuerzen"]))
+
+
+_audit_fliesenboden_sections()
+SECTION_LABELS["boden.treppen"] = {
+    "en": "Stairs, skirting and doors", "tr": "Merdiven, süpürgelik ve kapılar",
+    "es": "Escaleras, rodapiés y puertas"}
+SECTION_SUBS["boden.treppen"] = {
+    "de": "Was zum Boden dazugehört", "en": "What goes with the floor",
+    "tr": "Zeminle birlikte yapılanlar", "es": "Lo que acompaña al suelo"}
+# ── end Fliesen/Boden audit ──
+
+# ── Montage audit (tools/catalogue/audit_montage.py) ─────────────────────
+def _audit_montage_sections() -> None:
+    by_key = {k: jobs for k, _, jobs in SECTIONS["montage"]}
+    by_key["moebel"] += ["montage.bilder_spiegel", "montage.badmoebel", "montage.hausgeraet"]
+    by_key["tueren"] += ["montage.tuer_reparatur"]
+    by_key["fenster"] += ["montage.plissee_rollo"]
+    by_key["kueche"] += ["montage.kueche_abbau"]
+    at = [k for k, _, _ in SECTIONS["montage"]].index("aussen") + 1
+    SECTIONS["montage"].insert(at, ("garten", "Garten und Balkon", [
+        "montage.gartenbausatz", "montage.garten_klein", "montage.balkonkraftwerk"]))
+    SECTIONS["umzug"] = [
+        ("umzug", "Umziehen", ["umzug.wohnung", "umzug.team_stunde", "umzug.buero",
+                               "umzug.helfer_kleintransport"]),
+        ("einzeln", "Einzelne Stücke", [
+            "umzug.einzeltransport", "umzug.klavier", "umzug.moebel_ab_aufbau", "umzug.kueche"]),
+        ("dazu", "Rund um den Umzug", [
+            "umzug.einpackservice", "umzug.halteverbot", "umzug.moebellift",
+            "umzug.einlagerung"]),
+        ("raeumen", "Räumen", ["umzug.entruempelung"])]
+
+
+_audit_montage_sections()
+SECTION_LABELS.update({
+    "montage.garten": {"en": "Garden and balcony", "tr": "Bahçe ve balkon",
+                       "es": "Jardín y balcón"},
+    "umzug.umzug": {"en": "Moving", "tr": "Taşınma", "es": "Mudanza"},
+    "umzug.einzeln": {"en": "Single pieces", "tr": "Tek parçalar", "es": "Piezas sueltas"},
+    "umzug.dazu": {"en": "Around the move", "tr": "Taşınmanın yanında",
+                   "es": "En torno a la mudanza"},
+    "umzug.raeumen": {"en": "Clearing", "tr": "Boşaltma", "es": "Vaciado"},
+})
+SECTION_SUBS.update({
+    "montage.garten": {"de": "Gartenhaus, Grill, Balkonkraftwerk",
+                       "en": "Shed, barbecue, balcony solar unit",
+                       "tr": "Bahçe evi, mangal, balkon güneş paneli",
+                       "es": "Caseta, barbacoa, kit solar"},
+    "umzug.umzug": {"de": "Wohnung, Büro, Team nach Stunden",
+                    "en": "Home, office, team by the hour",
+                    "tr": "Ev, ofis, saat başı ekip", "es": "Vivienda, oficina, equipo por horas"},
+    "umzug.einzeln": {"de": "Möbel, Klavier, Küche", "en": "Furniture, piano, kitchen",
+                      "tr": "Mobilya, piyano, mutfak", "es": "Muebles, piano, cocina"},
+    "umzug.dazu": {"de": "Einpacken, Halteverbot, Möbellift, Lager",
+                   "en": "Packing, no-parking zone, furniture lift, storage",
+                   "tr": "Paketleme, park yasağı, mobilya asansörü, depo",
+                   "es": "Embalaje, zona reservada, montamuebles, almacén"},
+    "umzug.raeumen": {"de": "Wohnung, Keller, Dachboden", "en": "Home, cellar, attic",
+                      "tr": "Ev, bodrum, çatı katı", "es": "Vivienda, sótano, desván"},
+})
+# ── end Montage audit ──
+
+# ── Heizung audit (tools/catalogue/audit_heizung.py) ─────────────────────
+# Heating gets "check and clean" and "stove and chimney" of their own; solar
+# and the chimney sweep were one flat list and are grouped for the first time.
+def _audit_heizung_sections() -> None:
+    rows = SECTIONS["heizung"]
+    by_key = {k: jobs for k, _t, jobs in rows}
+    ofen = ["heizung.kaminofen", "heizung.kamin_sanieren"]
+    by_key["erzeugen"][:] = [j for j in by_key["erzeugen"] if j not in ofen]
+    by_key["stoerung"] += ["heizung.pumpe", "heizung.heizungswasser"]
+    by_key["erzeugen"] += ["heizung.kessel_tausch", "heizung.fernwaerme"]
+    by_key["abgeben"] += ["heizung.heizkoerper_umbau", "heizung.fbh_spuelen",
+                          "heizung.einzelraum"]
+    at = [k for k, _t, _j in rows].index("erzeugen")
+    rows.insert(at + 1, ("ofen", "Kaminofen und Kamin", [
+        "heizung.kaminofen", "heizung.edelstahlkamin", "heizung.kamin_sanieren"]))
+    rows.insert(at, ("pruefen", "Prüfen und reinigen", [
+        "heizung.abgasmessung", "heizung.gaspruefung", "heizung.ofen_reinigen",
+        "heizung.solarthermie_wartung", "heizung.lueftung_reinigen"]))
+    SECTIONS["solar"] = [
+        ("stoerung", "Störung und Service", [
+            "solar.pv_stoerung", "solar.anlagencheck", "solar.pv_reinigung",
+            "solar.wechselrichter"]),
+        ("anlage", "Neue Anlage und Umbau", [
+            "solar.pv_dach", "solar.pv_flachdach", "solar.pv_umbau"]),
+        ("speicher", "Speicher und Notstrom", [
+            "solar.speicher_nachruesten", "solar.notstrom"])]
+    SECTIONS["rauchfangkehrer"] = [
+        ("stoerung", "Störung", ["rauchfangkehrer.stoerung"]),
+        ("kehren", "Kehren und reinigen", [
+            "dach.kaminkehren", "rauchfangkehrer.kehrung_tarif", "rauchfangkehrer.ofen_reinigen",
+            "rauchfangkehrer.kessel_reinigen", "rauchfangkehrer.ausschlagen",
+            "rauchfangkehrer.lueftung_reinigen"]),
+        ("pruefen", "Prüfen und abnehmen", [
+            "rauchfangkehrer.abnahme", "rauchfangkehrer.abgasmessung", "rauchfangkehrer.kamera",
+            "rauchfangkehrer.feuerstaettenschau", "rauchfangkehrer.stilllegen"])]
+
+
+_audit_heizung_sections()
+SECTION_LABELS.update({
+    "heizung.pruefen": {"en": "Check and clean", "tr": "Kontrol ve temizlik",
+                        "es": "Revisar y limpiar"},
+    "heizung.ofen": {"en": "Stove and chimney", "tr": "Soba ve baca",
+                     "es": "Estufa y chimenea"},
+    "solar.stoerung": {"en": "Faults and servicing", "tr": "Arıza ve servis",
+                       "es": "Averías y servicio"},
+    "solar.anlage": {"en": "New system and changes", "tr": "Yeni sistem ve değişiklik",
+                     "es": "Instalación nueva y cambios"},
+    "solar.speicher": {"en": "Battery and backup power", "tr": "Batarya ve yedek güç",
+                       "es": "Batería y respaldo"},
+    "rauchfangkehrer.stoerung": {"en": "Faults", "tr": "Arıza", "es": "Averías"},
+    "rauchfangkehrer.kehren": {"en": "Sweep and clean", "tr": "Baca ve cihaz temizliği",
+                               "es": "Deshollinar y limpiar"},
+    "rauchfangkehrer.pruefen": {"en": "Check and approve", "tr": "Kontrol ve kabul",
+                                "es": "Revisar y certificar"},
+})
+SECTION_SUBS.update({
+    "heizung.pruefen": {"de": "Abgas, Gas, Ofen, Solaranlage, Lüftung",
+                        "en": "Flue gas, gas, stove, solar heating, ventilation",
+                        "tr": "Baca gazı, gaz, soba, güneş enerjisi, havalandırma",
+                        "es": "Gases, gas, estufa, solar térmica, ventilación"},
+    "heizung.ofen": {"de": "Ofen anschließen, Kamin bauen oder sanieren",
+                     "en": "Connect a stove, build or repair a chimney",
+                     "tr": "Soba bağla, baca yap veya onar",
+                     "es": "Conectar una estufa, construir o reparar una chimenea"},
+    "solar.stoerung": {"de": "Fehler, Prüfung, Reinigung, Wechselrichter",
+                       "en": "Faults, inspection, cleaning, inverter",
+                       "tr": "Arıza, kontrol, temizlik, invertör",
+                       "es": "Averías, revisión, limpieza, inversor"},
+    "solar.anlage": {"de": "Schrägdach, Flachdach, Abbau und Wiederaufbau",
+                     "en": "Pitched roof, flat roof, removal and refitting",
+                     "tr": "Eğimli çatı, düz çatı, söküm ve yeniden montaj",
+                     "es": "Tejado inclinado, cubierta plana, desmontaje y montaje"},
+    "solar.speicher": {"de": "Stromspeicher, Umschaltung bei Stromausfall",
+                       "en": "Battery, switching over in a power cut",
+                       "tr": "Batarya, elektrik kesintisinde geçiş",
+                       "es": "Batería, conmutación en caso de apagón"},
+    "rauchfangkehrer.stoerung": {"de": "Rauch im Raum, Kamin verstopft",
+                                 "en": "Smoke in the room, blocked chimney",
+                                 "tr": "Odada duman, tıkalı baca",
+                                 "es": "Humo en la habitación, chimenea obstruida"},
+    "rauchfangkehrer.kehren": {"de": "Kamin, Ofen, Kessel, Lüftung",
+                               "en": "Chimney, stove, boiler, ventilation",
+                               "tr": "Baca, soba, kazan, havalandırma",
+                               "es": "Chimenea, estufa, caldera, ventilación"},
+    "rauchfangkehrer.pruefen": {"de": "Abnahme, Messung, Kamera, Stilllegung",
+                                "en": "Approval, measurement, camera, taking out of use",
+                                "tr": "Kabul, ölçüm, kamera, devre dışı bırakma",
+                                "es": "Certificación, medición, cámara, puesta fuera de uso"},
+})
+# ── end Heizung audit ──
+
 # ── Wave E P14-data-service ─────────────────────────────────────────────
 # Four new Reinigung templates would put nine in "Innen". The textiles and
 # the pests get their own groups inside the same zone; the Hausmeister
 # contract sits with the staircase it usually comes with.
 SECTIONS["reinigung"] = [
-    ("innen", "Wohnung, Büro, Innenräume", [
+    ("innen", "Wohnung und Innenräume", [
         "reinigung.grundreinigung", "reinigung.haushalt_regelmaessig",
-        "reinigung.bauendreinigung", "reinigung.unterhalt_buero",
+        "reinigung.ferienwohnung", "reinigung.hartboden_grund",
+        "reinigung.bauendreinigung",
+    ]),
+    ("betrieb", "Büro, Praxis und Gastronomie", [
+        "reinigung.unterhalt_buero", "reinigung.ordination", "reinigung.gastrokueche",
     ]),
     ("textil", "Teppiche und Polster", [
         "reinigung.polster", "reinigung.teppichwaesche", "reinigung.polstermoebel",
+        "reinigung.matratze",
     ]),
     ("schaedlinge", "Schädlinge", [
         "reinigung.schaedlinge", "schaedlinge.wespennest",
     ]),
     ("gebaeude", "Gebäude und Außenflächen", [
-        "reinigung.fenster", "reinigung.hausbetreuung", "hausmeister.pauschale_we",
-        "reinigung.graffiti", "reinigung.tiefgarage",
+        "reinigung.fenster", "reinigung.glasflaechen", "reinigung.hausbetreuung",
+        "hausmeister.pauschale_we", "reinigung.graffiti", "reinigung.tiefgarage",
+        "reinigung.muelltonnen",
     ]),
 ]
 SECTION_LABELS.update({
@@ -1137,10 +1836,127 @@ SECTION_SUBS.update({
         "es": "Plagas en la vivienda, avispas en el edificio"},
 })
 ZONES["reinigung"] = [
-    (ZONES["reinigung"][0][0], ZONES["reinigung"][0][1], ["innen", "textil", "schaedlinge"]),
+    (ZONES["reinigung"][0][0], ZONES["reinigung"][0][1], ["innen", "betrieb", "textil", "schaedlinge"]),
     *ZONES["reinigung"][1:],
 ]
 # ── end Wave E P14-data-service ──
+
+# ── Cleaning, car, bicycle and surveyor audit ──
+# Cars, bicycles and surveyors had one to three templates and a flat list.
+SECTIONS["kfz"] = [
+    ("pruefung", "Prüfung und Fehlersuche", [
+        "kfz.pickerl", "kfz.hu_au", "kfz.fehlersuche", "kfz.gebrauchtwagencheck",
+    ]),
+    ("service", "Service und Verschleiß", [
+        "kfz.service_klein", "kfz.jahresservice", "kfz.bremsen", "kfz.bremsfluessigkeit",
+        "kfz.zahnriemen", "kfz.klimaservice", "kfz.autobatterie",
+    ]),
+    ("raeder", "Räder und Reifen", [
+        "kfz.reifenwechsel", "kfz.raeder_einlagern", "kfz.achsvermessung",
+    ]),
+    ("aussen", "Glas, Lack und Pflege", [
+        "kfz.scheibe", "kfz.smart_repair", "kfz.aufbereitung",
+    ]),
+]
+SECTIONS["fahrrad"] = [
+    ("service", "Inspektion und Diagnose", [
+        "fahrrad.service", "fahrrad.komplettueberholung", "fahrrad.ebike_diagnose",
+    ]),
+    ("reparatur", "Reparatur", [
+        "fahrrad.platten", "fahrrad.bremsen", "fahrrad.antrieb", "fahrrad.schaltung",
+        "fahrrad.laufrad",
+    ]),
+]
+SECTIONS["gutachter"] = [
+    ("schaden", "Schäden und Schadstoffe", [
+        "gutachter.bauschaden", "gutachter.schimmel", "asbest.probe_analyse",
+    ]),
+    ("kauf", "Kauf und Bewertung", [
+        "gutachter.hauskaufberatung", "gutachter.immobilienbewertung",
+    ]),
+    ("bau", "Neubau und Abnahme", [
+        "gutachter.baukontrolle", "gutachter.bauabnahme", "gutachter.blower_door",
+    ]),
+    ("energie", "Energie", [
+        "gutachter.energieausweis", "gutachter.energieberatung_isfp",
+    ]),
+]
+SECTION_LABELS.update({
+    "reinigung.innen": {"en": "Homes and interiors", "tr": "Ev ve iç mekanlar",
+                        "es": "Viviendas e interiores"},
+    "reinigung.betrieb": {"en": "Office, practice and restaurant",
+                          "tr": "Ofis, muayenehane ve restoran",
+                          "es": "Oficina, consulta y hostelería"},
+    "kfz.pruefung": {"en": "Inspection and troubleshooting", "tr": "Muayene ve arıza arama",
+                     "es": "Inspección y averías"},
+    "kfz.service": {"en": "Service and wear parts", "tr": "Bakım ve aşınan parçalar",
+                    "es": "Mantenimiento y desgaste"},
+    "kfz.raeder": {"en": "Wheels and tyres", "tr": "Tekerlek ve lastik",
+                   "es": "Ruedas y neumáticos"},
+    "kfz.aussen": {"en": "Glass, paint and care", "tr": "Cam, boya ve bakım",
+                   "es": "Cristal, pintura y cuidado"},
+    "fahrrad.service": {"en": "Service and diagnosis", "tr": "Bakım ve arıza tespiti",
+                        "es": "Revisión y diagnóstico"},
+    "fahrrad.reparatur": {"en": "Repair", "tr": "Onarım", "es": "Reparación"},
+    "gutachter.schaden": {"en": "Damage and pollutants", "tr": "Hasar ve zararlı maddeler",
+                          "es": "Daños y contaminantes"},
+    "gutachter.kauf": {"en": "Purchase and valuation", "tr": "Satın alma ve değerleme",
+                       "es": "Compra y tasación"},
+    "gutachter.bau": {"en": "New build and acceptance", "tr": "Yeni yapı ve kabul",
+                      "es": "Obra nueva y recepción"},
+    "gutachter.energie": {"en": "Energy", "tr": "Enerji", "es": "Energía"},
+})
+SECTION_SUBS.update({
+    "reinigung.innen": {"de": "Wohnung, Ferienwohnung, Böden, nach dem Umbau",
+                        "en": "Home, holiday flat, floors, after building work",
+                        "tr": "Ev, tatil dairesi, zeminler, tadilat sonrası",
+                        "es": "Vivienda, piso turístico, suelos, tras la obra"},
+    "reinigung.betrieb": {"de": "Laufende Reinigung und Küche",
+                          "en": "Regular cleaning and kitchen",
+                          "tr": "Düzenli temizlik ve mutfak",
+                          "es": "Limpieza regular y cocina"},
+    "kfz.pruefung": {"de": "Plakette, Diagnose, Check vor dem Kauf",
+                     "en": "Sticker, diagnosis, check before buying",
+                     "tr": "Etiket, arıza tespiti, alım öncesi kontrol",
+                     "es": "Distintivo, diagnóstico, revisión antes de comprar"},
+    "kfz.service": {"de": "Öl, Bremsen, Klima, Batterie, Zahnriemen",
+                    "en": "Oil, brakes, air conditioning, battery, timing belt",
+                    "tr": "Yağ, fren, klima, akü, triger kayışı",
+                    "es": "Aceite, frenos, clima, batería, correa"},
+    "kfz.raeder": {"de": "Wechseln, einlagern, vermessen",
+                   "en": "Change, store, align", "tr": "Değişim, depolama, rot ölçümü",
+                   "es": "Cambiar, guardar, alinear"},
+    "kfz.aussen": {"de": "Scheibe, kleine Schäden, Aufbereitung",
+                   "en": "Glass, small damage, detailing",
+                   "tr": "Cam, küçük hasarlar, detaylı temizlik",
+                   "es": "Cristal, daños pequeños, limpieza a fondo"},
+    "fahrrad.service": {"de": "Das ganze Rad, Motor und Akku",
+                        "en": "The whole bicycle, motor and battery",
+                        "tr": "Bisikletin tamamı, motor ve batarya",
+                        "es": "La bicicleta entera, motor y batería"},
+    "fahrrad.reparatur": {"de": "Reifen, Bremse, Kette, Schaltung, Laufrad",
+                          "en": "Tyre, brake, chain, gears, wheel",
+                          "tr": "Lastik, fren, zincir, vites, jant",
+                          "es": "Cubierta, freno, cadena, cambio, rueda"},
+    "gutachter.schaden": {"de": "Bauschaden, Schimmel, Asbestprobe",
+                          "en": "Building damage, mould, asbestos sample",
+                          "tr": "Yapı hasarı, küf, asbest numunesi",
+                          "es": "Daños, moho, muestra de amianto"},
+    "gutachter.kauf": {"de": "Hauskauf, Wert der Immobilie",
+                       "en": "House purchase, property value",
+                       "tr": "Ev alımı, gayrimenkul değeri",
+                       "es": "Compra de casa, valor del inmueble"},
+    "gutachter.bau": {"de": "Kontrolle, Übergabe, Luftdichtheit",
+                      "en": "Checks, handover, airtightness",
+                      "tr": "Kontrol, teslim, hava sızdırmazlık",
+                      "es": "Control, entrega, estanqueidad"},
+    "gutachter.energie": {"de": "Ausweis und Sanierungsfahrplan",
+                          "en": "Certificate and renovation roadmap",
+                          "tr": "Enerji belgesi ve yenileme planı",
+                          "es": "Certificado y plan de reforma"},
+})
+# ── end cleaning, car, bicycle and surveyor audit ──
+
 
 def sections_for(trade: str, job_keys: list[str]) -> list[dict] | None:
     """The section layout for one trade, or None when a flat list is right.
@@ -1278,7 +2094,7 @@ FIELD_HELP: dict[str, str] = {
     "leitungen": "Unbekannte Erdleitungen heißen vorsichtiger graben. Der Zuschlag ist enthalten; Stemmen und Verputzen sind es nicht.",
 
     # Recorded only: these produce a note on the quote, not a surcharge.
-    "baujahr": "Vor 1990 kann Asbest im Spiel sein — dann kommt ein Hinweis ins Angebot.",
+    "baujahr": "Bei älteren Häusern (Österreich vor 1990, Deutschland vor November 1993) kann Asbest im Spiel sein. Dann kommt ein Hinweis ins Angebot.",
     "belag_bauseits": "Beigestelltes Material wird nicht berechnet, aber auch nicht gewährleistet.",
     "moebel": "Voll möbliert heißt räumen, abdecken und täglich wieder aufräumen — jetzt im Preis, und im Angebot vermerkt.",
     "fussbodenheizung": "Erzeugt einen Hinweis im Angebot — der Preis ändert sich nicht.",
@@ -1366,9 +2182,9 @@ FIELD_HELP_I18N: dict[str, dict[str, str]] = {
     "leitungen": {"en": "Unknown buried services mean digging carefully. That is priced; chasing and making good are not.",
                  "tr": "Bilinmeyen yeraltı hatları dikkatli kazı demek. Bu hesapta; kırım ve sıva değil.",
                  "es": "Conducciones enterradas desconocidas obligan a excavar con cuidado. Eso está calculado; rozar y repasar no."},
-    "baujahr": {"en": "Before 1990 asbestos is possible — that puts a note on the quote.",
-                "tr": "1990 öncesinde asbest olabilir — teklife bir not eklenir.",
-                "es": "Antes de 1990 puede haber amianto: se añade un aviso al presupuesto."},
+    "baujahr": {"en": "In older houses (Austria before 1990, Germany before November 1993) asbestos is possible. That puts a note on the quote.",
+                "tr": "Eski evlerde (Avusturya 1990 öncesi, Almanya Kasım 1993 öncesi) asbest olabilir. Teklife bir not eklenir.",
+                "es": "En casas antiguas (Austria antes de 1990, Alemania antes de noviembre de 1993) puede haber amianto. Se añade un aviso al presupuesto."},
     "belag_bauseits": {"en": "Supplied material is not charged — and not warranted either.",
                        "tr": "Müşterinin verdiği malzeme ücretlendirilmez, garanti de edilmez.",
                        "es": "El material aportado no se cobra — ni se garantiza."},
@@ -1417,6 +2233,149 @@ FIELD_HELP_I18N: dict[str, dict[str, str]] = {
                 "tr": "Çitte bir yüzün görünen alanı sayılır (uzunluk × yükseklik).",
                 "es": "En una valla cuenta la superficie vista de una cara (largo × alto)."},
 }
+
+# Help lines of the Maler audit, by question key.
+FIELD_HELP_I18N.update({
+    "deckenflaeche": {
+        "en": "Length × width of the room. Sloping ceilings are extra.",
+        "tr": "Odanın boyu × eni. Eğimli tavanlar ayrıca sayılır.",
+        "es": "Largo × ancho de la habitación. Los techos inclinados se suman aparte."},
+    "hs_system": {
+        "en": "For façade, fence and carport. Decking is always sanded and oiled; leave “Lasur” selected there.",
+        "tr": "Cephe, çit ve araç sundurması için. Teras tahtaları her zaman zımparalanıp yağlanır; orada “Lasur” seçili kalsın.",
+        "es": "Para fachada, valla y cochera. La tarima siempre se lija y aceita; deje allí «Lasur»."},
+    "kr_ganze_flaeche": {
+        "en": "0 means: only the spot is painted.",
+        "tr": "0: yalnızca hasarlı yer boyanır.",
+        "es": "0 significa: solo se pinta la zona."},
+    "kf_flaeche": {
+        "en": "Doors, drawers and panels together. A kitchen usually has 6 to 8 m².",
+        "tr": "Kapak, çekmece ve panellerin toplamı. Bir mutfakta genelde 6-8 m² olur.",
+        "es": "Puertas, cajones y paneles juntos. Una cocina suele tener de 6 a 8 m²."},
+    "kf_griffe": {
+        "en": "Fitting only. The customer supplies the handles.",
+        "tr": "Yalnızca montaj. Kulpları müşteri sağlar.",
+        "es": "Solo el montaje. Los tiradores los aporta el cliente."},
+    "hd_flaeche": {
+        "en": "Length × width. Sloping ceilings and wall panelling count too.",
+        "tr": "Boy × en. Eğimli tavan ve duvar lambrisi de dahildir.",
+        "es": "Largo × ancho. Cuentan también techos inclinados y paneles de pared."},
+    "sl_laenge": {
+        "en": "Room perimeter: 2 × (length + width).",
+        "tr": "Oda çevresi: 2 × (boy + en).",
+        "es": "Perímetro de la habitación: 2 × (largo + ancho)."},
+    "fd_anzahl": {
+        "en": "Count each leaf: a window usually has two.",
+        "tr": "Her kanadı ayrı sayın: bir pencerede genelde iki kanat olur.",
+        "es": "Cuente cada hoja: una ventana suele tener dos."},
+})
+
+# Help lines of the Elektrik audit, by question key.
+# Garten audit.
+FIELD_HELP_I18N.update({
+    "buehne_tage": {
+        "en": "Only for tall trees: one day is enough for about two trees.",
+        "tr": "Yalnızca büyük ağaçlar için: bir gün yaklaşık iki ağaca yeter.",
+        "es": "Solo para árboles altos: un día basta para unos dos árboles."},
+    "wd_einsaetze": {
+        "en": "Expected number with daily clearing. The season price counts every visit with travel and area.",
+        "tr": "Her gün temizlikte beklenen sayı. Sezon fiyatı her ziyareti yol ve alanla hesaplar.",
+        "es": "Número previsto con limpieza diaria. El precio de temporada cuenta cada visita con desplazamiento y superficie."},
+    "dr_schaechte": {
+        "en": "One at every change of direction; two are usual for 20 m.",
+        "tr": "Her yön değişiminde bir tane; 20 m için iki adet olağandır.",
+        "es": "Una en cada cambio de dirección; para 20 m son habituales dos."},
+})
+FIELD_HELP_I18N.update({
+    "sd_laenge": {
+        "en": "From the nearest junction box or the distribution board to the new socket.",
+        "tr": "En yakın buattan veya panodan yeni prize kadar.",
+        "es": "Desde la caja de derivación más cercana o el cuadro hasta el nuevo enchufe."},
+    "dd_schlitz": {
+        "en": "Only for cables in the wall. The rest of the cable runs in pipes, shafts or cavities.",
+        "tr": "Yalnızca sıva altı için. Hattın kalanı boru, baca veya boşluklardan geçer.",
+        "es": "Solo si va empotrado. El resto del cable va por tubos, conductos o huecos."},
+    "gs_laenge": {
+        "en": "Only if the old cable cannot be used: from the outdoor station to all indoor stations together.",
+        "tr": "Yalnızca eski hat kullanılamıyorsa: dış üniteden tüm iç ünitelere kadar toplam.",
+        "es": "Solo si el cable viejo no sirve: de la placa exterior a todos los interfonos en total."},
+    "er_erder": {
+        "en": "Two 1.5 m rods per earth electrode. The measurement shows how many are needed.",
+        "tr": "Her topraklayıcı için iki adet 1,5 m çubuk. Kaç tane gerektiğini ölçüm gösterir.",
+        "es": "Dos varillas de 1,5 m por pica. La medición muestra cuántas hacen falta."},
+    "er_anschluesse": {
+        "en": "Water, heating, gas, antenna and other conductive parts.",
+        "tr": "Su, ısıtma, gaz, anten ve diğer iletken parçalar.",
+        "es": "Agua, calefacción, gas, antena y otras piezas conductoras."},
+    "no_kreise": {
+        "en": "For example fridge, heating, lights, router.",
+        "tr": "Örneğin buzdolabı, ısıtma, ışık, yönlendirici.",
+        "es": "Por ejemplo nevera, calefacción, luz, router."},
+    "nl_akkus": {
+        "en": "Labour only. Batteries are charged in addition, by use.",
+        "tr": "Yalnızca işçilik. Aküler kullanıma göre eklenir.",
+        "es": "Solo mano de obra. Las baterías se suman según consumo."},
+    "ap_laenge": {
+        "en": "In pipes, shafts or cavities. Chases are not priced here.",
+        "tr": "Boru, baca veya boşluklarda. Duvar kanalı burada hesaplanmaz.",
+        "es": "Por tubos, conductos o huecos. Aquí no se calculan rozas."},
+    "rn_laenge": {
+        "en": "All new cables of one room together.",
+        "tr": "Bir odanın tüm yeni hatları toplam.",
+        "es": "Todos los cables nuevos de una habitación juntos."},
+    "rn_flaeche": {
+        "en": "Only for removing the old cables.",
+        "tr": "Yalnızca eski hatların sökümü için.",
+        "es": "Solo para retirar los cables viejos."},
+    "vu_laenge": {
+        "en": "PoE network cable from the recorder or switch.",
+        "tr": "Kayıt cihazından veya switch'ten PoE ağ kablosu.",
+        "es": "Cable de red PoE desde el grabador o switch."},
+    "al_melder": {
+        "en": "Motion detectors plus door and window contacts.",
+        "tr": "Hareket dedektörleri ile kapı ve pencere kontakları.",
+        "es": "Detectores de movimiento y contactos de puertas y ventanas."},
+    "bk_entfernung": {
+        "en": "From the distribution board or the nearest junction box.",
+        "tr": "Panodan veya en yakın buattan.",
+        "es": "Desde el cuadro o la caja de derivación más cercana."},
+    "bk_module": {
+        "en": "0 if you mount the modules yourself.",
+        "tr": "Modülleri kendiniz takıyorsanız 0.",
+        "es": "0 si monta usted los módulos."},
+})
+# Heizung audit.
+FIELD_HELP_I18N.update({
+    "wp_abgabe": {
+        "en": "Radiators need hotter water and usually a larger unit.",
+        "tr": "Radyatörler daha sıcak su ve genellikle daha büyük cihaz ister.",
+        "es": "Los radiadores necesitan agua más caliente y casi siempre un equipo mayor."},
+    "wp_leistung": {
+        "en": "Guide value until the heat load is calculated.",
+        "tr": "Isı yükü hesaplanana kadar yaklaşık değer.",
+        "es": "Valor orientativo hasta calcular la carga térmica."},
+    "wp_quelle": {
+        "en": "Boreholes and wells usually need a permit.",
+        "tr": "Sondaj ve kuyu için genellikle resmî izin gerekir.",
+        "es": "Las perforaciones y los pozos suelen necesitar un permiso."},
+    "wp_bohrtiefe": {
+        "en": "Guide value 15 m per kW of heat output, more or less depending on the ground.",
+        "tr": "Isı gücü kW başına yaklaşık 15 m, zemine göre daha az veya çok.",
+        "es": "Valor orientativo: 15 m por kW de potencia, más o menos según el suelo."},
+    "er_kreise": {
+        "en": "Count them at the manifold. Usually one circuit per 12 to 15 m².",
+        "tr": "Dağıtıcıda sayın. Genellikle 12–15 m² başına bir devre.",
+        "es": "Cuéntelos en el colector. Normalmente un circuito por cada 12 a 15 m²."},
+    "pe_leistung": {
+        "en": "Guide value until the heat load is calculated.",
+        "tr": "Isı yükü hesaplanana kadar yaklaşık değer.",
+        "es": "Valor orientativo hasta calcular la carga térmica."},
+    "st_m2": {
+        "en": "Guide value per person: 1.5 m² of flat collector or 1 m² of vacuum tubes.",
+        "tr": "Kişi başına yaklaşık 1,5 m² düz kolektör veya 1 m² vakum tüp.",
+        "es": "Valor por persona: 1,5 m² de colector plano o 1 m² de tubos de vacío."},
+})
+
 
 # What `affects` means, in words. The estimator already classifies every
 # answer this way; the screen has never said so, which is why a form with two
@@ -1476,8 +2435,201 @@ QTY_HELP: dict[str, dict[str, str]] = {
 }
 
 
+FIELD_HELP_I18N.update({  # Dach audit
+    "dz_deckung": {
+        "en": "Plain tiles and slate are small: more pieces per m² and dearer material.",
+        "tr": "Kuyruklu kiremit ve arduvaz küçüktür: m² başına daha çok parça ve daha pahalı malzeme.",
+        "es": "La teja plana y la pizarra son pequeñas: más piezas por m² y material más caro."},
+    "dz_dachform": {
+        "en": "Every hip and every valley is fitted by hand.",
+        "tr": "Her sırt ve her dere elle uydurulur.",
+        "es": "Cada limatesa y cada limahoya se ajusta a mano."},
+    "dz_unterdach": {
+        "en": "Boarding and a watertight secondary roof then go under the covering.",
+        "tr": "O zaman örtünün altına tahta kaplama ve su geçirmez bir alt çatı gelir.",
+        "es": "Entonces se colocan un entablado y un bajo cubierta estanco debajo."},
+    "dz_schneefang_lfm": {
+        "en": "Running metres of snow guard fitted at the same time.",
+        "tr": "Birlikte takılacak kar tutucunun metre uzunluğu.",
+        "es": "Metros lineales de paranieves que se montan a la vez."},
+    "ri_fallrohr_lfm": {
+        "en": "One downpipe on a two-storey house is about 5 to 7 metres.",
+        "tr": "İki katlı bir evde bir iniş borusu yaklaşık 5 ile 7 metredir.",
+        "es": "Una bajante en una casa de dos plantas mide unos 5 a 7 metros."},
+    "fd_umfang": {
+        "en": "On top of the existing roof means: the old build-up is dry and sound.",
+        "tr": "Mevcut çatının üzerine demek: eski katmanlar kuru ve sağlam.",
+        "es": "Sobre lo existente significa: las capas viejas están secas y firmes."},
+    "sr_stuetzen": {
+        "en": "0 if the props are already in place or done by others.",
+        "tr": "Destekler başkaları tarafından yapılıyorsa 0.",
+        "es": "0 si el apuntalamiento lo hacen otros."},
+    "tu_fundamente": {
+        "en": "Number of posts that get a cast foundation.",
+        "tr": "Temel dökülecek direk sayısı.",
+        "es": "Número de postes que llevan cimiento."},
+    "cp_streifen": {
+        "en": "Single carport about 16 m, double carport about 22 m.",
+        "tr": "Tekli carport yaklaşık 16 m, ikili yaklaşık 22 m.",
+        "es": "Carport simple unos 16 m, doble unos 22 m."},
+    "cp_platte": {
+        "en": "Single carport about 15 m², double carport about 30 m².",
+        "tr": "Tekli carport yaklaşık 15 m², ikili yaklaşık 30 m².",
+        "es": "Carport simple unos 15 m², doble unos 30 m²."},
+})
+
+
 # ── Axis help ───────────────────────────────────────────────────────────
 #
+FIELD_HELP_I18N.update({  # Bau audit
+    "ag_flaeche": {
+        "en": "Length times width, measured outside. A single garage is about 18 m².",
+        "tr": "Uzunluk çarpı genişlik, dıştan ölçülür. Tek garaj yaklaşık 18 m²'dir.",
+        "es": "Largo por ancho, medido por fuera. Un garaje individual tiene unos 18 m²."},
+    "ag_asbest": {
+        "en": "Corrugated fibre cement sheets laid up to the end of October 1993 can contain asbestos.",
+        "tr": "Ekim 1993 sonuna kadar döşenen fibercement oluklu levhalar asbest içerebilir.",
+        "es": "Las placas onduladas de fibrocemento colocadas hasta finales de octubre de 1993 pueden contener amianto."},
+    "ab_kleber": {
+        "en": "Bituminous adhesive is milled off in addition.",
+        "tr": "Bitümlü yapıştırıcı ayrıca frezelenir.",
+        "es": "Los adhesivos bituminosos se fresan aparte."},
+})
+
+FIELD_HELP_I18N.update({  # Holz audit
+    "kn_laenge": {
+        "en": "Measured along the wall, all sides together.",
+        "tr": "Duvar boyunca, tüm kenarlar toplam.",
+        "es": "Medida en la pared, todos los lados juntos."},
+    "vh_stoff": {
+        "en": "For nice folds about twice the window width, plus hem and pattern allowance.",
+        "tr": "Güzel kıvrımlar için pencere genişliğinin yaklaşık iki katı, artı etek ve desen payı.",
+        "es": "Para unos buenos pliegues, unas dos veces el ancho de la ventana, más dobladillo y dibujo."},
+})
+
+# Montage audit. Keyed by the German line: one question key has different help
+# lines in different trades (`wand`), and three keys share the distance line.
+FIELD_HELP_I18N.update({  # Cleaning, car, bicycle and surveyor audit
+    "Länge mal Breite; mehrere Teppiche zusammenzählen.": {
+        "en": "Length times width; add several rugs together.",
+        "tr": "Boy çarpı en; birden fazla halıyı toplayın.",
+        "es": "Largo por ancho; sume varias alfombras."},
+    "Wohnungen und Gewerbeeinheiten im Haus.": {
+        "en": "Flats and commercial units in the building.",
+        "tr": "Binadaki daireler ve ticari birimler.",
+        "es": "Viviendas y locales del edificio."},
+    "Glasfläche in m², zusätzlich zu den Fensterflügeln.": {
+        "en": "Glass area in m², in addition to the window sashes.",
+        "tr": "m² olarak cam alanı, pencere kanatlarına ek.",
+        "es": "Superficie de vidrio en m², además de las hojas de ventana."},
+    "Vor Ort fehlen Hebebühne und Werkzeugwand, und die Fahrt kommt dazu.": {
+        "en": "On site there is no lift or tool wall, and the travel is added.",
+        "tr": "Yerinde lift ve takım duvarı yoktur, yol da eklenir.",
+        "es": "En el lugar no hay elevador ni panel de herramientas, y se suma el desplazamiento."},
+    "Steht auf dem Aufkleber im Motorraum.": {
+        "en": "It is on the label in the engine bay.",
+        "tr": "Motor bölmesindeki etikette yazar.",
+        "es": "Está en la etiqueta del compartimento del motor."},
+    "Nur wenn das Auslesen allein nicht reicht, zum Beispiel 1 Stunde.": {
+        "en": "Only if reading the fault memory is not enough, for example 1 hour.",
+        "tr": "Yalnız hata kodlarını okumak yetmezse, örneğin 1 saat.",
+        "es": "Solo si no basta con leer la memoria de fallos, por ejemplo 1 hora."},
+    "Ist die Garage voll belegt, wird in Etappen gereinigt. Das braucht weitere Anfahrten.": {
+        "en": "If the garage is full, it is cleaned in stages. That needs further trips.",
+        "tr": "Garaj doluysa etap etap temizlenir. Bu, ek gidişler gerektirir.",
+        "es": "Si el garaje está lleno, se limpia por etapas. Eso exige más viajes."},
+})
+FIELD_HELP_I18N.update({  # Catalogue audit: help texts of older jobs
+    "Dunkel auf hell braucht einen dritten Anstrich": {
+        "en": "Going from dark to light needs a third coat",
+        "tr": "Koyudan açığa geçiş üçüncü bir kat gerektirir",
+        "es": "De oscuro a claro hace falta una tercera mano"},
+    "Kräftige Farbtöne decken schlechter und brauchen oft einen Zwischenanstrich.": {
+        "en": "Strong colours cover less well and often need an intermediate coat.",
+        "tr": "Canlı renkler daha az örter ve çoğu zaman bir ara kat gerektirir.",
+        "es": "Los colores intensos cubren peor y suelen necesitar una mano intermedia."},
+    "Nur bei einzelnen Putzabplatzungen: die Fläche, die neu verputzt werden muss.": {
+        "en": "Only for single patches of loose render: the area that has to be rendered again.",
+        "tr": "Yalnızca tekil sıva dökülmelerinde: yeniden sıvanacak alan.",
+        "es": "Solo con desprendimientos puntuales del revoco: la superficie que hay que revocar de nuevo."},
+    "Unterputz heißt Wand öffnen — das ist eine andere Arbeit als ein Wechsel am Waschtisch.": {
+        "en": "Concealed means opening the wall: a different job from changing a tap at the basin.",
+        "tr": "Ankastre, duvarın açılması demektir: lavabodaki batarya değişiminden farklı bir iştir.",
+        "es": "Empotrado significa abrir la pared: no es lo mismo que cambiar el grifo del lavabo."},
+    "Abwaschbarer Sockel entlang der Stufen, Fläche in m².": {
+        "en": "Washable dado along the stairs, area in m².",
+        "tr": "Basamaklar boyunca silinebilir süpürgelik bandı, alan m² olarak.",
+        "es": "Zócalo lavable a lo largo de los escalones, superficie en m²."},
+    "Nur wenn ein Gerüst benötigt wird: Länge × Höhe der eingerüsteten Fassade.": {
+        "en": "Only if scaffolding is needed: length × height of the scaffolded façade.",
+        "tr": "Yalnızca iskele gerekiyorsa: iskele kurulan cephenin uzunluğu × yüksekliği.",
+        "es": "Solo si hace falta andamio: longitud × altura de la fachada con andamio."},
+    "Welches Verfahren passt, entscheidet der Fachbetrieb vor Ort.": {
+        "en": "The specialist decides on site which method fits.",
+        "tr": "Hangi yöntemin uygun olduğuna uzman firma yerinde karar verir.",
+        "es": "El especialista decide en el lugar qué método conviene."},
+})
+FIELD_HELP_I18N.update({  # Fliesen/Boden audit
+    "An einer Fliesenkante ablesbar: dünner Kleber oder mehrere Zentimeter Mörtel.": {
+        "en": "You can see it at a tile edge: thin adhesive or several centimetres of mortar.",
+        "tr": "Karo kenarından anlaşılır: ince yapıştırıcı veya birkaç santimetre harç.",
+        "es": "Se ve en el canto de una baldosa: adhesivo fino o varios centímetros de mortero."},
+})
+FIELD_HELP_I18N.update({
+    "Die ersten 30 km sind im Preis. Bei 100 km zwischen den Wohnungen bitte 70 eintragen.": {
+        "en": "The first 30 km are in the price. For 100 km between the homes, enter 70.",
+        "tr": "İlk 30 km fiyata dahildir. Evler arası 100 km ise 70 yazın.",
+        "es": "Los primeros 30 km están en el precio. Si hay 100 km entre las viviendas, ponga 70."},
+    "Entscheidet über Dübel und Bohrzeit. Hohlwand und Altbauputz brauchen besondere Dübel.": {
+        "en": "Decides the plugs and the drilling time. Hollow walls and old plaster need special plugs.",
+        "tr": "Dübeli ve delme süresini belirler. Boşluklu duvar ve eski sıva özel dübel ister.",
+        "es": "Decide los tacos y el tiempo de taladro. Las paredes huecas y el revoque viejo piden tacos especiales."},
+    "Ein zugeputzter Kasten wird geöffnet und wieder geschlossen; das dauert oft länger als die Reparatur.": {
+        "en": "A plastered-over box is opened and closed again; that often takes longer than the repair.",
+        "tr": "Sıvanmış kutu açılıp yeniden kapatılır; bu çoğu zaman onarımdan uzun sürer.",
+        "es": "Un cajón revocado se abre y se vuelve a cerrar; suele llevar más que la reparación."},
+    "Faustregel: rund 0,4 m³ je m² Wohnfläche, eine 60-m²-Wohnung hat etwa 24 m³.": {
+        "en": "Rule of thumb: about 0.4 m³ per m² of floor area; a 60 m² flat has about 24 m³.",
+        "tr": "Genel kural: m² başına yaklaşık 0,4 m³; 60 m²'lik daire yaklaşık 24 m³ eder.",
+        "es": "Regla general: unos 0,4 m³ por m²; un piso de 60 m² tiene unos 24 m³."},
+    "Einpacken durch die Firma kostet Arbeitszeit und Kartons zusätzlich.": {
+        "en": "Packing by the firm costs extra working time and boxes.",
+        "tr": "Firmanın paketlemesi ek iş süresi ve koli demektir.",
+        "es": "Si embala la empresa, se suman horas de trabajo y cajas."},
+    "Damit der Lkw direkt vor dem Haus parken darf.": {
+        "en": "So that the truck may park right in front of the house.",
+        "tr": "Kamyonun evin hemen önüne park edebilmesi için.",
+        "es": "Para que el camión pueda aparcar justo ante la casa."},
+    "Schränke, Betten und Regale, die die Firma zerlegt und wieder aufbaut.": {
+        "en": "Wardrobes, beds and shelves that the firm takes apart and rebuilds.",
+        "tr": "Firmanın söküp yeniden kurduğu dolap, yatak ve raflar.",
+        "es": "Armarios, camas y estanterías que la empresa desmonta y vuelve a montar."},
+    "Für wertvolle Möbel, Antiquitäten oder empfindliche Elektronik.": {
+        "en": "For valuable furniture, antiques or delicate electronics.",
+        "tr": "Değerli mobilya, antika veya hassas elektronik için.",
+        "es": "Para muebles valiosos, antigüedades o electrónica delicada."},
+    "Ohne Angabe in m³ wird die Menge aus Wohnfläche und Füllgrad geschätzt.": {
+        "en": "Without a figure in m³, the volume is estimated from floor area and fill level.",
+        "tr": "m³ verilmezse miktar, alan ve doluluktan tahmin edilir.",
+        "es": "Sin dato en m³, la cantidad se estima por superficie y grado de ocupación."},
+    "Ohne Angabe der Lagerfläche wird sie mit 20 % der Wohnfläche geschätzt.": {
+        "en": "Without a storage area, it is estimated at 20 % of the floor area.",
+        "tr": "Depo alanı verilmezse konut alanının %20'si alınır.",
+        "es": "Sin superficie de almacén, se estima en un 20 % de la vivienda."},
+    "Helfer mal Stunden: zwei Helfer für fünf Stunden sind zehn Helferstunden.": {
+        "en": "Helpers times hours: two helpers for five hours are ten helper hours.",
+        "tr": "Yardımcı çarpı saat: beş saat iki yardımcı on yardımcı saati eder.",
+        "es": "Ayudantes por horas: dos ayudantes durante cinco horas son diez horas."},
+    "Zugefallen ist eine Minutensache. Abgesperrt ist eine andere Arbeit.": {
+        "en": "A door that fell shut takes minutes. A locked one is a different job.",
+        "tr": "Çekilip kapanan kapı dakikalar sürer. Kilitli kapı başka bir iştir.",
+        "es": "Una puerta cerrada de golpe es cosa de minutos. Cerrada con llave es otro trabajo."},
+    "Darf der Zylinder aufgebohrt werden, kommt ein neuer Zylinder dazu.": {
+        "en": "If the cylinder may be drilled out, a new cylinder is added.",
+        "tr": "Silindir delinebilirse yeni silindir eklenir.",
+        "es": "Si se puede taladrar el bombín, se añade uno nuevo."},
+})
+
 # `condition` and `access` no longer have one help line between them. They are
 # asked in whichever vocabulary the job's trade uses — see
 # `tools/catalogue/axes.py` — and the sentence under the field has to describe
@@ -1488,6 +2640,14 @@ QTY_HELP: dict[str, dict[str, str]] = {
 # the two cannot drift apart. Only the translations are here.
 
 AXIS_HELP_I18N: dict[str, dict[str, str]] = {
+    "access.flachdach": {
+        "en": "How people and material get onto the roof. Crane and scaffolding are quoted "
+              "separately.",
+        "tr": "İnsanların ve malzemenin çatıya nasıl çıktığı. Vinç ve iskele ayrıca teklif "
+              "edilir.",
+        "es": "Cómo suben las personas y el material a la cubierta. La grúa y el andamio se "
+              "ofertan aparte.",
+    },
     "condition.bewuchs": {
         "en": "The longer it has been left, the more cuttings there are and the "
               "slower the machine goes.",
@@ -1601,7 +2761,8 @@ def decorate_question(q: dict, lang: str = "de") -> dict:
         if not out.get("help_de"):
             out["help_de"] = FIELD_HELP.get(key, "")
         if lang != "de":
-            table = AXIS_HELP_I18N.get(key) or FIELD_HELP_I18N.get(key) or {}
+            table = (AXIS_HELP_I18N.get(key) or FIELD_HELP_I18N.get(key)
+                     or FIELD_HELP_I18N.get(out["help_de"]) or {})
             out["help"] = table.get(lang) or out.get("help_de") or ""
         else:
             out["help"] = out.get("help_de") or ""

@@ -9,10 +9,10 @@ given. The range is computed for the *expected application date*, because
 the KfW rates step down every half-year and the rate today is not the rate
 on the day the customer applies.
 
-Germany and Austria apply in opposite orders, and the flow says so
-(`apply_before_start`): KfW 458 must be applied for before the contract
-takes effect, the Austrian Kesseltausch is registered first and applied for
-after the work is finished and invoiced.
+Both countries apply before the work starts (`apply_before_start`): KfW 458
+before the contract takes effect, the Austrian Kesseltausch, from 4 January
+2027, before deliveries and services (until 2026 it was registered first and
+applied for afterwards).
 
 Sources, all opened 24.12.2026:
 
@@ -53,7 +53,14 @@ Sources, all opened 24.12.2026:
       (30,000) for units 2-6, 8,000 (15,000) from unit 7.
     · Mindestinvestition 300 EUR brutto; Energieeffizienz-Experte required.
 
-  § 35c EStG, https://www.gesetze-im-internet.de/estg/__35c.html: 7 % in the
+  § 35c EStG in the version from 1.1.2027 (JStG 2026, BGBl. 2026 I Nr. 408,
+  read on https://www.buzer.de/35c_EStG.htm on 1.1.2027): 5 % in the year of
+  completion and in each of the next two, at most 10,000 EUR a year, so at
+  most 30,000 for one measure; sentence 5 still caps several measures on one
+  object at 40,000. No transitional rule was found for work finished in 2026;
+  finished means finished and fully paid (BFH 13.8.2024, IX R 31/23).
+
+  § 35c EStG until the end of 2026 (gesetze-im-internet.de, 24.12.2026): 7 % in the
   year of completion and the next (at most 14,000 EUR each), 6 % in the
   third (at most 12,000), at most 40,000 EUR per object; building older than
   ten years, used only for own housing, Fachunternehmen certificate; not
@@ -83,6 +90,17 @@ Sources, all opened 24.12.2026:
   ("Kesseltausch Ein-Zweifamilienhaus und Reihenhaus 2026") now says "Die zur
   Verfügung stehenden Förderungsmittel wurden ausgeschöpft" and still gives
   no amount, so the AT entry stays flow-only.
+
+  Heizung audit, 1.1.2027: WKO "Sanierungsoffensive" (28.10.2026,
+  https://www.wko.at/wirinstallateure/sanierungsoffensive) and BMLUK
+  "Sanierung und Kesselaustausch 2027" both give the 2027 round: applications
+  from 4 January 2027, in two steps (application and approval, then the final
+  account), before the start, with the energy-advice protocol; nine months
+  from approval; at most 6,000 EUR for pellets, wood chips or logs, 5,000 for
+  a heat pump, 4,000 for district heating, plus 2,500 for a solar thermal
+  system of at least 6 m² built at the same time and 5,000 for a new borehole
+  or well; district heating first where it can be had. The amounts are in
+  `amount_note_de`, still no range is calculated.
 """
 
 SRC_KFW_458 = {
@@ -95,20 +113,38 @@ SRC_BAFA_HUELLE = {
     "figure": "15 %, iSFP +5 % über 30.000 €, max. 30.000 € (60.000 € mit iSFP) erste WE, min. 300 € brutto",
     "unit": "% der förderfähigen Ausgaben", "as_of": "2026-10", "vat": "gross", "country": "DE"}
 SRC_35C = {
-    "url": "https://www.gesetze-im-internet.de/estg/__35c.html",
-    "figure": "7 % + 7 % + 6 % der Aufwendungen, max. 40.000 € je Objekt",
-    "unit": "% der Aufwendungen", "as_of": "2026-12-24", "vat": "gross", "country": "DE"}
+    "url": "https://www.buzer.de/35c_EStG.htm",
+    "figure": "ab 2027: dreimal 5 % der Aufwendungen, je Jahr höchstens 10.000 €; "
+              "bis 2026: 7 % + 7 % + 6 %; max. 40.000 € je Objekt",
+    "unit": "% der Aufwendungen", "as_of": "2027-01-01", "vat": "gross", "country": "DE"}
 SRC_KESSELTAUSCH = {
-    "url": "https://www.bmluk.gv.at/service/presse/klima-umwelt/2026/kesseltausch-startet-neu-foerderung.html",
-    "figure": "Registrierung vor Umsetzung, Antrag nach Abschluss und Abrechnung, max. 9 Monate; "
-              "2027 ab 04.01.2027 (Beträge auf umweltfoerderung.at nicht bestätigt)",
-    "unit": "Ablauf", "as_of": "2026-10-29", "vat": "unknown", "country": "AT"}
+    "url": "https://www.wko.at/wirinstallateure/sanierungsoffensive",
+    "figure": "Antrag ab 04.01.2027 vor Projektbeginn, 9 Monate ab Genehmigung; max. 6.000 € "
+              "Pellets/Holz, 5.000 € Wärmepumpe, 4.000 € Fernwärme; +2.500 € Solar, +5.000 € Bohrung",
+    "unit": "Ablauf", "as_of": "2026-10-28", "vat": "unknown", "country": "AT"}
+
+# A new roof is funded for its insulation: new tiles alone are not.
+ROOF_ONLY_INSULATED = {
+    "dach.ziegel_umdecken": {"dz_daemmung": ["zwischensparren", "aufsparren"]},
+    "dach.flachdach": {"fd_umfang": ["komplett", "auf_bestand"]},
+    # Bau audit: lining a slope that is already insulated is not insulation.
+    "daemmung.zwischensparren": {"zs_verfahren": ["matten", "einblasen"]}}
+
+# Bau audit. ESanMV (gesetze-im-internet.de/esanmv/anlage_3.html, opened
+# 1.1.2027) names "Oberste Geschossdecken" (0,14) and "Kellerdecken" (0,25
+# W/(m²K)) among the Geschossdecken of § 35c; the core of a cavity wall is a
+# wall (Anlage 1). BEG EM pays for the insulation of the building envelope.
+DAEMMUNG = ("daemmung.zwischensparren", "daemmung.oberste_geschossdecke",
+            "daemmung.kellerdecke", "daemmung.kerndaemmung")
 
 SUBSIDIES = {
     "kfw_458": {
         "country": "DE", "kind": "grant", "model": "kfw_458",
         "label_de": "KfW-Heizungsförderung (Zuschuss 458)",
-        "jobs": ["heizung.waermepumpe"],
+        # Heizung audit: the KfW page (opened 1.1.2027) names the connection to a
+        # heat network and, in its examples, biomass and solar thermal systems.
+        "jobs": ["heizung.waermepumpe", "heizung.pelletheizung", "heizung.solarthermie",
+                 "heizung.fernwaerme"],
         "base_pct": 30,
         "kgb": {"pct": 16, "step_pct": 4, "first_step": "2027-02-01",
                 "none_from": "2028-08-01"},
@@ -128,7 +164,13 @@ SUBSIDIES = {
     "beg_em_huelle": {
         "country": "DE", "kind": "grant", "model": "beg_em_huelle",
         "label_de": "BAFA-Förderung Gebäudehülle (BEG EM)",
-        "jobs": ["fenster.tausch", "haustuer.tausch", "dachfenster.einbau", "maler.wdvs"],
+        "jobs": ["fenster.tausch", "fenster.hebeschiebetuer", "fenster.balkontuer_tauschen",
+                 # Holz audit: BAFA "Sommerlicher Wärmeschutz ... außenliegende
+                 # Sonnenschutzeinrichtungen mit optimierter Tageslichtversorgung":
+                 # a Raffstore can, a Rollladen cannot.
+                 "fenster.raffstore", "haustuer.tausch", "dachfenster.einbau", "maler.wdvs",
+                 "dach.ziegel_umdecken", "dach.flachdach", *DAEMMUNG],
+        "only_if": ROOF_ONLY_INSULATED,
         "base_pct": 15, "isfp_pct": 5,
         "caps": [30000, 15000, 8000], "caps_isfp": [60000, 30000, 15000],
         "min_gross": 300,
@@ -141,30 +183,40 @@ SUBSIDIES = {
     "estg_35c": {
         "country": "DE", "kind": "tax", "model": "estg_35c",
         "label_de": "Steuerermäßigung für energetische Sanierung (§ 35c EStG)",
-        "jobs": ["fenster.tausch", "haustuer.tausch", "dachfenster.einbau", "maler.wdvs",
-                 "heizung.waermepumpe", "heizung.hydraulischer_abgleich"],
-        "pct_years": [7, 7, 6], "year_caps": [14000, 14000, 12000], "cap_total": 40000,
+        "jobs": ["fenster.tausch", "fenster.hebeschiebetuer", "fenster.balkontuer_tauschen",
+                 "haustuer.tausch", "dachfenster.einbau", "maler.wdvs",
+                 "heizung.waermepumpe", "heizung.hydraulischer_abgleich",
+                 "heizung.pelletheizung", "heizung.solarthermie", "heizung.fernwaerme",
+                 "dach.ziegel_umdecken", "dach.flachdach", *DAEMMUNG],
+        "only_if": ROOF_ONLY_INSULATED,
+        "pct_years": [5, 5, 5], "year_caps": [10000, 10000, 10000], "cap_total": 40000,
+        "until": [{"before": "2027-01-01", "pct_years": [7, 7, 6],
+                   "year_caps": [14000, 14000, 12000]}],
         "apply_before_start": False,
         "flow_de": "Über die Einkommensteuererklärung, verteilt auf drei Jahre; "
                    "Bescheinigung des Fachunternehmens nach amtlichem Muster.",
         "requirements_de": "Gebäude älter als zehn Jahre und selbst bewohnt. Nicht zusammen "
                            "mit § 35a oder einem Zuschuss bzw. zinsverbilligten Kredit für "
-                           "dieselbe Maßnahme. Zeitlicher Anwendungsbereich (§ 52 EStG): bitte prüfen.",
+                           "dieselbe Maßnahme. Ab 2027 sind es 5 % in jedem der drei Jahre. Es "
+                           "zählt, wann die Arbeit fertig und ganz bezahlt ist; eine "
+                           "Übergangsregel für 2026 wurde nicht gefunden, bitte prüfen.",
         "alternative_to": ["kfw_458", "beg_em_huelle"],
         "source": SRC_35C},
     "at_kesseltausch": {
         "country": "AT", "kind": "grant", "model": "flow_only",
         "label_de": "Kesseltausch (Bundesförderung, Ein-/Zweifamilienhaus und Reihenhaus)",
-        "jobs": ["heizung.waermepumpe"],
-        "apply_before_start": False,
-        "register_first": True,
+        "jobs": ["heizung.waermepumpe", "heizung.pelletheizung", "heizung.fernwaerme"],
+        "apply_before_start": True,
+        "register_first": False,
         "next_round_from": "2027-01-04",
-        "flow_de": "Zuerst registrieren, dann den Heizungstausch umsetzen; der Antrag folgt nach "
-                   "Abschluss und Abrechnung, spätestens neun Monate nach der Registrierung. "
-                   "Anträge für 2027 ab 04.01.2027.",
-        "requirements_de": "Für Privatpersonen beim Umstieg von einer fossilen Heizung. "
-                           "Die Förderhöhe bitte auf umweltfoerderung.at prüfen.",
-        "amount_note_de": "Förderhöhe bitte auf umweltfoerderung.at prüfen.",
+        "flow_de": "Zuerst den Antrag stellen, dann bestellen und umbauen; nach der Genehmigung "
+                   "bleiben neun Monate für Umbau und Endabrechnung. Anträge ab 04.01.2027.",
+        "requirements_de": "Für Privatpersonen beim Umstieg von einer fossilen Heizung, mit "
+                           "Protokoll einer Energieberatung. Wo Fernwärme möglich ist, hat sie "
+                           "Vorrang.",
+        "amount_note_de": "Höchstens 6.000 € für Pellets oder Holz, 5.000 € für eine Wärmepumpe, "
+                          "4.000 € für Fernwärme; dazu 2.500 € für eine gleichzeitig gebaute "
+                          "Solaranlage und 5.000 € für eine neue Bohrung (Stand 10/2026, bitte prüfen).",
         "source": SRC_KESSELTAUSCH},
 }
 

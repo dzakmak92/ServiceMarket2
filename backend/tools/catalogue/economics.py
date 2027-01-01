@@ -67,6 +67,7 @@ UPLIFT_EXEMPT = {
     ("elektrik.e_befund", "protokoll"),        # Befund und Protokoll
     ("umzug.wohnung", "transport"),            # driving
     ("geruest.standard", "miete"),             # rent, four weeks
+    ("geruest.standard", "verlaengerung"),     # further weeks
 }
 
 # ── Debris type (rates-09, geb-19) ───────────────────────────────────────
@@ -109,8 +110,13 @@ PER_PIECE_DISPOSAL = {
 # tonne, not in a skip, and no source prices that.
 CONTAINER = {
     ("abriss.estrich", "abbruch"): "skip_7_10m3",
+    # Bau audit: KAEV prices the skip beside the tonne, mixed waste included.
+    ("abriss.entkernung", "rueckbau"): "skip_7_10m3",
+    ("abriss.gebaeude", "abbruch"): "skip_7_10m3",
     ("dach.ziegel_umdecken", "abdecken"): "skip_7_10m3",
     ("umzug.entruempelung", "raeumen"): "skip_7_10m3",
+    # Heizung audit: the old screed comes out as on `abriss.estrich`.
+    ("heizung.fussbodenheizung", "estrich_alt"): "skip_7_10m3",
 }
 
 # ── Small disposal folded into setup (calc-12, gar-13) ───────────────────
@@ -132,6 +138,8 @@ FOLD_DISPOSAL = (
     "boden.parkett_schleifen",
     "sanitaer.wc_tauschen", "sanitaer.waschtisch", "sanitaer.rohrbruch",
     "sanitaer.badewanne_tausch", "sanitaer.waschmaschinenanschluss",
+    # Sanitär audit: one basin, tray or sink, a tip fee of 2 to 7 EUR.
+    "sanitaer.bidet", "sanitaer.kuechenanschluss", "sanitaer.duschwanne_tausch",
     "elektrik.steckdose", "elektrik.aussensteckdose",
 )
 FOLD_LIMIT_EUR = 10.0

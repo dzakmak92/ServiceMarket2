@@ -31,7 +31,7 @@ from datetime import date
 from typing import Any, Optional
 from urllib.parse import urlsplit
 
-from services import catalogue_i18n, catalogue_ui, estimator, trades
+from services import answer_match, catalogue_i18n, catalogue_ui, estimator, trades
 
 # ── Limits ─────────────────────────────────────────────────────────────
 MAX_ORIGINS = 10
@@ -227,13 +227,8 @@ def _number(v: Any) -> Optional[float]:
     if isinstance(v, (int, float)):
         f = float(v)
     elif isinstance(v, str):
-        s = v.strip().replace(" ", "")
-        if s.count(",") == 1 and "." not in s:
-            s = s.replace(",", ".")
-        try:
-            f = float(s)
-        except ValueError:
-            return None
+        # The app's one reading of a written number: "1.250" is 1250.
+        return estimator.parse_number(v)
     else:
         return None
     return f if math.isfinite(f) else None
@@ -347,6 +342,18 @@ def gross_range(total_net, vat_rate_pct: float) -> Optional[tuple[int, int]]:
     low = int(math.floor(max(lo, 0) * f / 10.0) * 10)
     high = int(math.ceil(hi * f / 10.0) * 10)
     return low, max(high, low + 10)
+
+
+def after_visit(job: dict, answers: Optional[dict]) -> bool:
+    """Whether an answer makes this a job that is priced only after a visit
+    (`no_public_price`: a marten, heat against bed bugs, a wasp nest behind a
+    scaffold). The estimate then holds the visit alone, and as the price of
+    the job that would mislead a visitor."""
+    form = {q["key"]: q for q in job.get("guided_form") or []}
+    return any(
+        answer_match.by_answer(form[k].get("type"), {str(v): True for v in vals},
+                               (answers or {}).get(k, form[k].get("default")))
+        for k, vals in (job.get("no_public_price") or {}).items() if k in form)
 
 
 def plausible(rng: Optional[tuple[int, int]]) -> bool:

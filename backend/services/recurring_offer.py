@@ -22,6 +22,14 @@ DAYS = {"weekly": 7, "fortnightly": 14}
 MONTHS = {"monthly": 1, "quarterly": 3, "yearly": 12}
 
 
+def for_country(rec: dict, country: Optional[str]) -> dict:
+    """The recurrence as it reads in `country`: `by_country` holds the fields
+    that differ there (Austria's ESV 2012 intervals beside the German DGUV
+    ones). Without an entry the record is returned as it is."""
+    own = (rec.get("by_country") or {}).get(country or "")
+    return {**rec, **own} if own else rec
+
+
 def cadence_for(rec: dict, answers: Optional[dict]) -> Optional[str]:
     """The cadence the quoted answers imply, or None for a one-off.
 
@@ -58,12 +66,15 @@ def service_qty(installed: dict, answers: Optional[dict], service: dict) -> floa
     return estimator.app_open_qty(service)
 
 
-def service_price(service_job: str, country: str, qty: Optional[float] = None) -> Optional[float]:
+def service_price(service_job: str, country: str, qty: Optional[float] = None,
+                  answers: Optional[dict] = None) -> Optional[float]:
     """What one visit of `service_job` costs at the catalogue's rates in
-    `country`, at its default answers: the net the quote would print (the
-    Mindesteinsatz included, a visit is a call-out of its own)."""
+    `country`: the net the quote would print (the Mindesteinsatz included, a
+    visit is a call-out of its own). At its default answers, or at `answers`
+    where the installation says what is serviced (a pellet boiler)."""
     try:
-        r = estimator.estimate(service_job, {"qty": qty} if qty else {}, country=country)
+        r = estimator.estimate(service_job, {**(answers or {}), **({"qty": qty} if qty else {})},
+                               country=country)
     except LookupError:
         return None
     return round(float(r["lines_net"]), 2) or None
@@ -156,7 +167,7 @@ def suggest(quote: dict, positions: list[dict], *, today: date,
     base = base if isinstance(base, date) else today
     for p in positions:
         job = estimator.get_job(p["job_key"])
-        rec = (job or {}).get("recurrence") or {}
+        rec = for_country((job or {}).get("recurrence") or {}, country)
         if not rec:
             continue
         svc_key = rec.get("service_job")
@@ -164,13 +175,14 @@ def suggest(quote: dict, positions: list[dict], *, today: date,
         if svc_key and not svc:
             continue
         # The contract is the service job's: its cadence, discount and basis.
-        own = (svc or {}).get("recurrence") or rec
+        own = for_country((svc or {}).get("recurrence") or {}, country) or rec
         cadence, n = schedule_for(own if svc else rec, None if svc else p.get("answers"))
         if not cadence:
             continue
         price = None
         if svc:
-            price = service_price(svc_key, country, service_qty(job, p.get("answers"), svc))
+            price = service_price(svc_key, country, service_qty(job, p.get("answers"), svc),
+                                  rec.get("answers"))
         elif rec.get("price_from_quote"):
             price = float(quote.get("net_total") if single and quote.get("net_total") is not None
                           else p.get("net") or 0) or None

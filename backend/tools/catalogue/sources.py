@@ -42,27 +42,23 @@ RANK = {"low": 0, "medium": 1, "high": 2}
 PAGES = {
     # Maler (review catalogue/maler/jobs.md S1-S22)
     "daibau_maler": ("https://www.daibau.at/baukostenrechner/maler", "2026-06-08", "unknown", "AT"),
-    "profirechner_maler": ("https://profirechner.de/malerarbeiten-kosten-rechner/", "", "unknown", "DE"),
     "ah_maler": ("https://www.aroundhome.de/maler/preise-kosten/", "2026-07-30", "unknown", "DE"),
     "ah_innenanstrich": ("https://www.aroundhome.de/maler/innenanstrich/kosten/", "2026-09", "unknown", "DE"),
     "ah_tapezieren": ("https://www.aroundhome.de/maler/tapezierarbeiten/preise-kosten", "2026-11-09", "unknown", "DE"),
     "ci_hw_tabelle": ("https://www.clean-invoice.com/wissen/allgemein/handwerker-kosten-tabelle", "2026", "net", "DE"),
-    "esh_84053": ("https://www.energiesparhaus.at/forum/84053", "2025-10", "net", "AT"),
     "hj_spachteln": ("https://www.hausjournal.net/waende-spachteln-kosten", "2022", "unknown", "DE"),
     "hj_holzfenster": ("https://www.hausjournal.net/holzfenster-streichen-kosten", "2024-07-14", "unknown", "DE"),
     "ah_schimmel": ("https://www.aroundhome.de/maler/was-kostet-eine-schimmelsanierung", "2026-12-04", "unknown", "DE"),
     "rs_schimmel": ("https://www.regionalsuche.at/schimmelbeseitigung-schimmelentfernung-at", "2026", "unknown", "AT"),
     "ah_fassade": ("https://www.aroundhome.de/fassadenanstrich/preise-kosten/", "2026-08-04", "unknown", "DE"),
     "ci_haus_aussen": ("https://www.clean-invoice.com/wissen/allgemein/haus-streichen-aussen-kosten", "2026-03", "unknown", "DE"),
-    "hbm_maler": ("https://www.hausbau-magazin.at/malerkosten-oesterreich/", "", "unknown", "AT"),
+    "hbm_maler": ("https://www.hausbau-magazin.at/malerkosten-oesterreich/", "2026-03-21", "unknown", "AT"),
     "vz_wdvs": ("https://www.verbraucherzentrale.de/wissen/energie/energetische-sanierung/tipps-so-packen-sie-die-waermedaemmung-fuers-eigenheim-richtig-an-40001", "2026-09-28", "unknown", "DE"),
-    "esh_85452": ("https://www.energiesparhaus.at/forum/85452", "2026-05", "gross", "AT"),
     "ci_bodenbeschichtung": ("https://www.clean-invoice.com/bodenbeschichtung/kosten-und-kalkulation-bodenbeschichtung", "2026-02-11", "unknown", "DE"),
-    "esh_78881": ("https://www.energiesparhaus.at/forum-epoxidharz-garage-kostenschaetzung/78881", "2024", "unknown", "AT"),
     "tl_innenputz": ("https://trustlocal.de/kosten/stuckateur-kosten/innenputz-kosten", "2026-12-11", "unknown", "DE"),
     "ci_verputzen": ("https://www.clean-invoice.com/wissen/allgemein/wand-verputzen-kosten", "2026-03", "gross", "DE"),
     # Fliesen (review catalogue/fliesen/jobs.md S1-S14)
-    "fixbuddy_fl": ("https://www.fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen", "2026-06", "unknown", "AT"),
+    "fixbuddy_fl": ("https://www.fixbuddy.at/ratgeber/was-kostet-fliesen-verlegen", "2026-12", "unknown", "AT"),
     "skyline": ("https://skylinebau.com/fliesen-verlegen-wien", "2026-10", "net", "AT"),
     "ci_fliesen": ("https://www.clean-invoice.com/wissen/allgemein/fliesen-verlegen-kosten", "2026-02", "unknown", "DE"),
     "tl_fliesen": ("https://trustlocal.de/kosten/fliesenleger-kosten/", "2026-11", "unknown", "DE"),
@@ -101,6 +97,7 @@ PAGES = {
     "ah_zaun": ("https://www.aroundhome.de/zaun/preise-kosten", "2026-01-12", "unknown", "DE"),
     "ah_galabau": ("https://www.aroundhome.de/gartenbau-landschaftsbau/kosten-preise", "2025-10-10", "unknown", "DE"),
     "bp_blockstufe": ("https://www.bauprofessor.de/blockstufe", "2026-12", "net", "DE"),
+    "mj_winterdienst": ("https://meister-job.de/was-kosten-winterdienst/", "2026-09-02", "unknown", "DE"),
     "mj_drainage": ("https://meister-job.de/was-kosten-drainage-verlegen/", "2026-09-02", "unknown", "DE"),
     "hj_winterdienst": ("https://www.hausjournal.net/winterdienst-kosten", "2023-03-16", "unknown", "DE"),
     # Sanitär (review catalogue/sanitaer/jobs.md S1-S24)
@@ -141,19 +138,36 @@ PAGES = {
     "ci_estrichleger": ("https://www.clean-invoice.com/gewerke/estrichleger", "2025", "unknown", "DE"),
     "sh_wanddurchbruch": ("https://www.schwaebisch-hall.de/ratgeber/sanieren-und-modernisieren/waende-decken-boeden/wanddurchbruch.html", "2026-02", "unknown", "DE"),
     "sanier_wanddurchbruch": ("https://www.sanier.de/ratgeber/wanddurchbruch-kosten", "2025-10-27", "net", "DE"),
-    "ci_metallbau": ("https://www.clean-invoice.com/metallbau/kosten-und-kalkulation-metallbau", "2026-02-11", "net", "DE"),
+    "ci_metallbau": ("https://www.clean-invoice.com/metallbau/kosten-und-kalkulation-metallbau", "2026-02-11", "unknown", "DE"),
+    # Bau audit, opened 1.1.2027.
+    "ab_db_maurer": ("https://www.daibau.at/baukostenrechner/maurerarbeit", "2027-01", "unknown", "AT"),
+    "ab_ci_wanddb": ("https://www.clean-invoice.com/lexikon/wanddurchbruch", "2027-01", "unknown", "DE"),
+    "ab_sanier_wd": ("https://www.sanier.de/ratgeber/wanddurchbruch-kosten", "2027-01", "net", "DE"),
+    # Holz audit
+    "ah2_ci_roll": ("https://www.clean-invoice.com/wissen/allgemein/rolllaeden-nachruesten-kosten", "2026-02", "gross", "DE"),
+    "ah2_ci_glaser": ("https://www.clean-invoice.com/glaser/kosten-und-kalkulation-glaser", "2026-02-11", "unknown", "DE"),
+    "ah2_ci_schrank": ("https://www.clean-invoice.com/lexikon/einbauschrank", "2026-02-11", "unknown", "DE"),
+    "ah2_ci_polst": ("https://www.clean-invoice.com/polsterer/kosten-und-kalkulation-polsterer", "2026-02-11", "unknown", "DE"),
+    "ab_ci_maurer": ("https://www.clean-invoice.com/maurer/kosten-und-kalkulation-maurer", "2026-12-30", "unknown", "DE"),
+    "ab_sanier_kern": ("https://www.sanier.de/ratgeber/wie-viel-kostet-eine-kernbohrung", "2027-01", "unknown", "DE"),
+    # Dach audit, opened 1.1.2027; ad_db_dach was read by the market study.
+    "ad_ci_geruest": ("https://www.clean-invoice.com/lexikon/geruestkosten", "2026-12-25", "unknown", "DE"),
+    "ad_ci_rinne": ("https://www.clean-invoice.com/klempner-spengler/kosten-und-kalkulation-klempner-spengler", "2026-02-11", "unknown", "DE"),
+    "ad_greenox": ("https://greenox-group.de/flachdach-abdichten/", "2026-12-29", "unknown", "DE"),
+    "ad_bp_schalung": ("https://www.bauprofessor.de/dachschalung/", "2027-01", "net", "DE"),
+    "ad_db_dach": ("https://www.daibau.at/baukostenrechner/dachdecker", "2026-03-12", "unknown", "AT"),
     "mj_geruest": ("https://meister-job.de/was-kosten-baugeruest-mieten/", "2026-09-02", "net", "DE"),
     "ez_geruest_at": ("https://expert-zoom.com/at/nachrichten/gerüst-mieten-kosten-sicherheit-österreich-2026", "2026", "unknown", "AT"),
     "mj_fensterbank": ("https://meister-job.de/was-kosten-fensterbank-austauschen/", "2026-09-02", "gross", "DE"),
     # Tischler, Küche, Montage (review catalogue/montage/jobs.md)
     "ci_tuer": ("https://www.clean-invoice.com/wissen/allgemein/tuer-einbauen-kosten", "2026-02", "gross", "DE"),
-    "ci_einbauschrank": ("https://www.clean-invoice.com/lexikon/einbauschrank", "2026-02", "gross", "DE"),
+    "ci_einbauschrank": ("https://www.clean-invoice.com/lexikon/einbauschrank", "2026-02-11", "unknown", "DE"),
     "ci_moebelmontage": ("https://www.clean-invoice.com/moebelmontage/kosten-und-kalkulation-moebelmontage", "2026-02-11", "net", "DE"),
     "ci_stundenlohn": ("https://www.clean-invoice.com/wissen/allgemein/handwerker-stundenlohn-kosten-2026", "2026-12-23", "gross", "DE"),
     "ci_kueche": ("https://www.clean-invoice.com/wissen/allgemein/kueche-montieren-kosten", "2026-03", "gross", "DE"),
     "ikea_at_kueche": ("https://www.ikea.com/at/de/customer-service/services/kitchen-installation/", "2026", "gross", "AT"),
     "mj_moebelmontage": ("https://meister-job.de/was-kosten-moebelmontage/", "2026-09", "gross", "DE"),
-    "esh_fliegengitter": ("https://www.energiesparhaus.at/forum-instektenschutzgitter-um-280-ok/64242", "2021-06", "unknown", "AT"),
+    "am_greenox": ("https://greenox-group.de/fliegengitter-fenster/", "2026-12-29", "unknown", "DE"),
     "hj_fliegengitter": ("https://hausjournal.net/fliegengitter-einbauen-lassen-kosten", "2022-02-16", "unknown", "DE"),
     "toom_innentuer": ("https://toom.de/service/handwerksservice/wohnraeume/innentuer-einbauen/", "2026", "gross", "DE"),
     "toom_markise": ("https://toom.de/service/handwerksservice/garten-und-aussenbereich/gelenkarm-markise-montieren/", "2026", "gross", "DE"),
@@ -164,8 +178,8 @@ PAGES = {
     # Fenster, Glas, Dach
     "daibau_fenster": ("https://www.daibau.at/baukostenrechner/fenster", "2026", "unknown", "AT"),
     "ci_fenster": ("https://www.clean-invoice.com/wissen/allgemein/fenster-austauschen-kosten", "2026-12-23", "unknown", "DE"),
-    "ah_fenster": ("https://www.aroundhome.de/fenster/austausch-einbau-kosten/", "2025-09-29", "gross", "DE"),
-    "ah_aufsatzrollladen": ("https://www.aroundhome.de/rollladen/typen-modelle/aufsatzrollladen/", "2025-05-16", "gross", "DE"),
+    "ah_fenster": ("https://www.aroundhome.de/fenster/austausch-einbau-kosten/", "2025-09-29", "unknown", "DE"),
+    "ah_aufsatzrollladen": ("https://www.aroundhome.de/rollladen/typen-modelle/aufsatzrollladen/", "2025-05-16", "unknown", "DE"),
     "tl_glaser": ("https://trustlocal.de/kosten/glaser-kosten/", "2026-09-02", "net", "DE"),
     "sh_dach": ("https://www.schwaebisch-hall.de/ratgeber/sanieren-und-modernisieren/dach/dachsanierung-kosten.html", "2026-09", "gross", "DE"),
     "infina_dach": ("https://www.infina.at/ratgeber/dachsanierung-kosten/", "2026-08-06", "unknown", "AT"),
@@ -251,92 +265,79 @@ JOB_SOURCES = {
     # Maler
     "maler.innenanstrich": [
         c("daibau_maler", "Wände weiß 2x inkl. Material 5,20-8, mit Grundierung 6-13", "m²"),
-        c("esh_84053", "Ausmalen inkl. Grundierung, 2 Anstriche, Abdecken 4,20 (Neubau)", "m²"),
+        c("hbm_maler", "Wände ausmalen 8-16", "m²"),
         c("ah_maler", "Wände 8-15 inkl. Material", "m²"),
         c("ah_innenanstrich", "Wände 2 Anstriche 10-15", "m²"),
-        c("ci_hw_tabelle", "Wände 10-18", "m²"),
-        c("profirechner_maler")],
+        c("ci_hw_tabelle", "Wände 10-18", "m²")],
     "maler.decke": [
         c("daibau_maler", "Wände und Decken inkl. Abdecken 7-14", "m²"),
-        c("ah_innenanstrich", "Decken 10-20", "m²"),
-        c("profirechner_maler")],
+        c("hbm_maler", "Decke 10-20", "m²"),
+        c("ah_innenanstrich", "Decken 10-20", "m²")],
     "maler.wohnung_komplett": [
+        # Two readings of one page: 17-25 is walls only, per m² of floor; this
+        # job paints walls and ceilings, about 3.2 m² per m² of floor, so
+        # 7-14 per painted m² is 22-45 per m² of floor.
         c("daibau_maler", "Wohnung ausmalen (Wände 2x) 17-25 je m² Wohnfläche", "m²"),
-        c("ah_innenanstrich", "Wohnung 70 m² (Wände und Decken) 1.750-2.800", "psch"),
-        c("profirechner_maler")],
+        c("daibau_maler", "Wände und Decken 7-14 je m² gestrichener Fläche", "m²"),
+        c("ah_innenanstrich", "Wohnung 70 m² (Wände und Decken) 1.750-2.800", "psch")],
     "maler.spachteln_q3": [
         c("daibau_maler", "Spachteln (Risse, Putz, 2 Gänge) 15-32", "m²"),
-        c("esh_84053", "Q3 Spachteln und Schleifen 18,70", "m²"),
+        c("hbm_maler", "Spachteln 10-20", "m²"),
         c("ah_maler", "Spachteln Q2-Q3 12-25", "m²"),
-        c("hj_spachteln", "Q3 20-35 (Arbeit)", "m²"),
-        c("profirechner_maler")],
+        c("hj_spachteln", "Q3 20-35 (Arbeit)", "m²")],
     "maler.spachteln_q4": [
-        c("hj_spachteln", "Q4 35-50 (Arbeit)", "m²"),
-        c("daibau_maler"), c("profirechner_maler")],
+        c("hj_spachteln", "Q4 35-50 (Arbeit)", "m²")],
     "maler.tapete_entfernen": [
         c("daibau_maler", "Tapete entfernen 6-12", "m²"),
-        c("ah_maler", "Tapete entfernen 5-20", "m²"),
-        c("profirechner_maler")],
+        c("ah_maler", "Tapete entfernen 5-20", "m²")],
     "maler.tapezieren": [
         c("ah_maler", "Raufaser tapezieren und streichen 15-20", "m²"),
         c("ah_tapezieren", "Raufaser 10-18 (Arbeit), mit Streichen 15-20", "m²"),
         c("ci_hw_tabelle", "Raufaser 15-25", "m²"),
-        c("daibau_maler"), c("profirechner_maler")],
+        c("hbm_maler", "Tapezieren 10-25", "m²")],
     "maler.designtapete": [
         c("ah_maler", "Vlies-/Mustertapete 22-50", "m²"),
-        c("ah_tapezieren", "Vlies-/Mustertapete 22-50", "m²"),
-        c("daibau_maler"), c("profirechner_maler")],
+        c("ah_tapezieren", "Vlies-/Mustertapete 22-50", "m²")],
     "maler.tuer_lackieren": [
         c("daibau_maler", "Holzfenster/-türen Acryl 21-35", "m²"),
         c("ah_maler", "Innentür inkl. Zarge 170-250", "Stk"),
         c("ah_innenanstrich", "Türen 100-320", "Stk"),
-        c("ci_hw_tabelle", "Türen lackieren 120-180", "Stk"),
-        c("profirechner_maler")],
+        c("ci_hw_tabelle", "Türen lackieren 120-180", "Stk")],
     "maler.heizkoerper_lackieren": [
         c("daibau_maler", "Heizkörper 54-105", "Stk"),
-        c("ah_maler", "Flachheizkörper 40-85, Guss/Rippen 70-180", "Stk"),
-        c("profirechner_maler")],
+        c("ah_maler", "Flachheizkörper 40-85, Guss/Rippen 70-180", "Stk")],
     "maler.holzfenster_streichen": [
         c("daibau_maler", "Holzfenster/-türen Acryl 21-35", "m²"),
         c("ah_maler", "Fenster innen 60-100", "Stk"),
         c("ah_innenanstrich", "Fenster 60-160", "Stk"),
-        c("hj_holzfenster", "60-150 je Fenster", "Stk"),
-        c("profirechner_maler")],
+        c("hj_holzfenster", "60-150 je Fenster", "Stk")],
     "maler.schimmelsanierung": [
         c("ah_schimmel", "Entfernung durch Fachbetrieb 120-160", "m²"),
         c("rs_schimmel", "120-160 im Schnitt", "m²")],
     "maler.schimmel_putz": [
-        c("ah_schimmel", "Putz entfernen und entsorgen 80-100, Entfernung 120-160", "m²"),
+        c("ah_schimmel", "Entfernung 120-160 (neuer Putz nicht zwingend dabei); Putz entfernen 80-100", "m²"),
         c("rs_schimmel", "120-160 im Schnitt", "m²")],
     "maler.strukturputz": [
-        c("tl_innenputz", "Reibeputz 10-25, Dekorputz 25-50", "m²"),
-        c("daibau_maler"), c("profirechner_maler")],
+        c("tl_innenputz", "Reibeputz 10-25, Dekorputz 25-50", "m²")],
     "maler.risse_sanieren": [
         c("daibau_maler", "Spachteln (Risse, Putz, 2 Gänge) 15-32", "m²"),
-        c("ci_verputzen", "Haarrisse 5-10, breite Risse 15-30", "m²"),
-        c("profirechner_maler")],
+        c("ci_verputzen", "Haarrisse 5-10, breite Risse 15-30", "m²")],
     "maler.fassade": [
         c("daibau_maler", "Fassade 2x Acryl ohne Gerüst 11,30-25 (mit Gerüst 18-44)", "m²"),
         c("ah_fassade", "Fassade inkl. Gerüst 31-72, Gerüst 8-16", "m²"),
         c("ci_haus_aussen", "Fassade 30-55 inkl. Gerüst, Gerüst 6-15", "m²"),
-        c("hbm_maler")],
+        c("hbm_maler", "Fassade 25-40", "m²")],
     "maler.fassade_reinigen": [
-        c("ah_fassade", "Reinigung als eigener Auftrag 8-25, Imprägnierung +5-20", "m²"),
-        c("hbm_maler")],
+        c("ah_fassade", "Reinigung als eigener Auftrag 8-25, Imprägnierung +5-20", "m²")],
     "maler.wdvs": [
-        c("esh_85452", "200 m² EPS 16 cm inkl. Gerüst ≈ 140 brutto", "m²"),
-        c("vz_wdvs", "WDVS 150-200 inkl. Gerüst, Putz und Arbeit", "m²"),
-        c("hbm_maler")],
+        c("vz_wdvs", "WDVS 150-200 inkl. Gerüst, Putz und Arbeit", "m²")],
     "maler.holzschutz": [
-        c("daibau_maler", "Holzfassade Lasur 15-30", "m²"),
-        c("hbm_maler")],
+        c("daibau_maler", "Holzfassade Lasur 15-30", "m²")],
     "maler.bodenbeschichtung": [
-        c("esh_78881", "Angebote Epoxid Garage 40-55", "m²"),
-        c("ci_bodenbeschichtung", "Garage Epoxid 20-35, Kugelstrahlen 8-15", "m²"),
-        c("daibau_maler"), c("profirechner_maler")],
+        c("ci_bodenbeschichtung", "Garage Epoxid 20-35, Kugelstrahlen 8-15", "m²")],
     # Fliesen
     "fliesen.entfernen_duennbett": [
-        c("fixbuddy_fl", "Fliesen entfernen inkl. Entsorgung 15-30", "m²"),
+        c("fixbuddy_fl", "Altfliesen entfernen 25-42", "m²"),
         c("skyline", "Altfliesen entfernen inkl. Entsorgung 22-48 (andere Tabelle 18-32)", "m²"),
         c("ci_fliesen", "Altfliesen inkl. Entsorgung 15-30", "m²"),
         c("tl_fliesen", "Altfliesen inkl. Entsorgung 15-30", "m²"),
@@ -344,14 +345,14 @@ JOB_SOURCES = {
     "fliesen.entfernen_dickbett": [
         c("hj_fliesen_entfernen", "15 m² Mörtelbett 64 inkl. Anfahrt und Entsorgung", "m²"),
         c("skyline", "Altfliesen entfernen inkl. Entsorgung 22-48", "m²"),
-        c("fixbuddy_fl", "Fliesen entfernen inkl. Entsorgung 15-30", "m²")],
+        c("fixbuddy_fl", "Altfliesen entfernen 25-42", "m²")],
     "fliesen.verlegen_boden": [
-        c("fixbuddy_fl", "Boden 35-60 (Ø 45)", "m²"),
+        c("fixbuddy_fl", "bis 50x50 30-55; 60x60 bis 80x80 40-70", "m²"),
         c("ci_fliesen", "30x30 inkl. Kleber, Grundierung, Fuge 35-50; 60x60 40-60", "m²"),
         c("tl_fliesen", "einfache Verlegung 50-60", "m²"),
         c("skyline", "Boden bis 60x60 65-110 (Arbeit)", "m²")],
     "fliesen.verlegen_wand": [
-        c("fixbuddy_fl", "Wand 40-65", "m²"),
+        c("fixbuddy_fl", "bis 50x50 30-55; 60x60 bis 80x80 40-70", "m²"),
         c("toom_wandfliesen", "Wandfliesen ab 63 brutto (52,94 netto), Dünnbett bis 30x30, ab 10 m²", "m²"),
         c("skyline", "Wand bis 30x60 55-95 (Arbeit)", "m²"),
         c("ci_fliesen", "30x30 inkl. Kleber, Grundierung, Fuge 35-50", "m²")],
@@ -359,9 +360,9 @@ JOB_SOURCES = {
         c("skyline", "Großformat ab 60x120 85-150", "m²"),
         c("ci_fliesen", "XXL 80x80/120x60 55-80", "m²"),
         c("tl_fliesen", "anspruchsvolle Verlegung/Großformat 70-80", "m²"),
-        c("fixbuddy_fl", "Großformat +10-20 % auf Boden 35-60", "m²")],
+        c("fixbuddy_fl", "bis 100x100 50-85; Großformat 65-120", "m²")],
     "fliesen.mosaik": [
-        c("fixbuddy_fl", "Mosaik 60-100", "m²"),
+        c("fixbuddy_fl", "Mosaik 60-120", "m²"),
         c("skyline", "Mosaik 95-180", "m²"),
         c("ci_fliesen", "Mosaik 60-100", "m²"),
         c("tl_fliesen", "Mosaik 80-120", "m²")],
@@ -370,12 +371,12 @@ JOB_SOURCES = {
         c("hj_treppe_fliesen", "gerade Treppe 15 Stufen Arbeit 550 (ca. 37 je Stufe)", "Stufe")],
     "fliesen.terrasse": [
         c("skyline", "Terrasse/Balkon auf Stelzlager 85-150", "m²"),
-        c("fixbuddy_fl")],
+        c("fixbuddy_fl", "Terrasse oder Balkon ohne Fliesen 40-130, ohne Abdichtung", "m²")],
     "fliesen.abdichtung": [
         c("skyline", "Verbundabdichtung ÖNORM B 3407 38-55 (andere Tabelle 22-38)", "m²"),
         c("tl_fliesen", "Abdichtung 20-40", "m²"),
         c("ci_fliesen", "Abdichtung DIN 18534 15-25", "m²"),
-        c("fixbuddy_fl", "Verbundabdichtung 8-15", "m²")],
+        c("fixbuddy_fl", "Abdichtung 16-38", "m²")],
     "fliesen.fugen_sanieren": [
         c("skyline", "Fugensanierung 25-55", "m²"),
         c("mj_verfugen", "Entfernen und Neuverfugen 30-116, 10 m² Bad ca. 768", "m²")],
@@ -433,11 +434,12 @@ JOB_SOURCES = {
         c("ci_garten", "großer Baum 250-800, Obstbaum 80-250", "Stk"),
         c("kalb_preise", "68/h Arbeitskraft + 36/h Nebenkosten, Hubarbeitsbühne 430/Tag", "h")],
     "garten.baumfaellung": [
-        c("daibau_hochbau", "Fällung ab 12 m 250-600 je Baum ohne Wurzel und Entsorgung; Lustenau 15 m 270-450", "Stk"),
+        c("daibau_hochbau", "Fällung ab 12 m 250-600 je Baum ohne Wurzel und Entsorgung; Abfuhr Grünschnitt 80-200; 2 Bäume 540-900, 3 Bäume mit Abfuhr 900-1.500", "Stk"),
         c("am_galabau", "Baumfällung ab 12 m 400-1.100", "Stk"),
         c("kalb_preise", "68/h Arbeitskraft + 36/h Nebenkosten, Hubarbeitsbühne 430/Tag", "h")],
     "garten.winterdienst": [
-        c("daibau_winterdienst", "Saison Wien 50 m² 225-375, Graz 500 m² 2.250-3.750", "psch"),
+        c("daibau_winterdienst", "Saison Salzburg 30 m² 445,50-742,50, Pottenstein 50 m² 1.350-2.250, Graz 500 m² 2.250-3.750, Wien 50 m² 225-375", "psch"),
+        c("mj_winterdienst", "30 m² Gehweg: 15 Einsätze 890 je Saison; Saisonpauschale 250-850", "psch"),
         c("hj_winterdienst", "je Einsatz 2-6", "m²")],
     "garten.rasen_neu": [
         c("daibau_gartnerei", "Rasen säen 4-8", "m²"),
@@ -470,14 +472,14 @@ JOB_SOURCES = {
         c("daibau_gabionen", "Wien 9 x 1,3 m 3.600-6.000 (≈308-513/m²); 6,5 x 1,8 m inkl. Montage 2.340-3.900", "psch"),
         c("ah_zaun", "Gabionenzaun 120-340", "lfm")],
     "garten.drainage": [
-        c("mj_drainage", "Drainage Fachbetrieb 50-150", "lfm")],
+        c("mj_drainage", "Drainage Fachbetrieb 50-150; Schacht 110 je Stück", "lfm")],
     "garten.treppe_aussen": [
         c("daibau_landschaftsbau", "Gartenstiege 5-6 Stufen Hörgas 1.350-2.250", "psch"),
         c("bp_blockstufe", "8 Beton-Blockstufen 80 cm inkl. Fundament 1.495,58-1.648,86, 13,02 h", "psch")],
     "garten.pool": [
         c("daibau_pool", "GFK inkl. Technik, Aushub, Einbau 300-600 je m² Wasserfläche; 3x6 Graz 8.100-13.500", "m²"),
         c("am_galabau", "Pool 300-500 je m²", "m²"),
-        c("ah_pool", "GFK inkl. Einbau 6x3 15.000-35.000, 8x4 20.000-50.000", "Stk")],
+        c("ah_pool", "GFK inkl. Einbau 6x3 15.000-35.000, 8x4 20.000-50.000; Betonplatte 2.400, Hinterfüllung 1.500, Kran 800", "Stk")],
     # Sanitär
     "sanitaer.notdienst_anfahrt": [
         c("werkflow_inst", "Notdienst-Einsatz (Anfahrt + 1 h) 190-320", "psch")],
@@ -545,13 +547,12 @@ JOB_SOURCES = {
         c("auftragsglueck", "Steckdose 50-80, mit Leitung 100-150", "Stk"),
         c("ci_elektro", "Steckdose UP 80-150", "Stk")],
     "elektrik.leitung_verlegen": [
-        c("hj_steckdosen", "UP 48,20 je lfm inkl. Anfahrt und Dose über 3,5 m; AP 27,38 je lfm über 4 m", "lfm"),
-        c("elektroklar")],
+        c("hj_steckdosen", "UP 48,20 je lfm inkl. Anfahrt und Dose über 3,5 m; AP 27,38 je lfm über 4 m", "lfm")],
     "elektrik.verteiler": [
         c("elektroklar", "Sicherungskasten Wohnung komplett 1.290-2.490", "psch"),
         c("auftragsglueck", "Sicherungskasten 800-2.000", "psch"),
         c("ci_elektro", "UV 12 TE inkl. Montage 500-900, 24 TE 1.000-1.800", "psch"),
-        c("werkflow_elektro")],
+        c("werkflow_elektro", "E-Verteiler tauschen 450-1.000", "psch")],
     "elektrik.stoerungssuche": [
         c("ak_wien_hw", "Elektriker Facharbeiter Ø 121,76 je h; Anfahrt eigener Bezirk Ø 78,37", "h"),
         c("elektroklar", "Stunde 118, Anfahrt 69", "h"),
@@ -585,7 +586,7 @@ JOB_SOURCES = {
         c("alboush", "Herd 169", "Stk")],
     "elektrik.datendose": [
         c("alboush", "LAN ab 119 je Dose", "Stk"),
-        c("ci_elektro")],
+        c("ci_elektro", "Vier CAT7-Leitungen 450", "psch")],
     "elektrik.wallbox": [
         c("adac_wallbox", "Installation EFH 500-3.000; unter 5 m 500-800, 10-20 m 800-1.500", "psch"),
         c("elektroklar", "Wallbox 990-1.490", "psch"),
@@ -596,7 +597,8 @@ JOB_SOURCES = {
     "elektrik.wohnung_neuinstallation": [
         c("elektroklar", "UP-Neuinstallation 120-180", "m²"),
         c("enbw_elektrik", "Altbau inkl. Rückbau 60-150, Neubau 50-100", "m²"),
-        c("ci_elektro"), c("auftragsglueck")],
+        c("ci_elektro", "Komplettsanierung 80-140, mit Upgrade 120-200, Neubau 80-150", "m²"),
+        c("auftragsglueck", "Neubau 80-120", "m²")],
     "elektrik.smarthome": [
         c("auftragsglueck", "Smart Home 300-800", "psch"),
         c("alboush", "Smart Home ab 669", "psch")],
@@ -626,12 +628,14 @@ JOB_SOURCES = {
     "metallbau.gelaender": [
         c("ci_metallbau", "Geländer verzinkt 200-350, Edelstahl 350-600, Glasfüllung +100-200", "lfm")],
     "geruest.standard": [
-        c("mj_geruest", "5-9 inkl. Auf-/Abbau und 4 Wochen, mit Netz 8-12, Mindestpreis ca. 1.200", "m²"),
-        c("ez_geruest_at", "150 m² Miete 900-1.350 + Auf-/Abbau 1.050-1.125", "psch")],
+        c("mj_geruest", "5-9 inkl. Auf-/Abbau und 4 Wochen, mit Netz 8-12, Mindestpreis ca. 1.200; "
+          "Staubnetz ca. 4, Wetterplane ca. 6, weitere Woche 0,40-1,40 je m²; Dachfangnetz ca. 15, "
+          "Konsolen 7-9 je m", "m²"),
+        c("ad_ci_geruest", "7-16 inkl. 4 Wochen; weitere Woche 0,50-1,50", "m²")],
     "schluessel.tueroeffnung": [
         c("ak_wien_hw", "Aufsperrdienst Werktag zugefallen 60-200, Ø 133,22; verschlossen Ø 209,35", "psch")],
     "steinmetz.fensterbank": [
-        c("mj_fensterbank", "Naturstein 17-50 Material, Montage 21-45, Demontage und Entsorgung 20-25", "lfm")],
+        c("mj_fensterbank", "Naturstein 17-50 Material, Montage 21-45, Demontage und Entsorgung 20-25 (brutto)", "lfm")],
     # Tischler, Küche
     "tischler.innentuer": [
         c("ci_tuer", "CPL komplett 250-450, furniert 400-700, gesamt 350-760; Tischler 50-70/h", "Stk")],
@@ -735,7 +739,7 @@ JOB_SOURCES = {
         c("ikea_at_kueche", "99 je METOD-Korpus", "Stk")],
     "montage.fliegengitter": [
         c("hj_fliegengitter", "Spannrahmen 100x100 120-250 je Fenster; 4 Fenster mit Montage 880", "Stk"),
-        c("esh_fliegengitter", "Warema Spannrahmen 120x170 280 + 15 Montage, Zustellung 50", "Stk")],
+        c("am_greenox", "Spannrahmen 80-150, Rollosystem 150-300, ohne Montage", "Stk")],
     "montage.innentuer": [
         c("ci_tuer", "nur Montage 120-200 je Tür, mit Demontage und Entsorgung 150-280", "Stk"),
         c("toom_innentuer", "ab 139 je Tür, ab 4 Türen, ohne Anfahrt und Demontage", "Stk")],
@@ -788,13 +792,11 @@ JOB_SOURCES = {
     "heizung.entlueften_check": [
         c('hk_akwien_handwerker_2026', 'Installateure Gas-Wasser (Stand 8/2026), Werktag: Monteur 93,60–173,69, Ø 123,56 €/h, Anfahrt eigener Bezirk Ø 42,15 €; 20:00 Uhr: Monteur Ø 243,89 €/h, Anfahrt Ø 101,60 €; Thermen-Werkskundendienst (Stand 10/2026) Werktag: Techniker Ø 175,85 €/h, Anfahrt Ø 140,78 €', 'h'),
         c('hk_ista_check', 'Heizungscheck zwischen 100 und 180 €', 'psch'),
-        c('hk_ci_heizkoerper', 'Thermostatventil je Stk: manuell 8–20, voreinstellbar 15–35, programmierbar 20–45, Smart 40–80 €; Thermostatventil montieren 15–40 €, 10–15 Min.; Entlüften + Dichtheitsprüfung 20–40 €, 10–20 Min.', 'Stk'),
-    ],
+        c('hk_ci_heizkoerper', 'Thermostatventil je Stk: manuell 8–20, voreinstellbar 15–35, programmierbar 20–45, Smart 40–80 €; Thermostatventil montieren 15–40 €, 10–15 Min.; Entlüften + Dichtheitsprüfung 20–40 €, 10–20 Min.', 'Stk')],
     "heizung.thermostatventile": [
         c('hk_vz_abgleich', 'EFH mit 10 Heizkörpern: Grundpaket 750–1.200 € (Heizlast Verfahren A 300–450, Berechnung 250–400, Ventileinstellung je 20–35); Verfahren B zzgl. 400–600; Ventiltausch zzgl. 50–100 € pro Heizkörper; Hocheffizienzpumpe zzgl. 350–550', 'Stk'),
         c('hk_enpal_thermostat', 'Ventilwechsel 80–150 € pro Heizkörper (Material + Arbeit)', 'Stk'),
-        c('hk_ci_heizkoerper', 'Thermostatventil je Stk: manuell 8–20, voreinstellbar 15–35, programmierbar 20–45, Smart 40–80 €; Thermostatventil montieren 15–40 €, 10–15 Min.; Entlüften + Dichtheitsprüfung 20–40 €, 10–20 Min.', 'Stk'),
-    ],
+        c('hk_ci_heizkoerper', 'Thermostatventil je Stk: manuell 8–20, voreinstellbar 15–35, programmierbar 20–45, Smart 40–80 €; Thermostatventil montieren 15–40 €, 10–15 Min.; Entlüften + Dichtheitsprüfung 20–40 €, 10–20 Min.', 'Stk')],
     "heizung.hydraulischer_abgleich": [
         c('hk_vz_abgleich', 'EFH mit 10 Heizkörpern: Grundpaket 750–1.200 € (Heizlast Verfahren A 300–450, Berechnung 250–400, Ventileinstellung je 20–35); Verfahren B zzgl. 400–600; Ventiltausch zzgl. 50–100 € pro Heizkörper; Hocheffizienzpumpe zzgl. 350–550', 'Stk'),
         c('hk_co2online_abgleich', 'EFH etwa 925 € (650–1.250) inkl. Thermostatventile; Pumpe im Schnitt 400 € brutto', 'psch'),
@@ -819,8 +821,7 @@ JOB_SOURCES = {
     "trockenbau.decke_abhaengen": [
         c('daibau_trockenbau', 'Abgehängte Decke 42–95 €/m² (Abhängehöhe bis 12,5 cm 42–76, bis 100 cm 60–95); Wandverkleidung Gipskarton einlagig 49,5–71,5, zweilagig 58,5–82,5, wasserfest einlagig 51–74 €/m²; Dämmung einbringen 6–10 €/m²; massive Wand 120–200 €/m²; Trockenbauer 45–85 €/h', 'm²'),
         c('nb_ci_trockenbau_kalk', 'Vorsatzschale (Dämmung) 40–70 €/m²; Decke abhängen (Gipskarton) 50–90 €/m²; Stundensatz 40–60 € netto', 'm²'),
-        c('ci_trockenbau', 'Abgehängte Decke Standard 50–70 €/m² (30–120) inkl. MwSt.; nur Arbeit 25–40 €/m²; Q3 +8–12, Q4 +15–25 €/m²; Dämmung +6–50 €/m²', 'm²'),
-    ],
+        c('ci_trockenbau', 'Abgehängte Decke Standard 50–70 €/m² (30–120) inkl. MwSt.; nur Arbeit 25–40 €/m²; Q3 +8–12, Q4 +15–25 €/m²; Dämmung +6–50 €/m²', 'm²')],
     "trockenbau.vorsatzschale": [
         c('daibau_trockenbau', 'Abgehängte Decke 42–95 €/m² (Abhängehöhe bis 12,5 cm 42–76, bis 100 cm 60–95); Wandverkleidung Gipskarton einlagig 49,5–71,5, zweilagig 58,5–82,5, wasserfest einlagig 51–74 €/m²; Dämmung einbringen 6–10 €/m²; massive Wand 120–200 €/m²; Trockenbauer 45–85 €/h', 'm²'),
         c('nb_ci_trockenbau_kalk', 'Vorsatzschale (Dämmung) 40–70 €/m²; Decke abhängen (Gipskarton) 50–90 €/m²; Stundensatz 40–60 € netto', 'm²'),
@@ -1167,7 +1168,7 @@ JOB_SOURCES["reinigung.grundreinigung"] = JOB_SOURCES["reinigung.grundreinigung"
 # ganz-wien.at prices the Wintergarten line (2–4 € je m² Glasfläche), not the
 # per-sash band, so it is cited without a figure and earns the band nothing.
 JOB_SOURCES["reinigung.fenster"] = JOB_SOURCES["reinigung.fenster"] + [
-    c("p14_ganzwien_reinigung")]
+    c("p14_ganzwien_reinigung", "Glasreinigung ab 50 m²: Neubau ab 4,20, Altbau ab 4,70", "m²")]
 # ── end Wave E P14-data-service ──
 
 # Where a band was converted from gross figures to net when it was set, the
@@ -1177,7 +1178,7 @@ _NET = {"AT": "net", "DE": "net"}
 BAND_VAT_DECLARED = {
     # Converted: the comment beside the band shows the gross figure divided
     # by 1.2 (AT) or 1.19 (DE), or the review's net figure for it.
-    "maler.wdvs": _NET,                       # ≈140 gross incl. Gerüst → 100-110 net
+    "maler.wdvs": _NET,                       # 110-170 net is the review's figure
     "sanitaer.armatur": _NET,                 # 250-600 gross = 210-504 net
     "sanitaer.badewanne_tausch": _NET,        # 2,000-4,500 gross = 1,681-3,782 net
     "sanitaer.wanne_zu_dusche": _NET,         # 4,000-7,000 gross = 3,361-5,882 net
@@ -1332,6 +1333,57 @@ BAND_VAT_DECLARED.update({
 
 
 # ── Checks and derivations ───────────────────────────────────────────────
+# Maler audit: the new jobs carry their own pages (audit_maler.py).
+JOB_SOURCES.update({k: [] for k in (
+    "maler.regie", "maler.kleinreparatur", "maler.fliesen_lackieren", "maler.kuechenfronten",
+    "maler.holzdecke", "maler.haustuer_lackieren", "maler.treppe_lackieren",
+    "maler.stuckleisten", "maler.klimaplatten", "maler.fensterlaeden")})
+# Gross in the survey and on the page, divided by 1.2 and 1.19 for the band.
+BAND_VAT_DECLARED.update({"maler.regie": _NET, "maler.haustuer_lackieren": _NET})
+
+# Elektrik audit: the new jobs carry their own pages (audit_elektrik.py); the
+# pages below back what was corrected on the existing ones (all opened on
+# 1 January 2027).
+JOB_SOURCES.update({k: [] for k in (
+    "elektrik.regie", "elektrik.erdung", "elektrik.erdkabel", "elektrik.badluefter",
+    "elektrik.baustrom", "elektrik.gartenbeleuchtung", "elektrik.notstrom",
+    "elektrik.wechselrichter", "elektrik.pv_anschluss", "elektrik.notlicht_pruefung",
+    "elektrik.wlan", "elektrik.treppenhauslicht")})
+# AK Wien and the firm's hour are gross, divided by 1.2 for the AT band.
+BAND_VAT_DECLARED["elektrik.regie"] = _NET
+PAGES.update({
+    "ci_erdkabel": ("https://www.clean-invoice.com/lexikon/erdkabelverlegung", "2026-03-30", "unknown", "DE"),
+    "ci_elektro_kosten": ("https://www.clean-invoice.com/wissen/allgemein/elektroinstallation-kosten", "2026-03", "unknown", "DE"),
+    "mj_elektriker": ("https://meister-job.de/elektriker-job/", "2026-09-02", "unknown", "DE"),
+    "daibau_elektro": ("https://www.daibau.at/baukostenrechner/elektroinstallationen", "2026-02-04", "unknown", "AT"),
+    "tirol_balkon": ("https://www.tirol.gv.at/fileadmin/themen/umwelt/wasser_wasserrecht/Downloads/Balkonanlagen_Informationsblatt.pdf", "2024-03-19", "unknown", "AT"),
+    "dehn_ds273": ("https://www.dehn.de/sites/default/files/media/files/FAQ-DIN-VDE-0100-443-534-DS273-DE_1.pdf", "2021-11", "unknown", "DE"),
+    "hj_tuersprech_2022": ("https://www.hausjournal.net/tuersprechanlage-preise", "2022-11-09", "unknown", "DE"),
+    "elektrikshop_nyy": ("https://www.elektrikshop.de/nyy-j-5x2-5-erdkabel.html", "2026-12", "gross", "DE"),
+})
+for _k, _rows in {
+    "elektrik.wallbox": [c("ci_erdkabel", "NYY-J 5×6 mm² 8–15 €/m, PE-Schutzrohr 2–4 €/m", "lfm")],
+    "elektrik.neubau_haus": [
+        c("werkflow_elektro", "Elektroinstallation Neubau 90–130 €/m²", "m²"),
+        c("ci_elektro_kosten", "Neubau Mindestausstattung 70–100, Standard 100–130 €/m²", "m²"),
+        c("mj_elektriker", "Elektroinstallation Neubau 119–149 €/m²", "m²")],
+    "elektrik.steckdose": [
+        c("elektroklar", "Steckdose neu setzen inkl. neuer Leitung (Unterputz) 140 bis 220; "
+                         "Anfahrt 69", "Stk")],
+    "elektrik.herdanschluss": [
+        c("daibau_elektro", "Backofen anschließen 60–110", "Stk"),
+        c("elektrikshop_nyy", "NYY-J 5×2,5 mm² 3,30 €/m", "lfm")],
+    "elektrik.gegensprechanlage": [
+        c("hj_tuersprech_2022", "Audio-Set 305 + Montage 180 = 485", "psch")],
+    "elektrik.balkonkraftwerk": [
+        # The rule, no price.
+        c("tirol_balkon")],
+    "elektrik.zaehlerschrank": [c("dehn_ds273")],
+}.items():
+    JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows
+# ── end Elektrik audit ──
+
+
 def shape_errors(src):
     """What is wrong with one source dict (empty list = fine)."""
     if not isinstance(src, dict):
@@ -1372,9 +1424,10 @@ def derived_confidence(sources, country):
 
 def confidence_by_country(job):
     """What the card shows per country: the declared confidence, capped by
-    what that country's sources earn."""
+    what that country's sources earn. Without a market range there, "low"."""
+    band = {"AT": job.market_band_at, "DE": job.market_band_de}
     return {c_: min(job.confidence, derived_confidence(job.sources, c_), key=RANK.get)
-            for c_ in ("AT", "DE")}
+            if band[c_] else "low" for c_ in ("AT", "DE")}
 
 
 def max_derived(job):
@@ -1435,3 +1488,156 @@ def apply(jobs):
                             if (s["url"], s["figure"]) not in seen]
         if j.key in BAND_VAT_DECLARED:
             j.band_vat = {**BAND_VAT_DECLARED[j.key], **(j.band_vat or {})}
+
+# Garten audit: the new jobs carry their own pages (audit_garten.py).
+import audit_garten as _audit_garten  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_garten.JOBS})
+
+# Sanitär audit: the same (audit_sanitaer.py). Austrian bands that were
+# divided by 1.2 and German ones divided by 1.19 are declared net.
+import audit_sanitaer as _audit_sanitaer  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_sanitaer.JOBS})
+BAND_VAT_DECLARED.update({"sanitaer.regie": {"AT": "net"},
+                          "sanitaer.kanalreinigung": {"AT": "net", "DE": "net"}})
+
+# Heizung audit: the new jobs carry their own pages (audit_heizung.py); the
+# pages below back what changed on the existing ones (opened 1 January 2027).
+# Bau audit: the same (audit_bau.py), and the pages behind what changed.
+import audit_bau as _audit_bau  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_bau.JOBS})
+for _k, _rows in {
+    "maurer.durchbruch": [
+        c("ab_sanier_wd", "Entsorgung ab 100, Werkzeug ab 100 je m²; Betonwand ab +80 je m²", "m²"),
+        c("ab_ci_wanddb", "nichttragend 2 m 800-1.800; tragend 2,5 m 3.100-5.000; HEB 200 mit etwa 3 m fertig 850-1.400", "psch")],
+    "maurer.wand_mauern": [
+        c("ab_db_maurer", "Mauern mit Ziegeln 150-220", "m²"),
+        c("ab_ci_maurer", "Porenbeton 55-90, Kalksandstein 60-100, Poroton 70-120; Sturz +30-60 je lfm", "m²")],
+    "beton.kernbohrung": [
+        c("ab_sanier_kern", "je cm Tiefe: Ø 100 1,50-2,20, Ø 150 2,30-2,60, Ø 200 2,30-3,40; Einrichten 50-100, Anfahrt ab 25", "cm")],
+}.items():
+    JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows
+BAND_VAT_DECLARED.update({
+    # gross pages, converted; no band where None.
+    "trockenbau.trockenestrich": {"DE": "net"}, "trockenbau.reparatur": {"AT": "net", "DE": "net"},
+    "maurer.oeffnung_zumauern": {"AT": "net", "DE": "net"},
+    "maurer.riss_sanieren": {"AT": "net", "DE": "net"}})
+
+# Holz audit: the same (audit_holz.py), and the pages behind what changed.
+import audit_holz as _audit_holz  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_holz.JOBS})
+for _k, _rows in {
+    "fenster.rolladen": [
+        c("ah2_ci_roll", "größere Fenster (Balkon- oder Terrassentür) +30-50 %", "Stk")],
+    "glaser.scheibe": [
+        c("ah2_ci_glaser", "Einfachverglasung 25-40 je m²; Isolierglas tauschen 150-400", "m²")],
+    "tischler.einbauschrank": [
+        c("ah2_ci_schrank", "Schublade Vollauszug 40-120, LED 50-200, Schiebetür +100-300 je Tür", "Stk")],
+    "polster.sofa": [
+        c("ah2_ci_polst", "Sofa 3-Sitzer 1.200-2.500; Möbelstoff 40-80, Leder 80-200 je m", "Stk")],
+}.items():
+    JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows
+BAND_VAT_DECLARED.update({
+    "fenster.rollladen_motorisieren": _NET,
+    # pages without a word on VAT: lower end / 1.19, upper end as it stands
+    **{k: _NET for k in (
+        "fenster.sonnenschutz_reparatur", "glaser.notverglasung", "tischler.moebel_reparatur", "tischler.moebel_nach_mass", "tischler.kueche_nach_mass",
+        "tischler.holztreppe_neu", "tischler.fensterbank_holz", "tischler.tuerblatt_tauschen",
+        "tischler.schiebetuer_innen", "kueche.auffrischen", "kueche.arbeitsplatte_stein",
+        "kueche.planung", "fenster.reparatur", "polster.stuhl", "polster.sessel",
+        "polster.auffrischen")}})
+
+# Fliesen/Boden audit: the same (audit_fliesenboden.py).
+import audit_fliesenboden as _audit_fliesenboden  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_fliesenboden.JOBS})
+BAND_VAT_DECLARED.update({k: {"DE": "net"} for k in (
+    "estrich.trocken", "estrich.sanieren", "boden.parkett_reparieren", "boden.tueren_kuerzen",
+    "boden.kork", "boden.treppe_teppich")})
+BAND_VAT_DECLARED["fliesen.stein_schleifen"] = {"AT": "net", "DE": "net"}
+BAND_VAT_DECLARED["estrich.trocken"] = {"AT": "net", "DE": "net"}
+
+# Service audit: the same (audit_service.py), and the pages behind what
+# changed on the jobs that were there. All opened 1.1.2027.
+import audit_service as _audit_service  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_service.JOBS})
+BAND_VAT_DECLARED.update({j.key: {"AT": "net", "DE": "net"} for j in _audit_service.JOBS})
+PAGES.update({
+    "sv_decathlon": ("https://www.decathlon.at/lp/i/werkstatt", "2027-01", "gross", "AT"),
+    "sv_trek": ("https://www.trekbikes.com/at/de_AT/retail/bruck_an_der_mur/", "2027-01", "unknown", "AT"),
+})
+for _k, _rows in {
+    "fahrrad.service": [
+        c("sv_decathlon", "Kleines Service 69,99, großes Service 139,99 €, ohne Teile", "psch"),
+        c("sv_trek", "Service 84,99, größeres Service 169,99 €", "psch")],
+    "reinigung.tiefgarage": [
+        c("oenorm_d2050", "Scheuersaugmaschine mit Fahrer zu Fuß 641-2.838, zum Aufsitzen "
+                          "2.112-3.548 m² je h (Tab. 3 und 4)", "h")],
+}.items():
+    JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows
+# ── end Service audit ──
+
+# Montage audit: the same (audit_montage.py).
+import audit_montage as _audit_montage  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_montage.JOBS})
+BAND_VAT_DECLARED.update({
+    "umzug.team_stunde": {"AT": "unknown", "DE": "net"},
+    "umzug.halteverbot": {"AT": "net", "DE": "net"},
+    **{k: {"DE": "net"} for k in (
+        "umzug.einzeltransport", "umzug.buero", "umzug.moebel_ab_aufbau",
+        "montage.kueche_abbau")},
+    **{k: {"AT": "net", "DE": "net"} for k in (
+        "umzug.moebellift", "montage.gartenbausatz", "montage.bilder_spiegel",
+        "montage.badmoebel", "montage.hausgeraet", "montage.garten_klein",
+        "montage.balkonkraftwerk")}})
+
+# Dach audit: the same (audit_dach.py), and the pages behind what changed on
+# the existing roof jobs. The daibau.at pages were opened again on 1.1.2027.
+import audit_dach as _audit_dach  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_dach.JOBS})
+for _k, _rows in {
+    "dach.rinne": [
+        c("ad_ci_rinne", "Rinne Zink 25-45, Kupfer 50-90, Fallrohr Zink 20-35; Kupfer +100-150 %, Alu +20 %", "lfm")],
+    "dach.flachdach": [
+        c("ad_greenox", "neue Abdichtung auf Bestand 25-80, mit Dämmung 80-200, mit Rückbau 120-240; Randprofile 8-20 je m", "m²")],
+    "dach.ziegel_umdecken": [
+        c("ad_bp_schalung", "Dachschalung 24 mm 37,65-41,66; 0,25 h/m²", "m²"),
+        c("ad_db_dach", "Trapezblech 26,30-50, Faserzement 49-95, Dachziegel 40,50-78", "m²")],
+}.items():
+    JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows
+BAND_VAT_DECLARED.update({
+    "geruest.verlaengerung": {"DE": "net"}, "geruest.fahrgeruest": {"DE": "net"},
+    "geruest.dachfang": {"DE": "net"}, "metallbau.vordach": {"DE": "unknown"}})
+import audit_heizung as _audit_heizung  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_heizung.JOBS})
+for _k, _old in {"heizung.gaspruefung": "sanitaer.gaspruefung",
+                 "solar.wechselrichter": "elektrik.wechselrichter",
+                 "solar.notstrom": "elektrik.notstrom",
+                 "solar.anlagencheck": "elektrik.pv_check"}.items():
+    JOB_SOURCES[_k] = list(JOB_SOURCES.get(_old, []))
+# Gross pages, converted to net. The tariff jobs show no band at all.
+BAND_VAT_DECLARED.update({_k: {"AT": "net", "DE": "net"} for _k in (
+    "heizung.heizkoerper_umbau", "heizung.abgasmessung", "rauchfangkehrer.kehrung_tarif",
+    "rauchfangkehrer.abgasmessung", "rauchfangkehrer.ausschlagen", "rauchfangkehrer.kamera")})
+PAGES.update({
+    "ah_mj_sweep": ("https://meister-job.de/was-kosten-schornsteinfeger/", "2027-01", "unknown", "DE"),
+    "ah_mj_kamin": ("https://meister-job.de/was-kosten-schornstein-sanieren/", "2027-01", "unknown", "DE"),
+    "ah_42w_pv": ("https://42watt.de/magazin/photovoltaik-kosten", "2026-11-03", "net", "DE"),
+    "ah_pi_notstrom": ("https://www.photovoltaik.info/aufpreis-notstrom-pv-anlage/", "2026-05-29", "unknown", "DE"),
+    "ah_eh_bohrung": ("https://www.energiesparhaus.at/energie/wp-tiefenbohrung.htm", "2027-01", "unknown", "AT"),
+    "ah_sh_wasser": ("https://www.schwaebisch-hall.de/kosten-und-kredit/kosten-haustechnik/neue-heizung-kosten.html", "2026-09", "net", "DE"),
+    "ah_wien_tarif": ("https://www.wko.at/wien/gewerbe-handwerk/lgbla-wi-20251209-66-kehrtarif-2026.pdf", "2025-12-09", "gross", "AT"),
+})
+for _k, _rows in {
+    "dach.kaminkehren": [
+        c("ah_mj_sweep", "je Jahr: Gas 60-100, Öl 90-150, Holz/Pellets 150-250 €", "psch")],
+    "heizung.kamin_sanieren": [
+        c("ah_mj_kamin", "Abdeckung 20-180, Kaminkopf 500-1.500 Arbeit, versotteter Kamin "
+                         "700-1.200 €", "psch")],
+    "heizung.waermepumpe": [
+        c("ah_eh_bohrung", "50-70 W je Bohrmeter; 10 kW knapp 150 m", "m"),
+        c("ah_sh_wasser", "BKI Q3/2026: Wasser-Wärmepumpe bis 15 kW mit Brunnen 53.300 Neubau, "
+                          "58.200 Altbau", "psch")],
+    "solar.pv_dach": [
+        c("ah_42w_pv", "Zählerschrank 1.500-5.000 €", "psch"),
+        c("ah_pi_notstrom", "Umschaltbox 500-1.500 €, Installation 500-1.500 €", "psch")],
+}.items():
+    JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows

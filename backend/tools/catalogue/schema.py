@@ -100,6 +100,28 @@ class Operation:
     # No Notdienst factor on this line: the repair after a night's
     # make-safe is done on the next working day.
     weekday_rate: bool = False
+    # Garten audit: this line's hours come from their own sourced price, so the
+    # job's per-country `hours_factor` does not touch them (the stump beside a
+    # felled tree: daibau prices it apart from the felling).
+    sourced_hours: bool = False
+    # Holz audit. Labour done in the workshop: § 35a EStG covers only work in
+    # the household (BFH 13.05.2020, VI R 4/18), so these hours are left out
+    # of the figure on the quote and the invoice. No effect on the price.
+    offsite: bool = False
+    # An `uplift_exempt` line that an answer scoped to it (`uplift_ops`) still
+    # moves: a lacquered cabinet takes the workshop longer, a narrow stair
+    # does not. Opt-in, so every other exempt line keeps its price.
+    answers_apply: bool = False
+    # Fliesen/Boden audit: the material where the two countries' pages give
+    # another price for the same thing (an accelerator for a quick screed:
+    # 10-22 EUR/m² in Austria, 3-5 in Germany). {"AT": Range}; a country that
+    # is not named keeps `material_per_unit`.
+    material_by_country: dict = field(default_factory=dict)
+
+
+def material(op, country: str) -> Range:
+    """The operation's material per unit in `country`."""
+    return op.material_by_country.get(country) or op.material_per_unit
 
 
 def op_qty(job, op, qty: float, answers: Optional[dict] = None) -> float:
@@ -196,6 +218,9 @@ class Question:
     # quantity, times the factor for the condition answer ("*" where the job
     # has no condition axis), when no quantity was given. Asked on the lead
     # form; the pro's card keeps the quantity field.
+    # {"pv_over_limit": True}: a yes/no about the PV system's size, asked on a
+    # DE 0 % job whose own quantity is not that size (a battery in kWh). Yes
+    # leaves the business's standard rate (`estimator.pv_zero_applies`).
     derive: dict = field(default_factory=dict)
     # Wave D (gar-12): {answer: Range}, an ADDITIVE share on the debris of
     # every operation of the job, in its own pool (the labour `uplift` never
@@ -213,6 +238,17 @@ class Question:
     # MAX_UPLIFT per operation. Mechanism only: the data packages set it.
     material_uplift_ops: dict = field(default_factory=dict)
     uplift_ops: dict = field(default_factory=dict)
+    # {answer: {op key: German line text}}: how the quote line of an operation
+    # reads under this answer, where the answer changes what the line is
+    # ("Latexfarbe" instead of "Dispersionsfarbe", "6 Wochen" instead of "4").
+    # Words only; the default answer uses the operation's own label.
+    op_labels: dict = field(default_factory=dict)
+    # Sanitär audit: {other question: [answers]}. While the other question
+    # has one of these answers this one means nothing (the cistern of a WC
+    # being rebuilt as a wall-hung one, the apron of a freestanding bath):
+    # its answer is neither priced nor noted and the card does not show it.
+    # Read by `services/answer_match.ignored_questions`.
+    ignored_if: dict = field(default_factory=dict)
 
 
 def validate_questions(jobs) -> None:
@@ -312,6 +348,32 @@ def validate_questions(jobs) -> None:
                         elif not any(getattr(op, attr)):
                             problems.append(f"{j.key}/{q.key}: {name} names {k!r}, "
                                             f"which has no {attr}")
+            # `ignored_if` names another question of this job and answers it
+            # offers, never on a quantity, and at most two deep.
+            for other, values in q.ignored_if.items():
+                ctrl = next((x for x in j.guided_form if x.key == other), None)
+                deep = ctrl is not None and any(
+                    x.ignored_if for x in j.guided_form if x.key in ctrl.ignored_if)
+                if ctrl is None or ctrl is q or deep or q.affects == "qty":
+                    problems.append(f"{j.key}/{q.key}: ignored_if cannot use {other!r}")
+                    continue
+                known = {str(v) for v, _ in ctrl.options} or {"True", "False"}
+                if not values or not {str(v) for v in values} <= known:
+                    problems.append(f"{j.key}/{q.key}: ignored_if {other} {values!r} unoffered")
+            # A line text names an offered answer, an operation of this job
+            # and something other than the default; two questions may not
+            # rename the same line (the form's order would decide).
+            for answer, labels in q.op_labels.items():
+                if str(answer) not in {str(o) for o in offered}:
+                    problems.append(f"{j.key}/{q.key}: op_labels for unoffered {answer!r}")
+                if str(answer) == str(q.default):
+                    problems.append(f"{j.key}/{q.key}: op_labels on the default {answer!r}")
+                for k, text in labels.items():
+                    if k not in ops or not str(text).strip():
+                        problems.append(f"{j.key}/{q.key}: op_labels[{answer!r}] {k!r}: {text!r}")
+                    if any(k in row for qq in j.guided_form if qq is not q
+                           for row in qq.op_labels.values()):
+                        problems.append(f"{j.key}/{q.key}: {k!r} is renamed by two questions")
             # `adds` (one rule for every family, see Question.adds): the
             # loop above checks the answer is offered, the operation exists
             # and the default adds nothing. An added operation need not be
@@ -362,6 +424,18 @@ def validate_questions(jobs) -> None:
                     elif rng is not None and not (len(rng) == 2 and 0 <= rng[0] <= rng[1]):
                         problems.append(f"{j.key}/{qk}: band_by_answer[{answer!r}][{c}] "
                                         f"is not a low-to-high range")
+        for rule in j.note_rules:
+            for qk, answers in rule["if"].items():
+                q = next((x for x in j.guided_form if x.key == qk), None)
+                offered = ({str(v) for v, _ in q.options} if q and q.type == "choice"
+                           else {"True", "False"} if q and q.type == "bool" else None)
+                if q is None or not answers or (
+                        offered is not None and not {str(a) for a in answers} <= offered):
+                    problems.append(f"{j.key}: note_rules {rule['note']!r} cannot use {qk!r}")
+        for o in j.operations:
+            if o.material_by_country and not (
+                    set(o.material_by_country) <= {"AT", "DE"} and any(o.material_per_unit)):
+                problems.append(f"{j.key}/{o.key}: material_by_country")
         # A second quantity (`Operation.qty_from`) has to come from a number
         # question the job asks, with a default of 0 or more — one rule for
         # every family, see `services/op_quantity.rule_problem`.
@@ -446,6 +520,14 @@ class JobType:
     # note; above that it keeps the standard rate and says why. Empty means
     # the business's own standard treatment.
     vat_de: str = ""
+    # The same for Austria. "bike_repair": § 10 Abs. 2 Z 10 UStG, 10 % on the
+    # repair of bicycles (E-bikes included) while the material stays under half
+    # of the price (BMF FAQ, 1.1.2026). The estimator checks the share.
+    vat_at: str = ""
+    # Service audit: answers whose price stands only after a visit, {question:
+    # [answers]}. The firm sees what the visit costs, the website form shows
+    # no price for them.
+    no_public_price: dict = field(default_factory=dict)
     # Which `hourly_rates` row prices this job, when it is not the trade's.
     # A Glaser is not a window fitter and a gardener mowing a lawn is not a
     # GaLaBau crew laying paving, but both sit in one trade on the picker.
@@ -462,6 +544,9 @@ class JobType:
     # than the Austrian E-Befund after OVE E 8101. Only set where a dated
     # source of that country shows the price; default 1.0.
     hours_factor: dict = field(default_factory=dict)
+    # Montage audit: the factor leaves the setup alone. The drive to a grand
+    # piano is as long in Austria as in Germany; only the carrying differs.
+    setup_sourced: bool = False
     # E18: what the band numbers are, per country — "net", "gross" or
     # "unknown". Empty means: read it off the sources that back the band
     # (`sources.band_meta`). Declared where the band was converted from gross
@@ -474,6 +559,22 @@ class JobType:
     # old key goes on pricing and reprinting; only `estimator.jobs()` skips it.
     hidden: bool = False
     superseded_by: str = ""
+    # Roof audit: the trade's minimum per call-out does not apply. A mobile
+    # scaffold for a week or four more weeks of a standing one is rent, not
+    # a crew's day, and would otherwise cost the German minimum of 1,200 EUR.
+    no_min_callout: bool = False
+    # Countries this job is offered in although no page prices it there: the
+    # calculation is useful, the band stays None and nothing is shown in its
+    # place. Without it a job with no band is not on that country's picker.
+    offer_without_band: list[str] = field(default_factory=list)
+    # Fliesen/Boden audit: notes that need two answers together, or a number
+    # left at 0: [{"if": {question: [answers]}, "note": key}]. Each listed
+    # question has to have one of its answers; an unanswered one counts at its
+    # default, one that is off (`ignored_if`) does not match.
+    note_rules: list[dict] = field(default_factory=list)
+    # Elektrik audit: the § 35a class where an answer decides it, {question:
+    # {answer: class}}; written by links_gold.py, exported only where set.
+    tax_35a_by_answer: dict = field(default_factory=dict)
     # Wave D (E25, cov-09/gar-21): how this job recurs, for the
     # "Wartungsvertrag anlegen" offer after a quote is accepted. Assigned in
     # `recur.py`, not here; empty means the job is a one-off. Keys: cadence
@@ -712,11 +813,18 @@ MIN_CALLOUT_NET = {
     "AT": {"elektrik": (150, 170), "sanitaer": (138, 140), "garten_pflege": (50, 50),
            "rauchfangkehrer": (66.48, 66.48),
            # Wave E P03
-           "montage": (85, 95)},
+           "montage": (85, 95),
+           # Service audit: ganz-wien.at prints 60 EUR as the least a visit
+           # costs (two hours in an office, VAT not stated, so 50 net at the
+           # low end). One page: low confidence.
+           "reinigung": (50, 60)},
     "DE": {"elektrik": (67.23, 100.84), "sanitaer": (58.82, 84.03),
            "maler": (126.05, 168.07), "geruest": (1200, 1200),
            # Wave E P03
-           "montage": (80, 95)},
+           "montage": (80, 95),
+           # Service audit: meister-job Fensterreinigung (2.9.2026),
+           # Mindestauftragswert 40-80 EUR, VAT not stated (low end ÷ 1.19).
+           "reinigung": (33.61, 80)},
 }
 
 # EUR per tonne, by material. Bauschutt is the reference; the others differ by
@@ -757,8 +865,13 @@ DISPOSAL_PER_T["AT"]["asbestzement"] = (151.26, 151.26)
 # ganz-wien.at "Mulde ab 200/250 EUR" figure was not re-opened), so none.
 # `capacity_m3` (svc-13): goods measured in m³ fill one skip per 10 m³, the
 # top of the KAEV size class, so a 30 m³ clearance is priced three skips.
+# `payload_kg`: what one skip may weigh. A 7 m³ Absetzmulde (DIN 30720) is
+# listed with "Gesamtgewicht 10.000 kg", "Leergewicht 790 kg", "maximales
+# Ladegewicht 9.210 kg" (truckscout24.de/tsp/ts-232-27-594, listing of
+# 28.10.2026, opened 1.1.2027). Rubble reaches it long before 10 m³.
 CONTAINER_FEE = {
-    "DE": {"skip_7_10m3": {"per_container": 148.36, "per_day": 2.21, "capacity_m3": 10}},
+    "DE": {"skip_7_10m3": {"per_container": 148.36, "per_day": 2.21, "capacity_m3": 10,
+                           "payload_kg": 9210}},
 }
 
 # Notdienst-Anfahrt, EUR net, one per call-out (rates-04): AK Wien 2026

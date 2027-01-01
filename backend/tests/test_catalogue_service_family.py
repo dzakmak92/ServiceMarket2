@@ -40,6 +40,12 @@ def test_family_job_names_its_sources(job_key):
     # Wave E P14-data-service: the hidden backlog jobs have no band to back.
     if job.get("hidden") and not (job["market_band_at"] or job["market_band_de"]):
         pytest.skip(f"{job_key} is hidden and has no band")
+    # Service audit: no public page prices a holiday flat by the change-over,
+    # so the job says "low" and shows no range.
+    if job_key == "reinigung.ferienwohnung":
+        assert not (job["market_band_at"] or job["market_band_de"])
+        assert job["confidence"] == "low"
+        return
     assert job["sources"], job_key
 
 

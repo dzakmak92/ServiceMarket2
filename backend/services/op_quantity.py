@@ -23,6 +23,9 @@ different quantities.
                   riser crosses
   "each:<key>"    the job's quantity times that answer: the metres of cable
                   *per socket* on a job priced per socket
+  "<rule>/100"    the job's quantity ("/100") or any rule above, in hundreds:
+                  a line counted per 100 m². Mowing costs about 6 cent a m²;
+                  rounded to the cent per m² it printed up to a quarter wrong
 
 An unanswered, blank, unreadable or negative answer falls back to the
 question's default — the answer every market band was checked at — and a
@@ -39,6 +42,14 @@ from typing import Any, Callable, Optional
 ONCE = "once"
 SQRT = "sqrt:"
 EACH = "each:"
+PER_100 = "/100"
+UNIT_100 = "100 m²"
+
+
+def split_hundred(rule: Optional[str]) -> tuple[str, bool]:
+    """(the rule without "/100", whether it had it)."""
+    rule = rule or ""
+    return (rule[:-len(PER_100)], True) if rule.endswith(PER_100) else (rule, False)
 
 
 def _float(val: Any) -> Optional[float]:
@@ -53,7 +64,7 @@ def _float(val: Any) -> Optional[float]:
 
 def source_question(rule: Optional[str]) -> Optional[str]:
     """The number question a `qty_from` value reads, or None."""
-    rule = rule or ""
+    rule, _ = split_hundred(rule)
     if not rule or rule == ONCE or rule.startswith(SQRT):
         return None
     return rule[len(EACH):] if rule.startswith(EACH) else rule
@@ -67,7 +78,9 @@ def op_qty(rule: Optional[str], qty: float, answer: Any = None, default: Any = N
     question the rule names (`source_question`); `parse` turns a posted answer
     into a number (the estimator passes its German-aware `parse_number`).
     """
-    rule = rule or ""
+    rule, hundred = split_hundred(rule)
+    if hundred:
+        return op_qty(rule, qty, answer, default, parse) / 100
     if not rule:
         return qty
     if rule == ONCE:
@@ -94,7 +107,7 @@ def rule_problem(rule: Optional[str], question: Any) -> Optional[str]:
     operation priced at nothing until somebody types a figure the band was
     never checked at.
     """
-    rule = rule or ""
+    rule, _ = split_hundred(rule)
     if not rule or rule == ONCE:
         return None
     if rule.startswith(SQRT):

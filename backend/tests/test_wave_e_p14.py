@@ -35,8 +35,7 @@ OFFERED_NEW = {
     "reinigung.teppichwaesche": (True, True),
 }
 HIDDEN_NEW = ["reinigung.sonderreinigung", "schaedlinge.taubenabwehr",
-              "gastro.fettabscheider_wartung", "brandschutz.feuerloescher_wartung",
-              "reinigung.hartboden_grund"]
+              "gastro.fettabscheider_wartung", "brandschutz.feuerloescher_wartung"]
 
 
 def _per_m2(country, fuellgrad):

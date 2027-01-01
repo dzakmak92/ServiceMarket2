@@ -63,7 +63,7 @@ HJ_EINSTELLEN = S("https://hausjournal.net/fenster-einstellen-kosten",
 CI_ROLL = S("https://www.clean-invoice.com/wissen/allgemein/rolllaeden-nachruesten-kosten",
             "Motorisierung: elektrischer Gurtwickler 100–250, Rohrmotor nachrüsten 200–500, mit "
             "Elektriker 350–700, Funksteuerung 150–300, Zeitschaltuhr 30–80 €",
-            "Stk", "2026-02", "unknown", "DE")
+            "Stk", "2026-02", "gross", "DE")
 CI_GT_WARTUNG = S("https://www.clean-invoice.com/wissen/allgemein/garagentor-wartung-pflege",
                   "Wartung 80–150 €; Sicherheitsprüfung 50–100 €; Wartungsvertrag 60–100 €/Jahr; "
                   "Torsionsfedern beidseitig 250–500 € (einseitig 150–300); Zugfedern 100–200; "
@@ -96,7 +96,8 @@ RAFFSTORE = J(
     setup_hours=(0.8, 1.4), typical_size=(1, 4),
     market_band_at=(600, 1400), market_band_de=(600, 1400), confidence="low",
     sources=[CI_RAFF, MJ_RAFF, DAIBAU_RAFF],
-    note_keys=["aufmass_vor_fertigung", "elektro_festanschluss", "element_enthalten"],
+    note_keys=["aufmass_vor_fertigung", "elektro_festanschluss", "element_enthalten",
+               "hoehe_hilfsmittel", "foerderung_sonnenschutz_wien", "foerderung_sonnenschutz_de"],
     guided_form=[
         Q("anzahl", "Anzahl Fenster", **_ANZAHL),
         # clean-invoice: Kurbel 400–700 / Motor 600–1.100 / Sensor 800–1.400 /
@@ -118,6 +119,11 @@ RAFFSTORE = J(
           default="standard",
           material_uplift={"gross": (0.30, 0.60)},
           material_uplift_ops={"gross": ["element"]}),
+        # Holz audit: a fixing through insulation needs its own consoles.
+        Q("rs_grund", "Befestigungsgrund", "choice", affects="note",
+          options=[("massiv", "Massivwand oder Fensterrahmen"),
+                   ("wdvs", "Wand mit Wärmedämmung")],
+          default="massiv", note_if={"wdvs": "wdvs_konsolen"}),
     ],
     operations=[
         Op("element", "Raffstore mit Kasten, Führungsschienen und Motor", "Stk", (0.0, 0.0),
@@ -141,7 +147,7 @@ HEBESCHIEBETUER = J(
     setup_hours=(1.0, 2.0), typical_size=(1, 1), band_basis="total",
     market_band_at=(4100, 10500), market_band_de=(4100, 10500), confidence="low",
     sources=[AH_HST],
-    note_keys=["aufmass_vor_fertigung", "element_enthalten", "laibung_nacharbeit"],
+    note_keys=["aufmass_vor_fertigung", "element_enthalten", "laibung_extra"],
     guided_form=[
         Q("hs_material", "Rahmenmaterial", "choice", affects="variant",
           options=[("kunststoff", "Kunststoff"), ("alu", "Aluminium"), ("holz", "Holz"),
@@ -166,7 +172,8 @@ HEBESCHIEBETUER = J(
     ],
     operations=[
         Op("ausbau", "Alte Terrassentür ausbauen", "Stk", (2.0, 3.0),
-           debris_kg_per_unit=(60, 120)),
+           # Holz audit: no tonnage here, `entsorgung` is the disposal.
+           debris_kg_per_unit=(0, 0)),
         Op("entsorgung", "Entsorgung Alttür", "Stk", (0.0, 0.0), kind="disposal",
            material_per_unit=(30, 60)),
         Op("element", "Hebeschiebetür Kunststoff, 2-flügelig, 3-fach verglast", "Stk",
@@ -192,11 +199,12 @@ WARTUNG = J(
     guided_form=[
         Q("anzahl", "Anzahl Fenster und Fenstertüren", **dict(_ANZAHL, default=8)),
         # meister-job: Dichtungen erneuern 80–250 € je Fenster.
-        Q("fw_dichtung", "Dichtungen erneuern", "bool", affects="variant",
-          default=False, adds={True: ["dichtung"]}),
+        # Holz audit: a number. "Yes" used to put new seals on every window.
+        Q("fw_dichtung", "Fenster mit neuen Dichtungen", "number", unit="Stk",
+          affects="variant", default=0),
         # clean-invoice: Beschlag austauschen 50–120 €/Element.
-        Q("fw_beschlag", "Beschlagteile tauschen (z. B. Griff, Schere, Ecklager)", "bool",
-          affects="variant", default=False, adds={True: ["beschlag"]}),
+        Q("fw_beschlag", "Fenster mit neuen Beschlagteilen (z. B. Griff, Schere, Ecklager)",
+          "number", unit="Stk", affects="variant", default=0),
     ],
     operations=[
         # hausjournal: 4–6 Flügel/h for the adjustment alone; with checking,
@@ -204,9 +212,9 @@ WARTUNG = J(
         Op("wartung", "Beschläge prüfen, schmieren und einstellen", "Stk", (0.4, 0.6),
            material_per_unit=(2, 5)),
         Op("dichtung", "Dichtungen tauschen", "Stk", (0.8, 1.5),
-           material_per_unit=(15, 50), optional=True),
+           material_per_unit=(15, 50), qty_from="fw_dichtung"),
         Op("beschlag", "Beschlagteile tauschen", "Stk", (0.5, 0.8),
-           material_per_unit=(25, 60), optional=True),
+           material_per_unit=(25, 60), qty_from="fw_beschlag"),
     ],
 )
 
@@ -217,7 +225,8 @@ ROLLLADEN_MOTOR = J(
     key="fenster.rollladen_motorisieren", trade="fenster", **_G,
     label_de="Rollladen auf Motor umrüsten", unit="Stk",
     messy=False, setup_hours=(0.5, 0.8), typical_size=(1, 4),
-    market_band_at=(200, 500), market_band_de=(200, 500), confidence="low",
+    # Holz audit: the page says "Inkl. MwSt.", so 200-500 is 168-420 net.
+    market_band_at=(167, 417), market_band_de=(168, 420), confidence="low",
     sources=[CI_ROLL, DAIBAU_RAFF],
     note_keys=["elektro_festanschluss"],
     guided_form=[
@@ -228,6 +237,8 @@ ROLLLADEN_MOTOR = J(
           options=[("rohrmotor", "Rohrmotor in der Welle"),
                    ("gurtwickler", "Elektrischer Gurtwickler")],
           default="rohrmotor",
+          op_labels={"gurtwickler": {"motor": "Elektrischer Gurtwickler",
+                                     "montage": "Gurtwickler tauschen und einstellen"}},
           material_uplift={"gurtwickler": (-0.50, -0.30)},
           material_uplift_ops={"gurtwickler": ["motor"]},
           uplift={"gurtwickler": (-0.60, -0.45)},
@@ -296,16 +307,15 @@ GARAGENTOR_SERVICE = J(
 
 # fenster_tueren-04. Austrian pages only (ganz-wien ~3,000 WK3, herold Ø
 # ~2,500 WK3, WK4 up to 4,000); DE carries the same figures. "low" in both.
-# The Wiener Förderung is a note without an amount: the official MA 50 page
-# was not read (COMMON not_doing).
+# Holz audit: no Förderung note any more. LGBl. für Wien 56/2025 took the
+# security door out of § 18 SanDekVO from 1 January 2026.
 SICHERHEITSTUER = J(
     key="fenster.sicherheitstuer", trade="fenster", **_G,
     label_de="Sicherheitstür einbauen (Wohnungseingangstür, WK3)", unit="Stk",
     setup_hours=(0.6, 1.0), typical_size=(1, 1), band_basis="total",
     market_band_at=(2500, 3000), market_band_de=(2500, 3000), confidence="low",
     sources=[GW_SICHERHEIT, HEROLD_SICHERHEIT],
-    note_keys=["aufmass_vor_fertigung", "element_enthalten", "altbauteil_entsorgung",
-               "foerderung_sicherheitstuer"],
+    note_keys=["aufmass_vor_fertigung", "element_enthalten", "altbauteil_entsorgung"],
     guided_form=[
         # herold: WK3 Ø 2,500, WK4 up to 4,000.
         Q("st_klasse", "Widerstandsklasse", "choice", affects="variant",
@@ -323,7 +333,8 @@ SICHERHEITSTUER = J(
     ],
     operations=[
         Op("ausbau", "Alte Tür samt Zarge ausbauen", "Stk", (1.5, 2.5),
-           debris_kg_per_unit=(40, 80)),
+           # Holz audit: no tonnage here, `entsorgung` is the disposal.
+           debris_kg_per_unit=(0, 0)),
         Op("entsorgung", "Entsorgung Alttür", "Stk", (0.0, 0.0), kind="disposal",
            material_per_unit=(20, 40)),
         Op("tuer", "Sicherheitstür WK3 mit Stahlzarge, Beschlag und Zylinder", "Stk",
@@ -365,6 +376,12 @@ MARKISE_BESPANNEN = J(
 JOBS = [RAFFSTORE, HEBESCHIEBETUER, WARTUNG, ROLLLADEN_MOTOR, GARAGENTOR_SERVICE,
         SICHERHEITSTUER, MARKISE_BESPANNEN]
 
+# Holz audit: outside blinds are fitted from a ladder, like the awning; a
+# garage door stands at ground level.
+AXES = {"fenster.raffstore": ("umfeld", "hoehe"),
+        "fenster.markise_bespannen": ("umfeld", "hoehe"),
+        "garagentor.service": ("gebaeude", "none")}
+
 
 # ── The existing Fenster and door jobs (fenster_tueren-01/-12/-16) ───────
 #
@@ -388,8 +405,8 @@ SCOPES = {
 #  · tischler.innentuer (fenster_tueren-12), clean-invoice "Tür einbauen"
 #    (2026-12, inkl. MwSt.), Material: CPL 120–250, Massiv 350–800, Glas ESG
 #    300–700, Schallschutz 350–900 €. The difference of the mids over the
-#    CPL mid (185) put on the Türblatt-und-Zarge mid (300): Massiv +1.30,
-#    Glas +1.05, Schallschutz +1.47, each ±0.1. VAT cancels in a ratio.
+#    CPL mid (185 gross, 155 net) put on the material mid (267 net, Holz
+#    audit): Massiv +1.23, Glas +0.99, Schallschutz +1.38, each ±0.1.
 #  · glaser.scheibe (fenster_tueren-16), trustlocal Glaser (2026-09-02):
 #    VSG 55–320 €/m² against 2-fach Isolierglas 95–140 €/m² (mids 187.5 and
 #    117.5): +0.60, ±0.2 for the page's wide range.
@@ -403,13 +420,21 @@ EXTRA_OPTIONS = {
     ("tischler.innentuer", "ti_ausfuehrung"): (
         [("massiv", "Massivholz"), ("glas", "Ganzglastür (ESG)"),
          ("schall", "Schallschutztür")],
-        {"massiv": (1.20, 1.40), "glas": (0.95, 1.15), "schall": (1.35, 1.60)},
+        {"massiv": (1.13, 1.33), "glas": (0.89, 1.09), "schall": (1.28, 1.48)},
         CI_TUER),
     ("glaser.scheibe", "glasart"): (
-        [("vsg_isolier", "Isolierglas mit Verbundsicherheitsglas (VSG)")],
-        {"vsg_isolier": (0.40, 0.80)},
+        [("vsg_isolier", "Isolierglas mit Verbundsicherheitsglas (VSG)"),
+         # Holz audit: clean-invoice Einfachverglasung 25–40 €/m² plus the
+         # same 35 € Zuschnitt: 65–83 € against 150–210 for 1.2 m².
+         ("einfach", "Einfachglas (altes Fenster oder Kastenfenster)")],
+        {"vsg_isolier": (0.40, 0.80), "einfach": (-0.62, -0.52)},
         TL_VSG),
 }
+
+
+# Holz audit: the same for labour. A large pane takes longer to take out and
+# to set; the drive and the emergency boarding do not.
+LABOUR_SCOPES = {"glaser.scheibe": {"groesse": ["ausbau", "einbau"]}}
 
 
 def apply_existing(jobs) -> None:
@@ -429,3 +454,9 @@ def apply_existing(jobs) -> None:
             q = next(x for x in by[key].guided_form if x.key == qkey)
             assert q.material_uplift and set(scope) <= ops, (key, qkey)
             q.material_uplift_ops = {a: list(scope) for a in q.material_uplift}
+    for key, table in LABOUR_SCOPES.items():
+        ops = {o.key for o in by[key].operations}
+        for qkey, scope in table.items():
+            q = next(x for x in by[key].guided_form if x.key == qkey)
+            assert q.uplift and set(scope) <= ops, (key, qkey)
+            q.uplift_ops = {a: list(scope) for a in q.uplift}

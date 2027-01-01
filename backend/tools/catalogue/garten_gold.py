@@ -113,8 +113,10 @@ MJ_ROHDEN = S("https://meister-job.de/was-kosten-verwilderten-garten-herrichten/
               "Komplettherrichtung 10–100 €/m²; Abholung Grünschnitt 100–500 €; Beispiel "
               "200 m²: 32 h Arbeit 1.440 + Maschine 150 + 2 Container 450 € (netto)",
               "m²", "2026-09-02", "net", "DE")
-HJ_GRUEN = S("https://www.hausjournal.net/hecke-entfernen-lassen-kosten",
-             "Grünschnitt entsorgen 30–60 €/m³", "m³", "2022-02-10", "unknown", "DE")
+DAIBAU_GRUEN = S("https://www.daibau.at/baukostenrechner/hochbau",
+                 "Grünschnitt entsorgen 20–35 €/m³", "m³", "2027", "unknown", "AT")
+AM_GRUEN = S("https://angebots-meister.de/blog/galabau-preise-2026",
+             "Grünschnitt entsorgen 20–100 €/m³", "m³", "2026-12-21", "net", "DE")
 CI_WEG = S("https://www.clean-invoice.com/wissen/gewerke/gartenweg-anlegen-kosten",
            "Kiesweg komplett 20–45 €/m²; Kantensteine 8–20 €/lfm; Betonpflaster 80–130, "
            "Klinker 100–180, Naturstein Granit 150–280 €/m²", "m²", "2026-03-05",
@@ -140,7 +142,7 @@ STUBBENFRAESEN = J(
     setup_hours=(0.5, 0.9), typical_size=(1, 3),
     market_band_at=(100, 220), market_band_de=(80, 350), confidence="medium",
     sources=[MJ_STUBBEN, RP_STUBBEN, CI_STUBBEN, DAIBAU_STUBBEN],
-    note_keys=["leitungen_im_boden"],
+    note_keys=[],
     guided_form=[
         Q("anzahl", "Anzahl Baumstümpfe", "number", unit="Stk", affects="qty", default=1),
         Q("sf_durchmesser", "Stammdurchmesser", "choice", affects="variant",
@@ -174,7 +176,7 @@ HECKE_RODEN = J(
     setup_hours=(1.0, 1.5), typical_size=(5, 30),
     market_band_at=None, market_band_de=(80, 200), confidence="medium",
     sources=[HJ_HECKE],
-    note_keys=["leitungen_im_boden", "vogelschutz_zeitraum"],
+    note_keys=["gehoelz_beseitigen", "baumschutz_satzung"],
     guided_form=[
         Q("laenge", "Heckenlänge", "number", unit="lfm", affects="qty", default=15),
         Q("hr_wurzeln", "Wurzeln", "choice", affects="variant",
@@ -203,15 +205,25 @@ MAEHROBOTER = J(
     band_basis="total", setup_hours=(0.5, 1.0), typical_size=(1, 1),
     market_band_at=None, market_band_de=(200, 500), confidence="medium",
     sources=[MJ_MAEHROBOTER],
-    note_keys=["maehroboter_geraet", "leitungen_im_boden"],
+    note_keys=["leitungen_im_boden"],
     guided_form=[
         Q("anzahl", "Anzahl Mähroboter", "number", unit="Stk", affects="qty", default=1),
         Q("mr_flaeche", "Rasenfläche", "choice", affects="variant",
-          options=[("bis_400", "Bis etwa 400 m²"), ("bis_800", "Etwa 400 bis 800 m²")],
+          options=[("bis_400", "Bis etwa 400 m²"), ("bis_800", "Etwa 400 bis 800 m²"),
+                   ("ueber_800", "Über 800 m² (Richtwert, nach Besichtigung)")],
           default="bis_400",
-          uplift={"bis_800": (0.55, 0.85)}, uplift_ops={"bis_800": ["draht"]},
-          material_uplift={"bis_800": (0.80, 1.20)},
-          material_uplift_ops={"bis_800": ["draht"]}),
+          uplift={"bis_800": (0.55, 0.85), "ueber_800": (1.20, 1.70)},
+          uplift_ops={"bis_800": ["draht", "karte"], "ueber_800": ["draht", "karte"]},
+          material_uplift={"bis_800": (0.80, 1.20), "ueber_800": (1.80, 2.40)},
+          material_uplift_ops={"bis_800": ["draht"], "ueber_800": ["draht"]},
+          note_if={"ueber_800": "maehroboter_gross"}),
+        # audit: meister-job (02.09.2026): models with camera or GPS need no
+        # wire, which lowers the fitting cost "drastisch". It gives no figure.
+        Q("mr_draht", "Begrenzung", "choice", affects="variant",
+          options=[("draht", "Mit Begrenzungsdraht"),
+                   ("ohne", "Ohne Draht (Kamera oder GPS)")],
+          default="draht", drops={"ohne": ["draht"]},
+          adds={"ohne": ["karte"]}),
         Q("mr_geraet", "Mähroboter", "choice", affects="note",
           options=[("vorhanden", "Gerät ist vorhanden"),
                    ("liefern", "Gerät soll mitgeliefert werden")],
@@ -219,7 +231,9 @@ MAEHROBOTER = J(
     operations=[
         Op("draht", "Begrenzungs- und Suchdraht verlegen", "Stk", (3.5, 5.0),
            material_per_unit=(60, 110)),
-        Op("station", "Ladestation setzen, Mähroboter einrichten", "Stk", (0.8, 1.2))],
+        Op("station", "Ladestation setzen, Mähroboter einrichten", "Stk", (0.8, 1.2)),
+        # est.: walking the edges with the device and setting the zones.
+        Op("karte", "Fläche einlernen, Grenzen und Sperrzonen anlegen", "Stk", (1.8, 3.2))],
 )
 
 # ── garten-09, market_at-16 (DEMAND: Zisterne DE 27,100) ────────────────
@@ -233,11 +247,11 @@ MAEHROBOTER = J(
 ZISTERNE = J(
     key="garten.zisterne", trade="garten", group=G, segment=S_GALA,
     messy=False, rate_trade="galabau",
-    label_de="Zisterne einbauen (Erdtank, 5.000 l)", unit="Stk",
+    label_de="Zisterne einbauen (Erdtank)", unit="Stk",
     band_basis="total", setup_hours=(1.0, 2.0), typical_size=(1, 1),
     market_band_at=(2500, 5300), market_band_de=(2800, 6500), confidence="medium",
     sources=[MJ_ZISTERNE, DAIBAU_ZISTERNE],
-    note_keys=["leitungen_im_boden"],
+    note_keys=[],
     guided_form=[
         Q("anzahl", "Anzahl Zisternen", "number", unit="Stk", affects="qty", default=1),
         Q("zi_volumen", "Tankgröße", "choice", affects="variant",
@@ -247,12 +261,16 @@ ZISTERNE = J(
           material_uplift_ops={"3000": ["tank"], "8000": ["tank"]},
           uplift={"3000": (-0.25, -0.15), "8000": (0.25, 0.45)},
           uplift_ops={"3000": ["aushub"], "8000": ["aushub"]},
-          debris_uplift={"3000": (-0.35, -0.20), "8000": (0.35, 0.60)}),
+          debris_uplift={"3000": (-0.35, -0.20), "8000": (0.35, 0.60)},
+          op_labels={"3000": {"tank": "Erdtank aus Kunststoff, bis 4.000 l"},
+                     "8000": {"tank": "Erdtank aus Kunststoff, etwa 8.000 l"}}),
         Q("zi_pumpe", "Pumpe", "choice", affects="variant",
           options=[("garten", "Gartenpumpe"), ("hauswasserwerk", "Hauswasserwerk (Haus und Garten)")],
           default="garten",
           material_uplift={"hauswasserwerk": (0.70, 1.10)},
-          material_uplift_ops={"hauswasserwerk": ["technik"]}),
+          material_uplift_ops={"hauswasserwerk": ["technik"]},
+          op_labels={"hauswasserwerk": {"technik": "Filter, Hauswasserwerk und Anschlussteile"}},
+          note_if={"hauswasserwerk": "zisterne_hausnutzung"}),
         _weg("zi_aushub", "Aushub", drops=["aushub"], verbleibt="Verbleibt am Grundstück",
              note_ab="abtransport", note_vb="aushub_verbleibt"),
         _leitungen()],
@@ -277,11 +295,11 @@ ZISTERNE = J(
 STUETZMAUER = J(
     key="garten.stuetzmauer", trade="garten", group=G, segment=S_GALA,
     rate_trade="galabau",
-    label_de="Stützmauer bauen (Schalstein, verfüllt)", unit="m2",
+    label_de="Stützmauer bauen", unit="m2",
     setup_hours=(2.0, 3.0), typical_size=(10, 40),
     market_band_at=(220, 480), market_band_de=None, confidence="medium",
     sources=[DAIBAU_STUETZ],
-    note_keys=["leitungen_im_boden"],
+    note_keys=[],
     guided_form=[
         Q("flaeche", "Mauerfläche (Länge mal Höhe)", "number", unit="m2", affects="qty",
           default=25),
@@ -291,7 +309,8 @@ STUETZMAUER = J(
           options=[("schalstein", "Schalsteinmauer"), ("beton", "Betonmauer, geschalt")],
           default="schalstein",
           uplift={"beton": (0.55, 0.85)}, uplift_ops={"beton": ["mauer"]},
-          material_uplift={"beton": (0.55, 0.85)}, material_uplift_ops={"beton": ["mauer"]}),
+          material_uplift={"beton": (0.55, 0.85)}, material_uplift_ops={"beton": ["mauer"]},
+          op_labels={"beton": {"mauer": "Mauer schalen, bewehren und betonieren"}}),
         Q("sm_hoehe", "Mauerhöhe", "choice", affects="note",
           options=[("bis_1m", "Bis etwa 1 m"), ("ueber_1m", "Über 1 m")],
           default="bis_1m", note_if={"ueber_1m": "stuetzmauer_statik"}),
@@ -319,7 +338,7 @@ TEICH = J(
     setup_hours=(1.5, 2.5), typical_size=(6, 20),
     market_band_at=(150, 300), market_band_de=None, confidence="medium",
     sources=[DAIBAU_TEICH],
-    note_keys=["leitungen_im_boden"],
+    note_keys=[],
     guided_form=[
         Q("flaeche", "Wasserfläche", "number", unit="m2", affects="qty", default=12),
         Q("te_pumpe", "Pumpe", "choice", affects="variant",
@@ -355,6 +374,17 @@ PFLASTER_REINIGUNG = J(
     note_keys=[],
     guided_form=[
         Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=80),
+        # audit: the shared soiling axis tops out at 1.75x. hausjournal's 80 m²:
+        # 480 EUR medium, 1,520 EUR massive (3.2x), 5-10 against up to 20 €/m².
+        Q("pr_schmutz", "Verschmutzung", "choice", affects="variant",
+          options=[("normal", "Normal (Staub, leichter Belag)"),
+                   ("stark", "Stark (Moos, Algen)"),
+                   ("extrem", "Sehr stark (jahrelang nicht gereinigt)")],
+          default="normal",
+          uplift={"stark": (0.70, 1.10), "extrem": (1.60, 2.00)},
+          uplift_ops={"stark": ["reinigen"], "extrem": ["reinigen"]},
+          material_uplift={"stark": (0.50, 1.00), "extrem": (1.50, 2.50)},
+          material_uplift_ops={"stark": ["reinigen"], "extrem": ["reinigen"]}),
         Q("pr_versiegeln", "Anschließend versiegeln", "bool", affects="variant",
           default=False, adds={"True": ["versiegeln"]}),
         Q("pr_fugen", "Fugen neu einsanden", "bool", affects="variant",
@@ -380,7 +410,7 @@ ERDARBEITEN_REGIE = J(
     setup_hours=(0.3, 0.5), typical_size=(4, 8),
     market_band_at=None, market_band_de=(65, 130), confidence="medium",
     sources=[HJ_BAGGER],
-    note_keys=["leitungen_im_boden"],
+    note_keys=[],
     guided_form=[
         Q("stunden", "Stunden", "number", unit="h", affects="qty", default=6),
         _leitungen()],
@@ -395,14 +425,16 @@ ERDARBEITEN_REGIE = J(
 # daibau: "Grünschnitt entsorgen 80-200 €/kpl"; meister-job: Abholung
 # 100-500. The tip fee per m³ is hausjournal's 30-60 €/m³, a price per
 # volume, so it is a line of its own rather than a tonnage guessed from a
-# density. Per collection; how many m³ each is asked.
+# density. Per collection; how many m³ each is asked. audit: 20-40 €/m³.
+# daibau (AT, 2027) 20-35, angebots-meister (DE, 21.12.2026, net) 20-100;
+# the old 30-60 is a German figure of 2022.
 GRUENSCHNITT_ABHOLUNG = J(
     key="garten.gruenschnitt_abholung", trade="garten", group=G, segment=S_GALA,
     messy=False, rate_trade="garten_pflege",
     label_de="Grünschnitt abholen und entsorgen", unit="Stk",
     band_basis="total", setup_hours=(0.6, 1.0), typical_size=(1, 1),
     market_band_at=(80, 200), market_band_de=(100, 500), confidence="medium",
-    sources=[DAIBAU_GARTNEREI, MJ_ROHDEN, HJ_GRUEN],
+    sources=[DAIBAU_GARTNEREI, MJ_ROHDEN, DAIBAU_GRUEN, AM_GRUEN],
     note_keys=[],
     guided_form=[
         Q("anzahl", "Anzahl Abholungen", "number", unit="Stk", affects="qty", default=1),
@@ -412,7 +444,7 @@ GRUENSCHNITT_ABHOLUNG = J(
         Op("aufladen", "Grünschnitt aufladen und abtransportieren", "m³", (0.25, 0.40),
            qty_from="each:gs_menge"),
         Op("entsorgung", "Entsorgung Grünschnitt je m³", "m³", (0.0, 0.0), kind="other",
-           material_per_unit=(30, 60), qty_from="each:gs_menge")],
+           material_per_unit=(20, 40), qty_from="each:gs_menge")],
 )
 
 # ── garten-18 ────────────────────────────────────────────────────────────
@@ -426,12 +458,21 @@ GARTEN_RODEN = J(
     setup_hours=(1.0, 2.0), typical_size=(100, 300),
     market_band_at=None, market_band_de=(8, 30), confidence="medium",
     sources=[MJ_ROHDEN],
-    note_keys=["leitungen_im_boden"],
+    note_keys=["leitungen_im_boden", "gehoelz_beseitigen", "baumschutz_satzung"],
     guided_form=[
         Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=200),
+        # audit: its own steps. The source's 200 m² (2,040 EUR net, strongly
+        # overgrown) is the middle one; the other two are estimates.
+        Q("gr_bewuchs", "Bewuchs", "choice", affects="variant",
+          options=[("gestruepp", "Gestrüpp, Brombeeren, Unkraut"),
+                   ("wiese", "Hohes Gras und Unkraut"),
+                   ("verholzt", "Verholzt, mit vielen Wurzeln")],
+          default="gestruepp",
+          uplift={"wiese": (-0.50, -0.35), "verholzt": (0.40, 0.70)},
+          debris_uplift={"wiese": (-0.50, -0.30), "verholzt": (0.40, 0.70)}),
         _weg("gr_gruenschnitt", drops=["roden"])],
     operations=[
-        Op("roden", "Gestrüpp, Unkraut und Wurzeln entfernen", "m2", (0.13, 0.19),
+        Op("roden", "Gestrüpp, Unkraut und Wurzeln entfernen", "m2", (0.09, 0.13),
            debris_kg_per_unit=(20, 40), debris_type="gruenschnitt"),
         Op("maschine", "Freischneider, Häcksler, Wurzelfräse", "m2", (0.0, 0.0),
            kind="other", material_per_unit=(0.5, 1.0))],
@@ -446,7 +487,7 @@ KIESWEG = J(
     setup_hours=(1.0, 2.0), typical_size=(10, 40),
     market_band_at=None, market_band_de=(20, 45), confidence="medium",
     sources=[CI_WEG],
-    note_keys=["leitungen_im_boden"],
+    note_keys=[],
     guided_form=[
         Q("flaeche", "Wegfläche", "number", unit="m2", affects="qty", default=25),
         Q("kw_kante", "Randeinfassung (Meter)", "number", unit="lfm", affects="variant",
@@ -476,9 +517,20 @@ GARTENHAUS = J(
     band_basis="total", setup_hours=(0.8, 1.2), typical_size=(1, 1),
     market_band_at=None, market_band_de=(900, 2600), confidence="medium",
     sources=[MJ_GARTENHAUS],
-    note_keys=["gartenhaus_bausatz", "gartenhaus_genehmigung", "leitungen_im_boden"],
+    note_keys=["gartenhaus_bausatz", "gartenhaus_genehmigung"],
     guided_form=[
         Q("anzahl", "Anzahl Gartenhäuser", "number", unit="Stk", affects="qty", default=1),
+        # audit: the size was not asked. meister-job's example is about 5 m²;
+        # its ranges (foundation 400-3,000, assembly 500-2,000 "je nach Größe")
+        # hold the two larger steps, whose shares are estimates.
+        Q("gh_groesse", "Grundfläche", "choice", affects="variant",
+          options=[("bis_6", "Bis etwa 6 m²"), ("bis_12", "6 bis 12 m²"),
+                   ("bis_20", "12 bis 20 m² (Richtwert)")],
+          default="bis_6",
+          uplift={"bis_12": (0.45, 0.75), "bis_20": (1.00, 1.50)},
+          material_uplift={"bis_12": (0.70, 1.10), "bis_20": (1.80, 2.40)},
+          material_uplift_ops={"bis_12": ["fundament", "aufbau", "lasur"],
+                               "bis_20": ["fundament", "aufbau", "lasur"]}),
         Q("gh_fundament", "Fundament", "choice", affects="variant",
           options=[("neu", "Wird neu gemacht"), ("vorhanden", "Ist vorhanden")],
           default="neu", drops={"vorhanden": ["fundament"]}),
@@ -507,7 +559,7 @@ BAUM_PFLANZEN = J(
     setup_hours=(0.8, 1.2), typical_size=(1, 3),
     market_band_at=(160, 420), market_band_de=None, confidence="medium",
     sources=[DAIBAU_GARTNEREI],
-    note_keys=["leitungen_im_boden"],
+    note_keys=[],
     guided_form=[
         Q("anzahl", "Anzahl Bäume", "number", unit="Stk", affects="qty", default=1),
         Q("bp_groesse", "Baumgröße", "choice", affects="variant",
@@ -516,7 +568,9 @@ BAUM_PFLANZEN = J(
           uplift={"klein": (-0.40, -0.30), "gross": (0.70, 1.00)},
           uplift_ops={"klein": ["pflanzgrube"], "gross": ["pflanzgrube"]},
           material_uplift={"klein": (-0.60, -0.45), "gross": (1.00, 1.50)},
-          material_uplift_ops={"klein": ["pflanzware"], "gross": ["pflanzware"]}),
+          material_uplift_ops={"klein": ["pflanzware"], "gross": ["pflanzware"]},
+          op_labels={"klein": {"pflanzware": "Baum, bis 2 m"},
+                     "gross": {"pflanzware": "Baum, über 4 m"}}),
         Q("bp_pflanzware", "Baum", "choice", affects="variant",
           options=[("liefern", "Wird mitgeliefert"), ("bauseits", "Ist vorhanden")],
           default="liefern", drops={"bauseits": ["pflanzware"]}),
@@ -560,7 +614,7 @@ KUNSTRASEN = J(
     setup_hours=(1.0, 2.0), typical_size=(20, 80),
     market_band_at=(35, 85), market_band_de=None, confidence="medium",
     sources=[DAIBAU_GARTNEREI],
-    note_keys=["leitungen_im_boden"],
+    note_keys=[],
     guided_form=[
         Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=50),
         Q("kr_unterbau", "Untergrund", "choice", affects="variant",
@@ -605,9 +659,11 @@ JOBS = [STUBBENFRAESEN, HECKE_RODEN, MAEHROBOTER, ZISTERNE, STUETZMAUER, TEICH,
 AXES = {
     "garten.strauchschnitt": ("bewuchs", "grundstueck"),
     "garten.beetpflege": ("bewuchs", "grundstueck"),
-    "garten.garten_roden": ("bewuchs", "grundstueck"),
+    # audit: their own questions carry the growth, the dirt and the amount.
+    "garten.garten_roden": ("none", "grundstueck"),
+    "garten.gruenschnitt_abholung": ("none", "grundstueck"),
     "garten.hecke_roden": ("bewuchs", "grundstueck"),
-    "garten.pflaster_reinigung": ("verschmutzung", "grundstueck"),
+    "garten.pflaster_reinigung": ("none", "grundstueck"),
     "garten.erdarbeiten_regie": ("none", "none"),
 }
 
@@ -626,8 +682,12 @@ AXES = {
 #    5.04 + 3.36 net. Streifenfundament 40-80 €/lfm in place of the point
 #    foundations, less their own 8-16 €/lfm concrete, which stays in the
 #    post line. A gate drive: aroundhome Toröffner (23.08.2024)
-#    Drehtorantrieb 500-1,000 + Montage 200-1,000 EUR, VAT not stated; the
-#    page has no Schiebetor figure, so only the swing gate offers it.
+#    Drehtorantrieb 500-1,000 + Montage 200-1,000 EUR, VAT not stated. The
+#    sliding gate with a drive is aroundhome Zaun's own figure
+#    (`garten_deep.py`). audit: the shares below are on the mats alone
+#    (27 €/lfm), so that post concrete and product together meet the page:
+#    Maschendraht 21, Holz 59, WPC 97 net; the strips are a kind of fence, so
+#    that they cannot be ticked on wood.
 #  · garten.pflaster (garten-06), clean-invoice Gartenweg (05.03.2026):
 #    Betonpflaster 80-130, Klinker 100-180 (+20 to +50), Naturstein Granit
 #    150-280 (+70 to +150) €/m² complete; on the laying line (material
@@ -656,22 +716,33 @@ AH_ANTRIEB = S("https://www.aroundhome.de/garage/garagentore/toroeffner-torantri
                "Drehtorantrieb 500–1.000 €; Montage 200–1.000 €; Stromanschluss zusätzlich",
                "Stk", "2024-08-23", "unknown", "DE")
 
+AH_TORE = S("https://www.aroundhome.de/zaun/preise-kosten/",
+            "Tore ab: Einzeltor manuell 550, elektrisch 1.400; Doppeltor 1.000/2.000; "
+            "Schiebetor 1.400/2.100 €", "Stk", "2026-01-12", "unknown", "DE")
+DAIBAU_TOR = S("https://www.daibau.at/baukostenrechner/gartentor_einfahrtstor",
+               "Schiebetor manuell inkl. Montage ab 2.000 €, automatisch ab ca. 3.000 €",
+               "Stk", "2027", "unknown", "AT")
+
 _MORE_ANSWERS = {
     "garten.zaun": [
         Q("za_typ", "Zaunart", "choice", affects="variant",
-          options=[("dsm", "Doppelstabmatte"), ("maschendraht", "Maschendraht"),
+          options=[("dsm", "Doppelstabmatte"),
+                   ("dsm_streifen", "Doppelstabmatte mit Sichtschutzstreifen"),
+                   ("maschendraht", "Maschendraht"),
                    ("holz", "Holz (Lärche)"), ("wpc", "WPC")],
           default="dsm",
-          material_uplift={"maschendraht": (-0.60, -0.40), "holz": (0.25, 0.55),
-                           "wpc": (1.10, 1.50)},
+          adds={"dsm_streifen": ["za_streifen"]},
+          op_labels={"maschendraht": {"matten": "Maschendraht spannen und befestigen"},
+                     "holz": {"matten": "Zaunfelder aus Lärche montieren"},
+                     "wpc": {"matten": "WPC-Zaunfelder montieren"}},
+          material_uplift={"maschendraht": (-0.70, -0.50), "holz": (0.55, 0.90),
+                           "wpc": (1.65, 2.05)},
           material_uplift_ops={"maschendraht": ["matten"], "holz": ["matten"],
                                "wpc": ["matten"]},
           uplift={"maschendraht": (-0.45, -0.25), "holz": (0.08, 0.28),
                   "wpc": (0.20, 0.40)},
           uplift_ops={"maschendraht": ["fundamente", "matten"],
                       "holz": ["fundamente", "matten"], "wpc": ["fundamente", "matten"]}),
-        Q("za_sichtschutz", "Sichtschutzstreifen einflechten (Doppelstabmatte)", "bool",
-          affects="variant", default=False, adds={"True": ["za_streifen"]}),
         Q("za_fundament", "Fundament der Pfosten", "choice", affects="variant",
           options=[("punkt", "Punktfundamente"), ("streifen", "Streifenfundament")],
           default="punkt", adds={"streifen": ["za_streifenfundament"]}),
@@ -696,10 +767,10 @@ _MORE_ANSWERS = {
           options=[("saison", "Saisonpauschale"), ("pro_einsatz", "Je Einsatz"),
                    ("bereitschaft_plus_einsatz", "Monatliche Bereitschaft und je Einsatz")],
           default="saison",
-          drops={"pro_einsatz": ["raeumen", "streuen"],
-                 "bereitschaft_plus_einsatz": ["raeumen", "streuen"]},
+          drops={"pro_einsatz": ["anfahrt", "raeumen", "streuen"],
+                 "bereitschaft_plus_einsatz": ["anfahrt", "raeumen", "streuen"]},
           adds={"pro_einsatz": ["wd_einsatz"],
-                "bereitschaft_plus_einsatz": ["wd_einsatz", "wd_bereitschaft_monat"]},
+                "bereitschaft_plus_einsatz": ["wd_einsatz", "bereitschaft"]},
           note_if={"pro_einsatz": "winterdienst_je_einsatz",
                    "bereitschaft_plus_einsatz": "winterdienst_je_einsatz"})],
     "garten.vertikutieren": [
@@ -727,14 +798,12 @@ _MORE_OPS = {
     "garten.winterdienst": [
         Op("wd_einsatz", "Räumen und Streuen, je Einsatz", "m2", (0.020, 0.035),
            material_per_unit=(0.20, 0.60), optional=True),
-        _fee("wd_bereitschaft_monat", "Bereitschaftspauschale, 5 Monate (November bis März)",
-             {"AT": [100, 300], "DE": [100, 300]}),
     ],
     "garten.vertikutieren": [
         _fee("vk_miete", "Vertikutierer, Miete ein Tag", {"AT": [30, 30], "DE": [30, 30]})],
 }
 _MORE_SOURCES = {
-    "garten.zaun": [CI_ZAUN, AH_ANTRIEB],
+    "garten.zaun": [CI_ZAUN, AH_ANTRIEB, AH_TORE, DAIBAU_TOR],
     "garten.pflaster": [CI_WEG],
     "garten.rasen_neu": [DAIBAU_GARTNEREI],
     "garten.rollrasen": [DAIBAU_GARTNEREI],
@@ -770,3 +839,12 @@ def apply_existing(jobs) -> None:
     salz = next(q for q in by["garten.winterdienst"].guided_form if q.key == "streumittel")
     assert salz.material_uplift and not salz.material_uplift_ops
     salz.material_uplift_ops = {a: ["streuen", "wd_einsatz"] for a in salz.material_uplift}
+    # audit: the pool's size moves every material line, its technique only
+    # the basin (the shares are the old ones, carried by that line alone).
+    pool = {q.key: q for q in by["garten.pool"].guided_form}
+    q = pool["groesse"]
+    q.material_uplift_ops = {a: ["becken", "bodenplatte", "hinterfuellung", "umgebung"]
+                             for a in q.material_uplift}
+    q = pool["technik"]
+    q.material_uplift = {"basis": (-0.38, -0.22), "premium": (0.60, 1.20)}
+    q.material_uplift_ops = {a: ["becken"] for a in q.material_uplift}

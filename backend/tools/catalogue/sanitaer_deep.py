@@ -24,7 +24,7 @@ Q_BAUJAHR = Q("baujahr", "Baujahr des Gebäudes", "number", unit="Jahr",
               affects="note", help_de="Vor 1990: Asbest- und Bleiprüfung nötig.")
 Q_ABSPERR = Q("absperrventil", "Funktionierendes Absperrventil vorhanden?", "bool",
               affects="note", default=True,
-              note_if={False: "kein_absperrventil"},
+              note_if={True: "absperrventil", False: "kein_absperrventil"},
               help_de="Ohne Absperrventil muss der Steigstrang abgesperrt werden.")
 
 # Wave C (san-02): who supplies the thing being fitted. The default is the
@@ -35,6 +35,9 @@ Q_LIEFERT = Q("liefert", "Wer liefert das Produkt?", "choice", affects="variant"
               options=[("installateur", "Installateur liefert"),
                        ("kunde", "Kunde stellt bei")],
               default="installateur", note_if={"kunde": "produkt_bauseits"})
+
+# The heat-pump answers of `sanitaer.boiler`: each brings its own tank.
+WP = ["wp_110", "wp_150", "waermepumpe", "wp_300"]
 
 SANITAER_DEEP = [
     # ── Notdienst und Rohrreinigung — the emergency segment ────────────
@@ -72,6 +75,10 @@ SANITAER_DEEP = [
           Q("art", "Was ist verstopft?", "choice", affects="variant",
             options=[("waschbecken", "Waschbecken"), ("dusche", "Dusche/Wanne"),
                      ("kueche", "Küchenspüle")], default="waschbecken"),
+          Q("zeit", "Einsatzzeit", "choice", affects="variant",
+            options=[("regulaer", "Werktag 7-17 Uhr"), ("abend", "Abend oder Samstag"),
+                     ("nacht_sonntag", "Nacht oder Sonn-/Feiertag")],
+            default="regulaer"),
           Q("dauer", "Seit wann?", "choice", affects="note",
             options=[("akut", "Seit heute"), ("wiederkehrend", "Wiederkehrend")],
             default="akut", note_if={"wiederkehrend": "kamera_empfohlen"})],
@@ -122,7 +129,7 @@ SANITAER_DEEP = [
       # 90-220 netto"); the tap itself is now a line (san-02).
       typical_size=(1, 3), market_band_at=(100, 500), market_band_de=(210, 504),
       band_basis="total", confidence="medium",
-      note_keys=["absperrventil"], guided_form=[Q_ABSPERR, Q_BAUJAHR, Q_LIEFERT],
+      note_keys=[], guided_form=[Q_ABSPERR, Q_BAUJAHR, Q_LIEFERT],
       operations=[Op("demontage", "Altarmatur demontieren", "Stk", (0.3, 0.6)),
                   Op("montage", "Neue Armatur montieren", "Stk", (0.5, 1.0)),
                   Op("material", "Anschlussschläuche, Dichtungen", "Stk", (0.0, 0.0),
@@ -131,11 +138,11 @@ SANITAER_DEEP = [
                      kind="material", material_per_unit=(60, 250))]),
 
     J(key="sanitaer.spuelkasten", messy=False, trade="sanitaer", group=G, segment=S,
-      label_de="Spülkasten reparieren (UP)", unit="Stk", setup_hours=(0.3, 0.6),
+      label_de="Spülkasten reparieren", unit="Stk", setup_hours=(0.3, 0.6),
       # AT: daibau Spülkasten-Reparatur 80-240. DE: no source; old band.
       typical_size=(1, 1), market_band_at=(80, 240), market_band_de=(160, 400),
       band_basis="total", confidence="medium",
-      note_keys=["ersatzteil_verfuegbarkeit"],
+      note_keys=[],
       guided_form=[Q("typ", "Bauart", "choice", affects="variant",
                      options=[("up", "Unterputz (Vorwand)"), ("ap", "Aufputz")],
                      default="up"),
@@ -147,7 +154,10 @@ SANITAER_DEEP = [
       operations=[Op("oeffnen", "Revisionsöffnung, Diagnose", "Stk", (0.1, 0.3)),
                   Op("reparatur", "Spülventil/Füllventil tauschen", "Stk", (0.4, 0.9)),
                   Op("material", "Ersatzteile", "Stk", (0.0, 0.0), kind="material",
-                     material_per_unit=(25, 90))]),
+                     material_per_unit=(25, 90)),
+                  # daibau 03/2026: Betätigungsplatte 30-180 EUR.
+                  Op("platte", "Drückerplatte bzw. Gestänge tauschen", "Stk", (0.2, 0.4),
+                     material_per_unit=(30, 180), optional=True)]),
 
     J(key="sanitaer.badewanne_tausch", trade="sanitaer", group=G, segment=S,
       label_de="Badewanne tauschen", unit="Stk", setup_hours=(1.0, 1.8),
@@ -164,13 +174,30 @@ SANITAER_DEEP = [
       # the line and says the tiling is not included.
       guided_form=[Q("fliesen", "Fliesen im Anschlussbereich beiarbeiten?", "bool",
                      affects="variant", default=True,
-                     note_if={False: "fliesen_anschluss"})],
+                     drops={False: ["beiarbeiten"]},
+                     note_if={False: "fliesen_anschluss"}),
+                   Q("wannenarmatur", "Neue Wannenarmatur?", "bool", affects="variant",
+                     default=False, adds={True: ["armatur"]},
+                     note_if={False: "wannenarmatur_bestand"})],
       operations=[Op("demontage", "Altwanne ausbauen", "Stk", (2.0, 3.5),
                      debris_kg_per_unit=(40, 120)),
+                  # Audit: the apron is a line of its own, so "stays as it is"
+                  # and "bricked in" can take it away. daibau: Wanne 250-680.
                   Op("wanne", "Wanne inkl. Träger und Ablauf", "Stk", (0.0, 0.0),
-                     kind="material", material_per_unit=(320, 750)),
-                  Op("montage", "Einbau, Anschluss, Abdichtung", "Stk", (3.5, 6.0),
+                     kind="material", material_per_unit=(250, 680)),
+                  Op("montage", "Einbau, Anschluss, Abdichtung", "Stk", (2.8, 4.6),
                      material_per_unit=(45, 120)),
+                  # Estimate of this audit (no page prices an apron alone).
+                  Op("schuerze", "Wannenschürze (Fertigelement) montieren", "Stk", (0.8, 1.3),
+                     material_per_unit=(60, 150)),
+                  # daibau 11/2025: bath bricked in and tiled incl.
+                  # waterproofing 350-800 EUR per m²; the front is about 1 m².
+                  Op("einmauern", "Wanne einmauern und verfliesen (Front, etwa 1 m²)", "Stk",
+                     (5.0, 9.0), material_per_unit=(60, 160), rate_trade="fliesen",
+                     optional=True),
+                  # daibau 03/2026: Armatur, Lieferung 20-400, Montage 60-120.
+                  Op("armatur", "Wannenarmatur liefern und montieren", "Stk", (0.6, 1.2),
+                     material_per_unit=(80, 250), optional=True),
                   # The review's figure (finding san-13): 2-4 h + 40-120 EUR.
                   Op("beiarbeiten", "Fliesen im Anschlussbereich beiarbeiten", "Stk",
                      (2.0, 4.0), material_per_unit=(40, 120), rate_trade="fliesen")]),
@@ -190,16 +217,27 @@ SANITAER_DEEP = [
                    Q("aufbauhoehe", "Aufbauhöhe für Ablauf ausreichend?", "choice",
                      affects="variant",
                      options=[("ja", "Ja, > 12 cm"), ("nein", "Nein / unbekannt")],
-                     default="nein", note_if={"nein": "aufbauhoehe_kritisch"}),
+                     default="nein",
+                     # Audit: a floor that is high enough saves work on the
+                     # screed and the drain, not on the glass and the tap.
+                     uplift={"ja": (-0.50, -0.35)}, uplift_ops={"ja": ["estrich", "ablauf"]},
+                     material_uplift={"ja": (-0.40, -0.20)},
+                     material_uplift_ops={"ja": ["estrich", "ablauf"]},
+                     note_if={"nein": "aufbauhoehe_kritisch"}),
                    Q("barrierefrei", "Barrierefrei nach ÖNORM B 1600?", "bool",
-                     affects="note", default=False,
-                     note_if={True: "foerderung_barrierefrei"}),
+                     affects="variant", default=False,
+                     adds={True: ["haltegriffe", "klappsitz"]}),
                    # san-09: point drain or channel; the review's figure for
                    # a Duschrinne, +250-600 EUR (jobs.md), as a share of the
                    # job's material (pricing.py).
                    Q("ablauf_art", "Ablauf", "choice", affects="variant",
                      options=[("punkt", "Punktablauf"), ("rinne", "Duschrinne")],
-                     default="punkt"),
+                     default="punkt",
+                     # +250-600 EUR, on the drain line (180-420); daibau
+                     # 03/2026 prices a whole Duschrinne at 460-1,070.
+                     material_uplift={"rinne": (1.39, 1.43)},
+                     material_uplift_ops={"rinne": ["ablauf"]},
+                     op_labels={"rinne": {"ablauf": "Duschrinne setzen und Gefälle herstellen"}}),
                    Q("fliesenflaeche", "Fliesenfläche Boden und Wand", "number",
                      unit="m2", affects="variant", default=8),
                    Q("fliesen_folgegewerk", "Fliesen durch Folgegewerk?", "bool",
@@ -224,7 +262,14 @@ SANITAER_DEEP = [
                      rate_trade="fliesen", note_keys=["belag_nicht_enthalten"]),
                   Op("dusche", "Duschelemente, Armatur, Tür", "Stk", (0.0, 0.0),
                      kind="material", material_per_unit=(700, 1900)),
-                  Op("montage", "Montage und Anschluss", "Stk", (4.0, 7.0))]),
+                  Op("montage", "Montage und Anschluss", "Stk", (4.0, 7.0)),
+                  # Two grab bars as on barrierefrei.haltegriffe (30-80 EUR
+                  # each, 0.6-1.0 h here because the fitter is on site).
+                  Op("haltegriffe", "Zwei Haltegriffe montieren", "psch", (1.2, 2.0),
+                     material_per_unit=(65, 175), optional=True),
+                  # Estimate of this audit: no page opened prices the seat.
+                  Op("klappsitz", "Duschklappsitz montieren", "psch", (0.7, 1.2),
+                     material_per_unit=(100, 250), optional=True)]),
 
     J(key="sanitaer.duschkabine", messy=False, trade="sanitaer", group=G, segment=S,
       label_de="Duschkabine montieren", unit="Stk", setup_hours=(0.5, 1.0),
@@ -233,9 +278,10 @@ SANITAER_DEEP = [
       # No AT source: the DE figure is used for both.
       typical_size=(1, 1), market_band_at=(569, 1000), market_band_de=(569, 1000),
       band_basis="total", confidence="medium",
-      note_keys=["wand_lot", "silikon_wartungsfuge"],
+      note_keys=["silikonfuge_pflege"],
       guided_form=[Q("wand", "Wände lot- und fluchtgerecht?", "bool",
-                     affects="note", default=True, note_if={False: "wand_lot"}),
+                     affects="note", default=True,
+                     note_if={True: "wand_lot", False: "wand_schief"}),
                    Q("alt_ausbauen", "Alte Duschabtrennung ausbauen?", "bool",
                      affects="variant", default=True),
                    Q_LIEFERT],
@@ -246,7 +292,7 @@ SANITAER_DEEP = [
                   Op("silikon", "Verfugen", "Stk", (0.4, 0.8),
                      material_per_unit=(12, 30)),
                   # meister-job: Standardkabine 219-600 (gross, 184-504 net).
-                  Op("kabine", "Duschabtrennung (Standardmaß)", "Stk", (0.0, 0.0),
+                  Op("kabine", "Duschabtrennung", "Stk", (0.0, 0.0),
                      kind="material", material_per_unit=(184, 504))]),
 
     # ── Warmwasser und Leitungen ──────────────────────────────────────
@@ -257,18 +303,30 @@ SANITAER_DEEP = [
       # job: 80-l swap ≈ 1,056 gross = 887 net).
       typical_size=(1, 1), market_band_at=(650, 1400), market_band_de=(600, 1300),
       band_basis="total", confidence="medium",
-      note_keys=["altgeraet_entsorgung", "elektro_anschluss"],
+      note_keys=["altgeraet_entsorgung"],
       # san-11: the size was a number nobody priced — 30 l and 300 l cost the
       # same. It is a device class now, priced on the device line
       # (pricing.py). The default class is the one the band describes.
       guided_form=[Q("liter", "Speichergröße", "choice", affects="variant",
                      options=[("bis_30", "Bis 30 l (Kleinspeicher)"),
                               ("80_120", "50 bis 120 l"),
-                              ("150_200", "150 bis 200 l")],
-                     default="80_120"),
+                              ("150_200", "150 bis 200 l"),
+                              ("250_300", "250 bis 300 l")],
+                     default="80_120",
+                     # On the device (80-120 l: 400-800): up to 30 l 200-400,
+                     # 150-200 l 800-1,500 (the review, jobs.md); 250-300 l
+                     # 1,100-2,000 is an estimate of this audit.
+                     material_uplift={"bis_30": (-0.50, -0.50), "150_200": (0.90, 0.93),
+                                      "250_300": (1.55, 1.62)},
+                     material_uplift_ops={"bis_30": ["geraet"], "150_200": ["geraet"],
+                                          "250_300": ["geraet"]},
+                     ignored_if={"energie": WP}),
                    Q("anschluss", "Elektroanschluss vorhanden und ausreichend?",
                      "bool", affects="note", default=True,
+                     ignored_if={"energie": ["indirekt"]},
                      note_if={False: "elektro_anschluss"})],
+      band_by_answer={"energie": {k: {"AT": (2000, 6500), "DE": None} for k in WP},
+                      "liter": {"250_300": {"AT": None, "DE": None}}},
       # san-06: 5.3-10.7 h for a like-for-like wall boiler was 2-4x
       # meister-job's 2.5 h; hours as the review proposed, and no
       # renovation setup (messy=False).
@@ -281,7 +339,17 @@ SANITAER_DEEP = [
                   # meister-job: Sicherheitsgruppe und Kleinteile 100 gross.
                   Op("sicherheitsgruppe", "Sicherheitsgruppe und Kleinteile", "Stk", (0.0, 0.0),
                      kind="material", material_per_unit=(84, 84)),
-                  Op("montage", "Montage, Anschluss, Inbetriebnahme", "Stk", (1.5, 2.5))]),
+                  Op("montage", "Montage, Anschluss, Inbetriebnahme", "Stk", (1.5, 2.5)),
+                  # daibau (2027), delivery of a hot-water heat pump: 110 l
+                  # 750-1,500, 150 l 850-2,000, 200 l 1,500-3,000, 300 l
+                  # 1,900-4,000; installed 2,000-6,500 (AT, VAT not stated).
+                  *[Op(f"wp_{n}", f"Warmwasser-Wärmepumpe {n} l", "Stk", (0.0, 0.0),
+                       kind="material", material_per_unit=rng, optional=True)
+                    for n, rng in ((110, (750, 1500)), (150, (850, 2000)),
+                                   (200, (1500, 3000)), (300, (1900, 4000)))],
+                  # Estimate of this audit.
+                  Op("wp_montage", "Wärmepumpe: Kondensatablauf und Luftführung herstellen",
+                     "Stk", (2.5, 4.5), material_per_unit=(50, 150), optional=True)]),
 
     J(key="sanitaer.steigleitung", trade="sanitaer", group=G, segment=S,
       label_de="Wasserleitung erneuern (Strang)", unit="lfm",
@@ -291,17 +359,25 @@ SANITAER_DEEP = [
       # 60-120 EUR/m is not reached at the sourced Sanitär rate with these
       # hours (confidence low).
       market_band_at=(85, 190), market_band_de=(95, 185), confidence="low",
-      note_keys=["staub", "oeffnung_wand", "bleirohre_vor_1970",
-                 "abstimmung_hausgemeinschaft"],
+      note_keys=["abstimmung_hausgemeinschaft"],
       guided_form=[Q_BAUJAHR, Q("verlegung", "Verlegeart", "choice", affects="variant",
                      options=[("unterputz", "Unterputz (stemmen)"),
                               ("aufputz", "Aufputz / Vorwand")],
-                     default="unterputz"),
+                     default="unterputz",
+                     # Audit: on the surface nothing is chased, closed or
+                     # carted away. Visible clips and elbows cost a little.
+                     drops={"aufputz": ["stemmen", "verschliessen"]},
+                     material_uplift={"aufputz": (0.05, 0.15)},
+                     material_uplift_ops={"aufputz": ["verlegen"]}),
+                   # Audit: cold, hot and circulation side by side.
+                   Q("rohre", "Leitungen nebeneinander (kalt, warm, Zirkulation)", "number",
+                     unit="Stk", affects="variant", default=1),
                    Q("material_alt", "Altmaterial", "choice", affects="note",
                      options=[("kunststoff", "Kunststoff"), ("kupfer", "Kupfer"),
                               ("verzinkt", "Verzinkter Stahl"), ("blei", "Blei"),
                               ("unbekannt", "Unbekannt")],
-                     default="unbekannt", note_if={"blei": "bleirohre_vor_1970"}),
+                     default="unbekannt",
+                     note_if={"blei": "blei_strang", "unbekannt": "blei_strang"}),
                    # san-10: a riser crosses a slab on every floor, and every
                    # crossing needs fire-stopping.
                    Q("deckendurchfuehrungen", "Deckendurchführungen (Geschosse)", "number",
@@ -310,11 +386,11 @@ SANITAER_DEEP = [
       # the pressure test is one per section, not per metre; stemmen and
       # verlegen trimmed to the review's 0.20-0.35 and 0.25-0.45 h/lfm.
       operations=[Op("stemmen", "Schlitze stemmen", "lfm", (0.20, 0.35),
-                     debris_kg_per_unit=(8, 18)),
+                     debris_kg_per_unit=(8, 18), note_keys=["staub", "oeffnung_wand"]),
                   Op("verlegen", "Rohr verlegen und pressen", "lfm", (0.25, 0.45),
-                     material_per_unit=(14, 30)),
+                     material_per_unit=(14, 30), qty_from="each:rohre"),
                   Op("daemmung", "Dämmung nach ÖNORM", "lfm", (0.08, 0.15),
-                     material_per_unit=(3, 8)),
+                     material_per_unit=(3, 8), qty_from="each:rohre"),
                   Op("verschliessen", "Schlitze verschließen", "lfm", (0.16, 0.30),
                      material_per_unit=(3, 7)),
                   # The review's figures (jobs.md): Abschottung 0.5-1 h +
@@ -340,11 +416,16 @@ SANITAER_DEEP = [
       # 70-120 EUR/m plus Stemmen 20-50 EUR/m.
       guided_form=[Q("entfernung", "Entfernung zur nächsten Leitung", "number",
                      unit="lfm", default=3, affects="variant")],
-      operations=[Op("leitung", "Zu- und Ablauf herstellen", "lfm", (0.467, 0.933),
+      operations=[Op("leitung", "Zu- und Ablauf herstellen, Wand öffnen und schließen", "lfm", (0.467, 0.933),
                      material_per_unit=(20, 50), debris_kg_per_unit=(5, 13.3),
                      qty_from="entfernung"),
                   Op("armatur", "Geräteanschlussventil und Siphon", "Stk", (0.4, 0.8),
-                     material_per_unit=(35, 80))]),
+                     material_per_unit=(35, 80)),
+                  # hausjournal (2022): Hebeanlage Grauwasser klein 300-500
+                  # EUR; fitting is an estimate of this audit.
+                  Op("hebeanlage", "Kleinhebeanlage für Grauwasser liefern und anschließen",
+                     "psch", (1.0, 2.0), material_per_unit=(300, 500), qty_from="once",
+                     optional=True)]),
 
     # ── Wartung und Prüfung — the recurring revenue ───────────────────
     J(key="sanitaer.therme_wartung", messy=False, trade="sanitaer", group=G, segment=S,
@@ -361,7 +442,10 @@ SANITAER_DEEP = [
                      default="unter_2j", note_if={"ueber_2j": "wartungsstau"})],
       # Wave B re-fit (rates-07): 285.69 EUR AT at the sourced Sanitär rate
       # against 170-280.
-      operations=[Op("wartung", "Wartung, Reinigung, Abgasmessung", "Stk", (1.0, 1.8)),
+      operations=[Op("wartung", "Wartung und Reinigung", "Stk", (0.84, 1.51)),
+                  # Audit: its own line, because the customer can leave it
+                  # out (it was 12-20 % of the 1.0-1.8 h).
+                  Op("abgasmessung", "Abgasmessung mit Protokoll", "Stk", (0.16, 0.29)),
                   Op("material", "Dichtungen und Verschleißteile", "Stk", (0.0, 0.0),
                      kind="material", material_per_unit=(25, 65))]),
 
@@ -373,7 +457,9 @@ SANITAER_DEEP = [
     J(key="sanitaer.dichtheitspruefung", messy=False, trade="sanitaer", group=G, segment=S,
       label_de="Druckprobe Trinkwasserleitung mit Protokoll", unit="Stk",
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
-      market_band_at=(180, 420), market_band_de=(190, 450), band_basis="total",
+      # No page prices it (the ones found price sewers): no range.
+      market_band_at=None, market_band_de=None, band_basis="total",
+      offer_without_band=["AT", "DE"],
       confidence="low", note_keys=["protokoll_versicherung"],
       guided_form=[Q("umfang", "Umfang", "choice", affects="variant",
                      options=[("wohnung", "Wohnung"), ("haus", "Ganzes Haus")],
@@ -391,14 +477,12 @@ SANITAER_DEEP = [
       confidence="medium",
       # This job prices no Abdichtung; "ist enthalten" was wrong here too.
       note_keys=["fliesen_nicht_enthalten", "abdichtung_nicht_enthalten"],
-      # san-11: the bathroom's size does not change how many objects are
-      # renewed; it is recorded for the site visit and says so (affects
-      # "note" — the card labels it "nur Hinweis").
+      # The bathroom's size does not change how many objects are renewed, so
+      # it is not asked (audit: it moved nothing).
       guided_form=[Q_BAUJAHR,
-                   Q("groesse", "Badgröße", "number", unit="m2", default=6,
-                     affects="note"),
                    Q("leitungen", "Leitungen erneuern?", "bool", affects="variant",
-                     default=False, note_if={True: "steigleitung_zusatz"})],
+                     default=False, adds={True: ["leitungen"]},
+                     note_if={True: "steigleitung_zusatz"})],
       operations=[Op("demontage", "Altbestand demontieren", "Stk", (6, 11),
                      debris_kg_per_unit=(280, 600)),
                   # Wave B re-fit: 7,134 EUR AT at the sourced Sanitär rate,
@@ -409,7 +493,13 @@ SANITAER_DEEP = [
                   Op("objekte", "Sanitärobjekte und Armaturen", "Stk", (0.0, 0.0),
                      kind="material", material_per_unit=(900, 2200)),
                   Op("montage", "Montage und Anschluss", "Stk", (7, 13)),
-                  Op("abnahme", "Dichtheitsprüfung und Übergabe", "Stk", (1.0, 2.0))]),
+                  Op("abnahme", "Dichtheitsprüfung und Übergabe", "Stk", (1.0, 2.0)),
+                  # Estimate of this audit: what a whole bathroom's first fix
+                  # takes (audit_sanitaer.ROHINSTALLATION) beyond the line
+                  # "Rohinstallation" above.
+                  Op("leitungen", "Wasser- und Abwasserleitungen im Bad erneuern", "psch",
+                     (8.0, 11.0), material_per_unit=(500, 1100), debris_kg_per_unit=(80, 150),
+                     qty_from="once", optional=True)]),
 
     # san-05: priced per job, the full refit cost 13,692.88 for 3.5, 7 and
     # 14 m² alike, and billed the tiling at the plumber's rate. It is priced
@@ -430,8 +520,8 @@ SANITAER_DEEP = [
       # Both provisional (REPORT 4.2).
       market_band_at=(800, 3000), market_band_de=(1008, 2941),
       confidence="medium",
-      note_keys=["abdichtung_nassbereich", "asbest_vor_1990", "koordination_gewerke",
-                 "bad_nicht_nutzbar"],
+      # `asbest_vor_1990`: estimator.ASBEST_UNLESS_NEWER, by the year given.
+      note_keys=["abdichtung_nassbereich", "koordination_gewerke"],
       guided_form=[Q_BAUJAHR,
                    Q("groesse", "Badgröße", "number", unit="m2", default=7,
                      affects="qty"),
@@ -440,6 +530,13 @@ SANITAER_DEEP = [
                      options=[("duennbett", "Dünnbett"), ("dickbett", "Dickbett"),
                               ("unbekannt", "Unbekannt")],
                      default="unbekannt",
+                     # Audit: only the strip-out and its debris. A mortar bed
+                     # is 0.12-0.20 h and 25-49 kg per m² of tiles more
+                     # (fliesen.entfernen_dickbett), about 4 m² of tiles per
+                     # m² of floor.
+                     uplift={"dickbett": (0.24, 0.30), "duennbett": (-0.10, -0.05)},
+                     uplift_ops={"dickbett": ["demontage"], "duennbett": ["demontage"]},
+                     debris_uplift={"dickbett": (0.65, 0.78)},
                      note_if={"unbekannt": "dickbett_mehraufwand"}),
                    Q("zweitbad", "Zweites Bad/WC vorhanden?", "bool", affects="note",
                      default=False, note_if={False: "bad_nicht_nutzbar"})],

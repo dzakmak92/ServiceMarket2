@@ -46,6 +46,10 @@ BEFORE_AT["montage.stunde"] = 52.08
 # Wave E P05 (service-14): the Türöffnung's AT hours fitted to AK Wien's
 # Werktag-zugefallen mean (133.22 gross / 1.2 = 111).
 BEFORE_AT["schluessel.tueroeffnung"] = 111.18
+# Montage audit: the Austrian hours of a move fitted to regionalsuche.at
+# (22.7.2025: four rooms and more 1,200-1,800 EUR), which the old price
+# of 1,810 EUR net for 40 m³ was above; now 1,359 EUR net.
+BEFORE_AT["umzug.wohnung"] = 33.97
 
 
 def test_the_axis_none_jobs_are_the_ones_measured():
@@ -67,8 +71,55 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     # Wave E P14-data-service added eleven service templates without one
     # (tools/catalogue/service_gold.py; Teppichwäsche keeps the soiling axis)
     # and twelve without an access axis.
-    assert (len(NO_COND) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11
-            and len(NO_ACC) == 7 + 2 + len(p12) + 1 + 12)
+    # Maler audit: the painter's Regie hour has no condition axis; WDVS and
+    # Dachuntersicht price their scaffold and lost the access axis that
+    # charged for it again.
+    # Elektrik audit: a new house is no occupied flat (neither axis), a mast or
+    # lightning conductor sits outside (no condition), and the twelve new jobs
+    # ask what slows them themselves; a site supply has no access axis.
+    audit_e = {
+        "elektrik.neubau_haus", "elektrik.blitzschutz", "elektrik.blitzschutz_pruefung",
+        "elektrik.sat_anlage"}
+    assert audit_e <= set(NO_COND)
+    # Garten audit: see tests/test_catalogue_audit_garten.py for the new jobs;
+    # the surface cleaning and the clearing ask for the dirt and the growth
+    # themselves, and a load of cuttings has no ground.
+    import audit_garten
+    garten = {j.key for j in audit_garten.JOBS} | {
+        "garten.pflaster_reinigung", "garten.gruenschnitt_abholung", "garten.garten_roden"}
+    # Sanitär audit: seventeen new jobs, tests/test_catalogue_audit_sanitaer.py.
+    import audit_sanitaer
+    # Heizung audit: thirty more, tests/test_catalogue_audit_heizung.py; the
+    # PV cleaning asks how the modules are reached and lost the access axis.
+    import audit_heizung
+    # Dach audit: 28 more (test_catalogue_audit_dach.py); gutter cleaning and
+    # the roof inspection ask how the roof is reached and how steep it is.
+    import audit_dach
+    # Bau audit: 23 more (test_catalogue_audit_bau.py).
+    import audit_bau
+    # Holz audit: 33 more (test_catalogue_audit_holz.py); a front door and a
+    # garage door stand at ground level and ask for no floor.
+    import audit_holz
+    # Montage audit: 17 more (test_catalogue_audit_montage.py); a clearance
+    # asks for the floor itself and lost the access axis.
+    import audit_montage
+    # Fliesen/Boden audit: twelve more (test_catalogue_audit_fliesenboden.py).
+    import audit_fliesenboden
+    # Service audit: 35 more (test_catalogue_audit_service.py).
+    import audit_service
+    new = garten | {j.key for j in (audit_sanitaer.JOBS + audit_heizung.JOBS
+                                    + audit_dach.JOBS + audit_bau.JOBS + audit_holz.JOBS
+                                    + audit_montage.JOBS + audit_fliesenboden.JOBS
+                                    + audit_service.JOBS)} | {
+        "umzug.entruempelung",
+        # They ask for the place or the height with a question of their own.
+        "kfz.service_klein", "kfz.reifenwechsel", "fahrrad.service",
+        "reinigung.fenster", "reinigung.graffiti",
+        "haustuer.tausch", "garagentor.tausch", "garagentor.service",
+        "solar.pv_reinigung", "dach.rinne_reinigen", "dach.wartung"}
+    no_cond, no_acc = set(NO_COND) - new, set(NO_ACC) - new
+    assert (len(no_cond) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11 + 1 + 4 + 12
+            and len(no_acc) == 7 + 2 + len(p12) + 1 + 12 + 2 + 2)
 
 
 @pytest.mark.parametrize("job", sorted(set(NO_COND) | set(NO_ACC)))
@@ -99,8 +150,12 @@ def test_a_job_with_an_axis_still_takes_the_default_uplift():
 
 @pytest.mark.parametrize("job,before", sorted(BEFORE_AT.items()))
 def test_the_default_price_did_not_move(job, before):
+    # The sweep's tariff has no Austrian band any more (Heizung audit), so its
+    # price comes from the estimate itself.
     bc = E.band_check(job, "AT")
-    assert abs(bc["value"] - before) <= before * 0.01, (bc["value"], before)
+    value = bc["value"] if bc else E.estimate(job, {"qty": 1}, country="AT")[
+        "lines_net_before_minimum"]
+    assert abs(value - before) <= before * 0.01, (value, before)
 
 
 def test_the_fold_reached_exactly_the_jobs_without_an_axis():
@@ -123,7 +178,8 @@ def test_the_harness_prices_an_axis_none_job_without_the_uplift():
     a = engine.estimate(job, 40, condition="renovierung_leer")
     b = engine.estimate(job, 40, condition="altbau_bewohnt", access="enge_treppe")
     assert a["total"] == b["total"]
-    assert a["setup"] == tuple(job.setup_hours)
+    factor = job.hours_factor["AT"]   # Montage audit
+    assert a["setup"] == pytest.approx([h * factor for h in job.setup_hours])
 
 
 # ── b) yes/no answers ────────────────────────────────────────────────────
@@ -184,11 +240,15 @@ def test_the_harness_reads_string_booleans_too():
 
 # ── c) data reviews ──────────────────────────────────────────────────────
 
-def test_the_pv_system_line_says_it_is_a_fixed_cost():
-    op = next(o for o in JOBS["solar.pv_dach"]["operations"] if o["key"] == "system")
-    assert op["label_de"].startswith("Fixkosten je Anlage")
-    assert "beim Netzbetreiber" not in op["label_de"]
-    assert "Netzbetreiber-Entgelte" in op["label_de"]
+def test_the_pv_fixed_costs_are_named_lines():
+    # Heizung audit: one "Fixkosten" line of 4,550 EUR became three that say
+    # what they are; together they cost the same (test_catalogue_audit_heizung).
+    ops = {o["key"]: o for o in JOBS["solar.pv_dach"]["operations"]}
+    assert "system" not in ops and {"ac", "ac_material", "planung"} <= set(ops)
+    assert ops["ac"]["qty_from"] == "once"
+    assert all(ops[k]["fee_net"] for k in ("ac_material", "planung"))   # a fee counts once
+    assert "beim Netzbetreiber" not in ops["planung"]["label_de"]
+    assert "Netzbetreiber-Entgelte" in ops["planung"]["label_de"]
 
 
 def test_the_wc_swap_band_is_a_swap_not_a_bathroom():

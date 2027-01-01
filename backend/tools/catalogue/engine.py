@@ -1,10 +1,11 @@
 """Estimator + band validation harness."""
 import math
 
-from schema import (COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
+from schema import (material, COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY,
                     DISPOSAL_PER_T, BAUSCHUTT_KG_PER_M3, CONTAINER_FEE,
                     VAT_STANDARD, op_qty)
-from services.answer_match import by_answer
+from services.answer_match import by_answer, without_ignored
+from services.op_quantity import UNIT_100
 
 MAX_UPLIFT = 3.0   # keep in step with services/estimator.py
 
@@ -76,10 +77,16 @@ def _op_range(raw, extra, floor, cap):
     return lo, hi
 
 
+def exempt_up(op, extra):
+    """`estimator.exempt_up`: 1, or what an answer scoped to the line says."""
+    return _op_range((1.0, 1.0), extra if op.answers_apply else None, 0.0, MAX_UPLIFT)
+
+
 def estimate(job, qty, *, country="AT", condition="renovierung_leer",
              access="eg_oder_lift", tier="standard", hourly=None, answers=None):
     order = {"basic": 0, "standard": 1, "premium": 2}
     want = order[tier]
+    answers = without_ignored(job.guided_form, answers or {})
     # The rate class, where the job names one (`rate_trade`, Wave B): a
     # Glaser or a mowing round is not priced at the window fitter's or the
     # paving crew's rate. The estimator reads the same field.
@@ -132,14 +139,16 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
                           s_up, None, MAX_UPLIFT) if s_up else (up_lo, up_hi))
         o_mf = (_op_range((1 + vm[0], 1 + vm[1]), s_mat, 0.0, None)
                 if s_mat else (mf_lo, mf_hi))
-        ul, uh = (1.0, 1.0) if op.uplift_exempt else o_up
-        hf = (getattr(job, "hours_factor", None) or {}).get(country, 1.0)
+        ul, uh = exempt_up(op, s_up) if op.uplift_exempt else o_up
+        hf = (1.0 if op.sourced_hours
+              else (getattr(job, "hours_factor", None) or {}).get(country, 1.0))
         wl = oq * op.hours_per_unit[0] * hf * ul
         wh = oq * op.hours_per_unit[1] * hf * uh
         if op.container and op.container in CONTAINER_FEE.get(country, {}) and any(op.debris_kg_per_unit):
             containers.add(op.container)
-        ml = oq * op.material_per_unit[0] * (1 + op.waste_factor) * o_mf[0]
-        mh = oq * op.material_per_unit[1] * (1 + op.waste_factor) * o_mf[1]
+        mpu = material(op, country)
+        ml = oq * mpu[0] * (1 + op.waste_factor) * o_mf[0]
+        mh = oq * mpu[1] * (1 + op.waste_factor) * o_mf[1]
         work_lo += wl; work_hi += wh; mat_lo += ml; mat_hi += mh
         if op.rate_trade:
             r = HOURLY[country][op.rate_trade]
@@ -156,6 +165,7 @@ def estimate(job, qty, *, country="AT", condition="renovierung_leer",
         lines.append((op, (wl, wh), (ml, mh)))
 
     hf = (getattr(job, "hours_factor", None) or {}).get(country, 1.0)
+    hf = 1.0 if getattr(job, "setup_sourced", False) else hf
     setup = (job.setup_hours[0] * hf + su_lo, job.setup_hours[1] * hf + su_hi)
     hours = (work_lo + setup[0], work_hi + setup[1])
     labour = ((hours[0] - alt_h[0]) * h_lo + alt_eur[0],
@@ -182,6 +192,11 @@ def _r2(x):
     return round(float(x), 2)
 
 
+def _q(oq, op):
+    """The quantity as printed (`estimator._qty_places`)."""
+    return round(float(oq), 3 if op.unit == UNIT_100 else 2)
+
+
 def lines_net(job, qty, *, country="AT", answers=None):
     """What the positions `services.estimator.estimate` writes come to, net,
     before the Mindesteinsatz top-up — its `lines_net_before_minimum`, on the
@@ -203,6 +218,7 @@ def lines_net(job, qty, *, country="AT", answers=None):
     for q in job.guided_form:
         if "qty_at_least" in (q.derive or {}):
             answers[q.key] = qty >= float(q.derive["qty_at_least"])
+    answers = without_ignored(job.guided_form, answers)
     no_cond = getattr(job, "condition_axis", "gebaeude") == "none"
     no_acc = getattr(job, "access_axis", "gebaeude") == "none"
     condition = None if no_cond else "renovierung_leer"
@@ -224,7 +240,8 @@ def lines_net(job, qty, *, country="AT", answers=None):
     h_mid = _mid(rates.get(rt) or rates[job.trade])
 
     hf = (getattr(job, "hours_factor", None) or {}).get(country, 1.0)
-    setup = (job.setup_hours[0] * hf + su[0], job.setup_hours[1] * hf + su[1])
+    shf = 1.0 if getattr(job, "setup_sourced", False) else hf
+    setup = (job.setup_hours[0] * shf + su[0], job.setup_hours[1] * shf + su[1])
     total = _r2(_mid(setup)) * _r2(h_mid)
     disp = [0.0, 0.0]
     containers = {}
@@ -259,11 +276,11 @@ def lines_net(job, qty, *, country="AT", answers=None):
                                s_up, None, MAX_UPLIFT)) / 2 if s_up else lab_up)
         o_mat = (sum(_op_range((1 + vm[0], 1 + vm[1]), s_mat, 0.0, None)) / 2
                  if s_mat else mat_up)
-        up = 1.0 if op.uplift_exempt else o_lab
+        up = _mid(exempt_up(op, s_up)) if op.uplift_exempt else o_lab
         if any(op.hours_per_unit):
-            total += _r2(oq) * _r2(_mid(op.hours_per_unit) * hf * up * rate)
+            total += _q(oq, op) * _r2(_mid(op.hours_per_unit) * (1.0 if op.sourced_hours else hf) * up * rate)
         if any(op.material_per_unit):
-            total += _r2(oq) * (1 + op.waste_factor) * _r2(_mid(op.material_per_unit) * o_mat)
+            total += _q(oq, op) * (1 + op.waste_factor) * _r2(_mid(material(op, country)) * o_mat)
         d = ((0.0, 0.0) if op.key in no_disposal
              else (oq * op.debris_kg_per_unit[0] * df[0], oq * op.debris_kg_per_unit[1] * df[1]))
         tpt = DISPOSAL_PER_T[country].get(op.debris_type, DISPOSAL_PER_T[country]["bauschutt"])
@@ -274,17 +291,21 @@ def lines_net(job, qty, *, country="AT", answers=None):
             # The estimator's `container_price`: per container plus the hire
             # days the entry states (none, so 0); one skip per `capacity_m3`
             # of goods measured in m³ (svc-13).
+            # By volume or by weight, whichever needs more (`skip_load`).
             price = float(fee["per_container"]) + float(fee.get("days", 0)) * float(fee["per_day"])
-            cap = fee.get("capacity_m3")
-            n = (max(1, math.ceil(qty / cap - 1e-9))
-                 if cap and op.unit in ("m3", "m³") and qty > 0 else 1)
-            if op.container not in containers or price * n > containers[op.container][0] * containers[op.container][1]:
-                containers[op.container] = (price, n)
+            m3, kg = containers.get(op.container, (price, 0.0, 0.0))[1:]
+            containers[op.container] = (price, m3 + (qty if op.unit in ("m3", "m³") else 0.0),
+                                        kg + (d[0] + d[1]) / 2)
     if disp[1] > 0:
         total += _r2(_mid(disp))
     if containers:
-        price, n = max(containers.values(), key=lambda v: v[0] * v[1])
-        total += n * _r2(price)
+        def _n(size):
+            fee, (_, m3, kg) = CONTAINER_FEE[country][size], containers[size]
+            load = max((have / fee[f] for have, f in ((m3, "capacity_m3"), (kg, "payload_kg"))
+                        if fee.get(f) and have > 0), default=0.0)
+            return max(1, math.ceil(round(load, 4) - 1e-6))
+        size = max(containers, key=lambda s: containers[s][0] * _n(s))
+        total += _n(size) * _r2(containers[size][0])
     total += sum(_r2(f) for f in fees)
     return total
 
@@ -300,6 +321,7 @@ def band_answer(job, answers):
     table = getattr(job, "band_by_answer", None) or {}
     if not table or not answers:
         return None
+    answers = without_ignored(job.guided_form, answers)
     form = {q.key: q for q in job.guided_form}
     for qk, rows in table.items():
         if qk not in answers or qk not in form:

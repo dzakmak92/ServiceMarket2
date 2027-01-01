@@ -78,7 +78,7 @@ _ANZAHL = dict(type="number", unit="Stk", affects="qty", default=1)
 # 2,000 up to 7,500 for a branded lift. One page per country, AT "low".
 TREPPENLIFT = J(
     key="barrierefrei.treppenlift", trade="montage", **_M,
-    label_de="Treppenlift einbauen (Sitzlift, gerade Treppe)", unit="Stk",
+    label_de="Treppenlift liefern und einbauen", unit="Stk",
     messy=False, setup_hours=(1.0, 1.5), typical_size=(1, 1), band_basis="total",
     market_band_at=(2000, 7500), market_band_de=(3500, 10000), confidence="low",
     sources=[ADAC_TL, HEROLD_TL],
@@ -92,7 +92,10 @@ TREPPENLIFT = J(
                    ("plattformlift", "Plattformlift für Rollstuhl")],
           default="sitzlift",
           material_uplift={"stehlift": (0.15, 0.22), "plattformlift": (0.70, 0.85)},
-          material_uplift_ops={"stehlift": ["lift"], "plattformlift": ["lift"]}),
+          material_uplift_ops={"stehlift": ["lift"], "plattformlift": ["lift"]},
+          op_labels={"stehlift": {"lift": "Stehlift mit Fahrschiene, Lieferung"},
+                     "plattformlift": {
+                         "lift": "Plattformlift für Rollstuhl mit Fahrschiene, Lieferung"}}),
         # herold: kurvig 8,500–14,000 against gerade 4,500–7,500.
         Q("tl_verlauf", "Verlauf der Treppe", "choice", affects="variant",
           options=[("gerade", "Gerade"), ("kurvig", "Mit Kurve oder Podest")],
@@ -101,7 +104,7 @@ TREPPENLIFT = J(
           material_uplift_ops={"kurvig": ["lift"]}),
     ],
     operations=[
-        Op("lift", "Treppenlift mit Fahrschiene, Lieferung", "Stk", (0.0, 0.0),
+        Op("lift", "Sitzlift mit Fahrschiene, Lieferung", "Stk", (0.0, 0.0),
            kind="material", material_per_unit=(4000, 6000)),
         Op("montage", "Fahrschiene montieren, Lift einrichten, Einweisung", "Stk", (6.0, 8.0),
            material_per_unit=(20, 50)),
@@ -157,8 +160,7 @@ RAMPE = J(
           options=[("mobil", "Mobile Rampe (Stufe oder Eingang)"),
                    ("schwelle", "Schwellenrampe (Türschwelle)")],
           default="mobil",
-          material_uplift={"schwelle": (-0.85, -0.70)},
-          material_uplift_ops={"schwelle": ["rampe"]},
+          drops={"schwelle": ["rampe"]}, adds={"schwelle": ["schwellenrampe"]},
           uplift={"schwelle": (-0.60, -0.40)},
           uplift_ops={"schwelle": ["anpassen"]}),
         Q("rp_hoehe", "Höhe, die überwunden werden soll", "choice", affects="note",
@@ -168,6 +170,9 @@ RAMPE = J(
     operations=[
         Op("rampe", "Rampe aus Aluminium, Lieferung", "Stk", (0.0, 0.0), kind="material",
            material_per_unit=(300, 600)),
+        # ADAC: "Schwellenrampe aus Gummi unter 100 €"; the lower end is estimated.
+        Op("schwellenrampe", "Schwellenrampe aus Gummi, Lieferung", "Stk", (0.0, 0.0),
+           kind="material", material_per_unit=(40, 100), optional=True),
         Op("anpassen", "Rampe anpassen, sichern und einweisen", "Stk", (0.8, 1.2),
            material_per_unit=(5, 20)),
     ],
@@ -184,11 +189,17 @@ TUERVERBREITERUNG = J(
     setup_hours=(1.0, 1.5), typical_size=(1, 1), band_basis="total",
     market_band_at=(500, 2000), market_band_de=(500, 2000), confidence="low",
     sources=[CI_BAD_BF, CI_TUER],
-    note_keys=["statik_nicht_tragend", "foerderung_barrierefrei", "staub"],
+    note_keys=["foerderung_barrierefrei", "staub"],
     guided_form=[
-        Q("tv_wand", "Ist die Wand tragend?", "choice", affects="note",
-          options=[("nein", "Nein, Zwischenwand"), ("weiss_nicht", "Weiß ich nicht")],
-          default="nein", note_if={"weiss_nicht": "statik_pflicht"}),
+        # Bau audit: shoring and the engineer's flat rate as on
+        # maurer.durchbruch; a wider steel lintel (estimate).
+        Q("tv_wand", "Ist die Wand tragend?", "choice", affects="variant",
+          options=[("nein", "Nein, Zwischenwand"), ("ja", "Ja, tragend"),
+                   ("weiss_nicht", "Weiß ich nicht")],
+          default="nein", adds={"ja": ["abstuetzung", "statiker", "sturz_stahl"]},
+          drops={"ja": ["sturz"]},
+          note_if={"nein": "statik_nicht_tragend", "ja": "statik_enthalten",
+                   "weiss_nicht": "statik_pflicht"}),
         # clean-invoice: Schwelle abbauen 350 €.
         Q("tv_schwelle", "Türschwelle entfernen", "bool", affects="variant",
           default=False, adds={True: ["schwelle"]}),
@@ -198,8 +209,13 @@ TUERVERBREITERUNG = J(
           default=False, adds={True: ["tuer"]}),
     ],
     operations=[
-        Op("aufweiten", "Öffnung aufweiten, Zarge ausbauen", "Stk", (5.0, 8.0),
-           debris_kg_per_unit=(150, 300)),
+        Op("abstuetzung", "Abstützung stellen", "Stk", (1.5, 3.0), optional=True),
+        Op("statiker", "Statiker: Bemessung des Sturzes und Freigabe (Pauschale)", "psch",
+           (0.0, 0.0), kind="other", fee_net={"AT": [350, 350], "DE": [350, 350]},
+           optional=True, qty_from="once"),
+        Op("sturz_stahl", "Stahlsturz einbauen", "Stk", (2.0, 4.0),
+           material_per_unit=(180, 420), optional=True),
+        Op("aufweiten", "Öffnung aufweiten, Zarge ausbauen", "Stk", (5.0, 8.0)),
         Op("sturz", "Sturz setzen", "Stk", (1.5, 2.5), material_per_unit=(60, 140)),
         Op("laibung", "Laibungen verputzen", "Stk", (2.0, 3.0), material_per_unit=(30, 60)),
         Op("entsorgung", "Entsorgung Bauschutt", "Stk", (0.0, 0.0), kind="disposal",
@@ -235,7 +251,14 @@ EINBRUCHSCHUTZ = J(
           material_uplift_ops={"griff": ["satz"], "zusatzschloss": ["satz"],
                                "panzerriegel": ["satz"]},
           uplift={"griff": (-0.55, -0.45), "panzerriegel": (0.80, 1.20)},
-          uplift_ops={"griff": ["montage"], "panzerriegel": ["montage"]}),
+          uplift_ops={"griff": ["montage"], "panzerriegel": ["montage"]},
+          op_labels={
+              "griff": {"satz": "Abschließbarer Fenstergriff",
+                        "montage": "Fenstergriff tauschen und prüfen"},
+              "zusatzschloss": {"satz": "Zusatzschloss mit Schließblech",
+                                "montage": "Zusatzschloss an der Tür montieren"},
+              "panzerriegel": {"satz": "Panzerriegel mit Schließkästen",
+                               "montage": "Panzerriegel an der Tür montieren und einstellen"}}),
     ],
     operations=[
         Op("satz", "Sicherungsbeschlag (Pilzkopfzapfen, Sicherheitsschließteile)", "Stk",
@@ -252,7 +275,7 @@ EINBRUCHSCHUTZ = J(
 # by the fabricator, so it is a note, not an answer. AT "low".
 ARBEITSPLATTE = J(
     key="montage.arbeitsplatte_tauschen", trade="montage", **_M,
-    label_de="Küchenarbeitsplatte tauschen (Schichtstoff, inkl. Platte)", unit="lfm",
+    label_de="Küchenarbeitsplatte tauschen (inkl. Platte)", unit="lfm",
     setup_hours=(0.5, 1.0), typical_size=(2, 5),
     market_band_at=(150, 450), market_band_de=(150, 450), confidence="low",
     sources=[AH_PLATTE, MJ_PLATTE, IKEA_AT_PLATTE],
@@ -264,12 +287,14 @@ ARBEITSPLATTE = J(
           options=[("schichtstoff", "Schichtstoff"), ("massivholz", "Massivholz")],
           default="schichtstoff",
           material_uplift={"massivholz": (0.90, 1.30)},
-          material_uplift_ops={"massivholz": ["platte"]}),
+          material_uplift_ops={"massivholz": ["platte"]},
+          op_labels={"massivholz": {"platte": "Arbeitsplatte Massivholz"}}),
         Q("ap_bauseits", "Die Platte ist schon gekauft", "bool", affects="variant",
           default=False, drops={True: ["platte"]}, note_if={True: "element_bauseits"}),
     ],
     operations=[
-        Op("ausbau", "Alte Platte ausbauen", "lfm", (0.5, 0.8), debris_kg_per_unit=(15, 30)),
+        Op("ausbau", "Alte Platte ausbauen", "lfm", (0.5, 0.8), debris_kg_per_unit=(15, 30),
+           debris_type="sperrmuell"),
         Op("platte", "Arbeitsplatte Schichtstoff, 38 mm", "lfm", (0.0, 0.0), kind="material",
            material_per_unit=(20, 50)),
         Op("montage", "Zuschneiden, Kanten versiegeln, verschrauben, Wandabschluss", "lfm",
@@ -284,7 +309,7 @@ ARBEITSPLATTE = J(
 # answers are the page's other front prices over the Melamin mid.
 KUECHENFRONTEN = J(
     key="montage.kuechenfronten_tauschen", trade="montage", **_M,
-    label_de="Küchenfronten tauschen (Melamin, inkl. Fronten)", unit="Stk",
+    label_de="Küchenfronten tauschen (inkl. Fronten)", unit="Stk",
     messy=False, setup_hours=(0.5, 1.0), typical_size=(10, 24),
     market_band_at=(65, 145), market_band_de=(65, 145), confidence="low",
     sources=[LEO_FRONTEN],
@@ -299,16 +324,22 @@ KUECHENFRONTEN = J(
           material_uplift={"folie": (0.40, 0.60), "lack": (1.15, 1.45),
                            "furnier": (1.65, 1.95), "massiv": (2.55, 3.05)},
           material_uplift_ops={"folie": ["front"], "lack": ["front"],
-                               "furnier": ["front"], "massiv": ["front"]}),
+                               "furnier": ["front"], "massiv": ["front"]},
+          op_labels={"folie": {"front": "Front nach Maß, Hochglanz-Folie"},
+                     "lack": {"front": "Front nach Maß, Lack matt"},
+                     "furnier": {"front": "Front nach Maß, Echtholzfurnier"},
+                     "massiv": {"front": "Front nach Maß, Massivholz"}}),
         # leospardo: Griffe 3–15 € (Standard).
         Q("kf_griffe", "Neue Griffe", "bool", affects="variant", default=False,
           adds={True: ["griffe"]}),
     ],
     operations=[
-        Op("front", "Front nach Maß", "Stk", (0.0, 0.0), kind="material",
+        Op("front", "Front nach Maß, Melamin", "Stk", (0.0, 0.0), kind="material",
            material_per_unit=(50, 90)),
         Op("montage", "Alte Front abnehmen, neue Front montieren und einstellen", "Stk",
-           (0.4, 0.6), material_per_unit=(1, 3)),
+           (0.4, 0.6), material_per_unit=(1, 3),
+           # Montage audit: the old fronts leave too, 0.4 m² of chipboard each.
+           debris_kg_per_unit=(3, 7), debris_type="sperrmuell"),
         Op("griffe", "Griff bohren und montieren", "Stk", (0.1, 0.15),
            material_per_unit=(3, 15), optional=True),
     ],
@@ -322,13 +353,16 @@ GARDINEN = J(
     messy=False, setup_hours=(0.3, 0.5), typical_size=(1, 4),
     market_band_at=(40, 150), market_band_de=(40, 150), confidence="low",
     sources=[MJ_GARDINEN],
+    note_keys=["leitungsortung"],
     guided_form=[
         Q("anzahl", "Anzahl Fenster", **_ANZAHL),
         Q("gs_mitliefern", "Stange oder Schiene soll mitgebracht werden", "bool",
           affects="variant", default=False, adds={True: ["stange"]}),
-        Q("gs_decke", "Wo wird montiert?", "choice", affects="note",
+        # The pipes are looked for on a wall as well (Montage audit); drilling
+        # overhead into concrete takes longer (estimated).
+        Q("gs_decke", "Wo wird montiert?", "choice", affects="variant",
           options=[("wand", "An der Wand"), ("decke", "An der Decke")],
-          default="wand", note_if={"decke": "leitungsortung"}),
+          default="wand", uplift={"decke": (0.10, 0.25)}, uplift_ops={"decke": ["montage"]}),
     ],
     operations=[
         Op("montage", "Anzeichnen, bohren, Träger und Stange oder Schiene montieren", "Stk",

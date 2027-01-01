@@ -84,7 +84,9 @@ def test_paint_system_and_colour_price_the_paint():
     base = _lines(E.estimate("maler.innenanstrich", {"qty": 40}, country="AT"))
     latex = _lines(E.estimate("maler.innenanstrich", {"qty": 40, "farbsystem": "latex"},
                               country="AT"))
-    assert latex["Dispersionsfarbe"]["unit_price"] > base["Dispersionsfarbe"]["unit_price"]
+    # Maler audit: the line names the paint that is priced.
+    assert "Dispersionsfarbe" not in latex
+    assert latex["Latexfarbe, abwaschbar"]["unit_price"] > base["Dispersionsfarbe"]["unit_price"]
     for name, ln in base.items():
         if name != "Dispersionsfarbe":
             assert latex[name]["unit_price"] == ln["unit_price"], name

@@ -51,6 +51,16 @@ async function mount(routes, cache) {
   return { w, calls, root: w.document.getElementById('h').shadowRoot };
 }
 
+test('a written number is read as the server reads it', () => {
+  const body = /function parseNum\(s\) \{[\s\S]*?\n  \}/.exec(SRC)[0];
+  const parseNum = new Function(`${body}; return parseNum;`)();
+  for (const [v, want] of [['1.250', 1250], ['1.250.000', 1250000], ['1.250,5', 1250.5], ['1,5', 1.5],
+    ['1.5', 1.5], ['12.50', 12.5], ['1250', 1250]]) {
+    assert.equal(parseNum(v), want, v);
+  }
+  assert.ok(Number.isNaN(parseNum('abc')));
+});
+
 const tick = (ms = 30) => new Promise((r) => setTimeout(r, ms));
 const text = (root) => root.textContent;
 const footer = (root) => root.querySelector('.ft').textContent;

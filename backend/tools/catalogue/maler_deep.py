@@ -51,8 +51,11 @@ Q_FARBWECHSEL = Q("farbwechsel", "Deutlicher Farbwechsel", "bool", affects="vari
 Q_MOEBEL = Q("moebel", "Möblierung", "choice", affects="note",
              options=[("leer", "Leer"), ("teilweise", "Teilweise geräumt"),
                       ("voll", "Voll möbliert")],
-             default="leer", note_if={"voll": "moebel_bauseits",
-                                      "teilweise": "moebel_bauseits"})
+             default="leer",
+             # "Voll" and "teilweise" price the moving and covering, so they
+             # may not print that the customer does it.
+             note_if={"leer": "moebel_bauseits", "voll": "moebel_verruecken",
+                      "teilweise": "moebel_verruecken"})
 Q_NIKOTIN = Q("nikotin", "Nikotin- oder Wasserflecken", "bool", affects="variant",
               default=False, note_if={"True": "nikotin_sperrgrund"})
 Q_BAUJAHR = Q("baujahr", "Baujahr", "number", unit="Jahr", affects="note",
@@ -100,6 +103,17 @@ AUFMASS_HELP = ("Wandfläche, nicht Bodenfläche: Raumumfang × Raumhöhe. Wie "
                 "Fenster und Türen gezählt werden, regeln DIN 18363 (DE) bzw. "
                 "ÖNORM B 2230-1 (AT) oder Ihr Vertrag.")
 
+DECKE_HELP = "Länge × Breite des Raums. Dachschrägen zählen extra dazu."
+
+# On a filling job "schadhaft" prices the repair (`untergrund_ausbessern`), so
+# the note that excludes cracked and loose substrate belongs to the sound
+# answers only; it used to be fixed and contradicted the priced answer.
+Q_UNTERGRUND_SPACHTELN = replace(
+    Q_UNTERGRUND,
+    note_if={**Q_UNTERGRUND.note_if,
+             **{a: "untergrund_tragfaehig"
+                for a in ("gipskarton_neu", "putz_gestrichen", "raufaser")}})
+
 Q_SCHIMMEL_FLAECHE = Q("flaeche", "Befallene Fläche", "number", unit="m2",
                        affects="qty", default=4,
                        help_de="Unter etwa 0,5 m² oberflächlichem Befall entfallen "
@@ -125,7 +139,7 @@ MALER_DEEP = [
       setup_hours=(0.8, 1.5), typical_size=(25, 90),
       market_band_at=(7, 15), market_band_de=(7, 20),
       confidence="high",
-      note_keys=["moebel_bauseits", "trocknung_nutzung"],
+      note_keys=["trocknung_nutzung"],
       guided_form=[
           Q("wandflaeche", "Wandfläche (nicht Bodenfläche)", "number", unit="m2",
             affects="qty", default=55, help_de=AUFMASS_HELP),
@@ -142,7 +156,10 @@ MALER_DEEP = [
       market_band_at=(9, 18), market_band_de=(9, 22),
       confidence="medium",
       note_keys=["trocknung_nutzung"],
-      guided_form=[Q_UNTERGRUND, Q_NIKOTIN, Q_MOEBEL, Q_RAUMHOEHE],
+      guided_form=[
+          Q("deckenflaeche", "Deckenfläche", "number", unit="m2", affects="qty",
+            default=26, help_de=DECKE_HELP),
+          Q_UNTERGRUND, Q_NIKOTIN, Q_MOEBEL, Q_RAUMHOEHE],
       operations=[
           Op("abdecken", "Abdecken", "m2", (0.030, 0.050)),
           # Overhead work is slower than a wall and the reason ceilings carry
@@ -159,7 +176,7 @@ MALER_DEEP = [
       setup_hours=(2.5, 4.5), typical_size=(45, 110),
       market_band_at=(20, 42), market_band_de=(20, 46),
       confidence="medium",
-      note_keys=["moebel_bauseits", "trocknung_nutzung", "musteranstrich"],
+      note_keys=["trocknung_nutzung", "musteranstrich"],
       guided_form=[
           Q("wohnflaeche", "Wohnfläche", "number", unit="m2", affects="qty",
             default=70, help_de="Wand- und Deckenfläche werden daraus gerechnet"),
@@ -177,8 +194,11 @@ MALER_DEEP = [
       setup_hours=(0.8, 1.5), typical_size=(25, 90),
       market_band_at=(12, 25), market_band_de=(12, 28),
       confidence="high",
-      note_keys=["untergrund_tragfaehig", "staub"],
-      guided_form=[Q_UNTERGRUND, Q_MOEBEL, Q_RAUMHOEHE],
+      note_keys=["staub", "anstrich_nach_spachteln"],
+      guided_form=[
+          Q("wandflaeche", "Wandfläche (nicht Bodenfläche)", "number", unit="m2",
+            affects="qty", default=57.5, help_de=AUFMASS_HELP),
+          Q_UNTERGRUND_SPACHTELN, Q_MOEBEL, Q_RAUMHOEHE],
       operations=[
           # Wave C (mal-09): wet, dusty work that no operation covered. 0.02-
           # 0.04 h/m² as the review proposes (catalogue/maler jobs.md §4).
@@ -196,8 +216,11 @@ MALER_DEEP = [
       confidence="medium",
       # Q4 is the level customers ask for by name after seeing one bad wall in
       # raking light, and the level most often quoted at Q3 prices.
-      note_keys=["untergrund_tragfaehig", "staub", "trocknung_nutzung"],
-      guided_form=[Q_UNTERGRUND, Q_MOEBEL, Q_RAUMHOEHE],
+      note_keys=["staub", "trocknung_nutzung", "anstrich_nach_spachteln"],
+      guided_form=[
+          Q("wandflaeche", "Wandfläche (nicht Bodenfläche)", "number", unit="m2",
+            affects="qty", default=45, help_de=AUFMASS_HELP),
+          Q_UNTERGRUND_SPACHTELN, Q_MOEBEL, Q_RAUMHOEHE],
       operations=[
           # Wave C (mal-09, jobs.md §5): Abdecken, and the Streiflicht check
           # with its touch-up pass that makes a wall Q4 rather than Q3. Hours
@@ -226,6 +249,8 @@ MALER_DEEP = [
       # "Schutzmaßnahmen" (renovierung_leer adds 0.4-0.8 h for it).
       note_keys=["altbau_untergrund", "staub", "nachspachteln_nicht_enthalten"],
       guided_form=[
+          Q("wandflaeche", "Wandfläche (nicht Bodenfläche)", "number", unit="m2",
+            affects="qty", default=45, help_de=AUFMASS_HELP),
           Q("tapetenart", "Art der Tapete", "choice", affects="variant",
             options=[("raufaser_1x", "Raufaser, einmal gestrichen"),
                      ("raufaser_mehrfach", "Raufaser, mehrfach überstrichen"),
@@ -259,7 +284,10 @@ MALER_DEEP = [
       market_band_at=(11, 22), market_band_de=(11, 25),
       confidence="medium",
       note_keys=["untergrund_eben", "trocknung_nutzung"],
-      guided_form=[Q_UNTERGRUND_TAPEZIEREN, Q_MOEBEL],
+      guided_form=[
+          Q("wandflaeche", "Wandfläche (nicht Bodenfläche)", "number", unit="m2",
+            affects="qty", default=57.5, help_de=AUFMASS_HELP),
+          Q_UNTERGRUND_TAPEZIEREN, Q_MOEBEL, Q_RAUMHOEHE],
       operations=[
           # Wave B re-fit (rates-07): fitted at a Maler rate of 38-55 EUR/h;
           # at the sourced 52-72 it priced 23.11 EUR/m² against 11-22. -10 %.
@@ -278,13 +306,15 @@ MALER_DEEP = [
       # where Verschnitt is a real number rather than a rounding allowance.
       note_keys=["untergrund_eben", "tapete_bauseits_moeglich"],
       guided_form=[
+          Q("wandflaeche", "Wandfläche (nicht Bodenfläche)", "number", unit="m2",
+            affects="qty", default=22.5, help_de=AUFMASS_HELP),
           Q("ansatz", "Musteransatz", "choice", affects="variant",
             options=[("ohne", "Kein Ansatz / uni"), ("gerade", "Gerader Ansatz"),
                      ("versetzt", "Versetzter Ansatz")],
             default="gerade", note_if={"versetzt": "verschnitt_muster"}),
           Q("material_bauseits", "Tapete wird beigestellt", "bool", affects="variant",
             default=False, note_if={"True": "tapete_bauseits_moeglich"}),
-          Q_UNTERGRUND, Q_MOEBEL],
+          Q_UNTERGRUND, Q_MOEBEL, Q_RAUMHOEHE],
       operations=[
           Op("vorbereiten", "Untergrund vorbereiten und grundieren", "m2", (0.035, 0.065)),
           Op("verlegen", "Tapete ansetzen und verlegen", "m2", (0.130, 0.250)),
@@ -307,7 +337,10 @@ MALER_DEEP = [
             options=[("intakt", "Intakt, nur anschleifen"),
                      ("abblaetternd", "Abblätternd"),
                      ("furnier_roh", "Furnier oder roh")],
-            default="intakt", note_if={"abblaetternd": "altanstrich_entfernen"}),
+            default="intakt", note_if={"abblaetternd": "altanstrich_entfernen"},
+            # The primer is priced in these two answers only (mal-06).
+            op_labels={a: {"mat": "Grundierung, Lack und Verbrauchsmaterial"}
+                       for a in ("abblaetternd", "furnier_roh")}),
           # Wave C (jobs.md §9): one side or both, and a panelled or glazed
           # leaf, are what a painter asks first. Priced in pricing.py.
           Q("seiten", "Seiten", "choice", affects="variant",
@@ -328,7 +361,7 @@ MALER_DEEP = [
           # The Grundierung is priced in the "abblätternd" and "Furnier oder
           # roh" answers instead (pricing.py `altlack`).
           Op("lackieren", "Zweimal lackieren mit Zwischenschliff", "Stk", (0.70, 1.35)),
-          Op("mat", "Grundierung und Lack", "Stk", (0, 0), kind="material",
+          Op("mat", "Lack und Verbrauchsmaterial", "Stk", (0, 0), kind="material",
              material_per_unit=(9.00, 22.00), waste_factor=0.10)]),
 
     J(key="maler.heizkoerper_lackieren", trade="maler", group=G, segment=S,
@@ -362,7 +395,7 @@ MALER_DEEP = [
           Op("abdecken", "Abdecken und Abkleben", "Stk", (0.08, 0.15)),
           Op("schleifen", "Entrosten und anschleifen", "Stk", (0.15, 0.30)),
           Op("lackieren", "Heizkörperlack, zwei Aufträge", "Stk", (0.35, 0.60)),
-          Op("mat", "Grundierung und Heizkörperlack", "Stk", (0, 0), kind="material",
+          Op("mat", "Heizkörperlack und Verbrauchsmaterial", "Stk", (0, 0), kind="material",
              material_per_unit=(7.00, 16.00), waste_factor=0.10)]),
 
     J(key="maler.holzfenster_streichen", trade="maler", group=G, segment=S,
@@ -375,7 +408,8 @@ MALER_DEEP = [
       setup_hours=(0.6, 1.2), typical_size=(1, 8),
       market_band_at=(70, 180), market_band_de=(70, 190),
       confidence="medium",
-      note_keys=["witterung", "holzschutz_intervall", "lack_demontage"],
+      # The job tapes the fittings, it takes nothing off (its first line).
+      note_keys=["witterung", "holzschutz_intervall", "fenster_abkleben"],
       guided_form=[
           # Wave C: opens on 4, the middle of the typical size where the band
           # is checked. At 2 windows the setup is shared by two and one
@@ -389,7 +423,9 @@ MALER_DEEP = [
             # mal-04: a window repainted on schedule is the common case;
             # "verwittert" was the default and the zero-uplift base.
             default="gut",
-            note_if={"schaeden": "untergrund_tragfaehig"}),
+            note_if={"schaeden": "untergrund_tragfaehig"},
+            op_labels={a: {"mat": "Grundierung, Lack und Dichtstoff"}
+                       for a in ("verwittert", "schaeden")}),
           # Wave C (jobs.md §11): one Stk covered everything from a WC window
           # to a four-sash Kastenfenster, inside and out alike.
           Q("fenstertyp", "Fenstertyp", "choice", affects="variant",
@@ -413,7 +449,7 @@ MALER_DEEP = [
           # is priced in "verwittert" and "Holzschäden" (pricing.py); at the
           # sourced rate it put 4.5 windows at 195 EUR each against 70-180.
           Op("lackieren", "Zweimal Wetterschutzlack", "Stk", (0.60, 1.20)),
-          Op("mat", "Grundierung, Lack und Dichtstoff", "Stk", (0, 0), kind="material",
+          Op("mat", "Lack, Dichtstoff und Verbrauchsmaterial", "Stk", (0, 0), kind="material",
              material_per_unit=(14.00, 32.00), waste_factor=0.10)]),
 
     # ── Innen: Sanierung ──────────────────────────────────────────────
@@ -436,8 +472,11 @@ MALER_DEEP = [
     J(key="maler.schimmelsanierung", trade="maler", group=G, segment=S,
       label_de="Schimmelsanierung oberflächlich", unit="m2",
       setup_hours=(1.2, 2.5), typical_size=(2, 15),
+      # No page prices the surface treatment alone: 120-160 EUR/m² (both
+      # sources) is a professional removal. The band is the review's
+      # estimate, so the card says "Richtwert, bitte prüfen".
       market_band_at=(30, 70), market_band_de=(30, 70),
-      confidence="medium",
+      confidence="low",
       # The note that matters more than the price: treating the surface
       # without fixing the cause guarantees a callback, and the callback will
       # be blamed on the paint.
@@ -458,8 +497,11 @@ MALER_DEEP = [
     J(key="maler.schimmel_putz", trade="maler", group=G, segment=S,
       label_de="Schimmelsanierung mit Putzerneuerung", unit="m2",
       setup_hours=(1.2, 2.5), typical_size=(2, 15),
+      # The pages price the removal; aroundhome says new plaster and paint
+      # are not necessarily in its 120-160, and that its part prices may
+      # not be added up. So the scope here is not theirs: "low".
       market_band_at=(110, 170), market_band_de=(110, 170),
-      confidence="medium",
+      confidence="low",
       note_keys=["schimmel_ursache_extra", "raumklima", "staub", "trocknung_nutzung"],
       guided_form=[Q_SCHIMMEL_FLAECHE, Q_SCHIMMEL_URSACHE, Q_SCHIMMEL_GROSS, Q_MOEBEL],
       operations=[
@@ -489,12 +531,14 @@ MALER_DEEP = [
       confidence="low",
       note_keys=["untergrund_eben", "musteranstrich", "trocknung_nutzung"],
       guided_form=[
+          Q("wandflaeche", "Wandfläche (nicht Bodenfläche)", "number", unit="m2",
+            affects="qty", default=28.5, help_de=AUFMASS_HELP),
           Q("art", "Art", "choice", affects="variant",
             options=[("rollputz", "Rollputz"), ("reibeputz", "Reibeputz"),
                      ("spachtel_dekor", "Dekorspachtel / Beton-Optik")],
             default="reibeputz",
             note_if={"spachtel_dekor": "musteranstrich"}),
-          Q_UNTERGRUND, Q_MOEBEL],
+          Q_UNTERGRUND, Q_MOEBEL, Q_RAUMHOEHE],
       operations=[
           Op("grundieren", "Haftgrund", "m2", (0.025, 0.045)),
           # Wave C (mal-16): Reibeputz priced 26.7 EUR/m² against trustlocal.de
@@ -518,7 +562,9 @@ MALER_DEEP = [
       # job whose operations are opening and filling the cracks.
       # Wave C (mal-09): a filled crack stays a visible stripe until the wall
       # is repainted, and nothing said the repaint is not in the price.
-      note_keys=["statik_nicht_tragend", "anstrich_nach_rissen"],
+      # A hairline crack is not a structural question: only "Setzriss"
+      # prints a cause note.
+      note_keys=["anstrich_nach_rissen"],
       guided_form=[
           Q("laenge", "Risslänge gesamt", "number", unit="lfm", affects="qty", default=8),
           Q("art", "Art des Risses", "choice", affects="variant",
@@ -526,7 +572,7 @@ MALER_DEEP = [
                      ("setzriss", "Setzriss, durchgehend"),
                      ("anschlussfuge", "Anschlussfuge Wand/Decke")],
             default="haarriss",
-            note_if={"setzriss": "statik_nicht_tragend"})],
+            note_if={"setzriss": "setzriss_ursache"})],
       operations=[
           # Wave B re-fit (rates-07): 30.86 EUR/lfm AT at the sourced Maler
           # rate against 9-28 at the check size, and 30.32 at the 8 lfm the
@@ -592,7 +638,10 @@ MALER_DEEP = [
             options=[("staub", "Staub und Flugschmutz"),
                      ("algen", "Algen und Grünbelag"),
                      ("graffiti", "Graffiti")],
-            default="algen", note_if={"graffiti": "regie_abrechnung"}),
+            default="algen", note_if={"graffiti": "regie_abrechnung"},
+            op_labels={"staub": {"mat": "Reiniger"},
+                       "graffiti": {"biozid": "Graffiti-Entferner auftragen und einwirken lassen",
+                                    "mat": "Reiniger und Graffiti-Entferner"}}),
           Q_GERUEST],
       operations=[
           # Wave C (mal-10). Algae — the default — take a biocide with a dwell
@@ -605,6 +654,10 @@ MALER_DEEP = [
              material_per_unit=(0.30, 0.50)),
           Op("reinigen", "Reinigen, Niederdruck", "m2", (0.060, 0.110)),
           Op("biozid", "Algen- und Biozidbehandlung", "m2", (0.030, 0.055)),
+          # aroundhome (04.08.2026): Imprägnierung 5-20 EUR/m² extra. Hours
+          # and product as pricing.py had them as a percentage (1.5-3 EUR/m²).
+          Op("impraegnieren", "Imprägnierung auftragen", "m2", (0.030, 0.055),
+             material_per_unit=(1.50, 3.00), waste_factor=0.08),
           Op("mat", "Reiniger und Algizid", "m2", (0, 0), kind="material",
              material_per_unit=(0.50, 1.50), waste_factor=0.08)]),
 
@@ -622,6 +675,10 @@ MALER_DEEP = [
       note_keys=["witterung", "wdvs_details",
                  "foerderung"],
       guided_form=[
+          Q("hoehe", "Gebäudehöhe", "choice", affects="variant",
+            options=[("bis_2", "Bis 2 Geschosse"), ("bis_4", "3 bis 4 Geschosse"),
+                     ("ueber_4", "Mehr als 4 Geschosse")],
+            default="bis_2"),
           Q("daemmstoff", "Dämmstoff", "choice", affects="variant",
             options=[("eps", "EPS"), ("mineralwolle", "Mineralwolle"),
                      ("holzfaser", "Holzfaser")],
@@ -644,17 +701,20 @@ MALER_DEEP = [
       setup_hours=(1.0, 2.0), typical_size=(20, 120),
       market_band_at=(13, 32), market_band_de=(13, 34),
       confidence="low",
-      note_keys=["witterung", "holzschutz_intervall"],
+      # The interval is per Bauteil (extra_forms.py): a decking board is
+      # oiled every one to two years, a glazed façade is not.
+      note_keys=["witterung"],
       guided_form=[
           Q("zustand_holz", "Zustand", "choice", affects="variant",
             options=[("neu", "Neu, unbehandelt"),
                      ("lasiert_intakt", "Lasiert, intakt"),
                      ("vergraut", "Vergraut oder abblätternd")],
             default="vergraut",
-            note_if={"vergraut": "untergrund_tragfaehig"})],
+            # The preparation is priced, so the note says so.
+            note_if={"vergraut": "holz_vorbereitung"})],
       operations=[
           Op("vorbereiten", "Reinigen, schleifen, entgrauen", "m2", (0.060, 0.130)),
-          Op("lasieren", "Zweimal lasieren", "m2", (0.070, 0.130)),
+          Op("lasieren", "Zweimal streichen", "m2", (0.070, 0.130)),
           Op("mat", "Holzschutzlasur", "m2", (0, 0), kind="material",
              material_per_unit=(2.20, 5.00), waste_factor=0.10)]),
 
@@ -663,19 +723,25 @@ MALER_DEEP = [
       setup_hours=(1.5, 3.0), typical_size=(15, 60),
       market_band_at=(30, 70), market_band_de=(30, 75),
       confidence="low",
-      note_keys=["untergrund_tragfaehig", "trocknung_nutzung", "raumklima"],
+      note_keys=["trocknung_nutzung", "raumklima"],
       guided_form=[
           Q("untergrund_boden", "Untergrund", "choice", affects="variant",
             options=[("beton_neu", "Beton, neu"), ("beton_alt", "Beton, alt"),
                      ("estrich", "Estrich"), ("beschichtet", "Bereits beschichtet")],
-            default="beton_alt",
-            note_if={"beschichtet": "untergrund_tragfaehig"}),
-          Q("feuchte", "Aufsteigende Feuchte bekannt", "bool", affects="note",
-            default=False, note_if={"True": "folgeschaeden"})],
+            default="beton_alt"),
+          # The surcharge was spread over every line and the note was the
+          # plumber's. Now a line of its own (audit_maler.py) and a floor note.
+          Q("feuchte", "Aufsteigende Feuchte bekannt", "bool", affects="variant",
+            default=False, adds={"True": ["feuchtesperre"]},
+            note_if={"False": "boden_trocken", "True": "boden_feuchte"})],
       operations=[
           Op("schleifen", "Schleifen und entstauben", "m2", (0.060, 0.120),
              debris_kg_per_unit=(0.5, 1.5)),
           Op("grundieren", "Epoxid-Grundierung", "m2", (0.040, 0.080)),
+          # One more coat of Epoxid primer. The money is what the old
+          # percentage came to (about 11 EUR/m²); no source, an estimate.
+          Op("feuchtesperre", "Feuchtigkeitssperre (Epoxidgrund, zusätzlicher Auftrag)", "m2",
+             (0.030, 0.070), material_per_unit=(4.00, 10.00), waste_factor=0.10),
           Op("beschichten", "Beschichtung auftragen", "m2", (0.060, 0.120)),
           Op("mat", "Grundierung und Beschichtung", "m2", (0, 0), kind="material",
              material_per_unit=(13.00, 26.00), waste_factor=0.10)]),

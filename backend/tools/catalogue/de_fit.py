@@ -159,7 +159,10 @@ FITS = [
     # the job sat at 46.28. The band was already the page's 40-80.
     {"job": "umzug.wohnung", "finding": "service-17",
      "ops": ("tragen", "transport"),
-     "hours_factor": {"DE": 1.21},
+     # Montage audit: one set of hours put a 3-room move (30 m³) at 1,370 EUR
+     # in Austria against regionalsuche's 800-1,100; 0.72 puts 24, 30 and
+     # 40 m³ at about 870, 1,060 and 1,390 (600-900, 800-1,100, 1,200-1,800).
+     "hours_factor": {"DE": 1.21, "AT": 0.72},
      "source_mid": {"DE": 55.0}},
     # meister-job Fensterreinigung (Stand 2.9.2026): "Standardfenster,
     # 1-flügelig 2,50 € – 6,00 €" beidseitig inkl. Rahmen, the unit of this
@@ -175,12 +178,11 @@ FITS = [
     # from Q1 2023 (125.0) to Q3 2026 (141.7), x1.134. No Austrian page: the
     # AT band is the same German figure, as it was before.
     {"job": "reinigung.polstermoebel", "finding": "service-11",
-     "ops": ("spruehex",), "questions": {"pm_moebelart": ("sitzmoebel", "matratze")},
-     "hours_factor": {"DE": 2.0, "AT": 2.09},
+     # Service audit: no hours factor any more, it doubled the drive too; the
+     # mattress has its own job (audit_service.py).
+     "ops": ("spruehex", "geraet"),
      "bands": {c: {"old": (30, 80), "figures": [
-         fig(50, 80, "unknown", "2023-03-16", "DE", HJ_POLSTER)]} for c in ("AT", "DE")},
-     "band_by_answer": {"pm_moebelart": {"matratze": {c: [
-         fig(70, 120, "unknown", "2023-03-14", "DE", HJ_MATRATZE)] for c in ("AT", "DE")}}}},
+         fig(50, 80, "unknown", "2023-03-16", "DE", HJ_POLSTER)]} for c in ("AT", "DE")}},
 
     # ── elektrik-05 (DE) ─────────────────────────────────────────────────
     # ADAC Elektriker-Notdienst (30.06.2026, VAT not stated), table
@@ -290,10 +292,10 @@ FITS = [
     # (328 → 250) lands inside auftragsglueck's "FI 150-300" (Dezember
     # 2026, gross: 126-252 net), which bands that answer in Germany.
     {"job": "elektrik.verteiler_klein", "finding": "elektrik-12",
-     "ops": ("fi", "pruefung", "montage"),
+     "ops": ("fi_tausch", "pruefung", "montage"),
      "questions": {"vk_arbeit": ("stromkreise", "nur_fi")},
      "uplift": {"vk_arbeit": {"old": {}, "new": {"nur_fi": (-0.55, -0.45)},
-                              "ops": {"nur_fi": ["fi", "pruefung"]}}},
+                              "ops": {"nur_fi": ["fi_tausch", "pruefung"]}}},
      "band_by_answer": {"vk_arbeit": {"nur_fi": {
          "AT": (215, 325),
          "DE": [fig(150, 300, "gross", "2026-12", "DE", AUFTRAGSGLUECK)]}}}},

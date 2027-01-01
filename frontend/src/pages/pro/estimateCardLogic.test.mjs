@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, 'estimateCardLogic.js'), 'utf8');
-const { cardFields, seedAnswers, optionSurcharges, bandReading, isLever,
+const { cardFields, isIgnored, seedAnswers, optionSurcharges, bandReading, bandText, isLever,
         positionLines, mergeQuote, perUnitEdits, shareQty, lineNet, ROLE,
         workTimeCents, workTimeSuggestion, sellFromEk,
         printedCents, priceKey, priceStatus, answersCurrent, stableKey,
@@ -114,6 +114,8 @@ ok(bandReading({ market_band: [5, 12], band_basis: 'per_unit', qty: 32 }, 357.81
 ok(bandReading({ market_band: [130, 320], band_basis: 'total', qty: 2 }, 700).verdict === 'over',
    'a real overrun is still reported');
 ok(bandReading({ market_band: [1, 2], qty: 0 }, 10) === null, 'no quantity, no reading');
+ok(bandText({ market_band: [25, 40] }, 'm²') === '25–40 €/m²', 'the card shows the market range');
+ok(bandText({ market_band: null }, 'Stk') === '', 'a job without a market range shows none, not a dash');
 
 /* ── Wave B: one visit, charged once ──
    The same positions through backend/services/estimate_merge.py and through
@@ -194,6 +196,31 @@ ok(mq.extras.length === 1 && Math.abs(mq.total - 300) < 0.01,
 const maler = mergeQuote(merged[0].parts);
 ok(maler.setupCut > 0 && maler.positions[1].lines.some((ln) => ln.setup_merged),
    'Maler walls + ceiling: the second setup is a quarter');
+
+/* Skips on the catalogue as shipped: counted by weight and by volume, and
+   added up over the positions of one quote. */
+const skips = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from services import estimator as E, estimate_merge as M
+out = []
+for specs in ([("abriss.estrich", 60)], [("abriss.estrich", 60), ("dach.ziegel_umdecken", 150)],
+              [("umzug.entruempelung", 30), ("umzug.entruempelung", 30)]):
+    ests = [E.estimate(k, {"qty": q}, country="DE") for k, q in specs]
+    lines, _ = M.quote_lines([{"result": r, "lines": [dict(ln) for ln in r["lines"]], "excluded": []} for r in ests])
+    out.append({"parts": [{"est": r, "excluded": []} for r in ests], "net": E.printed_net(lines),
+                "skips": [ln["qty"] for ln in lines if ln.get("line_role") == "container"],
+                "specs": [f"{k} {q}" for k, q in specs]})
+print(json.dumps(out))
+`], { maxBuffer: 64 * 1024 * 1024 }).toString());
+console.log('\n── skips of one quote ──');
+for (const m of skips) {
+  const js = mergeQuote(m.parts);
+  ok(m.skips.length === 1, `${m.specs.join(' + ')}: one container line`);
+  ok(Math.abs(js.total - m.net) < 0.001,
+     `${m.specs.join(' + ')}: ${m.skips[0]} skips, card ${js.total.toFixed(2)} = quote ${m.net.toFixed(2)}`);
+}
+ok(skips[2].skips[0] === 6, 'two clearances of 30 m³ fill six 10 m³ skips, not three');
 
 console.log('\n── one position on the card ──');
 const tiny = merged[1].parts[0].est;      // one Rauchmelder, AT, floor 300
@@ -399,6 +426,8 @@ const mixed = credit35a([
   { lines: [{ ...lab, qty: 1000 }], pct: 0, rate: 19, cls: 'haushaltsnah' },
   { lines: [{ ...lab, qty: 1000 }], pct: 0, rate: 19 }]);
 ok(mixed.credit === 5200 && mixed.cap === 5200, `both caps on a mixed quote (${mixed.credit})`);
+const shop = credit35a([{ lines: [lab, { ...lab, offsite: true }], pct: 0, rate: 19 }]);
+ok(Math.abs(shop.labour - 595) < 0.001, `workshop labour is left out (${shop.labour})`);
 const none = credit35a([{ lines: [lab], pct: 0, rate: 19, cls: 'none' }]);
 ok(none.credit === 0, 'a job outside the household earns nothing');
 console.log('\n── market values from the price index ──');
@@ -655,6 +684,35 @@ AUF.forEach(([a, tr], i) => {
   ok(keys.every((k) => js[k] === py[k]) && js.unit === py.unit,
      `Aufmaß ${i + 1} (${a.basis}, ${tr}): card and Aufmaßblatt agree (${js.qty} ${js.unit})`);
 });
+
+/* Sanitär audit: a question another answer makes void is not on the card, and
+   the card and the estimator agree on which those are, for every answer. */
+console.log('\n── void questions ──');
+const voidCases = [];
+for (const { form, country } of cases) {
+  if (country !== 'AT' || !form.some((q) => q.ignored_if)) continue;
+  voidCases.push([form, {}]);
+  for (const q of form) {
+    for (const [v] of q.options || []) {
+      voidCases.push([form, { [q.key]: v }]);
+      for (const r of form.filter((x) => x.ignored_if && x !== q)) {
+        for (const [w] of r.options || []) voidCases.push([form, { [q.key]: v, [r.key]: w }]);
+      }
+    }
+  }
+}
+const pyVoid = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from services import answer_match as M
+print(json.dumps([sorted(M.ignored_questions(f, a)) for f, a in json.loads(sys.stdin.read())]))
+`], { input: JSON.stringify(voidCases), maxBuffer: 64 * 1024 * 1024 }).toString());
+ok(voidCases.length > 100 && pyVoid.some((v) => v.length), `${voidCases.length} answers checked`);
+ok(voidCases.every(([form, a], i) => JSON.stringify(
+  form.filter((q) => isIgnored(q, form, a)).map((q) => q.key).sort()) === JSON.stringify(pyVoid[i])),
+   'card and estimator void the same questions');
+ok(voidCases.every(([form, a], i) => cardFields(form, a).every((q) => !pyVoid[i].includes(q.key))),
+   'a void question is not drawn');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

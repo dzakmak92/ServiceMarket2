@@ -392,10 +392,14 @@ HEIZUNG_KLIMA = [
             options=[("manuell", "Manuell"), ("programmierbar", "Programmierbar"),
                      ("smart", "Smart (App-gesteuert)")],
             default="manuell",
-            material_uplift={"programmierbar": (0.30, 0.65), "smart": (0.80, 1.50)}),
+            # Heizung audit: on the head only. The shares were on valve and
+            # head together (38.50 EUR); the same money on the head's 14.
+            material_uplift={"programmierbar": (0.85, 1.75), "smart": (2.20, 4.10)},
+            material_uplift_ops={"programmierbar": ["kopf"], "smart": ["kopf"]}),
           # Reasoned: the return fitting sits on the same drained system.
           Q("tv_verschraubung", "Rücklaufverschraubung mittauschen", "bool",
-            affects="variant", default=False, adds={"True": ["verschraubung"]}),
+            affects="variant", default=False, adds={"True": ["verschraubung"]},
+            ignored_if={"tv_umfang": ["kopf"]}),
       ],
       operations=[
           Op("entleeren", "Anlage entleeren, wieder befüllen und entlüften", "Stk",
@@ -425,7 +429,7 @@ HEIZUNG_KLIMA = [
           # VZ: Verfahren B zzgl. 400-600 EUR.
           Q("ha_verfahren", "Berechnungsverfahren", "choice", affects="variant",
             options=[("a", "Verfahren A (vereinfacht)"),
-                     ("b", "Verfahren B (raumweise Heizlast, für die Förderung)")],
+                     ("b", "Verfahren B (raumweise Heizlast)")],
             default="a", adds={"b": ["verfahren_b"]}),
           # VZ: Ventiltausch zzgl. 50-100 EUR pro Heizkörper, plus draining
           # the system once.
@@ -440,11 +444,11 @@ HEIZUNG_KLIMA = [
             default="bestand", adds={"neu": ["pumpe"]}),
       ],
       operations=[
-          Op("berechnung", "Bestandsaufnahme, Heizlast und Berechnung (Verfahren A)", "Stk",
+          Op("berechnung", "Bestandsaufnahme und Berechnung", "Stk",
              (5.5, 8.5), qty_from="once"),
           Op("einstellen", "Ventile voreinstellen, Pumpe und Heizkurve einregulieren", "Stk",
              (0.2, 0.35)),
-          Op("verfahren_b", "Raumweise Heizlastberechnung (Verfahren B)", "Stk", (4.5, 6.5),
+          Op("verfahren_b", "Mehraufwand raumweise Heizlast (Verfahren B)", "Stk", (4.5, 6.5),
              qty_from="once"),
           Op("entleeren", "Anlage entleeren, wieder befüllen und entlüften", "Stk",
              (0.8, 1.2), qty_from="once"),

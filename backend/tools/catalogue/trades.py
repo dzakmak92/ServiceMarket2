@@ -56,7 +56,7 @@ SANITAER = [
         # and ends at aroundhome 02/2026's wall-hung WC including fitting,
         # 1,800 gross = 1,513 net: the same scope without the Vorwand.
         market_band_at=(600, 1513), market_band_de=(176, 840),
-        band_basis="total", note_keys=["absperrventil", "altgeraet_entsorgung"],
+        band_basis="total", note_keys=["altgeraet_entsorgung"],
         confidence="medium",
         guided_form=[
             Q("anzahl", "Anzahl WCs", "number", unit="Stk", affects="qty", default=1),
@@ -65,13 +65,22 @@ SANITAER = [
                        ("stand", "Stand-WC gegen Stand-WC"),
                        ("umbau_wandhaengend", "Stand-WC auf wandhängend umbauen")],
               default="wandhaengend_bestand",
+              uplift={"stand": (-0.15, -0.08)},
+              adds={"umbau_wandhaengend": ["vorwandelement", "betaetigungsplatte",
+                                           "vorwand_montage", "anschluss_umbau"]},
               note_if={"umbau_wandhaengend": "vorwand_erforderlich"}),
+            # Audit: a new concealed cistern is the three lines daibau prices
+            # (sanitaer_gold_a.WC_VORWAND_OPS), not 35-65 % on everything. The
+            # conversion brings its own, so the question is void there.
             Q("spuelkasten", "Spülkasten", "choice", affects="variant",
               options=[("unterputz_bleibt", "Unterputz, bleibt"),
                        ("unterputz_neu", "Unterputz, wird getauscht"),
-                       ("aufputz", "Aufputz")],
+                       ("aufputz", "Aufputz, bleibt")],
               default="unterputz_bleibt",
-              note_if={"unterputz_neu": "oeffnung_wand"}),
+              adds={"unterputz_neu": ["vorwandelement", "betaetigungsplatte",
+                                      "vorwand_montage"]},
+              ignored_if={"montageart": ["umbau_wandhaengend"]},
+              note_if={"unterputz_neu": "vorwand_tausch"}),
             Q_LIEFERT,
             Q_ABSPERR, Q_BAUJAHR],
         operations=[
@@ -103,12 +112,20 @@ SANITAER = [
               options=[("standard", "Standard-Waschtisch"),
                        ("moebel", "Möbelwaschtisch mit Unterschrank"),
                        ("aufsatz", "Aufsatzbecken")],
-              default="standard"),
+              default="standard",
+              # A Möbelwaschtisch is 350-1,000 against 120-450 (the review,
+              # jobs.md); audit: on the basin, not on the tap and the valves.
+              uplift={"moebel": (0.15, 0.30), "aufsatz": (0.10, 0.25)},
+              material_uplift={"moebel": (1.22, 1.53), "aufsatz": (0.27, 0.63)},
+              uplift_ops={"moebel": ["montage"], "aufsatz": ["montage"]},
+              material_uplift_ops={"moebel": ["waschtisch"], "aufsatz": ["waschtisch"]}),
             Q("anschluesse", "Anschlüsse", "choice", affects="variant",
               options=[("passend", "Vorhanden und passend"),
                        ("versetzen", "Müssen versetzt werden"),
                        ("neu", "Neu herzustellen")],
               default="passend",
+              # Audit: lines instead of 35-100 % on the whole job.
+              adds={"versetzen": ["anschluss_versetzen"], "neu": ["anschluss_neu"]},
               note_if={"versetzen": "oeffnung_wand", "neu": "oeffnung_wand"}),
             Q_LIEFERT,
             Q_ABSPERR, Q_BAUJAHR],
@@ -123,7 +140,18 @@ SANITAER = [
             # aroundhome: Waschtischarmatur 250-600 gross including fitting.
             Op("armatur", "Waschtischarmatur", "Stk", (0.0, 0.0),
                kind="material", material_per_unit=(60, 250)),
+            # daibau 03/2026: moving a water or waste pipe by up to 2 m incl.
+            # chasing and debris 600-1,200 EUR (AT).
+            Op("anschluss_versetzen", "Wasser- und Abwasseranschluss versetzen (bis 2 m), "
+               "Wand öffnen und schließen", "Stk", (4.5, 9.0), material_per_unit=(40, 90),
+               optional=True),
+            # listando 08/2026: a new concealed connection 600-1,000 EUR (DE).
+            Op("anschluss_neu", "Wasser- und Abwasseranschluss neu herstellen, Wand öffnen "
+               "und schließen", "Stk", (4.5, 8.5), material_per_unit=(60, 130), optional=True),
         ],
+        # The swap plus that line, in the country whose page prices it.
+        band_by_answer={"anschluesse": {"versetzen": {"AT": (750, 2250), "DE": None},
+                                        "neu": {"AT": None, "DE": (1000, 1800)}}},
     ),
     JobType(
         key="sanitaer.therme_tausch", trade="sanitaer",
@@ -138,25 +166,25 @@ SANITAER = [
         band_basis="total", confidence="low",
         # san-18: the hydraulic balancing is not part of a 1:1 swap here;
         # say so rather than price an unverified figure.
-        note_keys=["rauchfangkehrer", "gasleitung_normgerecht", "foerderung",
-                   "hydraulischer_abgleich"],
+        note_keys=["rauchfangkehrer", "foerderung", "hydraulischer_abgleich",
+                   "gas_gmodg_de"],
         guided_form=[
             Q("abgas", "Abgasführung", "choice", affects="variant",
               options=[("bestand_nutzbar", "Bestand weiter nutzbar"),
                        ("neu_erforderlich", "Neu erforderlich"),
                        ("ungeklaert", "Noch zu klären")],
               default="bestand_nutzbar",
-              note_if={"neu_erforderlich": "rauchfangkehrer",
-                       "ungeklaert": "rauchfangkehrer"}),
+              # Audit: a new flue is a line (reduco 12/2026: 600-2,500), it
+              # does not make the boiler dearer.
+              uplift={"ungeklaert": (0.10, 0.25)}, uplift_ops={"ungeklaert": ["montage"]},
+              adds={"neu_erforderlich": ["abgasanlage"]},
+              note_if={"bestand_nutzbar": "gasleitung_normgerecht",
+                       "neu_erforderlich": "gasleitung_ohne_abgas",
+                       "ungeklaert": "abgas_ungeklaert"}),
             Q("standort", "Standort", "choice", affects="variant",
               options=[("bad_kueche", "Bad oder Küche"), ("keller", "Keller"),
                        ("dachboden", "Dachboden")],
-              default="bad_kueche"),
-            Q("baujahr_anlage", "Baujahr der Altanlage", "number", unit="Jahr",
-              affects="note",
-              help_de="Über 20 Jahre: Ersatzteile oft nicht mehr verfügbar"),
-            Q("umstellung", "Wechsel des Energieträgers geplant", "bool",
-              affects="note", default=False, note_if={"True": "foerderung"})],
+              default="bad_kueche")],
         operations=[
             Op("demontage", "Altgerät demontieren, Anlage entleeren", "Stk", (1.5, 2.5),
                debris_kg_per_unit=(35, 60)),
@@ -168,6 +196,8 @@ SANITAER = [
             Op("kondensat", "Kondensatanschluss und Neutralisation", "Stk", (0.5, 1.0),
                material_per_unit=(40, 120)),
             Op("inbetriebnahme", "Inbetriebnahme und Einregulierung", "Stk", (1.2, 2.0)),
+            Op("abgasanlage", "Abgasanlage erneuern bzw. Rauchfang sanieren", "Stk", (0.0, 0.0),
+               kind="other", material_per_unit=(600, 2500), optional=True),
         ],
     ),
     JobType(
@@ -178,7 +208,7 @@ SANITAER = [
         # clean-invoice 03/2026 Leckortung 200-600 plus a repair in wall or
         # floor 500-2,000 = 700-2,600 (not re-opened; the default prices both).
         market_band_at=(250, 2150), market_band_de=(700, 2600),
-        # `oeffnung_wand` rides on the opening line: a visible leak drops it.
+        # The note about the wall rides on the opening line: a visible leak drops it.
         band_basis="total", note_keys=["folgeschaeden"],
         confidence="medium",
         # The one job in this file that is sold at night. Notdienst is a
@@ -190,7 +220,7 @@ SANITAER = [
                        ("wand", "In der Wand"), ("boden", "Im Boden oder Estrich"),
                        ("unbekannt", "Unbekannt")],
               default="unbekannt",
-              note_if={"boden": "leitungsortung", "unbekannt": "leitungsortung"}),
+              note_if={"boden": "leck_ort_unbekannt", "unbekannt": "leck_ort_unbekannt"}),
             # san-07: "nicht abgestellt" printed the note about a missing
             # valve, which says something else.
             Q("wasser_ab", "Wasser ist abgestellt", "bool", affects="note",
@@ -200,7 +230,7 @@ SANITAER = [
                        ("nacht_sonntag", "Nacht oder Sonn-/Feiertag")],
               default="regulaer", note_if={"nacht_sonntag": "nacht_zuschlag"}),
             Q("folgeschaden", "Bereits Wasserschaden sichtbar", "bool",
-              affects="note", default=True, note_if={"True": "folgeschaeden"}),
+              affects="note", default=True, note_if={"True": "wasserschaden_trocknung"}),
             Q_BAUJAHR],
         # san-07: out of hours a Meister makes safe — shuts off, secures,
         # fits a temporary seal — and repairs on the next working day. The
@@ -210,10 +240,14 @@ SANITAER = [
         operations=[
             Op("absichern", "Absichern und Provisorium (Notdienst)", "psch", (1.0, 2.0),
                only_if="notdienst", note_keys=["reparatur_werktag"]),
+            # Audit: the repair on the next working day is a second trip.
+            Op("zweite_anfahrt", "Zweite Anfahrt zur Reparatur (Werktag)", "psch", (0.5, 0.8),
+               only_if="notdienst", weekday_rate=True, uplift_exempt=True),
             Op("ortung", "Leckortung", "psch", (1.0, 2.5), weekday_rate=True),
             Op("oeffnen", "Wand/Boden öffnen", "psch", (1.0, 2.5),
                debris_kg_per_unit=(30, 90), weekday_rate=True,
-               note_keys=["oeffnung_wand"]),
+               # daibau's Rohrbruch covers opening the wall, not closing it.
+               note_keys=["oeffnung_ohne_schliessen"]),
             Op("reparatur", "Rohr reparieren, Dichtheitsprüfung", "psch", (1.5, 3.5),
                weekday_rate=True),
             Op("material", "Rohrmaterial, Fittings", "psch", (0.0, 0.0),
@@ -252,9 +286,14 @@ ELEKTRIK = [
               options=[("vorhanden", "Vorhanden, abzweigbar"),
                        ("neue_zuleitung", "Neue Zuleitung erforderlich")],
               default="vorhanden",
-              # The answer carries a 45-90 % uplift for that feed, so the
-              # note says it is priced rather than "nicht im Angebot enthalten".
+              # Elektrik audit (1 January 2027): the feed is its own four
+              # lines at the metres below, not a 45-90 % surcharge.
+              adds={"neue_zuleitung": ["schlitz", "verlegen", "verschliessen", "kabel"]},
               note_if={"neue_zuleitung": "neue_zuleitung_enthalten"}),
+            Q("sd_laenge", "Leitungslänge je Steckdose, wenn neu", "number", unit="lfm",
+              default=4, affects="variant",
+              help_de="Von der nächsten abzweigbaren Dose oder vom Verteiler bis zur neuen "
+                      "Steckdose."),
             # Baujahr attaches the asbestos note (estimator.ASBEST_BY_JOB): a
             # Hinweis, not a price.
             Q_ALTANLAGE, Q_BAUJAHR],
@@ -266,6 +305,20 @@ ELEKTRIK = [
             Op("anschluss", "Verdrahten und anschließen", "Stk", (0.10, 0.18)),
             Op("material", "Dose, Einsatz, Abdeckung", "Stk", (0.0, 0.0),
                kind="material", material_per_unit=(12, 35)),
+            # Elektrik audit: the new feed at `geraete_zuleitung`'s own
+            # coefficients per lfm. One socket with 4 m is about 230 EUR net;
+            # elektroklar.at (2026, gross): "Steckdose neu setzen inkl. neuer
+            # Leitung (Unterputz) 140 bis 220" + Anfahrt 69 = 174-241 net. The
+            # few kg of rubble are in the setup (economics.FOLD_DISPOSAL).
+            Op("schlitz", "Schlitz fräsen", "lfm", (0.06, 0.11),
+               qty_from="each:sd_laenge", optional=True),
+            Op("verlegen", "Leitung verlegen", "lfm", (0.035, 0.065),
+               qty_from="each:sd_laenge", optional=True),
+            Op("verschliessen", "Schlitz verschließen", "lfm", (0.05, 0.09),
+               material_per_unit=(1.20, 2.50), qty_from="each:sd_laenge", optional=True),
+            Op("kabel", "Kabel NYM", "lfm", (0.0, 0.0), kind="material",
+               material_per_unit=(1.80, 3.50), waste_factor=0.08,
+               qty_from="each:sd_laenge", optional=True),
         ],
     ),
     JobType(
@@ -276,7 +329,7 @@ ELEKTRIK = [
         # over 3.5 m, AP 27.38 EUR/lfm over 4 m; no 2025/26 per-lfm source
         # (elek-08 review). Band unchanged.
         market_band_at=(15, 35), market_band_de=(16, 38),
-        note_keys=["e_befund"],
+        note_keys=["e_befund", "maler_putz_nicht_enthalten"],
         guided_form=[
             Q("laenge", "Leitungslänge", "number", unit="lfm", affects="qty",
               default=25),
@@ -294,9 +347,17 @@ ELEKTRIK = [
             Q("untergrund", "Wandaufbau", "choice", affects="variant",
               options=[("gipskarton", "Gipskarton"), ("ziegel", "Ziegel"),
                        ("beton", "Beton")],
-              default="ziegel", note_if={"beton": "staub"}),
-            Q("durchbruch", "Wand- oder Deckendurchbrüche nötig", "bool",
-              affects="note", default=False, note_if={"True": "mauerdurchbruch"}),
+              # Elektrik audit: the wall slows the chase, not a cable on the
+              # surface. The ranges are unchanged, scoped to the two chase
+              # lines; the dust note comes with the chase (`verlegung`).
+              default="ziegel",
+              uplift={"gipskarton": (-0.25, -0.15), "beton": (0.35, 0.70)},
+              uplift_ops={"gipskarton": ["schlitz", "verschliessen"],
+                          "beton": ["schlitz", "verschliessen"]}),
+            # Elektrik audit: holes are counted and priced, not 20-45 % of
+            # the whole run.
+            Q("lv_durchbrueche", "Wand- und Deckendurchführungen", "number", unit="Stk",
+              affects="variant", default=0),
             Q_ALTANLAGE],
         operations=[
             # Mauernutfräse, 3-5 lfm/h. The first pass assumed hand chiselling
@@ -312,6 +373,9 @@ ELEKTRIK = [
             # Kabelkanal or Rohr about 1.5-4 EUR/lfm.
             Op("kanal", "Kabelkanal bzw. Leerrohr", "lfm", (0.0, 0.0), kind="material",
                material_per_unit=(1.50, 4.00), optional=True),
+            # As `aussensteckdose.durchfuehrung`.
+            Op("durchfuehrung", "Wand- oder Deckendurchführung herstellen", "Stk", (0.5, 1.0),
+               debris_kg_per_unit=(3, 10), qty_from="lv_durchbrueche"),
         ],
     ),
     JobType(
@@ -336,8 +400,9 @@ ELEKTRIK = [
               affects="variant", default=12,
               help_de="Je Stromkreis ein Leitungsschutzschalter, verdrahtet und beschriftet."),
             # Optional ÜSS (elek-07 review: 0.5 h, 120-250 EUR).
+            # Elektrik audit: without it the German quote says what the rule is.
             Q("uess", "Überspannungsschutz einbauen?", "bool", affects="variant",
-              default=False),
+              default=False, note_if={False: "uess_de"}),
             Q_ALTANLAGE],
         operations=[
             Op("demontage", "Altverteiler demontieren", "Stk", (1.0, 1.8),
@@ -363,7 +428,7 @@ ELEKTRIK = [
 TROCKENBAU = [
     JobType(
         key="trockenbau.staenderwand", trade="trockenbau",
-        label_de="Ständerwand (doppelt beplankt)", unit="m2",
+        label_de="Ständerwand (Gipskarton)", unit="m2",
         setup_hours=(1.0, 1.8), typical_size=(8, 30),
         market_band_at=(45, 85), market_band_de=(45, 90),
         confidence="low",
@@ -373,7 +438,7 @@ TROCKENBAU = [
             # double (clean-invoice: doppelt +20-30 %).
             Q("beplankung", "Beplankung", "choice", affects="variant",
               options=[("doppelt", "Doppelt beplankt"), ("einfach", "Einfach beplankt")],
-              default="doppelt"),
+              default="doppelt", op_labels={"einfach": {"beplankung": "Einfach beplanken"}}),
             # Q3 +8-12, Q4 +15-25 EUR/m² brutto (clean-invoice) as extra
             # Spachtel hours at the Trockenbau rate.
             Q("qstufe", "Oberflächengüte", "choice", affects="variant",
@@ -409,7 +474,7 @@ ABRISS = [
         setup_hours=(1.5, 2.5), typical_size=(15, 60),
         market_band_at=(20, 45), market_band_de=(20, 48),
         confidence="low",
-        note_keys=["asbest_vor_1990", "staub", "abtransport"],
+        note_keys=["asbest_altbau", "staub", "abtransport"],
         guided_form=[
             # inn-11: a bonded screed has to be chiselled off the slab, a
             # floating one lifts off its insulation (review: +50-100 %).
@@ -417,6 +482,13 @@ ABRISS = [
               options=[("schwimmend", "Schwimmend, auf Dämmung"),
                        ("verbund", "Verbundestrich, auf Beton")],
               default="schwimmend"),
+            # Bau audit: Austria keeps this screed apart (Recyclinggips-VO).
+            Q("ae_material", "Estrichmaterial", "choice", affects="note",
+              options=[("zement", "Zementestrich"),
+                       ("calciumsulfat", "Calciumsulfatestrich (Anhydrit)")],
+              default="zement", note_if={"calciumsulfat": "recyclinggips"}),
+            Q("ae_daemmung", "Alte Dämmung darunter entfernen", "bool", affects="variant",
+              default=False, adds={True: ["daemmung_alt"]}),
         ],
         operations=[
             # 5-7 cm cement screed at ~2,000 kg/m3 = 100-140 kg/m2.
@@ -424,6 +496,9 @@ ABRISS = [
             # disposal is the debris above.
             Op("abbruch", "Estrich abbrechen", "m2", (0.28, 0.50),
                debris_kg_per_unit=(100, 145)),
+            # Bau audit: estimate.
+            Op("daemmung_alt", "Alte Dämmung aufnehmen und entsorgen", "m2", (0.04, 0.08),
+               debris_kg_per_unit=(1, 3), debris_type="baumischabfall", optional=True),
         ],
     ),
     JobType(
@@ -432,14 +507,14 @@ ABRISS = [
         setup_hours=(1.2, 2.2), typical_size=(6, 25),
         market_band_at=(30, 70), market_band_de=(30, 75),
         confidence="low",
-        note_keys=["statik_nicht_tragend", "asbest_vor_1990", "staub"],
+        note_keys=["statik_nicht_tragend", "asbest_altbau", "staub"],
         guided_form=[
             # inn-10: a plasterboard wall weighs 25-35 kg/m², not 140-175, and
             # comes down in a fraction of the time (BKI 40 vs 58 EUR/m²).
             Q("wandart", "Wandart", "choice", affects="variant",
               options=[("mauerwerk", "Mauerwerk, Ziegel oder Porenbeton"),
                        ("staenderwand", "Gipskarton-Ständerwand")],
-              default="mauerwerk"),
+              default="mauerwerk", note_if={"staenderwand": "recyclinggips"}),
         ],
         operations=[
             # 10-12 cm brick/block at ~1,400 kg/m3 = 140-170 kg/m2.
@@ -448,6 +523,10 @@ ABRISS = [
             Op("rueckbau_gk", "Ständerwand rückbauen", "m2", (0.15, 0.25),
                debris_kg_per_unit=(25, 35), debris_type="baumischabfall",
                optional=True),
+            # Bau audit: the strip the wall leaves on floor, walls and ceiling
+            # (estimate).
+            Op("streifen", "Streifen an Wand, Boden und Decke schließen", "lfm",
+               (0.25, 0.45), material_per_unit=(3, 7), qty_from="an_streifen"),
         ],
     ),
 ]

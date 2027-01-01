@@ -20,6 +20,7 @@ one is priced in `pricing.py`. Nothing here is a note dressed up as a question:
 where the honest answer was "this changes nothing", no question was added.
 """
 from schema import Question as Q
+from sanitaer_deep import WP
 
 EXTRA_FORMS: dict[str, list] = {
 
@@ -32,6 +33,16 @@ EXTRA_FORMS: dict[str, list] = {
                    ("dusche_up", "Dusche oder Wanne, Unterputz"),
                    ("thermostat", "Thermostatarmatur")],
           default="waschtisch",
+          uplift={"kueche": (0.10, 0.25), "dusche_ap": (0.15, 0.35),
+                  "dusche_up": (0.80, 1.60), "thermostat": (0.20, 0.45)},
+          # On the tap (60-250): Thermostat 150-400, Unterputz-Fertigset
+          # 250-600 (the review, jobs.md). Audit: not on the hoses.
+          material_uplift={"dusche_up": (1.40, 2.08), "thermostat": (0.60, 0.95)},
+          material_uplift_ops={"dusche_up": ["armatur"], "thermostat": ["armatur"]},
+          op_labels={"kueche": {"armatur": "Küchenarmatur"},
+                     "dusche_ap": {"armatur": "Dusch- oder Wannenarmatur, Aufputz"},
+                     "dusche_up": {"armatur": "Dusch- oder Wannenarmatur, Unterputz (Set)"},
+                     "thermostat": {"armatur": "Thermostatarmatur"}},
           help_de="Unterputz heißt Wand öffnen — das ist eine andere Arbeit als ein Wechsel am Waschtisch."),
     ],
     "sanitaer.badewanne_tausch": [
@@ -39,32 +50,61 @@ EXTRA_FORMS: dict[str, list] = {
           options=[("stahl", "Stahl-Email, Standardmaß"),
                    ("acryl", "Acryl mit Wannenträger"),
                    ("freistehend", "Freistehend")],
-          default="stahl"),
+          default="stahl",
+          uplift={"acryl": (-0.10, -0.05), "freistehend": (0.25, 0.55)},
+          uplift_ops={"acryl": ["montage"], "freistehend": ["montage"]},
+          material_uplift={"acryl": (-0.22, -0.12), "freistehend": (0.75, 1.80)},
+          material_uplift_ops={"acryl": ["wanne"], "freistehend": ["wanne"]},
+          op_labels={"acryl": {"wanne": "Acrylwanne inkl. Träger und Ablauf"},
+                     "freistehend": {"wanne": "Freistehende Wanne inkl. Ablauf"}},
+          # A freestanding bath has no apron (audit).
+          drops={"freistehend": ["schuerze"]}),
         Q("verkleidung", "Wannenschürze", "choice", affects="variant",
           options=[("bestand", "Bestand bleibt"),
                    ("fertigelement", "Neues Fertigelement"),
                    ("gemauert", "Neu gemauert und gefliest")],
-          default="fertigelement"),
+          default="fertigelement",
+          drops={"bestand": ["schuerze"], "gemauert": ["schuerze"]},
+          adds={"gemauert": ["einmauern"]},
+          ignored_if={"wanne_typ": ["freistehend"]}),
     ],
     "sanitaer.duschkabine": [
         Q("bauart", "Bauart", "choice", affects="variant",
           options=[("nische", "Nischentür"), ("eckeinstieg", "Eckeinstieg"),
                    ("walk_in", "Walk-in"), ("rund", "Runddusche")],
-          default="nische"),
+          default="nische",
+          uplift={"eckeinstieg": (0.10, 0.25), "walk_in": (0.15, 0.35), "rund": (0.25, 0.55)},
+          uplift_ops={k: ["montage"] for k in ("eckeinstieg", "walk_in", "rund")},
+          # On the screen (184-504 net): a walk-in 504-1,261 net.
+          material_uplift={"walk_in": (1.47, 1.66), "rund": (0.32, 0.69)},
+          material_uplift_ops={"walk_in": ["kabine"], "rund": ["kabine"]}),
         Q("glas", "Maß", "choice", affects="variant",
           options=[("standard", "Standardmaß ab Lager"),
                    ("sondermass", "Sondermaß, Zuschnitt nötig")],
-          default="standard", note_if={"sondermass": "aufmass_vor_fertigung"}),
+          default="standard",
+          uplift={"sondermass": (0.20, 0.45)}, uplift_ops={"sondermass": ["montage"]},
+          material_uplift={"sondermass": (0.43, 0.95)},
+          material_uplift_ops={"sondermass": ["kabine"]},
+          op_labels={"sondermass": {"kabine": "Duschabtrennung nach Maß"}},
+          note_if={"sondermass": "aufmass_vor_fertigung"}),
     ],
     "sanitaer.waschmaschinenanschluss": [
         Q("abfluss", "Abfluss", "choice", affects="variant",
           options=[("vorhanden", "Vorhanden und nutzbar"),
                    ("anschluss_neu", "Neu an bestehende Leitung"),
                    ("hebeanlage", "Hebeanlage erforderlich")],
-          default="anschluss_neu"),
+          default="anschluss_neu",
+          uplift={"vorhanden": (-0.25, -0.15)}, uplift_ops={"vorhanden": ["leitung"]},
+          material_uplift={"vorhanden": (-0.20, -0.12)},
+          material_uplift_ops={"vorhanden": ["leitung"]},
+          adds={"hebeanlage": ["hebeanlage"]},
+          note_if={"hebeanlage": "hebeanlage_grauwasser"}),
         Q("montage", "Montageart", "choice", affects="variant",
           options=[("aufputz", "Aufputz"), ("unterputz", "Unterputz, Wand aufstemmen")],
-          default="unterputz", note_if={"unterputz": "oeffnung_wand"}),
+          default="unterputz",
+          uplift={"aufputz": (-0.30, -0.20)}, uplift_ops={"aufputz": ["leitung"]},
+          op_labels={"aufputz": {"leitung": "Zu- und Ablauf auf Putz herstellen"}},
+          note_if={"unterputz": "oeffnung_wand"}),
     ],
     "sanitaer.dichtheitspruefung": [
         Q("medium", "Prüfmedium", "choice", affects="variant",
@@ -109,22 +149,38 @@ EXTRA_FORMS: dict[str, list] = {
     "sanitaer.boiler": [
         Q("montage", "Aufstellung", "choice", affects="variant",
           options=[("wand", "Wandmontage"), ("stand", "Standspeicher")],
-          default="wand"),
+          default="wand",
+          uplift={"stand": (0.15, 0.35)}, uplift_ops={"stand": ["montage"]},
+          material_uplift={"stand": (0.23, 0.57)}, material_uplift_ops={"stand": ["geraet"]},
+          ignored_if={"energie": WP, "liter": ["250_300"]}),
         Q("energie", "Beheizung", "choice", affects="variant",
           options=[("elektro", "Elektrisch"), ("indirekt", "Indirekt über Heizung"),
-                   ("waermepumpe", "Warmwasser-Wärmepumpe")],
-          default="elektro"),
+                   ("wp_110", "Warmwasser-Wärmepumpe, 110 l"),
+                   ("wp_150", "Warmwasser-Wärmepumpe, 150 l"),
+                   ("waermepumpe", "Warmwasser-Wärmepumpe, 200 l"),
+                   ("wp_300", "Warmwasser-Wärmepumpe, 300 l")],
+          default="elektro",
+          uplift={"indirekt": (0.20, 0.45)}, uplift_ops={"indirekt": ["montage"]},
+          material_uplift={"indirekt": (0.17, 0.46)},
+          material_uplift_ops={"indirekt": ["geraet"]},
+          # Audit: a heat pump has its own tank and its own price by size.
+          drops={k: ["geraet"] for k in WP},
+          adds={"wp_110": ["wp_110", "wp_montage"], "wp_150": ["wp_150", "wp_montage"],
+                "waermepumpe": ["wp_200", "wp_montage"], "wp_300": ["wp_300", "wp_montage"]}),
     ],
     "sanitaer.spuelkasten": [
         Q("defekt", "Was ist defekt", "choice", affects="variant",
           options=[("fuellventil", "Füllventil"), ("spuelventil", "Spülventil"),
                    ("undicht", "Undicht, Wasser läuft nach"),
                    ("druckerplatte", "Drückerplatte oder Gestänge")],
-          default="fuellventil"),
+          default="fuellventil",
+          uplift={"spuelventil": (0.10, 0.25), "undicht": (0.15, 0.35)},
+          drops={"druckerplatte": ["reparatur", "material"]},
+          adds={"druckerplatte": ["platte"]}),
     ],
     "sanitaer.therme_wartung": [
         Q("abgasmessung", "Abgasmessung mit Protokoll", "bool", affects="variant",
-          default=True),
+          default=True, drops={False: ["abgasmessung"]}),
     ],
 
     # ══ Elektrik ════════════════════════════════════════════════════════
@@ -144,7 +200,11 @@ EXTRA_FORMS: dict[str, list] = {
         Q("geraet", "Anschlüsse", "choice", affects="variant",
           options=[("herd", "Ein Anschluss (Herd mit Kochfeld)"),
                    ("getrennt", "Zwei Anschlüsse (Kochfeld und Backrohr getrennt)")],
-          default="herd"),
+          default="herd",
+          # Elektrik audit: a dishwasher on an existing socket needs no
+          # licensed-firm note.
+          note_if={"herd": "anschluss_konzessioniert",
+                   "getrennt": "anschluss_konzessioniert"}),
     ],
     "elektrik.schalter_tauschen": [
         Q("typ_schalter", "Ausführung", "choice", affects="variant",
@@ -171,7 +231,9 @@ EXTRA_FORMS: dict[str, list] = {
           options=[("unterputz", "Unterputz, Schlitz fräsen"),
                    ("kanal", "Kabelkanal"), ("aufputz", "Aufputz")],
           default="unterputz"),
-        Q("patchfeld", "Patchfeld vorhanden", "bool", affects="variant", default=True),
+        # Elektrik audit: one panel for the job, not a share of every socket.
+        Q("patchfeld", "Patchfeld vorhanden", "bool", affects="variant", default=True,
+          adds={False: ["patchfeld"]}),
     ],
     "elektrik.verteiler_klein": [
         # The one question that decides whether this is a two-hour job.
@@ -194,9 +256,15 @@ EXTRA_FORMS: dict[str, list] = {
           default="funk"),
     ],
     "elektrik.gegensprechanlage": [
+        # Elektrik audit: on the two stations' material only (est., no page
+        # prices a video station alone), a little more time to set up.
         Q("video", "Ausführung", "choice", affects="variant",
           options=[("audio", "Nur Audio"), ("video", "Mit Video")],
-          default="audio"),
+          default="audio",
+          uplift={"video": (0.15, 0.35)},
+          uplift_ops={"video": ["aussenstation", "innenstation", "inbetriebnahme"]},
+          material_uplift={"video": (1.00, 1.60)},
+          material_uplift_ops={"video": ["aussenstation", "innenstation"]}),
     ],
 
     # ══ Maler und Fliesen ═══════════════════════════════════════════════
@@ -208,21 +276,27 @@ EXTRA_FORMS: dict[str, list] = {
                    ("carport", "Carport oder Gartenhaus")],
           default="fassade",
           # Wave C (mal-15): the fence unit was undefined.
-          help_de="Beim Zaun zählt die Ansichtsfläche einer Seite (Länge × Höhe)."),
+          help_de="Beim Zaun zählt die Ansichtsfläche einer Seite (Länge × Höhe).",
+          note_if={"zaun": "lasur_intervall", "fassade": "lasur_intervall",
+                   "carport": "lasur_intervall"}),
         Q("anstriche", "Anstriche", "choice", affects="variant",
           options=[("einmal", "Einmal"), ("zweimal", "Zweimal")],
-          default="zweimal"),
+          default="zweimal",
+          op_labels={"einmal": {"lasieren": "Einmal streichen",
+                                "oelen": "Einmal Hartöl auftragen"}}),
     ],
     "maler.fassade_reinigen": [
         Q("verfahren", "Verfahren", "choice", affects="variant",
           options=[("niederdruck", "Niederdruck mit Reiniger"),
                    ("hochdruck", "Hochdruck"),
                    ("heisswasser", "Heißwasser oder Dampf")],
-          default="niederdruck"),
+          default="niederdruck",
+          op_labels={"hochdruck": {"reinigen": "Reinigen, Hochdruck"},
+                     "heisswasser": {"reinigen": "Reinigen, Heißwasser oder Dampf"}}),
         # Wave C (mal-10): default no. Hydrophobing does not follow an algae
         # clean on a painted render; it is an add-on when asked for.
         Q("impraegnierung", "Imprägnierung im Anschluss", "bool", affects="variant",
-          default=False),
+          default=False, adds={"True": ["impraegnieren"]}),
     ],
     "maler.heizkoerper_lackieren": [
         Q("demontage", "Heizkörper abnehmen", "bool", affects="variant", default=False,

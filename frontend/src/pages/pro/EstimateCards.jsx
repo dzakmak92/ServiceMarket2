@@ -12,7 +12,8 @@ import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
 import { fmtEur } from '../../utils/money';
 import { parseDecimal } from '../../utils/number';
-import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading,
+import NumberField from '../../components/NumberField';
+import { qtyQuestion, cardFields, seedAnswers, optionSurcharges, bandReading, bandText,
          isLever, positionLines, mergeQuote, perUnitEdits, ROLE, tradeOf,
          priceKey, priceStatus, answersCurrent, retargetPerUnit, fmtField,
          needsCheck, sourceRows,
@@ -1099,7 +1100,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
   /* Fields other than the quantity — Zustand and Zugang first, because they
      move the price most (see `cardFields`). They used to be filtered out here,
      so every card was priced as an empty flat with a lift. */
-  const fields = cardFields(form);
+  const fields = cardFields(form, state?.answers || {});
 
   return (
     <div data-testid={`estimate-card-${tid}`}
@@ -1160,7 +1161,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               )}
               <span className="truncate">
                 {checked && summary ? summary
-                  : `${job.market_band?.[0] ?? ''}–${job.market_band?.[1] ?? ''} €/${unit(job.unit)}`}
+                  : bandText(job, unit(job.unit))}
                 {job.site_visit_required && <span className="text-red-warn"> · {t('est_site_visit')}</span>}
               </span>
             </span>
@@ -1235,7 +1236,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
           )}
           <span className="block text-[10px] text-ink-muted mt-[2px] leading-snug">
             {checked && summary ? summary
-              : `${job.market_band?.[0] ?? ''}–${job.market_band?.[1] ?? ''} €/${unit(job.unit)}`}
+              : bandText(job, unit(job.unit))}
             {job.site_visit_required && (
               <span className="text-red-warn"> · {t('est_site_visit')}</span>
             )}
@@ -1541,6 +1542,25 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                           </button>
                         );
                       })}
+                    </div>
+                  ) : q.type === 'number' ? (
+                    /* A second length, a count, a year. It was drawn as a
+                       select without options, so nobody could answer it. */
+                    <div className="relative">
+                      <NumberField
+                        value={given === '' ? null : given} min={0} aria-label={lbl(q)}
+                        onChange={pick}
+                        data-testid={`estimate-field-${tid}-${q.key}`}
+                        className={`w-full min-h-[46px] rounded-[10px] border px-2.5 py-2.5
+                                    text-[12px] text-ink ${q.unit ? 'pr-12' : ''}
+                                    ${free ? 'border-rule bg-paper'
+                                           : 'border-navy/25 bg-navy/[.05] font-semibold'}`} />
+                      {q.unit && (
+                        <span className="pointer-events-none absolute right-3 top-1/2
+                                         -translate-y-1/2 text-[11px] text-ink-muted">
+                          {unit(q.unit)}
+                        </span>
+                      )}
                     </div>
                   ) : (
                     <select

@@ -14,10 +14,12 @@ NEW = ["elektrik.geraete_zuleitung", "elektrik.raum_neu_verkabeln", "elektrik.bl
        "elektrik.sat_anlage", "elektrik.neubau_haus", "elektrik.nachtspeicher_demontage",
        "elektrik.infrarotheizung", "elektrik.ueberspannungsschutz",
        "elektrik.rauchmelder_wartung", "elektrik.balkonkraftwerk"]
-DE_ONLY = {"elektrik.blitzschutz_pruefung", "elektrik.sat_anlage", "elektrik.neubau_haus",
+# Elektrik audit: the Neubau has an Austrian page now and left this set.
+DE_ONLY = {"elektrik.blitzschutz_pruefung", "elektrik.sat_anlage",
            "elektrik.nachtspeicher_demontage"}
 # No page prices these two as a whole, so they have no band and stay off the
 # country picker; the notes and the installation that need them link to them.
+# Offered in both countries without a market range (catalogue audit).
 UNBANDED = {"elektrik.geraete_zuleitung", "elektrik.rauchmelder_wartung"}
 
 
@@ -36,7 +38,7 @@ def lines(key, answers=None, country="AT"):
 def test_the_new_jobs_are_offered_where_they_are_priced(country):
     offered = {j["key"] for j in E.jobs(country=country)}
     for key in NEW:
-        want = key not in UNBANDED and (country == "DE" or key not in DE_ONLY)
+        want = country == "DE" or key in UNBANDED or key not in DE_ONLY
         assert (key in offered) == want, (key, country)
 
 
@@ -62,7 +64,7 @@ def test_answers_move_the_price_the_way_they_say():
     assert net("elektrik.sat_anlage", {"sat_teilnehmer": "mehr"}, "DE") > net("elektrik.sat_anlage", {}, "DE")
     assert net("elektrik.nachtspeicher_demontage", {"ns_asbest": "ja"}, "DE") > \
         net("elektrik.nachtspeicher_demontage", {}, "DE")
-    assert net("elektrik.infrarotheizung", {"ir_liefern": False}) < net("elektrik.infrarotheizung")
+    assert net("elektrik.infrarotheizung", {"ir_geraet": "bauseits"}) < net("elektrik.infrarotheizung")
     assert net("elektrik.videoueberwachung", {"vu_wlan": True}) < net("elektrik.videoueberwachung")
     assert net("elektrik.geraete_zuleitung", {"gz_laenge": 20}) > net("elektrik.geraete_zuleitung")
     assert net("elektrik.balkonkraftwerk", {"bk_module": 2}) > net("elektrik.balkonkraftwerk")

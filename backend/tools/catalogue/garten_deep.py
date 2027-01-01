@@ -47,9 +47,14 @@ spoil at rubble rates overstated it by nearly 100 EUR/m2 in an earlier
 revision; pricing hedge cuttings at rubble rates does the same in miniature,
 several times a season.
 
-**Season is a scheduling fact, not a price.** Hedge cutting is restricted
-between 1 March and 30 September in AT (Naturschutzgesetze der Länder) and DE
-(§39 BNatSchG). That is a note and a calendar constraint, not a surcharge.
+**Season is a scheduling fact, not a price.** In Germany § 39 Abs. 5 Satz 1
+Nr. 2 BNatSchG forbids cutting hedges and shrubs back hard or removing them
+from 1 March to 30 September; gentle shaping cuts stay allowed. Austria has no
+federal rule: each Land has its own, and none was read, so the Austrian note
+names no dates. That is a note and a calendar constraint, not a surcharge.
+
+**Garten audit (1 January 2027).** What was wrong in these jobs is corrected
+in place and marked "audit"; the new jobs are in `audit_garten.py`.
 """
 from schema import JobType as J, Operation as Op, Question as Q
 
@@ -66,16 +71,28 @@ S_BAUM = "Baumpflege"
 #  · Hubarbeitsbühne 430 EUR/day, garten-kalb.de (S14, net, Erlangen, prices
 #    "ab 2027"). A DE firm's list price, used for AT as well for want of an
 #    AT figure (gar-01, gar-06).
-#  · Gates: aroundhome Zaun (S16, 12.01.2026, VAT not stated), manual gates
-#    "ab" 550 single, 1,000 double, 1,400 sliding. DE "from" prices, used for
-#    AT as well for want of an AT figure (gar-09).
+#  · Gates: aroundhome Zaun (S16, 12.01.2026, VAT not stated), "ab" 550
+#    single, 1,000 double, 1,400 sliding by hand; 1,400 / 2,000 / 2,100 with a
+#    drive. The swing gates are used for AT as well. Sliding gates have an
+#    Austrian figure (daibau Gartentor, 2027): by hand with fitting from 2,000,
+#    automatic from about 3,000 (audit).
 #  · Bewässerungscomputer 585-975 EUR per system, daibau (S8, AT, installed
 #    price). No DE source; the AT figure is used (gar-03).
 #  · Kontrollschacht about 110 EUR, meister-job.de (S19, DE). Used for AT as
 #    well for want of an AT figure (gar-09).
 #  · Winter standby: daibau (S3) 40-60 EUR/month, x 5 months Nov-Mar =
-#    200-300; hausjournal (S20, 2023, old) 20-100 EUR/month = 100-500.
-BUEHNE = {"AT": [430, 430], "DE": [430, 430]}
+#    200-300; meister-job (02.09.2026) 20-60 EUR/month = 100-300 for DE.
+#
+# The platform is charged by the day and the pro says how many days: one day
+# was priced whatever the number of trees (audit).
+Q_BUEHNE_TAGE = Q("buehne_tage", "Miettage der Hubarbeitsbühne", "number", unit="Tag",
+                  affects="variant", default=1,
+                  help_de="Nur bei großen Bäumen: Ein Tag reicht für etwa zwei Bäume.")
+
+
+def _buehne():
+    return Op("buehne", "Hubarbeitsbühne, Miete je Tag", "Tag", (0.0, 0.0), kind="other",
+              material_per_unit=(430, 430), qty_from="buehne_tage")
 
 
 def _fee(key, label, fee):
@@ -91,12 +108,15 @@ Q_ABTRANSPORT = Q("gruenschnitt", "Grünschnitt", "choice", affects="variant",
                   default="abtransport",
                   note_if={"abtransport": "gruenschnitt_entsorgung",
                            "verbleibt": "gruenschnitt_verbleibt"})
-Q_LEITUNGEN = Q("leitungen", "Erdleitungen im Bereich bekannt", "choice", affects="note",
-                options=[("keine", "Keine bekannt"), ("bekannt", "Ja, eingemessen"),
-                         ("unbekannt", "Unbekannt")],
+# audit: "Keine bekannt" took the warning off the quote although nobody had
+# looked, and on ten jobs every answer printed the same text. Two answers, each
+# with its own: surveyed, or not (the full warning).
+Q_LEITUNGEN = Q("leitungen", "Erdleitungen im Bereich", "choice", affects="note",
+                options=[("unbekannt", "Nicht bekannt oder nicht eingemessen"),
+                         ("bekannt", "Bekannt und eingemessen")],
                 default="unbekannt",
                 note_if={"unbekannt": "leitungen_im_boden",
-                         "bekannt": "leitungen_im_boden"})
+                         "bekannt": "leitungen_eingemessen"})
 # Not asked on bewaesserung, drainage, zaun and pool any more (gar-09): those
 # dig trenches or foundations whatever the answer, carry `leitungen_im_boden`
 # as a fixed note, and so all three answers printed the same quote.
@@ -192,7 +212,9 @@ GARTEN_DEEP = [
           Q_ABTRANSPORT],
       operations=[
           Op("schnitt", "Hecke schneiden", "lfm", (0.05, 0.11)),
-          Op("gruenschnitt", "Grünschnitt entsorgen", "lfm", (0.02, 0.05),
+          # audit: raking up happens either way, loading only when it leaves.
+          Op("rechen", "Schnittgut zusammenrechen", "lfm", (0.010, 0.025)),
+          Op("gruenschnitt", "Grünschnitt aufladen und entsorgen", "lfm", (0.010, 0.025),
              debris_kg_per_unit=(3, 9), debris_type="gruenschnitt")]),
 
     J(key="garten.baumschnitt", trade="garten", group=G, segment=S_BAUM,
@@ -209,25 +231,31 @@ GARTEN_DEEP = [
           Q("anzahl", "Anzahl Bäume", "number", unit="Stk", affects="qty", default=1),
           Q("groesse", "Baumgröße", "choice", affects="variant",
             options=[("obstbaum", "Obstbaum, vom Boden erreichbar"),
-                     ("mittel", "Bis 10 m, Leiter oder Hubsteiger"),
+                     ("mittel", "Bis 10 m, mit Leiter"),
                      ("gross", "Über 10 m, Hubarbeitsbühne oder Seilklettertechnik")],
             default="mittel",
             note_if={"gross": "skt_erforderlich"}),
+          Q_BUEHNE_TAGE,
           Q_ABTRANSPORT],
       operations=[
           Op("schnitt", "Kronenpflege bzw. Auslichten", "Stk", (1.4, 3.6)),
-          Op("haeckseln", "Häckseln und verladen", "Stk", (0.8, 1.9),
+          # audit: split, so that wood left on site is chipped but not loaded.
+          Op("haeckseln", "Schnittgut häckseln", "Stk", (0.5, 1.2)),
+          Op("verladen", "Häckselgut aufladen und entsorgen", "Stk", (0.3, 0.7),
              debris_kg_per_unit=(90, 320), debris_type="gruenschnitt"),
-          _fee("buehne", "Hubarbeitsbühne, ein Miettag", BUEHNE)]),
+          _buehne()]),
 
     J(key="garten.baumfaellung", trade="garten", group=G, segment=S_BAUM,
       messy=False, label_de="Baum fällen inkl. Entsorgung", unit="Stk",
       setup_hours=(1.2, 2.2), typical_size=(1, 4), band_basis="total",
-      # DE 400-1,100: S13 Baumfällung ab 12 m (net). AT: S4 gives 250-600
-      # per tree from 12 m *excluding* stump and disposal (Lustenau 15 m
-      # 270-450), which this job includes; no all-in AT figure, so the old
-      # AT band is kept.
-      market_band_at=(350, 1500), market_band_de=(400, 1100),
+      # DE 400-1,100: S13 Baumfällung ab 12 m (net). AT (audit): S4 gives
+      # 250-600 per tree from 12 m without stump and disposal; S1 "Grünschnitt
+      # entsorgen 80-200 €/kpl" on top = 330-800. The S4 projects: one tree of
+      # 13-20 m 270-450, Klosterneuburg 15 m 405-675, two 540-900, three 810-
+      # 1,350, three of 8-10 m with removal 900-1,500. The job sat at 758 for
+      # one tree and 2,092 for three, so Austria works with 0.75 of the hours.
+      market_band_at=(330, 800), market_band_de=(400, 1100),
+      hours_factor={"AT": 0.75},
       confidence="low",
       # The permission question comes before the price question. Felling a
       # protected tree without a Bescheid is an administrative offence in both
@@ -241,6 +269,7 @@ GARTEN_DEEP = [
             options=[("bis_8", "Bis 8 m"), ("bis_15", "8 bis 15 m"),
                      ("ueber_15", "Über 15 m")],
             default="bis_15", note_if={"ueber_15": "skt_erforderlich"}),
+          Q_BUEHNE_TAGE,
           Q("umfeld", "Umfeld", "choice", affects="variant",
             options=[("frei", "Freier Fallraum"),
                      ("beengt", "Beengt, Stückfällung nötig")],
@@ -262,42 +291,56 @@ GARTEN_DEEP = [
           Op("faellen", "Fällen bzw. Stückfällung", "Stk", (2.0, 5.5)),
           Op("aufarbeiten", "Aufarbeiten, häckseln, verladen", "Stk", (1.8, 4.5),
              debris_kg_per_unit=(600, 2500), debris_type="gruenschnitt"),
-          _fee("buehne", "Hubarbeitsbühne, ein Miettag", BUEHNE)]),
+          _buehne()]),
 
     J(key="garten.winterdienst", trade="garten", group=G, segment=S_GALA,
       messy=False, label_de="Winterdienst (Saison)", unit="m2",
       setup_hours=(0.2, 0.4), typical_size=(50, 400),
-      # AT 4.5-7.5 EUR/m2 per season: S3 Wien 50 m2 225-375, Graz 500 m2
-      # 2,250-3,750 — linear in the area, so the season is priced per m2 and
-      # the setup stays a route stop (gar-04). DE: S20 is per call-out
-      # (2-6 EUR/m2, 2023), not per season; the old DE band is kept.
-      market_band_at=(4.50, 7.50), market_band_de=(2.50, 9.00),
-      confidence="medium",
+      # audit: the season is its visits. It used to be one price per m2 with a
+      # single route stop, so 30 m2 cost 178 EUR for the whole winter and 60
+      # EUR for one visit. Now every visit has its stop and its area.
+      # 15 visits: meister-job (02.09.2026) works a 30 m2 example with 5 + 10
+      # visits = 890 EUR, as a flat season 600. The S3 projects contradict each
+      # other (30 m2 445-743 and 1,350-2,250; 50 m2 225-375 and 1,350-2,250;
+      # 100 m2 3,150-5,250). Band AT: the three near the app's 225 m2, Dornbirn
+      # 250 m2 900-1,500, Dröschitz 400 m2 2,700-4,500, Graz 500 m2
+      # 2,250-3,750 = 3.6-11.25 EUR/m2. DE: no page prices a season of this
+      # size, so no band. Minutes per m2 and grit per visit are estimates.
+      market_band_at=(3.60, 11.25), market_band_de=None,
+      offer_without_band=["DE"], confidence="low",
       # Räum- und Streupflicht sits with the owner and is delegable by
       # contract, which is the reason this sells at all — and the reason the
       # contract, not the price, is what the customer is buying.
-      note_keys=["raeumpflicht_uebertragung", "streumittel_vorgabe",
-                 "wartungsvertrag"],
+      note_keys=["raeumpflicht_uebertragung"],
       guided_form=[
           Q("flaeche", "Zu räumende Fläche", "number", unit="m2", affects="qty",
             default=150),
+          Q("wd_einsaetze", "Einsätze in der Saison (November bis März)", "number",
+            unit="Stk", affects="variant", default=15,
+            help_de="Erwartete Zahl bei täglicher Räumung. Die Saisonpauschale rechnet "
+                    "jeden Einsatz mit Anfahrt und Fläche."),
           Q("bereitschaft", "Umfang", "choice", affects="variant",
             options=[("werktags", "Werktags"),
                      ("taeglich", "Täglich inkl. Wochenende"),
                      ("bereitschaft_24", "24-Stunden-Bereitschaft")],
             default="taeglich",
-            note_if={"bereitschaft_24": "bereitschaft_pauschale"}),
+            note_if={"bereitschaft_24": "bereitschaft_pauschale",
+                     "werktags": "winterdienst_werktags"}),
           Q("streumittel", "Streumittel", "choice", affects="variant",
             options=[("splitt", "Splitt"), ("salz", "Auftausalz")],
             default="splitt", note_if={"salz": "streumittel_vorgabe"})],
       operations=[
-          # Per m2 and per season: roughly 25-45 Einsätze in a normal DACH
-          # winter, each a few seconds per m2 once the machine is there.
-          Op("raeumen", "Räumen über die Saison", "m2", (0.045, 0.130)),
-          Op("streuen", "Streuen über die Saison", "m2", (0.012, 0.035),
-             material_per_unit=(0.30, 0.90), waste_factor=0.05),
-          _fee("bereitschaft", "Bereitschaftspauschale 24 h, November bis März",
-               {"AT": [200, 300], "DE": [100, 500]})]),
+          Op("anfahrt", "Anfahrt und Rüsten, je Einsatz", "Stk", (0.50, 0.70),
+             qty_from="wd_einsaetze"),
+          Op("raeumen", "Räumen (Fläche mal Einsätze)", "m2", (0.0050, 0.0080),
+             qty_from="each:wd_einsaetze"),
+          Op("streuen", "Streuen (Fläche mal Einsätze)", "m2", (0.0012, 0.0022),
+             material_per_unit=(0.07, 0.15), waste_factor=0.05,
+             qty_from="each:wd_einsaetze"),
+          # One standby line, whether it is the 24-hour cover or the monthly
+          # fee beside the single visits: both answers bring the same line.
+          _fee("bereitschaft", "Bereitschaftspauschale, 5 Monate (November bis März)",
+               {"AT": [200, 300], "DE": [100, 300]})]),
 
     # ── Rasen und Bepflanzung ─────────────────────────────────────────
     J(key="garten.rasen_neu", trade="garten", group=G, segment=S_GALA,
@@ -451,14 +494,14 @@ GARTEN_DEEP = [
       # Randsteine). DE 70-160: S13 Betonpflaster inkl. Unterbau (net).
       market_band_at=(90, 195), market_band_de=(70, 160),
       confidence="medium",
-      note_keys=["unterbau_tragfaehig", "entwaesserung", "abtransport"],
+      note_keys=["unterbau_tragfaehig", "abtransport"],
       guided_form=[
           Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=60),
           Q("belastung", "Belastung", "choice", affects="variant",
             options=[("fussweg", "Fußweg oder Terrasse"),
                      ("pkw", "PKW-Stellplatz oder Einfahrt"),
                      ("lkw", "Schwerlast")],
-            default="pkw", note_if={"lkw": "unterbau_tragfaehig"}),
+            default="pkw"),
           # gar-08: the two positions on almost every real paving quote.
           Q("altbelag", "Alter Belag", "choice", affects="variant",
             options=[("keiner", "Keiner, unbefestigter Boden"),
@@ -470,7 +513,8 @@ GARTEN_DEEP = [
                      ("vorhanden", "Vorhanden, bleibt")],
             default="neu"),
           Q("entwaesserung_vorhanden", "Entwässerung vorhanden", "bool",
-            affects="note", default=False, note_if={"False": "entwaesserung"}),
+            affects="note", default=False,
+            note_if={"False": "entwaesserung", "True": "gefaelle"}),
           Q_LEITUNGEN],
       operations=[
           Op("aushub", "Aushub mit Minibagger", "m2", (0.09, 0.17),
@@ -506,23 +550,22 @@ GARTEN_DEEP = [
       # material cut.
       market_band_at=(90, 190), market_band_de=(90, 180),
       confidence="medium",
-      note_keys=["unterbau_tragfaehig", "holzschutz_intervall", "gefaelle"],
+      note_keys=["unterbau_tragfaehig", "gefaelle"],
       guided_form=[
           Q("flaeche", "Fläche", "number", unit="m2", affects="qty", default=25),
           Q("material", "Belag", "choice", affects="variant",
             options=[("laerche", "Lärche"), ("bangkirai", "Bangkirai"),
                      ("wpc", "WPC")],
-            default="wpc"),
+            default="wpc",
+            note_if={"laerche": "holzpflege_intervall", "bangkirai": "holzpflege_intervall"}),
+          # audit: one question. "Betonplatte" beside "Punktfundamente" could
+          # both be ticked, and the slab was then priced with foundations.
           Q("unterkonstruktion", "Unterkonstruktion", "choice", affects="variant",
             options=[("splitt", "Auf Splitt und Platten"),
-                     ("stelzlager", "Stelzlager"),
-                     ("punktfundamente", "Punktfundamente")],
-            default="stelzlager"),
-          # The ground work was priced even on an existing slab (review).
-          Q("untergrund", "Untergrund", "choice", affects="variant",
-            options=[("erdreich", "Erdreich, wird hergestellt"),
-                     ("platte", "Bestehende Betonplatte")],
-            default="erdreich")],
+                     ("stelzlager", "Auf Erdreich, mit Stelzlagern"),
+                     ("punktfundamente", "Auf Erdreich, mit Punktfundamenten"),
+                     ("platte", "Auf bestehender Betonplatte")],
+            default="stelzlager")],
       operations=[
           Op("unterbau", "Untergrund herstellen", "m2", (0.15, 0.30),
              material_per_unit=(8.00, 18.00),
@@ -533,12 +576,14 @@ GARTEN_DEEP = [
              material_per_unit=(40.00, 80.00), waste_factor=0.08)]),
 
     J(key="garten.zaun", trade="garten", group=G, segment=S_GALA,
-      label_de="Zaun setzen (Doppelstabmatte)", unit="lfm",
+      label_de="Zaun setzen", unit="lfm",
       setup_hours=(1.5, 2.5), typical_size=(20, 100),
-      # No band re-set: S7 DSM projects run 36-60 EUR/lfm (100 m) to 126-309
-      # (17-25 m), S16 25-85, S13 75-150 (net); none matches the default.
-      market_band_at=(45, 100), market_band_de=(48, 105),
-      confidence="medium",
+      # audit. DE 75-150: S13 (net). AT 36-115: the S7 projects nearest the
+      # app's 60 m, Villach 45 m 1,620-2,700, Mauerbach 100 m 3,600-6,000,
+      # Bürmoos 90 m 2,700-4,500, Gerasdorf 30 m 2,070-3,450. The job asked 94
+      # EUR/lfm for 100 m in Austria, so Austria works with 0.55 of the hours.
+      market_band_at=(36, 115), market_band_de=(75, 150),
+      hours_factor={"AT": 0.55}, confidence="medium",
       note_keys=["grenzabstand", "leitungen_im_boden"],
       guided_form=[
           Q("laenge", "Zaunlänge", "number", unit="lfm", affects="qty", default=50),
@@ -551,22 +596,32 @@ GARTEN_DEEP = [
             options=[("kein", "Kein Tor"),
                      ("einfluegelig", "Gartentür, einflügelig"),
                      ("zweifluegelig", "Tor, zweiflügelig"),
-                     ("schiebetor", "Schiebetor")],
+                     ("schiebetor", "Schiebetor"),
+                     ("einfluegelig_elektrisch", "Gartentür, einflügelig, mit Antrieb"),
+                     ("schiebetor_antrieb", "Schiebetor mit Antrieb")],
             default="kein",
             note_if={"einfluegelig": "tor_standard", "zweifluegelig": "tor_standard",
-                     "schiebetor": "tor_standard"})],
+                     "schiebetor": "tor_standard", "einfluegelig_elektrisch": "tor_antrieb",
+                     "schiebetor_antrieb": "tor_antrieb"})],
       operations=[
           Op("fundamente", "Pfosten setzen und betonieren", "lfm", (0.30, 0.55),
              material_per_unit=(8, 16),
              debris_kg_per_unit=(40, 90), debris_type="aushub"),
-          Op("matten", "Matten montieren", "lfm", (0.20, 0.40),
-             material_per_unit=(22, 45)),
+          # audit: clean-invoice's material for a Doppelstabmatte, 30-70 EUR
+          # gross = 25-59 net (middle 42), is mats, posts and concrete
+          # together; 22-45 beside the concrete line sat above it.
+          Op("matten", "Doppelstabmatten montieren", "lfm", (0.20, 0.40),
+             material_per_unit=(18, 36)),
           _fee("tor_einfluegelig", "Gartentür einflügelig, handbetätigt",
                {"AT": [550, 550], "DE": [550, 550]}),
           _fee("tor_zweifluegelig", "Tor zweiflügelig, handbetätigt",
                {"AT": [1000, 1000], "DE": [1000, 1000]}),
           _fee("tor_schiebetor", "Schiebetor, handbetätigt",
-               {"AT": [1400, 1400], "DE": [1400, 1400]})]),
+               {"AT": [2000, 2000], "DE": [1400, 1400]}),
+          _fee("tor_einfluegelig_elektrisch", "Gartentür einflügelig mit Antrieb",
+               {"AT": [1400, 1400], "DE": [1400, 1400]}),
+          _fee("tor_schiebetor_antrieb", "Schiebetor mit Antrieb",
+               {"AT": [3000, 3000], "DE": [2100, 2100]})]),
 
     J(key="garten.sichtschutz", trade="garten", group=G, segment=S_GALA,
       label_de="Sichtschutzwand montieren", unit="lfm",
@@ -574,15 +629,15 @@ GARTEN_DEEP = [
       # DE 115-255: S16 WPC-Sichtschutz. AT: no source; old band kept.
       market_band_at=(90, 230), market_band_de=(115, 255),
       confidence="low",
-      note_keys=["grenzabstand", "windlast_fest", "holzschutz_intervall"],
+      note_keys=["grenzabstand", "windlast_fest"],
       guided_form=[
           Q("laenge", "Länge", "number", unit="lfm", affects="qty", default=12),
           Q("material", "Material", "choice", affects="variant",
             options=[("holz", "Holz"), ("wpc", "WPC"), ("glas_alu", "Glas oder Alu")],
-            default="wpc"),
+            default="wpc", note_if={"holz": "holzpflege_intervall"}),
           Q("hoehe", "Höhe", "choice", affects="variant",
             options=[("150", "150 cm"), ("180", "180 cm"), ("200", "200 cm")],
-            default="180", note_if={"200": "grenzabstand"}),
+            default="180"),
           Q_LEITUNGEN],
       operations=[
           Op("fundamente", "Punktfundamente setzen", "lfm", (0.45, 0.85),
@@ -598,9 +653,11 @@ GARTEN_DEEP = [
       setup_hours=(2.0, 3.5), typical_size=(6, 35),
       # AT 200-513 EUR/m2: S9 Wien 9 x 1.3 m 3,600-6,000 (308-513), 6.5 x
       # 1.8 m incl. Montage 2,340-3,900 (200-333). DE: S16 prices per lfm
-      # (120-340), not per m2 of face; old DE band kept.
-      market_band_at=(200, 513), market_band_de=(190, 440),
-      confidence="medium",
+      # (120-340), not per m2 of face, so no DE band (audit). The S9 projects
+      # are fences of at most 25 cm; the wall here is 50 cm, so the AT figure
+      # is a neighbour, not a match: confidence low.
+      market_band_at=(200, 513), market_band_de=None,
+      offer_without_band=["DE"], confidence="low",
       note_keys=["unterbau_tragfaehig", "abtransport"],
       guided_form=[
           Q("flaeche", "Ansichtsfläche", "number", unit="m2", affects="qty", default=15),
@@ -608,6 +665,15 @@ GARTEN_DEEP = [
             options=[("gestaltung", "Gestaltung, frei stehend"),
                      ("stuetz", "Stützmauer, Geländesprung")],
             default="gestaltung", note_if={"stuetz": "statik_stuetzmauer"}),
+          # Half the depth is half the stone and a narrower basket (est.).
+          Q("mg_dicke", "Mauerdicke", "choice", affects="variant",
+            options=[("mauer_50", "Etwa 50 cm (Mauer)"),
+                     ("zaun_25", "Bis 25 cm (Gabionenzaun)")],
+            default="mauer_50",
+            uplift={"zaun_25": (-0.45, -0.30)}, uplift_ops={"zaun_25": ["fuellen", "fundament"]},
+            material_uplift={"zaun_25": (-0.50, -0.35)},
+            material_uplift_ops={"zaun_25": ["aufbau", "fuellen"]},
+            debris_uplift={"zaun_25": (-0.40, -0.30)}),
           Q_LEITUNGEN],
       operations=[
           Op("fundament", "Fundament herstellen", "m2", (0.55, 1.00),
@@ -639,7 +705,10 @@ GARTEN_DEEP = [
                      ("gelaende", "Freies Gefälle")],
             default="sickerschacht",
             note_if={"sickerschacht": "sickerschacht_separat",
-                     "kanal": "kanalanschluss_genehmigung"})],
+                     "kanal": "kanalanschluss_genehmigung"}),
+          Q("dr_schaechte", "Anzahl Kontroll- und Spülschächte", "number", unit="Stk",
+            affects="variant", default=2,
+            help_de="An jedem Richtungswechsel einer; für 20 m sind zwei üblich.")],
       operations=[
           # Only the soil the pipe and filter gravel displace leaves; the rest
           # goes back in under "Graben schließen und verdichten" (gar-02).
@@ -648,9 +717,10 @@ GARTEN_DEEP = [
           Op("verlegen", "Rohr, Vlies und Filterkies einbringen", "lfm", (0.30, 0.60),
              material_per_unit=(14, 30), waste_factor=0.05),
           Op("schliessen", "Graben schließen und verdichten", "lfm", (0.20, 0.40)),
-          # S19: Kontrollschacht about 110 EUR each; one per run.
-          _fee("kontrollschacht", "Kontroll- und Spülschacht",
-               {"AT": [110, 110], "DE": [110, 110]})]),
+          # S19: Kontrollschacht about 110 EUR each, one at every change of
+          # direction; its 20 m example has two (audit: one for any length).
+          Op("kontrollschacht", "Kontroll- und Spülschacht", "Stk", (0.0, 0.0), kind="other",
+             material_per_unit=(110, 110), qty_from="dr_schaechte")]),
 
     J(key="garten.treppe_aussen", trade="garten", group=G, segment=S_PFL,
       label_de="Außentreppe bauen", unit="Stufe",
@@ -661,7 +731,7 @@ GARTEN_DEEP = [
       # 180-450: S10 Hörgas 5-6 steps 1,350-2,250.
       market_band_at=(180, 450), market_band_de=(170, 350),
       confidence="medium",
-      note_keys=["unterbau_tragfaehig", "absturzsicherung_norm", "gefaelle"],
+      note_keys=["unterbau_tragfaehig", "gefaelle", "treppe_gelaender"],
       guided_form=[
           Q("stufen", "Anzahl Stufen", "number", unit="Stufe", affects="qty", default=5),
           Q("material", "Material", "choice", affects="variant",
@@ -673,9 +743,7 @@ GARTEN_DEEP = [
           Q("breite", "Stufenbreite", "choice", affects="variant",
             options=[("bis_100", "Bis 100 cm"), ("bis_150", "100 bis 150 cm"),
                      ("ueber_150", "Über 150 cm")],
-            default="bis_100"),
-          Q("gelaender", "Mit Geländer", "bool", affects="note", default=False,
-            note_if={"True": "gelaender_separat"})],
+            default="bis_100")],
       operations=[
           # 0.3-0.5 / 0.4-0.7 / 0.5-0.9 h per step (was 2.1-4.0 h in all),
           # against S18's 1.63 h per step incl. foundation (gar-07).
@@ -693,10 +761,11 @@ GARTEN_DEEP = [
       # DE 15,000-50,000: S15 GFK incl. Einbau 6 x 3 m 15-35k, 8 x 4 m
       # 20-50k (the default is 6 x 3 to 8 x 4). AT: S5 300-600 EUR/m2 of
       # water surface (3 x 6 Graz 8,100-13,500) is far below every other
-      # figure and below S13's DE 300-500 net; the old AT band is kept and
-      # the conflict reported.
-      market_band_at=(18000, 45000), market_band_de=(15000, 50000),
-      confidence="low",
+      # figure and below S13's DE 300-500 net. The old AT band (18-45k) was
+      # not from an Austrian page, so Austria shows none (audit); the price
+      # does not move until an Austrian offer is at hand.
+      market_band_at=None, market_band_de=(15000, 50000),
+      offer_without_band=["AT"], confidence="low",
       note_keys=["pool_untergrund", "genehmigung_bau", "leitungen_im_boden"],
       guided_form=[
           Q("groesse", "Beckengröße", "choice", affects="variant",
@@ -711,12 +780,22 @@ GARTEN_DEEP = [
           Q("aushub_abtransport", "Aushub", "choice", affects="note",
             options=[("abtransport", "Wird abtransportiert"),
                      ("verbleibt", "Verbleibt am Grundstück")],
-            default="abtransport", note_if={"verbleibt": "aushub_verbleibt"})],
+            default="abtransport", note_if={"verbleibt": "aushub_verbleibt"}),
+          Q("po_kran", "Kran zum Einheben nötig", "bool", affects="variant", default=True,
+            drops={"False": ["kran"]})],
       operations=[
-          Op("aushub", "Aushub und Abtransport", "Stk", (14, 26),
+          Op("aushub", "Baugrube ausheben", "Stk", (14, 26),
              debris_kg_per_unit=(40000, 70000), debris_type="aushub"),
+          # audit: slab, backfill and crane were in the note and in no line.
+          # S15's example: Betonplatte 2,400, Hinterfüllung 1,500, Kran 800.
+          # They come out of the basin's lump, so the total stays.
+          Op("bodenplatte", "Betonplatte unter dem Becken", "Stk", (0, 0), kind="other",
+             material_per_unit=(2400, 2400)),
           Op("becken", "Becken inkl. Technik", "Stk", (0, 0), kind="material",
-             material_per_unit=(11000, 26000)),
+             material_per_unit=(8200, 19400)),
+          Op("hinterfuellung", "Hinterfüllen und verdichten", "Stk", (0, 0), kind="other",
+             material_per_unit=(1500, 1500)),
+          _fee("kran", "Kran zum Einheben des Beckens", {"AT": [800, 800], "DE": [800, 800]}),
           Op("einbau", "Einbau, Verrohrung, Technikraum", "Stk", (45, 90)),
           Op("umgebung", "Randgestaltung", "Stk", (12, 26),
              material_per_unit=(1200, 3500))]),

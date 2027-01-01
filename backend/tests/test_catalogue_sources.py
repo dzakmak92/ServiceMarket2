@@ -69,7 +69,9 @@ def test_confidence_is_earned(key):
     derived = {c: SRC.derived_confidence(j["sources"], c) for c in ("AT", "DE")}
     assert RANK[j["confidence"]] <= max(RANK[d] for d in derived.values()), (key, derived)
     for c in ("AT", "DE"):
-        want = min(j["confidence"], derived[c], key=RANK.get)
+        # Without a market range in the country it is always "low".
+        want = (min(j["confidence"], derived[c], key=RANK.get)
+                if j["market_band_" + c.lower()] else "low")
         assert j["confidence_by_country"][c] == want, (key, c)
 
 
@@ -189,8 +191,8 @@ def test_bool_tables_are_keyed_as_the_estimator_reads_them():
 
 # ── eng-16: what the card is sent ────────────────────────────────────────
 def test_card_sources_put_the_country_first_and_bare_pages_last():
-    rows = U.card_sources(JOBS["maler.decke"], "DE")
-    assert rows[0]["country"] == "DE" and rows[0]["figure"]
+    rows = U.card_sources(JOBS["elektrik.balkonkraftwerk"], "AT")
+    assert rows[0]["country"] == "AT" and rows[0]["figure"]
     assert rows[-1]["figure"] == ""
     assert all(set(r) == {"url", "figure", "unit", "as_of", "vat", "country"} for r in rows)
 

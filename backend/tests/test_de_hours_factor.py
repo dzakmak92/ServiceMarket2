@@ -18,11 +18,32 @@ FITTED = {
     "fliesen.mosaik": (0.78, (60, 120)),
     # Wave E P06 (maler-01, geb-14): meister-job.de 5-9 EUR/m² incl. four weeks.
     "geruest.standard": (0.85, (5, 9)),
+    # Dach audit: the same scaffold with a catching layer (meister-job.de
+    # 7-14), and the gutter with its downpipes (clean-invoice.com).
+    "geruest.dachfang": (0.85, (7, 14)),
+    "dach.rinne": (1.2, (75, 199)),
+    # Fliesen/Boden audit (test_catalogue_audit_fliesenboden.py).
+    "fliesen.treppe": (0.72, (37.8, 75)),
+    "fliesen.naturstein": (0.75, (40, 120)),
+    "fliesen.fugen_sanieren": (1.30, (30, 70)),
+    "estrich.sanieren": (0.80, (8.4, 25)),
+    "boden.kork": (0.80, (8.4, 35)),
+    # Service audit (test_catalogue_audit_service.py).
+    "gutachter.energieausweis": (0.65, (252, 500)),
 }
 # Wave E P05-data-de-fit: the override layer's factors (tools/catalogue/
 # de_fit.py; tests/test_de_fit.py checks each against its sources).
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools", "catalogue"))
 import de_fit  # noqa: E402
+
+# Garten audit: daibau's Austrian fence and felling prices sit far below the
+# German ones, so Austria works with fewer hours (bands checked in
+# tests/test_garten_catalogue.py).
+# Montage audit: herold.at's Austrian piano prices (120-180 EUR) sit below the
+# German ones as well.
+# Service audit: an Austrian rug wash (test_catalogue_audit_service.py).
+AT_FITTED = {"garten.zaun": 0.55, "garten.baumfaellung": 0.75, "umzug.klavier": 0.42,
+             "reinigung.teppichwaesche": 0.65, "schaedlinge.wespennest": 1.5}
 
 P05_FACTORS = {r["job"]: r["hours_factor"] for r in de_fit.FITS if r.get("hours_factor")}
 
@@ -33,7 +54,9 @@ def _job(key):
 
 def test_factor_exported_only_where_set():
     with_factor = {j["key"] for j in CAT["jobs"] if j.get("hours_factor")}
-    assert with_factor == set(FITTED) | set(P05_FACTORS)
+    assert with_factor == set(FITTED) | set(P05_FACTORS) | set(AT_FITTED)
+    for key, f in AT_FITTED.items():
+        assert _job(key)["hours_factor"] == {"AT": f}
     for key, (f, _) in FITTED.items():
         assert _job(key)["hours_factor"] == {"DE": f}
     for key, f in P05_FACTORS.items():
@@ -69,6 +92,9 @@ def test_engine_matches_estimator():
     jobs = {j.key: j for j in alljobs.ALL_JOBS}
     for key in FITTED:
         for c in ("AT", "DE"):
+            if estimator.band_check(key, c) is None:  # no page there (Dach audit)
+                assert engine.band_check(jobs[key], c) is None
+                continue
             e = engine.band_check(jobs[key], c)["value"]
             s = estimator.band_check(key, c)["value"]
             assert abs(e - s) <= max(0.005 * s, 0.02), (key, c, e, s)

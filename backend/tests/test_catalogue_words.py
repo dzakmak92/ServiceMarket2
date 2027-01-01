@@ -160,8 +160,31 @@ def test_thirty_jobs_have_a_lead_form():
     # service templates of tools/catalogue/service_gold.py.
     # Wave E merge: the Gerüst, the PV roof and the Bauschadengutachten,
     # on the picker with their trades.
+    # Maler audit: ten new jobs (tools/catalogue/audit_maler.py).
+    # Elektrik audit: twelve (tools/catalogue/audit_elektrik.py).
+    # Garten audit: 18 new ones (tools/catalogue/audit_garten.py) and the 17
+    # older garden jobs that had none.
     assert (len([k for k in LEAD_JOBS if k not in p12])
-            == 30 + 20 + 7 + 16 + 7 + 6 + 14 + 16 + 16 + 2 + 7 + 3)
+            == 30 + 20 + 7 + 16 + 7 + 6 + 14 + 16 + 16 + 2 + 7 + 3 + 10 + 12 + 18 + 17
+            # Sanitär audit: 17 new ones (audit_sanitaer.py) and nine older.
+            + 17 + 9
+            # Heizung audit: 30 new ones (audit_heizung.py), six older heat
+            # jobs and the yearly sweep.
+            + 30 + 7
+            # Dach audit: 28 new ones (audit_dach.py), the tiled and the flat
+            # roof and the railing.
+            + 28 + 3
+            # Bau audit: 23 new ones (audit_bau.py).
+            + 23
+            # Holz audit: 33 new ones (audit_holz.py) and eight older.
+            + 33 + 8
+            # Montage audit: 17 new ones (audit_montage.py) and eleven older.
+            + 17 + 11
+            # Fliesen/Boden audit: twelve new ones (audit_fliesenboden.py) and
+            # fourteen older.
+            + 12 + 14
+            # Service audit: 35 new ones (audit_service.py) and 13 older.
+            + 35 + 13)
     assert p12 <= set(LEAD_JOBS)
     assert all(JOBS[k].get("photo_requests") for k in LEAD_JOBS)
 

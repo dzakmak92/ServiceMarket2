@@ -52,7 +52,7 @@ CI_GWC = S("https://www.clean-invoice.com/wissen/allgemein/gaeste-wc-renovieren-
 # 150-330, Betätigungsplatte 30-180, Montage 180-390 (= 1.8-3.9 h at the AT
 # rate). clean-invoice (DE) prices the moving of the connections on top
 # ("Umbau Stand- auf Wand-WC" 300-500 inside its 1,000-2,000 total), about
-# 2.0-3.5 h with fittings. `pricing.py` (Wave E P08 block) adds them.
+# 2.0-3.5 h with fittings. `trades.py` adds them by answer.
 WC_VORWAND_OPS = [
     Op("vorwandelement", "Vorwandelement mit Unterputz-Spülkasten", "Stk", (0.0, 0.0),
        kind="material", material_per_unit=(150, 330), optional=True),
@@ -63,11 +63,13 @@ WC_VORWAND_OPS = [
     Op("anschluss_umbau", "Abwasser- und Wasseranschluss vom Boden in die Wand umlegen", "Stk",
        (2.0, 3.5), material_per_unit=(30, 80), optional=True),
 ]
-WC_VORWAND_ADDS = ["vorwandelement", "betaetigungsplatte", "vorwand_montage", "anschluss_umbau"]
 # The band of the converted WC. AT: the swap band plus daibau's Vorwand
 # 360-900 = 960-2,413. DE: clean-invoice "Umbau Stand- auf Wand-WC" in total
 # 1,000-2,000 (VAT not stated).
-WC_UMBAU_BAND = {"montageart": {"umbau_wandhaengend": {"AT": (960, 2413), "DE": (1000, 2000)}}}
+# A new concealed cistern (audit): AT the same sum; DE the swap 176-840 plus
+# clean-invoice's Vorwandelement 200-400 and Einbau 300-600 = 676-1,840.
+WC_UMBAU_BAND = {"montageart": {"umbau_wandhaengend": {"AT": (960, 2413), "DE": (1000, 2000)}},
+                 "spuelkasten": {"unterputz_neu": {"AT": (960, 2413), "DE": (676, 1840)}}}
 
 
 # ── sanitaer-15: the small Austrian jobs ─────────────────────────────────
@@ -131,11 +133,16 @@ BIDET = J(
     # says 320-750). AT only.
     market_band_at=(320, 790), confidence="medium",
     sources=[DAIBAU_KL],
-    note_keys=["altgeraet_entsorgung"],
+    note_keys=[],
     guided_form=[
-        Q("bi_liefert", "Wer liefert das Bidet?", "choice", affects="variant",
+        Q("bi_art", "Tausch oder neu?", "choice", affects="variant",
+          options=[("tausch", "Altes Bidet wird getauscht"),
+                   ("neu", "Neues Bidet, Anschlüsse sind da")],
+          default="tausch", drops={"neu": ["demontage"]},
+          note_if={"tausch": "altgeraet_entsorgung"}),
+        Q("bi_liefert", "Wer liefert Bidet und Armatur?", "choice", affects="variant",
           options=[("installateur", "Installateur liefert"), ("kunde", "Kunde stellt bei")],
-          default="installateur", drops={"kunde": ["keramik"]},
+          default="installateur", drops={"kunde": ["keramik", "armatur"]},
           note_if={"kunde": "produkt_bauseits"}),
     ],
     operations=[
@@ -143,6 +150,9 @@ BIDET = J(
            debris_kg_per_unit=(15, 25)),
         Op("keramik", "Bidet-Keramik", "Stk", (0.0, 0.0), kind="material",
            material_per_unit=(120, 300)),
+        # daibau: Lieferung 150-430 including the tap.
+        Op("armatur", "Bidetarmatur", "Stk", (0.0, 0.0), kind="material",
+           material_per_unit=(30, 130)),
         Op("montage", "Bidet montieren, Armatur und Ablauf anschließen", "Stk", (1.2, 2.0),
            material_per_unit=(20, 50)),
     ],
@@ -267,7 +277,7 @@ SERVICE = ("sanitaer.eckventil", "sanitaer.siphon", "sanitaer.armatur_reparatur"
 
 def apply(jobs) -> None:
     """The Vorwand lines and the converted WC's band on the existing WC swap.
-    Run before `pricing.apply`, whose Wave E P08 row adds the lines."""
+    The answers that add the lines are on the questions (trades.py)."""
     by = {j.key: j for j in jobs}
     wc = by["sanitaer.wc_tauschen"]
     have = {o.key for o in wc.operations}

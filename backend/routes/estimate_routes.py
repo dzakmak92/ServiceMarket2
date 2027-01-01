@@ -1,6 +1,6 @@
 """Smart estimation endpoints.
 
-The catalogue (136 job types across 20 groups, DE and AT) becomes usable here:
+The catalogue (526 job types in 21 groups, DE and AT) becomes usable here:
 browse it, fetch a job's guided form, answer four or five questions, get hours,
 material, debris, disposal and a set of quote positions back — and, once the
 business has finished a few of them, an estimate corrected by its own measured
@@ -10,7 +10,7 @@ Two things this deliberately is not.
 
 It is **not a price oracle.** Every estimate carries its market band, its
 confidence, and whether the job needs a site visit before anyone quotes it
-fixed. 52 of the 136 job types are marked `regie` precisely because a remote
+fixed. 153 of the 526 job types are marked `regie` precisely because a remote
 estimate on them is a guess; the endpoint returns a number for those too, but
 it says so, and the UI is expected to.
 
@@ -424,8 +424,9 @@ async def _own_vat(pro_id: str) -> dict[str, Any]:
 def _job_vat(own: dict[str, Any], result: dict) -> dict[str, Any]:
     """The business's VAT, corrected for a job that is taxed differently.
 
-    Only one case today: a German PV installation at 0 % (§ 12 Abs. 3 UStG),
-    which the estimator marks as `vat_treatment = "zero"`. A Kleinunternehmer
+    Two cases: a German PV installation at 0 % (§ 12 Abs. 3 UStG), which the
+    estimator marks as `vat_treatment = "zero"`, and an Austrian bicycle
+    repair at 10 % ("reduced"). A Kleinunternehmer
     charges nothing anyway and keeps its own label. The catalogue-wide figure
     in `/catalogue` stays the business's standard rate; this one is per
     estimate, so the card can show the price the customer will pay.
@@ -433,6 +434,11 @@ def _job_vat(own: dict[str, Any], result: dict) -> dict[str, Any]:
     if (result.get("vat_treatment") == "zero" and own.get("treatment") == "standard"
             and own.get("country") == "DE"):
         return {**own, "rate": 0.0, "treatment": "zero", "basis": "§ 12 Abs. 3 UStG"}
+    # Service audit: an Austrian bicycle repair at 10 %.
+    if (result.get("vat_treatment") == "reduced" and own.get("treatment") == "standard"
+            and own.get("country") == "AT"):
+        return {**own, "rate": tax_rules.vat_rate("reduced", "AT"), "treatment": "reduced",
+                "basis": "§ 10 Abs. 2 Z 10 UStG"}
     return own
 
 
@@ -482,13 +488,14 @@ async def _estimate(pro_id: str, body: "EstimateIn", *, tier: Optional[str] = No
         result["calibration_note"] = calib.explain(cal)
     own = await _own_vat(pro_id)
     result["vat"] = _job_vat(own, result)
-    if result.get("vat_treatment") == "zero" and own.get("country") != "DE":
+    special = result.get("vat_treatment")
+    if special and own.get("country") != {"zero": "DE", "reduced": "AT"}.get(special):
         # The German zero rate is for a German invoice. A business invoicing
         # from Austria that prices a job at German rates keeps its own
         # treatment; the quote resolves it against the customer.
         result["vat_treatment"] = None
         for ln in result.get("lines") or []:
-            if ln.get("tax_treatment") == "zero":
+            if ln.get("tax_treatment") == special:
                 ln.pop("tax_treatment")
 
     # How it adds up, and what the other options would cost. Computed by
@@ -680,8 +687,9 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
     } for j in found]
     # A country's own word can move a row ("Boiler tauschen" in Austria sits
     # under B, not under W): re-sorted the way `estimator.jobs` sorts, on the
-    # label the pro reads.
-    rows.sort(key=lambda r: r["label_de"].translate(estimator._FOLD).lower())
+    # label the pro reads. A search keeps its own order, best match first.
+    if not q:
+        rows.sort(key=lambda r: r["label_de"].translate(estimator._FOLD).lower())
 
     # How to chunk the list, when there is enough of it to be worth chunking.
     # `group` cannot do this — every Maler template carries the same group,
@@ -812,8 +820,21 @@ async def price_package(body: PackageIn, user: dict = Depends(get_current_user))
     for pos in b["positions"]:
         await trades.require_job(pro_id, pos["job_key"])
     country = body.country or await _country_for(pro_id)
+    # The business's own rates, speed and VAT, as on a single estimate: a
+    # package otherwise cost more or less than its positions do one by one.
+    learned = await estimates_repo.calibrations(pro_id)
+
+    def _speed(job_key: str) -> Optional[dict]:
+        job = estimator.get_job(job_key)
+        return calib.pick(learned, job_key=job_key, trade=job["trade"]) if job else None
+
+    own = await _own_vat(pro_id)
+    if own["treatment"] == "standard":
+        # The rate of the country priced in, which a request may name.
+        own = {**own, "rate": tax_rules.vat_rate("standard", country)}
     return estimate_package.estimate_package(
         body.key, body.inputs, country=country, include_optional=body.include_optional,
+        vat=own, calibration_for=_speed, rates=await _rates_for(pro_id),
         region=await _region_for(pro_id, country, None))
 
 

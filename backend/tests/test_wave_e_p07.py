@@ -120,7 +120,7 @@ def test_pattern_stays_under_the_uplift_cap():
     from alljobs import ALL_JOBS
     by = {j.key: j for j in ALL_JOBS}
     for key, ans in (("fliesen.verlegen_boden", "roemisch"), ("fliesen.verlegen_wand", "roemisch"),
-                     ("boden.parkett", "fischgraet")):
+                     ("boden.parkett", "muster")):
         q = next(x for x in by[key].guided_form if x.key == "verlegeart")
         worst = 1 + engine.COND_UPLIFT["renovierung_leer"][1] + q.uplift[ans][1]
         assert worst <= engine.MAX_UPLIFT, (key, worst)

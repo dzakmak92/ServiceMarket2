@@ -99,8 +99,8 @@ FENSTER = [
       unit="Stk", setup_hours=(1.0, 2.0), typical_size=(1, 8),
       market_band_at=(450, 950), market_band_de=(450, 950), band_basis="total",
       confidence="medium",
-      note_keys=["aufmass_vor_fertigung", "laibung_nacharbeit",
-                 "altbauteil_entsorgung", "element_enthalten"],
+      # Holz audit: "Laibungen ... enthalten" stands on the line that does it.
+      note_keys=["aufmass_vor_fertigung", "altbauteil_entsorgung", "element_enthalten"],
       operations=[
           Op("ausbau", "Altfenster ausbauen", "Stk", (0.6, 1.2),
              debris_kg_per_unit=(35, 70)),
@@ -109,7 +109,8 @@ FENSTER = [
           Op("einbau", "Einbau, Befestigung, Abdichtung (RAL)", "Stk", (1.8, 3.0),
              material_per_unit=(30, 60)),
           Op("laibung", "Laibungen nacharbeiten", "Stk", (0.5, 1.2),
-             material_per_unit=(10, 30), tier_min="standard"),
+             material_per_unit=(10, 30), tier_min="standard",
+             note_keys=["laibung_nacharbeit"]),
           # Priced only on "Ja" (the question's `adds`): clean-invoice lists
           # it beside the window price, not in it.
           Op("fensterbank", "Fensterbank innen und außen", "Stk", (0.0, 0.0),
@@ -148,7 +149,8 @@ FENSTER = [
       unit="Stk", setup_hours=(0.8, 1.5), typical_size=(1, 6),
       market_band_at=(290, 720), market_band_de=(290, 720), band_basis="total",
       confidence="medium",
-      note_keys=["aufmass_vor_fertigung", "element_enthalten"],
+      note_keys=["aufmass_vor_fertigung", "element_enthalten", "hoehe_hilfsmittel",
+                 "foerderung_sonnenschutz_wien"],
       operations=[
           Op("element", "Vorbaurollladen (Kasten, Panzer, Antrieb)", "Stk",
              (0.0, 0.0), kind="material", material_per_unit=(200, 420)),
@@ -168,6 +170,11 @@ FENSTER = [
             options=[("fenster", "Fenster bis ca. 1,6 m²"),
                      ("tuer", "Balkon- oder Terrassentür")],
             default="fenster"),
+          # Holz audit: a fixing through insulation needs its own consoles.
+          Q("ro_grund", "Befestigungsgrund", "choice", affects="note",
+            options=[("massiv", "Massivwand oder Fensterrahmen"),
+                     ("wdvs", "Wand mit Wärmedämmung")],
+            default="massiv", note_if={"wdvs": "wdvs_konsolen"}),
       ]),
     # Market fit (mon-13 for the montage twin): only the hours change, to two
     # fitters at 2-3 h each, the review's "floor of 2 × 2 h".
@@ -200,7 +207,7 @@ FENSTER = [
             options=[("massiv", "Massivwand"),
                      ("wdvs", "Wand mit Wärmedämmung"),
                      ("sparren", "Dachsparren oder Balkonplatte")],
-            default="massiv"),
+            default="massiv", note_if={"wdvs": "wdvs_konsolen"}),
           Q("motor", "Mit Motor und Funk", "bool", affects="variant", default=True,
             note_if={True: "elektro_festanschluss"}),
       ]),
@@ -218,11 +225,21 @@ FENSTER = [
       confidence="medium",
       note_keys=["aufmass_vor_fertigung", "altbauteil_entsorgung"],
       operations=[
+          # Holz audit: a pane is made to measure, so the night call-out
+          # closes the opening and the pane goes in on a working day
+          # (trustlocal: "zunächst eine provisorische Notverglasung"). Hours
+          # and the board are estimates; the pattern is sanitaer.rohrbruch's.
+          Op("notverglasung", "Öffnung sichern (Notverglasung)", "Stk", (0.5, 1.0),
+             material_per_unit=(15, 40), only_if="notdienst",
+             note_keys=["scheibe_werktag"]),
+          Op("zweite_anfahrt", "Zweite Anfahrt zum Einbau der Scheibe (Werktag)", "psch",
+             (0.5, 0.8), only_if="notdienst", weekday_rate=True, uplift_exempt=True,
+             qty_from="once"),
           Op("ausbau", "Altglas ausbauen", "Stk", (0.3, 0.6),
-             debris_kg_per_unit=(18, 40)),
+             debris_kg_per_unit=(18, 40), weekday_rate=True),
           Op("scheibe", "Isolierglas nach Maß inkl. Zuschnitt", "Stk", (0.0, 0.0),
              kind="material", material_per_unit=(150, 210)),
-          Op("einbau", "Verglasen und verklotzen", "Stk", (0.6, 1.0)),
+          Op("einbau", "Verglasen und verklotzen", "Stk", (0.6, 1.0), weekday_rate=True),
       ],
       guided_form=[
           Q("anzahl", "Anzahl Scheiben", "number", unit="Stk", affects="qty", default=1),
@@ -250,7 +267,7 @@ FENSTER = [
 #    Flachdach-Abdichtung ca. 60, mit Dämmung ca. 120 EUR/m².
 DACH = [
     J(key="dach.ziegel_umdecken", trade="dach", group="Dacharbeiten",
-      segment="Dachdecker", label_de="Dach umdecken (Ziegel, inkl. Lattung)",
+      segment="Dachdecker", label_de="Dach umdecken (inkl. Lattung)",
       unit="m2", setup_hours=(3.0, 6.0), typical_size=(80, 250),
       # Review band (jobs.md §1) around the BKI net mean of 130.
       market_band_at=(90, 160), market_band_de=(95, 170), confidence="medium",
@@ -262,6 +279,10 @@ DACH = [
       operations=[
           Op("abdecken", "Altdeckung abnehmen", "m2", (0.10, 0.20),
              debris_kg_per_unit=(40, 70)),
+          # Roof audit: the old battens come off and go to the wood recycler
+          # (5-8 kg/m²; hours are an estimate fitted to 6-12 EUR/m²).
+          Op("lattung_alt", "Alte Lattung abnehmen und entsorgen", "m2", (0.08, 0.13),
+             debris_kg_per_unit=(5, 8), debris_type="altholz"),
           Op("lattung", "Konterlattung und Lattung", "m2", (0.12, 0.22),
              material_per_unit=(6, 12)),
           Op("unterspann", "Unterspannbahn", "m2", (0.05, 0.10),
@@ -275,13 +296,23 @@ DACH = [
           # closes part of the gap to the BKI net mean of 130 EUR/m².
           Op("first_ortgang", "First, Grat und Ortgang (anteilig je m²)", "m2",
              (0.04, 0.08), material_per_unit=(3, 6)),
+          Op("fz_abdecken", "Asbestfreie Faserzementplatten abnehmen", "m2", (0.10, 0.20),
+             debris_kg_per_unit=(15, 20), optional=True),
+          # bauprofessor.de Dachschalung 24 mm: 0.25 h/m², 37.65-41.66 EUR/m²
+          # net; the sealed membrane instead of the plain one is an estimate.
+          Op("unterdach", "Vollschalung mit Unterdeckbahn (Unterdach)", "m2", (0.20, 0.30),
+             material_per_unit=(14, 24), waste_factor=0.05, optional=True),
       ]),
     J(key="dach.rinne", trade="dach", group="Dacharbeiten",
       segment="Spengler / Klempner", label_de="Dachrinne erneuern", unit="lfm",
       setup_hours=(1.5, 3.0), typical_size=(10, 40),
       # Review band (jobs.md §2): BKI net ≈113 + 14 Abbruch per m of gutter;
       # infina ≈120 EUR/lfm incl. Montage.
-      market_band_at=(70, 140), market_band_de=(75, 150), confidence="medium",
+      # DE top: BKI gutter 135 + removal 17 + 0.6 m downpipe at 142, gross =
+      # 199 net. The DE hours are 20 % up towards the BKI; clean-invoice
+      # (25-45 EUR/lfm zinc gutter) pulls the other way, so not further.
+      market_band_at=(70, 140), market_band_de=(75, 199), confidence="medium",
+      hours_factor={"DE": 1.2},
       note_keys=["geruest_erforderlich", "witterung"],
       guided_form=GF["dach.rinne"],
       operations=[
@@ -290,38 +321,52 @@ DACH = [
           Op("rinne", "Rinne mit Haken, Stutzen und Endböden", "lfm", (0.0, 0.0),
              kind="material", material_per_unit=(18, 42)),
           Op("montage", "Rinneisen setzen und montieren", "lfm", (0.35, 0.65)),
-          # geb-13: the downpipe was folded into the gutter's metre price. A
-          # house has about one metre of downpipe per metre of gutter (two
-          # pipes of 5-7 m per 10-12 m of gutter, jobs.md §2), so it is
-          # priced per metre of gutter; the pro corrects the quantity on the
-          # card where it differs. Hours and material are the review's
+          # geb-13: the downpipe was folded into the gutter's metre price. Roof
+          # audit: its metres are asked (default 15 m for 25 m of gutter;
+          # clean-invoice's example has 20 m for 30 m). Hours and material are the review's
           # proposal (0.20-0.35 h, 18-35 EUR/lfm).
-          Op("fallrohr", "Fallrohr montieren (etwa 1 m je m Rinne)", "lfm",
-             (0.20, 0.35), material_per_unit=(18, 35)),
+          Op("fallrohr", "Fallrohr montieren", "lfm",
+             (0.20, 0.35), material_per_unit=(18, 35), qty_from="ri_fallrohr_lfm"),
+          Op("standrohr", "Standrohr erneuern und anschließen", "Stk", (1.0, 2.0),
+             material_per_unit=(25, 60), qty_from="ri_standrohre"),
       ]),
     J(key="dach.flachdach", trade="dach", group="Dacharbeiten",
-      segment="Dachdecker", label_de="Flachdach sanieren (Bitumen 2-lagig)",
+      segment="Dachdecker", label_de="Flachdach sanieren (dämmen und abdichten)",
       unit="m2", setup_hours=(2.5, 5.0), typical_size=(50, 200),
       # The default is the complete renewal; infina: mit Dämmung ≈120 EUR/m².
       # Band per the review (REPORT 4.2): mit Dämmung 100-160 EUR/m²; nur
       # Abdichtung 45-80 is reached by the `fd_umfang` answer.
-      market_band_at=(100, 160), market_band_de=(100, 160), confidence="medium",
+      # DE: greenox-group.de (29.12.2026, VAT not stated) Vollsanierung mit
+      # Rückbau 120-240, mit Dämmung 80-200, neue Abdichtung auf Bestand
+      # 25-80 EUR/m²; lower ends / 1.19.
+      market_band_at=(100, 160), market_band_de=(101, 240), confidence="medium",
+      band_by_answer={"fd_umfang": {
+          "auf_bestand": {"AT": None, "DE": (67, 200)},
+          "nur_abdichtung": {"AT": None, "DE": (21, 80)}}},
       # geb-06: what is removed and carted away depends on the Umfang answer;
       # its notes (`abtransport` / `rueckbau_nicht_enthalten`) come from it.
-      note_keys=["gefaelle", "witterung"],
+      note_keys=["gmodg_36_flachdach", "witterung"],
       guided_form=GF["dach.flachdach"],
       # Operations per the review's re-run (jobs.md §3, propose.py).
       operations=[
           Op("rueckbau", "Altabdichtung abtragen und entsorgen", "m2", (0.10, 0.20),
              debris_kg_per_unit=(6, 12), debris_type="baumischabfall"),
-          Op("untergrund", "Untergrund vorbereiten, Voranstrich", "m2", (0.06, 0.12),
+          # Estimate, no page: old insulation and vapour barrier.
+          Op("altdaemmung", "Altdämmung und Dampfsperre ausbauen und entsorgen", "m2",
+             (0.06, 0.12), debris_kg_per_unit=(4, 8), debris_type="baumischabfall"),
+          Op("untergrund", "Untergrund vorbereiten (Voranstrich bzw. Trennlage)", "m2",
+             (0.06, 0.12),
              material_per_unit=(1.5, 3.0)),
           Op("dampfsperre", "Dampfsperre", "m2", (0.04, 0.08),
              material_per_unit=(5, 9)),
           Op("daemmung", "Gefälledämmung verlegen", "m2", (0.10, 0.18),
              material_per_unit=(22, 40)),
-          Op("abdichtung", "Zweilagige Abdichtung", "m2", (0.25, 0.45),
+          Op("abdichtung", "Abdichtung mit Bitumenbahnen, zweilagig", "m2", (0.25, 0.45),
              material_per_unit=(14, 28), waste_factor=0.08),
+          Op("gully", "Dachgully oder Notüberlauf erneuern", "Stk", (1.0, 2.0),
+             material_per_unit=(35, 120), qty_from="fd_gullys"),
+          Op("attika", "Attika-Abdeckung aus Blech erneuern", "lfm", (0.20, 0.35),
+             material_per_unit=(8, 20), qty_from="fd_attika_lfm"),
       ]),
     # geb-07, cov-04: chimney sweeping is a regulated trade (in AT a
     # Rauchfangkehrer with Land maximum tariffs, in DE the Schornsteinfeger),
@@ -334,11 +379,34 @@ DACH = [
       group="Dacharbeiten", segment="Schornsteinfeger",
       label_de="Kaminkehrung und Messung", unit="Stk",
       setup_hours=(0.2, 0.4), typical_size=(1, 1),
-      # 42watt.de "Schornsteinfeger Kosten" (22.12.2026, DE, yearly, private
-      # i.e. gross): Gas-Brennwert 30-70, Öl 100-180, Kaminofen 80-150 EUR.
-      market_band_at=(45, 120), market_band_de=(50, 130), band_basis="total",
+      # Heizung audit: one price for every appliance, and Austria priced by
+      # the hour although each Land sets a maximum tariff. This is the German
+      # yearly job now; Austria has `rauchfangkehrer.kehrung_tarif` (the key
+      # still resolves for stored quotes there). Per year, VAT not stated, so
+      # the lower end / 1.19: meister-job (1.1.2027) gas 60-100, oil 90-150,
+      # wood or pellets 150-250; 42watt (22.12.2026) gas 30-70 condensing, 60-120
+      # older, single visit 50-100, oil 100-180, stove 80-150, pellets 150-250.
+      market_band_at=None, market_band_de=(50, 100), band_basis="total",
       confidence="medium",
+      band_by_answer={"ke_feuerstaette": {
+          "oel": {"AT": None, "DE": (76, 180)},
+          "ofen": {"AT": None, "DE": (67, 150)},
+          "holzkessel": {"AT": None, "DE": (126, 250)}}},
+      guided_form=[
+          Q("ke_feuerstaette", "Feuerstätte", "choice", affects="variant",
+            options=[("gas", "Gasheizung"), ("oel", "Ölheizung"),
+                     ("ofen", "Kaminofen oder Kachelofen"),
+                     ("holzkessel", "Pellet- oder Holzkessel")],
+            default="gas", adds={"oel": ["messung_oel"], "ofen": ["kehrung_zwei"],
+                                 "holzkessel": ["kehrung_mehr"]})],
       note_keys=["behoerdlich_vorgeschrieben"],
       setup_label_de="Anfahrt",
-      operations=[Op("kehrung", "Kehrung und Abgasmessung", "Stk", (0.4, 0.9))]),
+      # The added hours are fitted to the yearly figures (estimate).
+      operations=[
+          Op("kehrung", "Kehrung und Abgasmessung", "Stk", (0.4, 0.9)),
+          Op("messung_oel", "Mehraufwand Ölheizung: Rußzahl, Ölderivate, Kehrung", "Stk",
+             (0.7, 1.1)),
+          Op("kehrung_zwei", "Weitere Kehrung im Jahr", "Stk", (0.5, 0.7)),
+          Op("kehrung_mehr", "Weitere Kehrungen und Messung am Holzkessel im Jahr", "Stk",
+             (1.7, 2.2))]),
 ]

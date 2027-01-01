@@ -240,12 +240,13 @@ def test_the_unscoped_list_only_shrinks():
     assert harness.material_uplift_scoped(alljobs.ALL_JOBS) == []
     jobs = copy.deepcopy(alljobs.ALL_JOBS)
     # fenster.tausch/rahmen was the example until Wave E P11 scoped it.
-    j = next(x for x in jobs if x.key == "dach.rinne")
-    q = next(x for x in j.guided_form if x.key == "ri_material")
+    # dach.rinne/ri_material after it, until the Dach audit.
+    j = next(x for x in jobs if x.key == "garten.terrasse_holz")
+    q = next(x for x in j.guided_form if x.key == "material")
     mat = next(o.key for o in j.operations if any(o.material_per_unit))
     q.material_uplift_ops = {a: [mat] for a in q.material_uplift}
     assert harness.material_uplift_scoped(jobs) == [
-        "dach.rinne/ri_material: scoped now, take it off UNSCOPED_MATERIAL_UPLIFT"]
+        "garten.terrasse_holz/material: scoped now, take it off UNSCOPED_MATERIAL_UPLIFT"]
 
 
 def test_the_shipped_scopes_name_what_the_job_has():
@@ -393,8 +394,9 @@ def test_only_the_regiestunde_and_montage_floors_moved():
     moved = {   # job, country: (lines_net before P03, after)
         ("montage.stunde", "AT"): (303.4, 260.4), ("montage.stunde", "DE"): (309.95, 266.0),
         ("montage.regal", "AT"): (53.04, 90.0), ("montage.regal", "DE"): (53.91, 87.5),
-        ("montage.fliegengitter", "AT"): (85.3, 90.0),
-        ("montage.fliegengitter", "DE"): (86.35, 87.5),
+        # Montage audit: the screen itself is a line of its own, off at first.
+        ("montage.fliegengitter", "AT"): (54.3, 90.0),
+        ("montage.fliegengitter", "DE"): (55.35, 87.5),
         ("montage.rollladen", "AT"): (74.79, 90.0), ("montage.rollladen", "DE"): (76.09, 87.5),
     }
     for (key, country), (before, after) in moved.items():

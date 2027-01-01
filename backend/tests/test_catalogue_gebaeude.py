@@ -23,6 +23,16 @@ CAT = json.loads((BACKEND / "data" / "estimation_catalogue.json").read_text())
 FAMILY = ("dach.", "heizung.", "solar.", "kfz.", "fahrrad.", "metallbau.",
           "geruest.", "gutachter.")
 JOBS = [j for j in CAT["jobs"] if j["key"].startswith(FAMILY)]
+# Heizung audit: the new jobs of audit_heizung.py are tested in
+# test_catalogue_audit_heizung.py (many have no band, one or two no source).
+import audit_heizung as _audit_heizung  # noqa: E402
+# Dach audit: the same for audit_dach.py (test_catalogue_audit_dach.py).
+import audit_dach as _audit_dach  # noqa: E402
+# Service audit: cars, bicycles and surveyors (test_catalogue_audit_service.py).
+import audit_service as _audit_service  # noqa: E402
+JOBS = [j for j in JOBS
+        if j["key"] not in {a.key for a in _audit_heizung.JOBS + _audit_dach.JOBS
+                            + _audit_service.JOBS}]
 
 # Wave E P12-data-dach-bau: a job priced for one country only has no band in
 # the other and is not offered there (`estimator.jobs(country=...)`, as the
@@ -70,7 +80,12 @@ def test_every_family_job_lands_in_its_band(key, country):
         assert (key, country) in {("heizung.pelletheizung", "AT"),
                                   ("heizung.fbh_fraesen", "AT"),
                                   ("heizung.heizungspruefung", "AT"),
+                                  # Heizung audit: the bands were German
+                                  # prices; offered without a range.
+                                  ("heizung.kaminofen", "AT"), ("dach.kaminkehren", "AT"),
                                   ("solar.speicher_nachruesten", "AT"),
+                                  # Dach audit: no reliable Austrian page.
+                                  ("metallbau.gelaender", "AT"), ("geruest.standard", "AT"),
                                   ("solar.pv_reinigung", "AT")} or _p12_unpriced(key, country), key
         return
     assert b["ok"], b
@@ -89,7 +104,8 @@ def test_every_family_job_asks_its_own_price_drivers(key):
     # wish, the PV cleaning's roof and location, which also sets its
     # interval) must print one; it does not move the price.
     for q in [q for q in own if q["affects"] == "note"]:
-        assert q.get("note_if"), (key, q["key"])
+        # ... or decide the VAT (`derive`, the PV system above 30 kWp).
+        assert q.get("note_if") or q.get("derive"), (key, q["key"])
     # Wave E P12: a question that sets how often the job recurs (the flat
     # roof inspected twice a year) is a driver of the contract, not the price.
     cadence = (job.get("recurrence") or {}).get("cadence_from") or {}
@@ -128,7 +144,7 @@ def test_pv_price_per_kwp_falls_with_size():
     assert 1300 <= ten <= 1500
     assert 1100 <= sixteen <= 1300
     r = E.estimate("solar.pv_dach", {"qty": 10}, country="DE")
-    anmeldung = [ln for ln in r["lines"] if "Anmeldung" in ln["description"]]
+    anmeldung = [ln for ln in r["lines"] if "Netzanmeldung" in ln["description"]]
     assert len(anmeldung) == 1 and anmeldung[0]["qty"] == 1
 
 
@@ -184,7 +200,8 @@ def test_flat_roof_scope_decides_removal_and_notes():
     only = E.estimate("dach.flachdach", {"qty": 125, "fd_umfang": "nur_abdichtung"})
     assert 100 <= full <= 160
     assert 45 <= only["lines_net_before_minimum"] / 125 <= 80
-    assert "rueckbau_nicht_enthalten" in notes(only)
+    # Dach audit: one note says it with the slope.
+    assert "flachdach_nur_abdichtung" in notes(only)
 
 
 def test_fibre_cement_roof_is_not_removed_by_the_roofer():

@@ -31,6 +31,103 @@ bill by tonne. Quoting by container size systematically underprices.
 
 ## Coverage
 
+**Six trades are ready but not on the picker.** Kfz (17 jobs), Metallbau (13),
+Rauchfangkehrer (12), Küche (8), Fahrrad (8) and Polster (7) are not in
+`estimator.OFFERED_TRADES`, so no business can open these 65 jobs. Which of them
+go live is the owner's decision (open on 1 January 2027). To open one: add it to
+`OFFERED_TRADES` and `TRADE_LABELS`, to `services/trades.py`,
+`services/quote_titles.py`, the sign-up categories, the four languages and
+`frontend/src/utils/trade.js`. A business can open 453 jobs in 19 trades.
+
+**Count on 1 January 2027:** 526 job types, 516 with a guided form, 2171 questions,
+153 with a site visit, 34 of them Maler (ten added by the Maler audit,
+`tools/catalogue/audit_maler.py`), 45 Elektrik (twelve added by the Elektrik
+audit, `tools/catalogue/audit_elektrik.py`), 54 Garten (eighteen added by the
+Garten audit, `tools/catalogue/audit_garten.py`), 55 Sanitär (seventeen added by
+the Sanitär audit, `tools/catalogue/audit_sanitaer.py`), thirty for Heizung, Solar and
+Rauchfangkehrer added by the Heizung audit (`tools/catalogue/audit_heizung.py`), 28 for Dach, Gerüst and Metallbau added by the Dach audit (`tools/catalogue/audit_dach.py`),
+23 for Trockenbau, Maurer and Abriss added by the Bau audit (`tools/catalogue/audit_bau.py`),
+33 for Fenster, Tischler, Küche and Polster added by the Holz audit (`tools/catalogue/audit_holz.py`),
+17 for Montage and Umzug added by the Montage audit (`tools/catalogue/audit_montage.py`),
+12 for Fliesen, Boden and Estrich added by the Fliesen/Boden audit (`tools/catalogue/audit_fliesenboden.py`), and
+35 for Reinigung, KFZ, Fahrrad and Gutachter added by the service audit (`tools/catalogue/audit_service.py`). The figures further down describe the first
+version of the catalogue.
+
+**A job may be offered without a market range.** Where no page prices a job in
+a country its band stays empty and its confidence is "low" there. Normally the
+job is then off that country's picker; a job that lists the country in
+`offer_without_band` stays on it, and the card shows no range.
+
+**A rule of one country stays there.** A note with `countries: ["DE"]` is not
+printed on an Austrian estimate (`estimator.notes_for`); a recurrence may carry
+`by_country` with the fields that differ (`recurring_offer.for_country`); and
+`tax_35a_by_answer` sets the § 35a class where an answer decides it, such as a
+lightning conductor on a new house (`estimate_links.tax_class`).
+
+A country without a market range always shows "low" there
+(`sources.confidence_by_country`), even where a page names a figure for
+something close to the job.
+
+**Skips are counted by weight and by volume.** A German container line holds
+as many skips as the goods fill: volume over `capacity_m3`, weight over
+`payload_kg` (9,210 kg for a 7-10 m³ skip, `schema.CONTAINER_FEE`), the larger
+of the two. Each position carries its `container_load`, and a quote adds the
+loads up before it rounds (`estimator.skip_load`, `estimate_merge._share_skips`,
+`mergeQuote` on the card). Austria has no sourced skip fee, so no line.
+
+**Small prices per m² are quoted per 100 m².** Mowing at 0.13 € per m² lost up
+to a tenth when the unit price was rounded to cents. `tools/catalogue/per_hundred.py`
+turns such lines into the unit "100 m²" (`qty_from` with the suffix `/100`,
+UN/ECE code ARE).
+
+**Germany's 0 % on solar work follows the PV system, not the battery.** Jobs
+priced per kWp compare their own size with 30 kWp; a battery asks
+(`derive: {"pv_over_limit": true}`).
+
+**Workshop hours do not count for § 35a EStG.** Operations with `offsite` are
+left out of the tax note; metalwork is split into making (workshop) and
+fitting, and kitchen fronts painted in the workshop use the `_ws` lines.
+
+**The sweep's 66.48 € is Vienna's yearly minimum tariff.** Only
+`rauchfangkehrer.kehrung_tarif` uses it; the trade's other jobs carry
+`no_min_callout`. The trade's Austrian rate is Vienna's too: a sweep elsewhere
+sets the rate of the own Land.
+
+**A package is priced with the business's own rates, speed and VAT**, like a
+single estimate (`routes/estimate_routes.price_package`).
+
+**A bicycle repair may be taxed at 10 % in Austria.** A job with
+`vat_at="bike_repair"` takes the reduced rate while its material stays under half
+of the net price (`services/estimator.py`); otherwise the normal rate and a note
+apply. Germany keeps the normal rate.
+
+**Work that is priced only after a visit shows no public price.** `no_public_price`
+names the answers (a heat treatment against bedbugs, a wasp nest that needs a
+scaffold) for which the website calculator asks for a visit instead
+(`services/calculator_public.after_visit`).
+
+**A line may keep its own sourced hours.** `hours_factor` fits a whole job to
+one country. A line with `sourced_hours` is left out of it, because its price
+comes from its own page (the stump beside a felled tree). `setup_sourced` does the same
+for the setup hours of a job. `material_by_country` gives a line another material
+price in one country, and `note_rules` prints a note only for a combination of
+answers (click parquet together with solid wood).
+
+**A package may hold work that comes back.** A position with `visits` or
+`visits_from` is one visit times that number, outside the merge, because two
+visits share no journey (`garten_jahrespflege`, `services/estimate_package.py`).
+
+**An answer can make another question void.** `Question.ignored_if` names a
+question and the answers under which this one does not count: a freestanding
+bath has no apron, a heat pump brings its own tank. The card hides the field
+(`estimateCardLogic.isIgnored`) and the engine skips its effects, notes and
+band (`services/answer_match.without_ignored`), so a stale answer cannot move
+the price.
+
+**The quote line follows the answer.** `Question.op_labels` renames a line when
+the answer changes what the line is ("Latexfarbe" instead of
+"Dispersionsfarbe"). It changes words only, never the price or the learned rate.
+
 136 job types across all 20 groups in `business_directory`, tagged with `group`
 and `segment` so a prospect and a template line up. 96 carry a guided form,
 417 questions in total.

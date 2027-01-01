@@ -33,7 +33,8 @@ P12_JOBS = {j.key for j in _p12_dach.NEW_JOBS + _p12_bau.NEW_JOBS}
 
 def _p12_unpriced(key, country):
     job = E.get_job(key)
-    return key in P12_JOBS and not job["market_band_" + country.lower()]
+    return not job["market_band_" + country.lower()] and (
+        key in P12_JOBS or country in (job.get("offer_without_band") or ()))
 
 # Each job's band at the default answers, as the brief asks: AT and DE.
 BANDS = {
@@ -59,7 +60,7 @@ DRIVERS = {
     "trockenbau.staenderwand": ["beplankung", "qstufe", "tueroeffnungen"],
     "abriss.estrich": ["estrichart", "ae_dicke", "ae_fbh"],
     "abriss.nichttragende_wand": ["wandart", "an_dicke"],
-    "maurer.durchbruch": ["wand", "md_breite"],
+    "maurer.durchbruch": ["wand", "md_breite", "md_wandart", "md_dicke"],
     "maurer.wand_mauern": ["mw_dicke", "mw_putz"],
     "steinmetz.fensterbank": ["sf_alt", "sf_tiefe"],
     "tischler.innentuer": ["ti_ausfuehrung", "ti_mass"],
@@ -81,7 +82,8 @@ DRIVERS = {
     "beton.kernbohrung": ["kb_durchmesser", "kb_stahlbeton", "kb_ueberkopf"],
     "beton.bodenplatte": ["bp_daemmung", "bp_flaeche"],
     "abriss.entkernung": ["en_umfang", "en_flaeche"],
-    "abriss.gebaeude": ["ag_fundament", "ag_asbest"],
+    # Bau audit: the sheets are asked only for a roof of them (test_catalogue_audit_bau).
+    "abriss.gebaeude": ["ag_bauart", "ag_flaeche", "ag_dach", "ag_fundament"],
     "asbest.sanierung_boden": ["ab_kleber", "ab_flaeche"],
     "steinmetz.grabmal_neu": ["gm_art", "gm_buchstaben", "gm_einfassung"],
     "steinmetz.nachbeschriftung": ["nb_aufarbeitung", "nb_buchstaben"],
@@ -93,7 +95,63 @@ DRIVERS = {
 DRIVERS["umzug.wohnung"] += ["wm_moebel_stk", "wm_klavier", "wm_versicherung"]
 DRIVERS["umzug.entruempelung"] += ["ue_halteverbot"]
 DRIVERS["umzug.klavier"] = ["kl_art", "kl_etagen", "kl_stimmen", "kl_versicherung"]
+# Bau audit (audit_bau.py): what each new job asks beyond its size.
+DRIVERS.update({
+    "trockenbau.trockenestrich": ["te_flaeche", "te_aufbau", "te_schuettung", "te_untergrund", "te_altbelag"],
+    "trockenbau.rohrverkleidung": ["rk_art", "rk_laenge", "rk_seiten", "rk_platte", "rk_revision", "rk_brandschutz", "rk_daemmung"],
+    "trockenbau.reparatur": ["gr_art", "gr_anzahl", "gr_bauteil"],
+    "trockenbau.brandschutzwand": ["bw_flaeche", "bw_klasse", "bw_hoehe", "bw_tueren", "bw_durchfuehrung"],
+    "trockenbau.rasterdecke": ["rd_flaeche", "rd_art", "rd_hoehe", "rd_leuchten", "rd_daemmung"],
+    "trockenbau.regie": ["tr_stunden", "tr_personen"],
+    "maurer.regie": ["mr_stunden", "mr_personen"],
+    "maurer.oeffnung_zumauern": ["oz_art", "oz_dicke", "oz_zarge", "oz_putz"],
+    "maurer.putz_ausbessern": ["pa_flaeche", "pa_altputz", "pa_ort", "pa_feucht", "pa_oberflaeche", "pa_schlitz_lfm"],
+    "maurer.streifenfundament": ["fu_laenge", "fu_tiefe", "fu_breite", "fu_zugang", "fu_bewehrung"],
+    "maurer.punktfundament": ["pf_anzahl", "pf_groesse", "pf_zugang", "pf_anker"],
+    "maurer.aussenwand_mauern": ["aw_flaeche", "aw_stein", "aw_dicke", "aw_sturz", "aw_ringanker", "aw_hoehe"],
+    "maurer.gartenmauer": ["gm_laenge", "gm_hoehe", "gm_stein", "gm_fundament", "gm_abdeckung", "gm_putz"],
+    "maurer.riss_sanieren": ["rs_laenge", "rs_verfahren", "rs_lage"],
+    "maurer.fassade_verfugen": ["vf_flaeche", "vf_stein", "vf_umfang"],
+    "maurer.beton_saegen": ["bs_groesse", "bs_dicke", "bs_tragend", "bs_laibung"],
+    "abriss.haus": ["ha_flaeche", "ha_bauart", "ha_keller", "ha_zufahrt", "ha_nachbar", "ha_raeumen", "ha_dach"],
+    "abriss.decke": ["da_flaeche", "da_art", "da_daemmung", "da_hoehe"],
+    "abriss.putz": ["pu_flaeche", "pu_art", "pu_dicke", "pu_fugen"],
+    "abriss.bad": ["br_flaeche", "br_wand", "br_bett", "br_objekte", "br_estrich", "br_decke", "br_tragen"],
+    "abriss.betonplatte": ["fb_flaeche", "fb_dicke", "fb_bewehrt", "fb_zugang", "fb_verfuellen"],
+    "abriss.gartenmauer": ["gw_flaeche", "gw_dicke", "gw_zugang", "gw_fundament"],
+    "abriss.faserzement": ["fz_flaeche", "fz_ort", "fz_zustand", "fz_plane"],
+})
+# Holz audit (audit_holz.py): the same for the new Tischler jobs.
+DRIVERS.update({
+    "tischler.moebel_reparatur": ["mr_anzahl", "mr_art", "mr_macken"],
+    "tischler.innentuer_richten": ["ir_anzahl", "ir_art", "ir_dichtung"],
+    "tischler.tuerblatt_tauschen": ["tb_anzahl", "tb_ausfuehrung", "tb_sondermass", "tb_alt"],
+    "tischler.schiebetuer_innen": ["si_anzahl", "si_art", "si_fluegel", "si_daempfung", "si_alttuer"],
+    "tischler.moebel_nach_mass": ["mm_anzahl", "mm_art", "mm_holz", "mm_lieferung"],
+    "tischler.kueche_nach_mass": ["kn_laenge", "kn_ausfuehrung", "kn_schraenke", "kn_platte", "kn_geraete", "kn_altkueche"],
+    "tischler.massivholz_aufarbeiten": ["ma_flaeche", "ma_finish", "ma_lack", "ma_beizen", "ma_schaeden", "ma_ort"],
+    "tischler.holztreppe_neu": ["hn_stufen", "hn_form", "hn_holz", "hn_setzstufen", "hn_gelaender", "hn_alttreppe"],
+    "tischler.stufen_belegen": ["sb_stufen", "sb_art", "sb_form", "sb_altbelag", "sb_kantenprofil"],
+    "tischler.fensterbank_holz": ["fb_laenge", "fb_holz", "fb_alt"],
+})
+# Montage audit (audit_montage.py): the new Umzug jobs, and the floor of a
+# clearance and the distance of a move.
+DRIVERS["umzug.wohnung"] += ["wm_km"]
+DRIVERS["umzug.entruempelung"] += ["ue_stock"]
+DRIVERS.update({
+    "umzug.team_stunde": ["ts_stunden", "ts_team", "ts_fahrzeug", "ts_tag"],
+    "umzug.einzeltransport": ["et_stueck", "et_art", "et_etagen", "et_km", "et_zerlegen", "et_alt"],
+    "umzug.buero": ["bu_plaetze", "bu_umfang", "bu_stock", "bu_moebel", "bu_packen", "bu_tag", "bu_km"],
+    "umzug.kueche": ["ku_laenge", "ku_transport", "ku_platte", "ku_geraete"],
+    "umzug.einpackservice": ["ep_volumen", "ep_kartons", "ep_auspacken", "ep_empfindlich"],
+    "umzug.moebellift": ["ml_stunden", "ml_zweite"],
+    "umzug.halteverbot": ["hv_adressen"],
+    "umzug.moebel_ab_aufbau": ["mu_anzahl", "mu_groesse", "mu_umfang", "mu_wand"],
+})
 ONE_RATE_DE_ONLY = {"umzug.einlagerung", "umzug.helfer_kleintransport"}
+# Montage audit: every page prices a no-parking zone per address; the short
+# notice is a note, because the authority decides.
+ONE_RATE = ONE_RATE_DE_ONLY | {"umzug.halteverbot"}
 
 
 def _defaults(job):
@@ -164,7 +222,7 @@ def test_every_driver_moves_the_price(job_key):
 
 def test_every_offered_job_of_an_unhidden_trade_has_two_drivers_and_a_source():
     for key in UNHIDDEN_JOBS:
-        assert len(DRIVERS.get(key, [])) >= 2 or key in ONE_RATE_DE_ONLY, key
+        assert len(DRIVERS.get(key, [])) >= 2 or key in ONE_RATE, key
         assert E.get_job(key)["sources"], key
 
 
@@ -222,7 +280,6 @@ def test_superseded_job_still_prices_but_is_off_the_picker(old, new):
     ("garten.baumschnitt", {"groesse": "gross"}, (2.20, 3.00)),
     ("garten.pflaster", {"belastung": "fussweg"}, (0.70, 0.70)),
     ("abriss.estrich", {"ae_dicke": "dick"}, (1.30, 1.50)),
-    ("maurer.durchbruch", {"md_breite": "breit"}, (2.00, 2.50)),
 ])
 def test_debris_scales_with_the_answer(job_key, answer, factor):
     _, d0 = _priced(job_key, {})
@@ -284,19 +341,31 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
                 "sanitaer.gaeste_wc"}
     at_only |= {"sanitaer.eckventil", "sanitaer.siphon", "sanitaer.armatur_reparatur",
                 "sanitaer.bidet", "sanitaer.kuechenanschluss"}
+    # Sanitär audit: gas water heaters in flats are an Austrian job.
+    at_only |= {"sanitaer.gas_durchlauferhitzer"}
     # P09a: three heat jobs with a German page only.
     de_only |= {"heizung.pelletheizung", "heizung.fbh_fraesen", "heizung.heizungspruefung"}
-    # P09b: the PV-Anlagencheck is priced for Germany only, and so are the
-    # battery retrofit and the PV cleaning, on offer since the merge put the
-    # solar trade on the picker.
-    de_only |= {"elektrik.pv_check", "solar.speicher_nachruesten", "solar.pv_reinigung"}
+    # P09b: the PV-Anlagencheck is priced for Germany only. The battery
+    # retrofit and the PV cleaning are offered in Austria without a range
+    # (catalogue audit).
+    de_only |= {"elektrik.pv_check"}
+    # Heizung audit: the solar twin of that check; the sweep's official
+    # inspection and boiler cleaning are German, the yearly tariff Austrian.
+    # The sweep's trade is not on the picker.
+    de_only |= {"solar.anlagencheck"}
     # P10: four more Elektrik jobs have a German price and no Austrian one
     # (elektrik_gold.py), and are offered in Germany only.
     de_only |= {"elektrik.blitzschutz_pruefung", "elektrik.sat_anlage",
-                "elektrik.neubau_haus", "elektrik.nachtspeicher_demontage"}
+                "elektrik.nachtspeicher_demontage"}
+    # Elektrik audit: the Neubau has an Austrian page now (werkflow.at), and
+    # the twelve new jobs are offered in both countries, without a market
+    # range where no page prices them.
+    assert {"elektrik.neubau_haus", "elektrik.regie", "elektrik.erdung", "elektrik.pv_anschluss",
+            "elektrik.wechselrichter"} <= at & de
     # P12: its jobs priced from German pages only (no Austrian figure).
     de_only |= {k for k in P12_JOBS if _p12_unpriced(k, "AT")
-                and not _p12_unpriced(k, "DE")} & de
+                and not _p12_unpriced(k, "DE")
+                and "AT" not in (E.get_job(k).get("offer_without_band") or ())} & de
     # P13-data-garten: garden jobs priced from one country's pages.
     de_only |= {"garten.hecke_roden", "garten.maehroboter_installation",
                 "garten.pflaster_reinigung", "garten.erdarbeiten_regie", "garten.garten_roden",
@@ -306,6 +375,9 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     # P14-data-service: four service templates with only a DE source.
     de_only |= {"hausmeister.pauschale_we", "reinigung.haushalt_regelmaessig",
                 "umzug.einlagerung", "umzug.helfer_kleintransport"}
+    # Montage audit: WKO (6.11.2025) holds plug-in solar units not permitted
+    # in Austria.
+    de_only |= {"montage.balkonkraftwerk"}
     assert de - at == de_only
     assert at - de - P12_JOBS == at_only
     count = {m: {t["key"]: t["count"] for t in E.meta(country=m)["trades"]} for m in ("AT", "DE")}

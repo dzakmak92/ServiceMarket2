@@ -33,6 +33,15 @@ from schema import CREW_RATES, MARKUP_PCT  # Wave E P03
 # never a path made up here. `as_of` is the date the source states (or the
 # survey end), at the precision it states.
 SOURCES = {
+    "ganz_wien_reinigung_2026": {
+        "label": "ganz-wien.at Reinigungsfirma, Richtpreise",
+        "url": "https://www.ganz-wien.at/immobilien-wohnen/"
+               "reinigungsfirma-gebaeudereinigung.html",
+        "as_of": "2026", "region": "AT-9", "source_vat": "unknown"},
+    "meister_job_fensterreinigung_2026": {
+        "label": "meister-job.de Was kostet Fensterreinigung",
+        "url": "https://meister-job.de/was-kosten-fensterreinigung/",
+        "as_of": "2026-09-02", "region": "DE", "source_vat": "unknown"},
     "ak_wien_2026": {
         "label": "AK Wien Handwerkerkosten 2026",
         "url": "https://wien.arbeiterkammer.at/beratung/konsumentenschutz/konsumundeinkauf/"
@@ -205,6 +214,8 @@ SOURCED = {
     (_H, "DE", "montage"): "clean_invoice_hausmeister_2026",
     ("min_callout_net", "AT", "montage"): "hilfy_2026",
     ("min_callout_net", "DE", "montage"): "clean_invoice_fensterbau_2026",
+    ("min_callout_net", "AT", "reinigung"): "ganz_wien_reinigung_2026",
+    ("min_callout_net", "DE", "reinigung"): "meister_job_fensterreinigung_2026",
     ("notdienst_factors_by_trade", "AT", "elektrik"): "elektroklar_2026",
     ("crew_rates", "AT", "elektrik"): "ak_wien_2026",
     ("crew_rates", "AT", "sanitaer"): "ak_wien_2026",

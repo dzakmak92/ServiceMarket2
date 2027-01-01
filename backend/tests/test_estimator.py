@@ -154,9 +154,12 @@ check(not any(n["key"] == "bleifarbe_vor_1960"
       "and 1975 paint does not")
 check(not any(n["key"] == "bleirohre_vor_1970" for n in asb["notes"]),
       "lead pipes are a plumbing note, not an electrician's")
-check(any(n["key"] == "bleirohre_vor_1970"
-          for n in E.estimate("sanitaer.steigleitung", {"baujahr": 1955})["notes"]),
-      "but a pre-1970 riser replacement gets it")
+# Sanitär audit: the riser job replaces the lead pipe, so its note says what of
+# it is included instead of excluding the work quoted.
+_riser = [n["key"] for n in E.estimate("sanitaer.steigleitung", {
+    "baujahr": 1955, "material_alt": "kupfer"})["notes"]]
+check("blei_strang" in _riser and "bleirohre_vor_1970" not in _riser,
+      "but a pre-1970 riser replacement gets its own lead note")
 check(E.estimate(elec, {"qty": 75, "baujahr": "nonsense"}) is not None,
       "an unparseable Baujahr does not raise")
 check(asb["assumptions"].startswith("•"), "assumptions render as a bullet block")
@@ -218,7 +221,9 @@ stays = E.estimate("garten.hecke_schnitt", {"laenge": 30, "gruenschnitt": "verbl
 check(stays["disposal"][1] == 0 and away["disposal"][1] > 0,
       f"clippings left on site cost no tip fee "
       f"(€{away['disposal'][1]:.0f} → €{stays['disposal'][1]:.0f})")
-check(stays["hours"][1] == away["hours"][1],
+# Garten audit: what stays is not loaded and driven away either, so the hours
+# fall a little. The cutting and raking stay in.
+check(away["hours"][1] > stays["hours"][1] > 0.5 * away["hours"][1],
       "but somebody still cuts the hedge and rakes it up")
 
 # The ceiling holds even when every answer is the worst one.
@@ -249,6 +254,8 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "oeffnung_wand", "raeumpflicht_uebertragung", "grossformat_zweiter_mann",
           "anlage_entleeren", "kein_lift", "transport_werkstatt",
           "koordination_gewerke", "netzbetreiber_meldung", "messprotokoll_netzwerk",
+          # Holz audit: printed by the reveal line that prices the work.
+          "laibung_nacharbeit",
           # Prices "Abdichtung und Drainage" as its own position.
           "terrasse_abdichtung",
           # Printed for the big-tree answers, which add a day of
@@ -271,7 +278,15 @@ HONEST = {"abdichtung_nassbereich", "verschnitt_muster", "altgeraet_entsorgung",
           "fassade_risse_enthalten",
           # Wave E P12: the Statiker is a priced flat-fee line on the
           # load-bearing opening (note_claims checks the line).
-          "statik_enthalten"}
+          "statik_enthalten",
+          # Maler audit: printed only for the answers that add the sanding of
+          # greyed wood and the damp barrier; note_claims checks both lines.
+          "holz_vorbereitung", "boden_feuchte",
+          # Garten audit: printed for the gate repair, whose line carries the
+          # small parts as material (tests/test_catalogue_audit_garten.py).
+          "tor_ersatzteile",
+          # Sanitär audit: each is checked against its line in note_claims.
+          "aufbauhoehe_kritisch", "blei_strang", "oeffnung_ohne_schliessen", "wand_schief"}
 # This list only covers the plainest wording. The full check — every scope
 # note against the priced lines, in every answer state — is
 # tools/catalogue/note_claims.py, run by the export and by
@@ -652,8 +667,11 @@ for _j in E.catalogue()["jobs"]:
         if E.estimate(_j["key"], _d)["total_net"] != E.estimate(_j["key"], _without)["total_net"]:
             _changed.append(_j["key"])
 check(not _changed, f"the default quantity is the one the estimator already used ({_changed[:3]})")
-check(_no_qty == ["sanitaer.rohrbruch"],
-      f"only the one Pauschale job has no quantity to ask for ({_no_qty})")
+# Elektrik audit: the PV-Anlagencheck is a Pauschale too (1 to 3 systems used
+# to cost the same); its size is asked instead. Holz audit: a kitchen is
+# measured and planned once; its shape is asked.
+check(sorted(_no_qty) == ["elektrik.pv_check", "kueche.planung", "sanitaer.rohrbruch", "solar.anlagencheck"],
+      f"only the Pauschale jobs have no quantity to ask for ({_no_qty})")
 
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURE(S)"))
 for f in fails:

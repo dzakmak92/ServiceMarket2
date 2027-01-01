@@ -61,7 +61,7 @@ HAUSMEISTER = J(
     key="hausmeister.pauschale_we", trade="reinigung", group=G_REIN,
     segment="Hausmeisterservice",
     label_de="Hausmeisterservice (Pauschale je Wohneinheit und Monat)",
-    unit="Stk", setup_hours=(0.0, 0.0), typical_size=(6, 30),
+    unit="Stk", setup_hours=(0.0, 0.0), typical_size=(6, 30), no_min_callout=True,
     market_band_at=None, market_band_de=(21, 60), confidence="medium",
     messy=False, note_keys=["hausmeister_umfang"],
     setup_label_de="",
@@ -91,7 +91,7 @@ HAUSMEISTER = J(
 HAUSHALT = J(
     key="reinigung.haushalt_regelmaessig", trade="reinigung", group=G_REIN,
     segment="Reinigungsdienst", label_de="Haushaltsreinigung regelmäßig (je Stunde)",
-    unit="h", setup_hours=(0.0, 0.0), typical_size=(2, 5),
+    unit="h", setup_hours=(0.0, 0.0), typical_size=(2, 5), no_min_callout=True,
     market_band_at=None, market_band_de=(22, 40), confidence="medium",
     messy=False, note_keys=["haushalt_reinigungsmittel"],
     guided_form=[
@@ -118,7 +118,12 @@ HAUSHALT = J(
 # in Wien" (1.4.2025, AT): Mo-Sa 119 EUR ohne MwSt, So/Feiertag/nach 20 Uhr
 # 145 EUR ohne MwSt; kleines Nest 80-120, großes 150-250 (VAT not stated);
 # the page also names 195 and 100-150 elsewhere, so AT is declared low. Band
-# AT 67-120 (kleines Nest; 119 netto inside). The location answers carry
+# AT 67-120 (kleines Nest; 119 netto inside). Service audit: one set of hours
+# put Austria at 75 by day and 212 on a Sunday. The AT factor brings the day to
+# about 110, and the evening and Sunday are the page's own 26 EUR (145 less
+# 119) instead of the plumber's Notdienst. DE: clean-invoice's +50 to +100 %
+# on the labour, 34-68 EUR. The scaffold case had no uplift and came out
+# cheapest; it takes the roof's share (ADAC: "ab 250"). The location answers carry
 # ADAC's ratio to the free-hanging nest (mid 75): Rollladen/Fassade 140
 # (+0.6 to +1.1), Dach 200 (+1.3 to +2.0). The scaffold is quoted apart.
 # Hornets: ADAC, relocation only "mit Genehmigung des zuständigen
@@ -128,7 +133,13 @@ WESPEN = J(
     segment="Schädlingsbekämpfung", label_de="Wespennest entfernen",
     unit="Stk", setup_hours=(0.45, 0.65), typical_size=(1, 1),
     market_band_at=(67, 120), market_band_de=(42, 100), band_basis="total",
-    confidence="low", messy=False, emergency_capable=True,
+    confidence="low", messy=False, hours_factor={"AT": 1.5},
+    no_public_price={"wn_lage": ["geruest"], "wn_art": ["hornissen"]},
+    # ADAC per place, VAT not stated (low end ÷ 1.19); "ab 250" is no range.
+    band_by_answer={"wn_lage": {
+        "rollladen": {"AT": None, "DE": (84.03, 180)}, "dach": {"AT": None, "DE": (126.05, 250)},
+        "geruest": {"AT": None, "DE": None}},
+        "wn_art": {"hornissen": {"AT": None, "DE": None}}},
     note_keys=["wespen_abstand"],
     guided_form=[
         Q("wn_lage", "Wo hängt das Nest?", "choice", affects="variant",
@@ -137,18 +148,30 @@ WESPEN = J(
                    ("dach", "Unter Dachziegeln oder im Dachboden"),
                    ("geruest", "Nur mit Gerüst oder Hubsteiger erreichbar")],
           default="frei",
-          uplift={"rollladen": (0.6, 1.1), "dach": (1.3, 2.0)},
+          uplift={"rollladen": (0.6, 1.1), "dach": (1.3, 2.0), "geruest": (1.3, 2.0)},
           note_if={"geruest": "wespen_geruest"}),
         Q("wn_art", "Wespen oder Hornissen?", "choice", affects="variant",
           options=[("wespen", "Wespen"), ("hornissen", "Hornissen"),
                    ("unbekannt", "Weiß ich nicht")],
-          default="wespen", note_if={"hornissen": "hornissen_genehmigung"}),
+          default="wespen", note_if={"hornissen": "hornissen_genehmigung"},
+          drops={"hornissen": ["entfernen"]}, adds={"hornissen": ["hornissen"]}),
+        Q("wn_termin", "Wann soll jemand kommen?", "choice", affects="variant",
+          options=[("werktag", "Montag bis Samstag bis 20 Uhr"),
+                   ("sonntag", "Sonn- oder Feiertag oder nach 20 Uhr")],
+          default="werktag", adds={"sonntag": ["zuschlag"]}),
     ],
     operations=[
         # One set of hours for both countries (no per-country factor): the
         # default lands inside both bands, AT about 74, DE about 80 net.
         Op("entfernen", "Nest entfernen oder behandeln", "Stk", (1.0, 1.8),
            material_per_unit=(5, 15)),
+        # Moving a hornets' nest needs a permit: the visit is all that can be
+        # quoted before.
+        Op("hornissen", "Hornissennest begutachten und Umsiedlung planen", "Stk", (0.7, 1.2),
+           optional=True),
+        Op("zuschlag", "Zuschlag für Sonntag, Feiertag oder Abend", "psch", (0.0, 0.0),
+           kind="other", optional=True, qty_from="once",
+           fee_net={"AT": [26, 26], "DE": [34, 68]}),
     ])
 
 
@@ -161,13 +184,19 @@ WESPEN = J(
 # auf Fernstrecken ab etwa 420 (Klavier) bzw. 480 EUR (Flügel). Band DE
 # 101-180 (Pianino). herold.at (31.5.2022, AT): Klavier 120 EUR Erdgeschoss
 # zu Erdgeschoss, +25 EUR je Stockwerk; band AT 100-120, the date shown.
-# The grand pianos carry meister-job's ratios to the Pianino (mid 150):
-# Stutzflügel 365, Konzertflügel 550; on the labour share (the setup
-# is not scaled) that is +1.15 to +1.85 and +2.2 to +3.2.
-# Floors: 25-100 EUR at the umzug rate (DE mid 40) is 0.6-2.5 h a floor.
+# Montage audit: the grands are lines of their own. Their uplift was clamped
+# at MAX_UPLIFT and the Austrian price came out at the German level: 410 EUR
+# for a Konzertflügel against herold's 150 for a Flügel and 180 for a
+# Stutzflügel (2022; 120-200 on the 2025 page). DE: 280-450 and 400-700 less
+# the set-up, at 40 EUR: 5.3-10.7 and 7.8-16.9 h. AT: x 0.42 on the grand
+# and floor lines, so the Stutzflügel comes to about 150 and a floor to 25
+# (herold: +25 EUR je Stockwerk, 35-40 for a grand). The Pianino and the
+# set-up keep their own hours (`sourced_hours`, `setup_sourced`).
+# Floors DE: 25-100 EUR at 40 is 0.6-2.5 h a floor.
 # Fernstrecke: the Beiladung is quoted apart (note), not priced here.
 KLAVIER = J(
     key="umzug.klavier", trade="umzug", group=G_UMZ, segment="Umzugsunternehmen",
+    hours_factor={"AT": 0.42}, setup_sourced=True,
     label_de="Klaviertransport", unit="Stk", setup_hours=(0.45, 0.7),
     typical_size=(1, 1), market_band_at=(100, 120), market_band_de=(101, 180),
     band_basis="total", confidence="medium", messy=False,
@@ -177,20 +206,36 @@ KLAVIER = J(
           options=[("pianino", "Klavier (Pianino)"), ("stutzfluegel", "Stutzflügel"),
                    ("konzertfluegel", "Konzertflügel")],
           default="pianino",
-          uplift={"stutzfluegel": (1.15, 1.85), "konzertfluegel": (2.2, 3.2)}),
+          adds={"stutzfluegel": ["stutzfluegel", "etage_fluegel"],
+                "konzertfluegel": ["konzertfluegel", "etage_fluegel"]},
+          drops={"stutzfluegel": ["transport", "etage"],
+                 "konzertfluegel": ["transport", "etage"]},
+          note_if={"konzertfluegel": "fluegel_gewicht"}),
         Q("kl_etagen", "Stockwerke ohne Lift (beide Adressen zusammen)", "number",
           unit="Stk", affects="variant", default=0),
         Q("kl_stimmen", "Nach dem Transport stimmen", "bool", affects="variant",
-          default=False, adds={True: ["stimmen"]}),
+          default=False, adds={True: ["stimmen"]},
+          note_if={True: "stimmen_angebot"}),
         Q("kl_versicherung", "Höherversicherung (Instrument über etwa 2.000 €)",
-          "bool", affects="variant", default=False, adds={True: ["versicherung"]}),
+          "bool", affects="variant", default=False, adds={True: ["versicherung"]},
+          note_if={True: "versicherung_angebot"}),
     ],
+    band_by_answer={"kl_art": {
+        "stutzfluegel": {"AT": (125, 200), "DE": (235, 450)},
+        "konzertfluegel": {"AT": None, "DE": (336, 700)}}},
     operations=[
         # Sized so that the Pianino lands in the narrow AT band (herold) and
         # low in the DE one, with one set of hours (no per-country factor).
-        Op("transport", "Klavier tragen, sichern und transportieren", "Stk", (1.85, 2.7)),
+        Op("transport", "Klavier tragen, sichern und transportieren", "Stk", (1.85, 2.7),
+           sourced_hours=True),
+        Op("stutzfluegel", "Stutzflügel zerlegen, sichern und transportieren", "Stk",
+           (5.3, 10.7), optional=True),
+        Op("konzertfluegel", "Konzertflügel zerlegen, sichern und transportieren", "Stk",
+           (7.8, 16.9), optional=True),
         Op("etage", "Tragen je Stockwerk ohne Lift", "Stk", (0.6, 2.5),
            qty_from="kl_etagen"),
+        Op("etage_fluegel", "Flügel tragen je Stockwerk ohne Lift", "Stk", (1.6, 2.6),
+           qty_from="kl_etagen", optional=True),
         # No AT price for either: no line in AT.
         Op("stimmen", "Klavier stimmen", "psch", (0.0, 0.0), kind="material",
            optional=True, fee_net={"DE": [67, 120]}),
@@ -236,7 +281,7 @@ HELFER = J(
     segment="Umzugsunternehmen", label_de="Umzugshelfer (je Helferstunde)",
     unit="h", setup_hours=(0.0, 0.0), typical_size=(4, 16),
     market_band_at=None, market_band_de=(21, 45), confidence="medium", messy=False,
-    note_keys=[],
+    note_keys=["helfer_anfahrt"],
     guided_form=[
         Q("kh_stunden", "Helferstunden", "number", unit="h", affects="qty", default=10,
           help_de="Helfer mal Stunden: zwei Helfer für fünf Stunden sind zehn Helferstunden."),
@@ -261,14 +306,19 @@ HELFER = J(
 # scaled) +0.4 to +0.9 and +1.4 to +2.2.
 # AT: herold.at "Teppichreinigung Wien" (updated 12.2.2019, list "inkl.
 # Mwst"): Maschinenteppiche 8-13, Woll- und Hochflor 12-18 EUR/m² -> band
-# AT 6.67-15 net (the page dates from 2019; the options land above its
-# hand-wash figures, so a pro checks them). Pick-up and return are the
+# AT 6.67-15 net. Service audit: the page has Orientteppich 14-18 and Seide
+# 17-30 EUR gross; the AT factor brings all three kinds into its ranges. It
+# dates from 2019, so the job is declared low. Pick-up and return are the
 # setup line.
 TEPPICH = J(
     key="reinigung.teppichwaesche", trade="reinigung", group=G_REIN,
     segment="Reinigungsdienst", label_de="Teppichwäsche (Abholung und Wäsche)",
     unit="m2", setup_hours=(0.3, 0.5), typical_size=(3, 12),
-    market_band_at=(6.67, 15.0), market_band_de=(12.6, 20), confidence="medium",
+    market_band_at=(6.67, 15.0), market_band_de=(12.6, 20), confidence="low",
+    hours_factor={"AT": 0.65}, setup_sourced=True,
+    # Per kind, from the same two pages (gross ÷ 1.2; DE not stated, low end ÷ 1.19).
+    band_by_answer={"tw_art": {"hand": {"AT": (11.67, 15), "DE": (16.81, 35)},
+                               "seide": {"AT": (14.17, 25), "DE": (29.41, 55)}}},
     band_vat={"AT": "net"},  # herold's gross list ÷ 1.20
     messy=False, setup_label_de="Abholung und Rücklieferung",
     note_keys=["teppich_trocknung"],
@@ -315,24 +365,33 @@ LOESCHER = _hidden("brandschutz.feuerloescher_wartung", "montage",
 # 35 m²/h. Hours per m² are those rates (PVC 0.056 h); the other floors carry
 # the ratio (Linoleum and Stein 18/12 = +0.5, Fliesen 18/45 = -0.6, Parkett
 # 18/35 = -0.49). The table is a cost calculation, not a market price, so the
-# job has no band and stays hidden until one is found.
+# job shows no band. Service audit: offered all the same, with the page's cost
+# of the cleaner and the floor polish (PVC 0.87, Linoleum and Stein 1.28,
+# Fliesen 0.41, Parkett 1.61 EUR/m²).
 HARTBODEN = J(
     key="reinigung.hartboden_grund", trade="reinigung", group=G_REIN,
     segment="Reinigungsdienst", label_de="Grundreinigung Hartboden mit Einpflege",
     unit="m2", setup_hours=(0.4, 0.8), typical_size=(20, 200),
     market_band_at=None, market_band_de=None, confidence="low", messy=False,
-    hidden=True, note_keys=[],
+    offer_without_band=["AT", "DE"], note_keys=[],
     guided_form=[
+        Q("hb_flaeche", "Bodenfläche", "number", unit="m2", affects="qty", default=110),
         Q("hb_belag", "Bodenbelag", "choice", affects="variant",
           options=[("pvc", "PVC oder Vinyl"), ("linoleum", "Linoleum"),
                    ("stein", "Naturstein"), ("fliesen", "Fliesen"),
                    ("parkett", "Parkett (nachölen)")],
           default="pvc",
           uplift={"linoleum": (0.5, 0.5), "stein": (0.5, 0.5),
-                  "fliesen": (-0.6, -0.6), "parkett": (-0.49, -0.49)}),
+                  "fliesen": (-0.6, -0.6), "parkett": (-0.49, -0.49)},
+          material_uplift={"linoleum": (0.47, 0.47), "stein": (0.47, 0.47),
+                           "fliesen": (-0.53, -0.53), "parkett": (0.85, 0.85)}),
+        Q("hb_raeumen", "Möbel", "choice", affects="variant",
+          options=[("leer", "Räume sind leer"), ("moebel", "Möbel werden gerückt")],
+          default="leer", uplift={"moebel": (0.25, 0.50)}),
     ],
     operations=[
-        Op("grundreinigung", "Grundreinigen und einpflegen", "m2", (0.056, 0.056)),
+        Op("grundreinigung", "Grundreinigen und einpflegen", "m2", (0.056, 0.056),
+           material_per_unit=(0.87, 0.87)),
     ])
 
 

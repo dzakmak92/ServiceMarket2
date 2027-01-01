@@ -42,6 +42,10 @@ for j in cat["jobs"]:
         SURFACES["question labels"].add(q["label_de"])
         SURFACES["answer options"].update(lbl for _v, lbl in q["options"])
     SURFACES["quote lines"].update(o["label_de"] for o in j["operations"])
+    # The line texts an answer changes (`op_labels`) are printed like any other.
+    SURFACES["quote lines"].update(t for q in j["guided_form"]
+                                   for row in (q.get("op_labels") or {}).values()
+                                   for t in row.values())
     # A job may name its own setup line (catalogue Wave C); it is printed
     # on the quote like any other line.
     if j.get("setup_label_de"):
@@ -94,7 +98,8 @@ _links.update(row[1] for row in U.AUFTRAGGEBER)
 # a container and a material split.
 CONTAINERS = {"Big Bag (bis 1 t)", "3 m³ Mulde", "7 m³ Mulde",
               "Mehrere Mulden oder Abrollcontainer"}
-SURFACES["estimator lines"] = {E.SETUP_LABEL, E.DISPOSAL_LABEL, "Material"}
+SURFACES["estimator lines"] = {E.SETUP_LABEL, E.DISPOSAL_LABEL,
+                               E.DISPOSAL_SMALL_LABEL, "Material"}
 SURFACES["estimator lines"].update(E.TRADE_LABELS.values())
 SURFACES["estimator lines"].update(CONTAINERS)
 # Wave B: the lines and the note the estimator and the multi-position merge

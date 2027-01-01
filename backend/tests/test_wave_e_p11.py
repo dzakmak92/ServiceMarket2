@@ -96,12 +96,10 @@ def test_rollladen_words_follow_the_country():
     assert job["label_de_country"]["AT"] == "Rollbalken auf Motor umrüsten"
 
 
-def test_sicherheitstuer_grant_note_names_no_amount():
-    note = E.catalogue()["notes"]["foerderung_sicherheitstuer"]
-    at = E.note_text(note, "AT")
-    assert "MA 50" in at and "bitte prüfen" in at
-    assert not re.search(r"\d+\s*(€|Euro|%)", at)
-    assert "MA 50" not in E.note_text(note, "DE")
+def test_sicherheitstuer_promises_no_grant():
+    # Holz audit: Vienna ended the grant on 1.1.2026 (LGBl. 56/2025).
+    assert "foerderung_sicherheitstuer" not in E.catalogue()["notes"]
+    assert not any("foerderung" in k for k in E.get_job("fenster.sicherheitstuer")["note_keys"])
 
 
 def test_katzennetz_on_insulated_facade_uses_clamping_poles():
