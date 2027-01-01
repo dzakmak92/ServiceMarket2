@@ -497,6 +497,9 @@ class JobType:
     # calculation is useful, the band stays None and nothing is shown in its
     # place. Without it a job with no band is not on that country's picker.
     offer_without_band: list[str] = field(default_factory=list)
+    # Elektrik audit: the § 35a class where an answer decides it, {question:
+    # {answer: class}}; written by links_gold.py, exported only where set.
+    tax_35a_by_answer: dict = field(default_factory=dict)
     # Wave D (E25, cov-09/gar-21): how this job recurs, for the
     # "Wartungsvertrag anlegen" offer after a quote is accepted. Assigned in
     # `recur.py`, not here; empty means the job is a one-off. Keys: cadence

@@ -21,9 +21,15 @@ from typing import Optional
 from services import catalogue_i18n, estimator, tax_rules
 
 
-def tax_class(job: Optional[dict]) -> str:
+def tax_class(job: Optional[dict], answers: Optional[dict] = None) -> str:
     """The job's § 35a class; "handwerker" when the catalogue names none
-    (the lower cap, which can only understate)."""
+    (the lower cap, which can only understate). Where an answer decides it
+    (`tax_35a_by_answer`: a lightning conductor on a new house, the check of a
+    business), the given answer's class wins."""
+    for q, table in ((job or {}).get("tax_35a_by_answer") or {}).items():
+        given = (answers or {}).get(q)
+        if given is not None and str(given) in table:
+            return table[str(given)]
     return (job or {}).get("tax_35a_class") or "handwerker"
 
 
@@ -85,7 +91,7 @@ def decorate(result: dict, *, lang: str = "de", application_date: Optional[date]
         return result
     country = result.get("country") or "AT"
     out = dict(result)
-    out["tax_35a_class"] = tax_class(job)
+    out["tax_35a_class"] = tax_class(job, result.get("answers_echo"))
     out["cross_sell"] = cross_sell(job, country, lang)
     out["notes"] = note_targets(result.get("notes") or [], country, lang)
     out["subsidies"] = [

@@ -22,6 +22,14 @@ DAYS = {"weekly": 7, "fortnightly": 14}
 MONTHS = {"monthly": 1, "quarterly": 3, "yearly": 12}
 
 
+def for_country(rec: dict, country: Optional[str]) -> dict:
+    """The recurrence as it reads in `country`: `by_country` holds the fields
+    that differ there (Austria's ESV 2012 intervals beside the German DGUV
+    ones). Without an entry the record is returned as it is."""
+    own = (rec.get("by_country") or {}).get(country or "")
+    return {**rec, **own} if own else rec
+
+
 def cadence_for(rec: dict, answers: Optional[dict]) -> Optional[str]:
     """The cadence the quoted answers imply, or None for a one-off.
 
@@ -156,7 +164,7 @@ def suggest(quote: dict, positions: list[dict], *, today: date,
     base = base if isinstance(base, date) else today
     for p in positions:
         job = estimator.get_job(p["job_key"])
-        rec = (job or {}).get("recurrence") or {}
+        rec = for_country((job or {}).get("recurrence") or {}, country)
         if not rec:
             continue
         svc_key = rec.get("service_job")
@@ -164,7 +172,7 @@ def suggest(quote: dict, positions: list[dict], *, today: date,
         if svc_key and not svc:
             continue
         # The contract is the service job's: its cadence, discount and basis.
-        own = (svc or {}).get("recurrence") or rec
+        own = for_country((svc or {}).get("recurrence") or {}, country) or rec
         cadence, n = schedule_for(own if svc else rec, None if svc else p.get("answers"))
         if not cadence:
             continue

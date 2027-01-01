@@ -2197,6 +2197,10 @@ def notes_for(job: dict, answers: Optional[dict] = None, *,
     for k in keys:
         if k in seen or k not in table:
             continue
+        # Elektrik audit: a note that states one country's rule (`countries`)
+        # is not printed in the other.
+        if country not in (table[k].get("countries") or (country,)):
+            continue
         seen.add(k)
         out.append({"key": k, "severity": table[k]["severity"],
                     "text_de": note_text(table[k], country)})
