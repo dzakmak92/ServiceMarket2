@@ -515,6 +515,10 @@ class JobType:
     # old key goes on pricing and reprinting; only `estimator.jobs()` skips it.
     hidden: bool = False
     superseded_by: str = ""
+    # Roof audit: the trade's minimum per call-out does not apply. A mobile
+    # scaffold for a week or four more weeks of a standing one is rent, not
+    # a crew's day, and would otherwise cost the German minimum of 1,200 EUR.
+    no_min_callout: bool = False
     # Countries this job is offered in although no page prices it there: the
     # calculation is useful, the band stays None and nothing is shown in its
     # place. Without it a job with no band is not on that country's picker.

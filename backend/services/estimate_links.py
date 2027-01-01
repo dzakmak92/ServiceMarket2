@@ -98,5 +98,6 @@ def decorate(result: dict, *, lang: str = "de", application_date: Optional[date]
         {**s, "label": catalogue_i18n.translate(s["label_de"], lang)}
         for s in estimator.subsidy(job["key"], gross_of(result), country=country,
                                    application_date=application_date,
-                                   applicant=applicant)]
+                                   applicant=applicant,
+                                   answers=result.get("answers_echo"))]
     return out

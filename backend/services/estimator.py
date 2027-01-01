@@ -920,6 +920,8 @@ def min_callout(cat: dict, country: str, job: dict) -> Optional[float]:
     have taken a handyman's minimum that AK Wien's Aufsperrdienst survey
     does not support. The merge counts the floor per rate trade too.
     """
+    if job.get("no_min_callout"):
+        return None  # rent, not a crew's day (roof audit: geruest.fahrgeruest)
     table = (cat.get("min_callout_net") or {}).get(country) or {}
     pair = table.get(rate_trade(job))
     if not pair:
@@ -2564,6 +2566,12 @@ def _beg_em_huelle(sub: dict, cost: float, on: "date", applicant: dict) -> dict:
 
 
 def _estg_35c(sub: dict, cost: float, on: "date", applicant: dict) -> dict:
+    # The rates depend on the year the work is finished and paid: until the
+    # end of 2026 7/7/6 %, from 2027 three times 5 %.
+    for old in sub.get("until") or []:
+        if on.isoformat() < old["before"]:
+            sub = {**sub, **old}
+            break
     years = [min(p / 100 * cost, c) for p, c in zip(sub["pct_years"], sub["year_caps"])]
     total = min(sum(years), sub["cap_total"])
     return {"range_eur": [round(total, 2), round(total, 2)],
@@ -2575,9 +2583,16 @@ _SUBSIDY_MODELS = {"kfw_458": _kfw_458, "beg_em_huelle": _beg_em_huelle,
                    "estg_35c": _estg_35c}
 
 
+def _subsidy_answers_fit(job_key: str, need: dict, answers: dict) -> bool:
+    form = {q["key"]: q for q in (get_job(job_key) or {}).get("guided_form") or []}
+    return all(str(answers.get(k) or (form.get(k) or {}).get("default")) in allowed
+               for k, allowed in need.items())
+
+
 def subsidy(job_key: str, cost_gross: float, *, country: str = "AT",
             application_date: Optional["date"] = None,
-            applicant: Optional[dict] = None) -> list[dict]:
+            applicant: Optional[dict] = None,
+            answers: Optional[dict] = None) -> list[dict]:
     """The subsidy programmes for `job_key` in `country`, each with an
     indicative range in EUR for a job costing `cost_gross` (inkl. USt, what
     the programmes count), for an application on `application_date` (the
@@ -2586,13 +2601,18 @@ def subsidy(job_key: str, cost_gross: float, *, country: str = "AT",
     wohneinheiten) the range runs from what everyone gets to the most anyone
     can. A programme whose amounts are not confirmed (AT Kesseltausch)
     comes back with `range_eur` None and its flow only. Never part of a
-    total."""
+    total. A programme that pays for a job only with certain answers
+    (`only_if`: a new roof only when it is insulated) is left out unless
+    `answers`, or the form's defaults, give one of them."""
     from datetime import date as _d
     on = application_date or _d.today()
     applicant = applicant or {}
     out = []
     for key, sub in (catalogue().get("subsidies") or {}).items():
         if sub["country"] != country or job_key not in sub["jobs"]:
+            continue
+        need = (sub.get("only_if") or {}).get(job_key)
+        if need and not _subsidy_answers_fit(job_key, need, answers or {}):
             continue
         model = _SUBSIDY_MODELS.get(sub["model"])
         calc = (model(sub, float(cost_gross or 0), on, applicant) if model
