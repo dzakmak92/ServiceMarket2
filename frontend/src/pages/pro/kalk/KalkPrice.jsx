@@ -1,5 +1,5 @@
 import React from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, ShoppingCart } from 'lucide-react';
 import { fmtEur } from '../../../utils/money';
 import { LINE } from '../arbeit/ui';
 
@@ -181,6 +181,12 @@ export default function KalkPrice({ b, t }) {
         )}
       </div>
 
+      {b.openMaterials && (
+        <button type="button" onClick={b.openMaterials} data-testid="estimate-materials"
+                className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-[10px] border border-teal/40 bg-paper text-teal text-[14px] font-semibold hover:bg-teal/[.06]">
+          <ShoppingCart size={15} aria-hidden="true" />{t('mat_open')}
+        </button>
+      )}
       <button type="button" disabled={b.quoting || b.pending > 0 || !b.chosen || b.stale || b.aiOpen > 0}
               title={b.aiOpen ? t('b5ai_confirm_first') : b.stale ? t('est_quote_wait') : undefined}
               onClick={b.onQuote} data-testid="estimate-multi-quote"

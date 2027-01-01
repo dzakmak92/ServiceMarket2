@@ -47,6 +47,7 @@ from services import estimate_breakdown
 from services import estimate_merge
 from services import estimator
 from services import estimate_links, estimate_package  # Wave E P04
+from services import materials
 from services import price_index
 from services import region as region_mod
 from services import tax_rules
@@ -1119,6 +1120,28 @@ async def _price_positions(pro_id: str, body) -> tuple[list, list, list]:
         apply_position_text(copies, pos.label, pos.note)
         parts.append({"result": r, "lines": copies, "excluded": pos.excluded})
     return results, localised, parts
+
+
+class MaterialsIn(BaseModel):
+    """The calculator's positions as /quote/multi takes them, for the material
+    list. Prices play no part in it, so neither do the own rates."""
+    positions: list[PositionIn] = Field(min_length=1, max_length=40)
+    country: Optional[str] = Field(default=None, pattern=COUNTRY_PATTERN)
+    region: Optional[str] = Field(default=None, pattern=region_mod.REGION_PATTERN)
+    use_own_rates: Literal[False] = False
+    use_calibration: Literal[False] = False
+    lang: Literal["de"] = "de"
+
+
+@router.post("/materials")
+async def estimate_materials(body: MaterialsIn, user: dict = Depends(get_current_user)):
+    """What to buy for the positions on the screen (services/materials.py).
+    For the business only: no quote, portal or website calculator shows it."""
+    pro_id = await require_pro_id(user)
+    _, localised, _ = await _price_positions(pro_id, body)
+    for pos, r in zip(body.positions, localised):
+        r["lines"] = r["lines"] + _picked_optional(r, pos.optional_on)
+    return materials.material_list(localised)
 
 
 @router.post("/quote/multi", status_code=201)

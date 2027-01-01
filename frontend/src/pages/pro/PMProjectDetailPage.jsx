@@ -11,7 +11,7 @@ import { useLang } from '../../contexts/LangContext';
 import {
   ArrowLeft, Loader2, Plus, Trash2, KanbanSquare, Boxes, BookOpen, Share2,
   Copy, RefreshCw, ExternalLink, Save, LayoutDashboard, CalendarDays, UserPlus, X, Eye, Receipt,
-  ScanBarcode, Camera, Image as ImageIcon, FileDown,
+  Calculator, ScanBarcode, Camera, Image as ImageIcon, FileDown,
 } from 'lucide-react';
 import { statusLabel } from '../../utils/jobStatus';
 import ErrorBoundary from '../../components/ErrorBoundary';
@@ -23,6 +23,7 @@ import { DiaryVisibilityToggle, DiaryVisibilityCheckbox } from '../../components
 import KanbanTab from './pm/KanbanTab';
 import GanttTab from './pm/GanttTab';
 import ArticlePicker from './kataloge/ArticlePicker';
+import MaterialListSheet from './material/MaterialListSheet';
 import BillingTab from './pm/BillingTab';
 import BarcodeScannerModal from '../../components/BarcodeScannerModal';
 import ExportJobFileModal from '../../components/ExportJobFileModal';
@@ -414,6 +415,7 @@ function MaterialsTab({ projectId, t }) {
   const [draft, setDraft] = useState({ name: '', qty: 1, unit: 'Stk', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
   const [scanOpen, setScanOpen] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [calc, setCalc] = useState(false);
   const [lookingUp, setLookingUp] = useState(false);
   const [uploadingId, setUploadingId] = useState(null);
   const [lightbox, setLightbox] = useState(null);
@@ -519,6 +521,7 @@ function MaterialsTab({ projectId, t }) {
   return (
     <div className="space-y-4" data-testid="pm-materials">
       {picking && <ArticlePicker t={t} mode="cost" onPick={addArticle} onClose={() => setPicking(false)} />}
+      {calc && <MaterialListSheet t={t} jobId={projectId} onTaken={load} onClose={() => setCalc(false)} />}
       <div className="grid grid-cols-3 gap-3">
         <div className="card-lg p-4"><p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_material_planned')}</p><p className="text-xl font-headings font-bold text-ink">{fmtEur(totals.planned)}</p></div>
         <div className="card-lg p-4"><p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_material_actual')}</p><p className="text-xl font-headings font-bold text-ink">{fmtEur(totals.actual)}</p></div>
@@ -532,6 +535,9 @@ function MaterialsTab({ projectId, t }) {
         <div className="flex items-center justify-between mb-2 gap-2">
           <p className="text-xs uppercase font-bold text-ink-muted tracking-wider flex items-center gap-2"><Plus size={12} /> {t('pm_material_add')}</p>
           <span className="flex flex-wrap justify-end gap-2">
+            <button onClick={() => setCalc(true)} className="btn-ghost text-xs flex-shrink-0" data-testid="pm-material-calc">
+              <Calculator size={12} /> {t('mat_from_calc')}
+            </button>
             <button onClick={() => setPicking(true)} className="btn-ghost text-xs flex-shrink-0" data-testid="pm-material-catalog">
               <BookOpen size={12} /> {t('b5da_from_catalog')}
             </button>

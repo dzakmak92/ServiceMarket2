@@ -62,6 +62,12 @@ class MaterialPatch(MaterialIn):
     planned_cost: Optional[float] = None
 
 
+class CalculatedIn(BaseModel):
+    # Rows of GET …/materials/calculated by `id`; absent means everything the
+    # business buys itself.
+    ids: Optional[list[str]] = Field(default=None, max_length=400)
+
+
 class DiaryIn(BaseModel):
     # Supplied by the offline queue so a replayed entry lands once. Without an
     # id chosen before the request leaves the device, a retry after a flaky
@@ -222,6 +228,25 @@ async def materials(job_id: str, user: dict = Depends(get_current_user)):
         raise _nf(e)
 
 
+@router.get("/{job_id}/materials/calculated")
+async def calculated_materials(job_id: str, user: dict = Depends(get_current_user)):
+    """The material list of the job's calculation, with what is already on the
+    job's own list marked (`added`)."""
+    try:
+        return await repo.calculated_materials(await require_pro_id(user), job_id)
+    except LookupError as e:
+        raise _nf(e)
+
+
+@router.post("/{job_id}/materials/calculated", status_code=201)
+async def take_calculated_materials(job_id: str, body: CalculatedIn,
+                                    user: dict = Depends(get_current_user)):
+    try:
+        return await repo.take_calculated(await require_pro_id(user), job_id, body.ids)
+    except LookupError as e:
+        raise _nf(e)
+
+
 @router.post("/{job_id}/materials", status_code=201)
 async def add_material(job_id: str, body: MaterialIn, user: dict = Depends(get_current_user)):
     try:
@@ -236,7 +261,7 @@ async def patch_material(job_id: str, material_id: str, body: MaterialPatch,
                          user: dict = Depends(get_current_user)):
     try:
         row = await repo.update_material(await require_pro_id(user), job_id, material_id,
-                                         body.model_dump(exclude_none=True))
+                                         body.model_dump(exclude_unset=True))
     except LookupError as e:
         raise _nf(e)
     if not row:
