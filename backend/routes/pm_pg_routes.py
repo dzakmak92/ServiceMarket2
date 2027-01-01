@@ -2,17 +2,17 @@
 documents and Nachträge — all hung off a job."""
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from auth import get_current_user
 from db import pg
-from repositories import ownership
+from repositories import my_work, ownership
 from repositories import pm as repo
-from routes._pro import require_pro_id
+from routes._pro import require_owner_id, require_pro_id, staff_id, user_uuid
 
 router = APIRouter(prefix="/jobs", tags=["project"])
 
@@ -94,6 +94,15 @@ class DocumentIn(BaseModel):
     customer_visible: bool = False
 
 
+class DocumentPatch(BaseModel):
+    # An unknown field is an error, not a save that did nothing.
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Optional[str] = Field(default=None, pattern="^(photo_before|photo|photo_after)$")
+    caption: Optional[str] = Field(default=None, max_length=300)   # null or "" clears it
+    customer_visible: Optional[bool] = None
+
+
 class ChangeOrderItemIn(BaseModel):
     description: str = Field(min_length=1, max_length=300)
     qty: float = 1
@@ -151,6 +160,9 @@ class TimeLogIn(BaseModel):
 
 class TimerIn(BaseModel):
     note: Optional[str] = None
+
+
+NO_TIME_LOG = "Diesen Eintrag gibt es nicht."
 
 
 def _nf(e):        # LookupError -> 404
@@ -255,7 +267,8 @@ async def diary(job_id: str, user: dict = Depends(get_current_user)):
 async def add_diary(job_id: str, body: DiaryIn, user: dict = Depends(get_current_user)):
     try:
         return await repo.add_diary(await require_pro_id(user), job_id,
-                                    body.model_dump(exclude_none=True))
+                                    {**body.model_dump(exclude_none=True),
+                                     "created_by": await user_uuid(user)})
     except LookupError as e:
         raise _nf(e)
 
@@ -290,7 +303,7 @@ timer_router = APIRouter(prefix="/timer", tags=["project"])
 
 @timer_router.get("")
 async def current_timer(user: dict = Depends(get_current_user)):
-    return {"running": await repo.running_timer(await require_pro_id(user))}
+    return {"running": await repo.running_timer(await require_pro_id(user), staff_id(user))}
 
 
 @router.post("/{job_id}/timer/start", status_code=201)
@@ -299,7 +312,8 @@ async def start_timer(job_id: str, body: TimerIn = TimerIn(),
     """Starting a timer stops any other running one, so the tradesperson can
     tap start on the next job without remembering to stop the last."""
     try:
-        return await repo.start_timer(await require_pro_id(user), job_id, note=body.note)
+        return await repo.start_timer(await require_pro_id(user), job_id, note=body.note,
+                                      staff_id=staff_id(user))
     except LookupError as e:
         raise _nf(e)
 
@@ -307,7 +321,7 @@ async def start_timer(job_id: str, body: TimerIn = TimerIn(),
 @router.post("/{job_id}/timer/stop")
 async def stop_timer(job_id: str, user: dict = Depends(get_current_user)):
     try:
-        row = await repo.stop_timer(await require_pro_id(user), job_id)
+        row = await repo.stop_timer(await require_pro_id(user), job_id, staff_id(user))
     except LookupError as e:
         raise _nf(e)
     if not row:
@@ -322,10 +336,72 @@ async def add_time_log(job_id: str, body: TimeLogIn,
     pro_id = await require_pro_id(user)
     if body.stopped_at <= body.started_at:
         raise HTTPException(400, "stopped_at must be after started_at")
+    me = staff_id(user)
     try:
-        return await repo.add_time_log(pro_id, job_id, body.model_dump())
+        if not me:
+            return await repo.add_time_log(pro_id, job_id, body.model_dump())
+        # Office staff: the rules of the own hours (/api/my-work) hold here too.
+        aware = [v if v.tzinfo else v.replace(tzinfo=timezone.utc) for v in (body.started_at, body.stopped_at)]
+        row = await my_work.add_entry(pro_id, me, job_id, client_id=body.client_id, started=aware[0],
+                                      stopped=aware[1], note=body.note, billable=body.billable, any_job=True)
     except LookupError as e:
         raise _nf(e)
+    except my_work.EntryError as e:
+        raise _entry_refused(e) from None
+    if not row:
+        raise HTTPException(409, "Dieser Eintrag konnte nicht gespeichert werden.")
+    return row
+
+
+def _entry_refused(e: my_work.EntryError) -> HTTPException:
+    return HTTPException(409 if isinstance(e, my_work.Overlap) else 400, str(e))
+
+
+@router.post("/{job_id}/time-logs/{log_id}/stop")
+async def stop_time_log(job_id: str, log_id: str, user: dict = Depends(get_current_user)):
+    """The owner stops a timer an employee forgot (services/staff_access
+    keeps this from the employees)."""
+    try:
+        row = await repo.stop_log(await require_owner_id(user), job_id, log_id)
+    except LookupError as e:
+        raise _nf(e)
+    if not row:
+        raise HTTPException(404, "No running timer")
+    return row
+
+
+class TimeLogPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    started_at: Optional[AwareDatetime] = None
+    stopped_at: Optional[AwareDatetime] = None
+    note: Optional[str] = Field(default=None, max_length=1000)
+
+
+@router.patch("/{job_id}/time-logs/{log_id}")
+async def change_time_log(job_id: str, log_id: str, body: TimeLogPatch, user: dict = Depends(get_current_user)):
+    """The owner corrects hours, the own or an employee's, however old. An
+    end for a running clock stops it at that time."""
+    pro_id = await require_owner_id(user)
+    try:
+        row = await repo.change_log(pro_id, job_id, log_id, body.model_dump(exclude_unset=True))
+    except LookupError as e:
+        raise _nf(e)
+    except my_work.EntryError as e:
+        raise _entry_refused(e) from None
+    if not row:
+        raise HTTPException(404, NO_TIME_LOG)
+    return row
+
+
+@router.delete("/{job_id}/time-logs/{log_id}")
+async def delete_time_log(job_id: str, log_id: str, user: dict = Depends(get_current_user)):
+    pro_id = await require_owner_id(user)
+    try:
+        if not await repo.delete_log(pro_id, job_id, log_id):
+            raise HTTPException(404, NO_TIME_LOG)
+    except LookupError as e:
+        raise _nf(e)
+    return {"deleted": True}
 
 
 @router.get("/{job_id}/time-logs")
@@ -349,18 +425,42 @@ async def documents(job_id: str, user: dict = Depends(get_current_user)):
 async def add_document(job_id: str, body: DocumentIn, user: dict = Depends(get_current_user)):
     try:
         return await repo.add_document(await require_pro_id(user), job_id,
-                                       body.model_dump(exclude_none=True))
+                                       {**body.model_dump(exclude_none=True),
+                                        "created_by": await user_uuid(user)})
     except LookupError as e:
         raise _nf(e)
 
 
+@router.patch("/{job_id}/documents/{doc_id}")
+async def edit_document(job_id: str, doc_id: str, body: DocumentPatch,
+                        user: dict = Depends(get_current_user)):
+    """A photo's caption, its phase (before, during, after) and whether the
+    customer sees it on their page."""
+    data = body.model_dump(exclude_none=True)
+    if "caption" in body.model_fields_set:
+        data["caption"] = " ".join((body.caption or "").split()) or None
+    try:
+        row = await repo.update_document(await require_pro_id(user), job_id, doc_id, data)
+    except LookupError as e:
+        raise _nf(e)
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    if not row:
+        raise HTTPException(404, "Document not found")
+    return row
+
+
 @router.delete("/{job_id}/documents/{doc_id}")
 async def remove_document(job_id: str, doc_id: str, user: dict = Depends(get_current_user)):
+    from services import storage
     try:
         if not await repo.delete_document(await require_pro_id(user), job_id, doc_id):
             raise HTTPException(404, "Document not found")
     except LookupError as e:
         raise _nf(e)
+    except storage.StorageError:
+        raise HTTPException(502, "Das Foto konnte gerade nicht gelöscht werden. "
+                                 "Bitte später erneut versuchen.") from None
     return {"deleted": True}
 
 

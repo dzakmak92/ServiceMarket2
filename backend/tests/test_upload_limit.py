@@ -47,6 +47,7 @@ storage.is_configured = lambda: True
 storage.upload = fake_upload
 storage.signed_url = fake_signed
 upload_routes.require_pro_id = fake_pro
+upload_routes.user_uuid = fake_pro   # who uploads: another database read
 
 app = FastAPI()
 app.include_router(upload_routes.router, prefix="/api")

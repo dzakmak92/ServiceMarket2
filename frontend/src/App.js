@@ -27,6 +27,7 @@ import PaywallDialog from "./components/plan/PaywallDialog";
 import EmailVerifyBanner from "./components/EmailVerifyBanner";
 
 import { nextFrom } from "./utils/authNext";
+import { afterSignIn, areaOf, homeFor, isOwnWork, isStaff, mayOpen } from "./utils/staff";
 import { createLazyPages } from "./utils/lazyPage";
 import { Toaster } from "sonner";
 
@@ -55,6 +56,7 @@ const RecurringPage = lazyPage(() => import("./pages/pro/RecurringPage"));
 const MySchedulePage = lazyPage(() => import("./pages/pro/MySchedulePage"));
 const ProSettingsPage = lazyPage(() => import("./pages/pro/ProSettingsPage"));
 const AnfragenRechnerPage = lazyPage(() => import("./pages/pro/AnfragenRechnerPage"));
+const CatalogsPage = lazyPage(() => import("./pages/pro/kataloge/CatalogsPage"));
 const CustomerDetailPage = lazyPage(() => import("./pages/pro/CustomerDetailPage"));
 const AuftraegePage = lazyPage(() => import("./pages/pro/AuftraegePage"));
 const AnfragenPage = lazyPage(() => import("./pages/pro/anfragen/AnfragenPage"));
@@ -92,6 +94,22 @@ const ForgotPasswordPage = lazyPage(() => import("./pages/ForgotPasswordPage"), 
 const VerifyEmailPage = lazyPage(() => import("./pages/VerifyEmailPage"), { preload: false });
 const OptinConfirmPage = lazyPage(() => import("./pages/campaign/OptinConfirmPage"), { preload: false });
 
+// Employees (migration 113): the invitation link, the own work, the own account.
+const StaffInvitePage = lazyPage(() => import("./pages/staff/StaffInvitePage"), { preload: false });
+const MeineArbeitPage = lazyPage(() => import("./pages/staff/MeineArbeitPage"), { preload: false });
+const MeinAuftragPage = lazyPage(() => import("./pages/staff/MeinAuftragPage"), { preload: false });
+const MeineZeitenPage = lazyPage(() => import("./pages/staff/MeineZeitenPage"), { preload: false });
+const MeinKontoPage = lazyPage(() => import("./pages/staff/MeinKontoPage"), { preload: false });
+const MyWorkShell = lazyPage(() => import("./components/staff/MyWorkShell"), { preload: false });
+const NotYoursPage = lazyPage(() => import("./pages/staff/NotYoursPage"), { preload: false });
+
+/* Which accounts open a page (utils/staff.js mayOpen). A page without roles
+   is closed to employees; utils/staff.test.mjs lists what they reach. The
+   server decides on its own for every request (services/staff_access.py). */
+const OFFICE = ["tradesperson", "office"];
+const STAFF = ["office", "worker"];
+const EVERYONE = ["tradesperson", "admin", "office", "worker"];
+
 const Loader = () => (
   <div className="min-h-screen bg-cream flex items-center justify-center" data-testid="app-loader">
     <div className="w-10 h-10 border-2 border-teal/30 border-t-teal rounded-full animate-spin" />
@@ -122,15 +140,16 @@ function ProtectedRoute({ children, roles }) {
   if (!user) return <Navigate to="/auth" replace state={{ from: location }} />;
   if (!user.onboarding_complete) return <Navigate to="/onboarding" replace />;
   /* `is_admin`: the owner runs the admin panel from their tradesperson login
-     (ADMIN_EMAILS on the server). */
-  const allowed = !roles || roles.includes(user.role) || (roles.includes('admin') && user.is_admin);
-  if (!allowed) return <Navigate to="/" replace />;
+     (ADMIN_EMAILS on the server). An employee is told whose page it is: a
+     colleague may have sent the link. */
+  if (!mayOpen(user, roles)) return isStaff(user) ? <NotYoursPage /> : <Navigate to="/" replace />;
   return children;
 }
 
 function RoleHome() {
   const { user } = useAuth();
   if (user.role === "admin") return <Navigate to="/admin" replace />;
+  if (homeFor(user) !== "/") return <Navigate to={homeFor(user)} replace />;
   return <ProHomePage />;
 }
 
@@ -141,7 +160,7 @@ function AuthRoute() {
   if (user) {
     if (!user.onboarding_complete) return <Navigate to="/onboarding" replace />;
     /* Back to the page that sent the visitor here (utils/authNext.js). */
-    return <Navigate to={nextFrom(location.state, location.search) || "/"} replace />;
+    return <Navigate to={afterSignIn(user, nextFrom(location.state, location.search))} replace />;
   }
   return <AuthPage />;
 }
@@ -157,12 +176,13 @@ function OnboardingRoute() {
 function AppShell() {
   const { user, loading } = useAuth();
   const { t } = useLang();
-  const signedIn = !!user;
+  /* Not for a worker: none of these pages is theirs. */
+  const preload = !!user && areaOf(user) !== "worker";
   React.useEffect(() => {
-    if (!signedIn) return undefined;
+    if (!preload) return undefined;
     const id = setTimeout(preloadAll, 3000);
     return () => clearTimeout(id);
-  }, [signedIn]);
+  }, [preload]);
   const location = useLocation();
   /* From 1024 px a signed-in page gets the left sidebar and the top bar
      instead of the Header; below that Header and MobileNav are unchanged.
@@ -185,6 +205,7 @@ function AppShell() {
     location.pathname === "/forgot-password" ||
     location.pathname === "/reset-password" ||
     location.pathname === "/verify" ||
+    location.pathname === "/einladung" ||
     location.pathname === "/privacy" ||
     location.pathname === "/terms" ||
     location.pathname === "/imprint" ||
@@ -193,6 +214,8 @@ function AppShell() {
     location.pathname === "/avv";
   const showChrome = !!user && !hideChrome;
   const withSidebar = showChrome && desktop;
+  /* The own work of an employee has its clock and tabs at the bottom. */
+  const ownWork = showChrome && !desktop && isOwnWork(location.pathname);
   /* Replay what was captured offline as soon as the connection returns —
      only for the signed-in pro whose entries they are, and only on app
      pages. It ran for every visitor, and a 401 on a public page (imprint,
@@ -253,6 +276,8 @@ function AppShell() {
         <Route path="/reset-password" element={<ForgotPasswordPage />} />
         <Route path="/verify" element={<VerifyEmailPage />} />
         <Route path="/onboarding" element={<OnboardingRoute />} />
+        {/* An invited employee sets a password here (/einladung?token=…). */}
+        <Route path="/einladung" element={<StaffInvitePage />} />
 
         {/* Legal & privacy pages — public, reachable by anyone */}
         <Route path="/privacy" element={<PrivacyPolicyPage />} />
@@ -286,13 +311,22 @@ function AppShell() {
         <Route
           path="/"
           element={
-            <ProtectedRoute>
+            <ProtectedRoute roles={EVERYONE}>
               <RoleHome />
             </ProtectedRoute>
           }
         />
 
-        {/* Pro-only */}
+        {/* Employees: the own work and the own account. Office staff has both
+            beside the office pages. */}
+        <Route element={<ProtectedRoute roles={STAFF}><MyWorkShell /></ProtectedRoute>}>
+          <Route path="/meine-arbeit" element={<MeineArbeitPage />} />
+          <Route path="/meine-arbeit/zeiten" element={<MeineZeitenPage />} />
+          <Route path="/meine-arbeit/:jobId" element={<MeinAuftragPage />} />
+          <Route path="/mein-konto" element={<MeinKontoPage />} />
+        </Route>
+
+        {/* The business; OFFICE pages also for office staff */}
         <Route
           path="/billing"
           element={
@@ -312,7 +346,7 @@ function AppShell() {
         <Route
           path="/customers"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <CustomersPage />
             </ProtectedRoute>
           }
@@ -320,7 +354,7 @@ function AppShell() {
         <Route
           path="/customers/:customerId"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <CustomerDetailPage />
             </ProtectedRoute>
           }
@@ -328,7 +362,7 @@ function AppShell() {
         <Route
           path="/leads/new"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <LeadCapturePage />
             </ProtectedRoute>
           }
@@ -336,7 +370,7 @@ function AppShell() {
         <Route
           path="/recurring"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <RecurringPage />
             </ProtectedRoute>
           }
@@ -344,7 +378,7 @@ function AppShell() {
         <Route
           path="/estimate"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <EstimatePage />
             </ProtectedRoute>
           }
@@ -356,7 +390,7 @@ function AppShell() {
         <Route
           path="/estimate/:trade"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <EstimatePage />
             </ProtectedRoute>
           }
@@ -364,7 +398,7 @@ function AppShell() {
         <Route
           path="/quotes"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <QuotesPage />
             </ProtectedRoute>
           }
@@ -372,7 +406,7 @@ function AppShell() {
         <Route
           path="/quotes/:quoteId"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <QuoteEditorPage />
             </ProtectedRoute>
           }
@@ -380,7 +414,7 @@ function AppShell() {
         <Route
           path="/my-invoices"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <MyInvoicesPage />
             </ProtectedRoute>
           }
@@ -388,7 +422,7 @@ function AppShell() {
         <Route
           path="/overdue"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <OverduePage />
             </ProtectedRoute>
           }
@@ -405,7 +439,7 @@ function AppShell() {
         <Route
           path="/jobs/:jobId/invoice"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <ProInvoiceEditorPage />
             </ProtectedRoute>
           }
@@ -416,7 +450,7 @@ function AppShell() {
         <Route
           path="/invoices/:invoiceId/edit"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <ProInvoiceEditorPage />
             </ProtectedRoute>
           }
@@ -430,13 +464,13 @@ function AppShell() {
           }
         />
         {/* Anfragen: the inbox of every lead. pages/pro/anfragen/. */}
-        <Route path="/anfragen" element={<ProtectedRoute roles={["tradesperson"]}><AnfragenPage /></ProtectedRoute>} />
-        <Route path="/anfragen/:id" element={<ProtectedRoute roles={["tradesperson"]}><AnfragenPage /></ProtectedRoute>} />
+        <Route path="/anfragen" element={<ProtectedRoute roles={OFFICE}><AnfragenPage /></ProtectedRoute>} />
+        <Route path="/anfragen/:id" element={<ProtectedRoute roles={OFFICE}><AnfragenPage /></ProtectedRoute>} />
         {/* Aufträge: the plain jobs. pages/pro/AuftraegePage.jsx. */}
         <Route
           path="/auftraege"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <AuftraegePage />
             </ProtectedRoute>
           }
@@ -444,7 +478,7 @@ function AppShell() {
         <Route
           path="/projects"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <PMProjectsPage />
             </ProtectedRoute>
           }
@@ -452,7 +486,7 @@ function AppShell() {
         <Route
           path="/schedule"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <MySchedulePage />
             </ProtectedRoute>
           }
@@ -460,7 +494,7 @@ function AppShell() {
         <Route
           path="/projects/:id"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <PMProjectDetailPage />
             </ProtectedRoute>
           }
@@ -468,7 +502,7 @@ function AppShell() {
         <Route
           path="/invoice-from-project/:id"
           element={
-            <ProtectedRoute roles={["tradesperson"]}>
+            <ProtectedRoute roles={OFFICE}>
               <InvoiceFromProjectRedirect />
             </ProtectedRoute>
           }
@@ -501,6 +535,15 @@ function AppShell() {
           element={
             <ProtectedRoute roles={["tradesperson"]}>
               <AnfragenRechnerPage />
+            </ProtectedRoute>
+          }
+        />
+        {/* Artikelkataloge of wholesalers (DATANORM, CSV). */}
+        <Route
+          path="/settings/artikelkataloge"
+          element={
+            <ProtectedRoute roles={["tradesperson"]}>
+              <CatalogsPage />
             </ProtectedRoute>
           }
         />
@@ -549,13 +592,13 @@ function AppShell() {
       </ErrorBoundary>
       </div>
 
-      {showFooter && <Footer className={showChrome ? "pb-24 md:pb-6" : ""} />}
+      {showFooter && <Footer className={ownWork ? "pb-48" : showChrome ? "pb-24 md:pb-6" : ""} />}
       </div>
       </div>
 
       {showChrome && <MobileNav />}
 
-      {showChrome && <BottomPrompts />}
+      {showChrome && <BottomPrompts raised={ownWork} />}
     </div>
   );
 }
@@ -575,12 +618,12 @@ function AppShell() {
  * column keeps the gap between the cards from swallowing taps meant for the
  * page underneath; each card turns them back on for itself.
  */
-function BottomPrompts() {
+function BottomPrompts({ raised }) {
   const { bannerVisible } = useCookieConsent();
   if (bannerVisible) return null;
   return (
-    <div className="fixed bottom-20 left-3 right-3 md:left-auto md:right-6 md:max-w-sm
-                    z-[300] flex flex-col gap-2 pointer-events-none">
+    <div className={`fixed ${raised ? "bottom-[10.5rem]" : "bottom-20"} left-3 right-3 md:left-auto md:right-6 md:max-w-sm
+                    z-[300] flex flex-col gap-2 pointer-events-none`}>
       <InstallPrompt />
       <UpdatePrompt />
     </div>
@@ -597,10 +640,22 @@ function BottomPrompts() {
  */
 function AccountLanguage() {
   const { user } = useAuth();
-  const { adoptAccountLang } = useLang();
+  const { lang, adoptAccountLang } = useLang();
   useEffect(() => {
     if (user?.lang) adoptAccountLang(user.lang);
   }, [user?.lang, adoptAccountLang]);
+  /* An employee has no settings page to save the language on, so choosing
+     one in the menu saves it to the account. Only a change made while signed
+     in; what the device had before stays the device's. */
+  const staffId = isStaff(user) ? user.id : null;
+  const accountLang = user?.lang;
+  const last = React.useRef(null);
+  useEffect(() => {
+    const before = last.current;
+    last.current = staffId ? { staffId, lang } : null;
+    if (!staffId || !before || before.staffId !== staffId || before.lang === lang || lang === accountLang) return;
+    api.patch("/api/auth/language", { lang }).catch(() => {});
+  }, [staffId, lang, accountLang]);
   return null;
 }
 

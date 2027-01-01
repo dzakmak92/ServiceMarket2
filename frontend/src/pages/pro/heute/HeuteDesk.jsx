@@ -13,6 +13,7 @@ import { jobAddress, routeHref } from '../../../utils/maps';
 import { telHref } from '../../../utils/sms';
 import { kindOf, keyOf, workDays } from '../../../utils/board';
 import ReadyToInvoiceCard from './ReadyToInvoiceCard';
+import FollowupsCard from '../../../components/pro/FollowupsCard';
 
 /**
  * Heute on a desk (design 01-heute).
@@ -262,7 +263,7 @@ function Akte({ job, detail, t }) {
       a: quote ? 'h2_a_view' : null, to: quote ? `/quotes/${quote.id}` : null },
     { icon: ListChecks, k: 'h2_r_tasks', m: ov ? (ov.tasks_total ? t('h2_m_tasks', { a: ov.tasks_done, b: ov.tasks_total }) : t('h2_none_yet_pl')) : '',
       a: 'h2_a_open', to: `/projects/${id}?tab=kanban` },
-    { icon: Camera, k: 'h2_r_photos', m: detail ? (photos ? '' : t('h2_none_yet_pl')) : '', n: photos || null, a: 'h2_a_view', to: `/projects/${id}?tab=diary` },
+    { icon: Camera, k: 'h2_r_photos', m: detail ? (photos ? '' : t('h2_none_yet_pl')) : '', n: photos || null, a: 'h2_a_view', to: `/projects/${id}?tab=photos` },
     { icon: BookOpen, k: 'h2_r_notes', m: ov ? (ov.diary_entries ? '' : t('h2_none_yet_pl')) : '', n: ov?.diary_entries || null, a: 'h2_a_read', to: `/projects/${id}?tab=diary` },
     { icon: Package, k: 'h2_r_material', m: ov?.materials_count ? t('h2_m_bought', { a: ov.materials_bought, b: ov.materials_count }) : (ov ? t('h2_none_yet_pl') : ''),
       a: 'h2_a_view', to: `/projects/${id}?tab=materials` },
@@ -534,6 +535,7 @@ export default function HeuteDesk({ jobs, t, act }) {
             {/* What is missing before the first invoice; gone once nothing
                 required is (backend/services/invoice_readiness.py). */}
             <ReadyToInvoiceCard t={t} />
+            <FollowupsCard t={t} />
             <div className="grid grid-cols-7 gap-1.5" role="tablist" aria-label={t('home_week_aria')} data-testid="home-week">
               {week.map((w, i) => {
                 const on = w.key === selDay;

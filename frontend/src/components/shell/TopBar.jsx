@@ -7,6 +7,7 @@ import { elapsedLabel } from '../pro/JobTimer';
 import NotificationBell from '../NotificationBell';
 import OfflineQueueBadge from '../OfflineQueueBadge';
 import { EXTRA_TITLES, MAIN, OWNER } from './navItems';
+import { areaOf, isOfficeWork, isOwnWork } from '../../utils/staff';
 
 /* The bar above every desktop page: where you are, the running clock if a
    job's timer is on (GET /api/timer, the same server-side clock the job
@@ -16,7 +17,7 @@ export default function TopBar() {
   const { user } = useAuth();
   const { t, lang } = useLang();
   const { pathname, search } = useLocation();
-  const pro = user?.role === 'tradesperson';
+  const pro = isOfficeWork(user);
   const [running, setRunning] = useState(null);
   const [now, setNow] = useState(Date.now());
 
@@ -60,8 +61,8 @@ export default function TopBar() {
             <span className="ttl">{running.job_title || running.job_number || ''}</span>
           </Link>
         )}
-        {user && <OfflineQueueBadge userId={user.id} t={t} />}
-        {user && <NotificationBell user={user} variant="topbar" />}
+        {user && !isOwnWork(pathname) && <OfflineQueueBadge userId={user.id} t={t} />}
+        {user && areaOf(user) !== 'worker' && <NotificationBell user={user} variant="topbar" />}
       </div>
     </header>
   );

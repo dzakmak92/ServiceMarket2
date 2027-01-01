@@ -144,7 +144,9 @@ async def _build_accountant_zip(user: dict, year: int, month: Optional[int],
                                 quarter: Optional[int]) -> tuple[str, bytes, str]:
     """(business id, ZIP bytes, file name) of one period for the
     Steuerberater: archived invoice PDFs, receipts and CSV journals in a
-    generic, documented format (not BMD, RZL or DATEV)."""
+    generic, documented format, and the BMD or RZL import files once an
+    Austrian business has set them up."""
+    from repositories import fibu_at as fibu
     from repositories import invoices as inv_repo
     from repositories import tax
     from services import accountant_export as ax
@@ -212,14 +214,17 @@ async def _build_accountant_zip(user: dict, year: int, month: Optional[int],
     pro = await pg.fetchrow(
         "select business_name, is_kleinunternehmer from pro_profiles where id = $1",
         pro_id) or {}
+    import_files, import_notes = await fibu.build_all(pro_id, start, end, slug, records=records)
     text = ax.readme(
         business=pro.get("business_name") or "", period_label=label, start=start,
         end_incl=end - timedelta(days=1), generated=datetime.now(timezone.utc),
         locks=await books.period_lock_state(pro_id, start, end),
         missing_pdfs=missing_pdfs, missing_receipts=missing_receipts,
-        kleinunternehmer=bool(pro.get("is_kleinunternehmer")))
+        kleinunternehmer=bool(pro.get("is_kleinunternehmer")),
+        import_files=list(import_files), import_notes=import_notes)
     data = ax.build_zip(records=records, summary=ax.totals(records, ust, income),
-                        pdfs=pdfs, receipts=receipts, readme_text=text)
+                        pdfs=pdfs, receipts=receipts, readme_text=text,
+                        import_files=import_files)
     if len(data) > MAX_ZIP_BYTES:
         raise HTTPException(422, ax.too_large_message(label, MAX_ZIP_BYTES))
     return pro_id, data, f"Buchhaltung-{slug}.zip"

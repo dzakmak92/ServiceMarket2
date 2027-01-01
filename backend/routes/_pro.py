@@ -18,6 +18,14 @@ async def require_pro_id(user: dict) -> str:
     Mongo user id, so we fall back to matching on `legacy_id`. That fallback
     is removed once the import is verified and the legacy columns are dropped.
     """
+    if user.get("role") == "staff":
+        # Office staff act for the business they belong to (user["staff"],
+        # set by services/staff_access.admit and nowhere else). A worker has
+        # no business-wide route at all, even if one were listed by mistake.
+        member = user.get("staff") or {}
+        if member.get("role") == "office" and member.get("pro_id"):
+            return str(member["pro_id"])
+        raise HTTPException(403, "Tradesperson account required")
     if user.get("role") != "tradesperson":
         raise HTTPException(403, "Tradesperson account required")
 
@@ -33,6 +41,19 @@ async def require_pro_id(user: dict) -> str:
     if not pro_id:
         raise HTTPException(404, "Pro profile not found")
     return str(pro_id)
+
+
+async def require_owner_id(user: dict) -> str:
+    """The caller's own business, for what only the owner may do."""
+    if user.get("role") != "tradesperson":
+        raise HTTPException(403, "Tradesperson account required")
+    return await require_pro_id(user)
+
+
+def staff_id(user: dict) -> str | None:
+    """The caller's staff_members.id; None for the owner. Whose time a time
+    log is (job_time_logs.staff_id)."""
+    return (user.get("staff") or {}).get("id")
 
 
 async def user_uuid(user: dict) -> str | None:

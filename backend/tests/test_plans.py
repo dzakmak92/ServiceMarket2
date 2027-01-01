@@ -288,10 +288,20 @@ def test_catalogue_shape_comes_from_the_file():
         assert s["includes"] == shown(src.get("includes")) and s["excludes"] == shown(src.get("excludes"))
 
 
-def test_team_shows_no_staff_or_logins_until_they_exist():
-    team = next(i for i in plan_catalog.shape(_catalogue()) if i["key"] == "team")
-    assert any("Projekte" in x for x in team["includes"])
-    assert not any("Mitarbeiter anlegen" in x or "Logins" in x for x in team["includes"])
+def test_employee_logins_are_teams_and_the_quote_draft_is_not_advertised():
+    items = {i["key"]: i for i in plan_catalog.shape(_catalogue())}
+    assert any("Projekte" in x for x in items["team"]["includes"])
+    assert any("eigene Logins" in x for x in items["team"]["includes"])
+    assert not any("Logins" in x for x in items["solo"]["includes"])
+    assert any("nur in Team" in x for x in items["solo"]["excludes"])
+    # The number in the text is the number the app holds to.
+    from repositories.staff import MAX_STAFF
+    assert any(f"bis {MAX_STAFF} Personen" in x for x in items["team"]["includes"])
+    # A BMD file nobody has imported yet is never sold without saying so.
+    bmd = [x for x in items["solo"]["includes"] if "BMD" in x]
+    assert bmd and all("nicht mit einem echten Import getestet" in x for x in bmd)
+    everything = str([(i["includes"], i["excludes"]) for i in items.values()])
+    assert "KI" not in everything and "Entwurf aus" not in everything
 
 
 def test_planned_items_and_entries_are_never_shown():

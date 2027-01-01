@@ -15,6 +15,7 @@ import {
 } from '../../components/pro/JobOverview';
 import { useWide } from './arbeit/ui';
 import ProjekteDesktop from './arbeit/ProjekteDesktop';
+import OwnerLink from '../../components/OwnerLink';
 
 /**
  * Every job, in the two states a business cares about: what is running and
@@ -173,7 +174,7 @@ function PMProjectsMobile() {
           <Briefcase size={48} className="mx-auto text-teal mb-3" />
           <h1 className="text-3xl font-headings font-bold text-ink">{t('pm_needs_toolkit_title')}</h1>
           <p className="text-ink-muted mt-2 mb-6">{t('pm_needs_toolkit_body')}</p>
-          <Link to="/billing" className="btn-primary inline-flex" data-testid="pm-get-toolkit-btn">{t('pm_get_toolkit_btn')}</Link>
+          <OwnerLink to="/billing" className="btn-primary inline-flex" data-testid="pm-get-toolkit-btn">{t('pm_get_toolkit_btn')}</OwnerLink>
         </div>
       </div>
     );

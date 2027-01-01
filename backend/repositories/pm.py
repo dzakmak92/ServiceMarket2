@@ -6,11 +6,14 @@ caller cannot address another tradesperson's task by guessing an id.
 """
 from __future__ import annotations
 
+import uuid
+from datetime import datetime, timezone
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Optional
 
 from db import pg
 from repositories import ownership
+from repositories import staff as staff_repo
 
 
 async def _own_job(pro_id: str, job_id: str) -> bool:
@@ -204,6 +207,8 @@ async def add_diary(pro_id: str, job_id: str, data: dict) -> dict:
                         "customer_visible"}
                and v is not None}
     payload["job_id"] = job_id
+    if data.get("created_by") and await staff_repo.ready():
+        payload["created_by"] = data["created_by"]
 
     client_id = data.get("client_id")
     if not client_id:
@@ -240,46 +245,125 @@ async def delete_diary(pro_id: str, job_id: str, entry_id: str) -> bool:
 
 
 # ── Timer ──────────────────────────────────────────────────────────────
-async def running_timer(pro_id: str) -> Optional[dict]:
+# A time log belongs to a person: staff_id (migration 113), null for the
+# owner. Several people can have a timer running on one job, each person one
+# at a time. Before 113 there is only the owner and no such column.
+async def _whose(staff_id: Optional[str]) -> str:
+    """The condition for one person's rows of job_time_logs t; the id is
+    interpolated only after it parsed as a uuid."""
+    if not await staff_repo.ready():
+        return "true"
+    if staff_id is None:
+        return "t.staff_id is null"
+    return f"t.staff_id = '{uuid.UUID(str(staff_id))}'::uuid"
+
+
+async def running_timer(pro_id: str, staff_id: Optional[str] = None) -> Optional[dict]:
     return await pg.fetchrow(
-        """
+        f"""
         select t.*, j.title as job_title, j.job_number
           from job_time_logs t join jobs j on j.id = t.job_id
-         where j.pro_id = $1 and t.stopped_at is null
+         where j.pro_id = $1 and t.stopped_at is null and {await _whose(staff_id)}
          limit 1
         """, pro_id)
 
 
-async def start_timer(pro_id: str, job_id: str, *, note: Optional[str] = None) -> dict:
+async def start_timer(pro_id: str, job_id: str, *, note: Optional[str] = None,
+                      staff_id: Optional[str] = None) -> dict:
     await _guard(pro_id, job_id)
-    # A partial unique index enforces one running timer per job; stopping any
-    # other running timer first is what makes "start" idempotent from the
-    # tradesperson's point of view — they tap start on the next job without
-    # remembering to stop the last one.
+    # Partial unique indexes enforce one running timer per person; stopping
+    # the person's other running timer first is what makes "start" idempotent
+    # from the tradesperson's point of view — they tap start on the next job
+    # without remembering to stop the last one. The lock makes two taps at
+    # once one after the other.
+    whose = await _whose(staff_id)
     async with pg.transaction() as con:
+        await con.execute("select pg_advisory_xact_lock(hashtext($1))",
+                          f"timer:{staff_id or pro_id}")
         await con.execute(
-            """
-            update job_time_logs t set stopped_at = now()
+            f"""
+            update job_time_logs t set stopped_at = greatest(clock_timestamp(), t.started_at)
               from jobs j
-             where j.id = t.job_id and j.pro_id = $1 and t.stopped_at is null
+             where j.id = t.job_id and j.pro_id = $1 and t.stopped_at is null and {whose}
             """, pro_id)
-        row = await con.fetchrow(
-            "insert into job_time_logs (job_id, started_at, note) "
-            "values ($1, now(), $2) returning *", job_id, note)
+        # The database's clock, read after the lock: with the app server's a
+        # second tap could end the first timer before it began.
+        data = {"job_id": job_id, "started_at": await con.fetchval("select clock_timestamp()"), "note": note}
+        if staff_id:
+            data["staff_id"] = staff_id
+        sql, args = pg.build_insert("job_time_logs", data)
+        row = await con.fetchrow(sql, *args)
     return dict(row)
 
 
-async def stop_timer(pro_id: str, job_id: str) -> Optional[dict]:
+async def stop_timer(pro_id: str, job_id: str, staff_id: Optional[str] = None) -> Optional[dict]:
+    """Stop the person's own timer on this job; nobody else's."""
     await _guard(pro_id, job_id)
     return await pg.fetchrow(
-        "update job_time_logs set stopped_at = now() "
-        "where job_id = $1 and stopped_at is null returning *", job_id)
+        "update job_time_logs t set stopped_at = greatest(now(), t.started_at) "
+        f"where t.job_id = $1 and t.stopped_at is null and {await _whose(staff_id)} returning *", job_id)
+
+
+async def stop_log(pro_id: str, job_id: str, log_id: str) -> Optional[dict]:
+    """Stop one running timer, whoever's it is: the owner ends the one an
+    employee forgot. The end is provisional: an earlier stop the employee's
+    phone still holds replaces it (my_work.stop_clock)."""
+    await _guard(pro_id, job_id)
+    auto = ", end_set_by = case when staff_id is null then null else 'auto' end" if await staff_repo.ready() else ""
+    return await pg.fetchrow(
+        f"update job_time_logs set stopped_at = greatest(now(), started_at){auto} "
+        "where id = $1::uuid and job_id = $2 and stopped_at is null returning *",
+        staff_repo.as_uuid(log_id), job_id)
+
+
+async def change_log(pro_id: str, job_id: str, log_id: str, data: dict) -> Optional[dict]:
+    """The owner corrects hours, anybody's and however old: begin, end, note.
+    An end given for a running clock stops it. None: no such entry. Raises
+    my_work.EntryError with the reason when the times cannot be."""
+    from repositories import my_work
+    await _guard(pro_id, job_id)
+    lid = staff_repo.as_uuid(log_id)
+    async with pg.transaction() as con:
+        cur = await con.fetchrow("select * from job_time_logs where id = $1::uuid and job_id = $2", lid, job_id)
+        if not cur:
+            return None
+        whose = str(cur["staff_id"]) if cur.get("staff_id") else None
+        await my_work._locked(con, whose or pro_id)
+        cur = await con.fetchrow("select * from job_time_logs where id = $1::uuid for update", lid)
+        if not cur:
+            return None
+        started = data.get("started_at") or cur["started_at"]
+        stopped = data.get("stopped_at") or cur["stopped_at"]
+        if not stopped:
+            raise my_work.EntryError("Bitte geben Sie auch das Ende ein.")
+        if (started, stopped) != (cur["started_at"], cur["stopped_at"]):
+            my_work.check_interval(started, stopped, days=None)
+            if whose:
+                await my_work._no_overlap(con, whose, started, stopped, lid, my_work.OVERLAP_OF)
+        by = ", end_set_by = 'owner'" if whose and stopped != cur["stopped_at"] else ""
+        return dict(await con.fetchrow(
+            f"update job_time_logs set started_at = $2, stopped_at = $3, note = $4{by} "
+            "where id = $1::uuid returning *",
+            lid, started, stopped, data["note"] if "note" in data else cur["note"]))
+
+
+async def delete_log(pro_id: str, job_id: str, log_id: str) -> bool:
+    await _guard(pro_id, job_id)
+    return bool(await pg.fetchval(
+        "delete from job_time_logs where id = $1::uuid and job_id = $2 returning true",
+        staff_repo.as_uuid(log_id), job_id))
 
 
 async def list_time_logs(pro_id: str, job_id: str) -> dict:
     await _guard(pro_id, job_id)
-    rows = await pg.fetch(
-        "select * from job_time_logs where job_id = $1 order by started_at desc", job_id)
+    if await staff_repo.ready():
+        rows = await pg.fetch(
+            "select l.*, s.display_name as staff_name, s.color as staff_color "
+            "  from job_time_logs l left join staff_members s on s.id = l.staff_id "
+            " where l.job_id = $1 order by l.started_at desc", job_id)
+    else:
+        rows = await pg.fetch(
+            "select * from job_time_logs where job_id = $1 order by started_at desc", job_id)
     total = sum(int(r["seconds"] or 0) for r in rows)
     billable = sum(int(r["seconds"] or 0) for r in rows if r["billable"])
     return {"logs": rows, "total_seconds": total, "billable_seconds": billable,
@@ -310,8 +394,20 @@ async def add_document(pro_id: str, job_id: str, data: dict, *,
                         "size_bytes", "caption", "taken_at", "customer_visible"}
                and v is not None}
     payload["job_id"] = job_id
-    sql, args = pg.build_insert("job_documents", payload)
-    return await pg.fetchrow(sql, *args)
+    if data.get("created_by") and await staff_repo.ready():
+        payload["created_by"] = data["created_by"]
+    client_id = data.get("client_id")
+    if not client_id:
+        sql, args = pg.build_insert("job_documents", payload)
+        return await pg.fetchrow(sql, *args)
+    # As add_diary: a photo sent twice after a dead spot is one row.
+    payload["id"] = client_id
+    cols = list(payload)
+    row = await pg.fetchrow(
+        f"insert into job_documents ({', '.join(cols)}) values ({pg.placeholders(len(cols))}) "
+        f"on conflict (id) do nothing returning *", *payload.values())
+    return row or await pg.fetchrow(
+        "select * from job_documents where id = $1 and job_id = $2", client_id, job_id)
 
 
 async def list_documents(pro_id: str, job_id: str) -> list[dict]:
@@ -320,8 +416,57 @@ async def list_documents(pro_id: str, job_id: str) -> list[dict]:
         "select * from job_documents where job_id = $1 order by created_at", job_id)
 
 
-async def delete_document(pro_id: str, job_id: str, doc_id: str) -> bool:
+# Before, during and after the work: what the photo screen shows.
+PHOTO_KINDS = ("photo_before", "photo", "photo_after")
+
+
+async def update_document(pro_id: str, job_id: str, doc_id: str, data: dict) -> Optional[dict]:
+    """Caption (null clears it), whether the customer sees it, and for a
+    photo the phase it belongs to. A photo stays a photo and any other
+    document keeps its kind (ValueError)."""
     await _guard(pro_id, job_id)
+    cur = await pg.fetchrow(
+        "select kind from job_documents where id = $1 and job_id = $2", doc_id, job_id)
+    if not cur:
+        return None
+    if data.get("kind") and cur["kind"] not in PHOTO_KINDS:
+        raise ValueError("Nur Fotos können als vorher, während oder nachher eingeordnet werden.")
+    payload = {k: v for k, v in data.items() if k in {"kind", "caption", "customer_visible"}}
+    if not payload:
+        return await pg.fetchrow(
+            "select * from job_documents where id = $1 and job_id = $2", doc_id, job_id)
+    sql, args = pg.build_update("job_documents", payload,
+                                "id = $1 and job_id = $2", [doc_id, job_id])
+    return await pg.fetchrow(sql, *args)
+
+
+async def delete_document(pro_id: str, job_id: str, doc_id: str) -> bool:
+    """Remove a document from the job. A photo's file goes with it, unless
+    another row still shows the same file; the file first, so a store that
+    refuses leaves the photo listed instead of a file nothing points at
+    (raises storage.StorageError). Receipts and signatures keep their file."""
+    from services import storage
+    await _guard(pro_id, job_id)
+    row = await pg.fetchrow(
+        "select kind, storage_ref from job_documents where id = $1 and job_id = $2",
+        doc_id, job_id)
+    if not row:
+        return False
+    ref = row["storage_ref"]
+    if row["kind"] in PHOTO_KINDS and storage.is_configured() \
+            and ownership.storage_ref_owned(pro_id, ref):
+        shared = await pg.fetchval(
+            """
+            select exists (select 1 from job_documents d join jobs j on j.id = d.job_id
+                            where j.pro_id = $1 and d.storage_ref = $2 and d.id <> $3)
+                or exists (select 1 from job_diary d join jobs j on j.id = d.job_id
+                            where j.pro_id = $1 and $2 = any(d.photos))
+                or exists (select 1 from job_materials m join jobs j on j.id = m.job_id
+                            where j.pro_id = $1 and $2 = any(m.photos))
+            """, pro_id, ref, doc_id)
+        if not shared:
+            bucket, key = storage.parse_ref(ref)
+            await storage.delete_keys(bucket, [key])
     return bool(await pg.fetchrow(
         "delete from job_documents where id = $1 and job_id = $2 returning id", doc_id, job_id))
 
@@ -659,6 +804,8 @@ async def add_time_log(pro_id: str, job_id: str, data: dict) -> dict:
         "stopped_at": stopped,
         "note": data.get("note"),
         "billable": data.get("billable", True),
+        # Whose hours: migration 113. The owner's name nobody.
+        "staff_id": data.get("staff_id"),
     }
     cols = [k for k, v in payload.items() if v is not None]
     vals = [payload[k] for k in cols]

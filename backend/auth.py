@@ -224,6 +224,20 @@ async def get_current_user(request: Request) -> dict:
         raise HTTPException(401, "Session ended")
     if user.get("banned"):
         raise HTTPException(403, "This account has been suspended.")
+    # What a phone kept while offline names the account that recorded it
+    # (offline/queue.js). Somebody else may have signed in on the same phone
+    # since, the owner too; the entry then waits for its own account.
+    recorded_by = request.headers.get("x-account")
+    if recorded_by and recorded_by != str(user["id"]):
+        from services import staff_access
+        raise HTTPException(403, {"code": "other_account", "message": staff_access.OTHER_ACCOUNT})
+    # Only a business owner and an admin are known here. Everybody else, an
+    # employee's login or a kind of account added later, passes through the
+    # one allow-list for employees, which refuses what it does not name
+    # (services/staff_access).
+    if user.get("role") not in ("tradesperson", "admin"):
+        from services import staff_access
+        await staff_access.admit(request, user)
     # For require_admin: was this session's sign-in confirmed with a code?
     request.state.session_mfa = bool(payload.get("mfa"))
     request.state.auth_time = payload.get("auth_time")
@@ -261,8 +275,9 @@ def is_admin(user: Optional[dict]) -> bool:
     """`role = 'admin'` is set out of band and stands on its own. An address on
     ADMIN_EMAILS counts only once the account has proved it owns that address
     (`is_email_verified`): registration does not check the mailbox, so the
-    string alone is something anyone can type."""
-    if not user:
+    string alone is something anyone can type. An employee's login
+    (role 'staff', migration 113) is never an admin, whatever its address."""
+    if not user or user.get("role") == "staff":
         return False
     if user.get("role") == "admin":
         return True

@@ -14,6 +14,7 @@ lets those sections render empty and be deleted with the UI that shows them.
 from __future__ import annotations
 
 from typing import Optional
+from urllib.parse import urlsplit
 
 import asyncpg
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
@@ -56,6 +57,8 @@ EDITABLE = {
     "business_country", "bank_account_holder", "bank_iban", "bank_bic",
     "bank_name", "service_center_lat", "service_center_lng",
     "service_radius_km", "website",
+    # The business's own review link (migration 114).
+    "review_url",
     # Company-register details (migration 111), all optional.
     *REGISTER_FIELDS,
 }
@@ -100,6 +103,37 @@ def clean_website(v: Optional[str]) -> Optional[str]:
     return v
 
 
+REVIEW_URL_MAX = 500
+
+
+def clean_review_url(v: Optional[str]) -> Optional[str]:
+    """The link customers are asked to review the business under (migration
+    114). https only, a real host name, no sign-in details. The address is
+    never opened by the server. Blank stays blank (Settings clears with it)."""
+    if v is None:
+        return v
+    v = v.strip()
+    if not v:
+        return ""
+    bad = PydanticCustomError(
+        "review_url_format",
+        "Bitte den vollständigen Bewertungslink einfügen, beginnend mit https://, "
+        "oder leer lassen. (Not an https link.)")
+    if len(v) > REVIEW_URL_MAX or any(ch.isspace() or not ch.isprintable() for ch in v) \
+            or any(ch in v for ch in '<>"\\`'):
+        raise bad
+    try:
+        u = urlsplit(v)
+        # A host with umlauts is checked in the form the network uses.
+        host, port = (u.hostname or "").encode("idna").decode("ascii"), u.port
+    except ValueError:
+        raise bad from None
+    if u.scheme != "https" or u.username is not None or u.password is not None or port not in (None, 443) \
+            or not re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]", host):
+        raise bad
+    return v
+
+
 class ProfilePatch(BaseModel):
     # Unknown fields are an error, not a no-op. Settings sent the tax number
     # as `invoice_tax_id`, which this model did not declare; Pydantic dropped
@@ -136,6 +170,9 @@ class ProfilePatch(BaseModel):
     # The website pre-filled from an invite and confirmed at onboarding
     # (migration 102); editable and removable here. "" removes it.
     website: Optional[str] = Field(default=None, max_length=500)
+    # Where customers are asked to review the business (migration 114). ""
+    # removes it.
+    review_url: Optional[str] = Field(default=None, max_length=1000)
     # Company-register details (migration 111). Optional; "" removes one.
     legal_form: Optional[str] = Field(default=None, max_length=80)
     register_seat: Optional[str] = Field(default=None, max_length=120)
@@ -169,6 +206,11 @@ class ProfilePatch(BaseModel):
     @classmethod
     def _website(cls, v: Optional[str]) -> Optional[str]:
         return clean_website(v)
+
+    @field_validator("review_url")
+    @classmethod
+    def _review_url(cls, v: Optional[str]) -> Optional[str]:
+        return clean_review_url(v)
 
     @field_validator("business_name", "business_address")
     @classmethod
@@ -252,9 +294,34 @@ async def _payload(pro_id: str) -> dict:
     return data
 
 
+# What an employee in the office reads of the business (migration 113): what
+# the calculation and the documents need. Named one by one, so a new column
+# stays with the owner; the bank data, the proofs, the DATEV settings and the
+# plan are not here on purpose.
+OFFICE_FIELDS = frozenset({
+    "id", "business_name", "contact_person", "tagline", "description", "hourly_rate",
+    "years_experience", "service_categories", "service_areas", "languages_spoken",
+    "invoice_country", "vat_id", "tax_number", "is_kleinunternehmer", "tax_status_confirmed_at",
+    "invoice_footer", "invoice_template", "business_address", "business_postal_code",
+    "business_city", "business_country", "website", "legal_form", "logo_url",
+    "service_center_lat", "service_center_lng", "service_radius_km", "enabled_trades",
+    "skonto_pct", "skonto_days", "rates_confirmed_at", "holiday_region", "created_at",
+    "completed_jobs_count", "portfolio_photos", "rating_avg", "reviews_count",
+    "has_invoice_toolkit", "has_tax_toolkit", "has_pm_toolkit",
+})
+
+
 @router.get("/pro")
 async def get_pro_profile(user: dict = Depends(get_current_user)):
-    return await _payload(await require_pro_id(user))
+    data = await _payload(await require_pro_id(user))
+    if user.get("staff"):
+        bank = bool(data.get("bank_iban"))
+        data = {k: v for k, v in data.items() if k in OFFICE_FIELDS}
+        data["has_tax_toolkit"] = False
+        # Whether there is an account, not which: the invoice screens warn
+        # when an invoice would go out without one.
+        data["has_bank_account"] = bank
+    return data
 
 
 @router.patch("/pro")
@@ -263,6 +330,8 @@ async def patch_pro_profile(body: ProfilePatch, user: dict = Depends(get_current
     data = {k: v for k, v in body.model_dump(exclude_none=True).items() if k in EDITABLE}
     if "website" in data:
         data["website"] = data["website"] or None
+    if "review_url" in data:
+        data["review_url"] = data["review_url"] or None
     for k in REGISTER_FIELDS:
         if k in data:
             data[k] = data[k] or None

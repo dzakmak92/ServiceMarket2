@@ -73,7 +73,7 @@ def needs_verification(user: Optional[dict]) -> bool:
     accounts never need it; an account already verified neither."""
     if not user:
         return False
-    if user.get("role") == "admin" or is_admin(user):
+    if user.get("role") in ("admin", "staff") or is_admin(user):
         return False
     return not bool(user.get("is_email_verified"))
 

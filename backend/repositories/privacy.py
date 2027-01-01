@@ -160,6 +160,21 @@ EXPORT_BY_PRO = [
     ("job_documents", "select d.id, d.job_id, d.kind, d.filename, d.caption, d.created_at "
                       "from job_documents d join jobs j on j.id = d.job_id where j.pro_id = $1"),
     ("change_orders", "select c.* from change_orders c join jobs j on j.id = c.job_id where j.pro_id = $1"),
+    # Migration 113: the employees with a login, their invitations (never the
+    # link, only when), and who is on which job. Their hours are in
+    # job_time_logs (staff_id).
+    ("staff_members", "select id, user_id, display_name, email, phone, role, active, color, invited_at, "
+                      "accepted_at, deactivated_at, to_jsonb(staff_members) ->> 'removed_at' as removed_at "
+                      "from staff_members where pro_id = $1"),
+    # Migration 119: links made and mailed in the last two days (no address:
+    # the table holds only a keyed hash of it).
+    ("staff_link_log", "select staff_id, created_at, address_hash is not null as mailed "
+                       "from staff_link_log where pro_id = $1"),
+    ("staff_invitations", "select i.id, i.staff_id, i.created_at, i.expires_at, i.used_at, i.revoked_at "
+                          "from staff_invitations i join staff_members s on s.id = i.staff_id "
+                          "where s.pro_id = $1"),
+    ("job_assignments", "select id, job_id, task_id, staff_id, on_day, starts_at, ends_at, created_at "
+                        "from job_assignments where pro_id = $1"),
     ("customer_decisions", "select d.* from customer_decisions d join jobs j on j.id = d.job_id "
                            "where j.pro_id = $1"),
     ("recurring_contracts", "select * from recurring_contracts where pro_id = $1"),
@@ -200,11 +215,41 @@ EXPORT_BY_PRO = [
     ("calendar_feeds", "select pro_id, include_details, include_holidays, created_at, "
                        "rotated_at, last_fetched_at, token_hash is not null as active "
                        "from calendar_feeds where pro_id = $1"),
-    ("document_deliveries", "select id, doc_type, quote_id, invoice_id, reminder_level, "
+    # Migration 115 (B5-BMD): the BMD/RZL export's account numbers and tax
+    # codes, and the person account each customer was given.
+    ("fibu_settings", "select settings, updated_at from fibu_settings where pro_id = $1"),
+    ("fibu_customer_accounts", "select customer_id, account, created_at "
+                               "from fibu_customer_accounts where pro_id = $1 order by account"),
+    ("fibu_receipt_numbers", "select expense_id, year, number, created_at "
+                             "from fibu_receipt_numbers where pro_id = $1 order by year, number"),
+    # Migration 116 (B5-DATANORM): the wholesalers' catalogues, the business's
+    # own discounts and every import. The articles themselves are not here:
+    # they are the supplier's goods, not data about the account, and the
+    # business has the files they came from.
+    ("article_catalogs", "select id, supplier, markup_pct, price_date, article_count, imported_at, "
+                         "created_at, updated_at from article_catalogs where pro_id = $1"),
+    ("catalog_discounts", "select catalog_id, code, label, file_factor, own_pct, updated_at "
+                          "from catalog_discounts where pro_id = $1"),
+    ("catalog_imports", "select id, catalog_id, mode, status, files, price_date, added, changed, removed, "
+                        "not_found, report, started_at, finished_at from catalog_imports where pro_id = $1"),
+    # job_id (visit and review mails) exists from migration 114 on: read off
+    # the row as JSON, so the export works before it too.
+    ("document_deliveries", "select id, doc_type, quote_id, invoice_id, "
+                            "to_jsonb(d) ->> 'job_id' as job_id, reminder_level, "
                             "doc_number, recipient, reply_to, subject, body, attachment_name, "
                             "sent_by, status, error, provider, provider_message_id, message_id, "
                             "event_at, created_at, finished_at "
-                            "from document_deliveries where pro_id = $1 order by created_at"),
+                            "from document_deliveries d where pro_id = $1 order by created_at"),
+    # Migration 114: requests for a review, with the consent ticked for mail.
+    ("review_requests", "select id, job_id, channel, is_repeat, consent_at, consent_by, "
+                        "requested_by, delivery_id, failed, created_at "
+                        "from review_requests where pro_id = $1 order by created_at"),
+    # Migration 117: who agreed to the AI quote draft and when, and each
+    # request (its text and photos are not stored).
+    ("ai_quote_consents", "select id, user_id, version, agreed_at, withdrawn_at "
+                          "from ai_quote_consents where pro_id = $1 order by agreed_at"),
+    ("ai_quote_uses", "select id, user_id, created_at, finished_at, status, photos "
+                      "from ai_quote_uses where pro_id = $1 order by created_at"),
 ]
 
 # Never exported, whatever the table holds.
@@ -320,15 +365,28 @@ async def iter_export(user: dict, *, chunk: Optional[int] = None):
                 "select id from pro_profiles where user_id = $1", user_id)
             if not pro_id:
                 return
-            # Migrations 045, 099, 101 and 110 may not be applied yet; every
+            # Migrations 045, 099, 101, 110 and 113 to 119 may not be applied yet; every
             # other table is.
             optional = {"customer_decisions": "customer_decisions",
                         "lead_events": "lead_events",
                         "document_deliveries": "document_deliveries",
                         "calendar_feeds": "calendar_feeds",
+                        "review_requests": "review_requests",
+                        "fibu_settings": "fibu_settings",
+                        "fibu_customer_accounts": "fibu_customer_accounts",
                         "abo": "abo_subscriptions",
                         "billing_terms": "billing_terms",
-                        "billing_periods": "billing_periods"}
+                        "billing_periods": "billing_periods",
+                        "staff_members": "staff_members",
+                        "staff_invitations": "staff_invitations",
+                        "staff_link_log": "staff_link_log",
+                        "fibu_receipt_numbers": "fibu_receipt_numbers",
+                        "job_assignments": "job_assignments",
+                        "article_catalogs": "article_catalogs",
+                        "catalog_discounts": "catalog_discounts",
+                        "catalog_imports": "catalog_imports",
+                        "ai_quote_consents": "ai_quote_consents",
+                        "ai_quote_uses": "ai_quote_uses"}
             present = {name: await exists(t) for name, t in optional.items()}
             for name, sql in EXPORT_BY_PRO:
                 if name in present and not present[name]:
@@ -399,12 +457,13 @@ async def plan_deletion(user_id: str) -> dict:
         # in the language the pro actually reads, which for an erasure notice
         # under Art. 17 is not a nicety.
         "delete_keys": [
-            "credentials", "profile", "work", "learned", "customers",
+            "credentials", "profile", "work", "team", "learned", "customers",
         ],
         "deletes": [
             "Zugangsdaten und Anmeldung",
             "Profil, Einstellungen und Benachrichtigungen",
             "Angebote, Aufträge, Fotos, Bautagebuch und Zeiterfassung",
+            "Zugänge und Daten Ihrer Mitarbeiter",
             "Gelernte Sätze, Schätzungen und Kalibrierung",
             "Kundendaten ohne Rechnungsbezug",
         ],
@@ -881,6 +940,47 @@ async def sweep_security_traces() -> dict:
             "removal_confirmations_lapsed": int(confirms or 0)}
 
 
+async def erase_login(con, user_id, email: str) -> None:
+    """Anonymise an employee's login account. The row stays, since a kept
+    record may name it as who did something; the address is free again."""
+    for table in ("push_subscriptions", "notifications", "feedback", "password_reset_tokens",
+                  "email_verification_tokens"):
+        await con.execute(f"delete from {table} where user_id = $1", user_id)
+    await con.execute("delete from platform_settings where key like 'login_attempt:%' "
+                      "and right(key, length($1::text)) = $1::text", f":{email.lower()}")
+    await con.execute("update consent_records set ip = null, user_agent = null where user_id = $1", user_id)
+    await con.execute("update audit_log set ip = null where user_id = $1", user_id)
+    await con.execute(
+        """
+        update users set
+            email = 'geloescht+' || id::text || '@invalid',
+            password_hash = '', name = 'Gelöschtes Konto',
+            given_name = null, family_name = null, phone = null,
+            address = null, postal_code = null, city = null,
+            token_version = token_version + 1, deleted_at = now(), updated_at = now()
+         where id = $1
+        """, user_id)
+
+
+async def _erase_staff(con, pro_id: str) -> None:
+    """The employees of an account that is deleted (migration 113): they are
+    personal data of the business, and their logins exist for it alone. The
+    login accounts are anonymised like the owner's, since a kept record may
+    name them as the person who did it; the list, the invitations and the
+    assignments go. The hours went with PURGE_BY_PRO."""
+    if not await con.fetchval("select to_regclass('job_assignments') is not null"):
+        return
+    people = await con.fetch(
+        "select u.id, u.email::text as email from staff_members s join users u on u.id = s.user_id "
+        "where s.pro_id = $1 and u.role::text = 'staff'", pro_id)
+    for p in people:
+        await erase_login(con, p["id"], p["email"])
+    # Invitations and assignments go with the person (on delete cascade).
+    await con.execute("delete from staff_members where pro_id = $1", pro_id)
+    if await con.fetchval("select to_regclass('staff_link_log') is not null"):
+        await con.execute("delete from staff_link_log where pro_id = $1", pro_id)
+
+
 async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict:
     """Carry out every deletion whose grace period has expired.
 
@@ -929,6 +1029,10 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                 continue
         async with pg.transaction() as con:
             if pro_id:
+                # Migration 114: who was asked for a review, and the consent.
+                if await con.fetchval("select to_regclass('review_requests') is not null"):
+                    await con.execute(
+                        "delete from review_requests where pro_id = $1", str(pro_id))
                 # Migration 101: the log of mailed documents holds customers'
                 # addresses and the texts sent to them. Gone with the account
                 # (the issued invoices themselves stay, below).
@@ -941,8 +1045,28 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                 if await con.fetchval("select to_regclass('calendar_feeds') is not null"):
                     await con.execute(
                         "delete from calendar_feeds where pro_id = $1", str(pro_id))
+                # Migration 115: the export settings are of no use without the
+                # account. A customer's account number goes with the customer
+                # (foreign key); where an invoice keeps the customer, the
+                # number stays: it ties that invoice to the adviser's books.
+                if await con.fetchval("select to_regclass('fibu_settings') is not null"):
+                    await con.execute(
+                        "delete from fibu_settings where pro_id = $1", str(pro_id))
+                # Migration 116: the articles, discounts and imports go with
+                # their catalogue (on delete cascade).
+                if await con.fetchval("select to_regclass('article_catalogs') is not null"):
+                    await con.execute(
+                        "delete from article_catalogs where pro_id = $1", str(pro_id))
+                # Migration 117: the consent goes; a use stays as a bare cost
+                # without account or person, because the platform's monthly
+                # budget still has to count it.
+                if await con.fetchval("select to_regclass('ai_quote_uses') is not null"):
+                    await con.execute("delete from ai_quote_consents where pro_id = $1", str(pro_id))
+                    await con.execute("update ai_quote_uses set pro_id = null, user_id = null "
+                                      "where pro_id = $1", str(pro_id))
                 for sql in PURGE_BY_PRO:
                     await con.execute(sql, str(pro_id))
+                await _erase_staff(con, str(pro_id))
                 # The Abo ends with the account: no draft invoice for any day
                 # after it (migration 110). The record itself (dates, price)
                 # stays with the kept profile row as the basis of invoices
@@ -979,6 +1103,13 @@ async def purge_due(*, limit: int = 50, progress: Optional[dict] = None) -> dict
                     await con.execute(
                         "update pro_profiles set managing_directors = null where id = $1",
                         str(pro_id))
+                # Migration 114: the link to the business's reviews.
+                if await con.fetchval(
+                        "select exists (select 1 from information_schema.columns "
+                        "where table_schema = 'public' and table_name = 'pro_profiles' "
+                        "and column_name = 'review_url')"):
+                    await con.execute(
+                        "update pro_profiles set review_url = null where id = $1", str(pro_id))
                 # Kept for an invoice, so only the invoice's fields stay. The
                 # invoice carries its own snapshot; these are what links it.
                 await con.execute(

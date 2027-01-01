@@ -14,9 +14,10 @@ import { counts, rawNet, lineNet, lostError } from './angebote/angeboteLogic';
 import LineFields from './angebote/LineFields';
 import EditorDesk from './angebote/EditorDesk';
 import LostDialog from './angebote/LostDialog';
+import ArticlePicker from './kataloge/ArticlePicker';
 import {
   ArrowLeft, Loader2, Plus, Save, FileDown, Check, Ban,
-  AlertCircle, CalendarPlus, Pencil, Repeat, Copy, Calculator,
+  AlertCircle, BookOpen, CalendarPlus, Pencil, Repeat, Copy, Calculator,
 } from 'lucide-react';
 
 
@@ -201,6 +202,19 @@ export default function QuoteEditorPage() {
     });
     setDirty(true);
   };
+
+  /* A material line from a wholesaler's catalogue (Artikelkataloge). Its
+     Einkaufspreis travels as ek_net, which no customer document shows. On a
+     quote with Titel it joins the last one, which is where it is listed. */
+  const [picking, setPicking] = useState(false);
+  const addArticle = (line) => {
+    const trade = sections[sections.length - 1]?.trade;
+    setLines((ls) => [...ls, { ...BLANK_LINE, ...line, ...(trade ? { trade } : {}) }]);
+    setPicking(false); setDirty(true);
+  };
+  const picker = picking && (
+    <ArticlePicker t={t} mode="line" onPick={addArticle} onClose={() => setPicking(false)} />
+  );
 
   // Preview only, and net only. VAT depends on the customer — Kleinunternehmer,
   // §13b reverse charge, cross-border — and the client has no business
@@ -398,7 +412,7 @@ export default function QuoteEditorPage() {
         <EditorDesk
           t={t} quote={quote} lines={lines} sections={sections} job={job} profile={profile}
           editing={editing} setEditing={setEditing} setLine={setLine} addLine={addLine}
-          addAlternative={addAlternative} removeLine={removeLine}
+          addAlternative={addAlternative} removeLine={removeLine} fromCatalog={() => setPicking(true)}
           editable={editable} pending={pending} dirty={dirty} previewNet={previewNet}
           busy={busy} error={error} contractOffer={contractOffer}
           on={{
@@ -416,6 +430,7 @@ export default function QuoteEditorPage() {
           )} />
         {convertSheet}
         {lostDialog}
+        {picker}
         {sending && (
           <SendQuoteSheet q={quote} t={t} onClose={() => setSending(false)}
                           onSend={(q) => { if (q.status === 'draft') act('send'); }} />
@@ -629,13 +644,20 @@ export default function QuoteEditorPage() {
             </div>
           ))}
 
+          {editable && (
+            <button type="button" onClick={() => setPicking(true)} data-testid="quote-editor-catalog"
+                    className={`${CHIP} ${CHIP_PLAIN} mt-3 min-h-[42px]`}>
+              <BookOpen size={15} aria-hidden="true" />{t('b5da_from_catalog')}
+            </button>
+          )}
+
           {/* There is deliberately nothing here for a kind the quote has no
               section for. Four "+ Anfahrt / + Sonstiges" chips sat under every
               document for the sake of the rare quote that needs a kind it does
               not already have, and they were noise on all the others. The
               consequence, stated because it is a real one: a quote written with
-              only labour cannot gain a material line from this screen. Adding
-              such a line means calculating the position, which is where the
+              only labour gains a material line here only from a catalogue (the
+              button above). Any other such line means calculating the position, which is where the
               lines come from in the first place. */}
         </div>
 
@@ -769,6 +791,7 @@ export default function QuoteEditorPage() {
 
       {convertSheet}
       {lostDialog}
+      {picker}
     </div>
   );
 }

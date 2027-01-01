@@ -12,7 +12,8 @@ import logging
 from typing import Optional
 
 from db import pg
-from services import plan_catalog, web_leads
+from repositories import staff
+from services import plan_catalog, plans, web_leads
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +51,8 @@ async def activate(con, prev: dict, plan: str, actor: Optional[dict], **detail) 
         "update pro_profiles set plan = $2, plan_status = 'active', plan_activated_at = now(), "
         "plan_activated_by = $3, plan_ended_at = null where id::text = $1",
         pro_id, plan, (actor or {}).get("id"))
+    if not plans.MATRIX[plan]["team"]:
+        await staff.end_all_sessions(con, pro_id)
     await event(pro_id, actor, "activate", {"plan": plan, "before": before(prev), **detail}, con=con)
     # The business's open "Plan anfragen" is answered by this: closed, and
     # recorded like a request marked done by hand.
@@ -66,6 +69,7 @@ async def end(con, prev: dict, actor: Optional[dict], **detail) -> None:
     await con.execute(
         "update pro_profiles set plan_status = 'ended', plan_ended_at = now() where id::text = $1",
         prev["pro_id"])
+    await staff.end_all_sessions(con, prev["pro_id"])
     await event(prev["pro_id"], actor, "end", {"before": before(prev), **detail}, con=con)
 
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import NumberField from '../../components/NumberField';
 import { parseDecimal } from '../../utils/number';
 import { Link, useParams, useNavigate } from 'react-router-dom';
@@ -16,10 +16,13 @@ import {
 import { statusLabel } from '../../utils/jobStatus';
 import ErrorBoundary from '../../components/ErrorBoundary';
 import JobChain from './JobChain';
+import JobPhotos from '../../components/photos/JobPhotos';
+import ReviewRequestCard from '../../components/pro/ReviewRequestCard';
 import JobTimer from '../../components/pro/JobTimer';
 import { DiaryVisibilityToggle, DiaryVisibilityCheckbox } from '../../components/pro/DiaryVisibility';
 import KanbanTab from './pm/KanbanTab';
 import GanttTab from './pm/GanttTab';
+import ArticlePicker from './kataloge/ArticlePicker';
 import BillingTab from './pm/BillingTab';
 import BarcodeScannerModal from '../../components/BarcodeScannerModal';
 import ExportJobFileModal from '../../components/ExportJobFileModal';
@@ -36,6 +39,7 @@ const TABS = [
   { key: 'gantt', icon: CalendarDays, labelKey: 'pm_tab_gantt' },
   { key: 'materials', icon: Boxes, labelKey: 'pm_tab_materials' },
   { key: 'diary', icon: BookOpen, labelKey: 'pm_tab_diary' },
+  { key: 'photos', icon: Camera, labelKey: 'b5jo_photos' },
   { key: 'billing', icon: Receipt, labelKey: 'pm_tab_billing' },
   { key: 'share', icon: Share2, labelKey: 'pm_tab_share' },
 ];
@@ -71,6 +75,17 @@ export default function PMProjectDetailPage() {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  /* `?tab=photos` on a job without tabs goes to its photo section. */
+  const photosRef = useRef(null);
+  const wantsPhotos = tab === 'photos' && !loading && !!project && project.mode !== 'project';
+  const scrolled = useRef(false);
+  /* Once the photos are there: what is above them has mostly loaded too. */
+  const toPhotos = () => {
+    if (!wantsPhotos || scrolled.current) return;
+    scrolled.current = true;
+    setTimeout(() => photosRef.current?.scrollIntoView(), 300);
+  };
 
   if (loading) return <div className="min-h-screen bg-cream flex items-center justify-center"><Loader2 size={28} className="text-teal animate-spin" /></div>;
   if (!project) return null;
@@ -116,10 +131,25 @@ export default function PMProjectDetailPage() {
             {showTabs && tab === 'gantt' && <GanttTab projectId={id} t={t} />}
             {showTabs && tab === 'materials' && <MaterialsTab projectId={id} t={t} />}
             {showTabs && tab === 'diary' && <DiaryTab projectId={id} t={t} />}
+            {showTabs && tab === 'photos' && <JobPhotos jobId={id} status={project.status} t={t} />}
             {showTabs && tab === 'billing' && <BillingTab projectId={id} t={t} />}
             {showTabs && tab === 'share' && <ShareTab project={project} reload={load} t={t} />}
           </ErrorBoundary>
         </SwipeableTabPanel>
+
+        {/* Photos of a job without tabs: always one scroll away, on site
+            nobody turns project tools on first. */}
+        {!showTabs && (
+          <section ref={photosRef} className="mt-6 scroll-mt-4 rounded-2xl border border-sm-border bg-paper px-3.5 py-3.5"
+                   data-testid="job-photos">
+            <h2 className="mb-3 text-[14px] font-semibold text-ink">{t('b5jo_photos')}</h2>
+            <JobPhotos jobId={id} status={project.status} t={t} onChange={toPhotos} />
+          </section>
+        )}
+
+        {(!showTabs || tab === 'overview') && (
+          <ReviewRequestCard job={project} t={t} onChanged={load} className="mt-6" />
+        )}
 
         {/* The status control, at the foot of the chain rather than in the
             head. The chain only ever moves forward; this is the one way to put
@@ -292,7 +322,7 @@ function ProjectHead({ project, t, onExport }) {
   const num = project.job_number && (
     <span className="text-[11.5px] tabular-nums text-teal-tint shrink-0">{project.job_number}</span>
   );
-  const exportBtn = project.status === 'done' && (
+  const exportBtn = ['completed', 'invoiced', 'closed'].includes(project.status) && (
     <button onClick={onExport} data-testid="pm-export-jobfile-btn"
             className="text-[11.5px] font-bold text-teal-tint underline underline-offset-2">
       {t('pm_export_jobfile')}
@@ -383,6 +413,7 @@ function MaterialsTab({ projectId, t }) {
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState({ name: '', qty: 1, unit: 'Stk', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
   const [scanOpen, setScanOpen] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [lookingUp, setLookingUp] = useState(false);
   const [uploadingId, setUploadingId] = useState(null);
   const [lightbox, setLightbox] = useState(null);
@@ -437,6 +468,14 @@ function MaterialsTab({ projectId, t }) {
     await load();
   };
 
+  const addArticle = async (body) => {
+    setPicking(false);
+    try {
+      await api.post(`/api/jobs/${projectId}/materials`, body);
+      await load();
+    } catch (e) { toast.error(formatError(e)); }
+  };
+
   const updateField = async (id, field, val) => {
     await api.patch(`/api/jobs/${projectId}/materials/${id}`, { [field]: val });
     await load();
@@ -479,6 +518,7 @@ function MaterialsTab({ projectId, t }) {
 
   return (
     <div className="space-y-4" data-testid="pm-materials">
+      {picking && <ArticlePicker t={t} mode="cost" onPick={addArticle} onClose={() => setPicking(false)} />}
       <div className="grid grid-cols-3 gap-3">
         <div className="card-lg p-4"><p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_material_planned')}</p><p className="text-xl font-headings font-bold text-ink">{fmtEur(totals.planned)}</p></div>
         <div className="card-lg p-4"><p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_material_actual')}</p><p className="text-xl font-headings font-bold text-ink">{fmtEur(totals.actual)}</p></div>
@@ -491,9 +531,14 @@ function MaterialsTab({ projectId, t }) {
       <div className="card-lg">
         <div className="flex items-center justify-between mb-2 gap-2">
           <p className="text-xs uppercase font-bold text-ink-muted tracking-wider flex items-center gap-2"><Plus size={12} /> {t('pm_material_add')}</p>
-          <button onClick={() => setScanOpen(true)} className="btn-ghost text-xs flex-shrink-0" data-testid="pm-material-scan-btn">
-            {lookingUp ? <Loader2 size={12} className="animate-spin" /> : <ScanBarcode size={12} />} {t('pm_scan_barcode')}
-          </button>
+          <span className="flex flex-wrap justify-end gap-2">
+            <button onClick={() => setPicking(true)} className="btn-ghost text-xs flex-shrink-0" data-testid="pm-material-catalog">
+              <BookOpen size={12} /> {t('b5da_from_catalog')}
+            </button>
+            <button onClick={() => setScanOpen(true)} className="btn-ghost text-xs flex-shrink-0" data-testid="pm-material-scan-btn">
+              {lookingUp ? <Loader2 size={12} className="animate-spin" /> : <ScanBarcode size={12} />} {t('pm_scan_barcode')}
+            </button>
+          </span>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-6 gap-2">
           <input className="sm-input text-xs col-span-2" placeholder={t('pm_material_name')} value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} data-testid="pm-material-name" />

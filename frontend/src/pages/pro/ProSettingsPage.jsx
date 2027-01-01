@@ -18,7 +18,7 @@ import { PRO_TRADES } from '../../utils/trade';
 import { changedFields } from '../../utils/changedFields';
 import { moneyLocale } from '../../utils/money';
 import {
-  AlertCircle, ArrowLeft, Check, CheckCircle2, Globe, Loader2, MapPin, RotateCcw, Trash2,
+  AlertCircle, ArrowLeft, BookOpen, Check, CheckCircle2, ChevronRight, Globe, Loader2, MapPin, RotateCcw, Trash2,
 } from 'lucide-react';
 import { Btn, useWide } from './arbeit/ui';
 import {
@@ -29,11 +29,13 @@ import ProfileSummary from './einstellungen/ProfileSummary';
 import DocumentsCard from './einstellungen/DocumentsCard';
 import LogoSection from './einstellungen/LogoSection';
 import PlanSection from './einstellungen/PlanSection';
+import StaffSection from './einstellungen/StaffSection';
 import InvoiceNumberSection from './einstellungen/InvoiceNumberSection';
 import CompanyRegisterBox from './einstellungen/CompanyRegisterBox';
 import { registerValues } from './einstellungen/registerFields';
 import PortfolioTab from './einstellungen/PortfolioTab';
 import { ChangePassword, LogoutEverywhere } from './einstellungen/AccountSecurity';
+import { reviewUrlOk } from '../../components/pro/followupLogic';
 import { SetBox, Field, FormGrid, Switch, SetRow, ChipToggle } from './einstellungen/ui';
 import './einstellungen/einstellungen.css';
 
@@ -80,6 +82,8 @@ function buildProPayload(form, cats, langs) {
     /* Migration 102: pre-filled from an invite and confirmed at onboarding;
        editable and removable here ("" removes it). */
     website: form.website.trim(),
+    /* Migration 114; absent until it ran, and then not sent. */
+    ...(form.review_url === undefined ? {} : { review_url: form.review_url.trim() }),
     description: form.description,
     hourly_rate: form.hourly_rate ? Number(form.hourly_rate) : 0,
     years_experience: form.years_experience ? parseInt(form.years_experience) : 0,
@@ -195,6 +199,7 @@ export default function ProSettingsPage() {
         business_name: p.business_name || '',
         tagline: p.tagline || '',
         website: p.website || '',
+        review_url: 'review_url' in p ? p.review_url || '' : undefined,
         description: p.description || '',
         hourly_rate: p.hourly_rate || '',
         years_experience: p.years_experience || '',
@@ -497,6 +502,19 @@ export default function ProSettingsPage() {
               </div>
             </SetBox>
 
+            {proForm.review_url !== undefined && (
+              <SetBox title={t('b5jo_rev_card')} testid="settings-review">
+                <Field label={t('b5jo_url_label')} htmlFor="rse-review-url">
+                  <input id="rse-review-url" type="url" value={proForm.review_url} onChange={setPro('review_url')} inputMode="url" maxLength={500}
+                         className="sm-input" placeholder="https://" data-testid="settings-review-url" />
+                  {!reviewUrlOk(proForm.review_url) && (
+                    <p className="text-[11.5px] text-red-warn mt-1" data-testid="settings-review-url-bad">{t('b5jo_url_bad')}</p>
+                  )}
+                </Field>
+                <p className="text-[12.5px] leading-[17px] text-ink-muted mt-2">{t('b5jo_url_hint')}</p>
+              </SetBox>
+            )}
+
             <SetBox title={t('settings_languages_spoken')} testid="languages-spoken-section">
               <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3">{t('settings_languages_spoken_help')}</p>
               <div className="flex flex-wrap gap-2">
@@ -514,6 +532,18 @@ export default function ProSettingsPage() {
 
         {tab === 'services_areas' && (
           <>
+            {/* Below the desk width there is no section list to hold the link. */}
+            {!wide && isTrades && (
+              <Link to="/settings/artikelkataloge" data-testid="settings-open-kataloge"
+                    className="bg-paper rounded-2xl px-[18px] py-3.5 flex items-center gap-3" style={{ border: '1px solid #e6d6b8' }}>
+                <BookOpen size={18} className="text-teal shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <b className="block text-[14px] text-ink">{t('b5da_title')}</b>
+                  <small className="block text-[12.5px] leading-[17px] text-ink-muted">{t('b5da_settings_card')}</small>
+                </span>
+                <ChevronRight size={16} className="text-ink-muted shrink-0" aria-hidden="true" />
+              </Link>
+            )}
             {/* The trade decides which catalogue the business sees: chosen
                 once, changed only with the Gewerbeschein and an admin's
                 approval (migration 091). Only "Sonstiges" and old
@@ -712,6 +742,8 @@ export default function ProSettingsPage() {
         {tab === 'portfolio' && (
           <PortfolioTab proProfile={proProfile} onChange={setProProfile} t={t} />
         )}
+
+        {tab === 'team' && <StaffSection t={t} />}
 
         {tab === 'plan' && <PlanSection t={t} proProfile={proProfile} showRechner={isTrades} />}
 

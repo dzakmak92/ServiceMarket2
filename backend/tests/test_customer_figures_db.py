@@ -137,7 +137,9 @@ def main() -> int:
         pay(paid, 1000.0, date(year, 1, 5))
         # Open: one overdue, one not yet due, one draft, one Storno, one cancelled.
         late = invoice(pro, a, 500.0, issued=today - timedelta(days=40), due=today - timedelta(days=10))
-        pay(late, 100.0, today - timedelta(days=5))
+        # Never before 1 January: in the first days of a year "five days ago"
+        # is last year's money.
+        pay(late, 100.0, max(today - timedelta(days=5), date(year, 1, 1)))
         invoice(pro, a, 300.0, issued=today, due=today + timedelta(days=20))
         invoice(pro, a, 0.0, issued=today, due=today, status="draft")
         invoice(pro, a, -50.0, issued=today, due=today, type="storno")

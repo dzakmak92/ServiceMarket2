@@ -4,6 +4,7 @@ import SkeletonList from '../../components/motion/SkeletonList';
 import api, { formatError, apiBase } from '../../api/client';
 import { toast } from 'sonner';
 import { useLang } from '../../contexts/LangContext';
+import useIsBoss from '../../hooks/useIsBoss';
 import PlanUsage from '../../components/plan/PlanUsage';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
 import AdminPagination from '../../components/admin/AdminPagination';
@@ -23,6 +24,7 @@ import {
   TrendingUp, Banknote, Hourglass, Search,
   Plus, Ban, Trash2, CreditCard, ArrowUpDown, Globe, FolderOpen,
 } from 'lucide-react';
+import OwnerLink from '../../components/OwnerLink';
 
 /* Short month names in the interface language. They were an English array
    literal, so the month filter read Jan/Mar/May/Oct in all four. 2026 is
@@ -49,6 +51,7 @@ function dueLabel(inv, t) {
 }
 
 export default function MyInvoicesPage() {
+  const boss = useIsBoss();
   const { t, lang } = useLang();
   const MONTHS = useMemo(monthNames, [lang]);
   const location = useLocation();
@@ -469,14 +472,14 @@ export default function MyInvoicesPage() {
               ))}
             </select>
           )}
-          <button
+          {boss && <button
             onClick={exportZip}
             disabled={exporting}
             className="btn-ghost text-xs disabled:opacity-40"
             data-testid="myinv-export-all-pdf"
           >
             <Download size={12} /> {t('myinv_export_all_pdf') || 'Export all as PDF'}
-          </button>
+          </button>}
           <span className="ml-auto text-xs text-ink-muted" data-testid="myinv-total-count">{t('myinv_count', { n: total })}</span>
         </div>
 
@@ -545,9 +548,9 @@ export default function MyInvoicesPage() {
           )}
         </SwipeableTabPanel>
 
-        <Link to="/billing" className="block text-center text-xs text-ink-muted hover:text-teal mt-6 underline">
+        <OwnerLink to="/billing" className="block text-center text-xs text-ink-muted hover:text-teal mt-6 underline">
           {t('myinv_manage_toolkit')}
-        </Link>
+        </OwnerLink>
       </div>
 
       {dialogs}

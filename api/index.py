@@ -64,6 +64,7 @@ CORE_MODULES: tuple[str, ...] = (
     "services.admin_mfa",
     "repositories.ownership",
     "services.plan_guard",
+    "services.staff_access",
 )
 
 # Every router, as (module, attribute), in mount order. Order matters where
@@ -73,6 +74,10 @@ CORE_MODULES: tuple[str, ...] = (
 ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.admin_routes", "router"),
     ("routes.auth_routes", "router"),
+    ("routes.staff_routes", "public_router"),     # accepting an invitation
+    ("routes.staff_routes", "router"),            # Mitarbeiter (owner)
+    ("routes.staff_routes", "assignments_router"),  # who is on which job
+    ("routes.my_work_routes", "router"),          # an employee's own work
     ("routes.customer_io_routes", "router"),      # CSV import/export, before
     ("routes.mfa_routes", "router"),              # admin two-factor (core)
     ("routes.customer_routes", "router"),         # /customers/{customer_id}
@@ -82,6 +87,7 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.profile_routes", "router"),
     ("routes.recurring_routes", "router"),
     ("routes.template_routes", "router"),
+    ("routes.catalog_routes", "router"),
     ("routes.estimate_routes", "router"),
     ("routes.privacy_pg_routes", "router"),
     ("routes.privacy_pg_routes", "me_router"),
@@ -107,6 +113,7 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.feedback_routes", "admin_router"),
     ("routes.notification_routes", "router"),
     ("routes.calc_routes", "router"),             # Wave E P01
+    ("routes.ai_quote_routes", "router"),         # quote draft from text and photos
     ("routes.owner_catalog_routes", "router"),
     ("routes.customer_site_routes", "router"),    # Websites (owner)
     ("routes.calculator_routes", "router"),       # Anfragen-Rechner
@@ -120,6 +127,7 @@ ROUTER_SPECS: tuple[tuple[str, str], ...] = (
     ("routes.abo_routes", "router"),
     ("routes.abo_routes", "admin_router"),
     ("routes.cron_routes", "router"),             # scheduled jobs, one each
+    ("routes.followup_routes", "router"),         # review requests, visits to schedule
     ("routes.document_mail_routes", "router"),    # documents sent by the platform
     ("routes.document_mail_routes", "webhook_router"),  # provider events (signed)
     ("routes.invoice_number_routes", "router"),   # format of new invoice numbers

@@ -319,7 +319,18 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     "POST /api/profile/trade-requests",
     "DELETE /api/profile/trade-requests/{request_id}",
     "PUT /api/tax/datev-settings",
+    "PUT /api/tax/fibu-settings",
     "PUT /api/profile/pro/invoice-number",
+    # Ending an employee's access, and taking back an invitation, must always
+    # work (migration 113).
+    "POST /api/staff/{staff_id}/deactivate",
+    "POST /api/staff/{staff_id}/remove",
+    "DELETE /api/staff/{staff_id}",
+    # A forgotten clock would run on until the plan is renewed; and hours
+    # that are wrong may be put right.
+    "POST /api/jobs/{job_id}/time-logs/{log_id}/stop",
+    "PATCH /api/jobs/{job_id}/time-logs/{log_id}",
+    "DELETE /api/jobs/{job_id}/time-logs/{log_id}",
     # The calendar: holiday region and feed switches, making the secret feed
     # address (the feed only reads) and revoking it, which must always work.
     "PUT /api/calendar/settings",
@@ -331,6 +342,9 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     "POST /api/uploads",
     "POST /api/uploads/file",
     "DELETE /api/uploads",
+    # Hiding a photo from the customer, its caption, and removing a file.
+    "PATCH /api/jobs/{job_id}/documents/{doc_id}",
+    "DELETE /api/jobs/{job_id}/documents/{doc_id}",
     "PATCH /api/notifications/read-all",
     "PATCH /api/notifications/{notification_id}/read",
     "DELETE /api/notifications",
@@ -345,10 +359,17 @@ NEVER_LIMITED: frozenset[str] = frozenset({
     "POST /api/privacy/removal-request",
     "POST /api/privacy/removal-confirm/{token}",
     "POST /api/me/consent",
+    # Withdrawing the consent to the AI quote draft always works; giving it
+    # and asking for a draft need a plan (they are refused by the gate).
+    "DELETE /api/ai-quote/consent",
     "PUT /api/me/marketing-prefs",
     "DELETE /api/me",
     "POST /api/me/cancel-deletion",
     "POST /api/me/purge-due",
+    # Article catalogues of wholesalers: importing needs a plan, taking the
+    # data out of the platform again never does.
+    "DELETE /api/catalogs/{catalog_id}",
+    "DELETE /api/catalogs/{catalog_id}/imports/{import_id}",
     # The plan page, and telling the platform something is wrong
     "POST /api/plan/request",
     "POST /api/feedback",

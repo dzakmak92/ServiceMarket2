@@ -293,6 +293,8 @@ async def sync(pro_id: str, contract_id: str, *, previous: Optional[dict] = None
     until = max([today + timedelta(days=days)] + [v["visit_date"] for v in future])
     keep = set(visit_dates(dict(contract), until, start_from=today)) if contract["active"] else set()
 
+    from services import visit_reminders
+    confirmable = await visit_reminders.ready()
     removed = 0
     retimed = 0
     for v in future:
@@ -313,8 +315,10 @@ async def sync(pro_id: str, contract_id: str, *, previous: Optional[dict] = None
             v["scheduled_start"] == old_start and v["scheduled_end"] == old_end)
         if in_old_slot and (v["scheduled_start"] != new_start
                             or v["scheduled_end"] != new_end):
+            # Moved by the contract, so a confirmed date is open again (114).
+            reset = ", visit_confirmed_at = null" if confirmable else ""
             await pg.execute(
-                "update jobs set scheduled_start = $3, scheduled_end = $4, title = $5 "
+                f"update jobs set scheduled_start = $3, scheduled_end = $4, title = $5{reset} "
                 "where id = $1 and pro_id = $2",
                 v["id"], pro_id, new_start, new_end, contract["title"])
             retimed += 1
@@ -359,10 +363,19 @@ async def top_up_all(days: int = HORIZON_DAYS) -> dict:
 async def visits(pro_id: str, contract_id: str, *, upcoming_only: bool = False) -> list[dict]:
     clause = "and j.visit_date >= current_date" if upcoming_only else ""
     from repositories import period_billing
+    from services import visit_reminders
     mode = period_billing.visit_billing_sql("j", await period_billing.ready())
+    # Migration 114: whether the date is agreed, and when the customer was
+    # last written to about it.
+    planned = ("""j.visit_confirmed_at,
+               (select max(d.created_at) from document_deliveries d
+                 where d.job_id = j.id and d.pro_id = j.pro_id and d.doc_type = 'visit'
+                   and d.status not in ('failed', 'bounced')) as customer_mailed_at,"""
+               if await visit_reminders.ready() else "")
     return await pg.fetch(
         f"""
         select j.id::text, j.job_number, j.visit_date, j.status, j.completed_at,
+               j.scheduled_start, {planned}
                -- Billed with its month or quarter: not one to invoice alone.
                {mode} <> 'per_visit' as by_period
           from jobs j

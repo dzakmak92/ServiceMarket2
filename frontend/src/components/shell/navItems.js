@@ -1,6 +1,6 @@
 import {
   Sun, Inbox, Calculator, FileText, ClipboardList, Layers, Repeat, Receipt, Users,
-  CalendarDays, Target, BookOpen, ShieldCheck, Megaphone, Globe,
+  CalendarDays, Clock, Target, BookOpen, ShieldCheck, Megaphone, Globe, HardHat,
 } from 'lucide-react';
 
 /* The sidebar's menu, in the design's order, mapped onto the app's routes.
@@ -34,6 +34,13 @@ export const MAIN = [
   { key: 'kalender', to: '/schedule', icon: CalendarDays, label: 'side_calendar', match: (p) => p.startsWith('/schedule') },
 ];
 
+/* An employee's own work: all there is for a worker, two more for the office. */
+export const STAFF_NAV = [
+  { key: 'meine-arbeit', to: '/meine-arbeit', icon: HardHat, label: 'b5st_my_work',
+    match: (p) => p.startsWith('/meine-arbeit') && p !== '/meine-arbeit/zeiten' },
+  { key: 'meine-zeiten', to: '/meine-arbeit/zeiten', icon: Clock, label: 'b5wo_times', match: (p) => p === '/meine-arbeit/zeiten' },
+];
+
 export const OWNER = [
   { key: 'prospector', to: '/prospector', icon: Target, label: 'side_prospector', match: (p) => p.startsWith('/prospector') },
   { key: 'kampagnen', to: '/owner/kampagnen', icon: Megaphone, label: 'side_campaigns', match: (p) => p.startsWith('/owner/kampagnen') },
@@ -44,6 +51,9 @@ export const OWNER = [
 
 /* Page titles for the top bar, for the pages that are not in the menu. */
 export const EXTRA_TITLES = [
+  { match: (p) => p === '/meine-arbeit/zeiten', label: 'b5wo_times' },
+  { match: (p) => p.startsWith('/meine-arbeit'), to: '/meine-arbeit', label: 'b5st_my_work' },
+  { match: (p) => p.startsWith('/mein-konto'), label: 'b5st_account' },
   { match: (p) => p.startsWith('/settings'), label: 'side_settings' },
   { match: (p) => p.startsWith('/tools'), label: 'side_tools' },
   { match: (p) => p.startsWith('/dashboard'), label: 'side_reports' },

@@ -540,8 +540,9 @@ with TestClient(entry.app) as c:
           and any(x["Art"] == "Stornorechnung" and num(x["Netto"]) < 0 for x in inv_rows),
           "Schluss and Storno rows present, Storno negative")
     eur = c.get(f"/api/tax/eur?year={Y}").json()
-    # The payment, refund and receipt fixtures are dated last month; in
-    # January that is last year, so those checks read that year's ZIP.
+    # The payment and receipt fixtures are dated last month; in January that
+    # is last year, so those checks read that year's ZIP. The refund is
+    # booked today and is always in this year's.
     PY = PM_START.year
     zp = z if PY == Y else zipfile.ZipFile(io.BytesIO(
         c.get(f"/api/tax/exports/accountant.zip?year={PY}").content))
@@ -550,7 +551,8 @@ with TestClient(entry.app) as c:
     check(sum(num(x["Betrag brutto"]) for x in pays) == Decimal(str(eur_p["income_gross"])).quantize(Decimal("0.01"))
           and sum(num(x["davon netto"]) for x in pays) == Decimal(str(eur_p["income_net"])).quantize(Decimal("0.01")),
           f"zahlungen.csv sums = EÜR income ({PY})")
-    check(any(x["Art"] == "Rückzahlung" and num(x["Betrag brutto"]) < 0 for x in pays),
+    check(any(x["Art"] == "Rückzahlung" and num(x["Betrag brutto"]) < 0
+              for x in zip_csv(z, "zahlungen.csv")),
           "the refund is listed negative")
     exps = zip_csv(z, "ausgaben.csv")
     check(sum(num(x["Netto"]) for x in exps) == Decimal(str(eur["expenses_net"])).quantize(Decimal("0.01")),

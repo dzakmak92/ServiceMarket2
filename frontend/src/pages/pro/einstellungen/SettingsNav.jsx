@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  AppWindow, Bell, Building2, ChevronRight, CreditCard, KeyRound, Paintbrush, Receipt, Shield,
+  AppWindow, Bell, BookOpen, Building2, ChevronRight, CreditCard, KeyRound, Paintbrush, Receipt, Shield, Users,
 } from 'lucide-react';
 import { Tag } from '../arbeit/ui';
 
@@ -9,6 +9,7 @@ export const SECTION_ICON = {
   about_me: Building2,
   services_areas: Paintbrush,
   invoice_details: Receipt,
+  team: Users,
   notifications: Bell,
   plan: CreditCard,
   account: KeyRound,
@@ -20,6 +21,7 @@ export const SECTION_LABEL = {
   about_me: 'rse_nav_betrieb',
   services_areas: 'rse_nav_gewerk',
   invoice_details: 'rse_nav_rechnung',
+  team: 'b5st_staff',
   notifications: 'rse_nav_notif',
   plan: 'rse_nav_abo',
   account: 'rse_nav_konto',
@@ -55,6 +57,11 @@ export default function SettingsNav({ t, sections, active, hrefFor, tradePending
           <Link to="/settings/anfragen-rechner" data-testid="rse-nav-rechner">
             <AppWindow size={18} aria-hidden="true" />
             <span className="min-w-0">{t('rch_settings_card_title')}</span>
+            <ChevronRight size={16} className="ml-auto" aria-hidden="true" />
+          </Link>
+          <Link to="/settings/artikelkataloge" data-testid="rse-nav-kataloge">
+            <BookOpen size={18} aria-hidden="true" />
+            <span className="min-w-0">{t('b5da_title')}</span>
             <ChevronRight size={16} className="ml-auto" aria-hidden="true" />
           </Link>
         </>

@@ -10,6 +10,7 @@ import TradeMark from '../../components/TradeMark';
 import SkeletonList from '../../components/motion/SkeletonList';
 import { SKINS } from '../../components/pro/JobOverview';
 import KleinLimitCard from '../../components/tax/KleinLimitCard';
+import OwnerLink from '../../components/OwnerLink';
 
 /**
  * Dashboard, design D1 "Monatsbericht".
@@ -334,13 +335,13 @@ export default function ProDashboard() {
 
         {/* ── Pro, as one line instead of three blurred panels ─── */}
         {!isPro && (
-          <Link to="/billing" data-testid="dashboard-upgrade-cta"
+          <OwnerLink to="/billing" data-testid="dashboard-upgrade-cta"
                 className="flex items-center gap-2.5 rounded-[14px] px-3 py-2.5 text-[12px] text-ink-muted"
                 style={{ border: '1.5px dashed #cfdae4' }}>
             <Lock size={16} className="shrink-0" aria-hidden="true" />
             <span className="flex-1">{t('db_pro_row')}</span>
             <b className="text-[#1e5490]">{t('db_pro_see')}</b>
-          </Link>
+          </OwnerLink>
         )}
       </div>
     </div>

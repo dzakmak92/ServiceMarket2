@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, ChevronRight, Loader2, Plus, ScanBarcode } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, Loader2, Plus, ScanBarcode } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
 import { fmtEur, moneyLocale } from '../../../utils/money';
 import { parseDecimal } from '../../../utils/number';
+import ArticlePicker from '../kataloge/ArticlePicker';
 
 /**
  * Step 4 — what the job needs, as a list you buy your way down.
@@ -33,6 +34,7 @@ export default function MaterialsStep({ jobId, t, onCount }) {
   const [draft, setDraft] = useState({ name: '', qty: 1, unit: 'Stk', planned_cost: '' });
   const [adding, setAdding] = useState(false);
   const [err, setErr] = useState('');
+  const [picking, setPicking] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -105,6 +107,12 @@ export default function MaterialsStep({ jobId, t, onCount }) {
     } catch (e) {
       setErr(formatError(e));
     } finally { setAdding(false); }
+  };
+
+  const addArticle = async (body) => {
+    setPicking(false); setAdding(true); setErr('');
+    try { await api.post(`/api/jobs/${jobId}/materials`, body); await load(); } catch (e) { setErr(formatError(e)); }
+    setAdding(false);
   };
 
   if (loading) {
@@ -186,7 +194,13 @@ export default function MaterialsStep({ jobId, t, onCount }) {
           {adding ? <Loader2 size={15} className="animate-spin" /> : <Plus size={16} />}
           {t('job_mats_add')}
         </button>
+        <button type="button" onClick={() => setPicking(true)} disabled={adding} data-testid="job-mats-catalog"
+                className="w-full min-h-[44px] rounded-xl border-[1.5px] border-step-now-line text-[13px]
+                           font-extrabold text-teal-deep mt-2 flex items-center justify-center gap-2">
+          <BookOpen size={15} aria-hidden="true" />{t('b5da_from_catalog')}
+        </button>
       </div>
+      {picking && <ArticlePicker t={t} mode="cost" onPick={addArticle} onClose={() => setPicking(false)} />}
     </div>
   );
 }

@@ -8,6 +8,9 @@ import MonthScheduleView from './MonthScheduleView';
 import ThreeWeekView from './kalender/ThreeWeekView';
 import CalendarFeedDialog from './kalender/CalendarFeedDialog';
 import useMinWidth from '../../hooks/useMinWidth';
+import useIsBoss from '../../hooks/useIsBoss';
+import { usePeople } from '../../hooks/useAssignments';
+import PersonFilter from '../../components/staff/PersonFilter';
 import { dateLocale, dayKey } from '../../utils/schedule';
 import { CalendarDays, ChevronLeft, ChevronRight, Rss } from 'lucide-react';
 
@@ -63,7 +66,10 @@ export default function MySchedulePage() {
   const [params, setParams] = useSearchParams();
   const [feedOpen, setFeedOpen] = useState(false);
   /* Kalender-Abo und Feiertage (W3-DATA): one button, one dialog. */
-  const feedBtn = (cls) => (
+  /* Its settings (the feed's address, the Bundesland) are the owner's. */
+  const boss = useIsBoss();
+  const people = usePeople();
+  const feedBtn = (cls) => boss && (
     <button type="button" onClick={() => setFeedOpen(true)} className={cls} data-testid="calendar-feed-btn">
       <Rss size={15} aria-hidden="true" />{t('w3d_cal_btn')}
     </button>
@@ -87,6 +93,16 @@ export default function MySchedulePage() {
       return p;
     }, { replace });
   }, [setParams]);
+
+  /* Whose appointments the day and the week show (`?wer=`). A name that no
+     longer exists, or an old link, shows everybody. */
+  const wer = params.get('wer') || '';
+  const person = wer === 'none' || (people || []).some((p) => p.id === wer && p.active) ? wer : '';
+  const setPerson = (id) => setParams((prev) => {
+    const p = new URLSearchParams(prev);
+    if (id) p.set('wer', id); else p.delete('wer');
+    return p;
+  }, { replace: true });
 
   const setView = (v) => go({ view: v, date }, { replace: true });
   const setDate = (d) => go({ view, date: d });
@@ -246,8 +262,11 @@ export default function MySchedulePage() {
           </div>
         </div>
 
+        {(view === 'day' || view === 'week') && (
+          <PersonFilter people={people} value={person} onChange={setPerson} t={t} />
+        )}
         {view === 'day' && (
-          <DayScheduleView date={date} onDateChange={setDate} proName={user?.name || ''} />
+          <DayScheduleView date={date} onDateChange={setDate} proName={user?.staff?.business_name || user?.name || ''} person={person} />
         )}
         {view === 'week' && (
           <WeekScheduleView
@@ -258,6 +277,7 @@ export default function MySchedulePage() {
                entry per tap would bury the way back. */
             onSelectDate={(d) => go({ view, date: d }, { replace: true })}
             onOpenDay={(d) => go({ view: 'day', date: d })}
+            person={person}
             t={t}
             lang={loc}
           />

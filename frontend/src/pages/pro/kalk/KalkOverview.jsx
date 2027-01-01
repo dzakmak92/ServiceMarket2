@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import useIsBoss from '../../../hooks/useIsBoss';
 import { toast } from 'sonner';
 import { Calculator, FileText, Loader2, Pencil, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import api from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
+import AiQuoteButton from '../../../components/pro/aiquote/AiQuoteButton';
 import { useCalcDrafts } from '../../../components/pro/CalcDraftList';
 import { removeDraft, restoreDraft, clearCurrentDraft } from '../../../utils/calcDrafts';
 import { fmtEur } from '../../../utils/money';
@@ -47,6 +49,7 @@ function when(iso, lang, t) {
 
 export default function KalkOverview() {
   const { t, lang } = useLang();
+  const boss = useIsBoss();
   const navigate = useNavigate();
   const drafts = useCalcDrafts();
   const [quotes, setQuotes] = useState(null);
@@ -98,7 +101,11 @@ export default function KalkOverview() {
 
   const startNew = () => {
     const tr = startTrade(meta, localStorage.getItem('est_trade'), folAllowed);
-    if (!tr) { navigate('/settings?tab=services_areas'); return; }
+    if (!tr) {
+      // Only the business itself can choose its trade.
+      if (boss) navigate('/settings?tab=services_areas'); else toast.info(t('est_no_trade'));
+      return;
+    }
     /* The open calculation stays in the list; the calculator opens empty. */
     clearCurrentDraft();
     navigate(`/estimate/${tr}`);
@@ -121,9 +128,12 @@ export default function KalkOverview() {
           <p className="text-[14px] text-ink-muted pb-1">
             {t('rsk_intro', { trade: ownTrades.join(', ') || t('side_calc') })}
           </p>
-          <Btn primary className="ml-auto" onClick={startNew} data-testid="rsk-new">
-            <Plus size={17} aria-hidden="true" />{t('rsk_new')}
-          </Btn>
+          <div className="ml-auto flex gap-2">
+            <AiQuoteButton />
+            <Btn primary onClick={startNew} data-testid="rsk-new">
+              <Plus size={17} aria-hidden="true" />{t('rsk_new')}
+            </Btn>
+          </div>
         </div>
 
         <FigRow testid="rsk-figs" items={[

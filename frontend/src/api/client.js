@@ -33,7 +33,7 @@ const api = axios.create({
    after it, instead of racing five rotations of the same refresh token. */
 const NO_REFRESH = ['/api/auth/login', '/api/auth/register', '/api/auth/refresh',
   '/api/auth/logout', '/api/auth/forgot-password', '/api/auth/reset-password',
-  '/api/auth/mfa/login'];
+  '/api/auth/mfa/login', '/api/auth/staff-invite'];
 // 401 reasons a fresh access token can cure. "Session ended" (password
 // changed, logged out everywhere) and a ban cannot, so those skip the call.
 const REFRESHABLE = new Set(['Not authenticated', 'Token expired', 'Invalid token']);
@@ -158,6 +158,24 @@ const SERVER_MESSAGES = {
   'This link is no longer valid.': 'pa_err_link_invalid',
   'Dieser Link ist nicht mehr gültig.': 'pa_err_link_invalid',
   'Invitation revoked or invalid': 'pa_err_link_invalid',
+  /* services/staff_access.py: an employee's access. */
+  'Dafür hat Ihr Zugang keine Berechtigung. Bitte wenden Sie sich an Ihren Betrieb.': 'b5st_err_not_allowed',
+  'Ihr Zugang ist nicht mehr aktiv. Bitte wenden Sie sich an Ihren Betrieb.': 'b5st_err_ended',
+  'Dieser Link ist abgelaufen oder wurde bereits verwendet. Bitte lassen Sie sich von Ihrem Betrieb einen neuen Link schicken.': 'b5st_inv_invalid',
+  'Diese E-Mail-Adresse kann nicht verwendet werden. Bitte verwenden Sie eine andere Adresse oder wenden Sie sich an Ihren Betrieb.': 'b5st_inv_email_taken',
+  'Diese E-Mail-Adresse kann nicht eingeladen werden. Bitte verwenden Sie eine andere Adresse.': 'b5st_err_email',
+  /* repositories/my_work.py and routes/my_work_routes.py: what an employee records. */
+  'In dieser Zeit haben Sie schon einen Eintrag.': 'b5wo_err_overlap',
+  'In dieser Zeit gibt es schon einen Eintrag dieser Person.': 'b5wo_err_overlap_of',
+  'Ihr Betrieb hat das Ende dieser Zeit schon eingetragen.': 'b5wo_err_ended_by_owner',
+  'Das Ende muss nach dem Beginn liegen.': 'b5st_err_order',
+  'Die Zeit darf nicht in der Zukunft liegen.': 'b5wo_err_future',
+  'Ein Eintrag kann höchstens 24 Stunden lang sein.': 'b5wo_err_24h',
+  'Zeiten können nur für die letzten 7 Tage eingetragen oder geändert werden.': 'b5wo_err_7days',
+  'Einträge können nur 7 Tage lang geändert werden.': 'b5wo_err_7days',
+  'Es läuft gerade keine Zeit.': 'b5wo_err_no_clock',
+  'Diesen Auftrag gibt es nicht, oder er ist Ihnen nicht zugeteilt.': 'b5st_job_gone',
+  'Diesen Eintrag gibt es nicht.': 'b5wo_err_no_entry',
   'Invalid email or password': 'pa_err_login',
   'Email already registered': 'pa_err_email_taken',
   'Too many failed attempts. Try again in 15 minutes.': 'pa_err_too_many',
@@ -224,6 +242,7 @@ export function formatError(e) {
   const detail = body?.detail;
   if (!detail) {
     if (e?.response) return tr('pa_err_generic');
+    if (e?.name === 'NotKeptError') return tr('b5wo_not_kept');
     return e?.message === 'Network Error' ? tr('pa_err_network') : (e?.message || tr('pa_err_generic'));
   }
   if (typeof detail === 'string') {

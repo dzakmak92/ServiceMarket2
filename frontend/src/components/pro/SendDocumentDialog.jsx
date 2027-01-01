@@ -8,6 +8,7 @@ import {
   docPath, initialState, validate, edit, backToEdit, showsResult, previewBody, sendBody, canSend,
   afterSend, errorOf, refusalOf, errorText, deliveryLine,
 } from './sendDocumentLogic';
+import MessageShare from './MessageShare';
 
 const TONE = {
   ok: 'text-[#1f7a4d]', warn: 'text-amber-deep', bad: 'text-red-text', muted: 'text-ink-muted',
@@ -21,11 +22,15 @@ const TONE = {
  * e-mail, no mailer, a draft) are shown instead of the form. See
  * sendDocumentLogic.js for the steps and the double-click key.
  *
- * Props: kind (quote | invoice | reminder), id (the quote or invoice),
+ * kind 'visit' (id: the visit's job) is a message without a PDF; it can also
+ * be copied or opened in WhatsApp, which needs no address and no mailer.
+ *
+ * Props: kind (quote | invoice | reminder | visit), id (the quote or invoice),
  * level (a reminder's Mahnstufe, optional), onClose, onSent(answer).
  */
 export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent }) {
-  const { panel, dialogProps } = useSheetModal(true, onClose, { label: t('w2d_title') });
+  const title = t(kind === 'visit' ? 'b5jo_visit_write' : 'w2d_title');
+  const { panel, dialogProps } = useSheetModal(true, onClose, { label: title });
   const [draft, setDraft] = useState(null);
   const [state, setState] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -86,29 +91,31 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
       <div ref={panel} className="w-full max-w-[560px] max-h-[92vh] overflow-y-auto rounded-[14px] bg-paper border border-sm-border shadow-xl p-4">
         <div className="flex items-start gap-2 mb-3">
           <div className="min-w-0 flex-1">
-            <h2 className="font-headings font-bold text-[17px] leading-snug text-ink">{t('w2d_title')}</h2>
+            <h2 className="font-headings font-bold text-[17px] leading-snug text-ink">{title}</h2>
             <p className="text-[12.5px] text-ink-muted mt-0.5 truncate">{label}</p>
           </div>
           <button type="button" onClick={onClose} aria-label={t('ui_close')}
                   className="w-8 h-8 grid place-items-center rounded-lg hover:bg-cream-soft text-ink-muted"><X size={16} /></button>
         </div>
 
-        {loadErr && <p role="alert" className="text-[13px] text-red-text" data-testid="send-doc-load-error">{errorText(loadErr, t)}</p>}
+        {loadErr && <p role="alert" className="text-[13px] text-red-text" data-testid="send-doc-load-error">{errorText(loadErr, t, kind)}</p>}
         {!draft && !loadErr && <div className="flex justify-center py-8"><Loader2 size={22} className="text-teal animate-spin" /></div>}
 
         {draft && state && (
           <>
             {refusal && (
               <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-800"
-                 data-testid="send-doc-refusal">{errorText(refusal, t)}</p>
+                 data-testid="send-doc-refusal">{errorText(refusal, t, kind)}</p>
             )}
 
             <dl className="grid gap-1 mb-3">
               <div className={row}><dt className="text-ink-muted">{t('w2d_to')}</dt><dd className="truncate" data-testid="send-doc-to">{draft.to || '—'}</dd></div>
               <div className={row}><dt className="text-ink-muted">{t('w2d_from')}</dt><dd className="truncate">{draft.from}</dd></div>
               <div className={row}><dt className="text-ink-muted">{t('w2d_reply_to')}</dt><dd className="truncate">{draft.reply_to || '—'}</dd></div>
-              <div className={row}><dt className="text-ink-muted">{t('w2d_attachment')}</dt>
-                <dd className="truncate inline-flex items-center gap-1"><Paperclip size={13} aria-hidden="true" />{draft.attachment?.filename}</dd></div>
+              {draft.attachment && (
+                <div className={row}><dt className="text-ink-muted">{t('w2d_attachment')}</dt>
+                  <dd className="truncate inline-flex items-center gap-1"><Paperclip size={13} aria-hidden="true" />{draft.attachment.filename}</dd></div>
+              )}
             </dl>
 
             {state.step === 'edit' && (
@@ -126,6 +133,7 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
                   {errs.text && <span className="text-[12px] font-normal text-red-text">{t(errs.text)}</span>}
                 </label>
                 <p className="text-[12px] text-ink-muted">{t('w2d_footer_note')}</p>
+                {kind === 'visit' && <MessageShare text={state.text} phone={draft.phone} country={draft.country} t={t} />}
               </div>
             )}
 
@@ -136,8 +144,10 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
                   <p className="text-[13px]"><b>{t('w2d_subject')}:</b> {state.preview.subject}</p>
                   <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-[13px] leading-[19px] text-ink"
                        data-testid="send-doc-preview-text">{state.preview.text}</pre>
-                  <p className="mt-2 text-[12.5px] text-ink-muted inline-flex items-center gap-1">
-                    <Paperclip size={13} aria-hidden="true" />{state.preview.attachment?.filename}</p>
+                  {state.preview.attachment && (
+                    <p className="mt-2 text-[12.5px] text-ink-muted inline-flex items-center gap-1">
+                      <Paperclip size={13} aria-hidden="true" />{state.preview.attachment.filename}</p>
+                  )}
                 </div>
               </div>
             )}
@@ -153,7 +163,7 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
 
             {state.error && (
               <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-800"
-                 data-testid="send-doc-error">{errorText(state.error, t)}</p>
+                 data-testid="send-doc-error">{errorText(state.error, t, kind)}</p>
             )}
 
             <div className="flex flex-wrap justify-end gap-2 mt-4">

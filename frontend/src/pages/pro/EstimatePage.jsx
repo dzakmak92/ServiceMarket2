@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import useIsBoss from '../../hooks/useIsBoss';
 import PlanUsage from '../../components/plan/PlanUsage';
 import NumberField from '../../components/NumberField';
 import EstimateCards from './EstimateCards';
@@ -10,6 +11,8 @@ import DialSwipe from '../../components/pro/DialSwipe';
 import TradeRow from '../../components/pro/TradeRow';
 import InviteTradeWait from '../../components/pro/InviteTradeWait';
 import CustomerPicker from '../../components/pro/CustomerPicker';
+import AiQuoteButton from '../../components/pro/aiquote/AiQuoteButton';
+import { aiOpen } from '../../components/pro/aiquote/aiQuoteLogic';
 import FolierungPanel, { DIAL as FOL_DIAL } from '../../folierung/FolierungPanel';
 import SuccessCheck from '../../components/motion/SuccessCheck';
 import { getDraft, saveDraft, removeDraft, newDraftId, currentDraftId, setCurrentDraft,
@@ -31,6 +34,7 @@ import { useWide, Tag, Btn, TINT } from './arbeit/ui';
 import KalkOverview from './kalk/KalkOverview';
 import { StepStrip } from './kalk/ui';
 import { customerName } from './kalk/kalkLogic';
+import OwnerLink from '../../components/OwnerLink';
 
 /* The estimator writes hours and square metres with one decimal;
    money.js defaults to none. */
@@ -743,6 +747,8 @@ function EstimateWorkspace({ wide }) {
   const savePackage = async (name) => {
     const positions = packagePositions();
     if (!positions.length) return false;
+    /* A package is used again and again: nothing unchecked goes in. */
+    if (aiOpen(pickedRef.current).length) { toast.error(t('b5ai_confirm_first')); return false; }
     try {
       const { data } = await api.post('/api/calc/packages', { name: name.slice(0, 80), positions });
       setPackages((ps) => [data, ...(ps || [])]);
@@ -981,7 +987,7 @@ function EstimateWorkspace({ wide }) {
           <p className="font-bold text-ink text-[15px]">{t('est_no_trade')}</p>
           <p className="text-[13px] text-ink-muted mt-1.5">{t('est_no_trade_hint')}</p>
           <InviteTradeWait t={t} />
-          <Link to="/settings?tab=services_areas" className="btn-primary inline-flex mt-4 !text-[13px]">{t('est_no_trade_go')}</Link>
+          <OwnerLink to="/settings?tab=services_areas" className="btn-primary inline-flex mt-4 !text-[13px]">{t('est_no_trade_go')}</OwnerLink>
         </div>
       </div>
     );
@@ -1030,6 +1036,7 @@ function EstimateWorkspace({ wide }) {
         )}
     </>
   );
+  const aiFresh = aiOpen(restoredDraft?.payload?.picked).length > 0;
   const restoredEl = (
     <>
       {trade && restoredShown && restoredShown === restoredDraft?.id
@@ -1037,8 +1044,8 @@ function EstimateWorkspace({ wide }) {
           <div className="mb-3 flex items-center gap-2 rounded-[12px] border border-teal/30
                           bg-teal/[.06] px-3 py-2" data-testid="estimate-restored" role="status">
             <div className="min-w-0 flex-1">
-              <p className="text-[12.5px] font-bold text-ink">{t('est_restored')}</p>
-              <p className="text-[11px] text-ink-muted">{t('est_restored_hint')}</p>
+              <p className="text-[12.5px] font-bold text-ink">{t(aiFresh ? 'b5ai_loaded' : 'est_restored')}</p>
+              <p className="text-[11px] text-ink-muted">{t(aiFresh ? 'b5ai_loaded_hint' : 'est_restored_hint')}</p>
             </div>
             <button type="button" onClick={discard} data-testid="estimate-discard"
                     className="shrink-0 min-h-[36px] rounded-[10px] border border-sm-border
@@ -1153,6 +1160,10 @@ function EstimateWorkspace({ wide }) {
                  canSave={selection.positions.length > 0 || selection.unpriced > 0}
                  onSave={savePackage} onOpen={openPackage} onDelete={deletePackage}
                  onRecent={openRecent} />
+  );
+
+  const aiButton = (className) => (
+    <AiQuoteButton jobId={targetJob || null} customer={customer} params={params.toString()} className={className} />
   );
 
   /* What the cards get in both layouts. */
@@ -1286,6 +1297,7 @@ function EstimateWorkspace({ wide }) {
                 {anfrage && ` · ${t('rsk_from_enquiry', { n: anfrage.number || '' })}`}
               </p>
             </div>
+            {aiButton('shrink-0 mt-1')}
             <Btn onClick={() => setPicker({ run: null })} data-testid="estimate-customer-pick" className="shrink-0 mt-1">
               <UserRound size={16} aria-hidden="true" />{customer ? t('rsk_customer_change') : t('job_cust_pick')}
             </Btn>
@@ -1409,6 +1421,7 @@ function EstimateWorkspace({ wide }) {
           <CustomerBar customer={customer} t={t}
                        onPick={() => setPicker({ run: null })} />
         )}
+        {aiButton('w-full mb-3 !h-11')}
         {anfrageEl}
         {restoredEl}
         {trade && packagesEl(false)}
@@ -1726,6 +1739,7 @@ function CustomerBar({ customer, t, onPick }) {
 
 
 function AccuracyCard({ data, open, onToggle, onRecalibrate, calibrating }) {
+  const boss = useIsBoss();
   // Its own translator, for the same reason as its siblings above: `t` lives
   // in the default export's scope and this is not a child of it.
   const { t } = useLang();
@@ -1767,13 +1781,13 @@ function AccuracyCard({ data, open, onToggle, onRecalibrate, calibrating }) {
               entry actually fixes the figure. The endpoint existed and had no
               caller, which left the loop closed on the server and open on the
               screen. */}
-          <button type="button" onClick={onRecalibrate} disabled={calibrating}
+          {boss && <button type="button" onClick={onRecalibrate} disabled={calibrating}
                   className="btn-ghost text-xs mb-2" data-testid="estimate-recalibrate">
             {calibrating
               ? <Loader2 size={12} className="animate-spin" />
               : <RefreshCw size={12} />}
             {t('est_recalculate')}
-          </button>
+          </button>}
           {data.jobs.map((j) => (
             <div key={j.estimate_id}
                  className={`flex items-baseline justify-between gap-2 text-xs py-1

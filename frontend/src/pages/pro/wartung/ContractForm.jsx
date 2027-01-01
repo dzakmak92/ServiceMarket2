@@ -209,6 +209,34 @@ export default function ContractForm({
                  onChange={(e) => set('ends_on', e.target.value)} />
         </label>
       </div>
+      {/* Reminders (migration 114). A new contract starts with the
+          defaults: 14 days, no e-mail to the customer. */}
+      {edit && contract && 'remind_days' in contract && !NO_SCHEDULE.has(form.cadence) && (
+        <fieldset className="grid gap-3 rounded-xl p-3 min-w-0" style={{ border: `1px solid ${LINE}` }} data-testid="contract-reminders">
+          <legend className="px-1 text-[13px] font-semibold text-ink">{t('b5jo_rem_title')}</legend>
+          <label className={label}>
+            {t('b5jo_rem_days')}
+            <input className={`${input} max-w-[120px]`} type="number" min={0} max={60} step={1} value={form.remind_days}
+                   onChange={(e) => set('remind_days', e.target.value)} data-testid="contract-remind-days" />
+            <span className="font-normal">{t('b5jo_rem_days_hint')}</span>
+          </label>
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" className="h-5 w-5 mt-0.5 shrink-0" checked={!!form.remind_customer}
+                   onChange={(e) => set('remind_customer', e.target.checked)} data-testid="contract-remind-customer" />
+            <span>
+              <span className="block text-[14px] font-semibold text-ink">{t('b5jo_rem_customer')}</span>
+              <span className="block text-[12.5px] text-ink-muted">{t('b5jo_rem_customer_hint')}</span>
+            </span>
+          </label>
+          {form.remind_customer && (
+            <label className={label}>
+              {t('b5jo_rem_customer_days')}
+              <input className={`${input} max-w-[120px]`} type="number" min={1} max={30} step={1} value={form.remind_customer_days}
+                     onChange={(e) => set('remind_customer_days', e.target.value)} data-testid="contract-remind-customer-days" />
+            </label>
+          )}
+        </fieldset>
+      )}
       {/* Free text as agreed with the customer; printed as typed on the
           Vertragsübersicht, nothing is added to it. */}
       <label className={label}>

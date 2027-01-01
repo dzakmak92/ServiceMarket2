@@ -17,7 +17,9 @@
    press and an edited text is never answered with the row of an earlier
    send (the server also refuses a known key with another text). */
 
-export const KINDS = ['quote', 'invoice', 'reminder'];
+/* 'visit' (batch 5) is the message about a maintenance visit: no PDF, the
+   id is the visit's job. */
+export const KINDS = ['quote', 'invoice', 'reminder', 'visit'];
 
 /** The API path of a document's mail routes. */
 export function docPath(kind, id) {
@@ -123,9 +125,15 @@ export function refusalOf(draft) {
 }
 
 /** Shown text for an error: the translation when there is one, else the
-    server's German sentence. `t` returns the key itself when unknown. */
-export function errorText(e, t) {
+    server's German sentence. `t` returns the key itself when unknown. A
+    visit is no document with a PDF: its own words (b5jo_ref_…) come first. */
+export function errorText(e, t, kind) {
   if (!e) return '';
+  if (kind === 'visit' && e.key) {
+    const k = e.key.replace(/^w2d_ref_/, 'b5jo_ref_');
+    const s = t(k);
+    if (s && s !== k) return s;
+  }
   if (e.key) {
     const s = t(e.key);
     if (s && s !== e.key) return s;
@@ -147,7 +155,8 @@ const EVENT_DATED = ['delivered', 'failed'];
     it was, and who sent it. */
 export function deliveryLine(d, { t, fmtDateTime }) {
   const status = STATUS_TONE[d.status] ? d.status : 'sent';
-  const what = d.doc_type === 'reminder' ? t(`w2d_level_${d.reminder_level || 'reminder'}`) : t(`w2d_doc_${d.doc_type}`);
+  const what = d.doc_type === 'reminder' ? t(`w2d_level_${d.reminder_level || 'reminder'}`)
+    : d.doc_type === 'visit' ? t('b5jo_doc_visit') : t(`w2d_doc_${d.doc_type}`);
   const when = EVENT_DATED.includes(status) && d.event_at ? d.event_at : d.created_at;
   const by = d.sent_by_name || '';
   return {

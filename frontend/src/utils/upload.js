@@ -100,10 +100,28 @@ export async function prepareForUpload(file) {
 }
 
 /**
+ * A photo to be looked at, not kept (the AI quote draft): always drawn anew,
+ * at most 1568 px, so nothing but the picture leaves the device and four of
+ * them fit into one request. Throws for a picture this browser cannot open.
+ */
+export async function shrinkPhoto(file) {
+  const source = await decode(file);
+  try {
+    let blob = await encode(source, 1568, 0.8);
+    if (blob && blob.size > MAX_UPLOAD_BYTES / 4) blob = await encode(source, 1280, 0.6);
+    if (!blob) throw new Error('encode');
+    return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
+  } finally {
+    if (typeof source.close === 'function') source.close();
+  }
+}
+
+/**
  * POST /api/uploads with the photo shrunk first and the size checked before
  * anything is sent. Resolves to the API's response ({ storage_ref, ... }).
+ * `onProgress` gets axios' { loaded, total } while it is sent.
  */
-export async function uploadFile(file, { kind, jobId, caption } = {}) {
+export async function uploadFile(file, { kind, jobId, caption, onProgress } = {}) {
   const ready = await prepareForUpload(file);
   if (ready.size > MAX_UPLOAD_BYTES) throw new UploadTooLargeError(file);
   const fd = new FormData();
@@ -114,6 +132,7 @@ export async function uploadFile(file, { kind, jobId, caption } = {}) {
   try {
     const { data } = await api.post('/api/uploads', fd, {
       headers: { 'Content-Type': 'multipart/form-data' },
+      ...(onProgress ? { onUploadProgress: onProgress } : {}),
     });
     return data;
   } catch (err) {
@@ -130,5 +149,6 @@ export function uploadErrorMessage(err, t, fallback) {
       // In the app's locale: "6,2 MB" in German, not "6.2 MB".
       .replace('{mb}', err.sizeMb == null ? '?' : fmtNum(err.sizeMb, 1));
   }
+  if (err?.name === 'NotKeptError') return t('b5wo_not_kept');
   return (err?.response && formatError(err)) || fallback || t('ops_upload_failed');
 }

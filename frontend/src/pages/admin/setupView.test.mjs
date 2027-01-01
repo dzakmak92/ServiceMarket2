@@ -56,8 +56,8 @@ test('every setting, group, state and job has its words in all four languages', 
   const names = [...jobs.matchAll(/^ {4}Job\("(\w+)"/gm)].map((x) => x[1]);
   assert.ok(items.length > 20 && names.length > 15, 'the backend lists were read');
   const keys = [
-    ...items.map((x) => `b4s_i_${x[1]}`),
-    ...new Set(items.flatMap((x) => [`b4s_g_${x[2]}`, `b4s_f_${x[2]}`])),
+    ...items.map((x) => m.wordKey('i', x[1])),
+    ...new Set(items.flatMap((x) => [m.wordKey('g', x[2]), m.wordKey('f', x[2])])),
     ...names.map((n) => `b4s_job_${n}`),
     ...['ok', 'missing', 'open', 'half', 'different', 'unknown'].map((s) => `b4s_s_${s}`),
     ...['required', 'recommended', 'owner'].map((s) => `b4s_l_${s}`),

@@ -38,7 +38,7 @@ EXPORTABLE = ("completed", "invoiced", "closed")
 
 
 async def _raw(ref: Optional[str]) -> Optional[bytes]:
-    """One stored object, or None. Never raises: see `_photo_bytes`."""
+    """One stored object, or None. Never raises: see `_photo_groups`."""
     from services import storage
     bucket, _, key = (ref or "").partition("/")
     if not (bucket and key and storage.is_configured()):
@@ -50,21 +50,39 @@ async def _raw(ref: Optional[str]) -> Optional[bytes]:
         return None
 
 
-async def _photo_bytes(refs: list[str]) -> list:
-    """Fetch and normalise images, skipping anything that will not decode.
+PHOTO_ORDER = ("photo_before", "photo", "photo_after")
+
+
+def pick_photos(rows: list[dict], limit: int) -> list[dict]:
+    """At most `limit` photos, taken in turn from before, during and after,
+    so many photos of one phase never push another phase out."""
+    queues = [[r for r in rows if r["kind"] == k] for k in PHOTO_ORDER]
+    chosen: list[list[dict]] = [[] for _ in PHOTO_ORDER]
+    left = limit
+    while left > 0 and any(queues):
+        for i, q in enumerate(queues):
+            if q and left > 0:
+                chosen[i].append(q.pop(0))
+                left -= 1
+    return [r for group in chosen for r in group]
+
+
+async def _photo_groups(rows: list[dict], L: dict) -> list:
+    """Fetch and normalise images, skipping anything that will not decode:
+    [(phase heading, [(picture, caption), …]), …].
 
     Best effort throughout. A missing object, an expired bucket or a HEIC the
     imaging library cannot open must cost that one picture, not the export.
     """
-    out = []
-    for ref in refs[:layout.MAX_PHOTOS]:
-        raw = await _raw(ref)
+    out: dict[str, list] = {k: [] for k in PHOTO_ORDER}
+    for r in pick_photos(rows, layout.MAX_PHOTOS):
+        raw = await _raw(r["storage_ref"])
         if raw is None:
             continue
         fl = layout._img_flowable(raw, 55, 42)
         if fl is not None:
-            out.append(fl)
-    return out
+            out[r["kind"]].append((fl, r.get("caption")))
+    return [(L[k], items) for k, items in out.items() if items]
 
 
 async def generate(pro_id: str, job_id: str, lang: str = "de") -> bytes:
@@ -149,14 +167,14 @@ async def generate(pro_id: str, job_id: str, lang: str = "de") -> bytes:
 
     # Only this business's own files: a row written before refs were checked
     # could name another tenant's key, and this would fetch it.
-    refs = [d["storage_ref"] for d in await pg.fetch(
-        "select storage_ref from job_documents where job_id = $1 "
+    rows = [dict(d) for d in await pg.fetch(
+        "select kind, caption, storage_ref from job_documents where job_id = $1 "
         "and kind in ('photo','photo_before','photo_after') order by created_at",
         job_id) if ownership.storage_ref_owned(pro_id, d["storage_ref"])]
-    photos = await _photo_bytes(refs)
+    photos = await _photo_groups(rows, L)
 
     # The renderer wants raw bytes for the logo, not a flowable, so this does
-    # not go through _photo_bytes.
+    # not go through _photo_groups.
     logo = await _raw(pro.get("logo_file_id"))
 
     proj = {
@@ -184,4 +202,5 @@ async def generate(pro_id: str, job_id: str, lang: str = "de") -> bytes:
         payments=[], hourly_rate=hourly_rate, quote_total=quote_total,
         approved_extras=approved_extras, new_total=new_total,
         materials_actual=materials_actual, labour_cost=labour_cost,
-        profit=profit, margin=margin, photo_flowables=photos, logo_bytes=logo)
+        profit=profit, margin=margin, photo_flowables=[],
+        photo_groups=photos, logo_bytes=logo)

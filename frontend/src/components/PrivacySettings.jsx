@@ -240,7 +240,7 @@ export default function PrivacySettings() {
                   this erasure notice reads in the pro's own language. The
                   prose is the fallback if an older API is answering. */}
               {(plan.delete_keys || plan.deletes).map((d, i) => (
-                <li key={d}>{plan.delete_keys ? t(`pv_del_${d}`) : plan.deletes[i]}</li>
+                <li key={d}>{plan.delete_keys ? t(d === 'team' ? 'b5st_del_team' : `pv_del_${d}`) : plan.deletes[i]}</li>
               ))}
             </ul>
             {plan.retained.length > 0 && (

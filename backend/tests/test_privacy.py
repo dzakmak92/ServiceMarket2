@@ -38,7 +38,9 @@ check(len(names) >= 25, f"{len(names)} sections")
 for must in ("account", "invoices", "customers", "quotes", "expenses",
              "consent_history", "job_diary", "estimates", "rates",
              # migration 102: the invite's pre-fill and the onboarding result
-             "account_handover"):
+             "account_handover",
+             # migration 115: BMD/RZL account numbers, the customers' included
+             "fibu_settings", "fibu_customer_accounts"):
     check(must in names, f"{must} is in the export")
 
 print("\n── secrets never leave, whatever the table holds ──")

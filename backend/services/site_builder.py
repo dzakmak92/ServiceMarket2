@@ -41,6 +41,10 @@ from services.site_builder_qa import check_html
 logger = logging.getLogger(__name__)
 
 MODEL = "claude-opus-5-5"
+# What the provider charges for this model, USD per million tokens (input,
+# output), from its price page (read December 2026). services/ai_quote.py
+# counts its spend with it: change both together.
+TOKEN_USD_PER_MTOK = (4.0, 20.0)
 SETTINGS_KEY = "site_builder"
 SKILL_NAME = "hosting-manager"
 # The master copy lives in .claude/skills (where Claude Code reads it). The

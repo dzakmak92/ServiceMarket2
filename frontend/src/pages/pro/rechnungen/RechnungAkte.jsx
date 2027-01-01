@@ -17,6 +17,7 @@ import {
 import { stage, reminderText, reminderMailto } from './dunning';
 import { viewSteps, vatLabel, methodLabel, draftHref, MainAction } from './DetailPanel';
 import { bare2, ddmm, ddmmyyyy } from './format';
+import OwnerLink from '../../../components/OwnerLink';
 
 const DOC_TITLE = {
   standard: 'rsr_doc_standard', abschlag: 'rsr_doc_abschlag', schluss: 'rsr_doc_schluss',
@@ -370,12 +371,12 @@ function NextCard({ inv, s, move, ovRow, pro, t, act, reload }) {
           <pre className="mt-3 whitespace-pre-wrap break-words rounded-[10px] bg-cream text-ink p-3 text-[12.5px] leading-[18px] font-sans max-h-72 overflow-y-auto"
                data-testid={`rsr-remind-preview-${inv.id}`}>{text}</pre>
         )}
-        {pro && !pro.bank_iban && (
+        {pro && !pro.bank_iban && !pro.has_bank_account && (
           <p className="mt-3 text-[12.5px] text-[#d9e7eb]" data-testid="overdue-no-bank">
             {t('overdue_no_bank')}{' '}
-            <Link to={`/settings?tab=invoice_details&return=${encodeURIComponent(`/my-invoices?rg=${inv.id}`)}`} className="underline text-cream font-semibold">
+            <OwnerLink to={`/settings?tab=invoice_details&return=${encodeURIComponent(`/my-invoices?rg=${inv.id}`)}`} className="underline text-cream font-semibold">
               {t('inv_fix_in_settings')}
-            </Link>
+            </OwnerLink>
           </p>
         )}
         {err && <p className="mt-2 text-[12.5px] text-[#fbd5da]" role="alert">{err}</p>}
@@ -557,7 +558,7 @@ function Paper({ inv, det, cust, custName, t, overdue }) {
           <b className="block text-[12.5px]">{t('rsr_p_payable', { d: ddmmyyyy(det.due_date) })}</b>
           {pro.bank_iban
             ? <>IBAN {pro.bank_iban}{pro.bank_bic ? ` · BIC ${pro.bank_bic}` : ''} · {t('rsr_p_reference')} <span className="tabular-nums">{det.invoice_number}</span><br />{t('rsr_p_qr_on_pdf')}</>
-            : <span className="text-ink-muted">{t('rsr_p_no_iban')}</span>}
+            : <span className="text-ink-muted">{t(pro.has_bank_account ? 'b5st_iban_on_pdf' : 'rsr_p_no_iban')}</span>}
         </div>
       )}
       {isDraft && <p className="text-[12.5px] text-ink-muted mt-3">{t('myinv_draft_hint')}</p>}

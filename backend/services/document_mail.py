@@ -59,7 +59,20 @@ from services import mailer
 
 logger = logging.getLogger(__name__)
 
-KINDS = ("quote", "invoice", "reminder")
+KINDS = ("quote", "invoice", "reminder", "visit")
+# Mails about a job, without a PDF (migration 114): the appointment of a
+# maintenance visit, and a request for a review. 'review' is not in KINDS:
+# it goes out only through services/review_request, which asks for the
+# customer's consent first.
+JOB_KINDS = ("visit", "review")
+# The column of document_deliveries a mail of each kind points at.
+_COL = {"quote": "quote_id", "visit": "job_id", "review": "job_id"}
+
+
+def _col(kind: str) -> str:
+    return _COL.get(kind, "invoice_id")
+
+
 # A quote goes out by mail once it is on the customer's page.
 QUOTE_SENDABLE = ("sent", "viewed", "negotiating", "accepted")
 MAX_SUBJECT = 200
@@ -119,7 +132,7 @@ class Doc:
     reply_to: Optional[str]
     subject: str
     text: str
-    attachment_name: str
+    attachment_name: Optional[str]
     level: Optional[str] = None
     portal_url: Optional[str] = None
     row: dict = field(default_factory=dict)
@@ -161,7 +174,8 @@ def compose(doc: Doc, subject: str, text: str) -> dict:
         "to": doc.to,
         "subject": subject,
         "text": text.rstrip() + "\n\n" + footer(doc.business, doc.reply_to) + "\n",
-        "attachment": {"filename": doc.attachment_name, "content_type": "application/pdf"},
+        "attachment": ({"filename": doc.attachment_name, "content_type": "application/pdf"}
+                       if doc.attachment_name else None),
     }
 
 
@@ -208,6 +222,16 @@ async def ready() -> bool:
         return False
 
 
+async def jobs_ready() -> bool:
+    """Whether migration 114 is applied: mails about a job have a column."""
+    try:
+        return bool(await pg.fetchval(
+            "select exists (select 1 from information_schema.columns where table_schema = 'public' "
+            "and table_name = 'document_deliveries' and column_name = 'job_id')"))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 async def business_of(pro_id: str) -> dict:
     """Name, IBAN and the confirmed address (or None) of the business."""
     row = await pg.fetchrow(
@@ -236,6 +260,17 @@ def _common_refusal(to: Optional[str], biz: dict) -> Optional[Refused]:
                        "Der E-Mail-Versand ist auf dieser Plattform noch nicht eingerichtet. "
                        "Bitte das PDF herunterladen und selbst senden.")
     return None
+
+
+def job_refusal(to: Optional[str], biz: dict) -> Optional[Refused]:
+    """_common_refusal for a mail about a job, which has no PDF to send
+    oneself: the text can be copied."""
+    r = _common_refusal(to, biz)
+    if r and r.code == "mailer_off":
+        return Refused(r.status, r.code,
+                       "Der E-Mail-Versand ist auf dieser Plattform noch nicht eingerichtet. "
+                       "Bitte den Text kopieren und selbst senden.")
+    return r
 
 
 def _portal(base_url: str, token: Optional[str]) -> Optional[str]:
@@ -406,6 +441,9 @@ async def load(pro_id: str, kind: str, doc_id: str, *, level: Optional[str] = No
         return await _quote(pro_id, doc_id, base_url, biz)
     if kind == "invoice":
         return await _invoice(pro_id, doc_id, base_url, biz)
+    if kind == "visit":
+        from services import visit_reminders
+        return await visit_reminders.document(pro_id, doc_id, biz)
     return await _reminder(pro_id, doc_id, level, base_url, biz)
 
 
@@ -436,11 +474,13 @@ LOG_COLUMNS = ("d.id::text as id, d.doc_type, d.reminder_level, d.doc_number, d.
 async def deliveries(pro_id: str, kind: str, doc_id: str) -> list[dict]:
     """The log of one document, newest first: a quote's mails, or an
     invoice's (its reminders included)."""
-    col = "quote_id" if kind == "quote" else "invoice_id"
+    col = _col(kind)
+    # A job has mails of two kinds; a visit's log lists only its own.
+    only = f"and d.doc_type = '{kind}' " if kind in JOB_KINDS else ""
     return await pg.fetch(
         f"select {LOG_COLUMNS} from document_deliveries d "
         "left join users u on u.id = d.sent_by "
-        f"where d.pro_id = $1 and d.{col}::text = $2 order by d.created_at desc limit 100",
+        f"where d.pro_id = $1 and d.{col}::text = $2 {only}order by d.created_at desc limit 100",
         pro_id, str(doc_id))
 
 
@@ -448,7 +488,7 @@ def _same_press(row: dict, doc: Doc, msg: dict) -> None:
     """The row of an earlier request with this key belongs to this press
     only for the same document and the same message; otherwise the key was
     reused (an edited text must be sent, not answered with the old row)."""
-    col = "quote_id" if doc.kind == "quote" else "invoice_id"
+    col = _col(doc.kind)
     if str(row.get(col) or "") != doc.doc_id or row.get("doc_type") != doc.kind:
         raise Refused(409, "key_reused", "Bitte das Fenster schließen und erneut öffnen.")
     if row.get("subject") != msg["subject"] or row.get("body") != msg["text"]:
@@ -461,7 +501,7 @@ async def _reserve(doc: Doc, msg: dict, *, key: str, user_id: Optional[str]) -> 
     """Insert the 'sending' row, or find the row of the same press. Under a
     lock per business: the in-flight check and the hourly count cannot be
     passed by parallel requests."""
-    col = "quote_id" if doc.kind == "quote" else "invoice_id"
+    col = _col(doc.kind)
     async with pg.transaction() as con:
         await con.execute("select pg_advisory_xact_lock(hashtext($1))", f"docmail:{doc.pro_id}")
         # Rows whose request died while 'sending' (see the module text).
@@ -475,8 +515,6 @@ async def _reserve(doc: Doc, msg: dict, *, key: str, user_id: Optional[str]) -> 
             doc.pro_id, key)
         if same:
             same = dict(same)
-            same["quote_id"] = str(same["quote_id"]) if same.get("quote_id") else None
-            same["invoice_id"] = str(same["invoice_id"]) if same.get("invoice_id") else None
             _same_press(same, doc, msg)
             return same, True
         busy = await con.fetchval(
@@ -537,9 +575,7 @@ async def send(doc: Doc, *, subject: Any, text: Any, key: Any, base_url: str,
         raise Refused(422, "bad_key", "Bitte das Fenster schließen und erneut öffnen.")
     msg = compose(doc, clean_subject(subject), clean_text(text))
     existing = await pg.fetchrow(
-        "select d.id, d.doc_type, d.subject, d.body, d.quote_id::text as quote_id, "
-        "d.invoice_id::text as invoice_id from document_deliveries d "
-        "where d.pro_id = $1 and d.idempotency_key = $2", doc.pro_id, key)
+        "select d.* from document_deliveries d where d.pro_id = $1 and d.idempotency_key = $2", doc.pro_id, key)
     if existing:
         # The same press again: nothing is checked or sent a second time.
         _same_press(dict(existing), doc, msg)
@@ -555,7 +591,8 @@ async def send(doc: Doc, *, subject: Any, text: Any, key: Any, base_url: str,
     finished = False
     try:
         try:
-            pdf = await render_pdf(doc, base_url=base_url, user_id=user_id)
+            pdf = (await render_pdf(doc, base_url=base_url, user_id=user_id)
+                   if doc.attachment_name else None)
         except Exception as exc:  # noqa: BLE001 — recorded as a failed send
             logger.exception("document mail %s: PDF failed", row["id"])
             result = mailer.Result(mailer.REFUSED, error=f"pdf: {type(exc).__name__}")
@@ -564,7 +601,8 @@ async def send(doc: Doc, *, subject: Any, text: Any, key: Any, base_url: str,
                 result = await asyncio.wait_for(mailer.deliver(
                     to=msg["to"], subject=msg["subject"], text=msg["text"],
                     reply_to=msg["reply_to"], idempotency_key=f"doc-{row['id']}",
-                    attachments=[mailer.Attachment(doc.attachment_name, pdf, "application/pdf")],
+                    attachments=([mailer.Attachment(doc.attachment_name, pdf, "application/pdf")]
+                                 if doc.attachment_name else None),
                     from_name=mailer.clean_display_name(doc.business) or None),
                     timeout=SEND_TIMEOUT)
             except asyncio.TimeoutError:

@@ -18,7 +18,7 @@ Leave the build settings alone — `vercel.json` already declares them:
 | Build | copies `.claude/skills/hosting-manager` into `backend/skills/`, then `cd frontend && npm install && GENERATE_SOURCEMAP=false npm run build` (the CI job in `.github/workflows/build.yml` runs the same build with `CI=true`) |
 | Output | `frontend/build` |
 | Function | `api/index.py`, Python runtime, `maxDuration` 60 s, bundles `backend/**` minus `.vercelignore` |
-| Cron | one entry per job, `GET /api/cron/<job>`: daily from 03:00 UTC five minutes apart (16 entries; `campaign_tick` and `demo_build_queue` are not scheduled) — see "The nightly jobs" below |
+| Cron | one entry per job, `GET /api/cron/<job>`: daily from 03:00 UTC five minutes apart (17 entries; `campaign_tick` and `demo_build_queue` are not scheduled) — see "The nightly jobs" below |
 | Headers | security headers on every path; a Content-Security-Policy on every non-`/api` path — see "Security headers" below |
 | Region | `fra1` (Frankfurt) — EU residency, and closest to the Supabase project in `eu-west-1` |
 
@@ -63,6 +63,9 @@ a supported state.
 | `TREG_TOKEN` | Treg token | — | Prospector sourcing and the site builder's research (place, reviews, web mentions). Without it sourcing is off |
 | `SITE_BUILDER_BUDGET_USD` | number | `8` | Spending cap per website build |
 | `SITE_BUILDER_MAX_MINUTES` | minutes | `120` (at least 15) | Time cap per website build |
+| `AI_QUOTE_ENABLED` | `1` | — | Switches on "KI-Entwurf" in the calculator (`services/ai_quote.py`): a first quote draft from a description and photos. Needs `ANTHROPIC_API_KEY` and migration 117 too. **Unset or anything but `1`: off**, no business sees the button. An owner decision, see "Owner decisions pending" |
+| `AI_QUOTE_MODEL` | a model id of the AI provider | the site builder's model (`MODEL` in `services/site_builder.py`) | The model that reads the description. A model of its own needs `AI_QUOTE_TOKEN_PRICES`, or the feature stays off |
+| `AI_QUOTE_TOKEN_PRICES` | `input,output` in USD per million tokens, e.g. `1.5,7.5` | the prices of the site builder's model (`TOKEN_USD_PER_MTOK` beside it) | What the monthly budget is counted with. Take both figures from the provider's price page |
 | `CLAUDE_ROUTINE_URL` / `CLAUDE_ROUTINE_TOKEN` | routine fire URL and token | — | Prospector website chat (`services/site_builder_chat.py`). The misspelling `CLOUDE_…` is accepted too |
 | `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | a Cloudflare Turnstile key pair | — | Anfragen-Rechner (`routes/site_open_routes.py`): with **both** set, a website enquiry needs a Turnstile token. The widget runs on the businesses' own domains, so the site key must allow those hostnames (or any hostname). Unset, enquiries are still protected by the honeypot and the rate limit |
 | `VERCEL_ENV`, `VERCEL_REGION`, `VERCEL_GIT_COMMIT_SHA` | *(set by Vercel)* | — | Production detection; the region `/api/health` reports to an admin; the commit (first 12 characters) recorded as the release of every error (see "Error tracking") |
@@ -153,7 +156,7 @@ sender, recipient, link in the body) is covered by
 
 ### The nightly jobs
 
-The scheduled work is eighteen jobs (`backend/services/cron_jobs.py`, `JOBS`),
+The scheduled work is nineteen jobs (`backend/services/cron_jobs.py`, `JOBS`),
 each callable on its own at `GET` or `POST /api/cron/<job>` with the same
 secret. `vercel.json` schedules each one as its own cron entry, in this
 order, so every job gets its own function call and its own 60 s instead of
@@ -182,9 +185,10 @@ few minutes, which the Hobby plan does not allow:
 | not scheduled | `demo_build_queue` | starts preview builds queued from a campaign file within the monthly build budget and the concurrency limit, and polls the running ones (105) |
 | 04:05 | `declined_enquiries` | deletes declined enquiries `DECLINED_ENQUIRY_RETENTION_DAYS` after the decline; unset, it keeps them and does nothing (104, see "Owner decisions pending") |
 | 04:10 | `period_billing` | writes Abo starts, plan changes and agreed ends into the plans, then drafts the invoice of every due period of a Wartungsvertrag or Abo, once each; drafts only (110, see "Abo and billing by period") |
-| 04:15 | `error_digest` | mails errors that are new or came back since the last digest to `ERROR_ALERT_EMAIL` (each once), deletes errors not seen for 90 days (104, see "Error tracking"); last, so a job that failed tonight is in it |
+| 04:15 | `maintenance_reminders` | one notice in the app per maintenance visit that is due within the contract's days and not scheduled yet; for contracts with "Kunden automatisch erinnern" on, one e-mail to the customer about a scheduled visit (114, see "Photos, review requests and maintenance reminders") |
+| 04:20 | `error_digest` | mails errors that are new or came back since the last digest to `ERROR_ALERT_EMAIL` (each once), deletes errors not seen for 90 days (104, see "Error tracking"); last, so a job that failed tonight is in it |
 
-Sixteen entries, each once a day: within the Hobby plan's cron limits (at
+Seventeen entries, each once a day: within the Hobby plan's cron limits (at
 most once a day each, and not at an exact minute). The bulk preview queue
 ("Vorschauen bauen" in a campaign file) is hidden while `demo_build_queue`
 is not scheduled: on the Pro plan, add it back to `vercel.json` with
@@ -475,6 +479,43 @@ else changes.
 - **Reminder PDF**: a mailed payment reminder attaches the invoice's PDF
   and carries the reminder text in the mail; there is no separate
   Mahnung document.
+
+## Photos, review requests and maintenance reminders
+
+Migration 114 (`114_job_followups.sql`) adds the columns and the table for all
+three. Until it ran, the app works as before: the review and reminder parts
+are not shown, the job `maintenance_reminders` does nothing, and photos work
+(they need no migration). Nothing has to be configured; e-mails use the mailer
+of "Documents sent by the platform".
+
+**Photos.** The job file shows the job's photos as before / during / after
+(`job_documents` kinds `photo_before`, `photo`, `photo_after`; "during" is the
+existing kind). "Für den Kunden sichtbar" is off for a new photo; only photos
+with it on appear on the customer page. Deleting a photo also deletes the
+stored file, unless a diary entry, a material line or another document still
+uses it. The job file PDF prints the photos in the same three groups, with a
+limit on their number that is shared fairly between the groups.
+
+**Review requests.** The business saves its own link (Einstellungen → Über
+mich, https only; the platform never opens it). Once a job is finished and its
+acceptance is recorded, the job file and Heute offer "Um Bewertung bitten"
+(Heute for 30 days after the acceptance, at most five). Copying the text and
+opening WhatsApp only write a log line; an e-mail goes out only when the
+business ticks that the customer agreed, stored with time and user
+(`review_requests`). Nothing is ever sent by itself. One request per job; a
+second one only after "Nochmals bitten".
+
+**Maintenance reminders.** A visit is *open* until the business presses
+"Termin steht" or moves it to another time; a change of the contract that
+moves the visit opens it again. The nightly job writes one notice in the app
+per open visit within the contract's days (`remind_days`, default 14, 0 = off).
+The message to the customer is sent only by a click. With "Kunden automatisch
+erinnern" on (off by default, per contract) the job mails the customer once
+about a fixed visit, `remind_customer_days` before it (default 3). It sends
+nothing without a mailer or a customer address, when the business has already
+written about the visit within those days, or when its plan has ended. A
+failed mail is tried again on the next nights, three times at most; these
+mails count towards the hourly limit of the business.
 
 ## Websites: customer sites registry and minutes log
 
@@ -767,6 +808,40 @@ looks like. The flag attaches to the hostname, not to this application, so a
 custom domain starts clean — that, not an appeal, is the durable fix. Appeals
 go to `safebrowsing.google.com/safebrowsing/report_error/` and typically clear
 in 24–72 hours, but on a `vercel.app` host they tend to recur.
+
+## Migrations 113 to 119 together
+
+Run them **before** the code goes live, in this order: `113_staff.sql`,
+`114_job_followups.sql`, 115 (BMD and RZL), `116_article_catalogs.sql`,
+117 (KI-Entwurf), `119_staff_fixes.sql`. There is no 118. All add only;
+the code before them keeps running on the changed tables.
+
+## Employees with their own login (migrations 113 and 119)
+
+Migration **113** (`113_staff.sql`) adds `staff_members`, `staff_invitations`
+and `job_assignments` (all RLS-closed) and `staff_id` on `job_time_logs`.
+Run it **before** the code goes live: the hours of a job read the new column.
+
+- One decision says what an employee's login reaches:
+  `backend/services/staff_access.py`. A route that is not on its list is
+  refused. A new route for office staff is added there on purpose, and
+  `tests/test_staff_access.py` holds the full list.
+- A worker reaches `/api/my-work/*` only, an office login the daily work. Plan,
+  settings, bank data, tax, exports, employees and admin stay with the owner.
+- Invitations: the owner always gets the link. It is also mailed when mail is
+  configured. Only the hash is stored; it works once, for 7 days.
+- The invitation is mailed only for an owner who confirmed the own address,
+  and at most five times a day to one address (all businesses together).
+- Locking an employee, or a plan without "team", ends their sessions at once
+  and stops a running clock at that moment. Hours, notes and photos stay; the
+  owner corrects or deletes hours of any age (Einstellungen → Mitarbeiter, and
+  the job). A trial that ends by its date has its clocks stopped by the
+  nightly `speed_to_lead` job.
+- "Person entfernen" anonymises the login and frees the e-mail address. The
+  hours stay, with the name or as "Ehemalige Person".
+- A worker sees a job, with the customer's address and phone, until 14 days
+  after it is completed, invoiced, closed or cancelled
+  (`my_work.AFTER_DAYS`).
 
 ## 3 · Deploy and verify
 
@@ -1154,6 +1229,7 @@ environment variable; unset means off.
 | Variable | Decision | Unset |
 |---|---|---|
 | `ERROR_ALERT_EMAIL` | Who is told about new errors (go-live plan, owner decision 23: "name who gets the alerts") | No alert mail; errors only in Admin → Fehler |
+| `AI_QUOTE_ENABLED` | Whether businesses get the "KI-Entwurf" (see below: contract and privacy page first) | Off: the button is not shown, nothing goes to the AI provider |
 | `DECLINED_ENQUIRY_RETENTION_DAYS` | How long a declined enquiry (with what the enquirer typed and their consent record) is kept after the decline. A retention period is a legal question for the owner and their adviser; the code assumes none | Declined enquiries are kept; the `declined_enquiries` job does nothing |
 
 What `declined_enquiries` deletes once a period is set: the enquiry (an
@@ -1167,6 +1243,52 @@ calculator's estimate stays for the price learning, without the link; a
 customer record the business keeps is not touched (a website enquiry's own
 record was already deleted at the decline when nothing else used it).
 
+### Before switching on the KI-Entwurf (`AI_QUOTE_ENABLED=1`)
+
+The code does not change the legal pages. To be settled by the owner, with
+their adviser, **before** the variable is set:
+
+- **Data-processing agreement with the businesses (AVV).** Add the AI
+  provider (Anthropic) as a further processor: name and address of the
+  contracting entity, where it processes the data and on which basis if
+  that is outside the EU/EEA, and the purpose (reading a work description
+  and photos to propose positions of a calculation). Kinds of data: the
+  text the business writes, up to 4 photos per request, the job names of
+  its catalogue, country and language. Affected persons: the business's
+  staff who write the text, and its customers as far as the text or a
+  photo shows something about them. Check whether the businesses have to be
+  told about a new processor in advance.
+- **Agreement with the AI provider.** Whether its data-processing terms are
+  accepted for this account, how long it keeps requests and answers, and
+  whether it may use them for its own purposes. None of this is checked by
+  the code, and the consent screen therefore says nothing about it.
+- **Privacy page.** The same facts for the reader: which provider, which
+  data, what for, the legal basis, how long, the transfer abroad if any,
+  and that a business can withdraw its consent (in the KI-Entwurf window).
+  What ServiceMarket itself keeps: who agreed and when; per request the
+  time, the user, the number of photos, tokens, cost and how it ended.
+  Not the text, not the photos (unless the user puts them on the job), not
+  the answer beyond the calculation draft.
+- **What is taken out before sending is a filter, not a guarantee:**
+  e-mail addresses, phone numbers, IBANs, addresses it recognises (a street
+  with a house number, a postcode with a town),
+  "Herr/Frau/Familie/Firma …", everything about the linked customer, and
+  names and addresses of the business's other customers. A bare first name,
+  an unusual street without a postcode or a name on a letterbox in a photo is not recognised; the screen asks
+  the user to leave them out.
+- **Money.** Each business gets 30 requests per calendar month
+  (`USES_PER_MONTH`). The whole platform stops at 50 USD per calendar month
+  (`DEFAULT_MONTHLY_USD`, a starting figure, not a decision); another one is
+  set without a deploy with
+  `insert into platform_settings (key, value) values ('ai_quote_limits', '{"monthly_usd": 80}') on conflict (key) do update set value = excluded.value;`
+- **How long the list of uses is kept.** It is kept while the account
+  exists; no period is assumed. With the account's deletion the consent
+  goes and the uses lose their link to business and person.
+
+If the text of the consent changes (`b5ai_consent_*` in the translations),
+raise `CONSENT_VERSION` in `services/ai_quote.py`: every business is then
+asked again.
+
 Also open for the owner (no switch in the code yet):
 
 - `/api/health` shows its full answer to an admin session **and** to
@@ -1178,6 +1300,37 @@ Also open for the owner (no switch in the code yet):
 - The error log keeps groups 90 days after they were last seen
   (`RETENTION_DAYS` in `services/error_log.py`); it holds scrubbed
   technical data and the user's role only.
+
+## Article catalogues (migration 116)
+
+Settings → Artikelkataloge. A business imports its wholesaler's price list
+(DATANORM 4/5 or CSV) and picks articles in the calculation, the quote and the
+material list of a job.
+
+- **Order:** run `116_article_catalogs.sql` before the code goes live; the
+  screens answer with an error without its tables. It needs `pg_trgm` in the
+  `extensions` schema. No environment variable, no cron.
+- **Where the work happens:** the browser reads the files and sends pieces of
+  at most 2,000 articles, so no request comes near the body limit. A piece can
+  be sent twice without harm, and an import that broke off goes on when the
+  same files are chosen again.
+- **Limits per business** (`services/catalog_rows.py`): 250,000 articles in all
+  catalogues together, 20 catalogues, 10,000 discount groups per catalogue,
+  long texts up to 2,000 characters.
+- **Not read:** DATANORM 3, archives, other currencies than euro, records Z, J,
+  C, G and K, and price marks other than list and net. They are counted and
+  shown after reading. The sources for the layout are in
+  `frontend/src/datanorm/datanorm.js`; the official specification is a paid
+  book and was not consulted, so compare some prices with the wholesaler's
+  shop after the first real import.
+- **Discount multipliers** (kind 2 in a RAB record): public descriptions
+  disagree on the implied decimals. Only an unmistakable value is used (0850
+  is 0.85, or a written decimal point); 0085 is reported as unclear and the
+  owner enters the discount by hand. Percentages (kind 1) are not affected.
+- **Prices are copies:** a quote line or job material keeps the price it was
+  picked with. Deleting or replacing a catalogue changes no document.
+- **Purchase prices are confidential.** `/api/catalogs` answers only the
+  business itself; keep it closed for worker logins.
 
 ## Anon RPC clean-up (migration 104)
 
