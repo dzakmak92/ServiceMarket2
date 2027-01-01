@@ -221,6 +221,15 @@ ACCESS_AXES: dict[str, Axis] = {
         "eg_oder_lift",
         "Je steiler und verwinkelter, desto langsamer. Gerüst und Fangschutz werden gesondert angeboten."),
 
+    # Roof audit: a flat roof has no slope. Same three shares as `dach`.
+    "flachdach": Axis(
+        "Zugang zum Dach",
+        {"eg_oder_lift": "Über Dachausstieg oder Gerüst",
+         "og_ohne_lift": "Nur über die Leiter, Material mit Aufzug",
+         "enge_treppe": "Nur mit Kran"},
+        "eg_oder_lift",
+        "Wie Leute und Material auf das Dach kommen. Kran und Gerüst werden gesondert angeboten."),
+
     "werkstatt": Axis(
         "Wo wird gearbeitet",
         {"eg_oder_lift": "In der Werkstatt",
@@ -393,7 +402,10 @@ JOB_AXES: dict[str, tuple[str, str]] = {
 # neither axis (the default uplift is folded into its hours, the price is
 # the same).
 JOB_AXES.update({
-    "dach.rinne_reinigen":          ("umfeld", "hoehe"),
+    "dach.rinne_reinigen":          ("umfeld", "none"),  # rr_zugang asks
+    "dach.wartung":                 ("umfeld", "none"),  # dw_neigung asks
+    "dach.flachdach":               ("umfeld", "flachdach"),
+    "dach.begruenung":              ("umfeld", "flachdach"),
     "putz.fassade_verputzen":       ("umfeld", "hoehe"),
     "daemmung.kerndaemmung":        ("umfeld", "hoehe"),
     "vordach.montage":              ("umfeld", "hoehe"),
@@ -458,6 +470,10 @@ FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_SANITAER)
 from audit_heizung import AXES as _AUDIT_HEIZUNG  # noqa: E402
 JOB_AXES.update(_AUDIT_HEIZUNG)
 FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_HEIZUNG)
+# Dach audit: the same for the three trades of audit_dach.py.
+import audit_dach as _audit_dach  # noqa: E402
+JOB_AXES.update(_audit_dach.AXES)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_audit_dach.AXES) - _audit_dach.WITH_HIDDEN_UPLIFT
 # Wave E P09a (heizung_gold.py): service visits and a cellar tank have no
 # flat to be occupied; fitted with no hidden uplift like the Wave D jobs.
 JOB_AXES.update({

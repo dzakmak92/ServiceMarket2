@@ -90,8 +90,9 @@ def test_faserzement_note_is_country_specific():
 def test_defaults_of_the_roofing_and_drywall_jobs_unchanged(country):
     """The options added to jobs that existed cost nothing at their defaults
     (the band snapshot before and after, 2026-12-24)."""
-    before = {("dach.ziegel_umdecken", "AT"): (12474.14, 26603.31),
-              ("dach.ziegel_umdecken", "DE"): (13101.58, 27451.36)}
+    # Dach audit: plus the old battens, which were laid new but never removed.
+    before = {("dach.ziegel_umdecken", "AT"): (13373.72, 28303.43),
+              ("dach.ziegel_umdecken", "DE"): (14038.12, 29231.71)}
     r = E.estimate("dach.ziegel_umdecken", {"qty": 165}, country=country)
     assert tuple(r["total_net"]) == pytest.approx(before[("dach.ziegel_umdecken", country)])
     dz = next(q for q in JOBS["dach.ziegel_umdecken"]["guided_form"]

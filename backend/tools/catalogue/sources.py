@@ -139,7 +139,13 @@ PAGES = {
     "ci_estrichleger": ("https://www.clean-invoice.com/gewerke/estrichleger", "2025", "unknown", "DE"),
     "sh_wanddurchbruch": ("https://www.schwaebisch-hall.de/ratgeber/sanieren-und-modernisieren/waende-decken-boeden/wanddurchbruch.html", "2026-02", "unknown", "DE"),
     "sanier_wanddurchbruch": ("https://www.sanier.de/ratgeber/wanddurchbruch-kosten", "2025-10-27", "net", "DE"),
-    "ci_metallbau": ("https://www.clean-invoice.com/metallbau/kosten-und-kalkulation-metallbau", "2026-02-11", "net", "DE"),
+    "ci_metallbau": ("https://www.clean-invoice.com/metallbau/kosten-und-kalkulation-metallbau", "2026-02-11", "unknown", "DE"),
+    # Dach audit, opened 1.1.2027; ad_db_dach was read by the market study.
+    "ad_ci_geruest": ("https://www.clean-invoice.com/lexikon/geruestkosten", "2026-12-25", "unknown", "DE"),
+    "ad_ci_rinne": ("https://www.clean-invoice.com/klempner-spengler/kosten-und-kalkulation-klempner-spengler", "2026-02-11", "unknown", "DE"),
+    "ad_greenox": ("https://greenox-group.de/flachdach-abdichten/", "2026-12-29", "unknown", "DE"),
+    "ad_bp_schalung": ("https://www.bauprofessor.de/dachschalung/", "2027-01", "net", "DE"),
+    "ad_db_dach": ("https://www.daibau.at/baukostenrechner/dachdecker", "2026-03-12", "unknown", "AT"),
     "mj_geruest": ("https://meister-job.de/was-kosten-baugeruest-mieten/", "2026-09-02", "net", "DE"),
     "ez_geruest_at": ("https://expert-zoom.com/at/nachrichten/gerüst-mieten-kosten-sicherheit-österreich-2026", "2026", "unknown", "AT"),
     "mj_fensterbank": ("https://meister-job.de/was-kosten-fensterbank-austauschen/", "2026-09-02", "gross", "DE"),
@@ -626,8 +632,10 @@ JOB_SOURCES = {
     "metallbau.gelaender": [
         c("ci_metallbau", "Geländer verzinkt 200-350, Edelstahl 350-600, Glasfüllung +100-200", "lfm")],
     "geruest.standard": [
-        c("mj_geruest", "5-9 inkl. Auf-/Abbau und 4 Wochen, mit Netz 8-12, Mindestpreis ca. 1.200", "m²"),
-        c("ez_geruest_at", "150 m² Miete 900-1.350 + Auf-/Abbau 1.050-1.125", "psch")],
+        c("mj_geruest", "5-9 inkl. Auf-/Abbau und 4 Wochen, mit Netz 8-12, Mindestpreis ca. 1.200; "
+          "Staubnetz ca. 4, Wetterplane ca. 6, weitere Woche 0,40-1,40 je m²; Dachfangnetz ca. 15, "
+          "Konsolen 7-9 je m", "m²"),
+        c("ad_ci_geruest", "7-16 inkl. 4 Wochen; weitere Woche 0,50-1,50", "m²")],
     "schluessel.tueroeffnung": [
         c("ak_wien_hw", "Aufsperrdienst Werktag zugefallen 60-200, Ø 133,22; verschlossen Ø 209,35", "psch")],
     "steinmetz.fensterbank": [
@@ -1500,6 +1508,23 @@ BAND_VAT_DECLARED.update({"sanitaer.regie": {"AT": "net"},
 
 # Heizung audit: the new jobs carry their own pages (audit_heizung.py); the
 # pages below back what changed on the existing ones (opened 1 January 2027).
+# Dach audit: the same (audit_dach.py), and the pages behind what changed on
+# the existing roof jobs. daibau.at was read by the audit's market study.
+import audit_dach as _audit_dach  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_dach.JOBS})
+for _k, _rows in {
+    "dach.rinne": [
+        c("ad_ci_rinne", "Rinne Zink 25-45, Kupfer 50-90, Fallrohr Zink 20-35; Kupfer +100-150 %, Alu +20 %", "lfm")],
+    "dach.flachdach": [
+        c("ad_greenox", "neue Abdichtung auf Bestand 25-80, mit Dämmung 80-200, mit Rückbau 120-240; Randprofile 8-20 je m", "m²")],
+    "dach.ziegel_umdecken": [
+        c("ad_bp_schalung", "Dachschalung 24 mm 37,65-41,66; 0,25 h/m²", "m²"),
+        c("ad_db_dach", "Trapezblech 26,30-50, Faserzement 49-95, Dachziegel 40,50-78 (laut Marktstudie, Seite nicht geprüft)", "m²")],
+}.items():
+    JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows
+BAND_VAT_DECLARED.update({
+    "geruest.verlaengerung": {"DE": "net"}, "geruest.fahrgeruest": {"DE": "net"},
+    "geruest.dachfang": {"DE": "net"}, "metallbau.vordach": {"DE": "unknown"}})
 import audit_heizung as _audit_heizung  # noqa: E402
 JOB_SOURCES.update({j.key: [] for j in _audit_heizung.JOBS})
 for _k, _old in {"heizung.gaspruefung": "sanitaer.gaspruefung",

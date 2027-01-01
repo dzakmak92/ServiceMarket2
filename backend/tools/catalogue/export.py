@@ -1021,11 +1021,11 @@ NOTES.update({
                                "de_country":{"DE":"Ob eine Baugenehmigung nötig ist, regelt die Landesbauordnung; Größe, Abstand zur Grenze und Lage entscheiden. Bitte vor Auftrag beim Bauamt prüfen. Antrag und Gebühren sind nicht im Angebot enthalten.",
                                              "AT":"Ob eine Baubewilligung oder Bauanzeige nötig ist, regelt die Bauordnung des Bundeslandes; bitte vor Auftrag bei der Gemeinde prüfen. Einreichung und Gebühren sind nicht im Angebot enthalten."}},
   "fundament_bauseits": {"severity":"medium","de":"Fundamente sind vorhanden bzw. werden bauseits hergestellt; sie sind nicht im Angebot enthalten."},
-  "gruendach_statik": {"severity":"high","de":"Die Tragfähigkeit des Dachs für die zusätzliche Last des Gründachs ist vorab bauseits bzw. durch einen Statiker zu bestätigen; die statische Prüfung ist nicht im Angebot enthalten."},
+  "gruendach_statik": {"severity":"high","de":"Die Tragfähigkeit des Dachs für die zusätzliche Last des Gründachs (extensiv etwa 60–150 kg/m², intensiv etwa 300–1.000 kg/m²) ist vorab bauseits bzw. durch einen Statiker zu bestätigen; die statische Prüfung ist nicht im Angebot enthalten."},
   "vordach_wdvs": {"severity":"medium","de":"An einer gedämmten Fassade (Wärmedämmverbundsystem) sind besondere Abstandsmontagesysteme nötig; der Mehraufwand wird nach Befund angeboten."},
   "gaube_extras": {"severity":"high","de":"Fenster, Innenausbau der Gaube und die Baugenehmigung sind nicht im Angebot enthalten und werden gesondert angeboten."},
   "gmodg_36_daemmpflicht": {"severity":"high","de":"Bei einer Dacherneuerung können Mindestanforderungen an die Dämmung gelten; bitte prüfen. Die Dämmung wird als eigene Position angeboten.",
-                            "de_country":{"DE":"Wird mehr als 10 % der Dachfläche erneuert, verlangt § 36 GModG eine Dämmung auf einen U-Wert von höchstens 0,24 W/(m²K) (Steildach; Stand: 42watt.de, 12/2026, bitte prüfen). Die Dämmung wird als eigene Position angeboten.",
+                            "de_country":{"DE":"Wird mehr als 10 % der Dachfläche erneuert, verlangt § 36 GModG eine Dämmung auf einen U-Wert von höchstens 0,24 W/(m²K) (Steildach; Stand: 42watt.de, 12/2026, bitte prüfen). Ausgenommen sind Dächer, die nach dem 31.12.1983 nach energiesparrechtlichen Vorschriften errichtet oder erneuert wurden (Anlage 7 GModG). Die Dämmung wird als eigene Position angeboten.",
                                           "AT":"Bei einer Dacherneuerung können nach der Bauordnung des Bundeslandes Mindestanforderungen an die Dämmung gelten; bitte prüfen. Die Dämmung wird als eigene Position angeboten."}},
   "gmodg_35_geschossdecke": {"severity":"medium","de":"Ob eine Pflicht zur Dämmung der obersten Geschossdecke besteht, bitte vor Auftrag prüfen.",
                              "de_country":{"DE":"Nach § 35 GModG ist die oberste Geschossdecke auf einen U-Wert von höchstens 0,24 W/(m²K) zu dämmen. Bei selbst bewohnten Ein- und Zweifamilienhäusern gilt die Pflicht für neue Eigentümer innerhalb von zwei Jahren nach dem Eigentümerwechsel (Stand: 42watt.de 12/2026 und co2online.de 04.09.2025, bitte prüfen).",
@@ -1050,9 +1050,42 @@ NOTES.update({
 })
 # dach_fassade-01: the asbestos removal is priced now (dach_gold.ASBEST_OPS).
 NOTES["faserzement_altdeckung"] = {
-  "severity":"critical","de":"Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen, Verpacken und Entsorgen der Altdeckung nach TRGS 519 durch eine sachkundige Person sind im Angebot enthalten (Schutzmaßnahmen, Baustelleneinrichtung, Deponie).",
-  "de_country":{"AT":"Faserzementplatten aus der Zeit vor 1990 können Asbest enthalten. Abnehmen, Verpacken und Entsorgen der Altdeckung durch einen dafür befugten Betrieb sind im Angebot enthalten (Schutzmaßnahmen, Baustelleneinrichtung, Deponie)."}}
+  "severity":"critical","de":"Faserzementplatten, die bis 31.10.1993 verlegt wurden, können Asbest enthalten. Abnehmen, Verpacken und Entsorgen der Altdeckung nach TRGS 519 durch eine sachkundige Person sind im Angebot enthalten (Schutzmaßnahmen, Baustelleneinrichtung, Deponie). Nur anbieten, wenn Ihr Betrieb diese Sachkunde hat oder ein Subunternehmer mit Sachkunde arbeitet.",
+  "de_country":{"AT":"Faserzementplatten, die bis Ende 1993 verlegt wurden, können Asbest enthalten. Abnehmen, Verpacken und Entsorgen der Altdeckung durch einen Betrieb, den die Arbeitsinspektion als ermächtigt führt (Grenzwerteverordnung, BGBl. II 339/2025), sind im Angebot enthalten (Schutzmaßnahmen, Baustelleneinrichtung, Deponie). Nur anbieten, wenn Ihr Betrieb gelistet ist oder ein gelisteter Subunternehmer arbeitet."}}
 # end Wave E P12-data-dach-bau
+
+# ── Dach audit (audit_dach.py): Dach, Gerüst, Metallbau ──
+# Anlage 7 GModG (buzer.de, opened 1.1.2027): 0.24 for the roof covering,
+# 0.20 for waterproofing, not for a part built or renewed after 31.12.1983
+# under energy rules. ÖNORM B 4119: named by the audit's checker. Vienna's
+# fee: WKO Wien, Gebrauchsabgabe 2027, all districts.
+import audit_dach as _audit_dach  # noqa: E402
+_AUDIT_DACH_NOTES = {
+  "gmodg_36_flachdach": {"severity":"high","de":"Bei einer neuen Abdichtung können Mindestanforderungen an die Dämmung gelten; bitte vor Auftrag prüfen.",
+    "de_country":{"DE":"Wird die Abdichtung auf mehr als 10 % der Dachfläche erneuert, verlangt § 36 GModG mit Anlage 7 einen U-Wert von höchstens 0,20 W/(m²K). Ausgenommen sind Dächer, die nach dem 31.12.1983 nach energiesparrechtlichen Vorschriften errichtet oder erneuert wurden. Bitte vor Auftrag prüfen.",
+                  "AT":"Bei einer neuen Abdichtung können nach der Bauordnung des Bundeslandes Mindestanforderungen an die Dämmung gelten; bitte vor Auftrag prüfen."}},
+  "flachdach_nur_abdichtung": {"severity":"high","de":"Die neue Abdichtung kommt auf den Bestand. Er muss tragfähig und trocken sein und genug Gefälle zum Ablauf haben. Rückbau und Entsorgung des alten Dachaufbaus sind nicht enthalten."},
+  "flachdach_reparatur_wetter": {"severity":"medium","de":"Abgedichtet wird auf trockenem Untergrund. Bei Regen oder Frost wird zuerst nur gesichert; der zweite Termin wird gesondert verrechnet."},
+  "unterdach_norm": {"severity":"medium","de":"Über bewohnten Räumen wird unter der Deckung ein dichtes Unterdach ausgeführt.",
+    "de_country":{"AT":"Über bewohnten Räumen wird unter der Deckung ein dichtes Unterdach ausgeführt. Maßgeblich ist die ÖNORM B 4119; bitte die Ausführung für Dachneigung und Schneelast prüfen."}},
+  "geruest_falls_noetig": {"severity":"low","de":"Falls ein Gerüst nötig ist, wird es gesondert angeboten."},
+  "dach_werktag": {"severity":"medium","de":"Die Teilfläche wird an einem Werktag neu eingedeckt. Außerhalb der Werkzeit wird das Dach nur gesichert."},
+  "dach_nur_sicherung": {"severity":"high","de":"Das Dach wird nur gesichert. Die endgültige Reparatur erfolgt an einem Werktag und wird gesondert angeboten."},
+  "geruest_oeffentlich": {"severity":"high","de":"Steht das Gerüst auf öffentlichem Grund, ist dafür eine Bewilligung nötig. Ansuchen und Gebühren sind nicht im Angebot enthalten.",
+    "de_country":{"DE":"Steht das Gerüst auf öffentlichem Grund, ist eine Sondernutzungserlaubnis der Gemeinde nötig. Antrag und Gebühren sind nicht im Angebot enthalten.",
+                  "AT":"Steht das Gerüst auf öffentlichem Grund, ist dafür eine Bewilligung nötig. Ansuchen und Gebühren sind nicht im Angebot enthalten. In Wien beträgt die Gebrauchsabgabe 2027 in den ersten sechs Monaten 9,40 € je m² und Monat (WKO Wien)."}},
+  "geruest_umbau_nachweis": {"severity":"high","de":"Vor dem Umbau wird geprüft, ob das Gerüst danach noch standsicher ist. Ist dafür ein statischer Nachweis nötig, wird er gesondert angeboten."},
+  "fenstergitter_fluchtweg": {"severity":"high","de":"Vor der Montage ist zu klären, ob das Fenster als Fluchtweg dient. Dann muss sich das Gitter von innen öffnen lassen."},
+  "zuleitung_elektriker": {"severity":"medium","de":"Die Stromzuleitung wird von einem Elektriker angeschlossen und geprüft. Grabarbeiten sind nicht enthalten."},
+  "ersatzteile_extra": {"severity":"medium","de":"Ersatzteile wie Motor oder Steuerung werden nach der Fehlersuche gesondert angeboten."},
+  "schweissen_brandschutz": {"severity":"high","de":"Brennbares im Umkreis der Schweißstelle ist vorher wegzuräumen. Nach dem Schweißen bleibt eine Brandwache vor Ort."},
+  "pv_elektriker_bauseits": {"severity":"medium","de":"Freischalten und Wiederinbetriebnahme der PV-Anlage übernimmt ein vom Auftraggeber beauftragter Elektriker."},
+}
+assert not set(_AUDIT_DACH_NOTES) & set(NOTES), "Dach audit note duplicates a note"
+NOTES.update(_AUDIT_DACH_NOTES)
+# Made to measure, or a statics question: a visit first.
+SITE_VISIT |= _audit_dach.SITE_VISIT | {"ueberdachung.terrassendach", "metallbau.gelaender"}
+# ── end Dach audit ──
 
 # ── Wave E P14-data-service (wide3.py Umzug/Reinigung, service_gold.py) ──
 # Worded without the scope words of note_claims.py: none of these says what
@@ -1237,6 +1270,7 @@ for j in JOBS:
         # Offered there without a market range (JobType.offer_without_band).
         **({"offer_without_band": list(j.offer_without_band)}
            if j.offer_without_band else {}),
+        **({"no_min_callout": True} if j.no_min_callout else {}),
         "band_basis": j.band_basis, "sources": j.sources,
         "confidence": j.confidence,
         # Wave D (E17, int-08, E18): what each country's sources earn (the

@@ -88,8 +88,12 @@ def test_the_axis_none_jobs_are_the_ones_measured():
     # Heizung audit: thirty more, tests/test_catalogue_audit_heizung.py; the
     # PV cleaning asks how the modules are reached and lost the access axis.
     import audit_heizung
-    new = garten | {j.key for j in audit_sanitaer.JOBS + audit_heizung.JOBS} | {
-        "solar.pv_reinigung"}
+    # Dach audit: 28 more (test_catalogue_audit_dach.py); gutter cleaning and
+    # the roof inspection ask how the roof is reached and how steep it is.
+    import audit_dach
+    new = garten | {j.key for j in (audit_sanitaer.JOBS + audit_heizung.JOBS
+                                    + audit_dach.JOBS)} | {
+        "solar.pv_reinigung", "dach.rinne_reinigen", "dach.wartung"}
     no_cond, no_acc = set(NO_COND) - new, set(NO_ACC) - new
     assert (len(no_cond) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11 + 1 + 4 + 12
             and len(no_acc) == 7 + 2 + len(p12) + 1 + 12 + 2 + 2)

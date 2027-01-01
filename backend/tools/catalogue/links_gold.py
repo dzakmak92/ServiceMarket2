@@ -592,6 +592,65 @@ BUYER_NOTES.update({
 })
 # ── end Heizung audit ──
 
+# ── Dach audit (audit_dach.py): Dach, Gerüst, Metallbau ──
+# Renting out a scaffold that the customer uses, or letting one stand
+# longer, is rent and no labour in the household: no § 35a credit.
+TAX_35A_CLASS.update({"geruest.fahrgeruest": "none", "geruest.verlaengerung": "none"})
+for _k, _rows in {
+    "dach.blechdach": [
+        _x("dach.rinne", "Die Dachrinne gleich mit erneuern."),
+        _x("dach.kamin_verblechen", "Den Kamin gleich neu verblechen.")],
+    "dach.flachdach_reparatur": [
+        _x("dach.flachdach", "Ist die Abdichtung alt, das ganze Flachdach sanieren."),
+        _x("dach.wartung", "Das Flachdach jedes Jahr prüfen lassen.", dw_dachart="flachdach")],
+    "dach.rinne_reparatur": [
+        _x("dach.rinne", "Eine alte Rinne ganz erneuern statt flicken.")],
+    "dach.notabdeckung": [
+        _x("dach.reparatur", "Den Sturmschaden danach richtig reparieren.", dr_art="sturm")],
+    "dach.dachstuhl": [
+        _x("dach.ziegel_umdecken", "Das Dach gleich neu decken.")],
+    "dach.pv_ab_auf": [
+        _x("dach.ziegel_umdecken", "Das Dach neu decken, solange die Module unten sind.")],
+    "dach.windbrett": [
+        _x("dach.verblechung", "Das Brett mit Blech abdecken, dann muss es nicht gestrichen "
+                               "werden.", bv_teil="ortgang")],
+    "dach.ziegel_umdecken": [
+        _x("dach.rinne", "Die Dachrinne gleich mit erneuern."),
+        _x("dach.kamin_verblechen", "Den Kamin gleich neu verblechen."),
+        _x("dach.windbrett", "Alte Windbretter gleich mit tauschen.")],
+    "geruest.standard": [
+        _x("geruest.verlaengerung", "Steht das Gerüst länger, die Standzeit verlängern.")],
+    "geruest.dachfang": [
+        _x("geruest.verlaengerung", "Steht das Gerüst länger, die Standzeit verlängern.")],
+    "metallbau.tor": [
+        _x("metallbau.zaun", "Den Zaun neben dem Tor gleich mit erneuern.")],
+    "metallbau.balkon": [
+        _x("metallbau.glasgelaender", "Ein Geländer aus Glas statt Stahl.")],
+    "metallbau.stahltreppe": [
+        _x("metallbau.handlauf", "Einen zweiten Handlauf an der Wand montieren.")],
+}.items():
+    assert _k not in CROSS_SELL, _k
+    CROSS_SELL[_k] = _rows
+NOTE_TARGETS.update({"dach_nur_sicherung": "dach.reparatur", "geruest_falls_noetig": "geruest.standard"})
+BUYER_NOTES.update({
+    "dach_nur_sicherung": ("exkl", "Das Dach wird nur gesichert. Die Reparatur kommt danach und "
+                                   "kostet extra."),
+    "dach_werktag": ("vorbereitung", "Nachts oder am Wochenende wird nur gesichert. Neu gedeckt "
+                                     "wird an einem Werktag."),
+    "flachdach_nur_abdichtung": ("exkl", "Das alte Dach bleibt darunter. Es muss trocken sein."),
+    "geruest_falls_noetig": ("exkl", "Ein Gerüst ist nicht im Preis."),
+    "geruest_oeffentlich": ("vorbereitung", "Steht das Gerüst auf dem Gehweg, braucht es eine "
+                                            "Bewilligung. Sie ist nicht im Preis."),
+    "fenstergitter_fluchtweg": ("vorbereitung", "Bitte vorher klären, ob das Fenster ein "
+                                                "Fluchtweg ist."),
+    "ersatzteile_extra": ("exkl", "Ersatzteile sind nicht im Preis."),
+    "pv_elektriker_bauseits": ("vorbereitung", "Den Elektriker für die PV-Anlage bestellen Sie "
+                                               "selbst."),
+    "schweissen_brandschutz": ("vorbereitung", "Bitte alles Brennbare rund um die Stelle "
+                                               "wegräumen."),
+})
+# ── end Dach audit ──
+
 
 def apply(jobs) -> None:
     """Write the job-level tables onto the jobs; fail on a name that is not a

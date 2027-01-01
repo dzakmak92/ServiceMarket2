@@ -250,7 +250,7 @@ FENSTER = [
 #    Flachdach-Abdichtung ca. 60, mit Dämmung ca. 120 EUR/m².
 DACH = [
     J(key="dach.ziegel_umdecken", trade="dach", group="Dacharbeiten",
-      segment="Dachdecker", label_de="Dach umdecken (Ziegel, inkl. Lattung)",
+      segment="Dachdecker", label_de="Dach umdecken (inkl. Lattung)",
       unit="m2", setup_hours=(3.0, 6.0), typical_size=(80, 250),
       # Review band (jobs.md §1) around the BKI net mean of 130.
       market_band_at=(90, 160), market_band_de=(95, 170), confidence="medium",
@@ -262,6 +262,10 @@ DACH = [
       operations=[
           Op("abdecken", "Altdeckung abnehmen", "m2", (0.10, 0.20),
              debris_kg_per_unit=(40, 70)),
+          # Roof audit: the old battens come off and go to the wood recycler
+          # (5-8 kg/m²; hours are an estimate fitted to 6-12 EUR/m²).
+          Op("lattung_alt", "Alte Lattung abnehmen und entsorgen", "m2", (0.08, 0.13),
+             debris_kg_per_unit=(5, 8), debris_type="altholz"),
           Op("lattung", "Konterlattung und Lattung", "m2", (0.12, 0.22),
              material_per_unit=(6, 12)),
           Op("unterspann", "Unterspannbahn", "m2", (0.05, 0.10),
@@ -275,13 +279,23 @@ DACH = [
           # closes part of the gap to the BKI net mean of 130 EUR/m².
           Op("first_ortgang", "First, Grat und Ortgang (anteilig je m²)", "m2",
              (0.04, 0.08), material_per_unit=(3, 6)),
+          Op("fz_abdecken", "Asbestfreie Faserzementplatten abnehmen", "m2", (0.10, 0.20),
+             debris_kg_per_unit=(15, 20), optional=True),
+          # bauprofessor.de Dachschalung 24 mm: 0.25 h/m², 37.65-41.66 EUR/m²
+          # net; the sealed membrane instead of the plain one is an estimate.
+          Op("unterdach", "Vollschalung mit Unterdeckbahn (Unterdach)", "m2", (0.20, 0.30),
+             material_per_unit=(14, 24), waste_factor=0.05, optional=True),
       ]),
     J(key="dach.rinne", trade="dach", group="Dacharbeiten",
       segment="Spengler / Klempner", label_de="Dachrinne erneuern", unit="lfm",
       setup_hours=(1.5, 3.0), typical_size=(10, 40),
       # Review band (jobs.md §2): BKI net ≈113 + 14 Abbruch per m of gutter;
       # infina ≈120 EUR/lfm incl. Montage.
-      market_band_at=(70, 140), market_band_de=(75, 150), confidence="medium",
+      # DE top: BKI gutter 135 + removal 17 + 0.6 m downpipe at 142, gross =
+      # 199 net. The DE hours are 20 % up towards the BKI; clean-invoice
+      # (25-45 EUR/lfm zinc gutter) pulls the other way, so not further.
+      market_band_at=(70, 140), market_band_de=(75, 199), confidence="medium",
+      hours_factor={"DE": 1.2},
       note_keys=["geruest_erforderlich", "witterung"],
       guided_form=GF["dach.rinne"],
       operations=[
@@ -290,38 +304,52 @@ DACH = [
           Op("rinne", "Rinne mit Haken, Stutzen und Endböden", "lfm", (0.0, 0.0),
              kind="material", material_per_unit=(18, 42)),
           Op("montage", "Rinneisen setzen und montieren", "lfm", (0.35, 0.65)),
-          # geb-13: the downpipe was folded into the gutter's metre price. A
-          # house has about one metre of downpipe per metre of gutter (two
-          # pipes of 5-7 m per 10-12 m of gutter, jobs.md §2), so it is
-          # priced per metre of gutter; the pro corrects the quantity on the
-          # card where it differs. Hours and material are the review's
+          # geb-13: the downpipe was folded into the gutter's metre price. Roof
+          # audit: its metres are asked (default 15 m for 25 m of gutter;
+          # clean-invoice's example has 20 m for 30 m). Hours and material are the review's
           # proposal (0.20-0.35 h, 18-35 EUR/lfm).
-          Op("fallrohr", "Fallrohr montieren (etwa 1 m je m Rinne)", "lfm",
-             (0.20, 0.35), material_per_unit=(18, 35)),
+          Op("fallrohr", "Fallrohr montieren", "lfm",
+             (0.20, 0.35), material_per_unit=(18, 35), qty_from="ri_fallrohr_lfm"),
+          Op("standrohr", "Standrohr erneuern und anschließen", "Stk", (1.0, 2.0),
+             material_per_unit=(25, 60), qty_from="ri_standrohre"),
       ]),
     J(key="dach.flachdach", trade="dach", group="Dacharbeiten",
-      segment="Dachdecker", label_de="Flachdach sanieren (Bitumen 2-lagig)",
+      segment="Dachdecker", label_de="Flachdach sanieren (dämmen und abdichten)",
       unit="m2", setup_hours=(2.5, 5.0), typical_size=(50, 200),
       # The default is the complete renewal; infina: mit Dämmung ≈120 EUR/m².
       # Band per the review (REPORT 4.2): mit Dämmung 100-160 EUR/m²; nur
       # Abdichtung 45-80 is reached by the `fd_umfang` answer.
-      market_band_at=(100, 160), market_band_de=(100, 160), confidence="medium",
+      # DE: greenox-group.de (29.12.2026, VAT not stated) Vollsanierung mit
+      # Rückbau 120-240, mit Dämmung 80-200, neue Abdichtung auf Bestand
+      # 25-80 EUR/m²; lower ends / 1.19.
+      market_band_at=(100, 160), market_band_de=(101, 240), confidence="medium",
+      band_by_answer={"fd_umfang": {
+          "auf_bestand": {"AT": None, "DE": (67, 200)},
+          "nur_abdichtung": {"AT": None, "DE": (21, 80)}}},
       # geb-06: what is removed and carted away depends on the Umfang answer;
       # its notes (`abtransport` / `rueckbau_nicht_enthalten`) come from it.
-      note_keys=["gefaelle", "witterung"],
+      note_keys=["gmodg_36_flachdach", "witterung"],
       guided_form=GF["dach.flachdach"],
       # Operations per the review's re-run (jobs.md §3, propose.py).
       operations=[
           Op("rueckbau", "Altabdichtung abtragen und entsorgen", "m2", (0.10, 0.20),
              debris_kg_per_unit=(6, 12), debris_type="baumischabfall"),
-          Op("untergrund", "Untergrund vorbereiten, Voranstrich", "m2", (0.06, 0.12),
+          # Estimate, no page: old insulation and vapour barrier.
+          Op("altdaemmung", "Altdämmung und Dampfsperre ausbauen und entsorgen", "m2",
+             (0.06, 0.12), debris_kg_per_unit=(4, 8), debris_type="baumischabfall"),
+          Op("untergrund", "Untergrund vorbereiten (Voranstrich bzw. Trennlage)", "m2",
+             (0.06, 0.12),
              material_per_unit=(1.5, 3.0)),
           Op("dampfsperre", "Dampfsperre", "m2", (0.04, 0.08),
              material_per_unit=(5, 9)),
           Op("daemmung", "Gefälledämmung verlegen", "m2", (0.10, 0.18),
              material_per_unit=(22, 40)),
-          Op("abdichtung", "Zweilagige Abdichtung", "m2", (0.25, 0.45),
+          Op("abdichtung", "Abdichtung mit Bitumenbahnen, zweilagig", "m2", (0.25, 0.45),
              material_per_unit=(14, 28), waste_factor=0.08),
+          Op("gully", "Dachgully oder Notüberlauf erneuern", "Stk", (1.0, 2.0),
+             material_per_unit=(35, 120), qty_from="fd_gullys"),
+          Op("attika", "Attika-Abdeckung aus Blech erneuern", "lfm", (0.20, 0.35),
+             material_per_unit=(8, 20), qty_from="fd_attika_lfm"),
       ]),
     # geb-07, cov-04: chimney sweeping is a regulated trade (in AT a
     # Rauchfangkehrer with Land maximum tariffs, in DE the Schornsteinfeger),

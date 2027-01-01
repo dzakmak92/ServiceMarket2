@@ -148,10 +148,13 @@ def test_flat_roof_no_longer_claims_disposal_it_does_not_price():
     # which prices the removal and its disposal; the claim this test guards
     # (no disposal note without disposal) now holds on the "on the existing
     # roof" answers, and the default prices what its note says.
-    for scope in ("auf_bestand", "nur_abdichtung"):
+    # Dach audit: for the waterproofing alone one note says it with the slope.
+    for scope, note in (("auf_bestand", "rueckbau_nicht_enthalten"),
+                        ("nur_abdichtung", "flachdach_nur_abdichtung")):
         r = E.estimate("dach.flachdach", {"fd_umfang": scope})
         assert r["disposal"][1] == 0
-        assert "abtransport" not in notes(r) and "rueckbau_nicht_enthalten" in notes(r)
+        assert "abtransport" not in notes(r) and note in notes(r)
+        assert "nicht enthalten" in CAT["notes"][note]["de"]
     full = E.estimate("dach.flachdach", {})
     assert full["disposal"][1] > 0
     assert "abtransport" in notes(full) and "rueckbau_nicht_enthalten" not in notes(full)

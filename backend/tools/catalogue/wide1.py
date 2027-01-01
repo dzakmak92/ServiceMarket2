@@ -47,14 +47,20 @@ BAUEN = [
       setup_hours=(2.5, 5.0), typical_size=(3, 15),
       # clean-invoice.com "Kosten und Kalkulation Metallbau" (11.02.2026, DE):
       # Stahl verzinkt 200-350 EUR/lfm at the default answer; Edelstahl
-      # 350-600 and Glas +100-200 are reached through `mb_ausfuehrung`. AT has
-      # no source; the DE band is used for both and the job stays "low".
-      market_band_at=(200, 350), market_band_de=(200, 350), confidence="low",
+      # 350-600 and Glas +100-200 are reached through `mb_ausfuehrung`. The
+      # page calls only its hourly rate net, so the lower end is / 1.19. AT
+      # has no page: no band there (roof audit).
+      market_band_at=None, market_band_de=(168, 350), confidence="low",
+      offer_without_band=["AT"],
+      band_by_answer={"mb_ausfuehrung": {"edelstahl": {"AT": None, "DE": (294, 600)}}},
       note_keys=["aufmass_vor_fertigung", "absturzsicherung_norm"],
       guided_form=GF["metallbau.gelaender"],
       operations=[
-          Op("fertigung", "Fertigung in der Werkstatt", "lfm", (1.2, 2.4),
+          Op("fertigung", "Fertigung in der Werkstatt", "lfm", (0.6, 1.2),
              material_per_unit=(70, 160)),
+          # Estimate, no page.
+          Op("altes_gelaender", "Altes Geländer demontieren und entsorgen", "lfm", (0.3, 0.6),
+             debris_kg_per_unit=(15, 30), debris_type="metall", optional=True),
           Op("montage", "Montage und Verankerung", "lfm", (0.6, 1.2)),
       ]),
     J(key="geruest.standard", trade="geruest", group="Bauen & Renovieren",
@@ -66,16 +72,29 @@ BAUEN = [
       setup_hours=(4.0, 7.0), typical_size=(80, 300),
       # meister-job.de "Was kostet ein Baugerüst" (02.09.2026, net example):
       # 5-9 EUR/m² incl. Auf-/Abbau and 4 weeks, worked example 8.50; the
-      # review's DE band 6-11. expert-zoom AT 2026 (search extract): 150 m²
-      # ≈ 13-16 EUR/m²; the review's AT band 8-15.
-      market_band_at=(8, 15), market_band_de=(6, 11), confidence="medium",
-      note_keys=["standzeit", "genehmigung_strasse"],
+      # review's DE band 6-11. Roof audit: the one Austrian page (an article
+      # whose own figures do not add up) is no evidence, and no Austrian
+      # price list was found, so Austria shows no market band.
+      market_band_at=None, market_band_de=(6, 11), confidence="medium",
+      offer_without_band=["AT"],
+      note_keys=["standzeit", "geruest_oeffentlich"],
       guided_form=GF["geruest.standard"],
       operations=[
           Op("aufbau", "Gerüst aufbauen", "m2", (0.05, 0.08)),
           Op("miete", "Gerüstmiete 4 Wochen", "m2", (0.0, 0.0), kind="material",
              material_per_unit=(1.50, 3.00)),
           Op("abbau", "Gerüst abbauen", "m2", (0.03, 0.05)),
+          Op("netz", "Staubschutznetz", "m2", (0.0, 0.0), kind="material",
+             material_per_unit=(4, 4), optional=True),
+          Op("plane", "Wetterschutzplane", "m2", (0.0, 0.0), kind="material",
+             material_per_unit=(6, 6), optional=True),
+          Op("verlaengerung", "Verlängerung der Standzeit (je m² und Woche)", "m2",
+             (0.0, 0.0), kind="material", material_per_unit=(0.40, 1.40),
+             qty_from="each:gr_wochen"),
+          Op("konsolen", "Konsolen zur Verbreiterung", "lfm", (0.0, 0.0), kind="material",
+             material_per_unit=(7, 9), qty_from="gr_konsolen"),
+          Op("fangnetz", "Dachfangnetz an der Traufe", "lfm", (0.0, 0.0), kind="material",
+             material_per_unit=(15, 15), qty_from="gr_fangnetz"),
       ]),
     # Priced as AK Wien surveys it: one price per opening, and the time of
     # day and the lock as surcharges on that price (svc-03, mon-05; the

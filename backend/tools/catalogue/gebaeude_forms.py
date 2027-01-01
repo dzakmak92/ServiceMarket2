@@ -28,68 +28,102 @@ GEBAEUDE_FORMS: dict[str, list] = {
 
     "dach.ziegel_umdecken": [
         # BKI Q3/2026 via schwaebisch-hall.de (gross, DE): Deckung Falzziegel
-        # 58, Betonstein 52 EUR/m² — the covering is about 70 % of the
-        # material, so Betonstein is roughly -7..-10 % of it. Biber +40-80 %
-        # material and Schiefer +150 % are the review's proposal (geb-12,
-        # jobs.md §1); BKI gives Schiefer 151 EUR/m² gross. The extra labour
-        # for small formats (many more pieces per m²) is reasoned.
+        # 58, Betonstein 52, Schiefer 151, Faserzement-Doppeldeckung 124
+        # EUR/m². Roof audit: every share is scoped to the covering's own
+        # lines. Unscoped, "Schiefer" made the insulation, the snow guards
+        # and the asbestos removal dearer too. Schiefer is fitted to the
+        # difference of 93 gross = 78 net, Betonstein to -6 gross = -5 net.
+        # Biber: +40-80 % material is the earlier review's proposal.
+        # Trapezblech: daibau.at 26.3-50, Faserzement 49-95 EUR/m² (AT,
+        # 12.03.2026, VAT not stated; opened by the checker, the page refuses
+        # automatic readers here); Faserzement sits between that and the BKI.
         Q("dz_deckung", "Neue Deckung", "choice", affects="variant",
           options=[("falzziegel", "Tondachziegel (Falzziegel)"),
                    ("betondachstein", "Betondachstein"),
                    ("biber", "Biberschwanz"),
-                   ("schiefer", "Schiefer")],
+                   ("schiefer", "Schiefer"),
+                   ("faserzement_neu", "Faserzementplatten (neu, asbestfrei)"),
+                   ("trapezblech", "Trapezblech")],
           default="falzziegel",
           help_de="Biber und Schiefer sind kleinformatig: mehr Stück je m² und teureres Material.",
-          uplift={"biber": (0.15, 0.30), "schiefer": (0.60, 1.00)},
-          material_uplift={"betondachstein": (-0.10, -0.05),
-                           "biber": (0.40, 0.80), "schiefer": (1.30, 1.70)}),
-        # The review's proposal: Walm, Gauben, Kehlen +10-25 % labour.
+          uplift={"biber": (0.15, 0.30), "schiefer": (0.60, 0.90),
+                  "faserzement_neu": (0.0, 0.15), "trapezblech": (-0.50, -0.35)},
+          material_uplift={"betondachstein": (-0.18, -0.10),
+                           "biber": (0.40, 0.80), "schiefer": (1.15, 1.55),
+                           "faserzement_neu": (0.20, 0.70), "trapezblech": (-0.60, -0.40)},
+          uplift_ops={"biber": ["eindecken", "first_ortgang"],
+                      "schiefer": ["eindecken", "first_ortgang"],
+                      "faserzement_neu": ["eindecken"], "trapezblech": ["eindecken"]},
+          material_uplift_ops={"betondachstein": ["eindecken"],
+                               "biber": ["eindecken", "first_ortgang"],
+                               "schiefer": ["eindecken", "first_ortgang"],
+                               "faserzement_neu": ["eindecken"],
+                               "trapezblech": ["eindecken"]}),
+        # The review's proposal: Walm, Gauben, Kehlen +10-25 % labour, on
+        # what is cut to the roof's shape (not on insulation or snow guards).
         Q("dz_dachform", "Dachform", "choice", affects="variant",
           options=[("sattel", "Satteldach oder Pultdach"),
                    ("walm", "Walmdach, Gauben oder Kehlen")],
           default="sattel",
           help_de="Jeder Grat und jede Kehle wird von Hand angepasst.",
-          uplift={"walm": (0.10, 0.25)}),
-        # A fibre-cement roof from before 1990 is a job for a licensed
-        # specialist; the roofer does not take it off and the tip does not
-        # take it as Bauschutt. So the answer drops the removal outright and
-        # says so, instead of pricing asbestos at the Bauschutt rate.
+          uplift={"walm": (0.10, 0.25)},
+          uplift_ops={"walm": ["abdecken", "lattung_alt", "lattung", "eindecken",
+                               "first_ortgang"]}),
+        # Asbestos cement was banned in Austria from 1.1.1994 (Asbest-
+        # verordnung BGBl 324/1990, Salzburg Merkblatt), not from 1990: a
+        # sheet laid in 1992 is asbestos work. A sheet proved free of it is
+        # ordinary removal (15-20 kg/m²; hours as for tiles, estimate).
         Q("dz_altdeckung", "Alte Deckung", "choice", affects="variant",
           options=[("ziegel", "Ziegel oder Betonstein"),
-                   ("faserzement", "Faserzementplatten (vor 1990)")],
+                   ("faserzement",
+                    "Faserzementplatten (Eternit), vor 1994 verlegt oder Baujahr unbekannt"),
+                   ("faserzement_asbestfrei", "Faserzementplatten, nachweislich asbestfrei")],
           default="ziegel",
-          note_if={"ziegel": "abtransport", "faserzement": "faserzement_altdeckung"},
-          drops={"faserzement": ["abdecken"]}),
+          note_if={"ziegel": "abtransport", "faserzement": "faserzement_altdeckung",
+                   "faserzement_asbestfrei": "abtransport"},
+          adds={"faserzement_asbestfrei": ["fz_abdecken"]},
+          drops={"faserzement": ["abdecken"], "faserzement_asbestfrei": ["abdecken"]}),
+        # A lived-in attic needs a watertight sub-roof, not only a membrane:
+        # boarding and a sealed membrane. bauprofessor.de (January 2027, net)
+        # Dachschalung 24 mm 37.65-41.66 EUR/m², 0.25 h/m².
+        Q("dz_unterdach", "Dachgeschoss ausgebaut oder bewohnt", "bool", affects="variant",
+          default=False, adds={"True": ["unterdach"]}, drops={"True": ["unterspann"]},
+          note_if={"True": "unterdach_norm"},
+          help_de="Dann kommen eine Schalung und ein dichtes Unterdach unter die Deckung."),
     ],
 
     "dach.rinne": [
-        # Fallrohr used to be folded into the gutter's metre price (geb-13).
-        # It is now its own line, and the customer who keeps the downpipes
-        # does not pay for them.
+        # Roof audit: the downpipes are counted in metres (they were one
+        # metre per metre of gutter) and the Standrohre by the piece (they
+        # were a share of the gutter's length).
         Q("ri_fallrohr", "Fallrohre", "choice", affects="variant",
           options=[("mit", "Fallrohre werden mit erneuert"),
                    ("ohne", "Nur die Rinne, Fallrohre bleiben")],
           default="mit", drops={"ohne": ["fallrohr"]}),
-        # Kupfer +80-120 % on the material: the review's proposal (jobs.md
-        # §2). Kunststoff is reasoned: cheaper material, lighter fixing.
+        Q("ri_fallrohr_lfm", "Länge aller Fallrohre zusammen", "number", unit="lfm",
+          affects="variant", default=15, ignored_if={"ri_fallrohr": ["ohne"]},
+          help_de="Ein Fallrohr an einem zweistöckigen Haus hat etwa 5 bis 7 Meter."),
+        # clean-invoice (11.02.2026, DE): Kupfer +100-150 %, Aluminium +20 %
+        # against zinc; Kupfer 50-90 against Zink 25-45 per metre. Kunststoff
+        # is reasoned: cheaper material, lighter fixing.
         Q("ri_material", "Material", "choice", affects="variant",
-          options=[("zink", "Titanzink"), ("kupfer", "Kupfer"),
-                   ("kunststoff", "Kunststoff")],
+          options=[("zink", "Titanzink"), ("alu", "Aluminium, farbbeschichtet"),
+                   ("kupfer", "Kupfer"), ("kunststoff", "Kunststoff")],
           default="zink",
-          material_uplift={"kupfer": (0.80, 1.20), "kunststoff": (-0.35, -0.20)},
-          uplift={"kunststoff": (-0.10, -0.05)}),
-        # Reasoned: a new Standrohr and its connection to the ground pipe is
-        # an hour or two and a fitting per downpipe.
-        Q("ri_standrohr", "Standrohr und Anschluss an die Grundleitung erneuern",
-          "bool", affects="variant", default=False,
-          uplift={"True": (0.08, 0.16)}, material_uplift={"True": (0.05, 0.12)}),
+          material_uplift={"alu": (0.10, 0.30), "kupfer": (1.00, 1.50),
+                           "kunststoff": (-0.35, -0.20)},
+          material_uplift_ops={k: ["rinne", "fallrohr"] for k in ("alu", "kupfer", "kunststoff")},
+          uplift={"kunststoff": (-0.10, -0.05)},
+          uplift_ops={"kunststoff": ["montage", "fallrohr"]}),
+        # Estimate: an hour or two and a fitting per pipe.
+        Q("ri_standrohre", "Standrohre erneuern und an die Grundleitung anschließen",
+          "number", unit="Stk", affects="variant", default=0),
     ],
 
     "dach.flachdach": [
-        # geb-06, jobs.md §3: infina.at (06.08.2026, AT) Abdichtung ≈60 EUR/m²,
-        # mit Dämmung ≈120 EUR/m². The default is the complete renewal the
-        # review priced at ≈125 EUR/m²; the two smaller scopes drop what is
-        # not done.
+        # infina.at (06.08.2026, AT) Abdichtung about 60 EUR/m², mit Dämmung
+        # about 120. The default is the complete renewal; the two smaller
+        # scopes drop what is not done.
         Q("fd_umfang", "Umfang", "choice", affects="variant",
           options=[("komplett", "Altaufbau entfernen, neu dämmen und abdichten"),
                    ("auf_bestand", "Neue Dämmung und Abdichtung auf den Bestand"),
@@ -97,20 +131,18 @@ GEBAEUDE_FORMS: dict[str, list] = {
           default="komplett",
           note_if={"komplett": "abtransport",
                    "auf_bestand": "rueckbau_nicht_enthalten",
-                   "nur_abdichtung": "rueckbau_nicht_enthalten"},
-          drops={"auf_bestand": ["rueckbau", "dampfsperre"],
-                 "nur_abdichtung": ["rueckbau", "dampfsperre", "daemmung"]},
+                   "nur_abdichtung": "flachdach_nur_abdichtung"},
+          drops={"auf_bestand": ["rueckbau", "altdaemmung", "dampfsperre"],
+                 "nur_abdichtung": ["rueckbau", "altdaemmung", "dampfsperre", "daemmung"]},
           help_de="Auf dem Bestand heißt: der alte Aufbau ist trocken und tragfähig."),
-        # Reasoned: an Attika capping in sheet metal is an edge detail of a
-        # few metres per 10 m² of roof.
-        Q("fd_attika", "Randabschluss (Attika)", "choice", affects="variant",
-          options=[("bestand", "Bestehender Randabschluss bleibt"),
-                   ("neu", "Attika-Abdeckung aus Blech erneuern")],
-          default="bestand",
-          uplift={"neu": (0.06, 0.14)}, material_uplift={"neu": (0.04, 0.10)}),
-        Q("fd_gully", "Dachgully und Notüberlauf erneuern", "bool",
-          affects="variant", default=False,
-          uplift={"True": (0.03, 0.07)}, material_uplift={"True": (0.03, 0.06)}),
+        # Roof audit: drains and the edge were a percentage of the whole
+        # roof (one drain cost 254 EUR on 50 m² and 1,017 on 200 m²). They
+        # are counted now. greenox-group.de (29.12.2026, DE): Dachgully from
+        # 35 EUR, Dachrandprofile 8-20 EUR/lfm; hours are estimates.
+        Q("fd_gullys", "Dachgullys und Notüberläufe erneuern", "number", unit="Stk",
+          affects="variant", default=0),
+        Q("fd_attika_lfm", "Dachrand mit Blech neu abdecken (Attika)", "number", unit="lfm",
+          affects="variant", default=0),
     ],
 
     # ══ Heizung ═════════════════════════════════════════════════════════
@@ -340,16 +372,16 @@ GEBAEUDE_FORMS: dict[str, list] = {
     "metallbau.gelaender": [
         # clean-invoice.com "Kosten und Kalkulation Metallbau" (11.02.2026):
         # Stahl verzinkt 200-350, Edelstahl 350-600 EUR/lfm, Glasfüllung
-        # +100-200 EUR/lfm. Edelstahl material +80-120 % and labour +20-40 %
-        # is the review's proposal (jobs.md §10); Glas adds 100-200 EUR on a
-        # material line of 70-160 EUR/lfm, i.e. +87..174 % more.
+        # +100-200 EUR/lfm.
         Q("mb_ausfuehrung", "Ausführung", "choice", affects="variant",
           options=[("verzinkt", "Stahl feuerverzinkt"),
                    ("edelstahl", "Edelstahl"),
                    ("glas", "Edelstahl mit Glasfüllung")],
           default="verzinkt",
           material_uplift={"edelstahl": (0.80, 1.20), "glas": (1.67, 2.94)},
-          uplift={"edelstahl": (0.20, 0.40), "glas": (0.30, 0.50)}),
+          material_uplift_ops={k: ["fertigung"] for k in ("edelstahl", "glas")},
+          uplift={"edelstahl": (0.20, 0.40), "glas": (0.30, 0.50)},
+          uplift_ops={k: ["fertigung", "montage"] for k in ("edelstahl", "glas")}),
         # Reasoned: fixing to the slab edge needs brackets; through an ETICS
         # facade it needs thermally separated special anchors.
         Q("mb_befestigung", "Befestigung", "choice", affects="variant",
@@ -358,26 +390,32 @@ GEBAEUDE_FORMS: dict[str, list] = {
                    ("wdvs", "Durch eine Wärmedämmung (Spezialanker)")],
           default="aufsatz",
           uplift={"stirn": (0.10, 0.25), "wdvs": (0.25, 0.50)},
-          material_uplift={"wdvs": (0.05, 0.12)}),
+          uplift_ops={k: ["fertigung", "montage"] for k in ("stirn", "wdvs")},
+          material_uplift={"wdvs": (0.05, 0.12)},
+          material_uplift_ops={"wdvs": ["fertigung"]}),
+        Q("mb_demontage", "Altes Geländer demontieren und entsorgen", "bool",
+          affects="variant", default=False, adds={"True": ["altes_gelaender"]}),
     ],
 
-    # ══ Gerüst (hidden trade) ═══════════════════════════════════════════
+    # ══ Gerüst ══════════════════════════════════════════════════════════
 
     "geruest.standard": [
-        # meister-job.de "Was kostet ein Baugerüst" (02.09.2026, example net):
-        # Fassadengerüst 5-9 EUR/m² incl. 4 weeks, mit Netz 8-12 — +3 EUR/m²
-        # on a rent line of 2.25 EUR/m² (mid) is +133 %.
-        Q("gr_netz", "Netz oder Plane", "bool", affects="variant", default=False,
-          material_uplift={"True": (1.33, 1.33)}),
-        # Same source: Verlängerung 0.40-1.40 EUR/m² per week, on the same
-        # 2.25 EUR/m² rent line (the `standzeit` note promised weekly billing
-        # and no question asked for it).
-        Q("gr_standzeit", "Standzeit", "choice", affects="variant",
-          options=[("w4", "4 Wochen (im Preis)"), ("w6", "6 Wochen"),
-                   ("w8", "8 Wochen"), ("w12", "12 Wochen")],
-          default="w4",
-          material_uplift={"w6": (0.36, 1.24), "w8": (0.71, 2.49),
-                           "w12": (1.42, 4.98)}),
+        # meister-job.de "Was kostet ein Baugerüst" (02.09.2026, DE):
+        # Staubnetz about 4, Wetterplane about 6 EUR/m²; each further week
+        # 0.40-1.40 EUR/m²; Dachfangnetz about 15 EUR/lfm; Konsolen 7-9
+        # EUR/lfm. Roof audit: each is a line of its own. They were shares of
+        # the rent and printed "Gerüstmiete 4 Wochen" at 12.44 EUR/m² for
+        # twelve weeks with a net.
+        Q("gr_netz", "Staubschutznetz", "bool", affects="variant", default=False,
+          adds={"True": ["netz"]}),
+        Q("gr_plane", "Wetterschutzplane", "bool", affects="variant", default=False,
+          adds={"True": ["plane"]}),
+        Q("gr_wochen", "Weitere Wochen nach den ersten vier", "number", unit="Woche",
+          affects="variant", default=0),
+        Q("gr_konsolen", "Konsolen zur Verbreiterung", "number", unit="lfm",
+          affects="variant", default=0),
+        Q("gr_fangnetz", "Dachfangnetz an der Traufe", "number", unit="lfm",
+          affects="variant", default=0),
     ],
 
     # ══ Gutachter (hidden trade) ════════════════════════════════════════

@@ -220,9 +220,7 @@ def bands_hold(jobs):
 # scale every material line lists them all) and take them off this list.
 UNSCOPED_MATERIAL_UPLIFT = {
     "boden.ausgleich/hoehe",
-    "boden.teppich/verlegung", "dach.flachdach/fd_attika",
-    "dach.flachdach/fd_gully", "dach.rinne/ri_material", "dach.rinne/ri_standrohr",
-    "dach.ziegel_umdecken/dz_deckung",
+    "boden.teppich/verlegung",
     "elektrik.aussensteckdose/montageort",
     "fliesen.abdichtung/beanspruchung",
     "fliesen.abdichtung/untergrund",
@@ -298,7 +296,7 @@ WORDS_ALLOW_NO_DE_ALIAS = frozenset({
 WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "abriss.estrich", "abriss.nichttragende_wand", "boden.ausgleich",
     "boden.belag_entfernen", "boden.parkett", "boden.teppich", "boiler.entkalken",
-    "dach.flachdach", "dach.ziegel_umdecken", "dachfenster.einbau",
+    "dachfenster.einbau",
     "elektrik.aussensteckdose", "elektrik.datendose", "elektrik.einbauspots",
     "elektrik.gegensprechanlage", "elektrik.geraetepruefung", "elektrik.herdanschluss",
     "elektrik.leitung_verlegen", "elektrik.leuchte_montieren",

@@ -240,12 +240,13 @@ def test_the_unscoped_list_only_shrinks():
     assert harness.material_uplift_scoped(alljobs.ALL_JOBS) == []
     jobs = copy.deepcopy(alljobs.ALL_JOBS)
     # fenster.tausch/rahmen was the example until Wave E P11 scoped it.
-    j = next(x for x in jobs if x.key == "dach.rinne")
-    q = next(x for x in j.guided_form if x.key == "ri_material")
+    # dach.rinne/ri_material after it, until the Dach audit.
+    j = next(x for x in jobs if x.key == "garten.terrasse_holz")
+    q = next(x for x in j.guided_form if x.key == "material")
     mat = next(o.key for o in j.operations if any(o.material_per_unit))
     q.material_uplift_ops = {a: [mat] for a in q.material_uplift}
     assert harness.material_uplift_scoped(jobs) == [
-        "dach.rinne/ri_material: scoped now, take it off UNSCOPED_MATERIAL_UPLIFT"]
+        "garten.terrasse_holz/material: scoped now, take it off UNSCOPED_MATERIAL_UPLIFT"]
 
 
 def test_the_shipped_scopes_name_what_the_job_has():

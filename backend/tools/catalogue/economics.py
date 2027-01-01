@@ -67,6 +67,7 @@ UPLIFT_EXEMPT = {
     ("elektrik.e_befund", "protokoll"),        # Befund und Protokoll
     ("umzug.wohnung", "transport"),            # driving
     ("geruest.standard", "miete"),             # rent, four weeks
+    ("geruest.standard", "verlaengerung"),     # further weeks
 }
 
 # ── Debris type (rates-09, geb-19) ───────────────────────────────────────

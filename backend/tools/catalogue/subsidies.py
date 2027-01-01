@@ -53,7 +53,14 @@ Sources, all opened 24.12.2026:
       (30,000) for units 2-6, 8,000 (15,000) from unit 7.
     · Mindestinvestition 300 EUR brutto; Energieeffizienz-Experte required.
 
-  § 35c EStG, https://www.gesetze-im-internet.de/estg/__35c.html: 7 % in the
+  § 35c EStG in the version from 1.1.2027 (JStG 2026, BGBl. 2026 I Nr. 408,
+  read on https://www.buzer.de/35c_EStG.htm on 1.1.2027): 5 % in the year of
+  completion and in each of the next two, at most 10,000 EUR a year, so at
+  most 30,000 for one measure; sentence 5 still caps several measures on one
+  object at 40,000. No transitional rule was found for work finished in 2026;
+  finished means finished and fully paid (BFH 13.8.2024, IX R 31/23).
+
+  § 35c EStG until the end of 2026 (gesetze-im-internet.de, 24.12.2026): 7 % in the
   year of completion and the next (at most 14,000 EUR each), 6 % in the
   third (at most 12,000), at most 40,000 EUR per object; building older than
   ten years, used only for own housing, Fachunternehmen certificate; not
@@ -106,14 +113,20 @@ SRC_BAFA_HUELLE = {
     "figure": "15 %, iSFP +5 % über 30.000 €, max. 30.000 € (60.000 € mit iSFP) erste WE, min. 300 € brutto",
     "unit": "% der förderfähigen Ausgaben", "as_of": "2026-10", "vat": "gross", "country": "DE"}
 SRC_35C = {
-    "url": "https://www.gesetze-im-internet.de/estg/__35c.html",
-    "figure": "7 % + 7 % + 6 % der Aufwendungen, max. 40.000 € je Objekt",
-    "unit": "% der Aufwendungen", "as_of": "2026-12-24", "vat": "gross", "country": "DE"}
+    "url": "https://www.buzer.de/35c_EStG.htm",
+    "figure": "ab 2027: dreimal 5 % der Aufwendungen, je Jahr höchstens 10.000 €; "
+              "bis 2026: 7 % + 7 % + 6 %; max. 40.000 € je Objekt",
+    "unit": "% der Aufwendungen", "as_of": "2027-01-01", "vat": "gross", "country": "DE"}
 SRC_KESSELTAUSCH = {
     "url": "https://www.wko.at/wirinstallateure/sanierungsoffensive",
     "figure": "Antrag ab 04.01.2027 vor Projektbeginn, 9 Monate ab Genehmigung; max. 6.000 € "
               "Pellets/Holz, 5.000 € Wärmepumpe, 4.000 € Fernwärme; +2.500 € Solar, +5.000 € Bohrung",
     "unit": "Ablauf", "as_of": "2026-10-28", "vat": "unknown", "country": "AT"}
+
+# A new roof is funded for its insulation: new tiles alone are not.
+ROOF_ONLY_INSULATED = {
+    "dach.ziegel_umdecken": {"dz_daemmung": ["zwischensparren", "aufsparren"]},
+    "dach.flachdach": {"fd_umfang": ["komplett", "auf_bestand"]}}
 
 SUBSIDIES = {
     "kfw_458": {
@@ -142,7 +155,9 @@ SUBSIDIES = {
     "beg_em_huelle": {
         "country": "DE", "kind": "grant", "model": "beg_em_huelle",
         "label_de": "BAFA-Förderung Gebäudehülle (BEG EM)",
-        "jobs": ["fenster.tausch", "haustuer.tausch", "dachfenster.einbau", "maler.wdvs"],
+        "jobs": ["fenster.tausch", "haustuer.tausch", "dachfenster.einbau", "maler.wdvs",
+                 "dach.ziegel_umdecken", "dach.flachdach", "daemmung.zwischensparren"],
+        "only_if": ROOF_ONLY_INSULATED,
         "base_pct": 15, "isfp_pct": 5,
         "caps": [30000, 15000, 8000], "caps_isfp": [60000, 30000, 15000],
         "min_gross": 300,
@@ -157,14 +172,20 @@ SUBSIDIES = {
         "label_de": "Steuerermäßigung für energetische Sanierung (§ 35c EStG)",
         "jobs": ["fenster.tausch", "haustuer.tausch", "dachfenster.einbau", "maler.wdvs",
                  "heizung.waermepumpe", "heizung.hydraulischer_abgleich",
-                 "heizung.pelletheizung", "heizung.solarthermie", "heizung.fernwaerme"],
-        "pct_years": [7, 7, 6], "year_caps": [14000, 14000, 12000], "cap_total": 40000,
+                 "heizung.pelletheizung", "heizung.solarthermie", "heizung.fernwaerme",
+                 "dach.ziegel_umdecken", "dach.flachdach", "daemmung.zwischensparren"],
+        "only_if": ROOF_ONLY_INSULATED,
+        "pct_years": [5, 5, 5], "year_caps": [10000, 10000, 10000], "cap_total": 40000,
+        "until": [{"before": "2027-01-01", "pct_years": [7, 7, 6],
+                   "year_caps": [14000, 14000, 12000]}],
         "apply_before_start": False,
         "flow_de": "Über die Einkommensteuererklärung, verteilt auf drei Jahre; "
                    "Bescheinigung des Fachunternehmens nach amtlichem Muster.",
         "requirements_de": "Gebäude älter als zehn Jahre und selbst bewohnt. Nicht zusammen "
                            "mit § 35a oder einem Zuschuss bzw. zinsverbilligten Kredit für "
-                           "dieselbe Maßnahme. Zeitlicher Anwendungsbereich (§ 52 EStG): bitte prüfen.",
+                           "dieselbe Maßnahme. Ab 2027 sind es 5 % in jedem der drei Jahre. Es "
+                           "zählt, wann die Arbeit fertig und ganz bezahlt ist; eine "
+                           "Übergangsregel für 2026 wurde nicht gefunden, bitte prüfen.",
         "alternative_to": ["kfw_458", "beg_em_huelle"],
         "source": SRC_35C},
     "at_kesseltausch": {

@@ -518,9 +518,10 @@ BUYER_QUESTIONS = {
     "dach.rinne": [
         ("qty", "Wie viele Meter Dachrinne sind es ungefähr?", None),
         ("ri_material", "Aus welchem Material soll die neue Rinne sein?",
-         [("zink", None), ("kupfer", None), ("kunststoff", None)]),
+         [("zink", None), ("alu", None), ("kupfer", None), ("kunststoff", None)]),
         ("ri_fallrohr", "Sollen auch die Fallrohre erneuert werden?",
          [("mit", "Ja"), ("ohne", "Nein, nur die Rinne")]),
+        ("ri_fallrohr_lfm", "Wie viele Meter Fallrohr sind es zusammen?", None),
     ],
     "fenster.tausch": [
         ("anzahl", "Wie viele Fenster sollen getauscht werden?", None),
@@ -1628,6 +1629,8 @@ _P12_BUYER = {
         ("rr_verschmutzung", "Wie stark ist die Rinne verschmutzt?",
          [("leicht", None), ("mittel", None), ("stark", None)]),
         ("rr_fallrohre", "Wie viele Fallrohre sollen mitgereinigt werden?", None),
+        ("rr_zugang", "Wie kommt man an die Rinne?",
+         [("leiter", "Mit einer Leiter"), ("hubsteiger", None), ("geruest", None)]),
     ],
     "dach.reparatur": [
         ("dr_art", "Was ist am Dach kaputt?",
@@ -1640,6 +1643,8 @@ _P12_BUYER = {
          [("steildach", None), ("flachdach", None)]),
         ("dw_umfang", "Sollen kleine Schäden gleich behoben werden?",
          [("sicht", "Nein, nur prüfen"), ("kleinreparatur", "Ja, gleich mit reparieren")]),
+        ("dw_neigung", "Wie steil ist das Dach?",
+         [("normal", "Normal"), ("steil", "Steil"), ("sehr_steil", "Sehr steil")]),
     ],
     "dach.reinigung": [
         ("qty", "Wie groß ist die Dachfläche ungefähr (m²)?", None),
@@ -1663,6 +1668,8 @@ _P12_BUYER = {
           ("holz_glas", None), ("alu_lamelle", None)]),
         ("tu_bauart", "Wird die Überdachung an der Hauswand befestigt?",
          [("wand", "Ja, an der Hauswand"), ("freistehend", "Nein, freistehend")]),
+        ("tu_fundament", "Gibt es schon Fundamente für die Pfosten?",
+         [("vorhanden", "Ja"), ("neu", "Nein")]),
     ],
     "ueberdachung.carport": [
         ("cp_typ", "Welchen Carport wünschen Sie?",
@@ -1690,6 +1697,7 @@ _P12_BUYER = {
     "dach.gaube": [
         ("dg_art", "Welche Gaube wünschen Sie?",
          [("schlepp", None), ("satteldach", None), ("fertig", None)]),
+        ("dg_breite", "Wie breit soll die Gaube werden (Meter)?", None),
         ("access", "Wie steil ist das Dach?", _P12_OPTS_DACHNEIGUNG),
     ],
     "daemmung.oberste_geschossdecke": [
@@ -2130,9 +2138,8 @@ for _k in ("geruest.standard", "solar.pv_dach", "gutachter.bauschaden"):
 BUYER_QUESTIONS.update({
     "geruest.standard": [
         ("qty", "Wie viele Quadratmeter Fassade sollen eingerüstet werden?", None),
-        ("gr_standzeit", "Wie lange wird das Gerüst gebraucht?",
-         [("w4", None), ("w6", None), ("w8", None), ("w12", None)]),
-        ("gr_netz", "Braucht das Gerüst ein Netz oder eine Plane?", None),
+        ("gr_wochen", "Wie viele Wochen länger als vier Wochen wird das Gerüst gebraucht?", None),
+        ("gr_netz", "Braucht das Gerüst ein Staubschutznetz?", None),
     ],
     "solar.pv_dach": [
         ("qty", "Wie groß soll die Anlage werden (kWp)?", None),
@@ -3453,3 +3460,236 @@ for _new, _old in ((_AUDIT_HEIZUNG_BUYER, BUYER_QUESTIONS), (_AUDIT_HEIZUNG_PHOT
     assert not set(_new) & set(_old), set(_new) & set(_old)
     _old.update({k: list(v) for k, v in _new.items()})
 # ── end Heizung audit ──
+
+# ── Dach audit (1 January 2027) ─────────────────────────────────────────
+# Words for audit_dach.py, and the lead forms that roof and flat roof lacked.
+ALIASES["dach.ziegel_umdecken"]["both"] += ["Eternitdach sanieren", "Dachsanierung"]
+ALIASES["geruest.standard"].update({"AT": ["Gerüst leihen"], "DE": ["Gerüst mieten Kosten"]})
+_AUDIT_DACH_ALIASES = {
+    "metallbau.gelaender": {"both": ["Geländer montieren", "Balkongeländer", "Stahlgeländer",
+                                     "Edelstahlgeländer"],
+                            "AT": ["Stiegengeländer"], "DE": ["Treppengeländer"]},
+    "metallbau.tor": {"both": ["Einfahrtstor", "Gartentor", "Hoftor", "Schiebetor", "Zauntor"]},
+    "metallbau.torantrieb": {"both": ["Torantrieb", "Tor automatisch", "Drehtorantrieb",
+                                      "Schiebetorantrieb"]},
+    "metallbau.reparatur": {"both": ["Tor reparieren", "Geländer reparieren", "Schweißen",
+                                     "Gartentor schließt nicht"],
+                            "AT": ["Schlosser"], "DE": ["Schlosserei"]},
+    "metallbau.fenstergitter": {"both": ["Fenstergitter", "Einbruchschutz Gitter",
+                                         "Kellerfenster Gitter"]},
+    "metallbau.handlauf": {"both": ["Handlauf", "Handlauf montieren", "Handlauf Edelstahl"],
+                           "AT": ["Stiegenhandlauf"], "DE": ["Treppenhandlauf"]},
+    "metallbau.stahltreppe": {"both": ["Stahltreppe", "Außentreppe", "Spindeltreppe",
+                                       "Wendeltreppe"],
+                              "AT": ["Stahlstiege", "Außenstiege"], "DE": ["Metalltreppe"]},
+    "metallbau.zaun": {"both": ["Metallzaun", "Doppelstabmattenzaun", "Schmiedezaun",
+                                "Alu Zaun"]},
+    "metallbau.franz_balkon": {"both": ["Französischer Balkon", "Fenstergeländer"]},
+    "metallbau.balkon": {"both": ["Balkon anbauen", "Anbaubalkon", "Vorstellbalkon",
+                                  "Stahlbalkon"]},
+    "metallbau.glasgelaender": {"both": ["Glasgeländer", "Ganzglasgeländer", "Glasbrüstung"]},
+    "metallbau.stahltraeger": {"both": ["Stahlträger", "Träger einbauen", "HEB Träger"],
+                               "AT": ["Traverse einbauen"], "DE": ["Doppel-T-Träger"]},
+    "metallbau.vordach": {"both": ["Vordach", "Glasvordach", "Haustür Überdachung"]},
+    "geruest.dachfang": {"both": ["Dachfanggerüst", "Fanggerüst", "Gerüst für Dacharbeiten"]},
+    "geruest.klein": {"both": ["Kleines Gerüst", "Kamingerüst", "Giebelgerüst"],
+                      "AT": ["Rauchfanggerüst"], "DE": ["Schornsteingerüst"]},
+    "geruest.raum": {"both": ["Innengerüst", "Raumgerüst"], "AT": ["Gerüst Stiegenhaus"],
+                     "DE": ["Gerüst Treppenhaus"]},
+    "geruest.fahrgeruest": {"both": ["Rollgerüst", "Fahrgerüst", "Rollgerüst mieten"]},
+    "geruest.schutzdach": {"both": ["Schutzdach Gerüst", "Fußgängertunnel", "Gehwegschutz"]},
+    "geruest.verlaengerung": {"both": ["Gerüst länger", "Standzeit verlängern",
+                                       "Gerüst verlängern"]},
+    "geruest.umbau": {"both": ["Gerüst umbauen", "Gerüst umsetzen", "Gerüst ändern"]},
+    "dach.kamin_verblechen": {
+        "both": ["Kamin verblechen", "Kamineinfassung", "Kamin undicht", "Kaminverkleidung"],
+        "AT": ["Rauchfang verblechen"], "DE": ["Schornstein verkleiden"]},
+    "dach.blechdach": {"both": ["Blechdach", "Stehfalzdach", "Metalldach", "Trapezblechdach"]},
+    "dach.flachdach_reparatur": {"both": ["Flachdach reparieren", "Blase im Flachdach",
+                                          "Wasser kommt durchs Flachdach"]},
+    "dach.verblechung": {"both": ["Attikaverblechung", "Mauerabdeckung", "Ortgangblech",
+                                  "Kehlblech"],
+                         "AT": ["Spengler"], "DE": ["Klempner Dach"]},
+    "dach.rinne_reparatur": {"both": ["Dachrinne reparieren", "Dachrinne tropft",
+                                      "Fallrohr kaputt"],
+                             "AT": ["Regenrinne löten"], "DE": ["Regenrinne abdichten"]},
+    "dach.dachstuhl": {"both": ["Dachstuhl erneuern", "Sparren tauschen", "Dachstuhl morsch",
+                                "Sparren verstärken"]},
+    "dach.notabdeckung": {"both": ["Dach abgedeckt", "Dach mit Plane abdecken",
+                                   "Hagelschaden Dach", "Notabdeckung"]},
+    "dach.pv_ab_auf": {"both": ["PV-Anlage abbauen", "Solarmodule abbauen",
+                                "Module für Dachsanierung abbauen"]},
+    "dach.windbrett": {"both": ["Windbrett", "Stirnbrett", "Ortgangbrett"]},
+}
+for _k, _row in _AUDIT_DACH_ALIASES.items():
+    assert _k not in ALIASES, _k
+    ALIASES[_k] = _row
+
+_AD_ZEIT = ("zeit", Q_WHEN, [("regulaer", None), ("abend", None), ("nacht_sonntag", None)])
+_AD_BLECH = [("zink", None), ("alu", None), ("kupfer", None), ("edelstahl", None)]
+_AD_WOCHEN = "Wie viele Wochen länger als vier Wochen wird das Gerüst gebraucht?"
+_AUDIT_DACH_BUYER = {
+    "dach.ziegel_umdecken": [
+        ("qty", "Wie groß ist das Dach ungefähr (m²)?", None),
+        ("dz_deckung", "Womit soll das Dach neu gedeckt werden?",
+         [("falzziegel", None), ("betondachstein", None), ("biber", None), ("schiefer", None),
+          ("faserzement_neu", None), ("trapezblech", None)]),
+        ("dz_altdeckung", "Was liegt jetzt auf dem Dach?",
+         [("ziegel", None), ("faserzement", None), ("faserzement_asbestfrei", None)]),
+        ("dz_unterdach", "Ist das Dachgeschoss bewohnt?", None)],
+    "dach.flachdach": [
+        ("qty", "Wie groß ist das Flachdach ungefähr (m²)?", None),
+        ("fd_umfang", "Was soll gemacht werden?",
+         [("komplett", "Alles alte weg, neu dämmen und abdichten"),
+          ("auf_bestand", "Dämmen und neu abdichten, das Alte bleibt"),
+          ("nur_abdichtung", "Nur neu abdichten")]),
+        ("fd_gullys", "Wie viele Abläufe hat das Dach?", None)],
+    "metallbau.gelaender": [
+        ("qty", "Wie viele Meter Geländer brauchen Sie?", None),
+        ("mb_ausfuehrung", "Welches Geländer wünschen Sie?",
+         [("verzinkt", None), ("edelstahl", None), ("glas", None)]),
+        ("mb_demontage", "Muss ein altes Geländer weg?", None)],
+    "metallbau.tor": [
+        ("to_art", "Was für ein Tor brauchen Sie?",
+         [("zweifluegelig", None), ("einfluegelig", None), ("schiebetor", None),
+          ("gehtuer", None)]),
+        ("to_breite", "Wie breit ist die Einfahrt?",
+         [("bis3", None), ("bis4", None), ("ueber4", None)]),
+        ("to_antrieb", "Soll das Tor elektrisch aufgehen?", None)],
+    "metallbau.torantrieb": [
+        ("ta_tor", "Was für ein Tor haben Sie?",
+         [("ein", None), ("zwei", None), ("schiebe", None)]),
+        ("ta_strom", "Gibt es Strom beim Tor?", [("vorhanden", "Ja"), ("neu", "Nein")])],
+    "metallbau.reparatur": [
+        ("rp_art", "Was ist kaputt?",
+         [("gelaender", None), ("tor", None), ("schweissen", None), ("antrieb", None)]),
+        _AD_ZEIT],
+    "metallbau.fenstergitter": [
+        ("fg_anzahl", "Wie viele Fenster sollen ein Gitter bekommen?", None),
+        ("fg_groesse", "Wie groß sind die Fenster?",
+         [("klein", None), ("normal", None), ("gross", None)]),
+        ("fg_oeffnen", "Soll man das Gitter öffnen können?", None)],
+    "metallbau.handlauf": [
+        ("ha_laenge", "Wie lang soll der Handlauf werden (Meter)?", None),
+        ("ha_material", "Welches Material wünschen Sie?",
+         [("edelstahl", None), ("stahl", None), ("holz", None)])],
+    "metallbau.stahltreppe": [
+        ("sp_art", "Was für eine Treppe brauchen Sie?",
+         [("gerade", None), ("podest", None), ("spindel", None), ("aussen_klein", None)]),
+        ("sp_gelaender", "Wie viele Meter Geländer brauchen Sie dazu?", None)],
+    "metallbau.zaun": [
+        ("mz_laenge", "Wie lang soll der Zaun werden (Meter)?", None),
+        ("mz_art", "Welchen Zaun wünschen Sie?",
+         [("matte", None), ("stab", None), ("schmiede", None), ("alu", None)]),
+        ("mz_hoehe", "Wie hoch soll der Zaun werden?",
+         [("h100", None), ("h140", None), ("h180", None)])],
+    "metallbau.franz_balkon": [
+        ("fb_anzahl", "Um wie viele Fenster geht es?", None),
+        ("fb_breite", "Wie breit sind die Fenster?",
+         [("bis120", None), ("bis200", None), ("ueber200", None)])],
+    "metallbau.balkon": [
+        ("bl_flaeche", "Wie groß soll der Balkon werden (m²)?", None),
+        ("bl_bauart", "Wie soll der Balkon stehen?",
+         [("vorstell", None), ("angehaengt", None)])],
+    "metallbau.glasgelaender": [
+        ("gg_laenge", "Wie viele Meter Glasgeländer brauchen Sie?", None),
+        ("gg_ort", "Wo kommt das Geländer hin?", [("balkon", None), ("treppe", None)])],
+    "metallbau.stahltraeger": [
+        ("sr_laenge", "Wie viele Meter Träger sind es zusammen?", None),
+        ("sr_statik", "Gibt es schon eine Statik?", [("bauseits", "Ja"), ("wir", "Nein")])],
+    "metallbau.vordach": [
+        ("vd_material", "Welches Vordach wünschen Sie?",
+         [("glas", None), ("edelstahl_glas", None), ("holz", None), ("alu", None)]),
+        ("vd_wdvs", "Ist die Fassade gedämmt (Vollwärmeschutz)?", None)],
+    "geruest.dachfang": [
+        ("gd_flaeche", "Wie viele Quadratmeter Fassade sollen eingerüstet werden?", None),
+        ("gd_traufe", "Wie lang sind die Dachkanten, an denen gearbeitet wird (Meter)?", None),
+        ("gd_wochen", _AD_WOCHEN, None)],
+    "geruest.klein": [
+        ("gk_zweck", "Wofür brauchen Sie das Gerüst?",
+         [("giebel", None), ("kamin", None), ("eingang", None)]),
+        ("gk_hoehe", "Wie hoch muss das Gerüst sein?",
+         [("bis6", None), ("bis9", None), ("ueber9", None)])],
+    "geruest.raum": [
+        ("gi_volumen", "Wie groß ist der Raum (Länge x Breite x Höhe in m³)?", None),
+        ("gi_ort", "Wo steht das Gerüst?", [("halle", None), ("stiege", None)])],
+    "geruest.fahrgeruest": [
+        ("gf_wochen", "Wie viele Wochen brauchen Sie das Gerüst?", None),
+        ("gf_hoehe", "In welcher Höhe wird gearbeitet?", [("bis6", None), ("ueber6", None)]),
+        ("gf_lieferung", "Sollen wir liefern und abholen?", None)],
+    "geruest.schutzdach": [
+        ("gs_laenge", "Wie viele Meter Gehweg oder Eingang sollen geschützt werden?", None),
+        ("gs_art", "Was brauchen Sie?", [("dach", None), ("tunnel", None)])],
+    "geruest.verlaengerung": [
+        ("gv_wochen", "Wie viele Wochen soll das Gerüst noch stehen?", None),
+        ("gv_flaeche", "Wie groß ist das Gerüst (m²)?", None)],
+    "geruest.umbau": [
+        ("gu_arbeit", "Was soll am Gerüst geändert werden?",
+         [("lage", None), ("konsolen", None), ("anker", None), ("oeffnung", None)]),
+        ("gu_konsolen", "Wie viele Meter Konsolen brauchen Sie dazu?", None)],
+    "dach.kamin_verblechen": [
+        ("kv_umfang", "Was soll gemacht werden?",
+         [("beides", None), ("einfassung", None), ("kopf", None)]),
+        ("kv_material", "Welches Blech wünschen Sie?", _AD_BLECH)],
+    "dach.blechdach": [
+        ("bd_flaeche", "Wie groß ist das Dach ungefähr (m²)?", None),
+        ("bd_system", "Welches Blechdach wünschen Sie?",
+         [("stehfalz", None), ("blechziegel", None), ("trapez", None), ("sandwich", None)]),
+        ("bd_alt", "Was liegt jetzt auf dem Dach?",
+         [("keine", None), ("ziegel", None), ("faserzement", None)])],
+    "dach.flachdach_reparatur": [
+        ("fr_art", "Was ist passiert?",
+         [("unbekannt", None), ("blase", None), ("anschluss", None), ("gully", None)]),
+        _AD_ZEIT],
+    "dach.verblechung": [
+        ("bv_laenge", "Wie viele Meter Blech sind es ungefähr?", None),
+        ("bv_teil", "Wo fehlt das Blech oder ist kaputt?",
+         [("mauer", None), ("ortgang", None), ("wandanschluss", None), ("kehle", None)])],
+    "dach.rinne_reparatur": [
+        ("rx_art", "Was ist an der Dachrinne kaputt?",
+         [("naht", None), ("haengt", None), ("fallrohr", None), ("stueck", None)]),
+        ("rx_zugang", "Wie kommt man an die Stelle?",
+         [("leiter", "Mit einer Leiter"), ("hubsteiger", None), ("geruest", None)])],
+    "dach.dachstuhl": [
+        ("ds_umfang", "Was soll gemacht werden?",
+         [("neu", None), ("aufdoppeln", None), ("sparren", None)]),
+        ("ds_flaeche", "Wie groß ist das Dach ungefähr (m²)?", None)],
+    "dach.notabdeckung": [
+        ("nt_flaeche", "Wie viele Quadratmeter Dach sind offen?", None), _AD_ZEIT],
+    "dach.pv_ab_auf": [
+        ("pa_module", "Wie viele Module sind auf dem Dach?", None),
+        ("pa_umfang", "Sollen die Module wieder auf das Dach?",
+         [("beides", "Ja"), ("ab", "Nein")])],
+    "dach.windbrett": [
+        ("wb_laenge", "Wie viele Meter Brett sind es ungefähr?", None),
+        ("wb_material", "Welches Material wünschen Sie?",
+         [("holz", None), ("faserzement", None), ("blech", None)])],
+}
+_AD_P_DACH = ["Das ganze Dach von unten, jede Seite"]
+_AD_P_STELLE = ["Die Stelle aus der Nähe", "Die ganze Seite des Hauses"]
+_AD_P_FASSADE = ["Die Fassade ganz im Bild",
+                 "Den Boden vor der Fassade (Zufahrt, Garten oder Gehweg)"]
+_AUDIT_DACH_PHOTOS = {
+    **{k: _AD_P_STELLE for k in (
+        "metallbau.reparatur", "metallbau.fenstergitter", "metallbau.handlauf",
+        "metallbau.franz_balkon", "metallbau.glasgelaender", "metallbau.gelaender",
+        "metallbau.stahltraeger", "metallbau.vordach", "metallbau.stahltreppe",
+        "metallbau.balkon", "dach.kamin_verblechen", "dach.verblechung", "dach.rinne_reparatur",
+        "dach.windbrett", "dach.flachdach_reparatur", "dach.notabdeckung")},
+    **{k: _AD_P_DACH for k in ("dach.ziegel_umdecken", "dach.blechdach", "dach.pv_ab_auf")},
+    "dach.flachdach": ["Das Flachdach von oben", "Den Dachrand und den Abfluss"],
+    "dach.dachstuhl": ["Die Balken von innen", "Das ganze Dach von unten, jede Seite"],
+    **{k: ["Die Einfahrt oder Öffnung, ganz im Bild", "Die Pfosten und den Boden daneben"]
+       for k in ("metallbau.tor", "metallbau.torantrieb", "metallbau.zaun")},
+    **{k: _AD_P_FASSADE for k in ("geruest.dachfang", "geruest.klein", "geruest.schutzdach")},
+    "geruest.raum": ["Den Raum von unten nach oben"],
+    "geruest.fahrgeruest": ["Den Platz, an dem das Gerüst stehen soll"],
+    "geruest.verlaengerung": ["Das Gerüst, ganz im Bild"],
+    "geruest.umbau": ["Das Gerüst, ganz im Bild"],
+}
+assert not (set(_AUDIT_DACH_BUYER) & set(BUYER_QUESTIONS))
+BUYER_QUESTIONS.update(_AUDIT_DACH_BUYER)
+_dup = set(_AUDIT_DACH_PHOTOS) & set(PHOTO_REQUESTS)
+assert not _dup, _dup
+PHOTO_REQUESTS.update(_AUDIT_DACH_PHOTOS)
+# ── end Dach audit ──

@@ -18,6 +18,10 @@ FITTED = {
     "fliesen.mosaik": (0.78, (60, 120)),
     # Wave E P06 (maler-01, geb-14): meister-job.de 5-9 EUR/m² incl. four weeks.
     "geruest.standard": (0.85, (5, 9)),
+    # Dach audit: the same scaffold with a catching layer (meister-job.de
+    # 7-14), and the gutter with its downpipes (clean-invoice.com).
+    "geruest.dachfang": (0.85, (7, 14)),
+    "dach.rinne": (1.2, (75, 199)),
 }
 # Wave E P05-data-de-fit: the override layer's factors (tools/catalogue/
 # de_fit.py; tests/test_de_fit.py checks each against its sources).
@@ -76,6 +80,9 @@ def test_engine_matches_estimator():
     jobs = {j.key: j for j in alljobs.ALL_JOBS}
     for key in FITTED:
         for c in ("AT", "DE"):
+            if estimator.band_check(key, c) is None:  # no page there (Dach audit)
+                assert engine.band_check(jobs[key], c) is None
+                continue
             e = engine.band_check(jobs[key], c)["value"]
             s = estimator.band_check(key, c)["value"]
             assert abs(e - s) <= max(0.005 * s, 0.02), (key, c, e, s)

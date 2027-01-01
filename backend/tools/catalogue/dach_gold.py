@@ -76,8 +76,8 @@ GREENOX_FD = S("https://greenox-group.de/flachdach-abdichten/",
                "EPDM 10–40 + 25–50, Flüssigkunststoff 20–40 + 20–40 €/m²",
                "m²", "2026-08", "unknown", "DE")
 CI_GRUEN = S("https://www.clean-invoice.com/lexikon/gruendach",
-             "Gründach extensiv komplett 50–100 €/m², intensiv 80–150 €/m²; Pflege 1–2× jährlich",
-             "m²", "2026-01-28", "unknown", "DE")
+             "Gründach extensiv 30–60 €/m², intensiv ab 80 €/m²; Gewicht extensiv 60–150, "
+             "intensiv 300–1.000 kg/m²", "m²", "2026-12-25", "unknown", "DE")
 MJ_RINNE = S("https://meister-job.de/dachrinnenreinigung/",
              "leicht 3–5, mittel 5–8, stark 8–12 €/lfm netto; Fallrohr 25–60 €/Stk; Anfahrt 35–50 €; "
              "Mindestauftrag 80–125 €; Laubschutz vorhanden +3–7 €/lfm, Laubschutz montieren "
@@ -126,9 +126,10 @@ CI_VORDACH = S("https://www.clean-invoice.com/lexikon/vordach",
                "Holz 200–800 + 150–350; Aluminium Material 300–1.200; Montage allgemein 150–400 €",
                "Stk", "2026-03-30", "unknown", "DE")
 CI_GAUBE = S("https://www.clean-invoice.com/lexikon/dachgaube",
-             "inkl. Montage: Schleppgaube 4.000–8.000, Satteldachgaube 6.000–12.000, Fertiggaube "
-             "5.000–15.000, Panoramagaube 10.000–25.000 €; zusätzlich Fenster 500–2.000, "
-             "Innenausbau 2.000–5.000, Genehmigung 200–500 €", "Stk", "2026-01-28", "unknown", "DE")
+             "3 m breit, mit Dämmung und Eindeckung: Schleppgaube 5.000–10.000, Satteldachgaube "
+             "8.000–15.000, Fertiggaube 15.000–30.000 €; zusätzlich Fenster 1.200–4.000, "
+             "Innenausbau 2.000–5.000, Statik 500–1.500, Genehmigung 200–500 €", "Stk",
+             "2026-12-25", "unknown", "DE")
 
 
 # ── Shared questions ────────────────────────────────────────────────────
@@ -175,9 +176,14 @@ RINNE_REINIGEN = J(
           # +3-7 €/lfm on 6.50 for the cleaning (meister-job).
           uplift={"vorhanden": (0.46, 1.08)}, uplift_ops={"vorhanden": ["reinigen"]},
           adds={"montieren": ["laubschutz"]}),
-        Q("rr_hubsteiger", "Hubsteiger nötig", "bool", affects="variant", default=False,
-          help_de="Wenn die Rinne nicht sicher von der Leiter erreichbar ist.",
-          adds={True: ["hubsteiger"]}),
+        # Roof audit: one question for how the gutter is reached. The access
+        # axis asked it a second time for 15 EUR next to the 250 EUR lift.
+        Q("rr_zugang", "Wie ist die Rinne erreichbar?", "choice", affects="variant",
+          options=[("leiter", "Vom Boden oder von der Leiter"),
+                   ("hubsteiger", "Nur mit Hubsteiger"),
+                   ("geruest", "Nur über ein Gerüst")],
+          default="leiter", adds={"hubsteiger": ["hubsteiger"]},
+          note_if={"geruest": "geruest_erforderlich"}),
     ],
     operations=[
         Op("reinigen", "Rinne reinigen, Laub und Schlamm entsorgen", "lfm", (0.05, 0.08)),
@@ -209,7 +215,7 @@ REPARATUR = J(
     band_basis="total", setup_label_de="Anfahrt, Leiter oder Dachzugang sichern",
     market_band_at=None, market_band_de=(150, 500), confidence="medium",
     sources=[MJ_REPARATUR, DAIBAU_DACH],
-    note_keys=["geruest_erforderlich", "folgeschaeden_dach"],
+    note_keys=["folgeschaeden_dach"],
     band_by_answer={"dr_art": {
         "undicht": {"AT": None, "DE": (200, 800)},
         "sturm": {"AT": None, "DE": (800, 3500)}}},
@@ -223,7 +229,11 @@ REPARATUR = J(
           # time, the material little more.
           uplift={"undicht": (0.70, 1.05)}, material_uplift={"undicht": (0.30, 0.80)},
           material_uplift_ops={"undicht": ["reparatur"]},
+          note_if={"ziegel": "geruest_falls_noetig", "undicht": "geruest_falls_noetig",
+                   "sturm": "geruest_erforderlich"},
           drops={"sturm": ["reparatur"]}, adds={"sturm": ["teilbereich"]}),
+        Q("dr_plane", "Schadstelle sofort mit Plane abdecken", "bool", affects="variant",
+          default=False, adds={"True": ["notabdichtung"]}),
         _zeit(),
     ],
     operations=[
@@ -231,7 +241,13 @@ REPARATUR = J(
            material_per_unit=(20, 60)),
         # 800-3,500 (mid 2,150): 22.5 h x 71.10 + material 500.
         Op("teilbereich", "Teilfläche neu eindecken, Lattung und Unterspannbahn ergänzen",
-           "Stk", (15.0, 30.0), material_per_unit=(300, 700), optional=True),
+           "Stk", (15.0, 30.0), material_per_unit=(300, 700), optional=True,
+           # Roof audit: a section of roof is re-laid on a working day, at the
+           # normal rate, even when the call came on a Sunday night.
+           weekday_rate=True, note_keys=["dach_werktag"]),
+        # Estimate, no page prices it.
+        Op("notabdichtung", "Notabdichtung mit Plane", "Stk", (1.0, 2.0),
+           material_per_unit=(20, 50), optional=True),
     ],
 )
 
@@ -254,6 +270,14 @@ WARTUNG = J(
         Q("dw_dachart", "Dachart", "choice", affects="variant",
           options=[("steildach", "Steildach"), ("flachdach", "Flachdach")],
           default="steildach", note_if={"flachdach": "flachdach_zweimal"}),
+        # The shared roof-access question, asked only of a pitched roof: a
+        # flat roof was charged for "sehr steil (über 45°)". Same shares.
+        Q("dw_neigung", "Dachneigung", "choice", affects="variant",
+          options=[("normal", "Normal geneigt, begehbar"),
+                   ("steil", "Steil, mit Dachhaken und Seilsicherung"),
+                   ("sehr_steil", "Sehr steil (über 45°) oder viele Gauben")],
+          default="normal", ignored_if={"dw_dachart": ["flachdach"]},
+          uplift={"steil": (0.08, 0.18), "sehr_steil": (0.15, 0.30)}),
     ],
     operations=[
         Op("pruefung", "Dach begehen, prüfen und Protokoll erstellen", "Stk", (1.5, 3.0)),
@@ -272,7 +296,7 @@ REINIGUNG = J(
     messy=False, setup_hours=(1.0, 2.0), typical_size=(80, 200),
     market_band_at=None, market_band_de=(5, 15), confidence="medium",
     sources=[MJ_REINIGUNG],
-    note_keys=["geruest_erforderlich"],
+    note_keys=["geruest_falls_noetig"],
     band_by_answer={"dre_art": {
         "moos": {"AT": None, "DE": (8, 22)},
         "impraegnierung": {"AT": None, "DE": (15, 30)},
@@ -325,35 +349,35 @@ SCHNEEFANG = J(
 )
 
 # ── Dachbegrünung (market_de-01 demand DE 13,870 / AT 1,340) ───────────
-# clean-invoice Gründach: extensiv komplett 50-100 €/m² (the default),
-# intensiv 80-150. On a roof that is already sealed (Garage, Carport,
+# clean-invoice Gründach (25.12.2026): extensiv 30-60 €/m² (the default),
+# intensiv from 80 with no upper end, so no band for it. On a roof that is already sealed (Garage, Carport,
 # Flachdach); the split into labour and material is reasoned. DE at 30 m²:
-# 0.35 h x 71.10 + 47.50 + Wurzelschutz 0.04 h x 71.10 + 6 + Einrichten
-# 1.5 h x 60 / 30 → about 84 €/m².
+# 0.17 h x 71.10 + 18 + Wurzelschutz 0.03 h x 71.10 + 3.75 + Einrichten
+# 1.5 h x 60 / 30 → about 39 €/m²; intensiv about 88.
 BEGRUENUNG = J(
     key="dach.begruenung", trade="dach", group="Dacharbeiten", segment="Dachdecker",
     label_de="Flachdach begrünen (Gründach)", unit="m2",
     messy=False, setup_hours=(1.0, 2.0), typical_size=(15, 45),
-    market_band_at=None, market_band_de=(50, 100), confidence="medium",
+    market_band_at=None, market_band_de=(25.21, 60), confidence="low",
     sources=[CI_GRUEN],
     note_keys=["gruendach_statik"],
-    band_by_answer={"gb_art": {"intensiv": {"AT": None, "DE": (80, 150)}}},
+    band_by_answer={"gb_art": {"intensiv": {"AT": None, "DE": None}}},
     guided_form=[
         Q("gb_flaeche", "Dachfläche", "number", unit="m2", affects="qty", default=30),
         Q("gb_art", "Begrünung", "choice", affects="variant",
           options=[("extensiv", "Extensiv (Sedum, Kräuter)"),
                    ("intensiv", "Intensiv (Stauden, Rasen, Gehölze)")],
           default="extensiv",
-          # 80-150 (mid 115) against 84: deeper substrate, more planting.
-          uplift={"intensiv": (0.35, 0.65)},
-          material_uplift={"intensiv": (0.40, 0.70)},
+          # From 80 against 39: deeper substrate, more planting.
+          uplift={"intensiv": (1.00, 1.40)}, uplift_ops={"intensiv": ["aufbau"]},
+          material_uplift={"intensiv": (1.40, 2.20)},
           material_uplift_ops={"intensiv": ["aufbau"]}),
     ],
     operations=[
-        Op("wurzelschutz", "Wurzelschutzbahn und Schutzvlies", "m2", (0.03, 0.05),
-           material_per_unit=(4, 8)),
-        Op("aufbau", "Drainage, Filtervlies, Substrat und Bepflanzung", "m2", (0.25, 0.45),
-           material_per_unit=(35, 60)),
+        Op("wurzelschutz", "Wurzelschutzbahn und Schutzvlies", "m2", (0.02, 0.04),
+           material_per_unit=(2.5, 5)),
+        Op("aufbau", "Drainage, Filtervlies, Substrat und Bepflanzung", "m2", (0.12, 0.22),
+           material_per_unit=(12, 24)),
     ],
 )
 
@@ -366,7 +390,7 @@ BEGRUENUNG = J(
 # (220-320 €/m²), not the Alu default; no AT band.
 TERRASSENDACH = J(
     key="ueberdachung.terrassendach", trade="dach", group="Dacharbeiten",
-    segment="Dachdecker", label_de="Terrassenüberdachung (Alu mit Glas)", unit="m2",
+    segment="Dachdecker", label_de="Terrassenüberdachung liefern und montieren", unit="m2",
     messy=False, setup_hours=(0.5, 1.0), typical_size=(10, 20),
     market_band_at=None, market_band_de=(250, 1200), confidence="medium",
     sources=[AH_TERRASSE, DAIBAU_HOLZ],
@@ -400,8 +424,15 @@ TERRASSENDACH = J(
           default="wand",
           material_uplift={"freistehend": (0.115, 0.167)},
           material_uplift_ops={"freistehend": ["system"]}),
-        Q("tu_fundamente", "Punktfundamente herstellen", "number", unit="Stk",
-          affects="variant", default=0,
+        # Roof audit: a roof on posts needs foundations; the quote says so
+        # when they are not in the price.
+        Q("tu_fundament", "Fundamente für die Pfosten", "choice", affects="variant",
+          options=[("vorhanden", "Vorhanden oder bauseits"),
+                   ("neu", "Punktfundamente herstellen")],
+          default="vorhanden", note_if={"vorhanden": "fundament_bauseits"},
+          adds={"neu": ["punktfundament"]}),
+        Q("tu_fundamente", "Anzahl der Punktfundamente", "number", unit="Stk",
+          affects="variant", default=3, ignored_if={"tu_fundament": ["vorhanden"]},
           help_de="Anzahl der Pfosten, für die ein Fundament gegossen wird."),
         Q("tu_seitenwand", "Seitenwand", "bool", affects="variant", default=False,
           adds={True: ["seitenwand"]}),
@@ -420,7 +451,7 @@ TERRASSENDACH = J(
         Op("lieferung", "Lieferung", "psch", (0.0, 0.0), kind="material",
            material_per_unit=(100, 300), qty_from="once"),
         Op("punktfundament", "Punktfundament je Pfosten", "Stk", (0.0, 0.0), kind="material",
-           material_per_unit=(200, 400), qty_from="tu_fundamente"),
+           material_per_unit=(200, 400), optional=True, qty_from="tu_fundamente"),
         Op("seitenwand", "Seitenwand (Glas oder Stegplatte)", "psch", (0.0, 0.0),
            kind="material", material_per_unit=(1800, 1800), optional=True, qty_from="once"),
         Op("schiebewand", "Glasschiebewand", "psch", (0.0, 0.0), kind="material",
@@ -438,7 +469,8 @@ TERRASSENDACH = J(
 # page's Zimmerer for a Bausatz (800-1,500 gross = 672-1,261 net); the kit is
 # the rest of the price (reasoned split). AT: daibau prices per m² (Holz) or
 # a 440 x 300 Stahl/Alu carport at 5,000-8,000, which the German material
-# does not reach; no AT band.
+# does not reach; no AT band. (Roof audit: the page refuses to open, so the
+# band the checker asked for was not set.)
 CARPORT = J(
     key="ueberdachung.carport", trade="dach", group="Dacharbeiten", segment="Dachdecker",
     label_de="Carport aufbauen (inkl. Bausatz)", unit="Stk",
@@ -479,6 +511,18 @@ CARPORT = J(
           default="vorhanden", note_if={"vorhanden": "fundament_bauseits"},
           adds={"punkt": ["fund_punkt"], "streifen": ["fund_streifen"],
                 "platte": ["fund_platte"]}),
+        # Roof audit: each foundation by its own size. A double carport has
+        # more points, a longer strip and twice the slab; the price was that
+        # of a single one (3 x 5 m: 6 points, 16 m, 15 m²).
+        Q("cp_punkte", "Punktfundamente je Carport", "number", unit="Stk", affects="variant",
+          default=6, ignored_if={"cp_fundament": ["vorhanden", "streifen", "platte"]}),
+        Q("cp_streifen", "Streifenfundament je Carport", "number", unit="lfm",
+          affects="variant", default=16,
+          ignored_if={"cp_fundament": ["vorhanden", "punkt", "platte"]},
+          help_de="Einzelcarport etwa 16 m, Doppelcarport etwa 22 m."),
+        Q("cp_platte", "Bodenplatte je Carport", "number", unit="m2", affects="variant",
+          default=15, ignored_if={"cp_fundament": ["vorhanden", "punkt", "streifen"]},
+          help_de="Einzelcarport etwa 15 m², Doppelcarport etwa 30 m²."),
         Q("cp_rinne", "Dachrinne mit Fallrohr", "bool", affects="variant", default=False,
           adds={True: ["rinne"]}),
     ],
@@ -486,14 +530,15 @@ CARPORT = J(
         Op("bausatz", "Carport-Bausatz mit Dacheindeckung liefern", "Stk", (0.0, 0.0),
            kind="material", material_per_unit=(1600, 3000)),
         Op("montage", "Carport aufstellen und eindecken", "Stk", (9.5, 17.5)),
-        Op("fund_punkt", "Punktfundamente (6 Stück)", "psch", (0.0, 0.0), kind="material",
-           material_per_unit=(168, 504), optional=True, qty_from="once"),
-        Op("fund_streifen", "Streifenfundament", "psch", (0.0, 0.0), kind="material",
-           material_per_unit=(420, 1261), optional=True, qty_from="once"),
-        Op("fund_platte", "Bodenplatte", "psch", (0.0, 0.0), kind="material",
-           material_per_unit=(1261, 2941), optional=True, qty_from="once"),
-        Op("rinne", "Dachrinne mit Fallrohr", "psch", (0.0, 0.0), kind="material",
-           material_per_unit=(84, 252), optional=True, qty_from="once"),
+        # The page's totals for a single carport, divided by 6 / 16 m / 15 m².
+        Op("fund_punkt", "Punktfundament", "Stk", (0.0, 0.0), kind="material",
+           material_per_unit=(28, 84), optional=True, qty_from="each:cp_punkte"),
+        Op("fund_streifen", "Streifenfundament", "lfm", (0.0, 0.0), kind="material",
+           material_per_unit=(26.25, 78.81), optional=True, qty_from="each:cp_streifen"),
+        Op("fund_platte", "Bodenplatte", "m2", (0.0, 0.0), kind="material",
+           material_per_unit=(84.07, 196.07), optional=True, qty_from="each:cp_platte"),
+        Op("rinne", "Dachrinne mit Fallrohr", "Stk", (0.0, 0.0), kind="material",
+           material_per_unit=(84, 252), optional=True),
     ],
 )
 
@@ -534,8 +579,8 @@ PERGOLA = J(
            material_per_unit=(800, 3500), optional=True),
         Op("zip", "ZIP-Screen je Seite", "Stk", (0.0, 0.0), kind="material",
            material_per_unit=(400, 1800), qty_from="lp_zip"),
-        Op("led", "LED-Beleuchtung", "psch", (0.0, 0.0), kind="material",
-           material_per_unit=(800, 5000), optional=True, qty_from="once"),
+        Op("led", "LED-Beleuchtung", "Stk", (0.0, 0.0), kind="material",
+           material_per_unit=(800, 5000), optional=True),
     ],
 )
 
@@ -612,33 +657,39 @@ VORDACH = J(
 )
 
 # ── Dachgaube (market_de-22 Dachgaube DE 18,730) ────────────────────────
-# clean-invoice (inkl. Montage, VAT not stated): Schleppgaube 4,000-8,000 €
-# (the default). DE: Einrichten 6 h x 60 = 360 + Zimmerer 45 h x 71.10 =
-# 3,199.50 + material 2,400 = 5,959.50. The split is reasoned. Fenster and
+# clean-invoice (25.12.2026, 3 m wide, VAT not stated: lower end / 1.19):
+# Schleppgaube 5,000-10,000 € (the default). DE: Einrichten 360 + opening
+# 25 h + 3 m x 10 h x 71.10 = 3,910.50 + material 3 x 950 = 2,850 → 7,120.
+# The split is reasoned, and so is the step per metre of width. AT: infina
+# "ab ca. 12.000" and daibau disagree, so no band. Fenster and
 # Innenausbau the page lists as extra; the note says so.
 GAUBE = J(
     key="dach.gaube", trade="dach", group="Dacharbeiten", segment="Dachdecker",
     label_de="Dachgaube einbauen (Schleppgaube)", unit="Stk",
     messy=False, setup_hours=(4.0, 8.0), typical_size=(1, 1), band_basis="total",
-    market_band_at=None, market_band_de=(4000, 8000), confidence="low",
+    market_band_at=None, market_band_de=(4202, 10000), confidence="low",
     sources=[CI_GAUBE],
     note_keys=["statik_pflicht", "gaube_extras", "geruest_erforderlich"],
     band_by_answer={"dg_art": {
-        "satteldach": {"AT": None, "DE": (6000, 12000)},
-        "fertig": {"AT": None, "DE": (5000, 15000)}}},
+        "satteldach": {"AT": None, "DE": (6723, 15000)},
+        "fertig": {"AT": None, "DE": (12605, 30000)}}},
     guided_form=[
         Q("dg_art", "Gaubenart", "choice", affects="variant",
           options=[("schlepp", "Schleppgaube"), ("satteldach", "Satteldachgaube"),
                    ("fertig", "Fertiggaube")],
           default="schlepp",
           uplift={"satteldach": (0.35, 0.60), "fertig": (-0.30, -0.10)},
-          material_uplift={"satteldach": (0.40, 0.70), "fertig": (1.40, 1.90)}),
+          material_uplift={"satteldach": (0.40, 0.70), "fertig": (4.60, 6.00)},
+          material_uplift_ops={"satteldach": ["material"], "fertig": ["material"]}),
+        Q("dg_breite", "Breite der Gaube", "number", unit="lfm", affects="variant", default=3),
     ],
     operations=[
         Op("oeffnung", "Dach öffnen, Sparren auswechseln, Gaube abbinden und aufstellen",
-           "Stk", (35.0, 55.0)),
-        Op("material", "Holz, Dämmung, Eindeckung und Verblechung", "Stk", (0.0, 0.0),
-           kind="material", material_per_unit=(1800, 3000)),
+           "Stk", (20.0, 30.0)),
+        Op("breite", "Gaube zimmern, dämmen und eindecken (je Meter Breite)", "lfm",
+           (8.0, 12.0), qty_from="each:dg_breite"),
+        Op("material", "Holz, Dämmung, Eindeckung und Verblechung", "lfm", (0.0, 0.0),
+           kind="material", material_per_unit=(750, 1150), qty_from="each:dg_breite"),
     ],
 )
 
@@ -675,11 +726,12 @@ ASBEST_OPS = [
 #    lining (which stays) left out.
 #  · Aufsparren: 42watt 150-350 incl. Neueindeckung (mid 250) less this
 #    job's own DE band mid (132.50) ≈ 117 €/m²: PIR 20-40 plus Dampfbremse,
-#    Konterlattung and long screws, 0.8-1.6 h (reasoned): 1.2 x 71.10 + 36.
+#    and long screws, 0.8-1.6 h (reasoned): 1.2 x 71.10 + 36 = 121 (BKI
+#    Q3/2026: 126 gross). The Konterlattung is the job's own line.
 DZ_DAEMMUNG_OPS = [
     Op("daemmung_zwischen", "Zwischensparrendämmung (Mineralwolle) mit Dampfbremse", "m2",
        (0.35, 0.60), material_per_unit=(17, 33), optional=True),
-    Op("daemmung_auf", "Aufsparrendämmung (PIR) mit Dampfbremse und Konterlattung", "m2",
+    Op("daemmung_auf", "Aufsparrendämmung (PIR) mit Dampfbremse, verschraubt", "m2",
        (0.80, 1.60), material_per_unit=(26, 46), optional=True),
 ]
 DZ_QUESTIONS = [
@@ -698,7 +750,7 @@ DZ_QUESTIONS = [
 # dach_fassade-11: the waterproofing system. greenox, against Bitumen (2-13 +
 # 20-40): PVC/FPO +7.50, EPDM +17.50, Flüssigkunststoff +22.50 €/m² material,
 # EPDM +5 labour, as shares of this job's Abdichtung (material 21, labour
-# 0.35 h). Gründach (clean-invoice): extensiv 50-100, intensiv 80-150 €/m²
+# 0.35 h). Gründach (clean-invoice): extensiv 30-60, intensiv from 80 €/m²
 # on top of the sealed roof, as on dach.begruenung.
 FD_QUESTIONS = [
     Q("fd_system", "Abdichtung", "choice", affects="variant",
@@ -710,6 +762,10 @@ FD_QUESTIONS = [
       uplift={"epdm": (0.10, 0.25)}, uplift_ops={"epdm": ["abdichtung"]},
       material_uplift={"pvc_fpo": (0.15, 0.55), "epdm": (0.50, 1.15),
                        "fluessig": (0.80, 1.35)},
+      # The quote names what is laid: only bitumen is two layers on a primer.
+      op_labels={"pvc_fpo": {"abdichtung": "Abdichtung mit Kunststoffbahn (PVC oder FPO)"},
+                 "epdm": {"abdichtung": "Abdichtung mit EPDM-Kautschukbahn"},
+                 "fluessig": {"abdichtung": "Abdichtung mit Flüssigkunststoff"}},
       material_uplift_ops={"pvc_fpo": ["abdichtung"], "epdm": ["abdichtung"],
                            "fluessig": ["abdichtung"]}),
     Q("fd_gruendach", "Dachbegrünung", "choice", affects="variant",
@@ -720,12 +776,12 @@ FD_QUESTIONS = [
             "intensiv": ["gruen_wurzelschutz", "gruen_intensiv"]}),
 ]
 FD_OPS = [
-    Op("gruen_wurzelschutz", "Wurzelschutzbahn und Schutzvlies", "m2", (0.03, 0.05),
-       material_per_unit=(4, 8), optional=True),
+    Op("gruen_wurzelschutz", "Wurzelschutzbahn und Schutzvlies", "m2", (0.02, 0.04),
+       material_per_unit=(2.5, 5), optional=True),
     Op("gruen_extensiv", "Extensive Begrünung (Drainage, Substrat, Sedum)", "m2",
-       (0.25, 0.45), material_per_unit=(35, 60), optional=True),
+       (0.12, 0.22), material_per_unit=(12, 24), optional=True),
     Op("gruen_intensiv", "Intensive Begrünung (Drainage, Substrat, Bepflanzung)", "m2",
-       (0.40, 0.70), material_per_unit=(55, 90), optional=True),
+       (0.30, 0.50), material_per_unit=(32, 58), optional=True),
 ]
 
 EXTRA_SOURCES = {

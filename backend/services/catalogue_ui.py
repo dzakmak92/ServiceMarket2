@@ -1359,6 +1359,89 @@ SECTION_SUBS.update({
                               "es": "Fregadero, lavadora, bidé, ducha"},
 })
 
+# ── Dach audit (tools/catalogue/audit_dach.py) ───────────────────────────
+def _audit_dach_sections() -> None:
+    dach = SECTIONS["dach"]
+    by_key = {k: jobs for k, _t, jobs in dach}
+    by_key["flaeche"][:] = ["dach.ziegel_umdecken", "dach.blechdach", "dach.flachdach",
+                            "dach.dachstuhl", "dach.begruenung"]
+    by_key["anschluesse"] += ["dach.kamin_verblechen", "dach.verblechung", "dach.windbrett"]
+    by_key["aufbauten"].append("dach.pv_ab_auf")
+    titles = {"anschluesse": "Dachrinne und Bleche",
+              "aufbauten": "Gaube, Schneefang, Photovoltaik"}
+    dach[:] = [(k, titles.get(k, t), jobs) for k, t, jobs in dach]
+    dach.insert(0, ("reparatur", "Reparatur und Notdienst", [
+        "dach.reparatur", "dach.flachdach_reparatur", "dach.rinne_reparatur",
+        "dach.notabdeckung"]))
+    SECTIONS["geruest"] = [
+        ("stellen", "Gerüst stellen", [
+            "geruest.standard", "geruest.dachfang", "geruest.klein", "geruest.raum",
+            "geruest.schutzdach"]),
+        ("aendern", "Verlängern und umbauen", ["geruest.verlaengerung", "geruest.umbau"]),
+        ("miete", "Vermieten", ["geruest.fahrgeruest"])]
+    SECTIONS["metallbau"] = [
+        ("reparatur", "Reparatur", ["metallbau.reparatur"]),
+        ("tor", "Tor und Zaun", ["metallbau.tor", "metallbau.torantrieb", "metallbau.zaun"]),
+        ("gelaender", "Geländer und Gitter", [
+            "metallbau.gelaender", "metallbau.handlauf", "metallbau.glasgelaender",
+            "metallbau.franz_balkon", "metallbau.fenstergitter"]),
+        ("bau", "Treppe, Balkon, Stahlbau", [
+            "metallbau.stahltreppe", "metallbau.balkon", "metallbau.stahltraeger",
+            "metallbau.vordach"])]
+
+
+_audit_dach_sections()
+SECTION_LABELS.update({
+    "dach.reparatur": {"en": "Repairs and emergencies", "tr": "Onarım ve acil servis",
+                       "es": "Reparaciones y urgencias"},
+    "dach.anschluesse": {"en": "Gutters and flashing", "tr": "Yağmur oluğu ve saclar",
+                         "es": "Canalones y remates de chapa"},
+    "dach.aufbauten": {"en": "Dormer, snow guards, solar panels",
+                       "tr": "Çatı penceresi, kar tutucu, güneş paneli",
+                       "es": "Buhardilla, paranieves, placas solares"},
+    "geruest.stellen": {"en": "Put up scaffolding", "tr": "İskele kur", "es": "Montar andamios"},
+    "geruest.aendern": {"en": "Extend and alter", "tr": "Uzat ve değiştir",
+                        "es": "Prolongar y modificar"},
+    "geruest.miete": {"en": "Hire out", "tr": "Kiraya ver", "es": "Alquilar"},
+    "metallbau.reparatur": {"en": "Repairs", "tr": "Onarım", "es": "Reparaciones"},
+    "metallbau.tor": {"en": "Gate and fence", "tr": "Kapı ve çit", "es": "Puerta y valla"},
+    "metallbau.gelaender": {"en": "Railings and grilles", "tr": "Korkuluk ve parmaklık",
+                            "es": "Barandillas y rejas"},
+    "metallbau.bau": {"en": "Stairs, balcony, structural steel",
+                      "tr": "Merdiven, balkon, çelik yapı",
+                      "es": "Escalera, balcón, estructura de acero"},
+})
+SECTION_SUBS.update({
+    "dach.reparatur": {"de": "Ziegel, Flachdach, Rinne, Sturmschaden",
+                       "en": "Tiles, flat roof, gutter, storm damage",
+                       "tr": "Kiremit, düz çatı, oluk, fırtına hasarı",
+                       "es": "Tejas, cubierta plana, canalón, daños de tormenta"},
+    "dach.anschluesse": {"de": "Rinne, Kamin, Mauer, Windbrett",
+                         "en": "Gutter, chimney, wall, bargeboard",
+                         "tr": "Oluk, baca, duvar, rüzgâr tahtası",
+                         "es": "Canalón, chimenea, muro, tabla de alero"},
+    "geruest.stellen": {"de": "Fassade, Dach, Kamin, Innenraum, Gehweg",
+                        "en": "Facade, roof, chimney, indoors, pavement",
+                        "tr": "Cephe, çatı, baca, iç mekân, kaldırım",
+                        "es": "Fachada, tejado, chimenea, interior, acera"},
+    "geruest.aendern": {"de": "Ein Gerüst, das schon steht",
+                        "en": "Scaffolding that is already up",
+                        "tr": "Kurulu duran iskele", "es": "Un andamio ya montado"},
+    "geruest.miete": {"de": "Rollgerüst je Woche", "en": "Mobile tower by the week",
+                      "tr": "Haftalık tekerlekli iskele", "es": "Andamio móvil por semana"},
+    "metallbau.reparatur": {"de": "Tor, Tür, Geländer, Schweißen",
+                            "en": "Gate, door, railing, welding",
+                            "tr": "Kapı, korkuluk, kaynak",
+                            "es": "Portón, puerta, barandilla, soldadura"},
+    "metallbau.tor": {"de": "Tor, Antrieb, Zaun", "en": "Gate, drive, fence",
+                      "tr": "Kapı, motor, çit", "es": "Puerta, motor, valla"},
+    "metallbau.gelaender": {"de": "Balkon, Stiege, Fenster", "en": "Balcony, stairs, windows",
+                            "tr": "Balkon, merdiven, pencere", "es": "Balcón, escalera, ventanas"},
+    "metallbau.bau": {"de": "Mit Aufmaß vor Ort", "en": "With measuring on site",
+                      "tr": "Yerinde ölçüm ile", "es": "Con medición en obra"},
+})
+# ── end Dach audit ──
+
 # ── Heizung audit (tools/catalogue/audit_heizung.py) ─────────────────────
 # Heating gets "check and clean" and "stove and chimney" of their own; solar
 # and the chimney sweep were one flat list and are grouped for the first time.
@@ -1970,6 +2053,50 @@ QTY_HELP: dict[str, dict[str, str]] = {
 }
 
 
+FIELD_HELP_I18N.update({  # Dach audit
+    "dz_deckung": {
+        "en": "Plain tiles and slate are small: more pieces per m² and dearer material.",
+        "tr": "Kuyruklu kiremit ve arduvaz küçüktür: m² başına daha çok parça ve daha pahalı malzeme.",
+        "es": "La teja plana y la pizarra son pequeñas: más piezas por m² y material más caro."},
+    "dz_dachform": {
+        "en": "Every hip and every valley is fitted by hand.",
+        "tr": "Her sırt ve her dere elle uydurulur.",
+        "es": "Cada limatesa y cada limahoya se ajusta a mano."},
+    "dz_unterdach": {
+        "en": "Boarding and a watertight secondary roof then go under the covering.",
+        "tr": "O zaman örtünün altına tahta kaplama ve su geçirmez bir alt çatı gelir.",
+        "es": "Entonces se colocan un entablado y un bajo cubierta estanco debajo."},
+    "dz_schneefang_lfm": {
+        "en": "Running metres of snow guard fitted at the same time.",
+        "tr": "Birlikte takılacak kar tutucunun metre uzunluğu.",
+        "es": "Metros lineales de paranieves que se montan a la vez."},
+    "ri_fallrohr_lfm": {
+        "en": "One downpipe on a two-storey house is about 5 to 7 metres.",
+        "tr": "İki katlı bir evde bir iniş borusu yaklaşık 5 ile 7 metredir.",
+        "es": "Una bajante en una casa de dos plantas mide unos 5 a 7 metros."},
+    "fd_umfang": {
+        "en": "On top of the existing roof means: the old build-up is dry and sound.",
+        "tr": "Mevcut çatının üzerine demek: eski katmanlar kuru ve sağlam.",
+        "es": "Sobre lo existente significa: las capas viejas están secas y firmes."},
+    "sr_stuetzen": {
+        "en": "0 if the props are already in place or done by others.",
+        "tr": "Destekler başkaları tarafından yapılıyorsa 0.",
+        "es": "0 si el apuntalamiento lo hacen otros."},
+    "tu_fundamente": {
+        "en": "Number of posts that get a cast foundation.",
+        "tr": "Temel dökülecek direk sayısı.",
+        "es": "Número de postes que llevan cimiento."},
+    "cp_streifen": {
+        "en": "Single carport about 16 m, double carport about 22 m.",
+        "tr": "Tekli carport yaklaşık 16 m, ikili yaklaşık 22 m.",
+        "es": "Carport simple unos 16 m, doble unos 22 m."},
+    "cp_platte": {
+        "en": "Single carport about 15 m², double carport about 30 m².",
+        "tr": "Tekli carport yaklaşık 15 m², ikili yaklaşık 30 m².",
+        "es": "Carport simple unos 15 m², doble unos 30 m²."},
+})
+
+
 # ── Axis help ───────────────────────────────────────────────────────────
 #
 # `condition` and `access` no longer have one help line between them. They are
@@ -1982,6 +2109,14 @@ QTY_HELP: dict[str, dict[str, str]] = {
 # the two cannot drift apart. Only the translations are here.
 
 AXIS_HELP_I18N: dict[str, dict[str, str]] = {
+    "access.flachdach": {
+        "en": "How people and material get onto the roof. Crane and scaffolding are quoted "
+              "separately.",
+        "tr": "İnsanların ve malzemenin çatıya nasıl çıktığı. Vinç ve iskele ayrıca teklif "
+              "edilir.",
+        "es": "Cómo suben las personas y el material a la cubierta. La grúa y el andamio se "
+              "ofertan aparte.",
+    },
     "condition.bewuchs": {
         "en": "The longer it has been left, the more cuttings there are and the "
               "slower the machine goes.",
