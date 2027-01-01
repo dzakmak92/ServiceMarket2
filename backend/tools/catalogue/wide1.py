@@ -71,7 +71,7 @@ BAUEN = [
       guided_form=GF["metallbau.gelaender"],
       operations=[
           Op("fertigung", "Fertigung in der Werkstatt", "lfm", (0.6, 1.2),
-             material_per_unit=(70, 160)),
+             material_per_unit=(70, 160), offsite=True),
           # Estimate, no page.
           Op("altes_gelaender", "Altes Geländer demontieren und entsorgen", "lfm", (0.3, 0.6),
              debris_kg_per_unit=(15, 30), debris_type="metall", optional=True),

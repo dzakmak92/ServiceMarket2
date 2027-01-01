@@ -42,7 +42,6 @@ RANK = {"low": 0, "medium": 1, "high": 2}
 PAGES = {
     # Maler (review catalogue/maler/jobs.md S1-S22)
     "daibau_maler": ("https://www.daibau.at/baukostenrechner/maler", "2026-06-08", "unknown", "AT"),
-    "profirechner_maler": ("https://profirechner.de/malerarbeiten-kosten-rechner/", "", "unknown", "DE"),
     "ah_maler": ("https://www.aroundhome.de/maler/preise-kosten/", "2026-07-30", "unknown", "DE"),
     "ah_innenanstrich": ("https://www.aroundhome.de/maler/innenanstrich/kosten/", "2026-09", "unknown", "DE"),
     "ah_tapezieren": ("https://www.aroundhome.de/maler/tapezierarbeiten/preise-kosten", "2026-11-09", "unknown", "DE"),
@@ -269,60 +268,49 @@ JOB_SOURCES = {
         c("hbm_maler", "Wände ausmalen 8-16", "m²"),
         c("ah_maler", "Wände 8-15 inkl. Material", "m²"),
         c("ah_innenanstrich", "Wände 2 Anstriche 10-15", "m²"),
-        c("ci_hw_tabelle", "Wände 10-18", "m²"),
-        c("profirechner_maler")],
+        c("ci_hw_tabelle", "Wände 10-18", "m²")],
     "maler.decke": [
         c("daibau_maler", "Wände und Decken inkl. Abdecken 7-14", "m²"),
         c("hbm_maler", "Decke 10-20", "m²"),
-        c("ah_innenanstrich", "Decken 10-20", "m²"),
-        c("profirechner_maler")],
+        c("ah_innenanstrich", "Decken 10-20", "m²")],
     "maler.wohnung_komplett": [
         # Two readings of one page: 17-25 is walls only, per m² of floor; this
         # job paints walls and ceilings, about 3.2 m² per m² of floor, so
         # 7-14 per painted m² is 22-45 per m² of floor.
         c("daibau_maler", "Wohnung ausmalen (Wände 2x) 17-25 je m² Wohnfläche", "m²"),
         c("daibau_maler", "Wände und Decken 7-14 je m² gestrichener Fläche", "m²"),
-        c("ah_innenanstrich", "Wohnung 70 m² (Wände und Decken) 1.750-2.800", "psch"),
-        c("profirechner_maler")],
+        c("ah_innenanstrich", "Wohnung 70 m² (Wände und Decken) 1.750-2.800", "psch")],
     "maler.spachteln_q3": [
         c("daibau_maler", "Spachteln (Risse, Putz, 2 Gänge) 15-32", "m²"),
         c("hbm_maler", "Spachteln 10-20", "m²"),
         c("ah_maler", "Spachteln Q2-Q3 12-25", "m²"),
-        c("hj_spachteln", "Q3 20-35 (Arbeit)", "m²"),
-        c("profirechner_maler")],
+        c("hj_spachteln", "Q3 20-35 (Arbeit)", "m²")],
     "maler.spachteln_q4": [
-        c("hj_spachteln", "Q4 35-50 (Arbeit)", "m²"),
-        c("daibau_maler"), c("profirechner_maler")],
+        c("hj_spachteln", "Q4 35-50 (Arbeit)", "m²")],
     "maler.tapete_entfernen": [
         c("daibau_maler", "Tapete entfernen 6-12", "m²"),
-        c("ah_maler", "Tapete entfernen 5-20", "m²"),
-        c("profirechner_maler")],
+        c("ah_maler", "Tapete entfernen 5-20", "m²")],
     "maler.tapezieren": [
         c("ah_maler", "Raufaser tapezieren und streichen 15-20", "m²"),
         c("ah_tapezieren", "Raufaser 10-18 (Arbeit), mit Streichen 15-20", "m²"),
         c("ci_hw_tabelle", "Raufaser 15-25", "m²"),
-        c("hbm_maler", "Tapezieren 10-25", "m²"),
-        c("daibau_maler"), c("profirechner_maler")],
+        c("hbm_maler", "Tapezieren 10-25", "m²")],
     "maler.designtapete": [
         c("ah_maler", "Vlies-/Mustertapete 22-50", "m²"),
-        c("ah_tapezieren", "Vlies-/Mustertapete 22-50", "m²"),
-        c("daibau_maler"), c("profirechner_maler")],
+        c("ah_tapezieren", "Vlies-/Mustertapete 22-50", "m²")],
     "maler.tuer_lackieren": [
         c("daibau_maler", "Holzfenster/-türen Acryl 21-35", "m²"),
         c("ah_maler", "Innentür inkl. Zarge 170-250", "Stk"),
         c("ah_innenanstrich", "Türen 100-320", "Stk"),
-        c("ci_hw_tabelle", "Türen lackieren 120-180", "Stk"),
-        c("profirechner_maler")],
+        c("ci_hw_tabelle", "Türen lackieren 120-180", "Stk")],
     "maler.heizkoerper_lackieren": [
         c("daibau_maler", "Heizkörper 54-105", "Stk"),
-        c("ah_maler", "Flachheizkörper 40-85, Guss/Rippen 70-180", "Stk"),
-        c("profirechner_maler")],
+        c("ah_maler", "Flachheizkörper 40-85, Guss/Rippen 70-180", "Stk")],
     "maler.holzfenster_streichen": [
         c("daibau_maler", "Holzfenster/-türen Acryl 21-35", "m²"),
         c("ah_maler", "Fenster innen 60-100", "Stk"),
         c("ah_innenanstrich", "Fenster 60-160", "Stk"),
-        c("hj_holzfenster", "60-150 je Fenster", "Stk"),
-        c("profirechner_maler")],
+        c("hj_holzfenster", "60-150 je Fenster", "Stk")],
     "maler.schimmelsanierung": [
         c("ah_schimmel", "Entfernung durch Fachbetrieb 120-160", "m²"),
         c("rs_schimmel", "120-160 im Schnitt", "m²")],
@@ -330,12 +318,10 @@ JOB_SOURCES = {
         c("ah_schimmel", "Entfernung 120-160 (neuer Putz nicht zwingend dabei); Putz entfernen 80-100", "m²"),
         c("rs_schimmel", "120-160 im Schnitt", "m²")],
     "maler.strukturputz": [
-        c("tl_innenputz", "Reibeputz 10-25, Dekorputz 25-50", "m²"),
-        c("daibau_maler"), c("profirechner_maler")],
+        c("tl_innenputz", "Reibeputz 10-25, Dekorputz 25-50", "m²")],
     "maler.risse_sanieren": [
         c("daibau_maler", "Spachteln (Risse, Putz, 2 Gänge) 15-32", "m²"),
-        c("ci_verputzen", "Haarrisse 5-10, breite Risse 15-30", "m²"),
-        c("profirechner_maler")],
+        c("ci_verputzen", "Haarrisse 5-10, breite Risse 15-30", "m²")],
     "maler.fassade": [
         c("daibau_maler", "Fassade 2x Acryl ohne Gerüst 11,30-25 (mit Gerüst 18-44)", "m²"),
         c("ah_fassade", "Fassade inkl. Gerüst 31-72, Gerüst 8-16", "m²"),
@@ -348,8 +334,7 @@ JOB_SOURCES = {
     "maler.holzschutz": [
         c("daibau_maler", "Holzfassade Lasur 15-30", "m²")],
     "maler.bodenbeschichtung": [
-        c("ci_bodenbeschichtung", "Garage Epoxid 20-35, Kugelstrahlen 8-15", "m²"),
-        c("daibau_maler"), c("profirechner_maler")],
+        c("ci_bodenbeschichtung", "Garage Epoxid 20-35, Kugelstrahlen 8-15", "m²")],
     # Fliesen
     "fliesen.entfernen_duennbett": [
         c("fixbuddy_fl", "Altfliesen entfernen 25-42", "m²"),
@@ -562,13 +547,12 @@ JOB_SOURCES = {
         c("auftragsglueck", "Steckdose 50-80, mit Leitung 100-150", "Stk"),
         c("ci_elektro", "Steckdose UP 80-150", "Stk")],
     "elektrik.leitung_verlegen": [
-        c("hj_steckdosen", "UP 48,20 je lfm inkl. Anfahrt und Dose über 3,5 m; AP 27,38 je lfm über 4 m", "lfm"),
-        c("elektroklar")],
+        c("hj_steckdosen", "UP 48,20 je lfm inkl. Anfahrt und Dose über 3,5 m; AP 27,38 je lfm über 4 m", "lfm")],
     "elektrik.verteiler": [
         c("elektroklar", "Sicherungskasten Wohnung komplett 1.290-2.490", "psch"),
         c("auftragsglueck", "Sicherungskasten 800-2.000", "psch"),
         c("ci_elektro", "UV 12 TE inkl. Montage 500-900, 24 TE 1.000-1.800", "psch"),
-        c("werkflow_elektro")],
+        c("werkflow_elektro", "E-Verteiler tauschen 450-1.000", "psch")],
     "elektrik.stoerungssuche": [
         c("ak_wien_hw", "Elektriker Facharbeiter Ø 121,76 je h; Anfahrt eigener Bezirk Ø 78,37", "h"),
         c("elektroklar", "Stunde 118, Anfahrt 69", "h"),
@@ -602,7 +586,7 @@ JOB_SOURCES = {
         c("alboush", "Herd 169", "Stk")],
     "elektrik.datendose": [
         c("alboush", "LAN ab 119 je Dose", "Stk"),
-        c("ci_elektro")],
+        c("ci_elektro", "Vier CAT7-Leitungen 450", "psch")],
     "elektrik.wallbox": [
         c("adac_wallbox", "Installation EFH 500-3.000; unter 5 m 500-800, 10-20 m 800-1.500", "psch"),
         c("elektroklar", "Wallbox 990-1.490", "psch"),
@@ -613,7 +597,8 @@ JOB_SOURCES = {
     "elektrik.wohnung_neuinstallation": [
         c("elektroklar", "UP-Neuinstallation 120-180", "m²"),
         c("enbw_elektrik", "Altbau inkl. Rückbau 60-150, Neubau 50-100", "m²"),
-        c("ci_elektro"), c("auftragsglueck")],
+        c("ci_elektro", "Komplettsanierung 80-140, mit Upgrade 120-200, Neubau 80-150", "m²"),
+        c("auftragsglueck", "Neubau 80-120", "m²")],
     "elektrik.smarthome": [
         c("auftragsglueck", "Smart Home 300-800", "psch"),
         c("alboush", "Smart Home ab 669", "psch")],
@@ -807,13 +792,11 @@ JOB_SOURCES = {
     "heizung.entlueften_check": [
         c('hk_akwien_handwerker_2026', 'Installateure Gas-Wasser (Stand 8/2026), Werktag: Monteur 93,60–173,69, Ø 123,56 €/h, Anfahrt eigener Bezirk Ø 42,15 €; 20:00 Uhr: Monteur Ø 243,89 €/h, Anfahrt Ø 101,60 €; Thermen-Werkskundendienst (Stand 10/2026) Werktag: Techniker Ø 175,85 €/h, Anfahrt Ø 140,78 €', 'h'),
         c('hk_ista_check', 'Heizungscheck zwischen 100 und 180 €', 'psch'),
-        c('hk_ci_heizkoerper', 'Thermostatventil je Stk: manuell 8–20, voreinstellbar 15–35, programmierbar 20–45, Smart 40–80 €; Thermostatventil montieren 15–40 €, 10–15 Min.; Entlüften + Dichtheitsprüfung 20–40 €, 10–20 Min.', 'Stk'),
-    ],
+        c('hk_ci_heizkoerper', 'Thermostatventil je Stk: manuell 8–20, voreinstellbar 15–35, programmierbar 20–45, Smart 40–80 €; Thermostatventil montieren 15–40 €, 10–15 Min.; Entlüften + Dichtheitsprüfung 20–40 €, 10–20 Min.', 'Stk')],
     "heizung.thermostatventile": [
         c('hk_vz_abgleich', 'EFH mit 10 Heizkörpern: Grundpaket 750–1.200 € (Heizlast Verfahren A 300–450, Berechnung 250–400, Ventileinstellung je 20–35); Verfahren B zzgl. 400–600; Ventiltausch zzgl. 50–100 € pro Heizkörper; Hocheffizienzpumpe zzgl. 350–550', 'Stk'),
         c('hk_enpal_thermostat', 'Ventilwechsel 80–150 € pro Heizkörper (Material + Arbeit)', 'Stk'),
-        c('hk_ci_heizkoerper', 'Thermostatventil je Stk: manuell 8–20, voreinstellbar 15–35, programmierbar 20–45, Smart 40–80 €; Thermostatventil montieren 15–40 €, 10–15 Min.; Entlüften + Dichtheitsprüfung 20–40 €, 10–20 Min.', 'Stk'),
-    ],
+        c('hk_ci_heizkoerper', 'Thermostatventil je Stk: manuell 8–20, voreinstellbar 15–35, programmierbar 20–45, Smart 40–80 €; Thermostatventil montieren 15–40 €, 10–15 Min.; Entlüften + Dichtheitsprüfung 20–40 €, 10–20 Min.', 'Stk')],
     "heizung.hydraulischer_abgleich": [
         c('hk_vz_abgleich', 'EFH mit 10 Heizkörpern: Grundpaket 750–1.200 € (Heizlast Verfahren A 300–450, Berechnung 250–400, Ventileinstellung je 20–35); Verfahren B zzgl. 400–600; Ventiltausch zzgl. 50–100 € pro Heizkörper; Hocheffizienzpumpe zzgl. 350–550', 'Stk'),
         c('hk_co2online_abgleich', 'EFH etwa 925 € (650–1.250) inkl. Thermostatventile; Pumpe im Schnitt 400 € brutto', 'psch'),
@@ -838,8 +821,7 @@ JOB_SOURCES = {
     "trockenbau.decke_abhaengen": [
         c('daibau_trockenbau', 'Abgehängte Decke 42–95 €/m² (Abhängehöhe bis 12,5 cm 42–76, bis 100 cm 60–95); Wandverkleidung Gipskarton einlagig 49,5–71,5, zweilagig 58,5–82,5, wasserfest einlagig 51–74 €/m²; Dämmung einbringen 6–10 €/m²; massive Wand 120–200 €/m²; Trockenbauer 45–85 €/h', 'm²'),
         c('nb_ci_trockenbau_kalk', 'Vorsatzschale (Dämmung) 40–70 €/m²; Decke abhängen (Gipskarton) 50–90 €/m²; Stundensatz 40–60 € netto', 'm²'),
-        c('ci_trockenbau', 'Abgehängte Decke Standard 50–70 €/m² (30–120) inkl. MwSt.; nur Arbeit 25–40 €/m²; Q3 +8–12, Q4 +15–25 €/m²; Dämmung +6–50 €/m²', 'm²'),
-    ],
+        c('ci_trockenbau', 'Abgehängte Decke Standard 50–70 €/m² (30–120) inkl. MwSt.; nur Arbeit 25–40 €/m²; Q3 +8–12, Q4 +15–25 €/m²; Dämmung +6–50 €/m²', 'm²')],
     "trockenbau.vorsatzschale": [
         c('daibau_trockenbau', 'Abgehängte Decke 42–95 €/m² (Abhängehöhe bis 12,5 cm 42–76, bis 100 cm 60–95); Wandverkleidung Gipskarton einlagig 49,5–71,5, zweilagig 58,5–82,5, wasserfest einlagig 51–74 €/m²; Dämmung einbringen 6–10 €/m²; massive Wand 120–200 €/m²; Trockenbauer 45–85 €/h', 'm²'),
         c('nb_ci_trockenbau_kalk', 'Vorsatzschale (Dämmung) 40–70 €/m²; Decke abhängen (Gipskarton) 50–90 €/m²; Stundensatz 40–60 € netto', 'm²'),
@@ -1186,7 +1168,7 @@ JOB_SOURCES["reinigung.grundreinigung"] = JOB_SOURCES["reinigung.grundreinigung"
 # ganz-wien.at prices the Wintergarten line (2–4 € je m² Glasfläche), not the
 # per-sash band, so it is cited without a figure and earns the band nothing.
 JOB_SOURCES["reinigung.fenster"] = JOB_SOURCES["reinigung.fenster"] + [
-    c("p14_ganzwien_reinigung")]
+    c("p14_ganzwien_reinigung", "Glasreinigung ab 50 m²: Neubau ab 4,20, Altbau ab 4,70", "m²")]
 # ── end Wave E P14-data-service ──
 
 # Where a band was converted from gross figures to net when it was set, the
@@ -1442,9 +1424,10 @@ def derived_confidence(sources, country):
 
 def confidence_by_country(job):
     """What the card shows per country: the declared confidence, capped by
-    what that country's sources earn."""
+    what that country's sources earn. Without a market range there, "low"."""
+    band = {"AT": job.market_band_at, "DE": job.market_band_de}
     return {c_: min(job.confidence, derived_confidence(job.sources, c_), key=RANK.get)
-            for c_ in ("AT", "DE")}
+            if band[c_] else "low" for c_ in ("AT", "DE")}
 
 
 def max_derived(job):
@@ -1607,7 +1590,7 @@ BAND_VAT_DECLARED.update({
         "montage.balkonkraftwerk")}})
 
 # Dach audit: the same (audit_dach.py), and the pages behind what changed on
-# the existing roof jobs. daibau.at was read by the audit's market study.
+# the existing roof jobs. The daibau.at pages were opened again on 1.1.2027.
 import audit_dach as _audit_dach  # noqa: E402
 JOB_SOURCES.update({j.key: [] for j in _audit_dach.JOBS})
 for _k, _rows in {
@@ -1617,7 +1600,7 @@ for _k, _rows in {
         c("ad_greenox", "neue Abdichtung auf Bestand 25-80, mit Dämmung 80-200, mit Rückbau 120-240; Randprofile 8-20 je m", "m²")],
     "dach.ziegel_umdecken": [
         c("ad_bp_schalung", "Dachschalung 24 mm 37,65-41,66; 0,25 h/m²", "m²"),
-        c("ad_db_dach", "Trapezblech 26,30-50, Faserzement 49-95, Dachziegel 40,50-78 (laut Marktstudie, Seite nicht geprüft)", "m²")],
+        c("ad_db_dach", "Trapezblech 26,30-50, Faserzement 49-95, Dachziegel 40,50-78", "m²")],
 }.items():
     JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows
 BAND_VAT_DECLARED.update({

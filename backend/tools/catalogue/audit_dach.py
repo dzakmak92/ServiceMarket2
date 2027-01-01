@@ -73,7 +73,7 @@ def _tl(fig, unit="Stk"):
 
 
 def _db(page, fig, unit="Stk"):
-    return _s(_DB + page, fig + " (laut Marktstudie, Seite nicht geprüft)", unit, "2027-01", "unknown", "AT")
+    return _s(_DB + page, fig, unit, "2027-01", "unknown", "AT")
 
 
 def _bp(page, fig, unit):
@@ -147,13 +147,14 @@ def _antrieb_ops(qty_from=""):
 # Default: a two-wing yard gate. DE clean-invoice 2,500-8,000, AT the study's
 # 5 m gate 2,700-4,500. 210 + (19 + 6.5) h x 70 + 1,450 = 3,445 EUR.
 TOR = _job(
-    "metallbau", "tor", "Gartentor oder Einfahrtstor liefern und montieren", "Stk",
+    "metallbau", "tor", "Gartentor oder Einfahrtstor nach Maß fertigen und montieren", "Stk",
     setup_hours=(2.0, 4.0), setup_label_de="Anfahrt, Aufmaß vor Ort und Einrichten",
     de=(2101, 8000),
     sources=[_ci("Hoftor oder Einfahrtstor 2.500–8.000 € komplett"),
              _tl("automatisches Einfahrtstor 3.000–8.000 € mit Montage"),
-             _db("gartentor_einfahrtstor", "Gartentor 120 x 100 cm 1.800–3.000, zweiflügelig 5 m "
-                 "2.700–4.500, Schiebetor ab 2.000 €")],
+             _db("gartentor_einfahrtstor", "Gartentor je nach Beispiel 1.080–1.800 (120 bis 250 cm breit) "
+                 "oder 1.800–3.000 (120 x 100 cm), zweiflügelig 5 m 2.700–4.500, Schiebetor "
+                 "ab 2.000 €")],
     note_keys=["aufmass_vor_fertigung"],
     band_by_answer={"to_art": {"gehtuer": {"AT": None, "DE": None},
                                "schiebetor": {"AT": None, "DE": (2101, 8000)}}},
@@ -200,7 +201,7 @@ TOR = _job(
         Op("fund_schiene", "Fundament mit Laufschiene herstellen", "Stk", (6.0, 10.0),
            material_per_unit=(150, 350)),
         Op("fertigung", "Tor in der Werkstatt fertigen", "Stk", (14.0, 24.0),
-           material_per_unit=(900, 2000), uplift_exempt=True),
+           material_per_unit=(900, 2000), uplift_exempt=True, offsite=True, answers_apply=True),
         Op("montage", "Tor montieren und einstellen", "Stk", (5.0, 8.0)),
         *_antrieb_ops()])
 
@@ -236,7 +237,7 @@ TORANTRIEB = _job(
            material_per_unit=(50, 140))])
 
 # DE trustlocal: repairing a railing 100-300. AT: a gate that does not close
-# 90-150, a yard gate 180-300 (study).
+# 90-150, a yard gate 180-300 (daibau).
 REPARATUR = _job(
     "metallbau", "reparatur", "Tor, Tür oder Geländer reparieren, Schweißen vor Ort", "Stk",
     setup_hours=(0.5, 1.0), setup_label_de="Anfahrt und Befund", emergency_capable=True,
@@ -313,7 +314,7 @@ FENSTERGITTER = _job(
         _zugang("fg_zugang")],
     operations=[
         Op("fertigung", "Gitter nach Maß fertigen", "Stk", (1.5, 3.0),
-           material_per_unit=(60, 130), uplift_exempt=True),
+           material_per_unit=(60, 130), uplift_exempt=True, offsite=True, answers_apply=True),
         _mat("fertiggitter", "Fertiggitter", "Stk", (100, 230)),
         Op("montage", "Bohren, verankern und gegen Abschrauben sichern", "Stk", (0.7, 1.3),
            material_per_unit=(8, 20)),
@@ -322,7 +323,7 @@ FENSTERGITTER = _job(
         _lift_op()])
 
 # bauprofessor.de (net): fitting a wooden handrail 0.24-0.25 h/m; the metal
-# one is taken as the same work. Tube 62-68 EUR/m fitted (study).
+# one is taken as the same work. Tube 62-68 EUR/m fitted (daibau).
 HANDLAUF = _job(
     "metallbau", "handlauf", "Handlauf fertigen und montieren", "lfm",
     setup_hours=(1.5, 2.5), setup_label_de="Anfahrt, Aufmaß vor Ort und Einrichten",
@@ -343,9 +344,9 @@ HANDLAUF = _job(
         Op("alter_handlauf", "Alten Handlauf abnehmen und entsorgen", "lfm", (0.1, 0.2),
            debris_kg_per_unit=(2, 5), debris_type="metall"),
         Op("zuschnitt", "Handlauf ablängen, schweißen und schleifen", "lfm", (0.3, 0.6),
-           material_per_unit=(25, 45), waste_factor=0.08, uplift_exempt=True),
+           material_per_unit=(25, 45), waste_factor=0.08, uplift_exempt=True, offsite=True),
         Op("bogen", "Knick oder Bogen herstellen", "Stk", (0.4, 0.8),
-           material_per_unit=(12, 30), qty_from="ha_boegen"),
+           material_per_unit=(12, 30), qty_from="ha_boegen", offsite=True),
         Op("montage", "Halter setzen und Handlauf montieren", "lfm", (0.24, 0.30),
            material_per_unit=(8, 15))])
 
@@ -391,9 +392,11 @@ STAHLTREPPE = _job(
         _mat("treppe", "Stahltreppe, vorgefertigt", "Stk", (4000, 4800)),
         Op("montage", "Treppe aufstellen, ausrichten und befestigen", "Stk", (16.0, 21.0),
            sourced_hours=True),
-        # Lines of metallbau.gelaender together, on the slope.
-        Op("gelaender", "Treppengeländer fertigen und montieren", "lfm", (1.3, 2.6),
-           material_per_unit=(70, 160), qty_from="sp_gelaender"),
+        # Lines of metallbau.gelaender, on the slope.
+        Op("gel_fertigung", "Treppengeländer in der Werkstatt fertigen", "lfm", (0.65, 1.3),
+           material_per_unit=(70, 160), qty_from="sp_gelaender", offsite=True),
+        Op("gelaender", "Treppengeländer montieren", "lfm", (0.65, 1.3),
+           qty_from="sp_gelaender"),
         _statik_op()])
 
 # A galvanised double-bar fence is garten.zaun's work (its hours and material);
@@ -413,13 +416,13 @@ ZAUN = _job(
         _menge("mz_laenge", "Länge", "lfm", 25),
         _pick("mz_art", "Zaun", [("matte", "Doppelstabmatten"), ("stab", "Stabzaun aus Stahl"),
                                  ("schmiede", "Schmiedeeisen"), ("alu", "Aluminium")], "matte",
-              adds={"stab": ["stabfelder"], "schmiede": ["schmiedefelder"],
+              adds={"stab": ["stabfelder"], "schmiede": ["schmiede_fertigung", "schmiedefelder"],
                     "alu": ["alufelder"]},
               drops={k: ["matten"] for k in ("stab", "schmiede", "alu")}),
         _pick("mz_hoehe", "Höhe", [("h100", "Bis 1 m"), ("h140", "1 bis 1,5 m"),
                                    ("h180", "Über 1,5 m")], "h140",
               material_uplift={"h100": (-0.15, -0.10), "h180": (0.18, 0.30)},
-              material_uplift_ops={k: ["matten", "stabfelder", "schmiedefelder", "alufelder"]
+              material_uplift_ops={k: ["matten", "stabfelder", "schmiede_fertigung", "alufelder"]
                                    for k in ("h100", "h180")}),
         _pick("mz_pfosten", "Pfosten", [("beton", "In Beton setzen"),
                                         ("platte", "Auf eine Mauer schrauben")], "beton",
@@ -427,7 +430,7 @@ ZAUN = _job(
         _pick("mz_gelaende", "Gelände", [("eben", "Eben"), ("hang", "Hang oder Stufen")], "eben",
               uplift={"hang": (0.15, 0.30)},
               uplift_ops={"hang": ["pfosten", "fussplatten", "matten", "stabfelder",
-                                   "schmiedefelder", "alufelder"]}),
+                                   "schmiede_fertigung", "schmiedefelder", "alufelder"]}),
         _num("mz_alt", "Alten Zaun abbauen und entsorgen", "lfm", 0)],
     operations=[
         Op("alter_zaun", "Alten Zaun abbauen und entsorgen", "lfm", (0.15, 0.30),
@@ -440,8 +443,10 @@ ZAUN = _job(
            material_per_unit=(18, 36)),
         Op("stabfelder", "Stabzaunfelder montieren", "lfm", (0.35, 0.60),
            material_per_unit=(45, 90), waste_factor=0.05),
-        Op("schmiedefelder", "Geschmiedete Felder fertigen und montieren", "lfm", (0.8, 1.5),
-           material_per_unit=(35, 70), waste_factor=0.05),
+        Op("schmiede_fertigung", "Geschmiedete Felder in der Werkstatt fertigen", "lfm",
+           (0.45, 0.90), material_per_unit=(35, 70), waste_factor=0.05, offsite=True),
+        # As the steel panels: the fitting is the same work.
+        Op("schmiedefelder", "Geschmiedete Felder montieren", "lfm", (0.35, 0.60)),
         Op("alufelder", "Alufelder montieren", "lfm", (0.35, 0.60),
            material_per_unit=(90, 200), waste_factor=0.05)])
 
@@ -469,12 +474,13 @@ FRANZ_BALKON = _job(
         _zugang("fb_zugang")],
     operations=[
         Op("fertigung", "Brüstungsgeländer in der Werkstatt fertigen", "Stk", (2.5, 4.5),
-           material_per_unit=(140, 300), uplift_exempt=True),
+           material_per_unit=(140, 300), uplift_exempt=True, offsite=True, answers_apply=True),
         Op("montage", "Geländer zu zweit montieren und verankern", "Stk", (1.5, 3.0),
            material_per_unit=(15, 35)),
         _lift_op()])
 
-# DE clean-invoice 3,000-8,000; AT five balconies 40,500-67,500 (study).
+# DE clean-invoice 3,000-8,000; AT five balconies of 4 x 8 m 40,500-67,500: another
+# size, so no evidence for this one.
 # 315 + 26 h x 70 + 2,900 + floor 650 + railing 1,690 = about 7,400 EUR.
 BALKON = _job(
     "metallbau", "balkon", "Stahlbalkon anbauen", "Stk",
@@ -484,7 +490,7 @@ BALKON = _job(
              _s("https://www.sanier.de/balkon/kostenrechner-balkon-nachruesten",
                 "Beispiel 11.350 €: Konstruktion 4.950, Montage und Fundament 3.700, Planung "
                 "1.300, Tür 800, Geländer 600", "Stk", "2026-04-08", "unknown", "DE"),
-             _db("metallkonstruktionen", "fünf Anbaubalkone 40.500–67.500 €")],
+             _db("metallkonstruktionen", "fünf Anbaubalkone zu je 4 x 8 m 40.500–67.500 €")],
     note_keys=["ueberdachung_genehmigung", "absturzsicherung_norm"],
     guided_form=[
         _num("bl_flaeche", "Bodenfläche je Balkon", "m2", 6),
@@ -500,7 +506,7 @@ BALKON = _job(
               material_uplift_ops={k: ["boden"] for k in ("gitter", "platten")}),
         _pick("bl_fuellung", "Füllung im Geländer", [("staebe", "Stäbe"), ("glas", "Glas")],
               "staebe", material_uplift={"glas": (1.20, 2.00)},
-              material_uplift_ops={"glas": ["gelaender"]}),
+              material_uplift_ops={"glas": ["gel_fertigung"]}),
         _num("bl_fundamente", "Neue Punktfundamente", "Stk", 0),
         _statik_q("bl_statik")],
     operations=[
@@ -510,8 +516,10 @@ BALKON = _job(
         Op("montage", "Balkon aufstellen und verankern", "Stk", (20.0, 32.0)),
         Op("boden", "Balkonboden verlegen", "m2", (0.5, 0.9), material_per_unit=(40, 80),
            waste_factor=0.05, qty_from="each:bl_flaeche"),
-        Op("gelaender", "Balkongeländer fertigen und montieren", "lfm", (1.2, 2.4),
-           material_per_unit=(70, 160), qty_from="each:bl_gelaender"),
+        Op("gel_fertigung", "Balkongeländer in der Werkstatt fertigen", "lfm", (0.6, 1.2),
+           material_per_unit=(70, 160), qty_from="each:bl_gelaender", offsite=True),
+        Op("gelaender", "Balkongeländer montieren", "lfm", (0.6, 1.2),
+           qty_from="each:bl_gelaender"),
         _statik_op()])
 
 GLASGELAENDER = _job(
@@ -571,7 +579,7 @@ STAHLTRAEGER = _job(
         Op("stuetzen", "Decke abstützen und Stützen wieder abbauen", "Stk", (3.0, 5.0),
            material_per_unit=(40, 100), qty_from="sr_stuetzen"),
         Op("zuschnitt", "Träger zuschneiden, bohren und liefern", "lfm", (0.3, 0.6),
-           material_per_unit=(69, 135), uplift_exempt=True),
+           material_per_unit=(69, 135), uplift_exempt=True, offsite=True, answers_apply=True),
         Op("einbau", "Träger einheben und unterfüttern", "lfm", (0.6, 1.2),
            material_per_unit=(3, 8)),
         Op("bs_anstrich", "Brandschutzanstrich auftragen", "lfm", (0.15, 0.30),
@@ -580,13 +588,12 @@ STAHLTRAEGER = _job(
            material_per_unit=(15, 30)),
         _statik_op()])
 
-# The same customer job as vordach.montage: its lines, questions, rate and
-# band, so the two trades do not price it differently. Made to measure is
-# the locksmith's own addition (clean-invoice 1,500-5,000 for Stahl/Glas).
+# The same customer job as vordach.montage: its lines, questions and band, at
+# the locksmith's own rate like his other jobs. Made to measure is his addition (clean-invoice 1,500-5,000 for Stahl/Glas).
 _VO_LINES = [replace(o) for o in VORDACH.operations]
 VORDACH_METALL = _job(
     "metallbau", "vordach", "Vordach liefern und montieren", "Stk",
-    setup_hours=VORDACH.setup_hours, rate_trade="montage", de=VORDACH.market_band_de,
+    setup_hours=VORDACH.setup_hours, de=VORDACH.market_band_de,
     confidence="medium", sources=[*VORDACH.sources,
                                   _ci("Vordach Stahl/Glas 1.500–5.000 € komplett")],
     note_keys=["element_enthalten"],
@@ -599,7 +606,7 @@ VORDACH_METALL = _job(
                  _yes("vo_mass", "Anfertigung nach Maß in der Werkstatt", "fertigung")],
     operations=[*_VO_LINES,
                 Op("fertigung", "Tragkonstruktion nach Maß fertigen", "Stk", (6.0, 12.0),
-                   material_per_unit=(150, 400), rate_trade="metallbau", uplift_exempt=True)])
+                   material_per_unit=(150, 400), uplift_exempt=True, offsite=True)])
 
 
 # ══ Gerüst ════════════════════════════════════════════════════════════════
@@ -814,7 +821,7 @@ KAMIN = _job(
         Op("abdeckung", "Abdeckplatte aufsetzen", "Stk", (0.7, 1.5), material_per_unit=(35, 80))])
 
 # DE clean-invoice Stehfalz Zink 60-100, Kupfer 100-160; AT Doppelfalz on
-# boarding 80-150 (study). bauprofessor: boarding 24 mm 0.25 h/m², 37.65-41.66.
+# boarding 80-150 (daibau). bauprofessor: boarding 24 mm 0.25 h/m², 37.65-41.66.
 BLECHDACH = _job(
     "dach", "blechdach", "Blechdach eindecken", "m2", segment=SPENGLER,
     setup_hours=(3.0, 5.0), typical_size=(60, 220), de=(50, 100),

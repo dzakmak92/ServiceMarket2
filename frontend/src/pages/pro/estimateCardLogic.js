@@ -301,6 +301,20 @@ export function sellFromEk(ek, pct) {
   return r2(e * (1 + p / 100));
 }
 
+/** One container line for all positions: the loads (by volume or weight)
+ *  added up, in whole skips — `estimate_merge._share_skips`. Returns what the
+ *  line gained. A quantity the pro typed is never lowered. */
+function shareSkips(keep, found) {
+  const load = found.reduce((n, ln) => n + (Number(ln.container_load) || 0), 0);
+  const typed = found.filter((ln) => ln.qty_source === 'pro').map((ln) => Number(ln.qty));
+  const n = Math.max(1, Math.ceil(load - 1e-6), ...typed);
+  if (n <= Number(keep.qty)) return 0;
+  const before = lineNet(keep);
+  keep.qty = n;
+  keep.unit = 'Stk';
+  return lineNet(keep) - before;
+}
+
 export function mergeQuote(parts, { oneVisit = false, workTime = null } = {}) {
   const groupOf = (est) => (oneVisit ? ONE_VISIT : tradeOf(est));
   const pos = (parts || []).map((p) => {
@@ -324,6 +338,7 @@ export function mergeQuote(parts, { oneVisit = false, workTime = null } = {}) {
       dropped += lineNet(ln);
       pos[i].lines = pos[i].lines.filter((x) => x !== ln);
     });
+    if (role === ROLE.container) dropped -= shareSkips(keep[1], found.map((f) => f[1]));
   });
 
   let setupCut = 0;

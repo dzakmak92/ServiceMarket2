@@ -78,6 +78,7 @@ SPEICHER = J(
     label_de="PV-Batteriespeicher nachrüsten", unit="kWh", messy=False,
     vat_de="pv_zero",
     setup_hours=(2.0, 3.0), typical_size=(5, 15),
+    offer_without_band=["AT"],
     market_band_at=None, market_band_de=(400, 650), band_basis="per_unit",
     confidence="medium",
     note_keys=["speicher_zaehlerschrank", "netzbetreiber_entgelte_speicher"],
@@ -86,6 +87,11 @@ SPEICHER = J(
           options=[("neu", "Neuer Batterie- oder Hybridwechselrichter"),
                    ("vorhanden", "Speicherfähiger Hybridwechselrichter ist vorhanden")],
           default="neu", drops={"vorhanden": ["wechselrichter"]}),
+        # § 12 Abs. 3 UStG counts the PV system's kWp, not the battery's kWh;
+        # a battery added later to an existing system is covered too (LfSt
+        # Bayern, "Hilfe zu Photovoltaikanlagen", Juni 2025, 3.2 and 9.3).
+        Q("sp_ueber_30kwp", "Die PV-Anlage hat mehr als 30 kWp", "bool", affects="note",
+          default=False, derive={"pv_over_limit": True}),
         Q("sp_volleinspeiser", "Anlage speist bisher voll ein (Umbau auf Eigenverbrauch)",
           "bool", affects="variant", default=False,
           adds={"True": ["umbau_eigenverbrauch"]}),
@@ -141,6 +147,7 @@ PV_REINIGUNG = J(
     label_de="PV-Anlage reinigen", unit="kWp", messy=False,
     setup_hours=(1.0, 2.0), typical_size=(5, 15),
     setup_label_de="Anfahrt, Sicherung und Aufbau der Reinigungsanlage",
+    offer_without_band=["AT"],
     market_band_at=None, market_band_de=(8.40, 50), band_basis="per_unit",
     confidence="medium",
     note_keys=["pv_reinigung_ohne_chemie"],

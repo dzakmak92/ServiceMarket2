@@ -317,7 +317,8 @@ HU = _job(
               drops={"motorrad": ["gebuehr"]}, adds={"motorrad": ["gebuehr_motorrad"]},
               **_more({"motorrad": (-0.40, -0.25)}, "vorab")),
         _yes("hu_frist", "Termin um mehr als zwei Monate überzogen", "zuschlag"),
-        _yes("hu_nachpruefung", "Nachprüfung nach einer Reparatur", "nachpruefung"),
+        _yes("hu_nachpruefung", "Nachprüfung nach einer Reparatur", "nachpruefung",
+             "nachpruefung_gebuehr"),
     ],
     operations=[
         Op("vorab", "Fahrzeug vorab durchsehen", "Stk", (0.30, 0.50)),
@@ -328,8 +329,9 @@ HU = _job(
            kind="other", fee_net={"DE": [75.63, 90]}, qty_from="once"),
         Op("zuschlag", "Zuschlag der Prüfstelle für die vertiefte Prüfung", "psch", (0.0, 0.0),
            kind="other", fee_net={"DE": [26.89, 32.60]}, qty_from="once"),
-        Op("nachpruefung", "Nachprüfung vorführen", "psch", (0.15, 0.30), kind="other",
-           fee_net={"DE": [25.21, 30]}, qty_from="once"),
+        Op("nachpruefung", "Nachprüfung vorführen", "psch", (0.15, 0.30), qty_from="once"),
+        Op("nachpruefung_gebuehr", "Gebühr der Prüfstelle für die Nachprüfung", "psch",
+           (0.0, 0.0), kind="other", fee_net={"DE": [25.21, 30]}, qty_from="once"),
     ],
 )
 

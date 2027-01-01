@@ -18,14 +18,14 @@ const MARKS = ['maler', 'fliesen', 'elektrik', 'sanitaer', 'garten', 'reinigung'
 export const PRO_TRADES = [
   { cat: 'painting', key: 'maler', n: 33 },
   { cat: 'tiling', key: 'fliesen', n: 17 },
-  { cat: 'electrical', key: 'elektrik', n: 38 },
+  { cat: 'electrical', key: 'elektrik', n: 40 },
   { cat: 'plumbing', key: 'sanitaer', n: 45 },
   { cat: 'gardening', key: 'garten', n: 46 },
   { cat: 'home_cleaning', key: 'reinigung', n: 19 },
   { cat: 'handyman', key: 'montage', n: 27 },
   { cat: 'flooring', key: 'boden', n: 18 },
   { cat: 'windows', key: 'fenster', n: 22 },
-  { cat: 'roofing', key: 'dach', n: 14 },
+  { cat: 'roofing', key: 'dach', n: 23 },
   { cat: 'hvac', key: 'heizung', n: 27 },
   /* On the picker since catalogue Wave D (newbuild). */
   { cat: 'drywall', key: 'trockenbau', n: 14 },
@@ -35,8 +35,8 @@ export const PRO_TRADES = [
   { cat: 'moving', key: 'umzug', n: 11 },
   /* On the picker since catalogue Wave E. */
   { cat: 'scaffolding', key: 'geruest', n: 8 },
-  { cat: 'solar', key: 'solar', n: 6 },
-  { cat: 'surveying', key: 'gutachter', n: 8 },
+  { cat: 'solar', key: 'solar', n: 8 },
+  { cat: 'surveying', key: 'gutachter', n: 9 },
   { cat: 'other', key: 'sonstiges', n: 0 },
 ];
 

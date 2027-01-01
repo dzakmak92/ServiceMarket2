@@ -457,7 +457,9 @@ SANITAER_DEEP = [
     J(key="sanitaer.dichtheitspruefung", messy=False, trade="sanitaer", group=G, segment=S,
       label_de="Druckprobe Trinkwasserleitung mit Protokoll", unit="Stk",
       setup_hours=(0.3, 0.6), typical_size=(1, 1),
-      market_band_at=(180, 420), market_band_de=(190, 450), band_basis="total",
+      # No page prices it (the ones found price sewers): no range.
+      market_band_at=None, market_band_de=None, band_basis="total",
+      offer_without_band=["AT", "DE"],
       confidence="low", note_keys=["protokoll_versicherung"],
       guided_form=[Q("umfang", "Umfang", "choice", affects="variant",
                      options=[("wohnung", "Wohnung"), ("haus", "Ganzes Haus")],

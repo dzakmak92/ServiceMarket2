@@ -90,11 +90,15 @@ def test_every_answer_of_a_new_job_can_be_priced():
                     assert r["total_net"][0] >= 0, (key, q["key"], v)
 
 
-def test_the_two_canopies_cost_the_same():
+def test_the_two_canopies_are_the_same_work():
+    """The same hours and material; the locksmith's hour is his own rate."""
     for c in COUNTRIES:
         for m in ("glas", "edelstahl_glas", "holz", "alu"):
-            assert net("metallbau.vordach", c, vd_material=m) == pytest.approx(
-                net("vordach.montage", c, vd_material=m), abs=0.01), (c, m)
+            a, b = est("metallbau.vordach", c, vd_material=m), est("vordach.montage", c, vd_material=m)
+            assert a["hours"] == b["hours"], (c, m)
+            assert [ln["unit_price"] for ln in a["lines"] if ln["kind"] == "material"] == [
+                ln["unit_price"] for ln in b["lines"] if ln["kind"] == "material"], (c, m)
+            assert a["lines_net"] > b["lines_net"]
 
 
 def test_rent_is_not_topped_up_to_the_scaffold_minimum():
@@ -109,7 +113,10 @@ def test_rent_is_not_topped_up_to_the_scaffold_minimum():
         # Cleaning audit: contract work and a handover at the workshop have no
         # minimum (test_catalogue_audit_service.py).
         "hausmeister.pauschale_we", "kfz.aufbereitung", "reinigung.haushalt_regelmaessig",
-        "reinigung.hausbetreuung", "reinigung.ordination", "reinigung.unterhalt_buero"}
+        "reinigung.hausbetreuung", "reinigung.ordination", "reinigung.unterhalt_buero"} | {
+        # Vienna's 66.48 EUR is a yearly minimum tariff, not a call-out fee.
+        j["key"] for j in CAT["jobs"] if j["key"].startswith("rauchfangkehrer.")
+        and j["key"] != "rauchfangkehrer.kehrung_tarif"}
 
 
 def test_statics_are_either_priced_or_named_as_missing():

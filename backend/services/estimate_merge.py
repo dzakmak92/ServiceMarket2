@@ -10,8 +10,11 @@ The rules, applied in this order to the positions as the pro left them
 (unticked lines already gone):
 
   1. **Once per quote**: the container (E11) and the Notdienst-Anfahrt (E2).
-     The dearest line of each stays, the others go. One skip goes to the site
-     and one van comes out at night, whatever number of positions they serve.
+     The dearest line of each stays, the others go: one van comes out at
+     night, whatever number of positions it serves. The skip lines carry how
+     full they are (`container_load`, by volume or weight); the loads of all
+     positions are added up, so 30 m³ and 20 m³ are five 10 m³ skips and two
+     small rubble jobs share one.
   2. **Setup merged per trade** (E7): within one trade the dearest setup line
      stays whole and every further one keeps `SETUP_MERGE_SHARE` (25 %) of
      its hours, at the same hourly rate, with a suffix that says so. The
@@ -69,6 +72,21 @@ def share_qty(qty: float) -> float:
     """
     n = int(round(float(qty) * 1000))
     return ((n + 2) // 4) / 1000
+
+
+def _share_skips(keep: dict, found: list[dict]) -> float:
+    """Set `keep` to the number of skips all container lines fill together and
+    return what that added. A quantity the pro typed is never lowered."""
+    load = sum(float(ln.get("container_load") or 0) for ln in found)
+    typed = [float(ln["qty"]) for ln in found if ln.get("qty_source") == "pro"]
+    n = max([E.skips_for(load), *typed]) if typed else E.skips_for(load)
+    before = line_net(keep)
+    if n <= float(keep["qty"]):
+        return 0.0
+    keep["qty"] = n
+    keep["unit"] = "Stk"
+    keep["container_load"] = round(load, 4)
+    return line_net(keep) - before
 
 
 def _trade(result: dict) -> str:
@@ -143,6 +161,8 @@ def merge(positions: list[dict], *, suffix: str = E.SETUP_MERGE_SUFFIX,
                 continue
             dropped += line_net(ln)
             positions[i]["lines"] = [x for x in positions[i]["lines"] if x is not ln]
+        if role == E.ROLE_CONTAINER:
+            dropped -= _share_skips(keep[1], [ln for _, ln in found])
 
     # 2. setup per trade
     setup_cut = 0.0

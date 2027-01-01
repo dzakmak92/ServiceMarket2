@@ -190,8 +190,8 @@ def test_a_garage_is_swept_by_a_machine():
     r = est("reinigung.tiefgarage", flaeche=850)
     kehren = next(ln for ln in r["lines"] if ln["description"].startswith("Maschinell kehren"))
     op = next(o for o in JOBS["reinigung.tiefgarage"]["operations"] if o["key"] == "kehren")
-    assert op["hours_per_unit"] == [0.003, 0.007]
-    assert kehren["qty"] == 850
+    assert op["hours_per_unit"] == [0.3, 0.7]  # per 100 m²
+    assert kehren["qty"] == 8.5 and kehren["unit"] == "100 m²"
     assert "waschen" not in kehren["description"]
     wet = texts(est("reinigung.tiefgarage", verfahren="nass"))
     assert "Scheuersaugmaschine" in wet and "Maschinell kehren" not in wet

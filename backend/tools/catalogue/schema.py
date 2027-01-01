@@ -218,6 +218,9 @@ class Question:
     # quantity, times the factor for the condition answer ("*" where the job
     # has no condition axis), when no quantity was given. Asked on the lead
     # form; the pro's card keeps the quantity field.
+    # {"pv_over_limit": True}: a yes/no about the PV system's size, asked on a
+    # DE 0 % job whose own quantity is not that size (a battery in kWh). Yes
+    # leaves the business's standard rate (`estimator.pv_zero_applies`).
     derive: dict = field(default_factory=dict)
     # Wave D (gar-12): {answer: Range}, an ADDITIVE share on the debris of
     # every operation of the job, in its own pool (the labour `uplift` never
@@ -862,8 +865,13 @@ DISPOSAL_PER_T["AT"]["asbestzement"] = (151.26, 151.26)
 # ganz-wien.at "Mulde ab 200/250 EUR" figure was not re-opened), so none.
 # `capacity_m3` (svc-13): goods measured in m³ fill one skip per 10 m³, the
 # top of the KAEV size class, so a 30 m³ clearance is priced three skips.
+# `payload_kg`: what one skip may weigh. A 7 m³ Absetzmulde (DIN 30720) is
+# listed with "Gesamtgewicht 10.000 kg", "Leergewicht 790 kg", "maximales
+# Ladegewicht 9.210 kg" (truckscout24.de/tsp/ts-232-27-594, listing of
+# 28.10.2026, opened 1.1.2027). Rubble reaches it long before 10 m³.
 CONTAINER_FEE = {
-    "DE": {"skip_7_10m3": {"per_container": 148.36, "per_day": 2.21, "capacity_m3": 10}},
+    "DE": {"skip_7_10m3": {"per_container": 148.36, "per_day": 2.21, "capacity_m3": 10,
+                           "payload_kg": 9210}},
 }
 
 # Notdienst-Anfahrt, EUR net, one per call-out (rates-04): AK Wien 2026

@@ -37,13 +37,14 @@ G, S = "Elektrik", "Elektriker"
 # per lfm as `leitung_verlegen` (Schlitz, Verlegen, Verschließen, Kabel NYM,
 # Kanal), the wall penetration as `aussensteckdose.durchfuehrung` and the
 # connection as `herdanschluss.anschluss`. No page prices it as one job, so
-# it has no market band in either country: it is not on the picker, and
+# it has no market band in either country: offered without one, and also
 # reached from the notes that point at it (links_gold.NOTE_TARGETS).
 GERAETE_ZULEITUNG = J(
     key="elektrik.geraete_zuleitung", trade="elektrik", group=G, segment=S,
     messy=False, label_de="Festanschluss mit eigener Zuleitung und Absicherung", unit="Stk",
     setup_hours=(0.4, 0.8), typical_size=(1, 1),
     market_band_at=None, market_band_de=None, band_basis="total", confidence="low",
+    offer_without_band=["AT", "DE"],
     note_keys=["e_befund", "abschaltung", "gz_herstellerangabe"],
     guided_form=[
         Q("gz_laenge", "Leitungslänge vom Verteiler", "number", unit="lfm", default=10,
@@ -503,8 +504,8 @@ UEBERSPANNUNGSSCHUTZ = J(
 # ── handwerker_klein-11 / elektrik-19: Rauchwarnmelder-Wartung ───────────
 # The yearly check (Verbraucherzentrale, 30.03.2026: "mindestens einmal im
 # Jahr" prüfen, spätestens nach 10 Jahren tauschen). No page prices it (the
-# Öko-Test line of 2014 is too old to use): no band, so not on the picker;
-# it is the service job `recur.INSTALL_SERVICE` prices each visit with, and
+# Öko-Test line of 2014 is too old to use): no band, offered without
+# one; it is the service job `recur.INSTALL_SERVICE` prices each visit with, and
 # the pro sets the price. Hours: a fraction of `rauchmelder.montage`
 # (0.14-0.26 h): the check 0.05-0.10 h per detector, as the finding
 # proposed. At the Montage rate, like the battery detector it checks.
@@ -513,6 +514,7 @@ RAUCHMELDER_WARTUNG = J(
     messy=False, label_de="Rauchwarnmelder warten (jährliche Prüfung)", unit="Stk",
     setup_hours=(0.2, 0.35), typical_size=(2, 12), rate_trade="montage",
     market_band_at=None, market_band_de=None, band_basis="per_unit", confidence="low",
+    offer_without_band=["AT", "DE"],
     note_keys=["rauchmelder_pflicht", "rauchmelder_tausch_10j"],
     guided_form=[
         Q("anzahl", "Anzahl Melder", "number", unit="Stk", default=4, affects="qty"),

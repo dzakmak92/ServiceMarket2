@@ -82,8 +82,12 @@ def country_evidence(job: dict, country: str) -> dict:
 
 def _vat(job: dict, country: str) -> dict:
     if country == "DE" and job.get("vat_treatment_de") == "pv_zero":
+        # The 30 kWp are the PV system's: the job's quantity only where that
+        # is counted in kWp, never a battery's kWh.
+        per_kwp = str(job["unit"]).lower() == "kwp"
         return {"rate": 0.0, "basis": "§ 12 Abs. 3 UStG",
-                "up_to_qty": estimator.PV_ZERO_MAX_KWP, "unit": job["unit"]}
+                **({"up_to_qty": estimator.PV_ZERO_MAX_KWP, "unit": job["unit"]}
+                   if per_kwp else {"system_up_to_kwp": estimator.PV_ZERO_MAX_KWP})}
     if country == "AT" and job.get("vat_treatment_at") == "bike_repair":
         return {"rate": tax_rules.vat_rate("reduced", "AT"), "basis": "§ 10 Abs. 2 Z 10 UStG"}
     return {"rate": tax_rules.vat_rate("standard", country), "basis": "standard"}

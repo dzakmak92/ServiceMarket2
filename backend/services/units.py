@@ -27,6 +27,8 @@ _add("Woche", "WEE", "week", "woche")
 _add("Monat", "MON", "month", "monat")
 _add("Jahr", "ANN", "year", "jahr")
 _add("m²", "MTK", "m2", "m²", "qm", "sqm")
+# Rec. 20 "ARE": 100 m². Lines whose price per m² is a few cent.
+_add("100 m²", "ARE", "100 m²", "100 m2", "100m2")
 _add("m³", "MTQ", "m3", "m³", "cbm")
 _add("m", "MTR", "m", "meter")
 _add("lfm", "MTR", "lfm", "lfm.", "lm")

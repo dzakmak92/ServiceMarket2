@@ -104,7 +104,8 @@ def test_every_family_job_asks_its_own_price_drivers(key):
     # wish, the PV cleaning's roof and location, which also sets its
     # interval) must print one; it does not move the price.
     for q in [q for q in own if q["affects"] == "note"]:
-        assert q.get("note_if"), (key, q["key"])
+        # ... or decide the VAT (`derive`, the PV system above 30 kWp).
+        assert q.get("note_if") or q.get("derive"), (key, q["key"])
     # Wave E P12: a question that sets how often the job recurs (the flat
     # roof inspected twice a year) is a driver of the contract, not the price.
     cadence = (job.get("recurrence") or {}).get("cadence_from") or {}

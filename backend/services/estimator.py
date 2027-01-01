@@ -407,8 +407,8 @@ _FOLD = str.maketrans({"ä": "a", "ö": "o", "ü": "u", "ß": "s",
 
 # The trades the picker offers, and the order it offers them in.
 #
-# The catalogue holds 24 trades and 149 job types. The small ones are
-# hidden rather than removed: their jobs stay in the file, keep their prices,
+# The catalogue holds 25 trades and 526 job types. A trade that is not in
+# this list is hidden rather than removed: their jobs stay in the file, keep their prices,
 # and `get_job` still resolves them, so an estimate or quote that already cites
 # one goes on working and reprints correctly. Only the picker is narrowed.
 #
@@ -625,6 +625,12 @@ def norm_unit(unit) -> str:
             "pauschal": "psch", "pausch": "psch", "pauschale": "psch"}.get(u, u)
 
 
+def _qty_places(unit) -> int:
+    """Decimals a line's quantity keeps: 35 m² are 0.35 x 100 m², 12.5 m²
+    0.125, so that unit takes the three places `quote_lines.qty` stores."""
+    return 3 if norm_unit(unit) == "100 m2" else 2
+
+
 @lru_cache(maxsize=1)
 def rate_key_index() -> dict:
     """Every rate key the estimator can write, with its unit, job and trade.
@@ -655,7 +661,8 @@ def _optional_lines(job: dict, country: str, want_tier: int, added: set,
                     h_mid: float, notdienst: float, up: tuple, mat: tuple,
                     cal: float, scoped: Optional[dict] = None,
                     raw: Optional[tuple] = None,
-                    labels: Optional[dict] = None) -> list[dict]:
+                    labels: Optional[dict] = None,
+                    region: Optional[str] = None) -> list[dict]:
     """The optional operations no answer added, as unticked positions (E24).
 
     The same arithmetic as a priced line in `estimate` — the catalogue mid
@@ -679,7 +686,7 @@ def _optional_lines(job: dict, country: str, want_tier: int, added: set,
         hpu = tuple(h * hf for h in _rng(op["hours_per_unit"]))
         mpu = _rng(material_for(op, country))
         exempt = bool(op.get("uplift_exempt"))
-        op_rate = _op_trade_rate(cat, country, op)
+        op_rate = _op_trade_rate(cat, country, op, region)
         nd = 1.0 if (exempt or op.get("weekday_rate")) else notdienst
         # Wave E P03: an answer's range scoped to this operation (`_scoped`).
         s_up = ((scoped or {}).get("uplift") or {}).get(op["key"])
@@ -688,7 +695,7 @@ def _optional_lines(job: dict, country: str, want_tier: int, added: set,
         o_mat = _scoped(raw[1], s_mat, 0.0, None) if s_mat else mat
         rk = rate_key(job, op)
         label = (labels or {}).get(op["key"]) or op["label_de"]
-        base = {"is_optional": True, "is_selected": False, "qty": round(float(oq), 2),
+        base = {"is_optional": True, "is_selected": False, "qty": round(float(oq), _qty_places(op["unit"])),
                 "unit": op["unit"], "rate_source": "catalogue", "optional_op": op["key"]}
         if any(hpu):
             lab_up = _mid(exempt_up(op, s_up)) if exempt else (o_up[0] + o_up[1]) / 2 * nd
@@ -1292,6 +1299,10 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # neither is hours, so a slow business's speed factor must not touch them.
     fee_ops: list[tuple[dict, tuple[float, float]]] = []
     containers: dict[str, Any] = {}
+    # What goes into the skips of each size: m³ for goods measured in m³, and
+    # the mid weight of everything the container operations remove.
+    skip_m3: dict[str, float] = {}
+    skip_kg: dict[str, float] = {}
     # Loaded volume of goods measured in m³ that leave the site (svc-13).
     volume_m3 = 0.0
 
@@ -1308,7 +1319,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
         kw.setdefault("uplift", 1.0)
         kw["position"] = len(lines) + 1
         kw["unit_price"] = round(float(kw["unit_price"]), 2)
-        kw["qty"] = round(float(kw["qty"]), 2)
+        kw["qty"] = round(float(kw["qty"]), _qty_places(kw.get("unit")))
         lines.append(kw)
 
     # Setup first: it is the position pros most often forget, and putting it at
@@ -1457,13 +1468,11 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
             size = str(disp_spec["container"])
             priced = container_price(cat, country, size, disp_spec.get("days"))
             if priced:
-                # svc-13: goods measured in m³ (a clearance) fill skips by
-                # volume, not weight — 30 m³ of Sperrmüll is three 10 m³
-                # skips, not one. Only where the fee states a capacity.
-                n = _skips_by_volume(cat, country, size, op, qty)
-                priced = (*priced, n)
-                if size not in containers or priced[0] * n > containers[size][0] * containers[size][3]:
+                if size not in containers or priced[0] > containers[size][0]:
                     containers[size] = priced
+                skip_kg[size] = skip_kg.get(size, 0.0) + (d_lo + d_hi) / 2
+                if norm_unit(op["unit"]) == "m3":
+                    skip_m3[size] = skip_m3.get(size, 0.0) + qty
         if d_hi > 0 and norm_unit(op["unit"]) == "m3":
             volume_m3 += qty
 
@@ -1591,11 +1600,17 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     # dearest if the job names several sizes: one skip goes to the site.
     container_line = None
     if containers:
-        size, (price, days, label, n) = max(containers.items(),
-                                            key=lambda kv: kv[1][0] * kv[1][3])
+        loads = {s: skip_load(cat, country, s, skip_m3.get(s, 0.0), skip_kg.get(s, 0.0))
+                 for s in containers}
+        size, (price, days, label) = max(
+            containers.items(), key=lambda kv: kv[1][0] * skips_for(loads[kv[0]]))
+        n = skips_for(loads[size])
         _line(kind="other", description=label, qty=n, unit="psch" if n == 1 else "Stk",
               unit_price=price, rate_key=container_rate_key(size),
-              rate_source="catalogue", line_role=ROLE_CONTAINER)
+              rate_source="catalogue", line_role=ROLE_CONTAINER,
+              container_load=loads[size])
+        # The text says what is priced: this many skips of 7-10 m³.
+        container = "7 m³ Mulde" if n == 1 else "Mehrere Mulden oder Abrollcontainer"
         container_line = {"size": size, "days": days, "price": round(price, 2),
                           **({"count": n} if n > 1 else {})}
         total = (total[0] + price * n, total[1] + price * n)
@@ -1685,7 +1700,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
               unit_price=round(floor - printed, 2),
               rate_key=min_callout_rate_key(job),
               rate_source="catalogue", line_role=ROLE_MIN_CALLOUT)
-        lines_net += lines[-1]["unit_price"]
+        lines_net = floor     # what the printed lines now come to
         total = (max(total[0], lines_net), max(total[1], lines_net))
 
     # Four places is what numeric(8,4) on quote_lines.uplift holds, and more
@@ -1704,7 +1719,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     optional_lines = _optional_lines(job, country, want_tier, added, inactive, qty,
                                      answers, rates, cat, h_mid, notdienst,
                                      (up_lo, up_hi), (mat_lo, mat_hi), cal,
-                                     scoped=scoped, raw=(raw_up, raw_mat))
+                                     scoped=scoped, raw=(raw_up, raw_mat), region=region)
 
     # ── VAT that follows from the job, not from the business ──
     #
@@ -1719,7 +1734,7 @@ def estimate(job_key: str, answers: Optional[dict] = None, *, country: str = "AT
     vat_treatment = None
     vat_note = None
     if country == "DE" and job.get("vat_treatment_de") == "pv_zero":
-        if qty <= PV_ZERO_MAX_KWP:
+        if pv_zero_applies(job, qty, answers):
             vat_treatment = "zero"
             vat_note = "nullsteuersatz_pv"
             for ln in lines + optional_lines:
@@ -2143,17 +2158,41 @@ def _answer_provenance(job: dict, answers: dict, emergency: bool,
     return {"answers_applied": applied, "answers_recorded": recorded}
 
 
-def _skips_by_volume(cat: dict, country: str, size: str, op: dict, qty: float) -> int:
-    """How many skips of `size` the operation's goods fill, by volume.
-
-    One, unless the operation is measured in m³ (the loaded volume of a
-    clearance) and the fee entry states the skip's `capacity_m3` (svc-13).
-    """
+def skip_load(cat: dict, country: str, size: str, m3: float, kg: float) -> float:
+    """How many skips of `size` the goods fill: the larger of volume over
+    `capacity_m3` (goods measured in m³, svc-13) and weight over `payload_kg`.
+    0 where the fee entry states neither. Four decimals, so the card and the
+    merge add the loads of several positions to the same figure."""
     entry = ((cat.get("container_fee") or {}).get(country) or {}).get(size) or {}
-    cap = parse_number(entry.get("capacity_m3")) if isinstance(entry, dict) else None
-    if not cap or norm_unit(op.get("unit")) != "m3" or qty <= 0:
-        return 1
-    return max(1, math.ceil(qty / cap - 1e-9))
+    if not isinstance(entry, dict):
+        return 0.0
+    load = 0.0
+    for have, field in ((m3, "capacity_m3"), (kg, "payload_kg")):
+        cap = parse_number(entry.get(field))
+        if cap and have > 0:
+            load = max(load, have / cap)
+    return round(load, 4)
+
+
+def skips_for(load: float) -> int:
+    """Whole skips for a load; one at least."""
+    return max(1, math.ceil(float(load or 0) - 1e-6))
+
+
+def pv_zero_applies(job: dict, qty: float, answers: Optional[dict]) -> bool:
+    """Whether the German 0 % rate is presumed (§ 12 Abs. 3 UStG, last
+    sentence of Nr. 1): the PV SYSTEM has at most 30 kWp.
+
+    Only a job priced per kWp has the system's size as its quantity. A
+    battery's kWh or a number of plug-in units is not that size, so those
+    jobs carry a question with `derive: {"pv_over_limit": true}`; unasked,
+    its default (no) stands."""
+    if str(job.get("unit") or "").lower() == "kwp" and qty > PV_ZERO_MAX_KWP:
+        return False
+    for q in job.get("guided_form") or []:
+        if (q.get("derive") or {}).get("pv_over_limit"):
+            return not as_bool(_answer_or_default(job, q["key"], answers))
+    return True
 
 
 # An old worktop or a few cabinet doors go to the tip in the firm's van
@@ -2365,7 +2404,7 @@ def survey(job_key: str, country: Optional[str] = None) -> dict:
     # Wave E P14-data-service: `qty_from_area` is the exception, a question
     # that is asked and only stands in for a quantity nobody typed.
     form = [dict(q) for q in (job.get("guided_form") or [])
-            if not q.get("derive") or "qty_from_area" in q["derive"]]
+            if "qty_at_least" not in (q.get("derive") or {})]
     # The question in the country's own word (Wave D words); the per-country
     # map itself is not sent on, the label is the answer.
     for q in form:

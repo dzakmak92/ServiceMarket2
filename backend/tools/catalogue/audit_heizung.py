@@ -46,6 +46,10 @@ def _job(trade, key, label, unit, **kw):
     kw.setdefault("typical_size", (1, 1))
     if unit in ("Stk", "psch"):
         kw.setdefault("band_basis", "total")
+    # The 66.48 EUR of schema.MIN_CALLOUT_NET are Vienna's yearly minimum tariff,
+    # no call-out fee: only the yearly job may add them.
+    if trade == "rauchfangkehrer" and key != "kehrung_tarif":
+        kw.setdefault("no_min_callout", True)
     at, de = kw.pop("at", None), kw.pop("de", None)
     offer = kw.pop("offer", BOTH)
     group, seg = TRADES[trade]
@@ -58,6 +62,7 @@ def _job(trade, key, label, unit, **kw):
 def _twin(job, trade, key, **kw):
     """`job` for a second trade: same lines and questions, its own key."""
     group, seg = TRADES[trade]
+    kw.setdefault("no_min_callout", False)
     return replace(job, key=f"{trade}.{key}", trade=trade, group=group, segment=seg, **kw)
 
 
@@ -244,8 +249,10 @@ KESSEL_REINIGEN = _job(
         Op("groesse", "Mehraufwand für größere Kessel", "kW", (0.007, 0.010), qty_from="kr_kw"),
         Op("rohr", "Rauchrohr abnehmen und reinigen", "Stk", (0.3, 0.5))])
 
+# DE only, like the boiler: Vienna's tariff item 8a (36.47 gross, "Heizkesseln
+# (Feuerstätten)") may cap it. An Austrian Heizung business has its own twin.
 OFEN_REINIGEN = _job(
-    "rauchfangkehrer", "ofen_reinigen", "Ofen reinigen und warten", "Stk",
+    "rauchfangkehrer", "ofen_reinigen", "Ofen reinigen und warten", "Stk", offer=("DE",),
     setup_hours=(0.3, 0.5), setup_label_de="Anfahrt",
     note_keys=["ofen_kalt", "ofen_teile"],
     guided_form=[
@@ -638,7 +645,8 @@ SOLARTHERMIE_WARTUNG = _job(
 
 HZ_ABGASMESSUNG = _twin(ABGASMESSUNG, "heizung", "abgasmessung", market_band_de=None,
                         band_by_answer={}, offer_without_band=["AT", "DE"])
-HZ_OFEN = _twin(OFEN_REINIGEN, "heizung", "ofen_reinigen")
+HZ_OFEN = _twin(OFEN_REINIGEN, "heizung", "ofen_reinigen",
+                offer_without_band=["AT", "DE"])
 HZ_LUEFTUNG = _twin(LUEFTUNG_REINIGEN, "heizung", "lueftung_reinigen")
 HZ_GAS = _twin(GASPRUEFUNG, "heizung", "gaspruefung")
 

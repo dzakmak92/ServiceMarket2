@@ -2539,6 +2539,36 @@ FIELD_HELP_I18N.update({  # Cleaning, car, bicycle and surveyor audit
         "tr": "Garaj doluysa etap etap temizlenir. Bu, ek gidişler gerektirir.",
         "es": "Si el garaje está lleno, se limpia por etapas. Eso exige más viajes."},
 })
+FIELD_HELP_I18N.update({  # Catalogue audit: help texts of older jobs
+    "Dunkel auf hell braucht einen dritten Anstrich": {
+        "en": "Going from dark to light needs a third coat",
+        "tr": "Koyudan açığa geçiş üçüncü bir kat gerektirir",
+        "es": "De oscuro a claro hace falta una tercera mano"},
+    "Kräftige Farbtöne decken schlechter und brauchen oft einen Zwischenanstrich.": {
+        "en": "Strong colours cover less well and often need an intermediate coat.",
+        "tr": "Canlı renkler daha az örter ve çoğu zaman bir ara kat gerektirir.",
+        "es": "Los colores intensos cubren peor y suelen necesitar una mano intermedia."},
+    "Nur bei einzelnen Putzabplatzungen: die Fläche, die neu verputzt werden muss.": {
+        "en": "Only for single patches of loose render: the area that has to be rendered again.",
+        "tr": "Yalnızca tekil sıva dökülmelerinde: yeniden sıvanacak alan.",
+        "es": "Solo con desprendimientos puntuales del revoco: la superficie que hay que revocar de nuevo."},
+    "Unterputz heißt Wand öffnen — das ist eine andere Arbeit als ein Wechsel am Waschtisch.": {
+        "en": "Concealed means opening the wall: a different job from changing a tap at the basin.",
+        "tr": "Ankastre, duvarın açılması demektir: lavabodaki batarya değişiminden farklı bir iştir.",
+        "es": "Empotrado significa abrir la pared: no es lo mismo que cambiar el grifo del lavabo."},
+    "Abwaschbarer Sockel entlang der Stufen, Fläche in m².": {
+        "en": "Washable dado along the stairs, area in m².",
+        "tr": "Basamaklar boyunca silinebilir süpürgelik bandı, alan m² olarak.",
+        "es": "Zócalo lavable a lo largo de los escalones, superficie en m²."},
+    "Nur wenn ein Gerüst benötigt wird: Länge × Höhe der eingerüsteten Fassade.": {
+        "en": "Only if scaffolding is needed: length × height of the scaffolded façade.",
+        "tr": "Yalnızca iskele gerekiyorsa: iskele kurulan cephenin uzunluğu × yüksekliği.",
+        "es": "Solo si hace falta andamio: longitud × altura de la fachada con andamio."},
+    "Welches Verfahren passt, entscheidet der Fachbetrieb vor Ort.": {
+        "en": "The specialist decides on site which method fits.",
+        "tr": "Hangi yöntemin uygun olduğuna uzman firma yerinde karar verir.",
+        "es": "El especialista decide en el lugar qué método conviene."},
+})
 FIELD_HELP_I18N.update({  # Fliesen/Boden audit
     "An einer Fliesenkante ablesbar: dünner Kleber oder mehrere Zentimeter Mörtel.": {
         "en": "You can see it at a tile edge: thin adhesive or several centimetres of mortar.",

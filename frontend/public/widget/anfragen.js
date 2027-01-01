@@ -382,6 +382,10 @@
       t = t.lastIndexOf(',') > t.lastIndexOf('.') ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
     } else if (t.indexOf(',') >= 0) {
       t = t.replace(',', '.');
+    } else if (/^\d{1,3}(\.\d{3})+$/.test(t)) {
+      // Dots in groups of three are thousands: "1.250" m² is 1250, as in
+      // src/utils/number.js and the server's parse_number.
+      t = t.replace(/\./g, '');
     }
     if (!/^-?\d*\.?\d+$/.test(t)) return NaN;
     return Number(t);

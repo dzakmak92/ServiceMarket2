@@ -72,8 +72,6 @@ HJ_INNENDAEMMUNG = _s("https://www.hausjournal.net/innendaemmung-kosten",
                       "Diffusionsoffene Innendämmung 100–200 €/m²; Beispiel Kalziumsilikat "
                       "85 m²: Material 6.550 €, Arbeit 7.800 €", "m²", "2022-04-23",
                       "unknown", "DE")
-HJ_LAEDEN = _s("https://www.hausjournal.net/fensterlaeden-streichen", "", "",
-               "2024-12-28", "unknown", "DE")
 
 
 # ── Regie ────────────────────────────────────────────────────────────────
@@ -244,19 +242,22 @@ KUECHE = J(
           options=[("aussen", "Nur außen"), ("beide", "Außen und innen")],
           default="aussen",
           uplift={"beide": (0.70, 0.90)},
-          uplift_ops={"beide": ["schleifen", "haftgrund", "lackieren"]},
+          uplift_ops={"beide": ["schleifen", "haftgrund", "lackieren",
+                                "schleifen_ws", "haftgrund_ws", "lackieren_ws"]},
           material_uplift={"beide": (0.80, 1.00)}, material_uplift_ops={"beide": ["mat"]}),
         Q("kf_verfahren", "Wie wird lackiert?", "choice", affects="variant",
           options=[("rolle", "Mit Rolle und Pinsel vor Ort"),
                    ("spritzen", "Gespritzt, vor Ort"),
                    ("werkstatt", "Gespritzt, in der Werkstatt")],
           default="rolle", adds={"spritzen": ["spritzkabine"],
-                                 "werkstatt": ["transport"]},
-          op_labels={a: {"lackieren": "Zweimal lackieren, gespritzt"}
-                     for a in ("spritzen", "werkstatt")}),
+                                 "werkstatt": ["transport", "schleifen_ws", "haftgrund_ws",
+                                               "lackieren_ws"]},
+          drops={"werkstatt": ["schleifen", "haftgrund", "lackieren"]},
+          op_labels={"spritzen": {"lackieren": "Zweimal lackieren, gespritzt"}}),
         Q("kf_rahmen", "Fronten mit Rahmen oder Profil", "bool", affects="variant",
           default=False, uplift={"True": (0.20, 0.35)},
-          uplift_ops={"True": ["schleifen", "haftgrund", "lackieren"]}),
+          uplift_ops={"True": ["schleifen", "haftgrund", "lackieren",
+                                "schleifen_ws", "haftgrund_ws", "lackieren_ws"]}),
         Q("kf_griffe", "Neue Griffe montieren", "number", unit="Stk", affects="variant",
           default=0, help_de="Nur die Montage. Die Griffe stellt der Auftraggeber."),
     ],
@@ -265,6 +266,10 @@ KUECHE = J(
         Op("schleifen", "Reinigen und anschleifen", "m2", (0.25, 0.40)),
         Op("haftgrund", "Haftgrund auftragen", "m2", (0.15, 0.25)),
         Op("lackieren", "Zweimal lackieren", "m2", (0.35, 0.60)),
+        # The same work in the workshop: not covered by § 35a EStG there.
+        Op("schleifen_ws", "Reinigen und anschleifen", "m2", (0.25, 0.40), offsite=True),
+        Op("haftgrund_ws", "Haftgrund auftragen", "m2", (0.15, 0.25), offsite=True),
+        Op("lackieren_ws", "Zweimal lackieren, gespritzt", "m2", (0.35, 0.60), offsite=True),
         Op("mat", "Haftgrund und Möbellack", "m2", (0, 0), kind="material",
            material_per_unit=(12.00, 25.00), waste_factor=0.15),
         # est., once per job.
@@ -545,7 +550,7 @@ FENSTERLAEDEN = J(
     label_de="Fensterläden streichen", unit="Stk",
     setup_hours=(0.8, 1.5), typical_size=(4, 12),
     market_band_at=None, market_band_de=None, confidence="low",
-    offer_without_band=["AT", "DE"], sources=[HJ_LAEDEN],
+    offer_without_band=["AT", "DE"],
     note_keys=["witterung"],
     guided_form=[
         Q("fd_anzahl", "Anzahl Flügel", "number", unit="Stk", affects="qty", default=8,

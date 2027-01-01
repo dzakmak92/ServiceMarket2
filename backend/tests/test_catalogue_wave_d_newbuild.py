@@ -345,10 +345,10 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     at_only |= {"sanitaer.gas_durchlauferhitzer"}
     # P09a: three heat jobs with a German page only.
     de_only |= {"heizung.pelletheizung", "heizung.fbh_fraesen", "heizung.heizungspruefung"}
-    # P09b: the PV-Anlagencheck is priced for Germany only, and so are the
-    # battery retrofit and the PV cleaning, on offer since the merge put the
-    # solar trade on the picker.
-    de_only |= {"elektrik.pv_check", "solar.speicher_nachruesten", "solar.pv_reinigung"}
+    # P09b: the PV-Anlagencheck is priced for Germany only. The battery
+    # retrofit and the PV cleaning are offered in Austria without a range
+    # (catalogue audit).
+    de_only |= {"elektrik.pv_check"}
     # Heizung audit: the solar twin of that check; the sweep's official
     # inspection and boiler cleaning are German, the yearly tariff Austrian.
     # The sweep's trade is not on the picker.

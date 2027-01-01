@@ -49,7 +49,9 @@ def test_default_lands_in_the_band_or_is_not_offered(key, country):
     b = E.band_check(key, country)
     if b is None:
         assert key in DE_ONLY and country == "AT"
-        assert key not in {j["key"] for j in E.jobs(country="AT")}
+        # Catalogue audit: two of them are offered in Austria without a range.
+        open_at = {"solar.speicher_nachruesten", "solar.pv_reinigung"}
+        assert (key in {j["key"] for j in E.jobs(country="AT")}) == (key in open_at)
         return
     assert b["ok"], b
 
@@ -93,8 +95,9 @@ def test_battery_retrofit_10_kwh_is_inside_the_adac_figures():
 def test_battery_is_zero_rated_in_germany_only():
     assert est("solar.speicher_nachruesten", qty=10)["vat_treatment"] == "zero"
     assert est("solar.speicher_nachruesten", "AT", qty=10)["vat_treatment"] is None
-    # Above 30 the estimator cannot tell kWh from kWp and says "bitte prüfen".
-    big = est("solar.speicher_nachruesten", qty=40)
+    # The battery's kWh say nothing about the PV system's kWp: the form asks.
+    assert est("solar.speicher_nachruesten", qty=40)["vat_treatment"] == "zero"
+    big = est("solar.speicher_nachruesten", qty=10, sp_ueber_30kwp=True)
     assert big["vat_treatment"] is None and "pv_ust_pruefen" in notes(big)
 
 

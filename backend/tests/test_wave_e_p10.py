@@ -19,6 +19,7 @@ DE_ONLY = {"elektrik.blitzschutz_pruefung", "elektrik.sat_anlage",
            "elektrik.nachtspeicher_demontage"}
 # No page prices these two as a whole, so they have no band and stay off the
 # country picker; the notes and the installation that need them link to them.
+# Offered in both countries without a market range (catalogue audit).
 UNBANDED = {"elektrik.geraete_zuleitung", "elektrik.rauchmelder_wartung"}
 
 
@@ -37,7 +38,7 @@ def lines(key, answers=None, country="AT"):
 def test_the_new_jobs_are_offered_where_they_are_priced(country):
     offered = {j["key"] for j in E.jobs(country=country)}
     for key in NEW:
-        want = key not in UNBANDED and (country == "DE" or key not in DE_ONLY)
+        want = country == "DE" or key in UNBANDED or key not in DE_ONLY
         assert (key in offered) == want, (key, country)
 
 

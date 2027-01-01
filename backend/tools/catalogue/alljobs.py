@@ -260,6 +260,10 @@ maler_gold.apply_bands(ALL_JOBS)
 import de_fit  # noqa: E402
 de_fit.apply(ALL_JOBS)
 
+# Lines that cost a few cent per m², counted per 100 m² (see `per_hundred.py`).
+import per_hundred  # noqa: E402
+per_hundred.apply(ALL_JOBS)
+
 # What each answer is allowed to do to the price. See `Question` in schema.py:
 # the rule that matters is that the default answer costs nothing, because every
 # market band in the catalogue was validated with no answers given.

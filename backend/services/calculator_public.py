@@ -227,13 +227,8 @@ def _number(v: Any) -> Optional[float]:
     if isinstance(v, (int, float)):
         f = float(v)
     elif isinstance(v, str):
-        s = v.strip().replace(" ", "")
-        if s.count(",") == 1 and "." not in s:
-            s = s.replace(",", ".")
-        try:
-            f = float(s)
-        except ValueError:
-            return None
+        # The app's one reading of a written number: "1.250" is 1250.
+        return estimator.parse_number(v)
     else:
         return None
     return f if math.isfinite(f) else None

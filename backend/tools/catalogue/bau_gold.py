@@ -732,12 +732,13 @@ GEBAEUDE = J(
 # ── Asbest: Probe und Bodensanierung (critic) ───────────────────────────
 # DGUV BT 40 (opened by the critic) describes the method, not a price: work
 # by a sachkundige Person nach TRGS 519. Neither job has a band; both are
-# site-visit jobs and the targets of the asbestos notes (links_gold).
+# offered without one, are site-visit jobs and the targets of the asbestos notes (links_gold).
 ASBEST_PROBE = J(
     key="asbest.probe_analyse", trade="gutachter", group="Gutachter & Sachverständige",
     segment="Bausachverständiger / Gutachter", label_de="Materialprobe auf Asbest (Probenahme)", unit="Stk",
     messy=False, setup_hours=(0.5, 1.0), typical_size=(1, 1), band_basis="total",
     market_band_at=None, market_band_de=None, confidence="low",
+    offer_without_band=["AT", "DE"],
     sources=[DGUV_BT40],
     note_keys=["asbest_labor_nach_aufwand"],
     guided_form=[

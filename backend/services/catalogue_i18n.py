@@ -22019,10 +22019,10 @@ _AUDIT_DACH: dict[str, dict] = {
             "en": "Renovate a flat roof (insulate and seal)",
             "tr": "Düz çatıyı yenile (yalıtım ve su izolasyonu)",
             "es": "Rehabilitar cubierta plana (aislar e impermeabilizar)"},
-        "Gartentor oder Einfahrtstor liefern und montieren": {
-            "en": "Supply and fit a garden or driveway gate",
-            "tr": "Bahçe veya garaj yolu kapısı tedariki ve montajı",
-            "es": "Suministrar y montar puerta de jardín o de entrada"},
+        "Gartentor oder Einfahrtstor nach Maß fertigen und montieren": {
+            "en": "Make and fit a made-to-measure garden or driveway gate",
+            "tr": "Ölçüye özel bahçe veya garaj yolu kapısı imalatı ve montajı",
+            "es": "Fabricar y montar a medida puerta de jardín o de entrada"},
         "Torantrieb nachrüsten": {
             "en": "Retrofit a gate drive",
             "tr": "Kapıya motor tak",
@@ -23187,10 +23187,14 @@ _AUDIT_DACH: dict[str, dict] = {
             "en": "Erect, align and fix the stairs",
             "tr": "Merdiveni kur, hizala ve sabitle",
             "es": "Colocar, alinear y fijar la escalera"},
-        "Treppengeländer fertigen und montieren": {
-            "en": "Make and fit the stair railing",
-            "tr": "Merdiven korkuluğu imalatı ve montajı",
-            "es": "Fabricar y montar la barandilla de la escalera"},
+        "Treppengeländer in der Werkstatt fertigen": {
+            "en": "Make the stair railing in the workshop",
+            "tr": "Merdiven korkuluğunu atölyede imal et",
+            "es": "Fabricar la barandilla de la escalera en el taller"},
+        "Treppengeländer montieren": {
+            "en": "Fit the stair railing",
+            "tr": "Merdiven korkuluğunu monte et",
+            "es": "Montar la barandilla de la escalera"},
         "Statische Berechnung": {
             "en": "Structural calculation",
             "tr": "Statik hesap",
@@ -23207,10 +23211,14 @@ _AUDIT_DACH: dict[str, dict] = {
             "en": "Fit bar fence panels",
             "tr": "Çubuk çit panellerini monte et",
             "es": "Montar paneles de barrotes"},
-        "Geschmiedete Felder fertigen und montieren": {
-            "en": "Make and fit wrought panels",
-            "tr": "Ferforje panelleri imal et ve monte et",
-            "es": "Fabricar y montar paneles de forja"},
+        "Geschmiedete Felder in der Werkstatt fertigen": {
+            "en": "Make the wrought panels in the workshop",
+            "tr": "Ferforje panelleri atölyede imal et",
+            "es": "Fabricar los paneles de forja en el taller"},
+        "Geschmiedete Felder montieren": {
+            "en": "Fit the wrought panels",
+            "tr": "Ferforje panelleri monte et",
+            "es": "Montar los paneles de forja"},
         "Alufelder montieren": {
             "en": "Fit aluminium panels",
             "tr": "Alüminyum panelleri monte et",
@@ -23235,10 +23243,14 @@ _AUDIT_DACH: dict[str, dict] = {
             "en": "Lay the balcony floor",
             "tr": "Balkon zeminini döşe",
             "es": "Colocar el suelo del balcón"},
-        "Balkongeländer fertigen und montieren": {
-            "en": "Make and fit the balcony railing",
-            "tr": "Balkon korkuluğu imalatı ve montajı",
-            "es": "Fabricar y montar la barandilla del balcón"},
+        "Balkongeländer in der Werkstatt fertigen": {
+            "en": "Make the balcony railing in the workshop",
+            "tr": "Balkon korkuluğunu atölyede imal et",
+            "es": "Fabricar la barandilla del balcón en el taller"},
+        "Balkongeländer montieren": {
+            "en": "Fit the balcony railing",
+            "tr": "Balkon korkuluğunu monte et",
+            "es": "Montar la barandilla del balcón"},
         "Bodenprofil ausrichten und verankern": {
             "en": "Align and anchor the base profile",
             "tr": "Zemin profilini hizala ve ankrajla",
@@ -31892,6 +31904,16 @@ _AUDIT_SERVICE: dict[str, dict[str, tuple[str, str, str]]] = {
             "Present for the retest",
             "Tekrar muayeneye sunma",
             "Presentar a la segunda revisión",
+        ),
+        "Gebühr der Prüfstelle für die Nachprüfung": (
+            "Test centre's fee for the retest",
+            "Muayene istasyonunun tekrar muayene ücreti",
+            "Tasa del centro de inspección por la segunda revisión",
+        ),
+        "Die PV-Anlage hat mehr als 30 kWp": (
+            "The PV system has more than 30 kWp",
+            "FV sistemi 30 kWp'den büyük",
+            "La instalación fotovoltaica tiene más de 30 kWp",
         ),
         "Nass reinigen mit Scheuersaugmaschine, Ränder von Hand": (
             "Wet cleaning with scrubber-dryer, edges by hand",

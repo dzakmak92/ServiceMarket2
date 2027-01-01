@@ -1,6 +1,6 @@
 """Smart estimation endpoints.
 
-The catalogue (136 job types across 20 groups, DE and AT) becomes usable here:
+The catalogue (526 job types in 21 groups, DE and AT) becomes usable here:
 browse it, fetch a job's guided form, answer four or five questions, get hours,
 material, debris, disposal and a set of quote positions back — and, once the
 business has finished a few of them, an estimate corrected by its own measured
@@ -10,7 +10,7 @@ Two things this deliberately is not.
 
 It is **not a price oracle.** Every estimate carries its market band, its
 confidence, and whether the job needs a site visit before anyone quotes it
-fixed. 52 of the 136 job types are marked `regie` precisely because a remote
+fixed. 153 of the 526 job types are marked `regie` precisely because a remote
 estimate on them is a guess; the endpoint returns a number for those too, but
 it says so, and the UI is expected to.
 
@@ -819,8 +819,21 @@ async def price_package(body: PackageIn, user: dict = Depends(get_current_user))
     for pos in b["positions"]:
         await trades.require_job(pro_id, pos["job_key"])
     country = body.country or await _country_for(pro_id)
+    # The business's own rates, speed and VAT, as on a single estimate: a
+    # package otherwise cost more or less than its positions do one by one.
+    learned = await estimates_repo.calibrations(pro_id)
+
+    def _speed(job_key: str) -> Optional[dict]:
+        job = estimator.get_job(job_key)
+        return calib.pick(learned, job_key=job_key, trade=job["trade"]) if job else None
+
+    own = await _own_vat(pro_id)
+    if own["treatment"] == "standard":
+        # The rate of the country priced in, which a request may name.
+        own = {**own, "rate": tax_rules.vat_rate("standard", country)}
     return estimate_package.estimate_package(
         body.key, body.inputs, country=country, include_optional=body.include_optional,
+        vat=own, calibration_for=_speed, rates=await _rates_for(pro_id),
         region=await _region_for(pro_id, country, None))
 
 

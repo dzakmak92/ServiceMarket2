@@ -613,7 +613,8 @@
       "skip_7_10m3": {
         "per_container": 148.36,
         "per_day": 2.21,
-        "capacity_m3": 10
+        "capacity_m3": 10,
+        "payload_kg": 9210
       }
     }
   },
@@ -1679,7 +1680,8 @@
           "value": {
             "per_container": 148.36,
             "per_day": 2.21,
-            "capacity_m3": 10
+            "capacity_m3": 10,
+            "payload_kg": 9210
           },
           "as_of": "2026",
           "source": "KAEV Entgeltordnung 2026",
@@ -5594,14 +5596,6 @@
           "country": "DE"
         },
         {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
-          "vat": "unknown",
-          "country": "DE"
-        },
-        {
           "url": "https://www.aroundhome.de/maler/preise-kosten/",
           "as_of": "2026-07-30",
           "vat": "unknown",
@@ -6334,14 +6328,6 @@
           "country": "DE"
         },
         {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
-          "vat": "unknown",
-          "country": "DE"
-        },
-        {
           "url": "https://www.aroundhome.de/maler/preise-kosten/",
           "as_of": "2026-07-30",
           "vat": "unknown",
@@ -7007,14 +6993,6 @@
           "figure": "Wohnung 70 m² (Wände und Decken) 1.750-2.800",
           "unit": "psch",
           "as_of": "2026-09",
-          "vat": "unknown",
-          "country": "DE"
-        },
-        {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
           "vat": "unknown",
           "country": "DE"
         },
@@ -7952,14 +7930,6 @@
           "country": "DE"
         },
         {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
-          "vat": "unknown",
-          "country": "DE"
-        },
-        {
           "url": "https://www.aroundhome.de/maler/preise-kosten/",
           "as_of": "2026-07-30",
           "vat": "unknown",
@@ -8389,22 +8359,6 @@
           "figure": "Q4 35-50 (Arbeit)",
           "unit": "m²",
           "as_of": "2022",
-          "vat": "unknown",
-          "country": "DE"
-        },
-        {
-          "url": "https://www.daibau.at/baukostenrechner/maler",
-          "figure": "",
-          "unit": "",
-          "as_of": "2026-06-08",
-          "vat": "unknown",
-          "country": "AT"
-        },
-        {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
           "vat": "unknown",
           "country": "DE"
         }
@@ -8889,14 +8843,6 @@
           "country": "DE"
         },
         {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
-          "vat": "unknown",
-          "country": "DE"
-        },
-        {
           "url": "https://www.aroundhome.de/maler/preise-kosten/",
           "as_of": "2026-07-30",
           "vat": "unknown",
@@ -9254,22 +9200,6 @@
           "as_of": "2026-03-21",
           "vat": "unknown",
           "country": "AT"
-        },
-        {
-          "url": "https://www.daibau.at/baukostenrechner/maler",
-          "figure": "",
-          "unit": "",
-          "as_of": "2026-06-08",
-          "vat": "unknown",
-          "country": "AT"
-        },
-        {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
-          "vat": "unknown",
-          "country": "DE"
         },
         {
           "url": "https://www.aroundhome.de/maler/preise-kosten/",
@@ -9712,22 +9642,6 @@
           "figure": "Vlies-/Mustertapete 22-50",
           "unit": "m²",
           "as_of": "2026-11-09",
-          "vat": "unknown",
-          "country": "DE"
-        },
-        {
-          "url": "https://www.daibau.at/baukostenrechner/maler",
-          "figure": "",
-          "unit": "",
-          "as_of": "2026-06-08",
-          "vat": "unknown",
-          "country": "AT"
-        },
-        {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
           "vat": "unknown",
           "country": "DE"
         },
@@ -10226,14 +10140,6 @@
           "country": "DE"
         },
         {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
-          "vat": "unknown",
-          "country": "DE"
-        },
-        {
           "url": "https://www.aroundhome.de/maler/preise-kosten/",
           "as_of": "2026-07-30",
           "vat": "unknown",
@@ -10616,14 +10522,6 @@
           "as_of": "2026-07-30",
           "vat": "unknown",
           "country": "DE"
-        },
-        {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
-          "vat": "unknown",
-          "country": "DE"
         }
       ],
       "confidence": "medium",
@@ -10952,14 +10850,6 @@
           "figure": "60-150 je Fenster",
           "unit": "Stk",
           "as_of": "2024-07-14",
-          "vat": "unknown",
-          "country": "DE"
-        },
-        {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
           "vat": "unknown",
           "country": "DE"
         }
@@ -12173,22 +12063,6 @@
           "as_of": "2026-12-11",
           "vat": "unknown",
           "country": "DE"
-        },
-        {
-          "url": "https://www.daibau.at/baukostenrechner/maler",
-          "figure": "",
-          "unit": "",
-          "as_of": "2026-06-08",
-          "vat": "unknown",
-          "country": "AT"
-        },
-        {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
-          "vat": "unknown",
-          "country": "DE"
         }
       ],
       "confidence": "low",
@@ -12632,14 +12506,6 @@
           "unit": "m²",
           "as_of": "2026-03",
           "vat": "gross",
-          "country": "DE"
-        },
-        {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
-          "vat": "unknown",
           "country": "DE"
         }
       ],
@@ -15519,22 +15385,6 @@
           "figure": "Garage Epoxid 20-35, Kugelstrahlen 8-15",
           "unit": "m²",
           "as_of": "2026-02-11",
-          "vat": "unknown",
-          "country": "DE"
-        },
-        {
-          "url": "https://www.daibau.at/baukostenrechner/maler",
-          "figure": "",
-          "unit": "",
-          "as_of": "2026-06-08",
-          "vat": "unknown",
-          "country": "AT"
-        },
-        {
-          "url": "https://profirechner.de/malerarbeiten-kosten-rechner/",
-          "figure": "",
-          "unit": "",
-          "as_of": "",
           "vat": "unknown",
           "country": "DE"
         },
@@ -25937,11 +25787,11 @@
         {
           "key": "maehen",
           "label_de": "Rasen mähen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.00105,
-            0.00175
+            0.105,
+            0.175
           ],
           "material_per_unit": [
             0.0,
@@ -25955,16 +25805,17 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "kanten",
           "label_de": "Kanten und Ränder",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.000375,
-            0.000625
+            0.0375,
+            0.0625
           ],
           "material_per_unit": [
             0.0,
@@ -25978,16 +25829,17 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "schnittgut",
           "label_de": "Schnittgut aufnehmen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.000375,
-            0.000625
+            0.0375,
+            0.0625
           ],
           "material_per_unit": [
             0.0,
@@ -25995,13 +25847,14 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            0.05,
-            0.15
+            5.0,
+            15.0
           ],
           "debris_type": "gruenschnitt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         }
       ],
       "aliases_de_at": [
@@ -26296,11 +26149,11 @@
         {
           "key": "kurz_maehen",
           "label_de": "Kurz mähen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.001275,
-            0.002125
+            0.1275,
+            0.2125
           ],
           "material_per_unit": [
             0.0,
@@ -26314,16 +26167,17 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "vertikutieren",
           "label_de": "Vertikutieren",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.004313,
-            0.007187
+            0.4313,
+            0.7187
           ],
           "material_per_unit": [
             0.0,
@@ -26337,16 +26191,17 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "abrechen",
           "label_de": "Filz abrechen und aufnehmen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.002625,
-            0.004375
+            0.2625,
+            0.4375
           ],
           "material_per_unit": [
             0.0,
@@ -26354,26 +26209,27 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            0.15,
-            0.35
+            15.0,
+            35.0
           ],
           "debris_type": "gruenschnitt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "nachsaat",
           "label_de": "Nachsaat und Startdünger",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.001125,
-            0.001875
+            0.1125,
+            0.1875
           ],
           "material_per_unit": [
-            0.15,
-            0.35
+            15.0,
+            35.0
           ],
           "waste_factor": 0.05,
           "debris_kg_per_unit": [
@@ -26383,7 +26239,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "vk_miete",
@@ -26611,11 +26468,11 @@
         {
           "key": "zusammen",
           "label_de": "Laub zusammenblasen und aufnehmen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.002812,
-            0.004687
+            0.2812,
+            0.4687
           ],
           "material_per_unit": [
             0.0,
@@ -26623,22 +26480,23 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            0.3,
-            0.9
+            30.0,
+            90.0
           ],
           "debris_type": "gruenschnitt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "verladen",
           "label_de": "Verladen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.000975,
-            0.001625
+            0.0975,
+            0.1625
           ],
           "material_per_unit": [
             0.0,
@@ -26652,7 +26510,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         }
       ],
       "aliases_de_at": [
@@ -28143,11 +28002,11 @@
         {
           "key": "raeumen",
           "label_de": "Räumen (Fläche mal Einsätze)",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.005,
-            0.008
+            0.5,
+            0.8
           ],
           "material_per_unit": [
             0.0,
@@ -28162,20 +28021,20 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": [],
-          "qty_from": "each:wd_einsaetze"
+          "qty_from": "each:wd_einsaetze/100"
         },
         {
           "key": "streuen",
           "label_de": "Streuen (Fläche mal Einsätze)",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.001275,
-            0.002125
+            0.1275,
+            0.2125
           ],
           "material_per_unit": [
-            0.07,
-            0.15
+            7.0,
+            15.0
           ],
           "waste_factor": 0.05,
           "debris_kg_per_unit": [
@@ -28186,7 +28045,7 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": [],
-          "qty_from": "each:wd_einsaetze"
+          "qty_from": "each:wd_einsaetze/100"
         },
         {
           "key": "bereitschaft",
@@ -28224,15 +28083,15 @@
         {
           "key": "wd_einsatz",
           "label_de": "Räumen und Streuen, je Einsatz",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.02,
-            0.035
+            2.0,
+            3.5
           ],
           "material_per_unit": [
-            0.2,
-            0.6
+            20.0,
+            60.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -28242,7 +28101,8 @@
           "debris_type": "bauschutt",
           "optional": true,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         }
       ],
       "aliases_de_at": [
@@ -35767,14 +35627,6 @@
           "as_of": "2022-02-22",
           "vat": "unknown",
           "country": "DE"
-        },
-        {
-          "url": "https://elektroklar.at/kosten",
-          "figure": "",
-          "unit": "",
-          "as_of": "2026",
-          "vat": "gross",
-          "country": "AT"
         }
       ],
       "confidence": "medium",
@@ -36177,8 +36029,8 @@
         },
         {
           "url": "https://werkflow.at/elektriker-kosten",
-          "figure": "",
-          "unit": "",
+          "figure": "E-Verteiler tauschen 450-1.000",
+          "unit": "psch",
           "as_of": "2026",
           "vat": "net",
           "country": "AT"
@@ -36194,7 +36046,7 @@
         "DE": "DE"
       },
       "band_vat": {
-        "AT": "net",
+        "AT": "unknown",
         "DE": "unknown"
       },
       "band_as_of": {
@@ -42268,13 +42120,11 @@
         1,
         1
       ],
-      "market_band_at": [
-        180,
-        420
-      ],
-      "market_band_de": [
-        190,
-        450
+      "market_band_at": null,
+      "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
       ],
       "band_basis": "total",
       "sources": [],
@@ -45909,8 +45759,8 @@
         },
         {
           "url": "https://www.clean-invoice.com/wissen/allgemein/elektroinstallation-kosten",
-          "figure": "",
-          "unit": "",
+          "figure": "Vier CAT7-Leitungen 450",
+          "unit": "psch",
           "as_of": "2026",
           "vat": "unknown",
           "country": "DE"
@@ -47299,16 +47149,16 @@
         },
         {
           "url": "https://www.clean-invoice.com/wissen/allgemein/elektroinstallation-kosten",
-          "figure": "",
-          "unit": "",
+          "figure": "Komplettsanierung 80-140, mit Upgrade 120-200, Neubau 80-150",
+          "unit": "m²",
           "as_of": "2026",
           "vat": "unknown",
           "country": "DE"
         },
         {
           "url": "https://auftragsglueck.de/ratgeber/elektriker-kosten",
-          "figure": "",
-          "unit": "",
+          "figure": "Neubau 80-120",
+          "unit": "m²",
           "as_of": "2026-12",
           "vat": "gross",
           "country": "DE"
@@ -47329,7 +47179,7 @@
       },
       "band_as_of": {
         "AT": "2026",
-        "DE": "2026-02-11"
+        "DE": "2026-12"
       },
       "group": "Elektrik",
       "segment": "Elektriker",
@@ -49585,7 +49435,8 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": [],
-          "uplift_exempt": true
+          "uplift_exempt": true,
+          "offsite": true
         },
         {
           "key": "altes_gelaender",
@@ -53671,7 +53522,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/dachdecker",
-          "figure": "Trapezblech 26,30-50, Faserzement 49-95, Dachziegel 40,50-78 (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Trapezblech 26,30-50, Faserzement 49-95, Dachziegel 40,50-78",
           "unit": "m²",
           "as_of": "2026-03-12",
           "vat": "unknown",
@@ -55510,7 +55361,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {
@@ -59966,8 +59817,8 @@
         },
         {
           "url": "https://www.ganz-wien.at/immobilien-wohnen/reinigungsfirma-gebaeudereinigung.html",
-          "figure": "",
-          "unit": "",
+          "figure": "Glasreinigung ab 50 m²: Neubau ab 4,20, Altbau ab 4,70",
+          "unit": "m²",
           "as_of": "2026",
           "vat": "unknown",
           "country": "AT"
@@ -59975,11 +59826,11 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "low",
+        "AT": "medium",
         "DE": "medium"
       },
       "band_source_country": {
-        "AT": "DE",
+        "AT": "AT",
         "DE": "DE"
       },
       "band_vat": {
@@ -59987,7 +59838,7 @@
         "DE": "unknown"
       },
       "band_as_of": {
-        "AT": "2026-12-11",
+        "AT": "2026",
         "DE": "2026-12-11"
       },
       "group": "Reinigung",
@@ -62371,11 +62222,11 @@
         {
           "key": "kehren",
           "label_de": "Maschinell kehren, Ränder und Stützen von Hand",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.003,
-            0.007
+            0.3,
+            0.7
           ],
           "material_per_unit": [
             0.0,
@@ -62389,16 +62240,17 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "nass",
           "label_de": "Nass reinigen mit Scheuersaugmaschine, Ränder von Hand",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.005,
-            0.01
+            0.5,
+            1.0
           ],
           "material_per_unit": [
             0.0,
@@ -62412,16 +62264,17 @@
           "debris_type": "bauschutt",
           "optional": true,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "hochdruck",
           "label_de": "Mit Hochdruck reinigen und Schmutzwasser aufnehmen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.01,
-            0.02
+            1.0,
+            2.0
           ],
           "material_per_unit": [
             0.0,
@@ -62435,20 +62288,21 @@
           "debris_type": "bauschutt",
           "optional": true,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "maschine",
           "label_de": "Maschine, Transport und Schmutzwasser",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "material",
           "hours_per_unit": [
             0.0,
             0.0
           ],
           "material_per_unit": [
-            0.6,
-            1.7
+            60.0,
+            170.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -62458,7 +62312,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "etappen",
@@ -62782,15 +62637,15 @@
         {
           "key": "reinigung",
           "label_de": "Böden, Sanitär, Papierkorb",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.004,
-            0.0065
+            0.4,
+            0.65
           ],
           "material_per_unit": [
-            0.01,
-            0.03
+            1.0,
+            3.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -62800,7 +62655,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "teekueche",
@@ -73428,7 +73284,7 @@
       "confidence": "medium",
       "confidence_by_country": {
         "AT": "medium",
-        "DE": "medium"
+        "DE": "low"
       },
       "band_source_country": {
         "AT": "AT",
@@ -75993,7 +75849,10 @@
             "beide": [
               "schleifen",
               "haftgrund",
-              "lackieren"
+              "lackieren",
+              "schleifen_ws",
+              "haftgrund_ws",
+              "lackieren_ws"
             ]
           }
         },
@@ -76022,21 +75881,27 @@
           "help_de": "",
           "uplift": {},
           "material_uplift": {},
-          "drops": {},
+          "drops": {
+            "werkstatt": [
+              "schleifen",
+              "haftgrund",
+              "lackieren"
+            ]
+          },
           "drops_disposal": {},
           "adds": {
             "spritzen": [
               "spritzkabine"
             ],
             "werkstatt": [
-              "transport"
+              "transport",
+              "schleifen_ws",
+              "haftgrund_ws",
+              "lackieren_ws"
             ]
           },
           "op_labels": {
             "spritzen": {
-              "lackieren": "Zweimal lackieren, gespritzt"
-            },
-            "werkstatt": {
               "lackieren": "Zweimal lackieren, gespritzt"
             }
           }
@@ -76064,7 +75929,10 @@
             "True": [
               "schleifen",
               "haftgrund",
-              "lackieren"
+              "lackieren",
+              "schleifen_ws",
+              "haftgrund_ws",
+              "lackieren_ws"
             ]
           }
         },
@@ -76183,6 +76051,78 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": []
+        },
+        {
+          "key": "schleifen_ws",
+          "label_de": "Reinigen und anschleifen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.25,
+            0.4
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "offsite": true
+        },
+        {
+          "key": "haftgrund_ws",
+          "label_de": "Haftgrund auftragen",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.15,
+            0.25
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "offsite": true
+        },
+        {
+          "key": "lackieren_ws",
+          "label_de": "Zweimal lackieren, gespritzt",
+          "unit": "m2",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.35,
+            0.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "offsite": true
         },
         {
           "key": "mat",
@@ -78901,16 +78841,7 @@
         "DE"
       ],
       "band_basis": "per_unit",
-      "sources": [
-        {
-          "url": "https://www.hausjournal.net/fensterlaeden-streichen",
-          "figure": "",
-          "unit": "",
-          "as_of": "2024-12-28",
-          "vat": "unknown",
-          "country": "DE"
-        }
-      ],
+      "sources": [],
       "confidence": "low",
       "confidence_by_country": {
         "AT": "low",
@@ -85780,15 +85711,15 @@
         {
           "key": "duengen",
           "label_de": "Rasen düngen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.002,
-            0.004
+            0.2,
+            0.4
           ],
           "material_per_unit": [
-            0.08,
-            0.18
+            8.0,
+            18.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -85798,16 +85729,17 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "streuen",
           "label_de": "Vorhandenen Dünger ausbringen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.002,
-            0.004
+            0.2,
+            0.4
           ],
           "material_per_unit": [
             0.0,
@@ -85821,20 +85753,21 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "nachsaat",
           "label_de": "Kahle Stellen nachsäen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.0015,
-            0.0025
+            0.15,
+            0.25
           ],
           "material_per_unit": [
-            0.1,
-            0.25
+            10.0,
+            25.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -85844,20 +85777,21 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "kalk",
           "label_de": "Rasenkalk ausbringen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.001,
-            0.002
+            0.1,
+            0.2
           ],
           "material_per_unit": [
-            0.05,
-            0.12
+            5.0,
+            12.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -85867,7 +85801,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         }
       ],
       "aliases_de_at": [
@@ -85951,7 +85886,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {
@@ -86348,7 +86283,7 @@
       "confidence": "medium",
       "confidence_by_country": {
         "AT": "medium",
-        "DE": "medium"
+        "DE": "low"
       },
       "band_source_country": {
         "AT": "AT",
@@ -86881,7 +86816,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {
@@ -87639,7 +87574,7 @@
       "confidence": "medium",
       "confidence_by_country": {
         "AT": "medium",
-        "DE": "medium"
+        "DE": "low"
       },
       "band_source_country": {
         "AT": "AT",
@@ -89405,7 +89340,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {
@@ -90221,7 +90156,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {
@@ -91115,11 +91050,11 @@
         {
           "key": "maehen",
           "label_de": "Wiese mähen (Motorsense oder Balkenmäher)",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.004,
-            0.01
+            0.4,
+            1.0
           ],
           "material_per_unit": [
             0.0,
@@ -91133,16 +91068,17 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "rechen",
           "label_de": "Mähgut zusammenrechen und aufnehmen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.004,
-            0.008
+            0.4,
+            0.8
           ],
           "material_per_unit": [
             0.0,
@@ -91150,13 +91086,14 @@
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
-            0.3,
-            0.8
+            30.0,
+            80.0
           ],
           "debris_type": "gruenschnitt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         }
       ],
       "aliases_de_at": [
@@ -95488,7 +95425,7 @@
       "confidence": "medium",
       "confidence_by_country": {
         "AT": "medium",
-        "DE": "medium"
+        "DE": "low"
       },
       "band_source_country": {
         "AT": "AT",
@@ -98662,6 +98599,7 @@
       "offer_without_band": [
         "AT"
       ],
+      "no_min_callout": true,
       "band_basis": "total",
       "sources": [
         {
@@ -99054,6 +98992,7 @@
       "offer_without_band": [
         "AT"
       ],
+      "no_min_callout": true,
       "band_basis": "total",
       "sources": [
         {
@@ -99402,6 +99341,7 @@
         "AT",
         "DE"
       ],
+      "no_min_callout": true,
       "band_basis": "total",
       "sources": [
         {
@@ -99658,6 +99598,7 @@
         "AT",
         "DE"
       ],
+      "no_min_callout": true,
       "band_basis": "total",
       "sources": [
         {
@@ -99922,6 +99863,7 @@
       "offer_without_band": [
         "DE"
       ],
+      "no_min_callout": true,
       "band_basis": "total",
       "sources": [],
       "confidence": "low",
@@ -100145,9 +100087,9 @@
       "market_band_at": null,
       "market_band_de": null,
       "offer_without_band": [
-        "AT",
         "DE"
       ],
+      "no_min_callout": true,
       "band_basis": "total",
       "sources": [],
       "confidence": "low",
@@ -100460,6 +100402,7 @@
       "offer_without_band": [
         "DE"
       ],
+      "no_min_callout": true,
       "band_basis": "total",
       "sources": [
         {
@@ -100724,6 +100667,7 @@
         "AT",
         "DE"
       ],
+      "no_min_callout": true,
       "band_basis": "total",
       "sources": [
         {
@@ -100952,6 +100896,7 @@
         "AT",
         "DE"
       ],
+      "no_min_callout": true,
       "band_basis": "total",
       "sources": [
         {
@@ -101254,6 +101199,7 @@
         "AT",
         "DE"
       ],
+      "no_min_callout": true,
       "band_basis": "total",
       "sources": [
         {
@@ -108427,7 +108373,7 @@
     {
       "key": "metallbau.tor",
       "trade": "metallbau",
-      "label_de": "Gartentor oder Einfahrtstor liefern und montieren",
+      "label_de": "Gartentor oder Einfahrtstor nach Maß fertigen und montieren",
       "unit": "Stk",
       "setup_hours": [
         2.0,
@@ -108465,7 +108411,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/gartentor_einfahrtstor",
-          "figure": "Gartentor 120 x 100 cm 1.800–3.000, zweiflügelig 5 m 2.700–4.500, Schiebetor ab 2.000 € (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Gartentor je nach Beispiel 1.080–1.800 (120 bis 250 cm breit) oder 1.800–3.000 (120 x 100 cm), zweiflügelig 5 m 2.700–4.500, Schiebetor ab 2.000 €",
           "unit": "Stk",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -108939,7 +108885,9 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": [],
-          "uplift_exempt": true
+          "uplift_exempt": true,
+          "offsite": true,
+          "answers_apply": true
         },
         {
           "key": "montage",
@@ -109524,7 +109472,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/gartentor_einfahrtstor",
-          "figure": "Gartentor schließt nicht 90–150, Einfahrtstor 180–300, Torantrieb reparieren 225–375 € (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Gartentor schließt nicht 90–150, Einfahrtstor 180–300, Torantrieb reparieren 225–375 €",
           "unit": "Stk",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -110000,7 +109948,7 @@
       "sources": [
         {
           "url": "https://www.daibau.at/baukostenrechner/fenstergitter_schmiedeeisen_zaun",
-          "figure": "Gitter 1,5 m² 180–300, 95 x 80 cm 486–810, 6 Kellerfenster 720–1.200 € (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Gitter 1,5 m² 180–300, 95 x 80 cm 486–810, 6 Kellerfenster 720–1.200 €",
           "unit": "Stk",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -110341,7 +110289,9 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": [],
-          "uplift_exempt": true
+          "uplift_exempt": true,
+          "offsite": true,
+          "answers_apply": true
         },
         {
           "key": "fertiggitter",
@@ -110530,7 +110480,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/edelstahlzaeune",
-          "figure": "Edelstahlrohr 42 mm mit Montage 62–68 €/m (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Edelstahlrohr 42 mm mit Montage 62–68 €/m",
           "unit": "lfm",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -110754,7 +110704,8 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": [],
-          "uplift_exempt": true
+          "uplift_exempt": true,
+          "offsite": true
         },
         {
           "key": "bogen",
@@ -110778,7 +110729,8 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": [],
-          "qty_from": "ha_boegen"
+          "qty_from": "ha_boegen",
+          "offsite": true
         },
         {
           "key": "montage",
@@ -110900,7 +110852,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/metalltreppen",
-          "figure": "Wendeltreppe je Geschoss 3.000–6.000 € mit Montage (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Wendeltreppe je Geschoss 3.000–6.000 € mit Montage",
           "unit": "Stk",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -111098,6 +111050,7 @@
           "drops": {},
           "drops_disposal": {},
           "scales": [
+            "gel_fertigung",
             "gelaender"
           ]
         },
@@ -111271,17 +111224,42 @@
           "sourced_hours": true
         },
         {
-          "key": "gelaender",
-          "label_de": "Treppengeländer fertigen und montieren",
+          "key": "gel_fertigung",
+          "label_de": "Treppengeländer in der Werkstatt fertigen",
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            1.3,
-            2.6
+            0.65,
+            1.3
           ],
           "material_per_unit": [
             70,
             160
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "sp_gelaender",
+          "offsite": true
+        },
+        {
+          "key": "gelaender",
+          "label_de": "Treppengeländer montieren",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.65,
+            1.3
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -111406,7 +111384,7 @@
       "sources": [
         {
           "url": "https://www.daibau.at/baukostenrechner/metallzaun_und_metallgelander",
-          "figure": "Stahlzaun 1 m hoch mit Montage 60–120, geschmiedet 100–200 €/m (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Stahlzaun 1 m hoch mit Montage 60–120, geschmiedet 100–200 €/m",
           "unit": "lfm",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -111527,6 +111505,7 @@
               "stabfelder"
             ],
             "schmiede": [
+              "schmiede_fertigung",
               "schmiedefelder"
             ],
             "alu": [
@@ -111574,13 +111553,13 @@
             "h100": [
               "matten",
               "stabfelder",
-              "schmiedefelder",
+              "schmiede_fertigung",
               "alufelder"
             ],
             "h180": [
               "matten",
               "stabfelder",
-              "schmiedefelder",
+              "schmiede_fertigung",
               "alufelder"
             ]
           }
@@ -111652,6 +111631,7 @@
               "fussplatten",
               "matten",
               "stabfelder",
+              "schmiede_fertigung",
               "schmiedefelder",
               "alufelder"
             ]
@@ -111799,19 +111779,43 @@
           "note_keys": []
         },
         {
-          "key": "schmiedefelder",
-          "label_de": "Geschmiedete Felder fertigen und montieren",
+          "key": "schmiede_fertigung",
+          "label_de": "Geschmiedete Felder in der Werkstatt fertigen",
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            0.8,
-            1.5
+            0.45,
+            0.9
           ],
           "material_per_unit": [
             35,
             70
           ],
           "waste_factor": 0.05,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "offsite": true
+        },
+        {
+          "key": "schmiedefelder",
+          "label_de": "Geschmiedete Felder montieren",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.35,
+            0.6
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
           "debris_kg_per_unit": [
             0.0,
             0.0
@@ -112211,7 +112215,9 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": [],
-          "uplift_exempt": true
+          "uplift_exempt": true,
+          "offsite": true,
+          "answers_apply": true
         },
         {
           "key": "montage",
@@ -112355,7 +112361,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/metallkonstruktionen",
-          "figure": "fünf Anbaubalkone 40.500–67.500 € (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "fünf Anbaubalkone zu je 4 x 8 m 40.500–67.500 €",
           "unit": "Stk",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -112428,6 +112434,7 @@
           "drops": {},
           "drops_disposal": {},
           "scales": [
+            "gel_fertigung",
             "gelaender"
           ]
         },
@@ -112550,7 +112557,7 @@
           "drops_disposal": {},
           "material_uplift_ops": {
             "glas": [
-              "gelaender"
+              "gel_fertigung"
             ]
           }
         },
@@ -112705,17 +112712,42 @@
           "qty_from": "each:bl_flaeche"
         },
         {
-          "key": "gelaender",
-          "label_de": "Balkongeländer fertigen und montieren",
+          "key": "gel_fertigung",
+          "label_de": "Balkongeländer in der Werkstatt fertigen",
           "unit": "lfm",
           "kind": "labor",
           "hours_per_unit": [
-            1.2,
-            2.4
+            0.6,
+            1.2
           ],
           "material_per_unit": [
             70,
             160
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": false,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "each:bl_gelaender",
+          "offsite": true
+        },
+        {
+          "key": "gelaender",
+          "label_de": "Balkongeländer montieren",
+          "unit": "lfm",
+          "kind": "labor",
+          "hours_per_unit": [
+            0.6,
+            1.2
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -112829,7 +112861,7 @@
       "sources": [
         {
           "url": "https://www.daibau.at/baukostenrechner/glasgelaender",
-          "figure": "Ganzglasgeländer 410–660, Standard ohne Einbau 120–280 €/m; 15 m 5.400–9.000 € (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Ganzglasgeländer 410–660, Standard ohne Einbau 120–280 €/m; 15 m 5.400–9.000 €",
           "unit": "lfm",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -113203,7 +113235,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/metallkonstruktionen",
-          "figure": "verzinkte Profile mit Montage 3–6 €/kg (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "verzinkte Profile mit Montage 3–6 €/kg",
           "unit": "kg",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -113450,7 +113482,9 @@
           "optional": false,
           "tier_min": "basic",
           "note_keys": [],
-          "uplift_exempt": true
+          "uplift_exempt": true,
+          "offsite": true,
+          "answers_apply": true
         },
         {
           "key": "einbau",
@@ -113663,7 +113697,6 @@
       "condition_axis": "umfeld",
       "access_axis": "hoehe",
       "vat_treatment_de": null,
-      "rate_trade": "montage",
       "band_by_answer": {
         "vd_material": {
           "edelstahl_glas": {
@@ -113881,7 +113914,7 @@
           "tier_min": "basic",
           "note_keys": [],
           "uplift_exempt": true,
-          "rate_trade": "metallbau"
+          "offsite": true
         }
       ],
       "aliases_de_at": [
@@ -115677,7 +115710,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/gerueste",
-          "figure": "Gerüstverleih je Woche 0,50–2,50 €/m² (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Gerüstverleih je Woche 0,50–2,50 €/m²",
           "unit": "m2",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -116105,7 +116138,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/spengler",
-          "figure": "Kaminverkleidung 160–240 €/Stk, zwei Kamine ummanteln 360–600 € (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Kaminverkleidung 160–240 €/Stk, zwei Kamine ummanteln 360–600 €",
           "unit": "Stk",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -116543,7 +116576,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/blechdach",
-          "figure": "Doppelfalz auf Schalung mit Rinne 80–150, Trapezblech 10–25, Sandwich 35–70 €/m² (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Doppelfalz auf Schalung mit Rinne 80–150, Trapezblech 10–25, Sandwich 35–70 €/m²",
           "unit": "m2",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -117254,7 +117287,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/dachabdichtungen",
-          "figure": "Ausbesserung einige m² 180–300, Stoß zur Hauswand 10 m 540–900 € (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Ausbesserung einige m² 180–300, Stoß zur Hauswand 10 m 540–900 €",
           "unit": "Stk",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -117822,7 +117855,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/dachdeckerei",
-          "figure": "Verblechungen 35–45 €/m (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Verblechungen 35–45 €/m",
           "unit": "lfm",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -117830,7 +117863,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/spengler",
-          "figure": "Brustblech 19–25, Ortgang 13–18, Wandanschluss 13–19 €/m (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Brustblech 19–25, Ortgang 13–18, Wandanschluss 13–19 €/m",
           "unit": "lfm",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -118292,7 +118325,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/dachrinnen",
-          "figure": "Reparatur 90–150, Loch 135–225, undicht 135–225 € (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Reparatur 90–150, Loch 135–225, undicht 135–225 €",
           "unit": "Stk",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -118820,7 +118853,7 @@
         },
         {
           "url": "https://www.daibau.at/baukostenrechner/zimmerei",
-          "figure": "Dachstuhl Satteldach 65–120, Walmdach 120–160 €/m² (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Dachstuhl Satteldach 65–120, Walmdach 120–160 €/m²",
           "unit": "m2",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -119762,7 +119795,7 @@
       "sources": [
         {
           "url": "https://www.daibau.at/baukostenrechner/dachdeckerei",
-          "figure": "36 Module abbauen 1.350–2.250 € (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "36 Module abbauen 1.350–2.250 €",
           "unit": "Stk",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -120093,7 +120126,7 @@
       "sources": [
         {
           "url": "https://www.daibau.at/baukostenrechner/dachdeckerei",
-          "figure": "Windbretter 22,50–36 €/m (laut Marktstudie, Seite nicht geprüft)",
+          "figure": "Windbretter 22,50–36 €/m",
           "unit": "lfm",
           "as_of": "2027-01",
           "vat": "unknown",
@@ -142437,7 +142470,7 @@
       "confidence": "medium",
       "confidence_by_country": {
         "AT": "medium",
-        "DE": "medium"
+        "DE": "low"
       },
       "band_source_country": {
         "AT": "AT",
@@ -153170,15 +153203,15 @@
         {
           "key": "reinigung",
           "label_de": "Böden, Sanitär und Wartebereich reinigen",
-          "unit": "m2",
+          "unit": "100 m²",
           "kind": "labor",
           "hours_per_unit": [
-            0.0055,
-            0.0075
+            0.55,
+            0.75
           ],
           "material_per_unit": [
-            0.02,
-            0.05
+            2.0,
+            5.0
           ],
           "waste_factor": 0.0,
           "debris_kg_per_unit": [
@@ -153188,7 +153221,8 @@
           "debris_type": "bauschutt",
           "optional": false,
           "tier_min": "basic",
-          "note_keys": []
+          "note_keys": [],
+          "qty_from": "/100"
         },
         {
           "key": "raeume",
@@ -154649,7 +154683,8 @@
           "drops_disposal": {},
           "adds": {
             "True": [
-              "nachpruefung"
+              "nachpruefung",
+              "nachpruefung_gebuehr"
             ]
           }
         }
@@ -154799,10 +154834,34 @@
           "key": "nachpruefung",
           "label_de": "Nachprüfung vorführen",
           "unit": "psch",
-          "kind": "other",
+          "kind": "labor",
           "hours_per_unit": [
             0.15,
             0.3
+          ],
+          "material_per_unit": [
+            0.0,
+            0.0
+          ],
+          "waste_factor": 0.0,
+          "debris_kg_per_unit": [
+            0.0,
+            0.0
+          ],
+          "debris_type": "bauschutt",
+          "optional": true,
+          "tier_min": "basic",
+          "note_keys": [],
+          "qty_from": "once"
+        },
+        {
+          "key": "nachpruefung_gebuehr",
+          "label_de": "Gebühr der Prüfstelle für die Nachprüfung",
+          "unit": "psch",
+          "kind": "other",
+          "hours_per_unit": [
+            0.0,
+            0.0
           ],
           "material_per_unit": [
             0.0,
@@ -157019,7 +157078,7 @@
       "confidence": "medium",
       "confidence_by_country": {
         "AT": "medium",
-        "DE": "medium"
+        "DE": "low"
       },
       "band_source_country": {
         "AT": "AT",
@@ -158945,7 +159004,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {
@@ -172480,6 +172539,9 @@
         400,
         650
       ],
+      "offer_without_band": [
+        "AT"
+      ],
       "band_basis": "per_unit",
       "sources": [
         {
@@ -172509,7 +172571,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {
@@ -172581,6 +172643,24 @@
             ]
           },
           "drops_disposal": {}
+        },
+        {
+          "key": "sp_ueber_30kwp",
+          "label_de": "Die PV-Anlage hat mehr als 30 kWp",
+          "type": "bool",
+          "unit": "",
+          "options": [],
+          "affects": "note",
+          "default": false,
+          "note_if": {},
+          "help_de": "",
+          "uplift": {},
+          "material_uplift": {},
+          "drops": {},
+          "drops_disposal": {},
+          "derive": {
+            "pv_over_limit": true
+          }
         },
         {
           "key": "sp_volleinspeiser",
@@ -172853,6 +172933,9 @@
       "market_band_de": [
         8.4,
         50
+      ],
+      "offer_without_band": [
+        "AT"
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -174043,6 +174126,10 @@
       ],
       "market_band_at": null,
       "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
       "band_basis": "total",
       "sources": [
         {
@@ -177670,6 +177757,10 @@
       ],
       "market_band_at": null,
       "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
       "band_basis": "per_unit",
       "sources": [
         {
@@ -178267,6 +178358,9 @@
         5,
         8
       ],
+      "offer_without_band": [
+        "AT"
+      ],
       "band_basis": "per_unit",
       "sources": [
         {
@@ -178288,7 +178382,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {
@@ -178702,6 +178796,9 @@
         150,
         500
       ],
+      "offer_without_band": [
+        "AT"
+      ],
       "band_basis": "total",
       "sources": [
         {
@@ -178723,7 +178820,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {
@@ -179059,6 +179156,9 @@
         150,
         350
       ],
+      "offer_without_band": [
+        "AT"
+      ],
       "band_basis": "total",
       "sources": [
         {
@@ -179357,6 +179457,9 @@
         5,
         15
       ],
+      "offer_without_band": [
+        "AT"
+      ],
       "band_basis": "per_unit",
       "sources": [
         {
@@ -179634,6 +179737,9 @@
         40,
         100
       ],
+      "offer_without_band": [
+        "AT"
+      ],
       "band_basis": "per_unit",
       "sources": [
         {
@@ -179776,6 +179882,9 @@
       "market_band_de": [
         25.21,
         60
+      ],
+      "offer_without_band": [
+        "AT"
       ],
       "band_basis": "per_unit",
       "sources": [
@@ -179994,6 +180103,9 @@
         250,
         1200
       ],
+      "offer_without_band": [
+        "AT"
+      ],
       "band_basis": "per_unit",
       "sources": [
         {
@@ -180015,7 +180127,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {
@@ -180582,6 +180694,9 @@
         2100.84,
         4621.85
       ],
+      "offer_without_band": [
+        "AT"
+      ],
       "band_basis": "total",
       "sources": [
         {
@@ -180611,7 +180726,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {
@@ -181965,6 +182080,9 @@
         4202,
         10000
       ],
+      "offer_without_band": [
+        "AT"
+      ],
       "band_basis": "total",
       "sources": [
         {
@@ -182296,7 +182414,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {
@@ -186540,6 +186658,10 @@
       ],
       "market_band_at": null,
       "market_band_de": null,
+      "offer_without_band": [
+        "AT",
+        "DE"
+      ],
       "band_basis": "total",
       "sources": [
         {
@@ -188036,7 +188158,7 @@
       ],
       "confidence": "medium",
       "confidence_by_country": {
-        "AT": "medium",
+        "AT": "low",
         "DE": "medium"
       },
       "band_source_country": {

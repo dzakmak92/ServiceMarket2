@@ -197,6 +197,31 @@ const maler = mergeQuote(merged[0].parts);
 ok(maler.setupCut > 0 && maler.positions[1].lines.some((ln) => ln.setup_merged),
    'Maler walls + ceiling: the second setup is a quarter');
 
+/* Skips on the catalogue as shipped: counted by weight and by volume, and
+   added up over the positions of one quote. */
+const skips = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from services import estimator as E, estimate_merge as M
+out = []
+for specs in ([("abriss.estrich", 60)], [("abriss.estrich", 60), ("dach.ziegel_umdecken", 150)],
+              [("umzug.entruempelung", 30), ("umzug.entruempelung", 30)]):
+    ests = [E.estimate(k, {"qty": q}, country="DE") for k, q in specs]
+    lines, _ = M.quote_lines([{"result": r, "lines": [dict(ln) for ln in r["lines"]], "excluded": []} for r in ests])
+    out.append({"parts": [{"est": r, "excluded": []} for r in ests], "net": E.printed_net(lines),
+                "skips": [ln["qty"] for ln in lines if ln.get("line_role") == "container"],
+                "specs": [f"{k} {q}" for k, q in specs]})
+print(json.dumps(out))
+`], { maxBuffer: 64 * 1024 * 1024 }).toString());
+console.log('\n── skips of one quote ──');
+for (const m of skips) {
+  const js = mergeQuote(m.parts);
+  ok(m.skips.length === 1, `${m.specs.join(' + ')}: one container line`);
+  ok(Math.abs(js.total - m.net) < 0.001,
+     `${m.specs.join(' + ')}: ${m.skips[0]} skips, card ${js.total.toFixed(2)} = quote ${m.net.toFixed(2)}`);
+}
+ok(skips[2].skips[0] === 6, 'two clearances of 30 m³ fill six 10 m³ skips, not three');
+
 console.log('\n── one position on the card ──');
 const tiny = merged[1].parts[0].est;      // one Rauchmelder, AT, floor 300
 const pl = positionLines(tiny, []);

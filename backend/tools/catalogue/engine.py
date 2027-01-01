@@ -5,6 +5,7 @@ from schema import (material, COND_UPLIFT, COND_SETUP_ADD, ACCESS_UPLIFT, HOURLY
                     DISPOSAL_PER_T, BAUSCHUTT_KG_PER_M3, CONTAINER_FEE,
                     VAT_STANDARD, op_qty)
 from services.answer_match import by_answer, without_ignored
+from services.op_quantity import UNIT_100
 
 MAX_UPLIFT = 3.0   # keep in step with services/estimator.py
 
@@ -191,6 +192,11 @@ def _r2(x):
     return round(float(x), 2)
 
 
+def _q(oq, op):
+    """The quantity as printed (`estimator._qty_places`)."""
+    return round(float(oq), 3 if op.unit == UNIT_100 else 2)
+
+
 def lines_net(job, qty, *, country="AT", answers=None):
     """What the positions `services.estimator.estimate` writes come to, net,
     before the Mindesteinsatz top-up — its `lines_net_before_minimum`, on the
@@ -272,9 +278,9 @@ def lines_net(job, qty, *, country="AT", answers=None):
                  if s_mat else mat_up)
         up = _mid(exempt_up(op, s_up)) if op.uplift_exempt else o_lab
         if any(op.hours_per_unit):
-            total += _r2(oq) * _r2(_mid(op.hours_per_unit) * (1.0 if op.sourced_hours else hf) * up * rate)
+            total += _q(oq, op) * _r2(_mid(op.hours_per_unit) * (1.0 if op.sourced_hours else hf) * up * rate)
         if any(op.material_per_unit):
-            total += _r2(oq) * (1 + op.waste_factor) * _r2(_mid(material(op, country)) * o_mat)
+            total += _q(oq, op) * (1 + op.waste_factor) * _r2(_mid(material(op, country)) * o_mat)
         d = ((0.0, 0.0) if op.key in no_disposal
              else (oq * op.debris_kg_per_unit[0] * df[0], oq * op.debris_kg_per_unit[1] * df[1]))
         tpt = DISPOSAL_PER_T[country].get(op.debris_type, DISPOSAL_PER_T[country]["bauschutt"])
@@ -285,17 +291,21 @@ def lines_net(job, qty, *, country="AT", answers=None):
             # The estimator's `container_price`: per container plus the hire
             # days the entry states (none, so 0); one skip per `capacity_m3`
             # of goods measured in m³ (svc-13).
+            # By volume or by weight, whichever needs more (`skip_load`).
             price = float(fee["per_container"]) + float(fee.get("days", 0)) * float(fee["per_day"])
-            cap = fee.get("capacity_m3")
-            n = (max(1, math.ceil(qty / cap - 1e-9))
-                 if cap and op.unit in ("m3", "m³") and qty > 0 else 1)
-            if op.container not in containers or price * n > containers[op.container][0] * containers[op.container][1]:
-                containers[op.container] = (price, n)
+            m3, kg = containers.get(op.container, (price, 0.0, 0.0))[1:]
+            containers[op.container] = (price, m3 + (qty if op.unit in ("m3", "m³") else 0.0),
+                                        kg + (d[0] + d[1]) / 2)
     if disp[1] > 0:
         total += _r2(_mid(disp))
     if containers:
-        price, n = max(containers.values(), key=lambda v: v[0] * v[1])
-        total += n * _r2(price)
+        def _n(size):
+            fee, (_, m3, kg) = CONTAINER_FEE[country][size], containers[size]
+            load = max((have / fee[f] for have, f in ((m3, "capacity_m3"), (kg, "payload_kg"))
+                        if fee.get(f) and have > 0), default=0.0)
+            return max(1, math.ceil(round(load, 4) - 1e-6))
+        size = max(containers, key=lambda s: containers[s][0] * _n(s))
+        total += _n(size) * _r2(containers[size][0])
     total += sum(_r2(f) for f in fees)
     return total
 

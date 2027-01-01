@@ -31,7 +31,7 @@ bill by tonne. Quoting by container size systematically underprices.
 
 ## Coverage
 
-**Count on 1 January 2027:** 526 job types, 516 with a guided form, 2170 questions,
+**Count on 1 January 2027:** 526 job types, 516 with a guided form, 2171 questions,
 153 with a site visit, 34 of them Maler (ten added by the Maler audit,
 `tools/catalogue/audit_maler.py`), 45 Elektrik (twelve added by the Elektrik
 audit, `tools/catalogue/audit_elektrik.py`), 54 Garten (eighteen added by the
@@ -55,6 +55,38 @@ printed on an Austrian estimate (`estimator.notes_for`); a recurrence may carry
 `by_country` with the fields that differ (`recurring_offer.for_country`); and
 `tax_35a_by_answer` sets the § 35a class where an answer decides it, such as a
 lightning conductor on a new house (`estimate_links.tax_class`).
+
+A country without a market range always shows "low" there
+(`sources.confidence_by_country`), even where a page names a figure for
+something close to the job.
+
+**Skips are counted by weight and by volume.** A German container line holds
+as many skips as the goods fill: volume over `capacity_m3`, weight over
+`payload_kg` (9,210 kg for a 7-10 m³ skip, `schema.CONTAINER_FEE`), the larger
+of the two. Each position carries its `container_load`, and a quote adds the
+loads up before it rounds (`estimator.skip_load`, `estimate_merge._share_skips`,
+`mergeQuote` on the card). Austria has no sourced skip fee, so no line.
+
+**Small prices per m² are quoted per 100 m².** Mowing at 0.13 € per m² lost up
+to a tenth when the unit price was rounded to cents. `tools/catalogue/per_hundred.py`
+turns such lines into the unit "100 m²" (`qty_from` with the suffix `/100`,
+UN/ECE code ARE).
+
+**Germany's 0 % on solar work follows the PV system, not the battery.** Jobs
+priced per kWp compare their own size with 30 kWp; a battery asks
+(`derive: {"pv_over_limit": true}`).
+
+**Workshop hours do not count for § 35a EStG.** Operations with `offsite` are
+left out of the tax note; metalwork is split into making (workshop) and
+fitting, and kitchen fronts painted in the workshop use the `_ws` lines.
+
+**The sweep's 66.48 € is Vienna's yearly minimum tariff.** Only
+`rauchfangkehrer.kehrung_tarif` uses it; the trade's other jobs carry
+`no_min_callout`. The trade's Austrian rate is Vienna's too: a sweep elsewhere
+sets the rate of the own Land.
+
+**A package is priced with the business's own rates, speed and VAT**, like a
+single estimate (`routes/estimate_routes.price_package`).
 
 **A bicycle repair may be taxed at 10 % in Austria.** A job with
 `vat_at="bike_repair"` takes the reduced rate while its material stays under half
