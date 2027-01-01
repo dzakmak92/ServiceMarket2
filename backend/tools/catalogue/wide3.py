@@ -393,27 +393,39 @@ HEIZUNG = [
           Op("montage", "Montieren und anschließen", "Stk", (0.8, 1.4)),
       ]),
     J(key="heizung.fussbodenheizung", trade="heizung", group="Heizung",
-      segment="Heizungsinstallateur", label_de="Fußbodenheizung verlegen (Nass)",
+      segment="Heizungsinstallateur", label_de="Fußbodenheizung verlegen",
       unit="m2", setup_hours=(2.0, 4.0), typical_size=(40, 150),
       # DE: co2online Nasssystem Neubau 45-100 EUR/m² (VAT not stated). AT has
       # no source; the old AT band is kept.
       market_band_at=(55, 110), market_band_de=(45, 100), confidence="medium",
-      note_keys=["estrich_folgt", "aufbauhoehe"],
+      # Heizung audit: who lays what on top follows the system (fbh_system).
+      note_keys=["aufbauhoehe"],
       guided_form=GF["heizung.fussbodenheizung"],
       operations=[
+          # Heizung audit: taking the floor out was a percentage on the
+          # laying, with no debris and no tip. Hours and tonnage as
+          # `heizung.fbh_fraesen` (belag) and `abriss.estrich` (abbruch).
+          Op("belag_alt", "Alten Bodenbelag entfernen", "m2", (0.06, 0.15),
+             debris_kg_per_unit=(5, 15), debris_type="baumischabfall",
+             note_keys=["asbest_vor_1990"]),
+          Op("estrich_alt", "Alten Estrich abbrechen", "m2", (0.28, 0.50),
+             debris_kg_per_unit=(100, 145), rate_trade="abriss"),
           Op("daemmung", "Systemplatte und Randdämmstreifen verlegen", "m2", (0.08, 0.15),
              material_per_unit=(11, 20)),
           Op("rohr", "Heizrohr verlegen", "m2", (0.10, 0.18),
              material_per_unit=(6, 12), waste_factor=0.05),
-          # geb-22: a manifold is a piece per floor, but the form has one
-          # quantity and the review found no unit price for one. Heating
-          # circuits scale with the area (one per 10-15 m²), so it stays per
-          # m² and says so on the line.
-          Op("verteiler", "Heizkreisverteiler, Stellantriebe und Druckprobe (anteilig je m²)",
-             "m2", (0.05, 0.10), material_per_unit=(6, 14)),
+          # Heizung audit: the manifold is a piece, as in `fbh_fraesen`; the
+          # circuits grow with the area (one per 10-15 m²). Split so that
+          # 95 m² cost what they did (0.05-0.10 h and 6-14 EUR per m²); the
+          # split is an estimate.
+          Op("verteiler_fix", "Heizkreisverteiler setzen, an die Heizung anschließen, "
+                              "Druckprobe", "Stk", (3.0, 6.0), material_per_unit=(250, 700),
+             qty_from="once"),
+          Op("verteiler", "Heizkreise und Stellantriebe anschließen (anteilig je m²)",
+             "m2", (0.018, 0.037), material_per_unit=(3.4, 6.6)),
       ]),
     J(key="heizung.waermepumpe", trade="heizung", group="Heizung",
-      segment="Heizungsinstallateur", label_de="Luft-Wasser-Wärmepumpe einbauen",
+      segment="Heizungsinstallateur", label_de="Wärmepumpe einbauen",
       unit="Stk", setup_hours=(2.0, 4.0), typical_size=(1, 1),
       # DE: the review's band 20-38k net inside the VZ RLP offers (20,228-
       # 63,061 gross, Ø 36,279; many offers were incomplete). AT: daibau
@@ -428,8 +440,9 @@ HEIZUNG = [
           "sole_bohrung": {"AT": (15000, 40800), "DE": (29400, 57000)},
           "sole_kollektor": {"AT": (15000, 40800), "DE": (29400, 57000)},
           "wasser": {"AT": (15000, 37500), "DE": (35300, 68000)}}},
-      note_keys=["foerderung", "schallschutz", "stromanschluss_bauseits",
-                 "heizlastberechnung"],
+      # Heizung audit: the electrical connection is a line, so nothing is
+      # expected on site unless the customer's electrician does it (wp_elektro).
+      note_keys=["foerderung", "schallschutz", "heizlastberechnung"],
       guided_form=GF["heizung.waermepumpe"],
       # geb-05: the positions VZ found missing from offers (Fundament,
       # Abgleich, hydraulic and electrical material) and the labour at the
@@ -467,6 +480,14 @@ HEIZUNG = [
              kind="material", material_per_unit=(5000, 14000)),
           Op("brunnen_anbindung", "Brunnenpumpe, Brunnenleitungen und Hauseinführung", "Stk",
              (6.0, 10.0), material_per_unit=(600, 1400)),
+          # Heizung audit, DE only: BKI Q3/2026 net (Schwäbisch Hall, opened
+          # 1.1.2027) water heat pump up to 15 kW with tank and wells 53,300
+          # new, 58,200 existing house; this job came to 35,663. The sum is the
+          # difference to BKI's new-build mean, rounded down; what it pays for
+          # is an estimate (note `wp_wasser_richtwert`).
+          Op("brunnen_ausbau", "Brunnenausbau und Pumpversuch (Richtwert)", "psch",
+             (0.0, 0.0), kind="other", fee_net={"DE": [13000, 19000]},
+             note_keys=["wp_wasser_richtwert"]),
           Op("heizlast", "Raumweise Heizlastberechnung", "Stk", (4.5, 6.5)),
           Op("heizkoerper", "Heizkörper gegen einen größeren tauschen", "Stk", (1.2, 2.0),
              material_per_unit=(120, 260), qty_from="wp_heizkoerper"),
@@ -475,18 +496,29 @@ HEIZUNG = [
       ]),
     J(key="heizung.kaminofen", trade="heizung", group="Heizung", segment="Kaminbau",
       label_de="Kaminofen anschließen", unit="Stk",
-      setup_hours=(0.8, 1.5), typical_size=(1, 1),
-      # DE: the review's band 600-1,400 net incl. material (jobs.md §8),
-      # around biallo Anschluss 200-500 plus Rauchrohr, Bodenplatte and
-      # carrying. AT has no source; the old AT band is kept.
-      market_band_at=(450, 1400), market_band_de=(600, 1400), band_basis="total",
-      confidence="low",
+      setup_hours=(0.5, 0.9), typical_size=(1, 1),
+      # Heizung audit: the job was two to three times its sources. DE (VAT not
+      # stated): biallo connection by a firm 200-500, "ein einfacher Einbau
+      # ohne große bauliche Anpassungen ... meist weniger als 1.000 Euro";
+      # hausjournal (2022) 250-500. Band 250 / 1.19 to 1,000. The bare
+      # connection (stove in place, tiled floor, opening there) ≈ 420, carrying
+      # and the floor plate on top. AT has no page: no band.
+      market_band_at=None, market_band_de=(210, 1000), band_basis="total",
+      confidence="low", offer_without_band=["AT"],
       note_keys=["rauchfangkehrer", "brandschutz_abstand"],
       guided_form=GF["heizung.kaminofen"],
       operations=[
           Op("aufstellen", "Ofen anliefern, tragen und aufstellen", "Stk", (1.0, 2.0)),
-          Op("anschluss", "Rauchrohr und Anschluss herstellen", "Stk", (2.5, 5.0),
-             material_per_unit=(120, 340)),
+          Op("anschluss", "Rauchrohr und Anschluss herstellen", "Stk", (1.5, 2.5),
+             material_per_unit=(110, 220)),
+          # Heizung audit: what an answer needs is a line, not a percentage.
+          # meister-job: core drilling about 150 EUR; the rest is estimated.
+          Op("anbohren", "Kamin anbohren und Wandfutter setzen", "Stk", (1.0, 2.0),
+             material_per_unit=(30, 70)),
+          Op("rohr_lang", "Längeres Rauchrohr mit Bögen", "Stk", (0.5, 1.0),
+             material_per_unit=(40, 110)),
+          Op("zuluft", "Anschluss für Verbrennungsluft von außen herstellen", "Stk",
+             (1.5, 2.5), material_per_unit=(50, 130)),
           # geb-20: was gated to tier "standard", so the basic tier dropped a
           # fire-safety item in front of a combustible floor. Now the floor
           # answer decides.
@@ -912,19 +944,29 @@ SOLAR = [
              kind="material", material_per_unit=(400, 600)),
           Op("dc_ac", "DC-Verkabelung", "kWp", (0.6, 1.0),
              material_per_unit=(50, 90)),
-          # The per-system part of the block, net EUR per country. It is the
-          # fixed share of a turnkey system's price that the VZ NRW size curve
-          # (42W-PV) shows, not a registration fee: the grid operator's own
-          # charges are excluded (note `netzanmeldung`). What it pays for is
-          # the work that comes once per system whatever its size: the AC
-          # side, commissioning and filing the registration, which were priced
-          # per kWp ("Inbetriebnahme und Anmeldung", 0.8-1.6 h/kWp). A new
-          # meter cabinet (42W-PV: 1,500-5,000 EUR) is not in it. 4,300-4,800
-          # plus the 6-12 h setup makes the 5,000-5,500 block. Label reworded
-          # in the Wave C merge so the line says it is a fixed system cost.
-          Op("system", "Fixkosten je Anlage: AC-Anschluss, Inbetriebnahme, Anmeldung (ohne Netzbetreiber-Entgelte)",
-             "psch", (0.0, 0.0), kind="material",
-             fee_net={"AT": [4300, 4800], "DE": [4300, 4800]}),
+          # The per-system part of the block: what a turnkey system costs once
+          # whatever its size (VZ NRW size curve, 42W-PV), 4,300-4,800 EUR net.
+          # Heizung audit: one line "Fixkosten" became the electrician's hours,
+          # his material and the planning, at the same 4,550 in both countries;
+          # the split is an estimate. A new meter cabinet is not in it, nor are
+          # the grid operator's own charges (note `netzanmeldung`).
+          Op("ac", "AC-Anschluss, Messung und Inbetriebnahme durch den Elektriker", "psch",
+             (10.0, 14.0), rate_trade="elektrik", qty_from="once", uplift_exempt=True),
+          Op("ac_material", "AC-Material: Schutzorgane, Überspannungsschutz, Leitungen",
+             "psch", (0.0, 0.0), kind="other", fee_net={"AT": [1000, 1600], "DE": [1000, 1600]}),
+          Op("planung", "Planung, Netzanmeldung und Anlagendokumentation "
+                        "(ohne Netzbetreiber-Entgelte)", "psch", (0.0, 0.0), kind="other",
+             fee_net={"AT": [1902, 2402], "DE": [1956, 2456]}),
+          # Heizung audit: was +21..71 % on the material per kWp, so a cabinet
+          # cost 966 EUR at 3 kWp and 9,660 at 30. 42watt (23.12.2026):
+          # Zählerschrank 1,500-5,000 EUR. The split is an estimate.
+          Op("zaehlerschrank", "Zählerschrank erneuern", "psch", (10.0, 16.0),
+             material_per_unit=(1300, 3000), rate_trade="elektrik", qty_from="once",
+             uplift_exempt=True),
+          # photovoltaik.info (29.05.2026): box 500-1,500, fitting 500-1,500.
+          Op("notstrom", "Notstrom-Umschaltbox einbauen und prüfen", "psch", (5.5, 9.5),
+             material_per_unit=(500, 1500), rate_trade="elektrik", qty_from="once",
+             uplift_exempt=True),
           # Wave E P09b (elektrik-01): a battery installed with the system,
           # `pv_speicher_kwh` kWh. ADAC "PV-Stromspeicher" (03.12.2026):
           # hardware "300 bis 420 Euro pro Kilowattstunde"; the inverter is

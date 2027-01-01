@@ -1074,15 +1074,18 @@ for _k, _row in _P09A_ALIASES.items():
 BUYER_QUESTIONS.update({
     "heizung.wartung": [
         ("hw_typ", "Was für eine Heizung haben Sie?",
-         [("waermepumpe", None), ("oel", None), ("pellet", None)]),
+         [("waermepumpe", None), ("gas", None), ("oel", None), ("pellet", None)]),
         ("hw_letzte", "Wann war die letzte Wartung?",
          [("unter_2j", None), ("ueber_2j", None)]),
     ],
     "heizung.oeltank_entsorgen": [
         ("ot_typ", "Was für ein Tank ist es?",
          [("kunststoff", None), ("stahl", None), ("erdtank", None)]),
-        ("ot_restoel", "Wie viel Heizöl ist noch im Tank (in 1.000 Litern, aufgerundet)?",
-         None),
+        ("ot_groesse", "Wie groß ist der Tank?",
+         [("bis_1500", None), ("bis_6000", None), ("bis_10000", None)]),
+        ("ot_rest", "Wie viel Heizöl ist noch im Tank?",
+         [("leer", "Keines mehr"), ("bis_1000", None), ("bis_2000", None), ("bis_3000", None),
+          ("mehr", None)]),
     ],
     "heizung.pelletheizung": [
         ("pe_altanlage", "Was für eine Heizung haben Sie jetzt?",
@@ -1191,6 +1194,8 @@ BUYER_QUESTIONS.update({
         ("qty", "Wie groß ist Ihre PV-Anlage (kWp)? Das steht auf dem Datenblatt oder der Rechnung.",
          None),
         ("pr_lage", "Wo liegt die Anlage?", [("schraeg", None), ("flach", None), ("belastet", None)]),
+        ("pr_zugang", "Wie kommt man an die Module?",
+         [("stange", None), ("dach", None), ("buehne", None)]),
     ],
     "elektrik.pv_check": [
         ("pc_anlass", "Warum soll die Anlage geprüft werden?",
@@ -3173,3 +3178,278 @@ assert not (set(_AUDIT_SANITAER_PHOTOS) & set(PHOTO_REQUESTS))
 BUYER_QUESTIONS.update(_AUDIT_SANITAER_BUYER)
 PHOTO_REQUESTS.update(_AUDIT_SANITAER_PHOTOS)
 # ── end Sanitär audit ──
+
+# ── Heizung audit (1 January 2027) ──────────────────────────────────────
+# Words for audit_heizung.py. A twin answers to the same words as its first
+# job: each trade searches only its own catalogue.
+LABELS[("dach.kaminkehren", "op:kehrung")] = {"AT": "Jahrestarif Kehrung und Überprüfung"}
+ALIASES["heizung.heizkoerper"]["both"] += ["Handtuchheizkörper", "Badheizkörper tauschen"]
+ALIASES["heizung.wartung"]["both"] += ["Gastherme Wartung", "Heizung warten"]
+_AH_OFEN = {"both": ["Kaminofen reinigen", "Kaminofen Wartung", "Pelletofen Wartung",
+                     "Kachelofen reinigen"],
+            "AT": ["Schwedenofen putzen"], "DE": ["Ofenreinigung"]}
+_AH_MESSUNG = {"both": ["Abgasmessung", "Abgaswerte messen", "Feinstaubmessung"],
+               "AT": ["Abgasbefund"], "DE": ["Emissionsmessung", "BImSchV Messung"]}
+_AH_LUFT = {"both": ["Lüftungsanlage reinigen", "Wohnraumlüftung reinigen", "Lüftungsrohre reinigen"],
+            "AT": ["Lüftung putzen"], "DE": ["KWL reinigen"]}
+_AUDIT_HEIZUNG_ALIASES = {
+    "rauchfangkehrer.kehrung_tarif": {
+        "AT": ["Rauchfangkehrer", "Kamin kehren", "Kehrtarif", "Jahrestarif Rauchfangkehrer",
+               "Hauptkehrung"]},
+    "rauchfangkehrer.abnahme": {
+        "both": ["Ofen abnehmen", "Kaminabnahme", "Abnahme Kaminofen"],
+        "AT": ["Rauchfangbefund", "Kaminbefund"], "DE": ["Bauabnahme Schornsteinfeger"]},
+    "rauchfangkehrer.abgasmessung": _AH_MESSUNG,
+    "rauchfangkehrer.ausschlagen": {
+        "both": ["Kamin ausbrennen", "Glanzruß entfernen", "Kamin ausschlagen"],
+        "AT": ["Rauchfang ausbrennen"], "DE": ["Schornstein ausbrennen"]},
+    "rauchfangkehrer.kamera": {
+        "both": ["Kaminkamera", "Kamin untersuchen", "Kamerabefahrung Kamin"],
+        "AT": ["Rauchfang Kamera"], "DE": ["Schornstein Kamera"]},
+    "rauchfangkehrer.kessel_reinigen": {"DE": ["Heizkessel reinigen", "Kesselreinigung",
+                                               "Holzkessel reinigen"]},
+    "rauchfangkehrer.ofen_reinigen": _AH_OFEN,
+    "rauchfangkehrer.feuerstaettenschau": {"DE": ["Feuerstättenschau", "Feuerstättenbescheid",
+                                                  "Bezirksschornsteinfeger"]},
+    "rauchfangkehrer.stilllegen": {
+        "both": ["Kamin stilllegen", "Kamin verschließen", "Kamin abmelden"],
+        "AT": ["Rauchfang stilllegen"], "DE": ["Schornstein stilllegen"]},
+    "rauchfangkehrer.lueftung_reinigen": _AH_LUFT,
+    "rauchfangkehrer.stoerung": {
+        "both": ["Kamin raucht", "Kamin verstopft", "Ofen raucht ins Zimmer", "Vogel im Kamin",
+                 "Kaminbrand"],
+        "AT": ["Rauchfang verstopft"], "DE": ["Schornstein verstopft"]},
+    "heizung.edelstahlkamin": {
+        "both": ["Edelstahlkamin", "Außenkamin", "Kamin nachrüsten"],
+        "AT": ["Rauchfang nachrüsten"], "DE": ["Edelstahlschornstein", "Schornstein nachrüsten"]},
+    "heizung.fernwaerme": {
+        "both": ["Fernwärme", "Fernwärmeanschluss", "Umstieg auf Fernwärme", "Übergabestation"],
+        "AT": ["Nahwärme"], "DE": ["Hausstation Fernwärme"]},
+    "heizung.kessel_tausch": {
+        "both": ["Heizkessel tauschen", "Gaskessel tauschen", "Ölkessel tauschen",
+                 "Neue Gasheizung", "Neue Ölheizung"],
+        "AT": ["Kesseltausch"], "DE": ["Brennwertkessel einbauen"]},
+    "heizung.fbh_spuelen": {
+        "both": ["Fußbodenheizung spülen", "Fußbodenheizung reinigen", "Fußbodenheizung wird nicht warm",
+                 "Fußbodenheizung verschlammt"],
+        "AT": ["Bodenheizung spülen"], "DE": ["Heizkreise spülen"]},
+    "heizung.heizungswasser": {
+        "both": ["Heizungswasser prüfen", "Heizungswasser tauschen", "Heizung spülen",
+                 "Schlammabscheider einbauen"],
+        "AT": ["Heizungswasser ÖNORM"], "DE": ["Heizungswasser VDI 2035"]},
+    "heizung.pumpe": {
+        "both": ["Umwälzpumpe tauschen", "Heizungspumpe defekt", "Zirkulationspumpe tauschen",
+                 "Hocheffizienzpumpe"],
+        "AT": ["Heizungspumpe wechseln"], "DE": ["Umwälzpumpe wechseln"]},
+    "heizung.heizkoerper_umbau": {
+        "both": ["Heizkörper versetzen", "Heizkörper abnehmen", "Heizkörper abmontieren",
+                 "Heizkörper zum Malen abbauen"],
+        "AT": ["Radiator versetzen"], "DE": ["Heizkörper demontieren"]},
+    "heizung.einzelraum": {
+        "both": ["Einzelraumregelung", "Stellantrieb tauschen", "Raumthermostat Fußbodenheizung",
+                 "Smarte Fußbodenheizung"],
+        "AT": ["Raumregelung"], "DE": ["ERR Fußbodenheizung"]},
+    "heizung.solarthermie_wartung": {
+        "both": ["Solarthermie Wartung", "Solaranlage warten", "Solarflüssigkeit tauschen"],
+        "AT": ["Solaranlage Service"], "DE": ["Solarflüssigkeit wechseln"]},
+    "heizung.abgasmessung": _AH_MESSUNG,
+    "heizung.ofen_reinigen": _AH_OFEN,
+    "heizung.lueftung_reinigen": _AH_LUFT,
+    "heizung.gaspruefung": ALIASES["sanitaer.gaspruefung"],
+    "solar.wechselrichter": ALIASES["elektrik.wechselrichter"],
+    "solar.notstrom": ALIASES["elektrik.notstrom"],
+    "solar.anlagencheck": ALIASES["elektrik.pv_check"],
+    "solar.pv_umbau": {
+        "both": ["PV-Anlage abbauen", "Solaranlage abbauen", "Module abbauen Dachsanierung",
+                 "PV wieder montieren"],
+        "AT": ["Photovoltaik abmontieren"], "DE": ["PV-Demontage"]},
+    "solar.pv_stoerung": {
+        "both": ["PV-Anlage defekt", "Photovoltaik Störung", "Solaranlage bringt keinen Strom",
+                 "Wechselrichter Fehler"],
+        "AT": ["PV Reparatur"], "DE": ["Photovoltaik Reparatur"]},
+    "solar.pv_flachdach": {
+        "both": ["PV Flachdach", "Photovoltaik Flachdach", "Solaranlage Flachdach"],
+        "AT": ["PV am Flachdach"], "DE": ["Flachdach Photovoltaik"]},
+}
+for _k, _row in _AUDIT_HEIZUNG_ALIASES.items():
+    assert _k not in ALIASES, _k
+    ALIASES[_k] = {c_: list(v) for c_, v in _row.items()}
+
+_AH_B_OFEN = [
+    ("or_ofen", "Was für einen Ofen haben Sie?",
+     [("kaminofen", None), ("pellet", None), ("kachelofen", None)]),
+    ("or_dichtung", "Ist die Dichtung an der Tür kaputt?", None),
+    ("or_schamott", "Sind Steine im Ofen gebrochen?", None)]
+_AH_B_MESSUNG = [
+    ("am_brennstoff", "Womit wird geheizt?", [("gas", None), ("oel", None), ("fest", "Holz oder Pellets")]),
+    ("am_weitere", "Wie viele Geräte kommen noch dazu?", None)]
+_AH_B_LUFT = [
+    ("lu_ventile", "Wie viele Lüftungsöffnungen gibt es in den Räumen?", None),
+    ("lu_filter", "Sollen neue Filter eingesetzt werden?", None)]
+_AUDIT_HEIZUNG_BUYER = {
+    "heizung.heizkoerper": [
+        ("qty", "Wie viele Heizkörper sollen getauscht werden?", None),
+        ("hk_typ", "Welcher Heizkörper soll es werden?",
+         [("typ22", "Normaler Heizkörper"), ("bad", None), ("design", None)]),
+        ("hk_alt", "Was für ein Heizkörper hängt jetzt dort?", [("stahl", None), ("guss", None)])],
+    "heizung.fussbodenheizung": [
+        ("qty", "Wie viele Quadratmeter sollen Fußbodenheizung bekommen?", None),
+        ("fbh_untergrund", "Ist der alte Boden schon weg?",
+         [("frei", "Ja"), ("rueckbau", "Nein")])],
+    "heizung.hydraulischer_abgleich": [
+        ("qty", "Wie viele Heizkörper haben Sie?", None),
+        ("ha_ventile", "Sind die Thermostatventile neu oder alt?",
+         [("vorhanden", "Neu"), ("tauschen", "Alt")])],
+    "heizung.notdienst_ausfall": [
+        ("zeit", Q_WHEN, [("regulaer", None), ("abend", None), ("nacht_sonntag", None)]),
+        ("hn_nachfuellen", "Ist der Druck an der Anzeige zu niedrig?", None)],
+    "heizung.entlueften_check": [
+        ("he_heizkoerper", "Wie viele Heizkörper haben Sie?", None),
+        ("he_nachfuellen", "Muss Wasser nachgefüllt werden?", None)],
+    "heizung.thermostatventile": [
+        ("qty", "Um wie viele Heizkörper geht es?", None),
+        ("tv_umfang", "Was soll getauscht werden?", [("ventil", None), ("kopf", None)]),
+        ("tv_kopf", "Welcher Thermostat soll es sein?",
+         [("manuell", None), ("programmierbar", None), ("smart", None)])],
+    "dach.kaminkehren": [
+        ("ke_feuerstaette", "Womit heizen Sie?",
+         [("gas", None), ("oel", None), ("ofen", None), ("holzkessel", None)]),
+        ("qty", "Wie viele Feuerstätten haben Sie?", None)],
+    "rauchfangkehrer.kehrung_tarif": [
+        ("kt_land", "In welchem Bundesland steht das Haus?", [("wien", None), ("anderes", None)]),
+        ("kt_einheiten", "Wie viele Wohnungen hat das Haus?", None),
+        ("kt_meter", "Wie hoch ist der Kamin (Meter vom Keller bis über das Dach)?", None)],
+    "rauchfangkehrer.abnahme": [
+        ("ab_anlass", "Worum geht es?", [("neu", None), ("tausch", None), ("wieder", None)]),
+        ("ab_brennstoff", "Womit wird geheizt?", [("gas", None), ("oel", None), ("fest", None)])],
+    "rauchfangkehrer.abgasmessung": _AH_B_MESSUNG,
+    "rauchfangkehrer.ausschlagen": [
+        ("au_meter", "Wie hoch ist der Kamin (Meter vom Keller bis über das Dach)?", None),
+        ("au_kamera", "Soll der Kamin danach mit der Kamera geprüft werden?", None)],
+    "rauchfangkehrer.kamera": [
+        ("ka_grund", "Warum soll der Kamin geprüft werden?",
+         [("zug", None), ("feucht", None), ("kauf", None), ("brand", None)]),
+        ("ka_meter", "Wie hoch ist der Kamin (Meter vom Keller bis über das Dach)?", None)],
+    "rauchfangkehrer.kessel_reinigen": [
+        ("kr_kessel", "Was für ein Kessel ist es?", [("holz", None), ("oel", None)]),
+        ("kr_rohr", "Soll auch das Rohr zum Kamin gereinigt werden?", None)],
+    "rauchfangkehrer.ofen_reinigen": _AH_B_OFEN,
+    "rauchfangkehrer.feuerstaettenschau": [
+        ("fs_feuer", "Wie viele Öfen und Heizgeräte gibt es im Haus?", None),
+        ("fs_einheiten", "Wie viele weitere Wohnungen hat das Haus?", None)],
+    "rauchfangkehrer.stilllegen": [
+        ("sl_oeffnungen", "Wie viele Öffnungen hat der Kamin in den Räumen?", None),
+        ("sl_abdeckung", "Soll der Kamin oben abgedeckt werden?", None)],
+    "rauchfangkehrer.lueftung_reinigen": _AH_B_LUFT,
+    "rauchfangkehrer.stoerung": [
+        ("so_art", "Was ist passiert?",
+         [("zug", None), ("verstopft", None), ("vogel", None), ("brand", None)]),
+        ("zeit", Q_WHEN, [("regulaer", None), ("abend", None), ("nacht_sonntag", None)])],
+    "heizung.edelstahlkamin": [
+        ("ek_hoehe", "Wie hoch muss der Kamin werden (Meter bis über das Dach)?", None),
+        ("ek_wand", "Woraus ist die Außenwand?",
+         [("massiv", None), ("daemmung", None), ("holz", None)])],
+    "heizung.fernwaerme": [
+        ("fw_alt", "Was für eine Heizung haben Sie jetzt?",
+         [("kessel", None), ("oeltank", None), ("keine", "Keine")]),
+        ("fw_speicher", "Brauchen Sie einen neuen Warmwasserspeicher?",
+         [("neu", "Ja"), ("bestand", "Nein")])],
+    "heizung.kessel_tausch": [
+        ("kc_kessel", "Welcher Kessel soll es werden?",
+         [("gas_25", "Gas, Einfamilienhaus"), ("gas_70", "Gas, größeres Haus"),
+          ("oel_25", "Öl, Einfamilienhaus"), ("oel_70", "Öl, größeres Haus")]),
+        ("kc_puffer", "Soll ein Pufferspeicher dazu?", None)],
+    "heizung.fbh_spuelen": [
+        ("fu_flaeche", "Wie viele Quadratmeter haben Fußbodenheizung?", None),
+        ("fu_zustand", "Wie schlimm ist es?",
+         [("normal", "Manche Räume werden nicht richtig warm"),
+          ("schlamm", "Der Boden wird kaum noch warm")])],
+    "heizung.heizungswasser": [
+        ("hz_umfang", "Was soll gemacht werden?", [("neu", None), ("pruefen", None)]),
+        ("hz_abscheider", "Soll ein Schlammabscheider eingebaut werden?", None)],
+    "heizung.pumpe": [
+        ("pu_art", "Welche Pumpe ist es?", [("heizung", None), ("zirkulation", None)]),
+        ("pu_absperr", "Gibt es Hähne vor und nach der Pumpe?", None),
+        ("zeit", Q_WHEN, [("regulaer", None), ("abend", None), ("nacht_sonntag", None)])],
+    "heizung.heizkoerper_umbau": [
+        ("hu_anzahl", "Um wie viele Heizkörper geht es?", None),
+        ("hu_umfang", "Was soll damit passieren?",
+         [("malen", None), ("weg", None), ("versetzen", None)])],
+    "heizung.einzelraum": [
+        ("er_raeume", "Wie viele Räume sollen einzeln geregelt werden?", None),
+        ("er_kreise", "Wie viele Heizkreise hat der Verteiler?", None)],
+    "heizung.solarthermie_wartung": [
+        ("sw_zweck", "Wofür arbeitet die Solaranlage?", [("warmwasser", None), ("heizung", None)]),
+        ("sw_fluessigkeit", "Soll die Solarflüssigkeit getauscht werden?", None)],
+    "heizung.abgasmessung": _AH_B_MESSUNG,
+    "heizung.ofen_reinigen": _AH_B_OFEN,
+    "heizung.lueftung_reinigen": _AH_B_LUFT,
+    "heizung.gaspruefung": BUYER_QUESTIONS["sanitaer.gaspruefung"],
+    "solar.wechselrichter": BUYER_QUESTIONS["elektrik.wechselrichter"],
+    "solar.notstrom": BUYER_QUESTIONS["elektrik.notstrom"],
+    "solar.anlagencheck": BUYER_QUESTIONS["elektrik.pv_check"],
+    "solar.pv_umbau": [
+        ("pu_kwp", "Wie groß ist Ihre PV-Anlage (kWp)?", None),
+        ("pu_umfang", "Soll die Anlage wieder auf das Dach?",
+         [("beides", "Ja"), ("ab", "Nein")])],
+    "solar.pv_stoerung": [
+        ("ps_zeichen", "Was fällt auf?",
+         [("fehler", None), ("wenig", None), ("aus", None), ("sturm", None)]),
+        ("zeit", Q_WHEN, [("regulaer", None), ("abend", None), ("nacht_sonntag", None)])],
+    "solar.pv_flachdach": [
+        ("qty", "Wie groß soll die Anlage werden (kWp)?", None),
+        ("fp_belag", "Womit ist das Dach gedeckt?",
+         [("bitumen", None), ("folie", None), ("kies", None)]),
+        ("pv_speicher_kwh", "Wollen Sie einen Stromspeicher dazu (kWh)?", None)],
+}
+_AH_P_OFEN = ["Den Ofen mit offener Tür", "Das Rohr vom Ofen zum Kamin"]
+_AH_P_GERAET = ["Das Heizgerät mit dem Typenschild"]
+_AH_P_KAMIN = ["Den Kamin über dem Dach", "Die Stelle im Haus, an der der Kamin beginnt"]
+_AH_P_HK = ["Den Heizkreisverteiler mit offener Tür"]
+_AH_P_LUFT = ["Das Lüftungsgerät", "Eine Lüftungsöffnung im Raum"]
+_AUDIT_HEIZUNG_PHOTOS = {
+    "heizung.heizkoerper": ["Den Heizkörper mit Ventil und Rohren"],
+    "heizung.fussbodenheizung": ["Die Räume mit dem jetzigen Boden", "Den Platz für den Verteiler"],
+    "heizung.hydraulischer_abgleich": ["Einen Heizkörper mit Ventil", "Die Heizung mit dem Typenschild"],
+    "heizung.notdienst_ausfall": ["Die Anzeige an der Heizung", "Das Typenschild der Heizung"],
+    "heizung.entlueften_check": ["Einen Heizkörper mit Ventil", "Die Druckanzeige der Heizung"],
+    "heizung.thermostatventile": ["Einen Heizkörper mit Thermostat"],
+    "dach.kaminkehren": _AH_P_KAMIN,
+    "rauchfangkehrer.kehrung_tarif": _AH_P_KAMIN,
+    "rauchfangkehrer.abnahme": [*_AH_P_OFEN, "Das Typenschild des Geräts"],
+    "rauchfangkehrer.abgasmessung": _AH_P_GERAET,
+    "rauchfangkehrer.ausschlagen": _AH_P_KAMIN,
+    "rauchfangkehrer.kamera": _AH_P_KAMIN,
+    "rauchfangkehrer.kessel_reinigen": _AH_P_GERAET,
+    "rauchfangkehrer.ofen_reinigen": _AH_P_OFEN,
+    "rauchfangkehrer.feuerstaettenschau": _AH_P_GERAET,
+    "rauchfangkehrer.stilllegen": _AH_P_KAMIN,
+    "rauchfangkehrer.lueftung_reinigen": _AH_P_LUFT,
+    "rauchfangkehrer.stoerung": _AH_P_KAMIN,
+    "heizung.edelstahlkamin": ["Die Außenwand vom Boden bis über das Dach",
+                               "Den Platz für den Ofen innen"],
+    "heizung.fernwaerme": ["Den Heizraum mit der alten Heizung", "Den Verteiler der Heizkreise"],
+    "heizung.kessel_tausch": ["Den Heizraum mit der alten Heizung", *_AH_P_GERAET],
+    "heizung.fbh_spuelen": _AH_P_HK,
+    "heizung.heizungswasser": [*_AH_P_GERAET, "Den Füllhahn der Heizung"],
+    "heizung.pumpe": ["Die Pumpe mit dem Typenschild", "Die Rohre vor und nach der Pumpe"],
+    "heizung.heizkoerper_umbau": ["Den Heizkörper mit Ventil und Rohren"],
+    "heizung.einzelraum": [*_AH_P_HK, "Einen Thermostat im Raum"],
+    "heizung.solarthermie_wartung": ["Den Speicher mit Pumpe und Druckanzeige",
+                                     "Die Kollektoren auf dem Dach, vom Boden aus"],
+    "heizung.abgasmessung": _AH_P_GERAET,
+    "heizung.ofen_reinigen": _AH_P_OFEN,
+    "heizung.lueftung_reinigen": _AH_P_LUFT,
+    "heizung.gaspruefung": PHOTO_REQUESTS["sanitaer.gaspruefung"],
+    "solar.wechselrichter": PHOTO_REQUESTS["elektrik.wechselrichter"],
+    "solar.notstrom": PHOTO_REQUESTS["elektrik.notstrom"],
+    "solar.anlagencheck": PHOTO_REQUESTS["elektrik.pv_check"],
+    "solar.pv_umbau": ["Die Module auf dem Dach, vom Boden aus", "Den Wechselrichter"],
+    "solar.pv_stoerung": ["Die Anzeige am Wechselrichter",
+                          "Die Module auf dem Dach, vom Boden aus"],
+    "solar.pv_flachdach": ["Das Flachdach", "Den Zählerschrank mit offener Tür"],
+}
+for _new, _old in ((_AUDIT_HEIZUNG_BUYER, BUYER_QUESTIONS), (_AUDIT_HEIZUNG_PHOTOS, PHOTO_REQUESTS)):
+    assert not set(_new) & set(_old), set(_new) & set(_old)
+    _old.update({k: list(v) for k, v in _new.items()})
+# ── end Heizung audit ──

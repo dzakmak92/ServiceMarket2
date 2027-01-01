@@ -547,6 +547,40 @@ for _k, _v in _AUDIT_SANITAER_RECURRENCE.items():
 INSTALL_SERVICE["sanitaer.druckminderer"] = {"service_job": "sanitaer.wasserfilter_wartung",
                                              "first_after_months": 6}
 
+# Heizung audit (audit_heizung.py). A heating firm does not sell the sweep's
+# yearly visit: a stove starts its cleaning, a pellet boiler its own service
+# (`answers`: priced as a pellet boiler, services/recurring_offer.py).
+for _k, _v in {
+    "rauchfangkehrer.kehrung_tarif": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Jahrestarif; wie oft gekehrt wird, regelt das Kehrrecht des Landes"},
+    "rauchfangkehrer.ofen_reinigen": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Einmal im Jahr vor der Heizsaison (Vorschlag)"},
+    "heizung.ofen_reinigen": {
+        "cadence": "yearly", "price_from_quote": True,
+        "basis_de": "Einmal im Jahr vor der Heizsaison (Vorschlag)"},
+    "heizung.solarthermie_wartung": {
+        **_EVERY(24), "price_from_quote": True,
+        "basis_de": "Alle zwei Jahre (Vorschlag); bitte nach Herstellerangabe anpassen"},
+    "solar.anlagencheck": dict(RECURRENCE["elektrik.pv_check"]),
+}.items():
+    assert _k not in RECURRENCE, _k
+    RECURRENCE[_k] = _v
+INSTALL_SERVICE.update({
+    "heizung.kaminofen": {"service_job": "heizung.ofen_reinigen", "first_after_months": 12},
+    "heizung.pelletheizung": {"service_job": "heizung.wartung", "first_after_months": 12,
+                              "answers": {"hw_typ": "pellet"}},
+    "heizung.kessel_tausch": {"service_job": "heizung.wartung", "first_after_months": 12,
+                              "answers": {"hw_typ": "gas"}},
+    "heizung.solarthermie": {"service_job": "heizung.solarthermie_wartung",
+                             "first_after_months": 24},
+    "solar.pv_dach": {"service_job": "solar.anlagencheck", "first_after_months": 24},
+    "solar.pv_flachdach": {"service_job": "solar.anlagencheck", "first_after_months": 24},
+    "solar.speicher_nachruesten": {"service_job": "solar.anlagencheck",
+                                   "first_after_months": 24},
+})
+
 
 def _p04_recurrence(by_key, problems) -> dict:
     """The Wave E P04 rows, merged into RECURRENCE by `apply`."""

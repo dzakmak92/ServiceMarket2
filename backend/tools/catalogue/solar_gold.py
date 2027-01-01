@@ -153,6 +153,15 @@ PV_REINIGUNG = J(
           note_if={"schraeg": "pv_reinigung_intervall_schraeg",
                    "flach": "pv_reinigung_intervall_flach",
                    "belastet": "pv_reinigung_intervall_belastet"}),
+        # Heizung audit: the roof axis ("vom Gerüst aus begehbar") does not
+        # fit a job done with a pole from the ground. Shares are estimates.
+        Q("pr_zugang", "Wie kommt man an die Module?", "choice", affects="variant",
+          options=[("stange", "Mit der Stange vom Boden, Balkon oder Flachdach"),
+                   ("dach", "Nur auf dem Dach, mit Seilsicherung"),
+                   ("buehne", "Nur mit Hubarbeitsbühne")],
+          default="stange", uplift={"dach": (0.25, 0.50), "buehne": (0.10, 0.25)},
+          uplift_ops={"dach": ["reinigung"], "buehne": ["reinigung"]},
+          note_if={"buehne": "pv_reinigung_buehne"}),
     ],
     operations=[
         Op("reinigung", "Module mit Reinstwasser und weicher Bürste reinigen", "kWp",
@@ -242,6 +251,10 @@ PV_CHECK = J(
 # Default (6 m² Flachkollektor, Warmwasser, 4 Personen) DE ≈ 5,330, AT
 # ≈ 5,540; with heating support DE ≈ 10,500, AT ≈ 10,850.
 #
+# Heizung audit: a bivalent solar tank was priced at 600-1,000 EUR while the
+# plain tank of `heizung.waermepumpe` is 1,500-2,500. Tanks up by 800, the
+# collectors down by 125 per m² (250-350, the lower half of ADAC's 250-600 and
+# herold's "ca. 250 bis 300"), so the sourced totals stay.
 # The lines: kollektoren per m² at the sourced collector price; speicher,
 # leitungen and inbetriebnahme are reasoned hours and material inside the
 # sourced system totals. Heizungsunterstützung adds the same collector area
@@ -254,7 +267,9 @@ SOLARTHERMIE = J(
     setup_hours=(1.5, 2.5), typical_size=(1, 1),
     market_band_at=(4167, 7000), market_band_de=(2521, 6000), band_basis="total",
     band_by_answer={"st_zweck": {"heizung": {"AT": (7500, 12000), "DE": (5882, 12000)}}},
-    confidence="medium",
+    # Heizung audit: the only Austrian page is from 2021 and no second one
+    # was found, so the figures are weak evidence.
+    confidence="low",
     note_keys=["solarthermie_heizung_bestand", "statik_dach", "geruest_erforderlich",
                "foerderung"],
     guided_form=[
@@ -266,8 +281,9 @@ SOLARTHERMIE = J(
           drops={"heizung": ["speicher"]}),
         # ADAC: 1.5 m² Flachkollektor (1 m² Röhre) per person for hot water;
         # with heating support the same area again (`kollektoren_heizung`).
-        Q("st_m2", "Kollektorfläche für das Warmwasser (Richtwert 1,5 m² je Person)", "number",
-          unit="m2", affects="variant", default=6),
+        Q("st_m2", "Kollektorfläche für das Warmwasser", "number",
+          unit="m2", affects="variant", default=6,
+          help_de="Richtwert je Person: 1,5 m² Flachkollektor oder 1 m² Vakuumröhren."),
         Q("st_kollektor", "Kollektorart", "choice", affects="variant",
           options=[("flach", "Flachkollektor"), ("roehre", "Vakuumröhrenkollektor")],
           default="flach",
@@ -276,13 +292,13 @@ SOLARTHERMIE = J(
     ],
     operations=[
         Op("kollektoren", "Kollektoren auf dem Dach montieren", "m2", (0.5, 0.9),
-           material_per_unit=(250, 600), qty_from="st_m2"),
+           material_per_unit=(250, 350), qty_from="st_m2"),
         Op("kollektoren_heizung", "Zusätzliche Kollektorfläche für die Heizungsunterstützung",
-           "m2", (0.5, 0.9), material_per_unit=(250, 600), qty_from="st_m2"),
+           "m2", (0.5, 0.9), material_per_unit=(250, 350), qty_from="st_m2"),
         Op("speicher", "Solarspeicher (bivalent) mit Solarstation und Regelung", "Stk",
-           (3.0, 5.0), material_per_unit=(600, 1000), qty_from="once"),
+           (3.0, 5.0), material_per_unit=(1300, 1900), qty_from="once"),
         Op("kombispeicher", "Kombi- bzw. Pufferspeicher mit Solarstation und Regelung", "Stk",
-           (5.0, 7.0), material_per_unit=(1500, 2500), qty_from="once"),
+           (5.0, 7.0), material_per_unit=(2200, 3400), qty_from="once"),
         Op("leitungen", "Solarleitungen gedämmt vom Dach zum Speicher, Dachdurchführung",
            "psch", (3.0, 5.0), material_per_unit=(150, 300), qty_from="once"),
         Op("einbindung", "Einbindung in die Heizung und Regelung", "psch", (4.0, 6.0),

@@ -120,7 +120,8 @@ GEBAEUDE_FORMS: dict[str, list] = {
         # gross): Typ 11/22/33 incl. Montage 250-750 EUR, Typ 22 350-650,
         # Typ 22 material 120-280. Typ 11 and 33 sit either side of Typ 22;
         # the shares below put the material where that spread does.
-        # Bath and design radiators are reasoned.
+        # Bad: 250-600 complete, material 80-250 (Heizung audit: it
+        # was dearer than Typ 22). Design radiators are reasoned.
         Q("hk_typ", "Neuer Heizkörper", "choice", affects="variant",
           options=[("typ22", "Flachheizkörper Typ 22 (Standard)"),
                    ("typ11", "Flachheizkörper Typ 11 (einlagig)"),
@@ -129,8 +130,8 @@ GEBAEUDE_FORMS: dict[str, list] = {
                    ("design", "Designheizkörper")],
           default="typ22",
           material_uplift={"typ11": (-0.35, -0.20), "typ33": (0.25, 0.50),
-                           "bad": (0.10, 0.40), "design": (0.80, 1.60)},
-          uplift={"bad": (0.05, 0.15), "design": (0.05, 0.15)}),
+                           "bad": (-0.35, -0.10), "design": (0.80, 1.60)},
+          uplift={"design": (0.05, 0.15)}),
         # Reasoned: shortening or moving the supply pipes is most of an hour
         # more per radiator.
         Q("hk_anschluss", "Anschluss", "choice", affects="variant",
@@ -154,28 +155,33 @@ GEBAEUDE_FORMS: dict[str, list] = {
 
     "heizung.fussbodenheizung": [
         # co2online.de "Fußbodenheizung Kosten" (17.06.2026): Altbau +20-30
-        # EUR/m² for taking out the old screed. On this job's labour (0.31 h
-        # per m² at 90-101 EUR/h) that is +0.65..1.0 of the base hours.
+        # EUR/m² for taking out the old screed. Heizung audit: real lines with
+        # debris and a skip instead of +65..100 % on the laying hours.
         Q("fbh_untergrund", "Untergrund", "choice", affects="variant",
           options=[("frei", "Rohboden, alter Estrich ist schon entfernt"),
                    ("rueckbau", "Belag und alter Estrich müssen erst entfernt werden")],
           default="frei", note_if={"rueckbau": "fbh_rueckbau"},
-          uplift={"rueckbau": (0.65, 1.00)}),
+          adds={"rueckbau": ["belag_alt", "estrich_alt"]}),
         # Reasoned: 10 cm instead of 15 cm is half as much pipe again and the
         # time to lay it.
         Q("fbh_abstand", "Verlegeabstand", "choice", affects="variant",
           options=[("va15", "Standard (etwa 15 cm)"),
                    ("va10", "Eng (etwa 10 cm, Bad oder Altbau)")],
           default="va15",
-          uplift={"va10": (0.08, 0.15)}, material_uplift={"va10": (0.08, 0.15)}),
+          uplift={"va10": (0.19, 0.38)}, uplift_ops={"va10": ["rohr"]},
+          material_uplift={"va10": (0.35, 0.50)}, material_uplift_ops={"va10": ["rohr"]}),
         # Reasoned: a tacker board is cheaper than a studded board; a dry
-        # system with heat-conducting plates is dearer and slower.
+        # system with heat-conducting plates is dearer and slower. Heizung
+        # audit: on the boards only, the same money as before on all material.
         Q("fbh_system", "System", "choice", affects="variant",
           options=[("noppe", "Noppenplatte"), ("tacker", "Tackersystem"),
                    ("trocken", "Trockensystem mit Wärmeleitblechen")],
           default="noppe",
-          material_uplift={"tacker": (-0.12, -0.05), "trocken": (0.30, 0.60)},
-          uplift={"trocken": (0.10, 0.20)}),
+          material_uplift={"tacker": (-0.27, -0.11), "trocken": (0.68, 1.35)},
+          material_uplift_ops={"tacker": ["daemmung"], "trocken": ["daemmung"]},
+          uplift={"trocken": (0.10, 0.20)},
+          note_if={"noppe": "estrich_folgt", "tacker": "estrich_folgt",
+                   "trocken": "fbh_trocken_last"}),
     ],
 
     "heizung.waermepumpe": [
@@ -222,7 +228,8 @@ GEBAEUDE_FORMS: dict[str, list] = {
         Q("wp_elektro", "Elektroanschluss der Wärmepumpe", "choice", affects="variant",
           options=[("wir", "Durch uns, inklusive Elektriker"),
                    ("kunde", "Durch den eigenen Elektriker des Auftraggebers")],
-          default="wir", drops={"kunde": ["elektro_wp"]}),
+          default="wir", drops={"kunde": ["elektro_wp"]},
+          note_if={"kunde": "stromanschluss_bauseits"}),
         # Wave E P09a (heizung-04): the heat source. Ground and water need no
         # outdoor Fundament but a borehole, a collector field or two wells,
         # and the brine or well circuit into the house.
@@ -248,12 +255,19 @@ GEBAEUDE_FORMS: dict[str, list] = {
                  "wasser": ["fundament"]},
           adds={"sole_bohrung": ["bohrung", "sole_anbindung"],
                 "sole_kollektor": ["kollektor", "sole_anbindung"],
-                "wasser": ["brunnen", "brunnen_anbindung"]},
+                "wasser": ["brunnen", "brunnen_anbindung", "brunnen_ausbau"]},
+          note_if={"sole_bohrung": "wp_genehmigung", "wasser": "wp_genehmigung"},
           help_de="Bohrung und Brunnen brauchen in der Regel eine behördliche Genehmigung."),
+        # Heizung audit: 100 m was short for the 9-12 kW of the form.
+        # energiesparhaus.at (opened 1.1.2027): 50-70 W per metre, a house of
+        # 10 kW "knapp 150 m"; 42watt Erdwärmesonde (8 kW) 103-307 m.
         Q("wp_bohrtiefe", "Bohrmeter gesamt (bei Tiefenbohrung)", "number", unit="m",
-          affects="variant", default=100),
+          affects="variant", default=150,
+          ignored_if={"wp_quelle": ["luft", "sole_kollektor", "wasser"]},
+          help_de="Richtwert 15 m je kW Heizleistung, je nach Boden mehr oder weniger."),
         Q("wp_kollektor", "Kollektorfläche (bei Flächenkollektor)", "number", unit="m2",
-          affects="variant", default=200),
+          affects="variant", default=200,
+          ignored_if={"wp_quelle": ["luft", "sole_bohrung", "wasser"]}),
         # Wave E P09a (heizung-02): what test.de and the VZ found missing
         # from most offers. Heizlast: the VZ's Verfahren B "zzgl. 400-600 €"
         # (the same hours as `heizung.hydraulischer_abgleich`). Heizkörper:
@@ -287,20 +301,15 @@ GEBAEUDE_FORMS: dict[str, list] = {
           options=[("tragen", "Wird von uns hingetragen und aufgestellt"),
                    ("vorort", "Steht bereits am Aufstellort")],
           default="tragen", drops={"vorort": ["aufstellen"]}),
-        # Reasoned: core-drilling the chimney and setting a new Wandfutter.
         Q("ko_anschluss", "Anschluss am Kamin", "choice", affects="variant",
           options=[("vorhanden", "Anschlussöffnung mit Wandfutter vorhanden"),
                    ("neu", "Kamin muss angebohrt werden, neues Wandfutter")],
-          default="vorhanden",
-          uplift={"neu": (0.15, 0.30)}, material_uplift={"neu": (0.10, 0.25)},
-          # Wave E P09a: the Wandfutter is connection material, not the
-          # Bodenplatte in front of the stove.
-          material_uplift_ops={"neu": ["anschluss"]}),
+          default="vorhanden", adds={"neu": ["anbohren"]}),
         Q("ko_rohr", "Rauchrohr", "choice", affects="variant",
           options=[("kurz", "Kurz und gerade"), ("lang", "Länger oder mit Bögen")],
-          default="kurz",
-          uplift={"lang": (0.10, 0.25)}, material_uplift={"lang": (0.15, 0.35)},
-          material_uplift_ops={"lang": ["anschluss"]}),
+          default="kurz", adds={"lang": ["rohr_lang"]}),
+        Q("ko_zuluft", "Ofen braucht Luft von außen", "bool", affects="variant",
+          default=False, adds={"True": ["zuluft"]}),
     ],
 
     # ══ Solar (hidden trade) ════════════════════════════════════════════
@@ -314,20 +323,16 @@ GEBAEUDE_FORMS: dict[str, list] = {
                    ("klein", "Biber, Schiefer oder Faserzement")],
           default="ziegel",
           uplift={"blech": (-0.25, -0.10), "klein": (0.20, 0.45)}),
-        # 42watt.de (11/2026, VZ NRW data): Zählerschrank 1,500-5,000 EUR. At
-        # the typical 10 kWp the job's material is ≈7,000 EUR, so +21..71 %.
         Q("pv_zaehler", "Zählerschrank muss erneuert werden", "bool",
-          affects="variant", default=False,
-          material_uplift={"True": (0.21, 0.71)},
-          # Wave E P09b: scoped to the three material lines it was fitted on,
-          # so it does not also scale the battery (`pv_speicher_kwh`). The
-          # same lines as before, so no price moves.
-          material_uplift_ops={"True": ["montage_system", "module", "dc_ac"]}),
+          affects="variant", default=False, adds={"True": ["zaehlerschrank"]}),
         # Wave E P09b (elektrik-01): the battery with the new system, priced
         # per kWh on the `speicher` line (wide3.py). Default 0: no battery,
         # as the band was checked.
         Q("pv_speicher_kwh", "Batteriespeicher dazu (kWh, 0 = ohne)", "number",
           unit="kWh", affects="variant", default=0),
+        # Heizung audit.
+        Q("pv_notstrom", "Notstrom bei Netzausfall (nur mit Speicher)", "bool",
+          affects="variant", default=False, adds={"True": ["notstrom"]}),
     ],
 
     # ══ Metallbau (hidden trade) ════════════════════════════════════════

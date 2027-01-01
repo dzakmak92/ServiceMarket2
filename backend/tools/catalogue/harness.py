@@ -233,9 +233,7 @@ UNSCOPED_MATERIAL_UPLIFT = {
     "garten.sichtschutz/hoehe", "garten.sichtschutz/material",
     "garten.terrasse_holz/material", "garten.terrasse_holz/unterkonstruktion",
     "garten.treppe_aussen/breite", "garten.treppe_aussen/material", "garten.zaun/hoehe",
-    "heizung.fussbodenheizung/fbh_abstand", "heizung.fussbodenheizung/fbh_system",
-    "heizung.kaminofen/ko_anschluss", "heizung.kaminofen/ko_rohr",
-    "heizung.thermostatventile/tv_kopf", "heizung.waermepumpe/wp_abgabe",
+    "heizung.waermepumpe/wp_abgabe",
     "heizung.waermepumpe/wp_leistung", "heizung.waermepumpe/wp_zaehler",
     "maler.schimmel_putz/umfang_gross",
     "maurer.durchbruch/md_breite", "maurer.wand_mauern/mw_dicke",
@@ -243,12 +241,10 @@ UNSCOPED_MATERIAL_UPLIFT = {
     "trockenbau.vorsatzschale/tbv_feuchtraum",
 }
 # Wave E P09a: the heat pump's unit size and emitter answers name the unit
-# line, the Zählerschrank is a line of its own, and the stove's connection
-# answers name the connection line.
+# line, the Zählerschrank is a line of its own.
 UNSCOPED_MATERIAL_UPLIFT = UNSCOPED_MATERIAL_UPLIFT - {
     "heizung.waermepumpe/wp_abgabe", "heizung.waermepumpe/wp_leistung",
-    "heizung.waermepumpe/wp_zaehler", "heizung.kaminofen/ko_anschluss",
-    "heizung.kaminofen/ko_rohr"}
+    "heizung.waermepumpe/wp_zaehler"}
 
 
 def material_uplift_scoped(jobs):
@@ -312,10 +308,7 @@ WORDS_ALLOW_FEW_BUYER_QUESTIONS = frozenset({
     "fliesen.entfernen_dickbett", "fliesen.entfernen_duennbett", "fliesen.fugen_sanieren",
     "fliesen.grossformat", "fliesen.mosaik", "fliesen.sockelleisten", "fliesen.terrasse",
     "fliesen.treppe", "garagentor.tausch",
-    "glaser.scheibe", "haustuer.tausch", "heizung.entlueften_check",
-    "heizung.fussbodenheizung", "heizung.heizkoerper", "heizung.hydraulischer_abgleich",
-    "heizung.kaminofen", "heizung.notdienst_ausfall", "heizung.thermostatventile",
-    "maurer.durchbruch", "maurer.wand_mauern",
+    "glaser.scheibe", "haustuer.tausch", "maurer.durchbruch", "maurer.wand_mauern",
     "montage.fliegengitter", "montage.innentuer", "montage.kueche", "montage.markise",
     "montage.moebel", "montage.regal", "montage.rollladen", "montage.schliesszylinder",
     "montage.stunde", "montage.tv_wandhalterung", "reinigung.bauendreinigung",

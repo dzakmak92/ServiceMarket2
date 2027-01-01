@@ -113,10 +113,11 @@ def test_pv_dach_default_is_unchanged_and_the_battery_adds(country):
     assert base == {"AT": 13964.0, "DE": 14050.2}[country]
     added = net("solar.pv_dach", country, qty=10, pv_speicher_kwh=10) - base
     assert 3100 <= added <= 4200        # ADAC 10 kWh device 3,100-4,200
-    # The Zählerschrank uplift is scoped: same price as before, battery untouched.
+    # The Zählerschrank is a line of its own (Heizung audit): 42watt 1,500-
+    # 5,000 EUR, about the same price as before, battery untouched.
     z = net("solar.pv_dach", country, qty=10, pv_zaehler=True)
     zb = net("solar.pv_dach", country, qty=10, pv_zaehler=True, pv_speicher_kwh=10)
-    assert z == {"AT": 17184.0, "DE": 17270.2}[country]
+    assert z == pytest.approx({"AT": 17184.0, "DE": 17270.2}[country], rel=0.01)
     assert zb - z == pytest.approx(added, abs=0.01)
 
 
@@ -167,8 +168,9 @@ def test_solarthermie_with_heating_support(country, lo, hi):
 def test_tubes_cost_30_to_50_percent_more_on_the_collectors():
     flat = net("heizung.solarthermie", st_m2=10)
     tube = net("heizung.solarthermie", st_m2=10, st_kollektor="roehre")
-    # Collector material at 10 m²: 2,500-6,000, mid 4,250; +40 % mid.
-    assert 4250 * 0.30 <= tube - flat <= 4250 * 0.50
+    # Collector material at 10 m²: 2,500-3,500, mid 3,000 (Heizung audit: the
+    # tank and the pipework are lines of their own); +40 % mid.
+    assert 3000 * 0.30 <= tube - flat <= 3000 * 0.50
 
 
 # ── Klima (heizung-11, heizung-12, buyer_vu-17) ──────────────────────────
@@ -214,6 +216,7 @@ def test_klima_jobs_now_have_a_lead_form(key):
 def test_pv_installs_lead_to_the_check():
     import recur
     for k in ("solar.pv_dach", "solar.speicher_nachruesten"):
-        assert recur.INSTALL_SERVICE[k]["service_job"] == "elektrik.pv_check"
+        # Heizung audit: a solar firm sees only its own catalogue.
+        assert recur.INSTALL_SERVICE[k]["service_job"] == "solar.anlagencheck"
     targets = {c["job_key"] for c in JOBS["solar.pv_dach"]["cross_sell"]}
     assert {"elektrik.pv_check", "solar.pv_reinigung"} <= targets

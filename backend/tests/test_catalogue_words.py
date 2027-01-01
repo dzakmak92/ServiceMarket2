@@ -167,7 +167,10 @@ def test_thirty_jobs_have_a_lead_form():
     assert (len([k for k in LEAD_JOBS if k not in p12])
             == 30 + 20 + 7 + 16 + 7 + 6 + 14 + 16 + 16 + 2 + 7 + 3 + 10 + 12 + 18 + 17
             # Sanitär audit: 17 new ones (audit_sanitaer.py) and nine older.
-            + 17 + 9)
+            + 17 + 9
+            # Heizung audit: 30 new ones (audit_heizung.py), six older heat
+            # jobs and the yearly sweep.
+            + 30 + 7)
     assert p12 <= set(LEAD_JOBS)
     assert all(JOBS[k].get("photo_requests") for k in LEAD_JOBS)
 

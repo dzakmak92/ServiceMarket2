@@ -530,6 +530,68 @@ BUYER_NOTES.update({
 })
 # ── end Sanitär audit ──
 
+# ── Heizung audit ──
+# § 35a EStG: the trade's default (Handwerkerleistung) fits every new job;
+# sweeping, measuring and the Feuerstättenschau are named as such.
+for _k, _rows in {
+    "heizung.pumpe": [
+        _x("heizung.hydraulischer_abgleich", "Die neue Pumpe gleich auf die Heizkörper abstimmen.")],
+    "heizung.fbh_spuelen": [
+        _x("heizung.einzelraum", "Danach jeden Raum einzeln regeln."),
+        _x("heizung.hydraulischer_abgleich", "Hydraulischer Abgleich für einen effizienten Betrieb.")],
+    "heizung.kessel_tausch": [
+        _x("heizung.wartung", "Jährliche Wartung des neuen Kessels.", hw_typ="gas"),
+        _x("heizung.heizungswasser", "Das Heizungswasser vor dem Füllen prüfen lassen.")],
+    "heizung.fernwaerme": [
+        _x("heizung.oeltank_entsorgen", "Den alten Öltank gleich mit entsorgen lassen."),
+        _x("heizung.thermostatventile", "Alte Thermostatventile gleich mit erneuern.")],
+    "heizung.edelstahlkamin": [
+        _x("heizung.kaminofen", "Den Kaminofen gleich mit anschließen lassen.")],
+    "heizung.kaminofen": [
+        _x("heizung.ofen_reinigen", "Den Ofen jedes Jahr reinigen lassen.")],
+    "heizung.solarthermie": [
+        _x("heizung.solarthermie_wartung", "Regelmäßige Wartung der neuen Solaranlage.")],
+    "rauchfangkehrer.kamera": [
+        _x("rauchfangkehrer.ausschlagen", "Harten Ruß im Kamin entfernen lassen.")],
+    "rauchfangkehrer.kehrung_tarif": [
+        _x("rauchfangkehrer.ofen_reinigen", "Den Ofen im selben Termin reinigen lassen.")],
+    "solar.pv_flachdach": [
+        _x("solar.anlagencheck", "Regelmäßiger Anlagencheck der neuen PV-Anlage."),
+        _x("solar.pv_reinigung", "Die Module später reinigen lassen.")],
+    "solar.pv_umbau": [
+        _x("solar.pv_reinigung", "Die Module vor der Montage reinigen lassen.")],
+    "solar.pv_stoerung": [
+        _x("solar.wechselrichter", "Ist der Wechselrichter defekt, das Gerät tauschen.")],
+}.items():
+    assert _k not in CROSS_SELL, _k
+    CROSS_SELL[_k] = _rows
+# A solar firm does not see the electrician's check: its own twin.
+CROSS_SELL["solar.pv_dach"] = [
+    *CROSS_SELL["solar.pv_dach"],
+    _x("solar.anlagencheck", "Regelmäßiger Anlagencheck der neuen PV-Anlage.")]
+CROSS_SELL["solar.pv_reinigung"] = [
+    *CROSS_SELL["solar.pv_reinigung"],
+    _x("solar.anlagencheck", "Beim Reinigungstermin gleich die Anlage prüfen lassen.")]
+NOTE_TARGETS.update({"pv_stoerung_teile": "solar.wechselrichter",
+                     "geruest_hoch": "geruest.standard"})
+BUYER_NOTES.update({
+    "warmwasser_nicht_enthalten": ("exkl", "Ein Speicher für das Warmwasser ist nicht im Preis."),
+    "wp_genehmigung": ("vorbereitung", "Für Bohrung oder Brunnen braucht es meist eine "
+                                       "Bewilligung. Sie ist nicht im Preis."),
+    "fbh_trocken_last": ("exkl", "Die Platten über der Heizung sind nicht im Preis."),
+    "fernwaerme_versorger": ("exkl", "Die Anschlussgebühr und das Graben verrechnet der "
+                                     "Fernwärmeversorger."),
+    "abnahme_maengel": ("exkl", "Ein zweiter Termin nach einer Reparatur ist nicht im Preis."),
+    "kaminbrand_sperre": ("risiko", "Nach einem Kaminbrand bitte nicht heizen, bis der Kamin "
+                                    "geprüft ist."),
+    "ofen_kalt": ("vorbereitung", "Der Ofen muss kalt sein. Bitte am Vortag nicht mehr heizen."),
+    "einzelraum_strom": ("vorbereitung", "Beim Verteiler muss eine Steckdose sein."),
+    "flachdach_statik": ("vorbereitung", "Ob das Dach die Anlage trägt, muss ein Fachmann "
+                                         "bestätigen. Das ist nicht im Preis."),
+    "pv_sturm": ("risiko", "Lose Module und Kabel bitte nicht berühren."),
+})
+# ── end Heizung audit ──
+
 
 def apply(jobs) -> None:
     """Write the job-level tables onto the jobs; fail on a name that is not a

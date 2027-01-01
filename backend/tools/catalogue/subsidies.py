@@ -9,10 +9,10 @@ given. The range is computed for the *expected application date*, because
 the KfW rates step down every half-year and the rate today is not the rate
 on the day the customer applies.
 
-Germany and Austria apply in opposite orders, and the flow says so
-(`apply_before_start`): KfW 458 must be applied for before the contract
-takes effect, the Austrian Kesseltausch is registered first and applied for
-after the work is finished and invoiced.
+Both countries apply before the work starts (`apply_before_start`): KfW 458
+before the contract takes effect, the Austrian Kesseltausch, from 4 January
+2027, before deliveries and services (until 2026 it was registered first and
+applied for afterwards).
 
 Sources, all opened 24.12.2026:
 
@@ -83,6 +83,17 @@ Sources, all opened 24.12.2026:
   ("Kesseltausch Ein-Zweifamilienhaus und Reihenhaus 2026") now says "Die zur
   Verfügung stehenden Förderungsmittel wurden ausgeschöpft" and still gives
   no amount, so the AT entry stays flow-only.
+
+  Heizung audit, 1.1.2027: WKO "Sanierungsoffensive" (28.10.2026,
+  https://www.wko.at/wirinstallateure/sanierungsoffensive) and BMLUK
+  "Sanierung und Kesselaustausch 2027" both give the 2027 round: applications
+  from 4 January 2027, in two steps (application and approval, then the final
+  account), before the start, with the energy-advice protocol; nine months
+  from approval; at most 6,000 EUR for pellets, wood chips or logs, 5,000 for
+  a heat pump, 4,000 for district heating, plus 2,500 for a solar thermal
+  system of at least 6 m² built at the same time and 5,000 for a new borehole
+  or well; district heating first where it can be had. The amounts are in
+  `amount_note_de`, still no range is calculated.
 """
 
 SRC_KFW_458 = {
@@ -99,16 +110,19 @@ SRC_35C = {
     "figure": "7 % + 7 % + 6 % der Aufwendungen, max. 40.000 € je Objekt",
     "unit": "% der Aufwendungen", "as_of": "2026-12-24", "vat": "gross", "country": "DE"}
 SRC_KESSELTAUSCH = {
-    "url": "https://www.bmluk.gv.at/service/presse/klima-umwelt/2026/kesseltausch-startet-neu-foerderung.html",
-    "figure": "Registrierung vor Umsetzung, Antrag nach Abschluss und Abrechnung, max. 9 Monate; "
-              "2027 ab 04.01.2027 (Beträge auf umweltfoerderung.at nicht bestätigt)",
-    "unit": "Ablauf", "as_of": "2026-10-29", "vat": "unknown", "country": "AT"}
+    "url": "https://www.wko.at/wirinstallateure/sanierungsoffensive",
+    "figure": "Antrag ab 04.01.2027 vor Projektbeginn, 9 Monate ab Genehmigung; max. 6.000 € "
+              "Pellets/Holz, 5.000 € Wärmepumpe, 4.000 € Fernwärme; +2.500 € Solar, +5.000 € Bohrung",
+    "unit": "Ablauf", "as_of": "2026-10-28", "vat": "unknown", "country": "AT"}
 
 SUBSIDIES = {
     "kfw_458": {
         "country": "DE", "kind": "grant", "model": "kfw_458",
         "label_de": "KfW-Heizungsförderung (Zuschuss 458)",
-        "jobs": ["heizung.waermepumpe"],
+        # Heizung audit: the KfW page (opened 1.1.2027) names the connection to a
+        # heat network and, in its examples, biomass and solar thermal systems.
+        "jobs": ["heizung.waermepumpe", "heizung.pelletheizung", "heizung.solarthermie",
+                 "heizung.fernwaerme"],
         "base_pct": 30,
         "kgb": {"pct": 16, "step_pct": 4, "first_step": "2027-02-01",
                 "none_from": "2028-08-01"},
@@ -142,7 +156,8 @@ SUBSIDIES = {
         "country": "DE", "kind": "tax", "model": "estg_35c",
         "label_de": "Steuerermäßigung für energetische Sanierung (§ 35c EStG)",
         "jobs": ["fenster.tausch", "haustuer.tausch", "dachfenster.einbau", "maler.wdvs",
-                 "heizung.waermepumpe", "heizung.hydraulischer_abgleich"],
+                 "heizung.waermepumpe", "heizung.hydraulischer_abgleich",
+                 "heizung.pelletheizung", "heizung.solarthermie", "heizung.fernwaerme"],
         "pct_years": [7, 7, 6], "year_caps": [14000, 14000, 12000], "cap_total": 40000,
         "apply_before_start": False,
         "flow_de": "Über die Einkommensteuererklärung, verteilt auf drei Jahre; "
@@ -155,16 +170,18 @@ SUBSIDIES = {
     "at_kesseltausch": {
         "country": "AT", "kind": "grant", "model": "flow_only",
         "label_de": "Kesseltausch (Bundesförderung, Ein-/Zweifamilienhaus und Reihenhaus)",
-        "jobs": ["heizung.waermepumpe"],
-        "apply_before_start": False,
-        "register_first": True,
+        "jobs": ["heizung.waermepumpe", "heizung.pelletheizung", "heizung.fernwaerme"],
+        "apply_before_start": True,
+        "register_first": False,
         "next_round_from": "2027-01-04",
-        "flow_de": "Zuerst registrieren, dann den Heizungstausch umsetzen; der Antrag folgt nach "
-                   "Abschluss und Abrechnung, spätestens neun Monate nach der Registrierung. "
-                   "Anträge für 2027 ab 04.01.2027.",
-        "requirements_de": "Für Privatpersonen beim Umstieg von einer fossilen Heizung. "
-                           "Die Förderhöhe bitte auf umweltfoerderung.at prüfen.",
-        "amount_note_de": "Förderhöhe bitte auf umweltfoerderung.at prüfen.",
+        "flow_de": "Zuerst den Antrag stellen, dann bestellen und umbauen; nach der Genehmigung "
+                   "bleiben neun Monate für Umbau und Endabrechnung. Anträge ab 04.01.2027.",
+        "requirements_de": "Für Privatpersonen beim Umstieg von einer fossilen Heizung, mit "
+                           "Protokoll einer Energieberatung. Wo Fernwärme möglich ist, hat sie "
+                           "Vorrang.",
+        "amount_note_de": "Höchstens 6.000 € für Pellets oder Holz, 5.000 € für eine Wärmepumpe, "
+                          "4.000 € für Fernwärme; dazu 2.500 € für eine gleichzeitig gebaute "
+                          "Solaranlage und 5.000 € für eine neue Bohrung (Stand 10/2026, bitte prüfen).",
         "source": SRC_KESSELTAUSCH},
 }
 

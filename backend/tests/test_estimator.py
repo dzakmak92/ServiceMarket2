@@ -667,8 +667,8 @@ for _j in E.catalogue()["jobs"]:
 check(not _changed, f"the default quantity is the one the estimator already used ({_changed[:3]})")
 # Elektrik audit: the PV-Anlagencheck is a Pauschale too (1 to 3 systems used
 # to cost the same); its size is asked instead.
-check(_no_qty == ["sanitaer.rohrbruch", "elektrik.pv_check"],
-      f"only the two Pauschale jobs have no quantity to ask for ({_no_qty})")
+check(sorted(_no_qty) == ["elektrik.pv_check", "sanitaer.rohrbruch", "solar.anlagencheck"],
+      f"only the Pauschale jobs have no quantity to ask for ({_no_qty})")
 
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURE(S)"))
 for f in fails:

@@ -384,7 +384,7 @@ JOB_AXES: dict[str, tuple[str, str]] = {
     # access; Solarthermie is roof work like the solar trade.
     "solar.speicher_nachruesten":  ("none", "none"),
     "elektrik.pv_check":           ("none", "none"),
-    "solar.pv_reinigung":          ("verschmutzung", "dach"),
+    "solar.pv_reinigung":          ("verschmutzung", "none"),  # pr_zugang asks
     "heizung.solarthermie":        ("umfeld", "dach"),
 }
 
@@ -454,6 +454,10 @@ FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_GARTEN)
 from audit_sanitaer import ACCESS as _AUDIT_SANITAER  # noqa: E402
 JOB_AXES.update({k: ("none", v) for k, v in _AUDIT_SANITAER.items()})
 FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_SANITAER)
+# Heizung audit: the same for the three trades of audit_heizung.py.
+from audit_heizung import AXES as _AUDIT_HEIZUNG  # noqa: E402
+JOB_AXES.update(_AUDIT_HEIZUNG)
+FITTED_WITHOUT_HIDDEN_UPLIFT |= set(_AUDIT_HEIZUNG)
 # Wave E P09a (heizung_gold.py): service visits and a cellar tank have no
 # flat to be occupied; fitted with no hidden uplift like the Wave D jobs.
 JOB_AXES.update({

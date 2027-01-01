@@ -61,27 +61,30 @@ HEIZUNG_GOLD = [
     #    110-370 (Ø 215). No Austrian page prices them: AT None.
     # Default DE ≈ 173, AT ≈ 192; Öl DE ≈ 225; Pellet DE ≈ 256.
     J(key="heizung.wartung", trade="heizung", group=G_HZ, segment=S_HZ,
-      label_de="Heizungswartung: Wärmepumpe, Öl- oder Pelletkessel", unit="Stk",
+      label_de="Heizungswartung (Wärmepumpe, Gas, Öl, Pellets)", unit="Stk",
       messy=False, setup_hours=(0.4, 0.6), typical_size=(1, 1),
       setup_label_de="Anfahrt",
       market_band_at=(120, 270), market_band_de=(92, 330), band_basis="total",
       confidence="high",
       note_keys=["heizung_teile_nach_befund", "wartungsvertrag"],
+      # Heizung audit: gas is here too, because a heating firm does not see
+      # the Sanitär catalogue. DE 67-220: co2online Gas 80-220; AT: the band of
+      # `sanitaer.therme_wartung`.
       band_by_answer={"hw_typ": {
+          "gas": {"AT": (170, 280), "DE": (67, 220)},
           "oel": {"AT": None, "DE": (101, 260)},
           "pellet": {"AT": None, "DE": (92, 370)}}},
       guided_form=[
           Q("hw_typ", "Wärmeerzeuger", "choice", affects="variant",
             options=[("waermepumpe", "Wärmepumpe"),
+                     ("gas", "Gastherme oder Gaskessel"),
                      ("oel", "Ölkessel"),
                      ("pellet", "Pelletkessel")],
             default="waermepumpe",
             # co2online: Öl Ø 160 and Pellet Ø 215 against Wärmepumpe Ø 140.
             # The difference is the burner and the combustion chamber; the
             # hours below are fitted to it.
-            adds={"oel": ["brenner"], "pellet": ["brennraum"]},
-            help_de="Für eine Gastherme gibt es die eigene Leistung "
-                    "„Thermenwartung“."),
+            adds={"gas": ["gasbrenner"], "oel": ["brenner"], "pellet": ["brennraum"]}),
           # Reasoned, the same as `sanitaer.therme_wartung/letzte`
           # (pricing.py): an overdue service is more cleaning and more parts.
           Q("hw_letzte", "Letzte Wartung", "choice", affects="variant",
@@ -91,6 +94,9 @@ HEIZUNG_GOLD = [
             uplift={"ueber_2j": (0.15, 0.30)},
             material_uplift={"ueber_2j": (0.15, 0.35)},
             material_uplift_ops={"ueber_2j": ["kleinmaterial"]}),
+          # Heizung audit; time and test material are estimates.
+          Q("hw_wasser", "Heizungswasser mitprüfen", "bool", affects="variant",
+            default=False, adds={"True": ["wasserprobe"]}),
       ],
       operations=[
           Op("wartung", "Wartung nach Herstellervorgabe: Sichtprüfung, Reinigung, "
@@ -98,6 +104,10 @@ HEIZUNG_GOLD = [
              (1.0, 1.4)),
           Op("kleinmaterial", "Kleinmaterial und Dichtungen", "Stk", (0.0, 0.0),
              kind="material", material_per_unit=(10, 30)),
+          Op("gasbrenner", "Gasbrenner und Wärmetauscher reinigen, Abgaswerte messen", "Stk",
+             (0.15, 0.30), material_per_unit=(8, 20)),
+          Op("wasserprobe", "Heizungswasser prüfen (Härte, pH-Wert, Leitfähigkeit)", "Stk",
+             (0.2, 0.4), material_per_unit=(5, 15)),
           Op("brenner", "Ölbrenner reinigen, Düse und Ölfilter tauschen, "
                         "Verbrennung einstellen und Abgaswerte messen", "Stk",
              (0.2, 0.4), material_per_unit=(15, 35)),
@@ -125,18 +135,42 @@ HEIZUNG_GOLD = [
       market_band_at=(250, 1700), market_band_de=(294, 950), band_basis="total",
       confidence="medium",
       band_by_answer={"ot_typ": {
-          "stahl": {"AT": (333, 2000), "DE": (588, 1500)},
+          # Heizung audit: with the size asked, up to 10,000 l (1,700).
+          "stahl": {"AT": (333, 2000), "DE": (588, 1700)},
           "erdtank": {"AT": (500, 4000), "DE": (798, 4000)}}},
+      note_keys=["oeltank_fachbetrieb_de"],
       guided_form=[
           Q("ot_typ", "Art des Tanks", "choice", affects="variant",
             options=[("kunststoff", "Kunststofftank im Keller"),
                      ("stahl", "Stahltank im Keller (wird vor Ort zerlegt)"),
                      ("erdtank", "Erdtank im Garten")],
-            default="kunststoff",
+            default="kunststoff", note_if={"erdtank": "oeltank_erdtank"},
             adds={"stahl": ["zerlegen"], "erdtank": ["erdtank"]}),
-          Q("ot_restoel", "Restöl im Tank, in angefangenen 1.000 Litern", "number",
-            unit="Stk", affects="variant", default=0,
-            help_de="0, wenn der Tank leer ist oder das Restöl weiterverwendet wird."),
+          # Heizung audit: 42watt (16.10.2026) Kunststoff 1.000 l 350-700,
+          # 5.000-6.000 l 450-950, 10.000 l 950-1.250; Stahl 1.000 l 700-1.000,
+          # 10.000 l 950-1.700; Erdtank 1.000 l 950-2.500, 5.000-10.000 l
+          # 1.400-3.500. The price was the middle size; the shares follow.
+          Q("ot_groesse", "Tankgröße (bei mehreren Tanks alle zusammen)", "choice",
+            affects="variant",
+            options=[("bis_1500", "Bis 1.500 Liter"), ("bis_6000", "Bis 6.000 Liter"),
+                     ("bis_10000", "Bis 10.000 Liter")],
+            default="bis_6000",
+            uplift={"bis_1500": (-0.25, -0.15), "bis_10000": (0.45, 0.75)},
+            material_uplift={"bis_1500": (-0.25, -0.15), "bis_10000": (0.45, 0.75)},
+            uplift_ops={k: ["absaugen", "demontage", "zerlegen", "erdtank"]
+                        for k in ("bis_1500", "bis_10000")},
+            material_uplift_ops={k: ["entsorgung", "zerlegen", "erdtank"]
+                                 for k in ("bis_1500", "bis_10000")}),
+          # Was a number "in angefangenen 1.000 Litern": whoever typed litres
+          # paid for thousands of them.
+          Q("ot_rest", "Restöl im Tank", "choice", affects="variant",
+            options=[("leer", "Tank ist leer oder das Öl wird weiterverwendet"),
+                     ("bis_1000", "Bis 1.000 Liter"), ("bis_2000", "Bis 2.000 Liter"),
+                     ("bis_3000", "Bis 3.000 Liter"), ("mehr", "Mehr als 3.000 Liter")],
+            default="leer",
+            adds={"bis_1000": ["restoel"], "bis_2000": ["restoel_2"],
+                  "bis_3000": ["restoel_3"], "mehr": ["restoel_4"]},
+            note_if={"mehr": "oeltank_restoel_menge"}),
       ],
       operations=[
           Op("absaugen", "Tank absaugen, Ölschlamm entfernen und Tank reinigen", "Stk",
@@ -154,8 +188,12 @@ HEIZUNG_GOLD = [
           # 42watt: Erdtank 950-2.500, Stilllegung und Verfüllung 1.800-4.000.
           Op("erdtank", "Erdtank freilegen und ausbauen oder stilllegen und verfüllen",
              "Stk", (6.0, 10.0), material_per_unit=(300, 600)),
-          Op("restoel", "Restöl abpumpen und entsorgen, je angefangene 1.000 l", "Stk",
-             (0.2, 0.3), material_per_unit=(130, 400), qty_from="ot_restoel"),
+          # 130-400 EUR and 0.2-0.3 h per 1,000 litres; above 3,000: four to five.
+          *[Op(k, f"Restöl abpumpen und entsorgen ({words})", "Stk",
+               (round(0.2 * lo, 1), round(0.3 * hi, 1)), material_per_unit=(130 * lo, 400 * hi))
+            for k, words, lo, hi in (
+                ("restoel", "bis 1.000 Liter", 1, 1), ("restoel_2", "bis 2.000 Liter", 2, 2),
+                ("restoel_3", "bis 3.000 Liter", 3, 3), ("restoel_4", "mehr als 3.000 Liter", 4, 5))],
       ]),
 
     # ══ Pelletsheizung einbauen (heizung-07) ══════════════════════════════
@@ -178,8 +216,8 @@ HEIZUNG_GOLD = [
       setup_hours=(2.0, 4.0), typical_size=(1, 1),
       market_band_at=None, market_band_de=(15100, 33000), band_basis="total",
       confidence="high",
-      note_keys=["foerderung", "rauchfangkehrer", "stromanschluss_bauseits",
-                 "heizlastberechnung"],
+      # Heizung audit: the electrical connection is in the Montage line.
+      note_keys=["foerderung", "rauchfangkehrer", "heizlastberechnung"],
       band_by_answer={"pe_leistung": {"bis_25": {"AT": None, "DE": (24000, 38000)}}},
       guided_form=[
           Q("pe_altanlage", "Altanlage", "choice", affects="variant",
@@ -205,6 +243,13 @@ HEIZUNG_GOLD = [
                      ("geeignet", "Kamin ist für Pellets geeignet, nur Anschluss")],
             default="einziehen",
             drops={"geeignet": ["abgas"]}, adds={"geeignet": ["abgas_anschluss"]}),
+          # Heizung audit: the hot water was not mentioned at all. Tank as on
+          # the heat pump, hours an estimate.
+          Q("pe_warmwasser", "Warmwasserspeicher", "choice", affects="variant",
+            options=[("bestand", "Vorhandener Speicher bleibt oder eigene Lösung"),
+                     ("neu", "Neuer Warmwasserspeicher")],
+            default="bestand", adds={"neu": ["warmwasser"]},
+            note_if={"bestand": "warmwasser_nicht_enthalten"}),
       ],
       operations=[
           Op("demontage", "Altanlage demontieren", "Stk", (6.0, 10.0),
@@ -217,6 +262,8 @@ HEIZUNG_GOLD = [
              (0.0, 0.0), kind="material", material_per_unit=(1000, 2000)),
           Op("puffer", "Pufferspeicher", "Stk", (0.0, 0.0), kind="material",
              material_per_unit=(1500, 3000)),
+          Op("warmwasser", "Warmwasserspeicher einbauen und anschließen", "Stk", (3.0, 5.0),
+             material_per_unit=(1500, 2500)),
           Op("montage", "Aufstellung, hydraulische Einbindung und Elektroanschluss", "Stk",
              (40, 60), material_per_unit=(500, 1200)),
           Op("abgas", "Abgasrohr aus Edelstahl in den Kamin einziehen und anschließen", "Stk",
@@ -255,6 +302,16 @@ HEIZUNG_GOLD = [
             default="edelstahl",
             material_uplift={"kunststoff": (-0.50, -0.30)},
             material_uplift_ops={"kunststoff": ["rohr"]}),
+          # Heizung audit: meister-job (1.1.2027, VAT not stated) cover
+          # 20-180, chimney head 500-1,500 labour, soaked chimney 700-1,200.
+          Q("ks_kopf", "Kaminkopf über dem Dach", "choice", affects="variant",
+            options=[("bleibt", "In Ordnung, bleibt so"),
+                     ("abdeckung", "Neue Abdeckung gegen Regen"),
+                     ("sanieren", "Verwittert, muss saniert werden")],
+            default="bleibt", adds={"abdeckung": ["abdeckung"], "sanieren": ["kopf"]},
+            note_if={"sanieren": "geruest_erforderlich"}),
+          Q("ks_versottet", "Kamin ist feucht oder versottet", "bool", affects="variant",
+            default=False, adds={"True": ["versottung"]}),
       ],
       operations=[
           Op("rohr", "Abgasrohr mit Abstandshaltern in den Kamin einziehen", "lfm",
@@ -262,6 +319,12 @@ HEIZUNG_GOLD = [
           Op("anschluss", "Mündungsabschluss, Reinigungsöffnung und Anschluss am "
                           "Wärmeerzeuger", "Stk", (2.0, 4.0), material_per_unit=(150, 350),
              qty_from="once"),
+          Op("abdeckung", "Kaminabdeckung liefern und montieren", "Stk", (0.5, 1.0),
+             material_per_unit=(20, 180), qty_from="once"),
+          Op("kopf", "Kaminkopf sanieren (mauern und verputzen)", "Stk", (5.0, 14.0),
+             material_per_unit=(60, 200), qty_from="once"),
+          Op("versottung", "Versotteten Kamin trocknen und abdichten", "Stk", (3.0, 5.0),
+             material_per_unit=(320, 750), qty_from="once"),
       ]),
 
     # ══ Fußbodenheizung einfräsen (fliesen_boden-08) ═════════════════════
@@ -287,7 +350,8 @@ HEIZUNG_GOLD = [
             default=32.5),
           # co2online: alten Bodenbelag entfernen 5-20 €/m².
           Q("ff_belag", "Alter Bodenbelag muss vorher entfernt werden", "bool",
-            affects="variant", default=False, adds={"True": ["belag"]}),
+            affects="variant", default=False, adds={"True": ["belag"]},
+            note_if={"True": "asbest_vor_1990"}),
       ],
       operations=[
           Op("belag", "Alten Bodenbelag entfernen", "m2", (0.06, 0.15),

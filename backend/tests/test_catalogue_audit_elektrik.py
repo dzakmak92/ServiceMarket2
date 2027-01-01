@@ -202,7 +202,10 @@ def test_a_note_without_countries_is_printed_in_both():
                        "gehoelz_beseitigen",
                        # Sanitär audit: German law and grid rules only.
                        "gas_gmodg_de", "dh_netzbetreiber", "legionellen_pflicht",
-                       "legionellen_gewerbe", "legionellen_stelle"}
+                       "legionellen_gewerbe", "legionellen_stelle",
+                       # Heizung audit: AwSV, KÜO and the Länder tariffs.
+                       "oeltank_fachbetrieb_de", "abnahme_zustaendig_de", "fss_hoheitlich",
+                       "kehrtarif_land", "kehrtarif_anderes_land", "tarif_land_at"}
     assert all(set(table[k]["countries"]) <= {"AT", "DE"} for k in limited)
 
 

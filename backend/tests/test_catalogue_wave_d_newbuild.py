@@ -292,6 +292,10 @@ def test_a_job_priced_for_one_country_is_offered_only_there():
     # battery retrofit and the PV cleaning, on offer since the merge put the
     # solar trade on the picker.
     de_only |= {"elektrik.pv_check", "solar.speicher_nachruesten", "solar.pv_reinigung"}
+    # Heizung audit: the solar twin of that check; the sweep's official
+    # inspection and boiler cleaning are German, the yearly tariff Austrian.
+    # The sweep's trade is not on the picker.
+    de_only |= {"solar.anlagencheck"}
     # P10: four more Elektrik jobs have a German price and no Austrian one
     # (elektrik_gold.py), and are offered in Germany only.
     de_only |= {"elektrik.blitzschutz_pruefung", "elektrik.sat_anlage",

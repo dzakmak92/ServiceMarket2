@@ -58,6 +58,10 @@ ALL_JOBS = ALL_JOBS + audit_garten.JOBS
 import audit_sanitaer  # noqa: E402
 audit_sanitaer.check_keys(pricing.PRICING)
 ALL_JOBS = ALL_JOBS + audit_sanitaer.JOBS
+# Heizung audit: Heizung, Solar and Rauchfangkehrer (audit_heizung.py).
+import audit_heizung  # noqa: E402
+audit_heizung.check_keys(pricing.PRICING)
+ALL_JOBS = ALL_JOBS + audit_heizung.JOBS
 # Wave E P07-data-boden-fliesen: new floor jobs (boden_gold.py).
 import boden_gold  # noqa: E402
 ALL_JOBS = ALL_JOBS + boden_gold.NEW_JOBS

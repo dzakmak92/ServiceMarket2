@@ -26,7 +26,7 @@ export const PRO_TRADES = [
   { cat: 'flooring', key: 'boden', n: 9 },
   { cat: 'windows', key: 'fenster', n: 13 },
   { cat: 'roofing', key: 'dach', n: 5 },
-  { cat: 'hvac', key: 'heizung', n: 14 },
+  { cat: 'hvac', key: 'heizung', n: 27 },
   /* On the picker since catalogue Wave D (newbuild). */
   { cat: 'drywall', key: 'trockenbau', n: 5 },
   { cat: 'masonry', key: 'maurer', n: 5 },
@@ -35,7 +35,7 @@ export const PRO_TRADES = [
   { cat: 'moving', key: 'umzug', n: 3 },
   /* On the picker since catalogue Wave E. */
   { cat: 'scaffolding', key: 'geruest', n: 1 },
-  { cat: 'solar', key: 'solar', n: 1 },
+  { cat: 'solar', key: 'solar', n: 6 },
   { cat: 'surveying', key: 'gutachter', n: 1 },
   { cat: 'other', key: 'sonstiges', n: 0 },
 ];

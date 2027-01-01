@@ -85,7 +85,11 @@ def test_the_axis_none_jobs_are_the_ones_measured():
         "garten.pflaster_reinigung", "garten.gruenschnitt_abholung", "garten.garten_roden"}
     # Sanitär audit: seventeen new jobs, tests/test_catalogue_audit_sanitaer.py.
     import audit_sanitaer
-    new = garten | {j.key for j in audit_sanitaer.JOBS}
+    # Heizung audit: thirty more, tests/test_catalogue_audit_heizung.py; the
+    # PV cleaning asks how the modules are reached and lost the access axis.
+    import audit_heizung
+    new = garten | {j.key for j in audit_sanitaer.JOBS + audit_heizung.JOBS} | {
+        "solar.pv_reinigung"}
     no_cond, no_acc = set(NO_COND) - new, set(NO_ACC) - new
     assert (len(no_cond) == 23 + 7 + 12 + 3 + 2 + len(p12) + 1 + 11 + 1 + 4 + 12
             and len(no_acc) == 7 + 2 + len(p12) + 1 + 12 + 2 + 2)
@@ -119,8 +123,12 @@ def test_a_job_with_an_axis_still_takes_the_default_uplift():
 
 @pytest.mark.parametrize("job,before", sorted(BEFORE_AT.items()))
 def test_the_default_price_did_not_move(job, before):
+    # The sweep's tariff has no Austrian band any more (Heizung audit), so its
+    # price comes from the estimate itself.
     bc = E.band_check(job, "AT")
-    assert abs(bc["value"] - before) <= before * 0.01, (bc["value"], before)
+    value = bc["value"] if bc else E.estimate(job, {"qty": 1}, country="AT")[
+        "lines_net_before_minimum"]
+    assert abs(value - before) <= before * 0.01, (value, before)
 
 
 def test_the_fold_reached_exactly_the_jobs_without_an_axis():
@@ -204,11 +212,15 @@ def test_the_harness_reads_string_booleans_too():
 
 # ── c) data reviews ──────────────────────────────────────────────────────
 
-def test_the_pv_system_line_says_it_is_a_fixed_cost():
-    op = next(o for o in JOBS["solar.pv_dach"]["operations"] if o["key"] == "system")
-    assert op["label_de"].startswith("Fixkosten je Anlage")
-    assert "beim Netzbetreiber" not in op["label_de"]
-    assert "Netzbetreiber-Entgelte" in op["label_de"]
+def test_the_pv_fixed_costs_are_named_lines():
+    # Heizung audit: one "Fixkosten" line of 4,550 EUR became three that say
+    # what they are; together they cost the same (test_catalogue_audit_heizung).
+    ops = {o["key"]: o for o in JOBS["solar.pv_dach"]["operations"]}
+    assert "system" not in ops and {"ac", "ac_material", "planung"} <= set(ops)
+    assert ops["ac"]["qty_from"] == "once"
+    assert all(ops[k]["fee_net"] for k in ("ac_material", "planung"))   # a fee counts once
+    assert "beim Netzbetreiber" not in ops["planung"]["label_de"]
+    assert "Netzbetreiber-Entgelte" in ops["planung"]["label_de"]
 
 
 def test_the_wc_swap_band_is_a_swap_not_a_bathroom():

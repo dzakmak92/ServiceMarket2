@@ -66,12 +66,15 @@ def service_qty(installed: dict, answers: Optional[dict], service: dict) -> floa
     return estimator.app_open_qty(service)
 
 
-def service_price(service_job: str, country: str, qty: Optional[float] = None) -> Optional[float]:
+def service_price(service_job: str, country: str, qty: Optional[float] = None,
+                  answers: Optional[dict] = None) -> Optional[float]:
     """What one visit of `service_job` costs at the catalogue's rates in
-    `country`, at its default answers: the net the quote would print (the
-    Mindesteinsatz included, a visit is a call-out of its own)."""
+    `country`: the net the quote would print (the Mindesteinsatz included, a
+    visit is a call-out of its own). At its default answers, or at `answers`
+    where the installation says what is serviced (a pellet boiler)."""
     try:
-        r = estimator.estimate(service_job, {"qty": qty} if qty else {}, country=country)
+        r = estimator.estimate(service_job, {**(answers or {}), **({"qty": qty} if qty else {})},
+                               country=country)
     except LookupError:
         return None
     return round(float(r["lines_net"]), 2) or None
@@ -178,7 +181,8 @@ def suggest(quote: dict, positions: list[dict], *, today: date,
             continue
         price = None
         if svc:
-            price = service_price(svc_key, country, service_qty(job, p.get("answers"), svc))
+            price = service_price(svc_key, country, service_qty(job, p.get("answers"), svc),
+                                  rec.get("answers"))
         elif rec.get("price_from_quote"):
             price = float(quote.get("net_total") if single and quote.get("net_total") is not None
                           else p.get("net") or 0) or None

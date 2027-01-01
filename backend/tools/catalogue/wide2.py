@@ -334,11 +334,34 @@ DACH = [
       group="Dacharbeiten", segment="Schornsteinfeger",
       label_de="Kaminkehrung und Messung", unit="Stk",
       setup_hours=(0.2, 0.4), typical_size=(1, 1),
-      # 42watt.de "Schornsteinfeger Kosten" (22.12.2026, DE, yearly, private
-      # i.e. gross): Gas-Brennwert 30-70, Öl 100-180, Kaminofen 80-150 EUR.
-      market_band_at=(45, 120), market_band_de=(50, 130), band_basis="total",
+      # Heizung audit: one price for every appliance, and Austria priced by
+      # the hour although each Land sets a maximum tariff. This is the German
+      # yearly job now; Austria has `rauchfangkehrer.kehrung_tarif` (the key
+      # still resolves for stored quotes there). Per year, VAT not stated, so
+      # the lower end / 1.19: meister-job (1.1.2027) gas 60-100, oil 90-150,
+      # wood or pellets 150-250; 42watt (22.12.2026) gas 30-70 condensing, 60-120
+      # older, single visit 50-100, oil 100-180, stove 80-150, pellets 150-250.
+      market_band_at=None, market_band_de=(50, 100), band_basis="total",
       confidence="medium",
+      band_by_answer={"ke_feuerstaette": {
+          "oel": {"AT": None, "DE": (76, 180)},
+          "ofen": {"AT": None, "DE": (67, 150)},
+          "holzkessel": {"AT": None, "DE": (126, 250)}}},
+      guided_form=[
+          Q("ke_feuerstaette", "Feuerstätte", "choice", affects="variant",
+            options=[("gas", "Gasheizung"), ("oel", "Ölheizung"),
+                     ("ofen", "Kaminofen oder Kachelofen"),
+                     ("holzkessel", "Pellet- oder Holzkessel")],
+            default="gas", adds={"oel": ["messung_oel"], "ofen": ["kehrung_zwei"],
+                                 "holzkessel": ["kehrung_mehr"]})],
       note_keys=["behoerdlich_vorgeschrieben"],
       setup_label_de="Anfahrt",
-      operations=[Op("kehrung", "Kehrung und Abgasmessung", "Stk", (0.4, 0.9))]),
+      # The added hours are fitted to the yearly figures (estimate).
+      operations=[
+          Op("kehrung", "Kehrung und Abgasmessung", "Stk", (0.4, 0.9)),
+          Op("messung_oel", "Mehraufwand Ölheizung: Rußzahl, Ölderivate, Kehrung", "Stk",
+             (0.7, 1.1)),
+          Op("kehrung_zwei", "Weitere Kehrung im Jahr", "Stk", (0.5, 0.7)),
+          Op("kehrung_mehr", "Weitere Kehrungen und Messung am Holzkessel im Jahr", "Stk",
+             (1.7, 2.2))]),
 ]

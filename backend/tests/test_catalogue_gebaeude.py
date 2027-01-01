@@ -23,6 +23,10 @@ CAT = json.loads((BACKEND / "data" / "estimation_catalogue.json").read_text())
 FAMILY = ("dach.", "heizung.", "solar.", "kfz.", "fahrrad.", "metallbau.",
           "geruest.", "gutachter.")
 JOBS = [j for j in CAT["jobs"] if j["key"].startswith(FAMILY)]
+# Heizung audit: the new jobs of audit_heizung.py are tested in
+# test_catalogue_audit_heizung.py (many have no band, one or two no source).
+import audit_heizung as _audit_heizung  # noqa: E402
+JOBS = [j for j in JOBS if j["key"] not in {a.key for a in _audit_heizung.JOBS}]
 
 # Wave E P12-data-dach-bau: a job priced for one country only has no band in
 # the other and is not offered there (`estimator.jobs(country=...)`, as the
@@ -70,6 +74,9 @@ def test_every_family_job_lands_in_its_band(key, country):
         assert (key, country) in {("heizung.pelletheizung", "AT"),
                                   ("heizung.fbh_fraesen", "AT"),
                                   ("heizung.heizungspruefung", "AT"),
+                                  # Heizung audit: the bands were German
+                                  # prices; offered without a range.
+                                  ("heizung.kaminofen", "AT"), ("dach.kaminkehren", "AT"),
                                   ("solar.speicher_nachruesten", "AT"),
                                   ("solar.pv_reinigung", "AT")} or _p12_unpriced(key, country), key
         return
@@ -128,7 +135,7 @@ def test_pv_price_per_kwp_falls_with_size():
     assert 1300 <= ten <= 1500
     assert 1100 <= sixteen <= 1300
     r = E.estimate("solar.pv_dach", {"qty": 10}, country="DE")
-    anmeldung = [ln for ln in r["lines"] if "Anmeldung" in ln["description"]]
+    anmeldung = [ln for ln in r["lines"] if "Netzanmeldung" in ln["description"]]
     assert len(anmeldung) == 1 and anmeldung[0]["qty"] == 1
 
 

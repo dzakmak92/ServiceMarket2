@@ -1359,6 +1359,97 @@ SECTION_SUBS.update({
                               "es": "Fregadero, lavadora, bidé, ducha"},
 })
 
+# ── Heizung audit (tools/catalogue/audit_heizung.py) ─────────────────────
+# Heating gets "check and clean" and "stove and chimney" of their own; solar
+# and the chimney sweep were one flat list and are grouped for the first time.
+def _audit_heizung_sections() -> None:
+    rows = SECTIONS["heizung"]
+    by_key = {k: jobs for k, _t, jobs in rows}
+    ofen = ["heizung.kaminofen", "heizung.kamin_sanieren"]
+    by_key["erzeugen"][:] = [j for j in by_key["erzeugen"] if j not in ofen]
+    by_key["stoerung"] += ["heizung.pumpe", "heizung.heizungswasser"]
+    by_key["erzeugen"] += ["heizung.kessel_tausch", "heizung.fernwaerme"]
+    by_key["abgeben"] += ["heizung.heizkoerper_umbau", "heizung.fbh_spuelen",
+                          "heizung.einzelraum"]
+    at = [k for k, _t, _j in rows].index("erzeugen")
+    rows.insert(at + 1, ("ofen", "Kaminofen und Kamin", [
+        "heizung.kaminofen", "heizung.edelstahlkamin", "heizung.kamin_sanieren"]))
+    rows.insert(at, ("pruefen", "Prüfen und reinigen", [
+        "heizung.abgasmessung", "heizung.gaspruefung", "heizung.ofen_reinigen",
+        "heizung.solarthermie_wartung", "heizung.lueftung_reinigen"]))
+    SECTIONS["solar"] = [
+        ("stoerung", "Störung und Service", [
+            "solar.pv_stoerung", "solar.anlagencheck", "solar.pv_reinigung",
+            "solar.wechselrichter"]),
+        ("anlage", "Neue Anlage und Umbau", [
+            "solar.pv_dach", "solar.pv_flachdach", "solar.pv_umbau"]),
+        ("speicher", "Speicher und Notstrom", [
+            "solar.speicher_nachruesten", "solar.notstrom"])]
+    SECTIONS["rauchfangkehrer"] = [
+        ("stoerung", "Störung", ["rauchfangkehrer.stoerung"]),
+        ("kehren", "Kehren und reinigen", [
+            "dach.kaminkehren", "rauchfangkehrer.kehrung_tarif", "rauchfangkehrer.ofen_reinigen",
+            "rauchfangkehrer.kessel_reinigen", "rauchfangkehrer.ausschlagen",
+            "rauchfangkehrer.lueftung_reinigen"]),
+        ("pruefen", "Prüfen und abnehmen", [
+            "rauchfangkehrer.abnahme", "rauchfangkehrer.abgasmessung", "rauchfangkehrer.kamera",
+            "rauchfangkehrer.feuerstaettenschau", "rauchfangkehrer.stilllegen"])]
+
+
+_audit_heizung_sections()
+SECTION_LABELS.update({
+    "heizung.pruefen": {"en": "Check and clean", "tr": "Kontrol ve temizlik",
+                        "es": "Revisar y limpiar"},
+    "heizung.ofen": {"en": "Stove and chimney", "tr": "Soba ve baca",
+                     "es": "Estufa y chimenea"},
+    "solar.stoerung": {"en": "Faults and servicing", "tr": "Arıza ve servis",
+                       "es": "Averías y servicio"},
+    "solar.anlage": {"en": "New system and changes", "tr": "Yeni sistem ve değişiklik",
+                     "es": "Instalación nueva y cambios"},
+    "solar.speicher": {"en": "Battery and backup power", "tr": "Batarya ve yedek güç",
+                       "es": "Batería y respaldo"},
+    "rauchfangkehrer.stoerung": {"en": "Faults", "tr": "Arıza", "es": "Averías"},
+    "rauchfangkehrer.kehren": {"en": "Sweep and clean", "tr": "Baca ve cihaz temizliği",
+                               "es": "Deshollinar y limpiar"},
+    "rauchfangkehrer.pruefen": {"en": "Check and approve", "tr": "Kontrol ve kabul",
+                                "es": "Revisar y certificar"},
+})
+SECTION_SUBS.update({
+    "heizung.pruefen": {"de": "Abgas, Gas, Ofen, Solaranlage, Lüftung",
+                        "en": "Flue gas, gas, stove, solar heating, ventilation",
+                        "tr": "Baca gazı, gaz, soba, güneş enerjisi, havalandırma",
+                        "es": "Gases, gas, estufa, solar térmica, ventilación"},
+    "heizung.ofen": {"de": "Ofen anschließen, Kamin bauen oder sanieren",
+                     "en": "Connect a stove, build or repair a chimney",
+                     "tr": "Soba bağla, baca yap veya onar",
+                     "es": "Conectar una estufa, construir o reparar una chimenea"},
+    "solar.stoerung": {"de": "Fehler, Prüfung, Reinigung, Wechselrichter",
+                       "en": "Faults, inspection, cleaning, inverter",
+                       "tr": "Arıza, kontrol, temizlik, invertör",
+                       "es": "Averías, revisión, limpieza, inversor"},
+    "solar.anlage": {"de": "Schrägdach, Flachdach, Abbau und Wiederaufbau",
+                     "en": "Pitched roof, flat roof, removal and refitting",
+                     "tr": "Eğimli çatı, düz çatı, söküm ve yeniden montaj",
+                     "es": "Tejado inclinado, cubierta plana, desmontaje y montaje"},
+    "solar.speicher": {"de": "Stromspeicher, Umschaltung bei Stromausfall",
+                       "en": "Battery, switching over in a power cut",
+                       "tr": "Batarya, elektrik kesintisinde geçiş",
+                       "es": "Batería, conmutación en caso de apagón"},
+    "rauchfangkehrer.stoerung": {"de": "Rauch im Raum, Kamin verstopft",
+                                 "en": "Smoke in the room, blocked chimney",
+                                 "tr": "Odada duman, tıkalı baca",
+                                 "es": "Humo en la habitación, chimenea obstruida"},
+    "rauchfangkehrer.kehren": {"de": "Kamin, Ofen, Kessel, Lüftung",
+                               "en": "Chimney, stove, boiler, ventilation",
+                               "tr": "Baca, soba, kazan, havalandırma",
+                               "es": "Chimenea, estufa, caldera, ventilación"},
+    "rauchfangkehrer.pruefen": {"de": "Abnahme, Messung, Kamera, Stilllegung",
+                                "en": "Approval, measurement, camera, taking out of use",
+                                "tr": "Kabul, ölçüm, kamera, devre dışı bırakma",
+                                "es": "Certificación, medición, cámara, puesta fuera de uso"},
+})
+# ── end Heizung audit ──
+
 # ── Wave E P14-data-service ─────────────────────────────────────────────
 # Four new Reinigung templates would put nine in "Innen". The textiles and
 # the pests get their own groups inside the same zone; the Hausmeister
@@ -1787,6 +1878,37 @@ FIELD_HELP_I18N.update({
         "en": "0 if you mount the modules yourself.",
         "tr": "Modülleri kendiniz takıyorsanız 0.",
         "es": "0 si monta usted los módulos."},
+})
+# Heizung audit.
+FIELD_HELP_I18N.update({
+    "wp_abgabe": {
+        "en": "Radiators need hotter water and usually a larger unit.",
+        "tr": "Radyatörler daha sıcak su ve genellikle daha büyük cihaz ister.",
+        "es": "Los radiadores necesitan agua más caliente y casi siempre un equipo mayor."},
+    "wp_leistung": {
+        "en": "Guide value until the heat load is calculated.",
+        "tr": "Isı yükü hesaplanana kadar yaklaşık değer.",
+        "es": "Valor orientativo hasta calcular la carga térmica."},
+    "wp_quelle": {
+        "en": "Boreholes and wells usually need a permit.",
+        "tr": "Sondaj ve kuyu için genellikle resmî izin gerekir.",
+        "es": "Las perforaciones y los pozos suelen necesitar un permiso."},
+    "wp_bohrtiefe": {
+        "en": "Guide value 15 m per kW of heat output, more or less depending on the ground.",
+        "tr": "Isı gücü kW başına yaklaşık 15 m, zemine göre daha az veya çok.",
+        "es": "Valor orientativo: 15 m por kW de potencia, más o menos según el suelo."},
+    "er_kreise": {
+        "en": "Count them at the manifold. Usually one circuit per 12 to 15 m².",
+        "tr": "Dağıtıcıda sayın. Genellikle 12–15 m² başına bir devre.",
+        "es": "Cuéntelos en el colector. Normalmente un circuito por cada 12 a 15 m²."},
+    "pe_leistung": {
+        "en": "Guide value until the heat load is calculated.",
+        "tr": "Isı yükü hesaplanana kadar yaklaşık değer.",
+        "es": "Valor orientativo hasta calcular la carga térmica."},
+    "st_m2": {
+        "en": "Guide value per person: 1.5 m² of flat collector or 1 m² of vacuum tubes.",
+        "tr": "Kişi başına yaklaşık 1,5 m² düz kolektör veya 1 m² vakum tüp.",
+        "es": "Valor por persona: 1,5 m² de colector plano o 1 m² de tubos de vacío."},
 })
 
 

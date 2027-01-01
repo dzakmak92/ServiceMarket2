@@ -169,7 +169,7 @@ NOTES = {
   "windklasse": {"severity":"medium","de":"Markise ist für die angegebene Windklasse ausgelegt; bei Sturm einzufahren."},
   "hydraulischer_abgleich": {"severity":"medium","de":"Hydraulischer Abgleich ist nicht enthalten und wird gesondert angeboten."},
   "anlage_entleeren": {"severity":"medium","de":"Die Heizungsanlage muss für die Arbeiten entleert werden; Wiederbefüllung ist enthalten."},
-  "estrich_folgt": {"severity":"medium","de":"Estricharbeiten sind nicht enthalten und erfolgen durch das Folgegewerk."},
+  "estrich_folgt": {"severity":"medium","de":"Der neue Estrich über der Heizung ist nicht enthalten. Er wird vom Estrichleger eingebaut."},
   "aufbauhoehe": {"severity":"medium","de":"Die erforderliche Aufbauhöhe ist bauseits sicherzustellen; Türen sind ggf. zu kürzen."},
   "gefaelle": {"severity":"medium","de":"Ausreichendes Gefälle zur Entwässerung wird vorausgesetzt."},
   "entwaesserung": {"severity":"medium","de":"Entwässerung und Anschluss an den Kanal sind nicht enthalten."},
@@ -949,6 +949,60 @@ NOTES.update(_AUDIT_SANITAER_NOTES)
 SITE_VISIT |= {"sanitaer.rohinstallation", "sanitaer.fallstrang", "sanitaer.trocknung",
                "sanitaer.anschluss_versetzen", "sanitaer.wandpaneele"}
 # ── end Sanitär audit ──
+
+# ── Heizung audit ────────────────────────────────────────────────────
+# Opened 1 January 2027: Kehrtarif Wien 2026, KÜO figures and AwSV duties as
+# 42watt states them, WKO and BMLUK on the Kesseltausch (subsidies.py).
+_AUDIT_HEIZUNG_NOTES = {
+  "fbh_trocken_last": {"severity":"medium","de":"Trockenestrich bzw. Lastverteilschicht über dem Trockensystem ist nicht enthalten."},
+  "wp_genehmigung": {"severity":"high","de":"Erdbohrung und Brunnen brauchen in der Regel eine wasserrechtliche Bewilligung. Antrag und Gebühren sind nicht enthalten."},
+  "wp_wasser_richtwert": {"severity":"high","de":"Der Brunnenausbau ist ein Richtwert nach Baukostendaten. Tiefe und Wassermenge zeigt erst die Probebohrung."},
+  "oeltank_fachbetrieb_de": {"severity":"high","countries":["DE"],"de":"Anlagen über 1.000 Liter und jeden Erdtank darf nur ein Fachbetrieb nach AwSV stilllegen. Ist eine Prüfung durch Sachverständige nötig, wird sie gesondert verrechnet (bitte prüfen)."},
+  "oeltank_erdtank": {"severity":"medium","de":"Ob der Erdtank ausgebaut oder verfüllt wird, entscheidet die zuständige Behörde. Das Wiederherstellen von Garten und Belägen ist nicht enthalten."},
+  "oeltank_restoel_menge": {"severity":"medium","de":"Die Restölmenge ist geschätzt und wird nach dem Absaugen genau verrechnet."},
+  "warmwasser_nicht_enthalten": {"severity":"medium","de":"Ein Warmwasserspeicher ist nicht enthalten."},
+  "pv_reinigung_buehne": {"severity":"medium","de":"Miete und Stellplatz der Hubarbeitsbühne sind nicht enthalten und werden gesondert angeboten."},
+  # audit_heizung.py
+  "kehrtarif_land": {"severity":"medium","countries":["AT"],"de":"Grundlage ist der Höchsttarif für Wien 2026 (LGBl. Nr. 66/2025). Der Tarif für 2027 ist vor dem Angebot zu prüfen."},
+  "kehrtarif_anderes_land": {"severity":"high","countries":["AT"],"de":"Jedes Bundesland hat einen eigenen Höchsttarif. Die Preise sind vor dem Angebot an den Tarif des Landes anzupassen."},
+  "tarif_land_at": {"severity":"medium","countries":["AT"],"de":"Für diese Arbeit kann der Höchsttarif des Bundeslandes gelten; der Preis darf ihn nicht überschreiten (bitte prüfen)."},
+  "abnahme_maengel": {"severity":"medium","de":"Werden Mängel gefunden, ist nach der Behebung ein weiterer Termin nötig; er ist nicht enthalten."},
+  "abnahme_zustaendig_de": {"severity":"high","countries":["DE"],"de":"Die Bescheinigung für eine neue Feuerstätte stellt der bevollmächtigte Bezirksschornsteinfeger aus; die Gebühr richtet sich nach Landesrecht (bitte prüfen)."},
+  "abnahme_wieder": {"severity":"medium","de":"Ein lange unbenützter Kamin wird vor der Benützung gekehrt und geprüft; die Kehrung ist nicht enthalten."},
+  "messung_grenzwert": {"severity":"medium","de":"Werden Grenzwerte nicht eingehalten, ist das Gerät einzustellen und neu zu messen; beides ist nicht enthalten."},
+  "ausbrennen_sicherheit": {"severity":"high","de":"Der Kamin muss vorher geprüft und frei zugänglich sein. Schäden durch alte Risse im Kamin sind nicht enthalten."},
+  "kamera_sanierung": {"severity":"medium","de":"Der Preis umfasst die Untersuchung. Eine Sanierung wird nach dem Ergebnis gesondert angeboten."},
+  "kaminbrand_sperre": {"severity":"critical","de":"Nach einem Kaminbrand darf der Kamin erst wieder benützt werden, wenn er geprüft und freigegeben ist."},
+  "reinigung_keine_wartung": {"severity":"medium","de":"Die Reinigung ersetzt nicht die Wartung durch den Heizungsbetrieb."},
+  "ofen_kalt": {"severity":"low","de":"Der Ofen muss beim Termin kalt sein. Bitte am Vortag nicht mehr heizen."},
+  "ofen_teile": {"severity":"medium","de":"Ersatzteile wie Scheibe, Zündung oder Gebläse sind nicht enthalten und werden nach Befund angeboten."},
+  "fss_hoheitlich": {"severity":"medium","countries":["DE"],"de":"Die Gebühr ist durch die Kehr- und Überprüfungsordnung festgelegt (1,40 € je Arbeitswert, Stand 12/2026). Zuständig ist der bevollmächtigte Bezirksschornsteinfeger."},
+  "stilllegen_meldung": {"severity":"medium","de":"Die Stilllegung ist dem zuständigen Rauchfangkehrer zu melden.",
+                         "de_country":{"DE":"Die Stilllegung ist dem bevollmächtigten Bezirksschornsteinfeger zu melden."}},
+  "lueftung_zugang": {"severity":"medium","de":"Gerät und alle Ventile müssen frei zugänglich sein. Fehlende Reinigungsöffnungen werden gesondert verrechnet."},
+  "rauch_notruf": {"severity":"critical","de":"Bei Feuer oder Rauch im Raum: Haus verlassen und die Feuerwehr rufen (122).",
+                   "de_country":{"DE":"Bei Feuer oder Rauch im Raum: Haus verlassen und die Feuerwehr rufen (112)."}},
+  "kamin_hoehe": {"severity":"high","de":"Höhe der Mündung und Abstand zu Fenstern richten sich nach dem Baurecht. Ob eine Baubewilligung nötig ist, ist vor Beginn zu klären.",
+                  "de_country":{"DE":"Höhe der Mündung und Abstand zu Fenstern richten sich nach dem Baurecht. Ob eine Baugenehmigung nötig ist, ist vor Beginn zu klären."}},
+  "geruest_hoch": {"severity":"medium","de":"Der Preis gilt für Arbeiten von der Leiter aus. Ein Gerüst oder eine Hubarbeitsbühne wird bei Bedarf gesondert angeboten."},
+  "fernwaerme_versorger": {"severity":"high","de":"Anschlussgebühr, Hausanschlussleitung und Grabarbeiten verrechnet der Fernwärmeversorger; sie sind nicht enthalten."},
+  "fbh_spuelen_rohr": {"severity":"medium","de":"Alte Kunststoffrohre können spröde sein. Undichte Stellen, die beim Spülen sichtbar werden, werden gesondert repariert."},
+  "heizungswasser_norm": {"severity":"low","de":"Die Anforderungen an das Füllwasser richten sich nach ÖNORM H 5195 und den Angaben des Kesselherstellers.",
+                          "de_country":{"DE":"Die Anforderungen an das Füllwasser richten sich nach VDI 2035 und den Angaben des Kesselherstellers."}},
+  "pumpe_passend": {"severity":"low","de":"Der Preis gilt für eine Pumpe im Einfamilienhaus mit gleicher Einbaulänge. Größere Pumpen werden nach Typenschild angeboten."},
+  "heizkoerper_zweiter_termin": {"severity":"medium","de":"Der zweite Termin zum Anbauen ist im Preis berücksichtigt."},
+  "einzelraum_strom": {"severity":"medium","de":"Am Heizkreisverteiler muss eine Steckdose vorhanden sein. Ein neuer Stromanschluss ist nicht enthalten."},
+  "pv_umbau_zustand": {"severity":"medium","de":"Der Zustand der Module wird vor dem Abbau festgehalten. Defekte Module oder Stecker werden gesondert verrechnet."},
+  "pv_stoerung_teile": {"severity":"medium","de":"Enthalten ist die Fehlersuche. Geräte wie ein neuer Wechselrichter werden nach Befund angeboten."},
+  "pv_sturm": {"severity":"high","de":"Nach einem Unwetter bitte lose Module und Kabel nicht berühren. Fotos für die Versicherung vor der Reparatur aufnehmen."},
+  "flachdach_statik": {"severity":"critical","de":"Die Tragfähigkeit des Daches für Module und Ballast ist vor Montage nachzuweisen; der Nachweis ist nicht enthalten."},
+  "flachdach_dichtung": {"severity":"high","de":"Die Dachabdichtung muss dicht und noch lange haltbar sein. Ausbessern oder Erneuern ist nicht enthalten."},
+}
+assert not set(_AUDIT_HEIZUNG_NOTES) & set(NOTES), "Heizung audit note duplicates a note"
+NOTES.update(_AUDIT_HEIZUNG_NOTES)
+SITE_VISIT |= {"rauchfangkehrer.ausschlagen", "heizung.edelstahlkamin", "heizung.fernwaerme",
+               "heizung.kessel_tausch", "solar.pv_umbau", "solar.pv_flachdach", "solar.notstrom"}
+# ── end Heizung audit ──
 
 # ── Wave E P12-data-dach-bau ─────────────────────────────────────────
 # Site visits for the new jobs where what is behind the wall, under the

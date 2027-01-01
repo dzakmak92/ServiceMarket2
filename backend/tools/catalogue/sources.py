@@ -1497,3 +1497,41 @@ import audit_sanitaer as _audit_sanitaer  # noqa: E402
 JOB_SOURCES.update({j.key: [] for j in _audit_sanitaer.JOBS})
 BAND_VAT_DECLARED.update({"sanitaer.regie": {"AT": "net"},
                           "sanitaer.kanalreinigung": {"AT": "net", "DE": "net"}})
+
+# Heizung audit: the new jobs carry their own pages (audit_heizung.py); the
+# pages below back what changed on the existing ones (opened 1 January 2027).
+import audit_heizung as _audit_heizung  # noqa: E402
+JOB_SOURCES.update({j.key: [] for j in _audit_heizung.JOBS})
+for _k, _old in {"heizung.gaspruefung": "sanitaer.gaspruefung",
+                 "solar.wechselrichter": "elektrik.wechselrichter",
+                 "solar.notstrom": "elektrik.notstrom",
+                 "solar.anlagencheck": "elektrik.pv_check"}.items():
+    JOB_SOURCES[_k] = list(JOB_SOURCES.get(_old, []))
+# Gross pages, converted to net. The tariff jobs show no band at all.
+BAND_VAT_DECLARED.update({_k: {"AT": "net", "DE": "net"} for _k in (
+    "heizung.heizkoerper_umbau", "heizung.abgasmessung", "rauchfangkehrer.kehrung_tarif",
+    "rauchfangkehrer.abgasmessung", "rauchfangkehrer.ausschlagen", "rauchfangkehrer.kamera")})
+PAGES.update({
+    "ah_mj_sweep": ("https://meister-job.de/was-kosten-schornsteinfeger/", "2027-01", "unknown", "DE"),
+    "ah_mj_kamin": ("https://meister-job.de/was-kosten-schornstein-sanieren/", "2027-01", "unknown", "DE"),
+    "ah_42w_pv": ("https://42watt.de/magazin/photovoltaik-kosten", "2026-11-03", "net", "DE"),
+    "ah_pi_notstrom": ("https://www.photovoltaik.info/aufpreis-notstrom-pv-anlage/", "2026-05-29", "unknown", "DE"),
+    "ah_eh_bohrung": ("https://www.energiesparhaus.at/energie/wp-tiefenbohrung.htm", "2027-01", "unknown", "AT"),
+    "ah_sh_wasser": ("https://www.schwaebisch-hall.de/kosten-und-kredit/kosten-haustechnik/neue-heizung-kosten.html", "2026-09", "net", "DE"),
+    "ah_wien_tarif": ("https://www.wko.at/wien/gewerbe-handwerk/lgbla-wi-20251209-66-kehrtarif-2026.pdf", "2025-12-09", "gross", "AT"),
+})
+for _k, _rows in {
+    "dach.kaminkehren": [
+        c("ah_mj_sweep", "je Jahr: Gas 60-100, Öl 90-150, Holz/Pellets 150-250 €", "psch")],
+    "heizung.kamin_sanieren": [
+        c("ah_mj_kamin", "Abdeckung 20-180, Kaminkopf 500-1.500 Arbeit, versotteter Kamin "
+                         "700-1.200 €", "psch")],
+    "heizung.waermepumpe": [
+        c("ah_eh_bohrung", "50-70 W je Bohrmeter; 10 kW knapp 150 m", "m"),
+        c("ah_sh_wasser", "BKI Q3/2026: Wasser-Wärmepumpe bis 15 kW mit Brunnen 53.300 Neubau, "
+                          "58.200 Altbau", "psch")],
+    "solar.pv_dach": [
+        c("ah_42w_pv", "Zählerschrank 1.500-5.000 €", "psch"),
+        c("ah_pi_notstrom", "Umschaltbox 500-1.500 €, Installation 500-1.500 €", "psch")],
+}.items():
+    JOB_SOURCES[_k] = JOB_SOURCES[_k] + _rows

@@ -118,10 +118,12 @@ def test_oil_tank_types(typ, country):
     assert row[0] <= net("heizung.oeltank_entsorgen", country, ot_typ=typ) <= row[1]
 
 
-def test_rest_oil_is_priced_per_started_thousand_litres():
+def test_rest_oil_is_priced_by_the_litres_left():
+    # Heizung audit: a choice of litres, no number "in angefangenen 1.000 l".
     base = net("heizung.oeltank_entsorgen", "DE")
-    two = net("heizung.oeltank_entsorgen", "DE", ot_restoel=2)
-    assert 2 * 130 <= two - base <= 2 * 500
+    for litres, n in (("bis_1000", 1), ("bis_2000", 2), ("bis_3000", 3)):
+        more = net("heizung.oeltank_entsorgen", "DE", ot_rest=litres) - base
+        assert n * 130 <= more <= n * 500, litres
 
 
 def test_the_oil_tank_note_points_at_the_job():

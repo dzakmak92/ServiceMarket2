@@ -111,6 +111,8 @@ CONTAINER = {
     ("abriss.estrich", "abbruch"): "skip_7_10m3",
     ("dach.ziegel_umdecken", "abdecken"): "skip_7_10m3",
     ("umzug.entruempelung", "raeumen"): "skip_7_10m3",
+    # Heizung audit: the old screed comes out as on `abriss.estrich`.
+    ("heizung.fussbodenheizung", "estrich_alt"): "skip_7_10m3",
 }
 
 # ── Small disposal folded into setup (calc-12, gar-13) ───────────────────
