@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import api from '../../api/client';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLang } from '../../contexts/LangContext';
+import useRunningTimer from '../../hooks/useRunningTimer';
 import { elapsedLabel } from '../pro/JobTimer';
 import NotificationBell from '../NotificationBell';
 import OfflineQueueBadge from '../OfflineQueueBadge';
@@ -18,24 +18,7 @@ export default function TopBar() {
   const { t, lang } = useLang();
   const { pathname, search } = useLocation();
   const pro = isOfficeWork(user);
-  const [running, setRunning] = useState(null);
-  const [now, setNow] = useState(Date.now());
-
-  useEffect(() => {
-    if (!pro) return undefined;
-    let cancelled = false;
-    api.get('/api/timer')
-      .then((r) => { if (!cancelled) setRunning(r.data?.running || null); })
-      .catch(() => { if (!cancelled) setRunning(null); });
-    return () => { cancelled = true; };
-  }, [pro, pathname]);
-
-  useEffect(() => {
-    if (!running) return undefined;
-    setNow(Date.now());
-    const i = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(i);
-  }, [running]);
+  const { running, now } = useRunningTimer(pro);
 
   const item = [...MAIN, ...OWNER].find((i) => i.match(pathname, search))
     || EXTRA_TITLES.find((i) => i.match(pathname, search));

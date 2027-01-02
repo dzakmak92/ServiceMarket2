@@ -4,8 +4,8 @@ import { X, Share, PlusSquare } from 'lucide-react';
 
 /**
  * InstallPrompt — shown once on iOS Safari when the app is NOT already running
- * as a standalone PWA. Guides users to "Add to Home Screen" so that Web Push
- * notifications work on iOS 16.4+.
+ * as a standalone PWA. Guides users to "Add to Home Screen". It promises no
+ * push messages: they are switched off (NotificationBell, WEB_PUSH_LIVE).
  *
  * On Android / desktop Chrome the browser shows its own native install prompt
  * via the `beforeinstallprompt` event, which we also handle here.
@@ -76,9 +76,7 @@ export default function InstallPrompt() {
           <div className="min-w-0">
             <p className="font-headings font-bold text-ink text-sm">{t('install_title')}</p>
             <p className="text-xs text-ink-muted leading-snug mt-0.5">
-              {isIOS
-                ? 'Install the app to receive push notifications when you get new messages or quotes.'
-                : 'Install ServiceMarket for instant push notifications on new messages and quotes.'}
+              {t('install_why')}
             </p>
           </div>
         </div>
@@ -91,7 +89,7 @@ export default function InstallPrompt() {
         <div className="mt-3 flex items-center gap-1.5 text-xs text-ink-soft bg-cream-soft rounded-xl px-3 py-2">
           <span>{t('install_tap')}</span>
           <Share size={13} className="text-teal flex-shrink-0" />
-          <span>then</span>
+          <span>{t('install_and_then')}</span>
           <PlusSquare size={13} className="text-teal flex-shrink-0" />
           <span className="font-semibold text-ink">{t('install_then')}</span>
         </div>

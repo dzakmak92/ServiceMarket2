@@ -1,16 +1,20 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  BookOpen, Briefcase, Building2, Calculator, CalendarDays, CreditCard, Euro, FileText,
+  AlertTriangle, BookOpen, Briefcase, Building2, Calculator, CalendarDays, ChevronRight, CreditCard, Euro, FileText,
   Landmark, Receipt, Settings as SettingsIcon, Tag, Users, Wrench,
 } from 'lucide-react';
 import { useLang } from '../../contexts/LangContext';
 import api from '../../api/client';
-import { fmtEur0 } from '../../utils/money';
+import LoadError from '../../components/LoadError';
+import useScrollMemory from '../../hooks/useScrollMemory';
+import { fmtEur, fmtEur0 } from '../../utils/money';
 import { planLabel } from '../../utils/tier';
 import { usePlan } from '../../contexts/PlanContext';
 import { useCalcDrafts } from '../../components/pro/CalcDraftList';
 import SkeletonList from '../../components/motion/SkeletonList';
+import { daysOf } from '../../utils/dayPlan';
+import { keyOf } from '../../utils/board';
 import { openQuoteFigures, jobPipeline, JOB_LIVE, JOB_DONE } from '../../utils/moneyFigures';
 
 /**
@@ -38,7 +42,11 @@ const darken = (h, f) => toHex(hexRgb(h).map((x) => x * f));
 const tint = (h, p) => toHex(hexRgb(h).map((x) => 255 + (x - 255) * p));
 
 const isToday = (iso) => !!iso && new Date(iso).toDateString() === new Date().toDateString();
+const todayKey = () => keyOf(new Date());
 const daysSince = (iso) => (iso ? (Date.now() - new Date(iso).getTime()) / DAY : 0);
+/* null is "could not be loaded": a dash, never a zero. */
+const eur0 = (v) => (v == null ? '–' : fmtEur0(v));
+const num = (v) => (v == null ? '–' : v);
 const sum = (arr, f) => arr.reduce((s, x) => s + Number(f(x) || 0), 0);
 
 
@@ -65,7 +73,7 @@ function StepCard({ step, first, t }) {
                      boxShadow: `inset 0 -${D.base}px 0 ${dk}` }}>
         <Icon size={D.icon} strokeWidth={1.9} className={D.iconRow ? 'row-span-2' : 'mb-1.5'} aria-hidden="true" />
         <b className={`font-bold leading-tight truncate ${D.iconRow ? "text-[12.5px]" : "text-[13px]"}`}>{step.label}</b>
-        <small className="text-[11.5px] opacity-90 tabular-nums whitespace-nowrap">{fmtEur0(step.amount)}</small>
+        <small className="text-[12px] opacity-90 tabular-nums whitespace-nowrap">{eur0(step.amount)}</small>
       </span>
       <span className="grid grid-cols-[minmax(0,1fr)_auto] gap-2.5 items-center min-w-0"
             style={{ background: tint(base, 0.05), padding: D.rightPad,
@@ -78,8 +86,8 @@ function StepCard({ step, first, t }) {
                   style={i ? { paddingLeft: 9, boxShadow: `inset 1.5px 0 0 ${tint(base, 0.25)}` } : { paddingRight: 9 }}
                   data-testid={`tools-step-${step.key}-v${i}`}>
               <b className="font-headings font-bold leading-[1.05] tabular-nums tracking-[-.01em]"
-                 style={{ fontSize: D.num, color: v.hot ? '#c27712' : '#1a3a52' }}>{v.n}</b>
-              <small className="text-[11.5px] font-medium text-ink-muted whitespace-nowrap overflow-hidden text-ellipsis">
+                 style={{ fontSize: D.num, color: v.hot ? '#a8620c' : '#1a3a52' }}>{num(v.n)}</b>
+              <small className="text-[12px] font-medium text-ink-muted whitespace-nowrap overflow-hidden text-ellipsis">
                 {v.label}
               </small>
             </span>
@@ -105,7 +113,7 @@ function OfficeTile({ tile }) {
         <Icon size={16} aria-hidden="true" />
       </span>
       <b className="text-[12px] min-[380px]:text-[12.5px] font-bold text-ink truncate max-w-full leading-tight">{tile.label}</b>
-      <small className="text-[10.5px] text-ink-muted truncate max-w-full leading-tight">{tile.sub}</small>
+      <small className="text-[12px] text-ink-muted truncate max-w-full leading-tight">{tile.sub}</small>
     </Link>
   );
 }
@@ -115,41 +123,49 @@ export default function ToolsPage() {
   const { plan } = usePlan();
   const drafts = useCalcDrafts();
   const [data, setData] = useState(null);
+  const [tries, setTries] = useState(0);
+  const retry = useCallback(() => setTries((n) => n + 1), []);
 
   useEffect(() => {
     let live = true;
+    let failed = null;
+    const ask = (path, params) => api.get(path, params && { params }).then((r) => r.data)
+      .catch((e) => { failed = failed || e; return null; });
     /* The same requests the pages behind the cards make — jobs per mode,
        as Aufträge and Projekte load them, and the contracts Wartung lists —
        so each card can show the figure its page opens on. One mixed list of
        200 jobs cut differently from either page's. */
     Promise.all([
-      api.get('/api/profile/pro').catch(() => null),
-      api.get('/api/jobs/counts').catch(() => null),
-      api.get('/api/jobs', { params: { limit: 200, mode: 'simple' } }).catch(() => null),
-      api.get('/api/jobs', { params: { limit: 200, mode: 'project' } }).catch(() => null),
-      api.get('/api/jobs', { params: { limit: 200, mode: 'recurring' } }).catch(() => null),
-      api.get('/api/quotes', { params: { limit: 200 } }).catch(() => null),
-      api.get('/api/invoices/stats').catch(() => null),
-      api.get('/api/invoices/overdue').catch(() => null),
-      api.get('/api/customers', { params: { limit: 1 } }).catch(() => null),
-      api.get('/api/recurring').catch(() => null),
+      ask('/api/profile/pro'),
+      ask('/api/jobs/counts'),
+      ask('/api/jobs', { limit: 200, mode: 'simple' }),
+      ask('/api/jobs', { limit: 200, mode: 'project' }),
+      ask('/api/jobs', { limit: 200, mode: 'recurring' }),
+      ask('/api/quotes', { limit: 200 }),
+      ask('/api/invoices/stats'),
+      ask('/api/invoices/overdue'),
+      ask('/api/customers', { limit: 1 }),
+      ask('/api/recurring'),
     ]).then(([p, c, js, jp, jr, q, s, o, cu, rc]) => {
       if (!live) return;
       setData({
-        profile: p?.data || {},
-        counts: c?.data || {},
-        simple: js?.data?.jobs || [],
-        project: jp?.data?.jobs || [],
-        recurring: jr?.data?.jobs || [],
-        quotes: q?.data?.quotes || [],
-        stats: s?.data || {},
-        overdue: o?.data?.invoices || [],
-        customers: cu?.data?.total ?? (cu?.data?.customers || []).length,
-        contracts: rc?.data?.contracts || [],
+        failed,
+        profile: p || {},
+        counts: c,
+        simple: js && (js.jobs || []),
+        project: jp && (jp.jobs || []),
+        recurring: jr && (jr.jobs || []),
+        quotes: q && (q.quotes || []),
+        stats: s,
+        overdue: o && (o.invoices || []),
+        overdueSum: o?.outstanding,
+        customers: cu && (cu.total ?? (cu.customers || []).length),
+        contracts: rc && (rc.contracts || []),
       });
     });
     return () => { live = false; };
-  }, []);
+  }, [tries]);
+  useScrollMemory(!!data);
 
   /* Every figure here is defined in utils/moneyFigures and is the one the
      page behind its card opens on. They were not: Angebote summed every tier
@@ -162,7 +178,10 @@ export default function ToolsPage() {
      the cards and are not added into the gross total above. */
   const m = useMemo(() => {
     if (!data) return null;
-    const { simple, project, recurring, quotes, counts, stats, contracts } = data;
+    const { counts, stats, contracts } = data;
+    /* What a figure is made of; one part missing and the figure is unknown. */
+    const all = (...xs) => xs.every((x) => x != null);
+    const [simple, project, recurring, quotes] = [data.simple || [], data.project || [], data.recurring || [], data.quotes || []];
     const live = (j) => j.status !== 'cancelled';
     const jobsP = jobPipeline(simple.filter(live), quotes);
     const projP = jobPipeline(project.filter(live), quotes);
@@ -183,21 +202,32 @@ export default function ToolsPage() {
        The visits themselves carry no amount, so this read € 0 beside
        contracts priced at € 120 a visit. A contract billed by month or
        quarter has no price per visit to count. */
-    const visitsNet = contracts.reduce((a, c) => a + (c.active === false || (c.billing && c.billing !== 'per_visit') ? 0
+    const visitsNet = (contracts || []).reduce((a, c) => a + (c.active === false || (c.billing && c.billing !== 'per_visit') ? 0
       : Number(c.price_per_visit || 0) * Number(c.visits_upcoming || 0)), 0);
+    const work = all(data.simple, data.project, data.quotes);
+    const today = todayKey();
     return {
       calc: sum(drafts, (d) => d.net),
-      offered: open.gross,
-      booked: sum(unbilled, worthOf),
-      billed: Number(stats.pending_brutto || 0),
-      doneSum: sum(done, worthOf),
-      open, waiting, freshDrafts, simpleLive, projects, visits, soon, jobsP, projP, visitsNet,
-      simpleToday: simpleLive.filter((j) => isToday(j.scheduled_start)).length,
-      projRunning: projects.filter((j) => j.status === 'in_progress').length,
-      unpaid: Number(stats.pending_count ?? counts.rechnung ?? 0),
-      ready: Number(counts.awaiting_invoice ?? done.length),
-      apptToday: [...simple, ...project, ...recurring]
-        .filter((j) => j.status !== 'cancelled' && isToday(j.scheduled_start || j.visit_date)).length,
+      offered: all(data.quotes) ? open.gross : null,
+      openQuotes: all(data.quotes) ? open.count : null,
+      waiting: all(data.quotes) ? waiting.length : null,
+      booked: work ? sum(unbilled, worthOf) : null,
+      billed: all(stats) ? Number(stats.pending_brutto || 0) : null,
+      doneSum: work ? sum(done, worthOf) : null,
+      freshDrafts: freshDrafts.length,
+      jobsSum: all(data.simple, data.quotes) ? jobsP.total : null,
+      jobsN: all(data.simple) ? jobsP.counts.jobs : null,
+      simpleToday: all(data.simple) ? simpleLive.filter((j) => daysOf(j).includes(today)).length : null,
+      projSum: all(data.project, data.quotes) ? projP.total : null,
+      projN: all(data.project) ? projP.counts.projects : null,
+      projRunning: all(data.project) ? projects.filter((j) => j.status === 'in_progress').length : null,
+      unpaid: stats?.pending_count ?? counts?.rechnung ?? null,
+      ready: counts?.awaiting_invoice ?? (all(data.simple, data.project) ? done.length : null),
+      visitsNet: all(contracts) ? visitsNet : null,
+      planned: counts?.wartung ?? (all(data.recurring) ? visits.length : null),
+      soon: all(data.recurring) ? soon.length : null,
+      apptToday: all(data.simple, data.project, data.recurring) ? [...simple, ...project, ...recurring]
+        .filter((j) => j.status !== 'cancelled' && (j.scheduled_start ? daysOf(j).includes(today) : isToday(j.visit_date))).length : null,
     };
   }, [data, drafts]);
 
@@ -217,32 +247,33 @@ export default function ToolsPage() {
     { key: 'booked', label: t('tools_bar_booked'), v: m.booked, color: '#8cc0f0' },
     { key: 'billed', label: t('tools_bar_billed'), v: m.billed, color: '#7fd08f' },
   ];
-  const total = bars.reduce((s, b) => s + (b.net ? 0 : b.v), 0);
-  const peak = Math.max(...bars.map((b) => b.v), 1);
+  const gross = bars.filter((b) => !b.net);
+  const total = gross.some((b) => b.v == null) ? null : sum(gross, (b) => b.v);
+  const peak = Math.max(...bars.map((b) => b.v || 0), 1);
 
   /* One sentence on where the money is stuck, and only when it is. */
   let hint = null;
   if (m.doneSum > 0) hint = { b: t('tools_hint_done', { v: fmtEur0(m.doneSum) }), s: t('tools_hint_done_sub') };
-  else if (data.overdue.length) hint = { b: t('tools_hint_overdue', { n: data.overdue.length }), s: t('tools_hint_overdue_sub') };
-  else if (m.waiting.length) hint = { b: t('tools_hint_waiting', { n: m.waiting.length }), s: t('tools_hint_waiting_sub') };
-  else if (!total && !m.calc) hint = { b: t('tools_hint_empty'), s: t('tools_hint_empty_sub') };
+  else if (data.overdue?.length) hint = { b: t('tools_hint_overdue', { n: data.overdue.length }), s: t('tools_hint_overdue_sub') };
+  else if (m.waiting) hint = { b: t('tools_hint_waiting', { n: m.waiting }), s: t('tools_hint_waiting_sub') };
+  else if (total === 0 && !m.calc) hint = { b: t('tools_hint_empty'), s: t('tools_hint_start_sub') };
 
   const steps = [
     { key: 'kalkulation', to: '/estimate', icon: Calculator, color: '#7d68c9', label: t('stage_kalkulation'),
-      amount: m.calc, values: [{ n: drafts.length, label: t('tools_v_active') }, { n: m.freshDrafts.length, label: t('tools_v_new') }] },
+      amount: m.calc, values: [{ n: drafts.length, label: t('tools_v_active') }, { n: m.freshDrafts, label: t('tools_v_new') }] },
     /* "€ x offen · n Angebote", as the Angebote page opens. */
     { key: 'angebote', to: '/quotes', icon: FileText, color: '#5b48a6', label: t('home_step_quotes'),
-      amount: m.offered, values: [{ n: m.open.count, label: t('tools_v_open') }, { n: m.waiting.length, label: t('tools_v_waiting'), hot: m.waiting.length > 0 }] },
+      amount: m.offered, values: [{ n: m.openQuotes, label: t('tools_v_open') }, { n: m.waiting, label: t('tools_v_waiting'), hot: m.waiting > 0 }] },
     /* "€ x unterwegs · n Aufträge" / "· n Projekte", as their pages open. */
     { key: 'auftraege', to: '/projects?mode=simple', icon: Briefcase, color: '#3d7fc0', label: t('home_step_jobs'),
-      amount: m.jobsP.total, values: [{ n: m.jobsP.counts.jobs, label: t('tools_v_total') }, { n: m.simpleToday, label: t('tools_v_today') }] },
+      amount: m.jobsSum, values: [{ n: m.jobsN, label: t('tools_v_total') }, { n: m.simpleToday, label: t('tools_v_today') }] },
     { key: 'projekte', to: '/projects?mode=project', icon: Building2, color: '#2b5f99', label: t('home_step_projects'),
-      amount: m.projP.total, values: [{ n: m.projP.counts.projects, label: t('tools_v_active') }, { n: m.projRunning, label: t('tools_v_running') }] },
+      amount: m.projSum, values: [{ n: m.projN, label: t('tools_v_active') }, { n: m.projRunning, label: t('tools_v_running') }] },
     /* "Offen" on Meine Rechnungen: the same endpoint, sum and count. */
-    { key: 'rechnungen', to: data.overdue.length ? '/overdue' : '/my-invoices', icon: Receipt, color: '#4f9a6c', label: t('stage_rechnung'),
+    { key: 'rechnungen', to: '/my-invoices', icon: Receipt, color: '#4f9a6c', label: t('stage_rechnung'),
       amount: m.billed, values: [{ n: m.unpaid, label: t('tools_v_open') }, { n: m.ready, label: t('tools_v_ready'), hot: m.ready > 0 }] },
     { key: 'wartung', to: '/recurring', icon: Wrench, color: '#367a52', label: t('stage_wartung'),
-      amount: m.visitsNet, values: [{ n: Number(data.counts.wartung ?? m.visits.length), label: t('tools_v_planned') }, { n: m.soon.length, label: t('tools_v_soon') }] },
+      amount: m.visitsNet, values: [{ n: m.planned, label: t('tools_v_planned') }, { n: m.soon, label: t('tools_v_soon') }] },
   ];
   const groups = [
     { title: t('tools_group_before'), steps: steps.slice(0, 2) },
@@ -251,8 +282,8 @@ export default function ToolsPage() {
   ];
 
   const office = [
-    { key: 'customers', to: '/customers', icon: Users, color: '#4d6477', label: t('nav_customers'), sub: t('home_contacts', { n: data.customers || 0 }) },
-    { key: 'schedule', to: '/schedule', icon: CalendarDays, color: '#c14655', label: t('nav_schedule'), sub: t('home_today', { n: m.apptToday }) },
+    { key: 'customers', to: '/customers', icon: Users, color: '#4d6477', label: t('nav_customers'), sub: t('home_contacts', { n: num(data.customers) }) },
+    { key: 'schedule', to: '/schedule', icon: CalendarDays, color: '#c14655', label: t('nav_schedule'), sub: t('home_today', { n: num(m.apptToday) }) },
     { key: 'tax', to: '/tax', icon: Landmark, color: '#1f5f70', label: t('nav_tax'), sub: t('tools_tax_sub') },
     { key: 'prices', to: '/estimate/folierung?preise=1', icon: Tag, color: '#6d4bc2', label: t('tools_prices'), sub: t('tools_prices_sub') },
     { key: 'catalogs', to: '/settings/artikelkataloge', icon: BookOpen, color: '#8a5a2b', label: t('b5da_tile'), sub: t('b5da_tile_sub') },
@@ -264,9 +295,12 @@ export default function ToolsPage() {
     <div className="min-h-screen bg-paper pb-28 md:pb-10" data-testid="tools-page">
       <div className="page-container max-w-3xl py-4 grid" style={{ gap: D.gap }}>
         <header>
-          <p className="text-[13px] text-ink-muted">{t('tools_sub')}</p>
+          <p className="text-[13px] text-ink-muted">{t('tools_where')}</p>
           <h1 className="font-headings font-bold text-ink text-[26px] leading-tight tracking-[-.01em]">{t('nav_tools')}</h1>
         </header>
+
+        {/* The links below work all the same, so the page stays. */}
+        {data.failed && <LoadError compact error={data.failed} onRetry={retry} title={t('tools_load_failed')} />}
 
         {/* ── where the money sits ───────────────────────────────── */}
         <section className="grid rounded-[20px] text-paper"
@@ -274,7 +308,7 @@ export default function ToolsPage() {
                  data-testid="tools-hero">
           <div className="flex items-baseline justify-between gap-3 mb-1">
             <span className="text-[13px]" style={{ color: '#c8daed' }}>{t('tools_in_flow_gross')}</span>
-            <b className="font-headings font-bold tabular-nums" style={{ fontSize: D.total }} data-testid="tools-total">{fmtEur0(total)}</b>
+            <b className="font-headings font-bold tabular-nums" style={{ fontSize: D.total }} data-testid="tools-total">{eur0(total)}</b>
           </div>
           <div className="grid gap-x-3" style={{ gridTemplateColumns: `repeat(${D.barGrid}, minmax(0,1fr))`, rowGap: D.heroGap }}>
           {bars.map((b) => (
@@ -284,7 +318,7 @@ export default function ToolsPage() {
                 <i className="block h-full rounded-md"
                    style={{ width: `${b.v ? Math.max(3, (b.v / peak) * 100) : 0}%`, background: b.color }} />
               </span>
-              <b className={`text-right text-[12.5px] tabular-nums whitespace-nowrap ${D.barGrid > 1 ? 'row-start-1 col-start-2' : 'min-w-[58px]'}`}>{fmtEur0(b.v)}</b>
+              <b className={`text-right text-[12.5px] tabular-nums whitespace-nowrap ${D.barGrid > 1 ? 'row-start-1 col-start-2' : 'min-w-[58px]'}`}>{eur0(b.v)}</b>
             </div>
           ))}
           </div>
@@ -304,17 +338,34 @@ export default function ToolsPage() {
           {groups.map((g, gi) => (
             <div key={g.title} className="grid" style={{ gap: D.cardGap + 2 }}>
               <h2 className="flex items-center gap-2 text-[13px] font-semibold text-ink mx-0.5">
-                <i className="not-italic w-[20px] h-[20px] rounded-full grid place-items-center text-[11.5px] font-bold text-paper"
+                <i className="not-italic w-[20px] h-[20px] rounded-full grid place-items-center text-[12px] font-bold text-paper"
                    style={{ background: '#1a3a52' }}>{gi + 1}</i>
                 {g.title}
               </h2>
               <div className="grid" style={{ gap: D.cardGap }}>
-                {g.steps.map((s, i) => <StepCard key={s.key} step={s} first={i === 0} t={t} />)}
+                {g.steps.map((s, i) => (
+                  <React.Fragment key={s.key}>
+                    <StepCard step={s} first={i === 0} t={t} />
+                    {/* The card opens the list it counts; what is overdue
+                        has its own line to the reminders. */}
+                    {s.key === 'rechnungen' && data.overdue?.length > 0 && (
+                      <Link to="/overdue" data-testid="tools-overdue"
+                            className="flex items-center gap-2 min-h-[44px] rounded-[12px] px-3 text-[13px] font-semibold"
+                            style={{ background: '#fdeef0', color: '#ab3c4a', border: '1px solid #efc3c9' }}>
+                        <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
+                        <span className="flex-1 min-w-0 truncate">
+                          {t('h2_w_overdue')} · {t('h2_w_overdue_m', { n: data.overdue.length, v: fmtEur(data.overdueSum) })}
+                        </span>
+                        <ChevronRight size={16} className="shrink-0" aria-hidden="true" />
+                      </Link>
+                    )}
+                  </React.Fragment>
+                ))}
               </div>
             </div>
           ))}
           {/* Which basis each card is on, said once rather than guessed. */}
-          <p className="text-[11.5px] text-ink-muted mx-0.5" data-testid="tools-basis-note">{t('tools_basis_note')}</p>
+          <p className="text-[12px] text-ink-muted mx-0.5" data-testid="tools-basis-note">{t('tools_basis_note')}</p>
         </section>
 
         {/* ── the office ─────────────────────────────────────────── */}

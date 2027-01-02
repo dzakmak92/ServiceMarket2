@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
 import { STAGES } from '../utils/workflow';
 import { isBusinessOwner, isOfficeWork } from '../utils/staff';
+import { OWNER, isOwner } from './shell/navItems';
 import { BarChart3, Calculator, CalendarDays, ClipboardList, CreditCard, FileText, HardHat, Home, Inbox, Layers,
   LayoutGrid, MoreHorizontal, Plus, Receipt, Repeat, Settings as SettingsIcon, Users, X } from 'lucide-react';
 import AppVersion from './AppVersion';
@@ -101,11 +102,29 @@ export default function MobileNav() {
 
   const boss = isBusinessOwner(user);
   const office = isOfficeWork(user);
-  const primary = boss ? primaryPro.filter(notAStage) : office ? primaryOffice : [];
+  /* The platform owner's pages, the same list as in the desktop sidebar. An
+     admin without a business has nothing else, so three are in the bar. */
+  const owner = isOwner(user) ? OWNER.map((o) => ({ to: o.to, icon: o.icon, label: t(o.label) })) : [];
+  const primary = boss ? primaryPro.filter(notAStage) : office ? primaryOffice
+    : owner.filter((o) => ['/admin', '/prospector', '/owner/kampagnen'].includes(o.to));
   const more = boss ? morePro : office ? moreOffice : [];
-  /* An admin on a phone (the admin pages now keep the app chrome) has
-     neither: no bar with a lone, empty "More" sheet. */
   if (!primary.length && !more.length) return null;
+
+  const tile = (link) => {
+    const Icon = link.icon;
+    return (
+      <Link
+        key={link.to}
+        to={link.to}
+        onClick={() => setMoreOpen(false)}
+        className="flex flex-col items-center gap-1.5 p-3 rounded-[12px] bg-cream-soft hover:bg-cream-deep transition-colors"
+        data-testid={`mobile-more-${link.to.replace(/[/?=]/g, '')}`}
+      >
+        <Icon size={20} className="text-teal" />
+        <span className="text-[12px] font-medium text-ink text-center leading-tight">{link.label}</span>
+      </Link>
+    );
+  };
 
   return (
     <>
@@ -163,31 +182,22 @@ export default function MobileNav() {
           data-testid="mobile-nav-more-sheet"
         >
           <div
-            className="w-full bg-paper rounded-t-[20px] p-5 shadow-2xl"
+            className="w-full bg-paper rounded-t-[20px] p-5 shadow-2xl" role="dialog" aria-modal="true" aria-label={t('nav_more')}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
               <p className="font-headings font-bold text-ink">{t('nav_more')}</p>
-              <button onClick={() => setMoreOpen(false)} className="p-1 text-ink-muted" aria-label={t('ui_close')}>
+              <button onClick={() => setMoreOpen(false)} className="tap-44 p-1 text-ink-muted" aria-label={t('ui_close')}>
                 <X size={18} />
               </button>
             </div>
-            <div className="grid grid-cols-3 gap-3">
-              {more.map((link) => {
-                const Icon = link.icon;
-                return (
-                  <Link
-                    key={link.to}
-                    to={link.to}
-                    className="flex flex-col items-center gap-1.5 p-3 rounded-[12px] bg-cream-soft hover:bg-cream-deep transition-colors"
-                    data-testid={`mobile-more-${link.to.replace(/[/?=]/g, '')}`}
-                  >
-                    <Icon size={20} className="text-teal" />
-                    <span className="text-[11px] font-medium text-ink text-center leading-tight">{link.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
+            {more.length > 0 && <div className="grid grid-cols-3 gap-3">{more.map(tile)}</div>}
+            {owner.length > 0 && (
+              <div data-testid="mobile-more-owner">
+                <p className={`text-[13px] font-semibold text-ink-soft mb-2 ${more.length ? 'mt-4' : ''}`}>{t('side_owner')}</p>
+                <div className="grid grid-cols-3 gap-3">{owner.map(tile)}</div>
+              </div>
+            )}
             {/* The build, at the foot of the sheet: two taps from anywhere,
                 and beside nothing it could be mistaken for a setting. */}
             <AppVersion />

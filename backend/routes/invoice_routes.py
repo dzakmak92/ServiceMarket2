@@ -162,7 +162,9 @@ async def list_invoices(status: Optional[str] = None, payment_state: Optional[st
 async def overdue(user: dict = Depends(get_current_user)):
     """Feeds the dunning ladder. Needs no PSP — a reminder carrying the
     existing GiroCode PDF is already actionable."""
-    return {"invoices": await repo.overdue_for_pro(await require_pro_id(user))}
+    rows = await repo.overdue_for_pro(await require_pro_id(user))
+    return {"invoices": rows,
+            "outstanding": sum((Decimal(str(r["outstanding"] or 0)) for r in rows), Decimal(0))}
 
 
 class ReminderIn(BaseModel):

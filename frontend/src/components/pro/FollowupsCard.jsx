@@ -11,15 +11,15 @@ import VisitActions from './VisitActions';
  * the customer, and accepted jobs whose customer can be asked for a review
  * (GET /api/followups). Gone when there is nothing; a failed load draws
  * nothing, as the readiness card: it is a hint, every row is also in its
- * contract or job file.
+ * contract or job file. `stamp`: loads again when it changes.
  */
-export default function FollowupsCard({ t, className = '' }) {
+export default function FollowupsCard({ t, stamp, className = '' }) {
   const [data, setData] = useState(null);
   const [asking, setAsking] = useState(null);
   const alive = useRef(true);
   const load = useCallback(() => api.get('/api/followups')
     .then((r) => { if (alive.current) setData(r.data); }).catch(() => {}), []);
-  useEffect(() => { alive.current = true; load(); return () => { alive.current = false; }; }, [load]);
+  useEffect(() => { alive.current = true; load(); return () => { alive.current = false; }; }, [load, stamp]);
 
   const visits = data?.visits || [];
   const reviews = data?.reviews || [];
