@@ -184,7 +184,7 @@ export default function PMPublicStatusPage() {
   // The server refuses these anyway; the page should not offer them first.
   const jobClosed = CLOSED_JOB.includes(job.status);
   const hasTasks = Number(progress.tasks_total || 0) > 0;
-  const finished = FINISHED.includes(job.status) || !!job.completed_at;
+  const finished = FINISHED.includes(job.status);
   const closedText = t(job.status === 'cancelled' ? 'qf_p_cancelled' : 'qf_p_done');
   const abnahmeOpen = ABNAHME_JOB.includes(job.status);
   const canDecide = !jobClosed && ((!accepted && openQuotes.length > 0) || pendingCos.length > 0);
@@ -505,6 +505,8 @@ export default function PMPublicStatusPage() {
           </section>
         )}
 
+        {/* Closed without one: the notice above already says all there is. */}
+        {(job.abnahme_at || !jobClosed) && (
         <section className="card-lg" data-testid="portal-abnahme">
           <div className="flex items-center gap-2 mb-2">
             <FileSignature size={14} className="text-teal" />
@@ -522,7 +524,7 @@ export default function PMPublicStatusPage() {
             // Only on work that has started: an Abnahme sets the warranty
             // start, and the button used to work on a job nobody had begun.
             <p className="text-sm text-ink-muted" data-testid="portal-abnahme-not-yet">
-              {jobClosed ? closedText : t('portal_abnahme_not_yet')}
+              {t('portal_abnahme_not_yet')}
             </p>
           ) : (
             <>
@@ -554,6 +556,7 @@ export default function PMPublicStatusPage() {
             </>
           )}
         </section>
+        )}
 
       </main>
     </div>

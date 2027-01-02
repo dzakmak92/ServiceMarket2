@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { GitBranch, Trash2 } from 'lucide-react';
 import NumberField from '../../../components/NumberField';
+import { fmtUnit } from '../../../utils/money';
 import { wasteFactor, wastePct } from './angeboteLogic';
 
 /**
@@ -42,9 +43,7 @@ export default function LineFields({ l, i, t, setLine, addAlternative, removeLin
         <label className="block">
           <span className="block text-[12px] font-bold uppercase
                            tracking-[.04em] text-ink-muted mb-1">{t('unit')}</span>
-          <input className="input text-sm w-full bg-teal/[.06] border-teal/25"
-                 value={l.unit || ''}
-                 onChange={(e) => setLine(i, 'unit', e.target.value)} />
+          <UnitField value={l.unit} t={t} onChange={(v) => setLine(i, 'unit', v)} />
         </label>
         <label className="block">
           <span className="block text-[12px] font-bold uppercase
@@ -129,5 +128,17 @@ export default function LineFields({ l, i, t, setLine, addAlternative, removeLin
         )}
       </div>
     </div>
+  );
+}
+
+/** The unit in words ("pauschal", not the stored "flat"); what is typed is
+    kept as typed until the field is left. */
+function UnitField({ value, t, onChange }) {
+  const [typed, setTyped] = useState(null);
+  return (
+    <input className="input text-sm w-full bg-teal/[.06] border-teal/25"
+           value={typed ?? fmtUnit(value, t)}
+           onChange={(e) => { setTyped(e.target.value); onChange(e.target.value); }}
+           onBlur={() => setTyped(null)} />
   );
 }

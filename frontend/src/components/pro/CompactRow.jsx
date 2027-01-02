@@ -30,13 +30,10 @@ export function useRowMenu() {
   useEffect(() => {
     if (!open) return undefined;
     const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-    // focusin: the same for someone moving on with the keyboard.
-    document.addEventListener('pointerdown', close);
-    document.addEventListener('focusin', close);
-    return () => {
-      document.removeEventListener('pointerdown', close);
-      document.removeEventListener('focusin', close);
-    };
+    // On click, not pointerdown: closing moves the cards below up, and the
+    // tap on one of them would end beside the button it began on.
+    document.addEventListener('click', close);
+    return () => document.removeEventListener('click', close);
   }, [open]);
   return { open, setOpen, ref };
 }
@@ -52,7 +49,7 @@ export function MiniGroup({ children, label, testid }) {
 
 /** One icon in a MiniGroup: a button, an in-app link or an outside link. */
 export function MiniBtn({ icon: Icon, label, onClick, href, to, external, on, tone, disabled, testid }) {
-  const cls = `tap-44 w-9 min-[380px]:w-10 h-9 grid place-items-center border-r border-sm-border last:border-r-0
+  const cls = `tap-44 w-9 min-[430px]:w-10 h-9 grid place-items-center border-r border-sm-border last:border-r-0
                first:rounded-l-[10px] last:rounded-r-[10px]
                transition-colors duration-press
                ${on ? (tone || 'bg-teal/[.12] text-teal') : disabled ? 'text-ink-faint' : 'text-ink-muted hover:text-ink'}`;
@@ -109,7 +106,7 @@ export default function CompactRow({
             {controls}
             <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
                     aria-label={menuLabel} title={menuLabel} data-testid={moreTestid}
-                    className={`tap-44 w-9 min-[380px]:w-10 h-9 rounded-[11px] border border-sm-border grid place-items-center
+                    className={`tap-44 w-9 min-[430px]:w-10 h-9 rounded-[11px] border border-sm-border grid place-items-center
                                 ${open ? 'bg-ink text-paper' : 'bg-paper text-ink'}`}>
               <MoreHorizontal size={16} aria-hidden="true" />
             </button>

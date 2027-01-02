@@ -877,7 +877,7 @@ export default function QuoteEditorPage() {
 
           Lifted clear of the mobile tab bar rather than sticking to the
           viewport bottom, which would have put Speichern underneath it. */}
-      <div className="sticky bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-0 z-30"
+      <div className="sticky bottom-[var(--tabbar-h,72px)] md:bottom-0 z-30"
            data-testid="quote-editor-bar">
         <div className="max-w-3xl mx-auto px-4">
           <div className="flex items-center justify-between gap-3 rounded-t-[16px]

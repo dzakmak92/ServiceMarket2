@@ -220,7 +220,7 @@ function QuoteTile({ q, tab, t, share, openPdf, shared, busy, skin, controls, me
                     {controls}
                     <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen}
                             aria-label={t('quote_row_more')} title={t('quote_row_more')} data-testid="qv-more"
-                            className={`tap-44 w-9 min-[380px]:w-10 h-9 rounded-[11px] border border-sm-border grid place-items-center
+                            className={`tap-44 w-9 min-[430px]:w-10 h-9 rounded-[11px] border border-sm-border grid place-items-center
                                         ${menuOpen ? 'bg-ink text-paper' : 'bg-paper text-ink'}`}>
                       <MoreHorizontal size={16} aria-hidden="true" />
                     </button>
