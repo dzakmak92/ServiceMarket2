@@ -7,7 +7,7 @@ import { fmtEur, fmtNum, fmtQty } from '../../../utils/money';
 import { Box, KV, StepRail, Tag, Btn, LINE } from '../arbeit/ui';
 import { customerOf } from '../arbeit/JobAkte';
 import {
-  verdictOf, headTagParts, tagOf, quoteSteps, vatPct, counts, rawNet, lineNet, TIER_KEY,
+  verdictOf, headTagParts, tagOf, quoteSteps, vatPct, counts, rawNet, lineNet, bottomDiscounts, TIER_KEY,
 } from './angeboteLogic';
 import { Legend, railSteps, QuoteNext, telOf } from './AkteParts';
 
@@ -46,6 +46,7 @@ export default function QuoteAkte({ q, t, on, busy, shared, reloadKey, now }) {
     [job?.site_postal_code || cust.postal_code, job?.site_city || cust.city].filter(Boolean).join(' ')]
     .filter(Boolean).join(', ');
   const lines = detail?.lines || [];
+  const cut = useMemo(() => bottomDiscounts(detail?.lines || []), [detail]);
   const p = vatPct(q);
   const canShare = q.status === 'draft' || !!q.share_token;
   const head = headTagParts(q, now).map(([k, vars]) => t(k, vars)).join(' · ');
@@ -124,6 +125,10 @@ export default function QuoteAkte({ q, t, on, busy, shared, reloadKey, now }) {
 
         <div className="grid gap-4 min-w-0">
           <Box title={t('rsq_amount')} testid="rsq-akte-amount">
+            {cut.off > 0 && (
+              <KV muted k={cut.pct ? t('quote_doc_discount').replace('{pct}', fmtQty(cut.pct)) : t('disc_line')}
+                  v={`−${fmtEur(cut.off)}`} />
+            )}
             <KV k={t('net')} v={fmtEur(q.net_total)} />
             {Number(q.discount_pct || 0) > 0 && (
               <KV muted k={t('rsq_k_discount', { p: fmtQty(q.discount_pct) })} v={t('rsq_k_included')} />
@@ -162,7 +167,7 @@ export default function QuoteAkte({ q, t, on, busy, shared, reloadKey, now }) {
                       </small>
                     </span>
                     <span className={`text-[14px] tabular-nums whitespace-nowrap ${counts(l) ? 'text-ink' : 'text-ink-muted'}`}>
-                      {counts(l) ? fmtEur(lineNet(l)) : `+ ${fmtEur(rawNet(l))}`}
+                      {counts(l) ? fmtEur(cut.of(l) ?? lineNet(l)) : `+ ${fmtEur(rawNet(l))}`}
                     </span>
                   </li>
                 ))}

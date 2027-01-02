@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, Loader2, Save } from 'lucide-react';
 import api from '../../api/client';
-import { fmtPct } from '../../utils/money';
+import { fmtEur, fmtPct } from '../../utils/money';
 import NumberField from '../NumberField';
 
 /* The presets of services/quote_model.PLAN_PRESETS, with the same shares.
@@ -50,7 +50,7 @@ const LABEL = 'block text-[12px] font-bold uppercase tracking-[.04em] text-ink-m
  * PATCH /api/quotes/{id}; drafts only, a sent quote shows what the customer
  * holds. The § 650m BGB warnings and the clause text come from the server.
  */
-export default function QuoteDocumentPanel({ quote, t, onSaved, onError, onDirty }) {
+export default function QuoteDocumentPanel({ quote, t, onSaved, onError, onDirty, lineDiscount = 0 }) {
   const draft = quote.status === 'draft';
   const [open, setOpen] = useState(false);
   const [f, setF] = useState(() => fromQuote(quote));
@@ -149,6 +149,11 @@ export default function QuoteDocumentPanel({ quote, t, onSaved, onError, onDirty
                            onChange={(v) => set('discount_pct', v ?? 0)}
                            data-testid="quote-doc-discount" />
             </label>
+            {lineDiscount > 0 && (
+              <p className="col-span-2 sm:col-span-4 text-[12px] text-amber-text" data-testid="quote-doc-discount-note">
+                {t('disc_calc_note', { v: fmtEur(lineDiscount) })}
+              </p>
+            )}
           </div>
 
           <div role="radiogroup" aria-label={t('quote_mode')}>

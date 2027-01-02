@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {
   verdictOf, chipOf, daysBetween, quietDays, needsFollowUp, tagOf, headTagParts, whenOf,
-  matches, groupQuotes, chipCounts, quoteFigures, vatPct, counts, rawNet, lineNet, discountEur,
+  matches, groupQuotes, chipCounts, quoteFigures, vatPct, counts, rawNet, lineNet, discountEur, bottomDiscounts,
   quoteSteps, stripCells, nextStepOf, FOLLOW_UP_DAYS, LOST_REASONS, lostBody, lostSub,
   lostError, wastePct, wasteFactor, unnamedLine, tieredGroups, oldestFirst,
 } from './angeboteLogic.js';
@@ -129,6 +129,22 @@ ok('a Nachlass in EUR reads as EUR, a typed percentage stays one', () => {
   assert.equal(discountEur(b, [a, b]), 30.02);          // beside one, so the same Nachlass
   assert.equal(discountEur(b, [b]), null);
   for (const d of [0, 7.5, 12.25, 10]) assert.equal(discountEur({ ...a, discount_pct: d }), null);
+});
+
+ok('one Rabatt under the lines: euros, a shared percentage, or every line', () => {
+  const l = (price, d, o = {}) => ({ qty: 1, unit_price: price, discount_pct: d, ...o });
+  const eur = [l(640, 4.74), l(420, 4.68), l(50, 0)];
+  const c = bottomDiscounts(eur);
+  assert.deepEqual([c.off, c.pct, c.of(eur[0]), c.of(eur[2])], [50, null, 640, null]);
+  const same = [l(640, 5), l(420, 5)];
+  assert.deepEqual([bottomDiscounts(same).off, bottomDiscounts(same).pct], [53, 5]);
+  assert.equal(bottomDiscounts([...same, l(50, 0)]).pct, null);   // not 5 % of all of it
+  const one = [l(640, 10), l(420, 0)];                            // one position reduced: its own note
+  assert.deepEqual([bottomDiscounts(one).off, bottomDiscounts(one).of(one[0])], [0, null]);
+  assert.equal(bottomDiscounts([l(640, 10)]).off, 64);
+  const opt = [l(640, 5), l(420, 5, { is_optional: true, is_selected: false })];
+  assert.deepEqual([bottomDiscounts(opt).off, bottomDiscounts(opt).of(opt[1])], [32, null]);
+  assert.equal(bottomDiscounts([]).off, 0);
 });
 
 ok('steps: a sent quote six days quiet — follow up is now', () => {

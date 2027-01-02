@@ -100,6 +100,50 @@ def discount_eur(line: dict, lines: Iterable[dict] = ()) -> Optional[Decimal]:
                - (full * (1 - d / 100)).quantize(cent, ROUND_HALF_UP))
 
 
+def bottom_discounts(lines: Iterable[dict]) -> dict:
+    """Which line discounts a document prints as one "Rabatt" row under the
+    positions, instead of a note on each line.
+
+    The calculator's Nachlass is one discount, but it is stored per line, so
+    the paper said "abzgl. 30,34 €" here and "abzgl. 19,66 €" there and the
+    customer had to add up the 50 €. Moved to the bottom: an amount given in
+    EUR (discount_eur), a percentage two or more lines share, and any
+    discount when every line in the price has one. A single position reduced
+    on its own keeps its note, because there the note says what was reduced.
+
+    {"full": {id(line): amount before the discount}, "off": what they take
+    off together, "pct": the percentage when it is the same on all lines}.
+    Lines that are not in the price (options, alternatives not chosen) are
+    left out. Nothing is recalculated: full less off is the stored net. A
+    Storno's amounts are negative, and so is its `off`. Same rule as
+    bottomDiscounts in angeboteLogic.js."""
+    cent = Decimal("0.01")
+    lines = list(lines)
+    main = [l for l in lines if counts(l)]
+    pcts = [_d(l.get("discount_pct")) for l in main]
+    every = bool(main) and all(p > 0 for p in pcts)
+    full: dict[int, Decimal] = {}
+    off = Decimal("0")
+    euros = False
+    for l, p in zip(main, pcts):
+        if p <= 0:
+            continue
+        eur = discount_eur(l, lines)
+        if eur is None and not every and pcts.count(p) < 2:
+            continue
+        euros = euros or eur is not None
+        raw = (_d(l.get("qty")) * (1 + _d(l.get("waste_factor")))
+               * _d(l.get("unit_price")))
+        amount = raw.quantize(cent, ROUND_HALF_UP)
+        net = l.get("net_amount")
+        net = (_d(net) if net is not None
+               else (raw * (1 - p / 100)).quantize(cent, ROUND_HALF_UP))
+        full[id(l)] = amount
+        off += amount - net
+    same = every and len(set(pcts)) == 1 and not euros
+    return {"full": full, "off": off, "pct": pcts[0] if same else None}
+
+
 def fold_document_discount(lines: Iterable[dict], pct: Any) -> list[dict]:
     """The quote's document discount, put onto the quote's own lines.
 

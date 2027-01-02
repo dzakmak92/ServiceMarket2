@@ -89,12 +89,14 @@ def test_zero_total_and_another_price_are_refused():
 
 def test_an_amount_reads_as_an_amount_on_the_documents():
     from services.invoice_pdf import _position
-    from services.quote_model import discount_eur
+    from services.quote_model import bottom_discounts, discount_eur
     ls = lines(83.4)
     M.apply_nachlass(ls, [(0, 50)])
     off = [discount_eur(ln, ls) for ln in ls]
     assert all(off) and sum(off) == D("50.00")
-    assert "%" not in _position(ls[0], ls) and "€ Rabatt" in _position(ls[0], ls)
+    # One "Rabatt −50,00 €" under the table, not a note on every position.
+    assert "Rabatt" not in _position(ls[0], ls)
+    assert bottom_discounts(ls)["off"] == D("50.00")
     for pct in (7.5, 10, 12.25):
         ls = lines(83.4)
         M.apply_nachlass(ls, [(pct, 0)])
