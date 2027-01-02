@@ -64,8 +64,10 @@ export default function ScrollSnapTabStrip({
     stripRef.current.scrollBy({ left: dir * 220, behavior: 'smooth' });
   };
 
+  /* On a phone a pill is a finger high by a see-through edge above and below:
+     it looks as before and takes the strip's own padding for it. */
   const baseTab = variant === 'pills'
-    ? 'px-4 py-1.5 max-md:min-h-[44px] rounded-full text-xs font-bold uppercase tracking-wider transition-colors flex-shrink-0 scroll-snap-align-start'
+    ? 'px-4 py-1.5 max-md:border-y-8 max-md:border-transparent max-md:bg-clip-padding rounded-full text-xs font-bold uppercase tracking-wider transition-colors flex-shrink-0 scroll-snap-align-start'
     : 'px-3 py-2 max-md:min-h-[44px] text-sm font-bold border-b-2 transition-colors flex-shrink-0 scroll-snap-align-start whitespace-nowrap';
 
   const activeStyles = variant === 'pills'
@@ -101,7 +103,7 @@ export default function ScrollSnapTabStrip({
       )}
       <div
         ref={stripRef}
-        className={`flex gap-1 overflow-x-auto scroll-smooth scrollbar-hide ${variant === 'pills' ? 'py-2 px-2' : ''}`}
+        className={`flex gap-1 overflow-x-auto scroll-smooth scrollbar-hide ${variant === 'pills' ? 'md:py-2 px-2' : ''}`}
         style={{ scrollSnapType: 'x proximity', WebkitOverflowScrolling: 'touch' }}
         data-testid={`${testidPrefix}-strip`}
       >

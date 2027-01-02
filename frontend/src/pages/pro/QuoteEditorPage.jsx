@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
+import { showError } from '../../utils/showError';
 import { fmtEur, fmtEur0, fmtNum, fmtDate } from '../../utils/money';
 import ConvertSheet from '../../components/pro/ConvertSheet';
 import QuoteDocumentPanel from '../../components/pro/QuoteDocumentPanel';
@@ -80,6 +82,7 @@ export default function QuoteEditorPage() {
   const [losing, setLosing] = useState(false);   // "Verloren": the reason dialog
   const [error, setError] = useState('');
   const [dirty, setDirty] = useState(false);
+  const leave = useUnsavedGuard(dirty);
   // Turning the quote into work. This used to live on the quotes list as a
   // full-width amber bar on every row; the row is a summary now, so the sheet
   // opens from here — the page you are on when you decide the work is real.
@@ -301,7 +304,8 @@ export default function QuoteEditorPage() {
   const run = async (what, fn) => {
     setBusy(what); setError('');
     try { await fn(); } catch (e) {
-      setError(e?.response?.data?.detail || t('generic_error'));
+      // At the top of the page too, but the buttons are at its end.
+      setError(showError(e, t('generic_error')));
     } finally { setBusy(''); }
   };
 
@@ -311,6 +315,7 @@ export default function QuoteEditorPage() {
          until it is sent, and this screen moves on to it. */
       const { data } = await api.post(`/api/quotes/${quoteId}/revise`, { lines: payload() });
       toast.success(t('quote_revised_ok', { v: data.version }));
+      leave();
       navigate(`/quotes/${data.id}`, { replace: true });
       return;
     }

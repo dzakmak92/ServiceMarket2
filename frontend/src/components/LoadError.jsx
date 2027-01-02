@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { CloudOff, RefreshCw } from 'lucide-react';
-import { formatError, isOffline } from '../api/client';
+import { formatError } from '../api/client';
 import { useLang } from '../contexts/LangContext';
 
 /**
@@ -27,7 +27,7 @@ export default function LoadError({ error, onRetry, title, compact = false, clas
     };
   }, []);
 
-  const text = isOffline(error) ? t('sh_load_offline') : formatError(error);
+  const text = navigator.onLine === false ? t('sh_load_offline') : formatError(error);
   return (
     <div role="alert" data-testid="load-error"
          className={`${compact ? 'flex items-center gap-3 flex-wrap py-2' : 'card flex flex-col items-center text-center gap-2 py-6'} ${className}`}>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import LoadError from '../../components/LoadError';
 import { fmtEur, fmtDateLong as fmtDate, fmtDateTime } from '../../utils/money';
 import { stage, reminderText as buildText } from './rechnungen/dunning';
 import {
@@ -50,6 +51,8 @@ export default function OverduePage() {
   const [rows, setRows] = useState([]);
   const [pro, setPro] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Nothing loaded is not "nothing overdue".
+  const [failed, setFailed] = useState(null);
   const [busy, setBusy] = useState(null);
   const [copied, setCopied] = useState(null);
   const [marking, setMarking] = useState(null);
@@ -72,6 +75,10 @@ export default function OverduePage() {
       ]);
       setRows(data.invoices || []);
       setPro(p);
+      setFailed(null);
+    } catch (e) {
+      if (silent) return;
+      setFailed(e);
     } finally { setLoading(false); }
   }, []);
 
@@ -129,6 +136,13 @@ export default function OverduePage() {
   if (loading) return (
     <div className="min-h-screen bg-cream flex items-center justify-center">
       <Loader2 size={28} className="text-teal animate-spin" />
+    </div>
+  );
+
+  if (failed) return (
+    <div className="min-h-screen bg-cream px-4 md:px-6 xl:px-8 py-5 lg:py-6 max-w-[1100px] mx-auto">
+      <h1 className="font-headings font-bold text-[26px] lg:text-[28px] leading-[34px] text-ink mb-4">{t('overdue_title')}</h1>
+      <LoadError error={failed} onRetry={load} />
     </div>
   );
 
