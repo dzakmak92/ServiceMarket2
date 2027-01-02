@@ -4604,7 +4604,7 @@ const t = {
     h2_detail_failed: "Aufgaben und Akte konnten nicht geladen werden.", job_started_toast: "Arbeit gestartet.",
     job_done_toast: "Auftrag fertig. Die Rechnung liegt als Entwurf bereit.", job_finished_toast: "Auftrag fertig.",
     visit_confirmed_toast: "Der Termin steht.", acct_business: "Betrieb",
-    install_why: "Mit der App am Startbildschirm öffnen Sie ServiceMarket mit einem Tippen.", install_and_then: "dann auf", notif_open: "Öffnen",
+    install_why: "Mit der App am Startbildschirm öffnen Sie ServiceMarket mit einem Tippen.", install_and_then: "und dann auf", notif_open: "Öffnen",
     notif_older: "Ältere anzeigen", notif_clear_confirm: "Alle {n} Benachrichtigungen löschen? Das lässt sich nicht rückgängig machen.",
     notif_load_failed: "Die Benachrichtigungen konnten nicht geladen werden.", tools_where: "Wo Ihr Geld gerade steht",
     tools_hint_start_sub: "Beginnen Sie mit einer Kalkulation, dann erscheint sie hier.",

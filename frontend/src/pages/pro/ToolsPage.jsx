@@ -83,7 +83,7 @@ function StepCard({ step, first, t }) {
         <span className="grid items-center min-w-0" style={{ gridTemplateColumns: `minmax(0,1fr) ${D.secondW}px` }}>
           {step.values.map((v, i) => (
             <span key={v.label} className="grid min-w-0"
-                  style={i ? { paddingLeft: 9, boxShadow: `inset 1.5px 0 0 ${tint(base, 0.25)}` } : { paddingRight: 9 }}
+                  style={i ? { paddingLeft: 9, boxShadow: `inset 1.5px 0 0 ${tint(base, 0.25)}` } : { paddingRight: 3 }}
                   data-testid={`tools-step-${step.key}-v${i}`}>
               <b className="font-headings font-bold leading-[1.05] tabular-nums tracking-[-.01em]"
                  style={{ fontSize: D.num, color: v.hot ? '#a8620c' : '#1a3a52' }}>{num(v.n)}</b>
@@ -106,14 +106,14 @@ function OfficeTile({ tile }) {
   const Icon = tile.icon;
   return (
     <Link to={tile.to} data-testid={`tools-office-${tile.key}`}
-          className={`rounded-2xl bg-paper min-w-0 ${D.offRow ? 'grid grid-cols-[30px_minmax(0,1fr)] gap-x-2 items-center p-2' : 'grid justify-items-start content-start gap-px p-2 min-[380px]:p-2.5'}`}
+          className={`rounded-2xl bg-paper min-w-0 ${D.offRow ? 'grid grid-cols-[26px_minmax(0,1fr)] gap-x-1.5 items-center content-center py-2 px-1.5' : 'grid justify-items-start content-start gap-px p-2 min-[380px]:p-2.5'}`}
           style={{ minHeight: D.offH, boxShadow: '0 0 0 1px rgba(26,58,82,.06), 0 1px 2px rgba(26,58,82,.06), 0 4px 12px rgba(26,58,82,.05)' }}>
-      <span className={`rounded-[10px] grid place-items-center text-paper ${D.offRow ? 'w-[30px] h-[30px] row-span-2' : 'w-[30px] h-[30px] mb-1'}`}
+      <span className={`rounded-[10px] grid place-items-center text-paper ${D.offRow ? 'w-[26px] h-[26px] row-span-2' : 'w-[30px] h-[30px] mb-1'}`}
             style={{ background: tile.color }}>
         <Icon size={16} aria-hidden="true" />
       </span>
-      <b className="text-[12px] min-[380px]:text-[12.5px] font-bold text-ink truncate max-w-full leading-tight">{tile.label}</b>
-      <small className="text-[12px] text-ink-muted truncate max-w-full leading-tight">{tile.sub}</small>
+      <b className="text-[12px] min-[380px]:text-[12.5px] font-bold text-ink hyphens-auto break-words min-w-0 max-w-full leading-tight tracking-[-.01em]">{tile.label}</b>
+      <small className="text-[12px] text-ink-muted break-words line-clamp-2 min-w-0 max-w-full leading-tight tracking-[-.03em]">{tile.sub}</small>
     </Link>
   );
 }
@@ -293,7 +293,7 @@ export default function ToolsPage() {
 
   return (
     <div className="min-h-screen bg-paper pb-28 md:pb-10" data-testid="tools-page">
-      <div className="page-container max-w-3xl py-4 grid" style={{ gap: D.gap }}>
+      <div className="page-container max-w-3xl py-4 grid grid-cols-[minmax(0,1fr)]" style={{ gap: D.gap }}>
         <header>
           <p className="text-[13px] text-ink-muted">{t('tools_where')}</p>
           <h1 className="font-headings font-bold text-ink text-[26px] leading-tight tracking-[-.01em]">{t('nav_tools')}</h1>
@@ -334,15 +334,15 @@ export default function ToolsPage() {
         </section>
 
         {/* ── the six steps, in three pairs ──────────────────────── */}
-        <section className="grid" style={{ gap: D.groupGap }} data-testid="tools-steps">
+        <section className="grid grid-cols-[minmax(0,1fr)]" style={{ gap: D.groupGap }} data-testid="tools-steps">
           {groups.map((g, gi) => (
-            <div key={g.title} className="grid" style={{ gap: D.cardGap + 2 }}>
+            <div key={g.title} className="grid grid-cols-[minmax(0,1fr)]" style={{ gap: D.cardGap + 2 }}>
               <h2 className="flex items-center gap-2 text-[13px] font-semibold text-ink mx-0.5">
                 <i className="not-italic w-[20px] h-[20px] rounded-full grid place-items-center text-[12px] font-bold text-paper"
                    style={{ background: '#1a3a52' }}>{gi + 1}</i>
                 {g.title}
               </h2>
-              <div className="grid" style={{ gap: D.cardGap }}>
+              <div className="grid grid-cols-[minmax(0,1fr)]" style={{ gap: D.cardGap }}>
                 {g.steps.map((s, i) => (
                   <React.Fragment key={s.key}>
                     <StepCard step={s} first={i === 0} t={t} />
@@ -371,7 +371,7 @@ export default function ToolsPage() {
         {/* ── the office ─────────────────────────────────────────── */}
         <section className="grid gap-2" data-testid="tools-office">
           <h2 className="font-headings font-bold text-[16px] text-ink">{t('tools_office')}</h2>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 min-[380px]:grid-cols-3 gap-2">
             {office.filter((tile) => tile.key !== 'prices' || (data.profile.enabled_trades || []).includes('folierung'))
               .map((tile) => <OfficeTile key={tile.key} tile={tile} />)}
           </div>
