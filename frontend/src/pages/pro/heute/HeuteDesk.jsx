@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import api, { formatError } from '../../../api/client';
 import useWeather from '../../../hooks/useWeather';
 import { fmtEur, moneyLocale } from '../../../utils/money';
+import { jobWorth } from '../../../utils/jobWorth';
 import { stepStates } from '../../../utils/jobSteps';
 import { jobAddress, routeHref } from '../../../utils/maps';
 import { telHref } from '../../../utils/sms';
@@ -74,7 +75,7 @@ function Tag({ children, tone = 'muted', icon: Icon }) {
 function Chain({ job, quote, t }) {
   const states = stepStates(job, quote);
   const sub = [
-    quote?.quote_number || (job.contract_amount ? fmtEur(job.contract_amount) : ''),
+    quote?.quote_number || (jobWorth(job) ? fmtEur(jobWorth(job)) : ''),
     job.scheduled_start ? ddmm(startOf(job)) : '',
     job.started_at ? t('h2_since', { d: ddmm(new Date(job.started_at)) }) : '',
     job.completed_at ? ddmm(new Date(job.completed_at)) : '',
@@ -241,7 +242,9 @@ function Akte({ job, detail, t }) {
   const photos = (detail?.docs || []).filter((d) => String(d.kind || '').startsWith('photo')).length;
   const hours = (ov?.time?.billable_hours || 0) + (ov?.diary_hours || 0);
   const tel = telHref(job.customer_phone) && `tel:${telHref(job.customer_phone)}`;
-  const net = Number(job.contract_amount || quote?.net_total || 0);
+  /* The agreed amount is gross; a quote not accepted yet only has its net. */
+  const gross = jobWorth(job);
+  const worth = gross || Number(quote?.net_total || 0);
   const run = job.status === 'in_progress';
 
   const rows = [
@@ -292,7 +295,7 @@ function Akte({ job, detail, t }) {
       </ul>
       <div className="flex items-center gap-2 px-4 py-3 border-t border-[#EFE3CC] bg-[#FFFCF6]">
         <span className="text-[13px] text-ink-soft">
-          {net ? <>{t('h2_net')} <b className="text-ink">{fmtEur(net)}</b></> : t('h2_no_value')}
+          {worth ? <>{t(gross ? 'h2_gross' : 'h2_net')} <b className="text-ink">{fmtEur(worth)}</b></> : t('h2_no_value')}
         </span>
         <Link to={`/projects/${id}`} className="ml-auto inline-flex items-center gap-1 text-[13px] font-semibold text-teal"
               data-testid="heute-akte-open">

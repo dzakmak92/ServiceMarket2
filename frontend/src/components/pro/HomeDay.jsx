@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import TradeMark from '../TradeMark';
 import { fmtEur } from '../../utils/money';
+import { jobWorth } from '../../utils/jobWorth';
 import { stepStates } from '../../utils/jobSteps';
 import { routeHref } from '../../utils/maps';
 import { telHref } from '../../utils/sms';
@@ -205,7 +206,7 @@ export function DayCard({ j, day, t, act }) {
   const late = isOver(j);
   const busy = act.busy?.[j.id];
   const sub = [j.customer_name, j.site_city || j.customer_city].filter(Boolean).join(', ') || j.job_number || '';
-  const amount = Number(j.contract_amount || 0);
+  const amount = jobWorth(j);
   const tel = telHref(j.customer_phone);
   const route = routeHref(j);
 
@@ -261,7 +262,7 @@ export function DayCard({ j, day, t, act }) {
            style={{ background: run ? '#fff' : '#f3f6f9', color: '#1a3a52' }}>
         <span className="text-[14px] font-bold tabular-nums truncate">
           {amount > 0 ? fmtEur(amount) : '—'}
-          {/* contract_amount is the accepted quote's gross total. */}
+          {/* The accepted quote plus approved change orders, gross. */}
           {amount > 0 && <small className="font-medium text-[12px] text-ink-faint ml-1">{t('ov_gross')}</small>}
         </span>
         <span className="flex items-center gap-2 shrink-0">

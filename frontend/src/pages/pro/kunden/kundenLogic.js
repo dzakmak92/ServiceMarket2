@@ -210,7 +210,7 @@ export function buildFile({ jobs = [], invoices = [], quotes = [], payments = []
       continue;
     }
     ev.push({ id: `j-${j.id}`, kind: 'auf', date: at(j.started_at, j.scheduled_start, j.created_at),
-      title: j.title, sub: j.job_number, amount: num(j.contract_amount) || null, gross: true,
+      title: j.title, sub: j.job_number, amount: num(j.order_value ?? j.contract_amount) || null, gross: true,
       tag: [tone, st], tagKind: 'job', href: `/projects/${j.id}`, hi: j.status === 'in_progress' });
   }
   for (const v of Object.values(nextVisit)) {
