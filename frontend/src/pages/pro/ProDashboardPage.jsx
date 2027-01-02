@@ -203,14 +203,14 @@ export default function ProDashboard() {
           <p className="text-[12px]" style={{ color: skin.soft }}>
             {t(d.nWon === 1 ? 'db_booked_one' : 'db_booked_many', { n: d.nWon })}
           </p>
-          <div className="grid grid-cols-12 gap-1 h-[104px] items-end mt-1" aria-hidden="true">
+          <div className="grid grid-cols-12 gap-1 max-[375px]:gap-0.5 h-[104px] items-end mt-1" aria-hidden="true">
             {d.bars.map((b) => (
               <div key={b.i} className="relative flex flex-col justify-end gap-[3px] h-full">
                 {/* A faint line before each quarter, so the year reads in four parts. */}
                 {b.i % 3 === 0 && b.i > 0 && (
                   <i className="absolute -left-[2.5px] top-3.5 bottom-4 w-px" style={{ background: 'rgba(255,255,255,.16)' }} />
                 )}
-                <span className="text-[12px] leading-[14px] max-[375px]:text-[11px] text-center font-bold tabular-nums whitespace-nowrap min-h-[12px]"
+                <span className="text-[12px] leading-[14px] text-center font-bold tabular-nums whitespace-nowrap min-h-[12px]"
                       data-testid={b.cur ? 'db-bar-cur' : undefined}>
                   {b.cur && b.sent ? `${b.sent}/${b.won}` : ''}
                 </span>
@@ -220,7 +220,7 @@ export default function ProDashboard() {
                   <u className="absolute inset-x-0 bottom-0 bg-paper"
                      style={{ height: b.sent ? `${(b.won / b.sent) * 100}%` : 0 }} />
                 </i>
-                <span className="text-[12px] leading-[14px] max-[375px]:text-[11px] text-center tracking-[-0.04em] whitespace-nowrap" style={{ color: b.cur ? '#fff' : '#a9c3dc', fontWeight: b.cur ? 700 : 400 }}>
+                <span className="text-[12px] leading-[14px] text-center tracking-[-0.04em] whitespace-nowrap" style={{ color: b.cur ? '#fff' : '#a9c3dc', fontWeight: b.cur ? 700 : 400 }}>
                   {months[b.i]}
                 </span>
               </div>

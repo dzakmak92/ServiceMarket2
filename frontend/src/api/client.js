@@ -74,11 +74,15 @@ export function refreshSession() {
 
 export function msSinceRefresh() { return Date.now() - lastRefreshAt; }
 
-/* Typed on this page since it opened? Then the page must not go away. */
+/* Typed on this page since it opened? Then the page must not go away. The
+   password in the sign-in window does not count. */
 let typedOn = null;
 if (typeof document !== 'undefined') {
-  document.addEventListener('input', () => { typedOn = window.location.pathname; }, true);
+  document.addEventListener('input', (e) => {
+    if (!e.target?.closest?.('[data-testid="session-ended"]')) typedOn = window.location.pathname;
+  }, true);
 }
+export const typedHere = () => typedOn === window.location.pathname;
 
 let redirecting = false;
 /** To the sign-in page, and back here afterwards. */
@@ -172,7 +176,10 @@ api.interceptors.response.use(
        sent to people who have no account at all. The /auth/me bootstrap is
        left to the AuthContext for the same reason. */
     const isAuthBootstrap = url.includes('/api/auth/me') || skip;
-    if (!isAuthBootstrap && config.skipAuthRedirect !== true && sessionOver(detail)) signInAgain(config);
+    if (!isAuthBootstrap && config.skipAuthRedirect !== true && sessionOver(detail)) {
+      error.asksSignIn = true;   // utils/showError: no message on top of that
+      signInAgain(config);
+    }
     return Promise.reject(error);
   }
 );

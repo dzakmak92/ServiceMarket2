@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import api, { formatError, goToLogin } from '../api/client';
+import api, { formatError, goToLogin, typedHere } from '../api/client';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
 import useSheetModal from '../hooks/useSheetModal';
@@ -35,6 +35,14 @@ function SignIn({ user, onClose }) {
   const [busy, once] = useBusy();
   const field = useRef(null);
   const { panel, dialogProps } = useSheetModal(true, onClose, { label: t('sh_ended_title'), initialFocus: field });
+
+  /* Pages with a toast of their own said the same a moment ago. */
+  useEffect(() => {
+    toast.getToasts().filter((x) => x.title === t('pa_err_session')).forEach((x) => toast.dismiss(x.id));
+  }, [t]);
+
+  // The sign-in page is a new page load: what was typed here is gone then.
+  const toPage = () => { if (!typedHere() || window.confirm(t('sh_leave'))) goToLogin(); };
 
   const submit = (e) => {
     e.preventDefault();
@@ -72,7 +80,7 @@ function SignIn({ user, onClose }) {
         )}
         {error && <p role="alert" className="text-[14px] text-red-warn">{error}</p>}
         <div className="flex flex-wrap gap-2 justify-end pt-1">
-          <button type="button" className="btn-ghost" onClick={goToLogin}>{t('sh_ended_page')}</button>
+          <button type="button" className="btn-ghost" onClick={toPage} data-testid="session-ended-page">{t('sh_ended_page')}</button>
           <button type="submit" className="btn-primary" disabled={busy || !(ticket ? code : password)} data-testid="session-ended-submit">
             {busy ? t('auth_signing_in') : t('auth_sign_in')}
           </button>

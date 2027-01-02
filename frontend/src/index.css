@@ -481,6 +481,9 @@
   [data-sonner-toast] [data-button]::after { content: ''; position: absolute; inset: -6px; }
 }
 
+/* Messages lie behind the sign-in window, not over its password field. */
+body:has([data-testid="session-ended"]) [data-sonner-toaster] { z-index: 1999; }
+
 /* A window over the page ends where the keyboard begins (--kb, lib/viewport.js)
    and is never taller than what is left: with the keyboard open or the phone
    held sideways its content scrolls instead of leaving the screen. */

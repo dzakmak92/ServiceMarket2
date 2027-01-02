@@ -183,7 +183,7 @@ export default function ProHomePage() {
             {late.length > 0 && (
               <Link to="/projects?mode=simple" data-testid="home-late"
                     className="tap-44 text-[12px] font-bold rounded-full px-2.5 py-1 whitespace-nowrap shrink-0"
-                    style={{ background: '#fdeef0', color: '#c14655', border: '1px solid #efc3c9' }}>
+                    style={{ background: '#fdeef0', color: '#ab3c4a', border: '1px solid #efc3c9' }}>
                 {t('home_late_before', { n: late.length })}
               </Link>
             )}

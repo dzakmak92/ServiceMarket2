@@ -24,8 +24,8 @@ const BUTTON = {
   topbar: 'relative w-10 h-10 flex-none grid place-items-center rounded-[10px] hover:bg-[#F7EAD2] transition-colors',
 };
 const BADGE = {
-  header: 'absolute top-1 right-1 w-4 h-4 bg-red-warn text-paper text-[10px] font-bold rounded-full flex items-center justify-center',
-  topbar: 'absolute top-1 right-[3px] min-w-[18px] h-[18px] px-1 rounded-full bg-teal text-paper text-[11px] font-semibold leading-[18px] text-center',
+  header: 'absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-[3px] bg-red-warn text-paper text-[12px] leading-none font-bold rounded-full flex items-center justify-center',
+  topbar: 'absolute top-1 right-[3px] min-w-[18px] h-[18px] px-1 rounded-full bg-teal text-paper text-[12px] font-semibold leading-[18px] text-center',
 };
 const PANEL = {
   header: 'fixed top-[4.5rem] left-2 right-2 sm:absolute sm:top-full sm:mt-2 sm:left-auto sm:right-0 sm:w-80',

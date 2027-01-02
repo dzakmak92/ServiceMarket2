@@ -22,7 +22,7 @@ export default function TrialBanner({ hidden }) {
           <AlertTriangle size={15} aria-hidden="true" />
           <span>{t('w1t_status_error')}</span>
           <button type="button" onClick={refresh} disabled={loading}
-                  className="ml-auto font-semibold underline underline-offset-2 disabled:opacity-60"
+                  className="min-h-[44px] -my-2 lg:min-h-0 lg:my-0 ml-auto font-semibold underline underline-offset-2 disabled:opacity-60"
                   data-testid="plan-banner-retry">
             {loading ? t('w1t_loading') : t('w1t_retry')}
           </button>
@@ -43,7 +43,7 @@ export default function TrialBanner({ hidden }) {
         <span className="font-semibold">
           {ended ? t(endedBannerKey(b)) : t(trialBannerKey(b.days), { days: b.days })}
         </span>
-        <OwnerLink to="/billing" className="tap-44 ml-auto inline-flex items-center gap-1 font-semibold underline underline-offset-2"
+        <OwnerLink to="/billing" className="min-h-[44px] -my-2 lg:min-h-0 lg:my-0 ml-auto inline-flex items-center gap-1 font-semibold underline underline-offset-2"
               data-testid="plan-banner-link">
           {t('w1t_choose_plan')} <ArrowRight size={14} aria-hidden="true" />
         </OwnerLink>
