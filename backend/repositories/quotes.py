@@ -17,8 +17,9 @@ from __future__ import annotations
 
 import json
 import logging
+from contextlib import asynccontextmanager
 from datetime import date, timedelta
-from typing import Any, Optional
+from typing import Any, AsyncIterator, Optional
 
 import asyncpg
 
@@ -1368,14 +1369,33 @@ async def _invoice_type_for(job_id: str, invoice_type: str) -> tuple[str, bool]:
     return invoice_type, settled
 
 
+@asynccontextmanager
+async def one_draft_at_a_time(job_id: str) -> AsyncIterator[None]:
+    """Around "is there an open draft?" and making one.
+
+    Two taps on "Fertig" that reached the server together both found none
+    and both made one. An advisory lock, not a row lock: a malformed id must
+    still get its own answer. Taken before the plan's lock everywhere, so
+    the two cannot block each other."""
+    async with pg.bound_transaction():
+        await pg.execute("select pg_advisory_xact_lock(hashtext($1))", f"job-draft:{job_id}")
+        yield
+
+
+async def open_draft_id(pro_id: str, job_id: str, invoice_type: str = "standard") -> Optional[str]:
+    """The open draft draft_invoice_from_job would hand back, if any."""
+    resolved, _ = await _invoice_type_for(job_id, invoice_type)
+    row = await _open_draft(pro_id, job_id, resolved)
+    return str(row["id"]) if row else None
+
+
 async def open_draft_for_job(pro_id: str, job_id: str, invoice_type: str) -> bool:
     """Whether draft_invoice_from_job would hand back an open draft rather
     than make a new one (the plan counts only new Rechnungen)."""
     if invoice_type == "abschlag":
         return False
     try:
-        resolved, _ = await _invoice_type_for(job_id, invoice_type)
-        return bool(await _open_draft(pro_id, job_id, resolved))
+        return bool(await open_draft_id(pro_id, job_id, invoice_type))
     except Exception:  # noqa: BLE001 — a malformed id: the draft route answers it
         return False
 
