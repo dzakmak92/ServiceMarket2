@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import api, { formatError } from '../api/client';
+import api, { fieldErrors, formatError } from '../api/client';
 import { useLang } from '../contexts/LangContext';
 import useBusy from '../hooks/useBusy';
 import { Hammer, Loader2, MailCheck, KeyRound, ArrowLeft } from 'lucide-react';
@@ -59,7 +59,9 @@ export default function ForgotPasswordPage() {
     } catch (err) {
       setError(formatError(err));
       const said = err?.response?.data?.server_detail || err?.response?.data?.detail;
-      setDead(/link is no longer valid|Dieser Link ist abgelaufen/i.test(String(said)));
+      // A link the mail program cut off fails the length check (422) before it
+      // is looked up: dead all the same.
+      setDead(!!fieldErrors(err).token || /link is no longer valid|Dieser Link ist abgelaufen/i.test(String(said)));
     }
   };
 
