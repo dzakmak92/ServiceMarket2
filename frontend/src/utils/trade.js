@@ -87,4 +87,12 @@ export function tradeOf(category, title) {
   return null;
 }
 
+/** A stored category ("painting") in the language of the screen; words of the
+ *  pro's own stay as they are. */
+export const tradeName = (category, t) => {
+  const c = (category || '').toLowerCase().trim();
+  const key = ALIAS[c] || PRO_TRADES.find((x) => x.cat === c)?.key;
+  return key ? t(`trade_${key}`) : category;
+};
+
 export default tradeOf;

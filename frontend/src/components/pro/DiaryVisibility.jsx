@@ -36,7 +36,7 @@ export function DiaryVisibilityToggle({ jobId, entry, t, onChanged }) {
         aria-pressed={visible}
         title={visible ? t('diary_vis_hide_hint') : t('diary_vis_show_hint')}
         data-testid={`diary-visibility-${entry.id}`}
-        className={`inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[10px] font-bold
+        className={`tap-44 inline-flex items-center gap-1 rounded-full px-2 py-[2px] text-[12px] font-bold
                     border disabled:opacity-60
                     ${visible
                       ? 'bg-teal/10 text-teal-deep border-teal/30'
@@ -46,7 +46,7 @@ export function DiaryVisibilityToggle({ jobId, entry, t, onChanged }) {
           : visible ? <Eye size={10} /> : <EyeOff size={10} />}
         {visible ? t('diary_vis_customer') : t('diary_vis_internal')}
       </button>
-      {err && <span className="text-[10px] text-red-text" role="alert">{err}</span>}
+      {err && <span className="text-[12px] text-red-text" role="alert">{err}</span>}
     </span>
   );
 }
@@ -54,7 +54,7 @@ export function DiaryVisibilityToggle({ jobId, entry, t, onChanged }) {
 /** The choice in the form for a new entry. Unticked by default. */
 export function DiaryVisibilityCheckbox({ checked, onChange, t, testid = 'diary-visible-check' }) {
   return (
-    <label className="flex items-start gap-2 text-[11.5px] text-ink-soft cursor-pointer select-none">
+    <label className="flex items-start gap-2 text-[12px] text-ink-soft cursor-pointer select-none">
       <input
         type="checkbox"
         checked={checked}

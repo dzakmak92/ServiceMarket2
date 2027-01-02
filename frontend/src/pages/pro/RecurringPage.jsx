@@ -393,7 +393,7 @@ export default function RecurringPage() {
     <section className={`bg-paper overflow-hidden min-w-0 flex flex-col ${wide ? 'h-full' : 'rounded-xl'}`}
              style={wide ? undefined : { border: `1px solid ${LINE}` }} data-testid="contract-list">
       <div className="p-3.5 grid gap-2.5">
-        <label className="flex items-center gap-2 h-10 px-3 rounded-[10px]" style={{ border: '1px solid #9c8866' }}>
+        <label className="flex items-center gap-2 h-11 px-3 rounded-[10px]" style={{ border: '1px solid #9c8866' }}>
           <Search size={16} className="text-ink-muted shrink-0" aria-hidden="true" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('rsw_search')}
                  className="flex-1 min-w-0 bg-transparent outline-none text-[14px]" data-testid="contract-search" />

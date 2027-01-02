@@ -10,6 +10,7 @@ import CustomerCard, { fmtWhen, relDay } from '../../components/pro/CustomerCard
 import CustomerPicker from '../../components/pro/CustomerPicker';
 import { useLang } from '../../contexts/LangContext';
 import StepCard, { Knot, Isle, Segment } from '../../components/pro/StepCard';
+import { tradeName } from '../../utils/trade';
 import useJobAction from '../../hooks/useJobAction';
 import { fmtEur, fmtDate, fmtDateTime, fmtQty, fmtTime } from '../../utils/money';
 import { jobWorth } from '../../utils/jobWorth';
@@ -295,7 +296,7 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
               page's h1 and nothing else carried it; here the card is the
               header, so the title belongs in it or nowhere. */}
           <CustomerCard customer={customer} job={job} t={t}
-                        subtitle={[job.title, job.category].filter(Boolean).join(' · ')}
+                        subtitle={[job.title, tradeName(job.category, t)].filter(Boolean).join(' · ')}
                         onEdit={() => setPicking('existing')}
                         onPick={(how) => setPicking(how === 'new' ? 'new' : 'existing')}
                         testid="job-customer" />
@@ -425,7 +426,7 @@ function QuoteBody({ quote, job, t, state, navigate }) {
   return (
     <>
       {state === 'done' && quote.decided_at && (
-        <p className="flex items-center gap-2 text-[11.5px] font-bold text-green-text mb-2.5"
+        <p className="flex items-center gap-2 text-[12px] font-bold text-green-text mb-2.5"
            data-testid="job-quote-stamp">
           <span className="w-[7px] h-[7px] rounded-full bg-green-pos block" />
           {t('job_quote_accepted_on', { d: fmtDate(quote.decided_at) })}
@@ -707,7 +708,7 @@ function ShareBody({ job, t }) {
   if (!url) return <p className="text-[12.5px] text-ink-faint">{t('job_share_none')}</p>;
   return (
     <>
-      <p className="rounded-[10px] border border-ink/15 bg-paper px-2.5 py-2 text-[11.5px]
+      <p className="rounded-[10px] border border-ink/15 bg-paper px-2.5 py-2 text-[12px]
                     text-ink-soft break-all mb-2.5 font-mono" data-testid="job-share-url">{url}</p>
       <div className="flex gap-2">
         <Btn testid="job-share-copy" onClick={async () => {

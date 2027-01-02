@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../../api/client';
+import { tradeName } from '../../../utils/trade';
 import LoadError from '../../../components/LoadError';
 import useBusy from '../../../hooks/useBusy';
 import { showError } from '../../../utils/showError';
@@ -158,7 +159,7 @@ export default function OverviewTab({ projectId, t, onJumpTab }) {
           </div>
           <h3 className="font-headings font-bold text-ink text-base mb-1">{job.title || '—'}</h3>
           <p className="text-[12px] text-ink-muted mb-3">
-            {job.category || job.job_number} · {job.site_postal_code} {job.site_city}
+            {tradeName(job.category, t) || job.job_number} · {job.site_postal_code} {job.site_city}
           </p>
           {job.description && (
             <div className="bg-cream-soft rounded-[10px] p-3 mb-3 max-h-32 overflow-y-auto">

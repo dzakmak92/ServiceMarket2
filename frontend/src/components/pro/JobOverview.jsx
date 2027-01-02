@@ -11,6 +11,7 @@ import { stepStates, daysSince } from '../../utils/jobSteps';
 import { routeHref } from '../../utils/maps';
 import { telHref } from '../../utils/sms';
 import { openQuotePdf } from '../../utils/openPdf';
+import { blocksOf } from '../../utils/board';
 import { tradeOf } from '../../utils/trade';
 
 /**
@@ -181,13 +182,20 @@ export function WeekCalendar({ jobs, skin, t }) {
     let n = 0;
     for (const j of jobs || []) {
       if (!j.scheduled_start) continue;
-      const d = new Date(j.scheduled_start);
-      if (Number.isNaN(+d)) continue;
-      const off = Math.floor((+new Date(d.getFullYear(), d.getMonth(), d.getDate()) - +first) / DAY);
-      if (off < 0 || off >= 42) continue;
-      n += 1;
-      perWeek[Math.floor(off / 7)] += 1;
-      if (off < 7 && (!firstAt[off] || d < firstAt[off])) firstAt[off] = d;
+      const start = new Date(j.scheduled_start);
+      if (Number.isNaN(+start)) continue;
+      /* A job over several days counts in every week and on every day it
+         covers, as in the calendar. */
+      const inWeeks = new Set();
+      for (const b of blocksOf({ id: j.id, start, end: j.scheduled_end ? new Date(j.scheduled_end) : start })) {
+        const d = b.start;
+        const off = Math.round((+new Date(d.getFullYear(), d.getMonth(), d.getDate()) - +first) / DAY);
+        if (off < 0 || off >= 42) continue;
+        inWeeks.add(Math.floor(off / 7));
+        if (off < 7 && (!firstAt[off] || d < firstAt[off])) firstAt[off] = d;
+      }
+      if (inWeeks.size) n += 1;
+      inWeeks.forEach((w) => { perWeek[w] += 1; });
     }
     const todayOff = Math.floor((+now - +first) / DAY);
     const w = perWeek.map((c, i) => {
@@ -276,7 +284,7 @@ export function StatusPills({ tabs, tab, counts, onPick, lead, skin, t, styles =
           return (
             <button key={key} type="button" role="tab" aria-selected={on}
                     onClick={() => onPick(key)} data-testid={`ov-pill-${key}`}
-                    className="flex-auto flex items-center justify-center gap-[5px] min-[400px]:gap-1.5 rounded-full min-w-0
+                    className="tap-44 flex-auto flex items-center justify-center gap-[5px] min-[400px]:gap-1.5 rounded-full min-w-0
                                py-1 pl-1 pr-2 min-[400px]:py-[5px] min-[400px]:pl-[5px] min-[400px]:pr-2.5
                                text-[12px] min-[400px]:text-[13px] font-bold transition-[background,box-shadow] duration-ui"
                     style={on

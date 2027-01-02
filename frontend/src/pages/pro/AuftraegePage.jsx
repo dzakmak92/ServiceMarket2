@@ -148,7 +148,7 @@ export default function AuftraegePage() {
     <section className={`bg-paper overflow-hidden min-w-0 flex flex-col ${wide ? 'h-full' : 'rounded-xl'}`}
              style={wide ? undefined : { border: `1px solid ${LINE}` }} data-testid="ar-list">
       <div className="p-3.5 grid gap-2.5">
-        <label className="flex items-center gap-2 h-10 px-3 rounded-[10px] bg-paper" style={{ border: '1px solid #9c8866' }}>
+        <label className="flex items-center gap-2 h-11 px-3 rounded-[10px] bg-paper" style={{ border: '1px solid #9c8866' }}>
           <Search size={16} className="text-ink-muted shrink-0" aria-hidden="true" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('ar_search_jobs')}
                  className="flex-1 min-w-0 bg-transparent outline-none text-[14px]" data-testid="ar-search" />
@@ -239,12 +239,12 @@ function WeekTiles({ week, weekJobs, today, day, onDay: pickDay, onWeek, weekOff
         )}
         <span className={`${picked ? '' : 'ml-auto'} flex items-center gap-0.5`}>
           <button type="button" onClick={() => onWeek(-1)} aria-label={t('ar_week_prev')} data-testid="ar-week-prev"
-                  className="w-6 h-6 grid place-items-center rounded-md text-ink-muted hover:bg-[#f7ead2]"><ChevronLeft size={15} /></button>
+                  className="tap-44 w-6 h-6 grid place-items-center rounded-md text-ink-muted hover:bg-[#f7ead2]"><ChevronLeft size={15} /></button>
           {weekOff !== 0 && (
             <button type="button" onClick={() => onWeek(-weekOff)} className="text-[11.5px] font-semibold text-teal px-1">{t('ar_week_now')}</button>
           )}
           <button type="button" onClick={() => onWeek(1)} aria-label={t('ar_week_next')} data-testid="ar-week-next"
-                  className="w-6 h-6 grid place-items-center rounded-md text-ink-muted hover:bg-[#f7ead2]"><ChevronRight size={15} /></button>
+                  className="tap-44 w-6 h-6 grid place-items-center rounded-md text-ink-muted hover:bg-[#f7ead2]"><ChevronRight size={15} /></button>
         </span>
       </div>
       <div className="grid grid-cols-5 gap-1.5 mt-2 flex-1">

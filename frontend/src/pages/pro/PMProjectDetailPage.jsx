@@ -295,7 +295,7 @@ function ProjectLink({ job, reload, t }) {
             <label className="sr-only" htmlFor="pm-project-pick">{t('w2c_pl_assign')}</label>
             <select id="pm-project-pick" value={pick} onFocus={loadProjects} onMouseDown={loadProjects}
                     onChange={(e) => setPick(e.target.value)} data-testid="pm-project-pick"
-                    className="input text-[14px] min-w-0 flex-1">
+                    className="input text-[14px] min-w-[200px] flex-1">
               <option value="">{projects === null ? t('w2c_pl_choose') : projects.length ? t('w2c_pl_choose') : t('w2c_pl_none')}</option>
               {(projects || []).map((p) => (
                 <option key={p.id} value={p.id}>{[p.job_number, p.title].filter(Boolean).join(' · ')}</option>

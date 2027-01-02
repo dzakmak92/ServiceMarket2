@@ -109,6 +109,9 @@ async def update_task(pro_id: str, job_id: str, task_id: str, data: dict,
     sql, args = pg.build_update("job_tasks", payload, "id = $1 and job_id = $2",
                                 [task_id, job_id])
     sql = sql.replace(" where ", extra + " where ", 1)
+    if not payload.get("due_date") and not payload.get("depends_on"):
+        # Nothing waits on a title or a tick.
+        return await pg.fetchrow(sql, *args)
     async with pg.transaction() as con:
         # One change of the chain at a time per job: two moves at once would
         # both shift from the same old date.
