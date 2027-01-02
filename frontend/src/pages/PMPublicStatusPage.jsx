@@ -600,8 +600,8 @@ function RejectPanel({ id, t, busy, title, reasonLabel, confirmLabel, prefix = '
                 value={reason} onChange={(e) => setReason(e.target.value)}
                 data-testid={`${prefix}-reason-${id}`} />
       <div className="flex gap-2 mt-2">
-        <button className="btn-ghost !px-3 sm:flex-1" disabled={busy} onClick={onCancel}>{t('cp_portal_cancel')}</button>
-        <button className="btn-secondary !px-3 flex-1" disabled={busy} onClick={() => onConfirm(reason.trim())}
+        <button className="btn-ghost !px-2 sm:flex-1" disabled={busy} onClick={onCancel}>{t('cp_portal_cancel')}</button>
+        <button className="btn-secondary !px-2 flex-1" disabled={busy} onClick={() => onConfirm(reason.trim())}
                 data-testid={`${prefix}-confirm-${id}`}>
           {busy ? <Loader2 size={14} className="animate-spin" /> : <><X size={14} className="shrink-0" /> {confirmLabel}</>}
         </button>
