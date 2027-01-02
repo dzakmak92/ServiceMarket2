@@ -193,7 +193,7 @@ export default function GanttTab({ projectId, t }) {
         .gantt-popup strong { font-weight: 700; display: block; margin-bottom: 4px; }
         .gantt-popup p { margin: 2px 0; }
         .gantt .grid-header  { fill: #faf8f4; }
-        .gantt .lower-text, .gantt .upper-text { fill: #3f4a4f; color: #3f4a4f; font-size: 12px; }
+        .gantt-container { --g-text-muted: #3f4a4f; }
         .gantt .row-line, .gantt .tick { stroke: #e5e0d6; }
       `}</style>
     </div>

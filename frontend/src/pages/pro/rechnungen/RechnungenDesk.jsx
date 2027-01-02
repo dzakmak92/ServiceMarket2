@@ -183,7 +183,7 @@ export default function RechnungenDesk(p) {
                        { key: 'external', label: t('myinv_source_external') },
                      ]} />
               </span>
-              <span className="ml-auto whitespace-nowrap" data-testid="myinv-total-count">{t('myinv_count', { n: total })}</span>
+              <span className="ml-auto whitespace-nowrap" data-testid="myinv-total-count">{t('myinv_count', { n: failed || total == null ? '–' : total })}</span>
             </div>
 
             <table className="w-full table-fixed border-separate border-spacing-0" data-testid="rsr-table">

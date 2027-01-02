@@ -1066,6 +1066,13 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
         await mark_overdue(pro_id)
     where = ["i.pro_id = $1"]
     args: list[Any] = [pro_id]
+    # "Offen", "Teilbezahlt" and "Überfällig" ask who still owes money: the same
+    # rows receivables() counts, so neither a credit note nor what it cancelled.
+    # 'open' is all three together.
+    if payment_state in ("open", "unpaid", "partial", "overdue"):
+        where.append(f"i.id in (select id from invoices where pro_id = $1 and {RECEIVABLE_SQL})")
+    if payment_state == "open":
+        payment_state = None
     for col, val, cast in (("status", status, "::invoice_status"),
                            ("payment_state", payment_state, "::payment_state"),
                            ("type", type, "::invoice_type"),

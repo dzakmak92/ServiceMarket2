@@ -130,14 +130,16 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
             than hue — red is Notdienst here and a third colour would make one
             header say two things. teal-deep on teal-tint is 6,7:1, so the
             time stays as readable as it was on the solid head. */}
-        <div className={`flex items-center flex-none ${slim ? 'flex-wrap gap-x-2 gap-y-1 px-2' : 'gap-2 px-3'}
+        {/* A tap anywhere on the head opens the job, like the middle below. */}
+        <div onClick={() => onOpen(appt)}
+             className={`cursor-pointer flex items-center flex-none ${slim ? 'flex-wrap gap-x-2 gap-y-1 px-2' : 'gap-2 px-3'}
           ${action && !room.actions ? 'py-1' : 'py-[7px]'}
           ${isProject(appt)
             ? 'bg-teal-tint text-teal-deep border-b-[1.5px] border-teal'
             : running ? 'bg-teal text-paper' : 'bg-teal-deep text-paper'}`}
           data-project={isProject(appt) ? '1' : undefined}>
-          <button type="button" onClick={() => onOpen(appt)} tabIndex={-1} aria-hidden="true"
-                  className="font-extrabold text-[0.8125rem]">{hhmm(appt.start)}–{hhmm(appt.end)}</button>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(appt); }} tabIndex={-1} aria-hidden="true"
+                  className="self-stretch -my-[7px] py-[7px] font-extrabold text-[0.8125rem]">{hhmm(appt.start)}–{hhmm(appt.end)}</button>
           {isProject(appt) && (
             <span className="font-extrabold text-[0.75rem] uppercase tracking-wide
                              rounded bg-teal text-paper px-1.5 py-px">{t(PROJECT_KEY)}</span>
@@ -155,7 +157,7 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
           {action && !room.actions ? (
             <button
               type="button"
-              onClick={() => onPrimary(appt, action)}
+              onClick={(e) => { e.stopPropagation(); onPrimary(appt, action); }}
               className={`ml-auto rounded-full px-3 min-h-[36px] flex items-center gap-1.5
                 text-[0.75rem] font-extrabold
                 ${action === 'invoice' ? 'bg-amber text-on-amber' : 'bg-paper text-teal-deep'}`}

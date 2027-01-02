@@ -22,7 +22,7 @@ ok('tab filters: the old six send what they always sent', () => {
 });
 
 ok('tab filters: the new ones', () => {
-  assert.deepEqual(listFilter('unpaid'), { payment_state: 'unpaid' });
+  assert.deepEqual(listFilter('unpaid'), { payment_state: 'open' });
   assert.deepEqual(listFilter('overdue'), { payment_state: 'overdue' });
   assert.deepEqual(listFilter('draft'), { status: 'draft' });
   for (const k of [...MAIN_TABS, ...MORE_TABS, ...PHONE_TABS]) assert.equal(typeof listFilter(k), 'object');
@@ -64,6 +64,7 @@ ok('export filter: as before for the old tabs, status for drafts', () => {
   assert.deepEqual(exportFilter('storno'), {});
   assert.deepEqual(exportFilter('issued'), { status: 'issued' });
   assert.deepEqual(exportFilter('cancelled'), { status: 'cancelled' });
+  assert.deepEqual(exportFilter('unpaid'), { payment_status: 'open' });
   assert.deepEqual(exportFilter('paid'), { payment_status: 'paid' });
   assert.deepEqual(exportFilter('overdue'), { payment_status: 'overdue' });
   assert.deepEqual(exportFilter('draft'), { status: 'draft' });

@@ -12,6 +12,8 @@ import { isValidIban, lookupBankFromIban } from '../../utils/ibanBicLookup';
 import { useLang } from '../../contexts/LangContext';
 import useIsBoss from '../../hooks/useIsBoss';
 import { fmtEur, fmtDate, fmtNum } from '../../utils/money';
+import { jobWorth } from '../../utils/jobWorth';
+import { UnitField } from './angebote/LineFields';
 import { toast } from 'sonner';
 import './rechnungen/rechnungen.css';
 import {
@@ -373,9 +375,10 @@ export default function ProInvoiceEditorPage() {
   const prior = invoice?.type === 'schluss' ? (invoice.prior_abschlaege || []) : [];
   const priorGross = prior.reduce((a, p) => a + Number(p.gross || 0), 0);
 
-  /* For the Abschlag form: the contract, gross as the accepted quote wrote
-     it, and what Abschläge have already asked for. */
-  const contract = Number(job?.contract_amount || 0);
+  /* For the Abschlag form: the contract with its approved Nachträge, gross,
+     as the job page shows it, and what Abschläge have already asked for. */
+  const contract = Number(job?.contract_amount) > 0 ? jobWorth(job) : 0;
+  const withChanges = Number(job?.changes_gross) > 0;
   const abschlaegeSoFar = jobInvoices
     .filter((i) => i.type === 'abschlag' && i.status !== 'draft' && !i.cancelled_at)
     .reduce((a, i) => a + Number(i.gross_total || 0), 0);
@@ -916,7 +919,7 @@ export default function ProInvoiceEditorPage() {
             <p className="text-sm text-ink-muted mb-3">{t('proinv_abschlag_help')}</p>
             {contract > 0 ? (
               <p className="text-sm text-ink mb-3" data-testid="proinv-abschlag-contract">
-                {t('proinv_abschlag_contract', { v: fmtEur(contract), a: fmtEur(abschlaegeSoFar) })}
+                {t(withChanges ? 'proinv_abschlag_contract_co' : 'proinv_abschlag_contract', { v: fmtEur(contract), a: fmtEur(abschlaegeSoFar) })}
               </p>
             ) : (
               <p className="text-sm text-ink mb-3">{t('proinv_abschlag_no_quote')}</p>
@@ -1027,8 +1030,9 @@ export default function ProInvoiceEditorPage() {
                   </label>
                   <label className="text-xs text-ink-muted">
                     {t('unit')}
-                    <input className="input w-full mt-0.5" value={l.unit}
-                           onChange={(e) => setLine(i, 'unit', e.target.value)} />
+                    <UnitField className="input w-full mt-0.5" value={l.unit} t={t}
+                               data-testid={`proinv-unit-${i}`}
+                               onChange={(v) => setLine(i, 'unit', v)} />
                   </label>
                   <label className="text-xs text-ink-muted">
                     {t('unit_price')}
