@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import ToCampaignDialog from '../owner/kampagnen/ToCampaignDialog';
 import { toast } from 'sonner';
 import { Radar, ArrowLeft, RefreshCw, Plus, Search, KanbanSquare, CalendarClock, Download, ShieldCheck, Lock, MousePointerClick } from 'lucide-react';
@@ -49,10 +49,14 @@ export default function ProspectorPage() {
   const { t } = useLang();
   const wide = useWide();
   /* ?tab= and ?p= open a tab or a business directly (links from Kampagnen). */
-  const [tab, setTab] = useState(() => {
-    const k = new URLSearchParams(window.location.search).get('tab');
-    return TABS.some(([key]) => key === k) ? k : 'find';
-  });
+  const [address, setAddress] = useSearchParams();
+  const asked = address.get('tab');
+  const tab = TABS.some(([key]) => key === asked) ? asked : 'find';
+  // A tab is a step in the history, so that back returns to the one before.
+  const setTab = useCallback((k) => {
+    const now = new URLSearchParams(window.location.search).get('tab') || 'find';
+    if (k !== now) setAddress(k === 'find' ? {} : { tab: k });
+  }, [setAddress]);
   // Desktop: the detail panel belongs to the Find tab, so leaving it lets go of
   // the open business instead of popping it up again as an overlay.
   const goTab = (k) => { if (k !== tab) setSelected(null); setTab(k); };
@@ -218,7 +222,7 @@ export default function ProspectorPage() {
     // On a phone the panel covers the map, so close it to show the spot.
     if (window.innerWidth < 640) setSelected(null);
     setTimeout(() => mapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-  }, []);
+  }, [setTab]);
 
   const web = stats?.by_web || {};
   const weak = (web.none || 0) + (web.bad || 0) + (web.lacking || 0);

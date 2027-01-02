@@ -43,7 +43,7 @@ export default function TrialBanner({ hidden }) {
         <span className="font-semibold">
           {ended ? t(endedBannerKey(b)) : t(trialBannerKey(b.days), { days: b.days })}
         </span>
-        <OwnerLink to="/billing" className="ml-auto inline-flex items-center gap-1 font-semibold underline underline-offset-2"
+        <OwnerLink to="/billing" className="tap-44 ml-auto inline-flex items-center gap-1 font-semibold underline underline-offset-2"
               data-testid="plan-banner-link">
           {t('w1t_choose_plan')} <ArrowRight size={14} aria-hidden="true" />
         </OwnerLink>

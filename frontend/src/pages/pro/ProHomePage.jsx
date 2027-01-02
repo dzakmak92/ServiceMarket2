@@ -176,7 +176,7 @@ export default function ProHomePage() {
                 longer sit under any day you would look at, so say so here. */}
             {late.length > 0 && (
               <Link to="/projects?mode=simple" data-testid="home-late"
-                    className="text-[11.5px] font-bold rounded-full px-2.5 py-1 whitespace-nowrap shrink-0"
+                    className="tap-44 text-[12px] font-bold rounded-full px-2.5 py-1 whitespace-nowrap shrink-0"
                     style={{ background: '#fdeef0', color: '#c14655', border: '1px solid #efc3c9' }}>
                 {t('home_late_before', { n: late.length })}
               </Link>

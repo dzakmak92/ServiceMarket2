@@ -135,7 +135,7 @@ export default function MobileNav() {
                 ) : (
                   <Icon size={20} />
                 )}
-                <span className={`text-[10.5px] font-semibold
+                <span className={`text-[12px] leading-[14px] -mx-1 whitespace-nowrap font-semibold
                   ${link.accent ? 'text-ink' : ''}`}>{link.label}</span>
               </Link>
             );
@@ -150,7 +150,7 @@ export default function MobileNav() {
             aria-haspopup="dialog"
           >
             <MoreHorizontal size={20} />
-            <span className="text-[10.5px] font-semibold">{t('nav_more')}</span>
+            <span className="text-[12px] leading-[14px] whitespace-nowrap font-semibold">{t('nav_more')}</span>
           </button>
         </div>
       </nav>

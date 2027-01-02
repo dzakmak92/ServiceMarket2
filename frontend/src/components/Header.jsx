@@ -128,7 +128,7 @@ export default function Header() {
               held its full width at 200% text and pushed the bell and avatar
               129 px off the right of the screen, which made every page in the
               app scroll sideways. The mark never shrinks; the word does. */}
-          <Link to="/" className="flex items-center gap-2 min-w-0" data-testid="logo">
+          <Link to="/" className="tap-44 flex items-center gap-2 min-w-0" data-testid="logo">
             <div className="w-8 h-8 flex-none bg-teal rounded-[14px] flex items-center justify-center">
               <Hammer size={16} className="text-paper" strokeWidth={1.5} />
             </div>
@@ -198,7 +198,7 @@ export default function Header() {
                 <div className="relative flex-none" ref={userMenuRef}>
                   <button
                     onClick={() => { setUserMenuOpen(!userMenuOpen); setLangSubOpen(false); }}
-                    className="flex items-center gap-2 pl-1 pr-2 py-1 rounded-full border border-sm-border bg-paper hover:bg-cream-soft transition-colors flex-none"
+                    className="tap-44 flex items-center gap-2 pl-1 pr-2 py-1 rounded-full border border-sm-border bg-paper hover:bg-cream-soft transition-colors flex-none"
                     data-testid="user-menu-button"
                     aria-label={t('ui_user_menu')}
                   >
@@ -213,7 +213,7 @@ export default function Header() {
                       <div className="px-4 py-3 border-b border-sm-border">
                         <p className="text-sm font-bold text-ink truncate">{user.name}</p>
                         <p className="text-[11px] text-ink-muted truncate">{user.email}</p>
-                        <span className="inline-block mt-1 text-[10px] font-semibold uppercase tracking-wider bg-cream-deep text-ink-soft px-2 py-0.5 rounded-full">
+                        <span className="inline-block mt-1 text-[12px] leading-[16px] font-semibold uppercase tracking-wider bg-cream-deep text-ink-soft px-2 py-0.5 rounded-full">
                           {staff ? t(`b5st_role_${area}`) : user.role}
                         </span>
                       </div>

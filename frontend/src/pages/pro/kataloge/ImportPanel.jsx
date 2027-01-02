@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { AlertCircle, FileUp, Loader2 } from 'lucide-react';
-import api, { formatError } from '../../../api/client';
+import api, { formatError, isOffline } from '../../../api/client';
 import { fmtDate, fmtNum } from '../../../utils/money';
 import { SUNK } from '../arbeit/ui';
 import { ENCODINGS } from '../../../datanorm/encoding.js';
@@ -75,7 +75,7 @@ export default function ImportPanel({ c, t, limits, others, onDone, onClose }) {
     const code = e?.response?.data?.code;
     if (code === 'too_many_articles') return t('b5da_err_too_many', { n: fmtNum(limits.articles) });
     if (code === 'empty') return t('b5da_err_empty');
-    return e?.response || e?.message === 'Network Error' ? formatError(e) : t('b5da_err_read');
+    return e?.response || isOffline(e) ? formatError(e) : t('b5da_err_read');
   };
 
   const readCsv = async (f, encoding, keep) => {

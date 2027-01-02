@@ -82,7 +82,7 @@ export default function InstallPrompt() {
             </p>
           </div>
         </div>
-        <button onClick={dismiss} className="p-1 text-ink-muted hover:text-ink flex-shrink-0" aria-label={t('ui_dismiss')}>
+        <button onClick={dismiss} className="tap-44 p-1 text-ink-muted hover:text-ink flex-shrink-0" aria-label={t('ui_dismiss')}>
           <X size={16} />
         </button>
       </div>

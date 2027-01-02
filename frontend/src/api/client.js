@@ -257,6 +257,10 @@ api.interceptors.response.use(undefined, (error) => {
   const data = error?.response?.data;
   const key = typeof data?.detail === 'string' ? known(data.detail.trim()) : null;
   if (key) { data.server_detail = data.detail; data.detail = tr(key); }
+  // axios has English sentences of its own; two screens print `e.message`.
+  if (error?.isAxiosError && !axios.isCancel(error)) {
+    error.message = tr(isOffline(error) ? 'pa_err_network' : 'pa_err_unavailable');
+  }
   return Promise.reject(error);
 });
 

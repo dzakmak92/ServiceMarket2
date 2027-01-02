@@ -59,10 +59,10 @@ export function WeekStrip({ days, sel, onPick, t }) {
                     ? { background: '#fff', border: `2px solid ${NAVY}`, borderBottom: 0,
                         borderRadius: '14px 14px 0 0', marginBottom: -2, paddingBottom: 12 }
                     : { borderRadius: 14 }}>
-            <span className="text-[10.5px] font-semibold"
-                  style={{ color: on ? NAVY : past ? '#9aa8b4' : '#6f8090' }}>{d.lbl}</span>
+            <span className="text-[12px] leading-[14px] font-semibold"
+                  style={{ color: on ? NAVY : '#5f7383' }}>{d.lbl}</span>
             <b className="font-headings text-[17px] font-semibold leading-none tabular-nums"
-               style={{ color: on ? NAVY : past ? '#9aa8b4' : d.today ? NAVY : '#1a3a52' }}>
+               style={{ color: on ? NAVY : past ? '#5f7383' : d.today ? NAVY : '#1a3a52' }}>
               {d.n}
             </b>
             <span className="flex gap-[2px] h-1" aria-hidden="true">
@@ -121,7 +121,7 @@ export function DayPanel({ day, jobs, sel, isToday, t }) {
           return (
             <Link key={j.id} to={`/projects/${j.id}`} data-testid={`home-blk-${j.id}`}
                   aria-label={`${hhmm(s)} ${j.title || ''}`}
-                  className="absolute top-1.5 bottom-1.5 rounded-lg grid place-items-center min-w-[24px] overflow-hidden"
+                  className="absolute top-1.5 bottom-1.5 tap-44 rounded-lg grid place-items-center min-w-[24px]"
                   style={{ left: pos(hours(s)), width: `calc(${pos(endH)} - ${pos(hours(s))})`,
                            background: run ? 'linear-gradient(160deg,#2f74b8,#173a5e)' : '#cfe0f1',
                            color: run ? '#fff' : NAVY }}>
@@ -137,7 +137,7 @@ export function DayPanel({ day, jobs, sel, isToday, t }) {
         {isToday && nowH >= from && nowH <= to && (
           <span className="absolute -top-1.5 -bottom-1.5 w-[2px] rounded-[1px] bg-[#c14655] pointer-events-none"
                 style={{ left: pos(nowH) }} data-testid="home-now">
-            <em className="absolute -top-4 left-1/2 -translate-x-1/2 not-italic text-[10.5px] font-bold text-[#c14655] tabular-nums">
+            <em className="absolute -top-4 left-1/2 -translate-x-1/2 not-italic text-[12px] leading-[14px] font-bold text-[#c14655] tabular-nums">
               {hhmm(now)}
             </em>
           </span>
@@ -145,7 +145,7 @@ export function DayPanel({ day, jobs, sel, isToday, t }) {
       </div>
       <div className="relative h-4 mt-1.5" aria-hidden="true">
         {ticks.map((h) => (
-          <i key={h} className="absolute top-0 not-italic text-[10.5px] text-ink-faint -translate-x-1/2 tabular-nums"
+          <i key={h} className="absolute top-0 not-italic text-[12px] leading-[16px] text-ink-faint -translate-x-1/2 tabular-nums"
              style={{ left: pos(h) }}>{h}</i>
         ))}
       </div>
@@ -175,10 +175,10 @@ function Steps({ states, labels, run }) {
         else if (s === 'now') dot = { background: run ? '#173a5e' : '#fff', boxShadow: `inset 0 0 0 3px ${run ? '#fff' : NAVY}` };
         const on = s === 'now' || s === 'run';
         return (
-          <li key={labels[i]} className="relative grid justify-items-center gap-1 text-[10px] min-w-0">
+          <li key={labels[i]} className="relative grid justify-items-center gap-1 text-[12px] leading-[15px] min-w-0">
             <span className="relative z-[1] w-2.5 h-2.5 rounded-full" style={dot} />
             <span className="truncate max-w-full"
-                  style={{ color: on ? (run ? '#fff' : NAVY) : (run ? '#a9c3dc' : '#8b9aa7'), fontWeight: on ? 700 : 500 }}>
+                  style={{ color: on ? (run ? '#fff' : NAVY) : (run ? '#a9c3dc' : '#5f7383'), fontWeight: on ? 700 : 500 }}>
               {labels[i]}
             </span>
           </li>
@@ -190,7 +190,7 @@ function Steps({ states, labels, run }) {
 
 function Btn({ a, run }) {
   const Icon = a.icon;
-  const cls = 'w-9 h-9 rounded-[10px] grid place-items-center text-ink relative';
+  const cls = 'tap-44 w-9 h-9 rounded-[10px] grid place-items-center text-ink relative';
   const style = { background: run ? '#f3f6f9' : '#fff' };
   const common = { className: cls, style, 'aria-label': a.label, title: a.label, 'data-testid': `home-act-${a.key}` };
   const body = <Icon size={16} aria-hidden="true" />;
@@ -224,7 +224,7 @@ export function DayCard({ j, t, act }) {
   else if (!finished) primary = { key: 'start', icon: Play, label: t('ov_start'), onClick: () => act({ id: j.id, status: j.status }, 'start') };
 
   const PIcon = primary?.icon;
-  const pCls = 'h-9 px-3 rounded-[10px] inline-flex items-center gap-1.5 text-[12.5px] font-bold text-paper whitespace-nowrap';
+  const pCls = 'tap-44 h-9 px-3 rounded-[10px] inline-flex items-center gap-1.5 text-[12.5px] font-bold text-paper whitespace-nowrap';
   const pStyle = { background: primary?.key === 'bill' ? '#3f8a4f' : NAVY };
 
   return (
@@ -249,8 +249,8 @@ export function DayCard({ j, t, act }) {
           <b className="block font-headings text-[16px] leading-[1.1] tabular-nums whitespace-nowrap">
             {s ? hhmm(s) : '—'}
           </b>
-          <span className="block text-[11px] whitespace-nowrap"
-                style={{ color: whenColor || (run ? '#c8daed' : '#93a2af'), fontWeight: whenColor ? 600 : 400 }}>
+          <span className="block text-[12px] leading-[15px] whitespace-nowrap"
+                style={{ color: whenColor || (run ? '#c8daed' : '#5f7383'), fontWeight: whenColor ? 600 : 400 }}>
             {when}
           </span>
         </span>
@@ -263,9 +263,9 @@ export function DayCard({ j, t, act }) {
         <span className="text-[14px] font-bold tabular-nums truncate">
           {amount > 0 ? fmtEur(amount) : '—'}
           {/* contract_amount is the accepted quote's gross total. */}
-          {amount > 0 && <small className="font-medium text-[11px] text-ink-faint ml-1">{t('ov_gross')}</small>}
+          {amount > 0 && <small className="font-medium text-[12px] text-ink-faint ml-1">{t('ov_gross')}</small>}
         </span>
-        <span className="flex items-center gap-1.5 shrink-0">
+        <span className="flex items-center gap-2 shrink-0">
           <Btn run={run} a={route ? { key: 'route', icon: CornerUpRight, label: t('day_route'), href: route, external: true }
             : { key: 'route', icon: CornerUpRight, label: t('ov_add_address'), to: open }} />
           <Btn run={run} a={tel ? { key: 'call', icon: Phone, label: t('day_call'), href: `tel:${tel}` }

@@ -67,12 +67,12 @@ export default function NotificationBell({ user, variant = 'header' }) {
             <span className="font-headings font-bold text-ink text-sm">{t('notif_panel_title')}</span>
             <div className="flex items-center gap-3">
               {unreadCount > 0 && (
-                <button onClick={markAllRead} className="text-xs text-teal hover:underline" data-testid="notif-mark-all-read">
+                <button onClick={markAllRead} className="tap-44 text-xs text-teal hover:underline" data-testid="notif-mark-all-read">
                   {t('notif_mark_all_read')}
                 </button>
               )}
               {notifications.length > 0 && (
-                <button onClick={clearAll} className="text-xs text-red-warn hover:underline" data-testid="notif-clear-all">
+                <button onClick={clearAll} className="tap-44 text-xs text-red-warn hover:underline" data-testid="notif-clear-all">
                   {t('notif_clear_all')}
                 </button>
               )}
@@ -90,7 +90,7 @@ export default function NotificationBell({ user, variant = 'header' }) {
             ) : (
               <button
                 onClick={requestPermission}
-                className="text-xs text-teal font-medium flex items-center gap-1.5 hover:underline"
+                className="tap-44 text-xs text-teal font-medium flex items-center gap-1.5 hover:underline"
                 data-testid="enable-browser-notif"
               >
                 <BellRing size={12} /> {t('notif_browser_enable')}
@@ -118,7 +118,7 @@ export default function NotificationBell({ user, variant = 'header' }) {
                 <Link
                   to="/billing"
                   onClick={() => setNotifOpen(false)}
-                  className="text-[11px] text-paper font-medium px-2.5 py-1 rounded-full bg-amber hover:bg-amber-deep transition-colors whitespace-nowrap flex-shrink-0"
+                  className="tap-44 text-[11px] text-paper font-medium px-2.5 py-1 rounded-full bg-amber hover:bg-amber-deep transition-colors whitespace-nowrap flex-shrink-0"
                   data-testid="push-upgrade-cta"
                 >
                   {t('btn_upgrade')}
@@ -127,7 +127,7 @@ export default function NotificationBell({ user, variant = 'header' }) {
                 <button
                   onClick={push.unsubscribe}
                   disabled={push.busy}
-                  className="text-[11px] text-ink-soft font-medium px-2 py-1 rounded-full border border-sm-border hover:bg-cream-soft transition-colors"
+                  className="tap-44 text-[11px] text-ink-soft font-medium px-2 py-1 rounded-full border border-sm-border hover:bg-cream-soft transition-colors"
                   data-testid="push-disable"
                 >
                   {t('push_disable')}
@@ -136,7 +136,7 @@ export default function NotificationBell({ user, variant = 'header' }) {
                 <button
                   onClick={push.subscribe}
                   disabled={push.busy}
-                  className="text-[11px] text-paper font-medium px-2.5 py-1 rounded-full bg-amber hover:bg-amber-deep transition-colors"
+                  className="tap-44 text-[11px] text-paper font-medium px-2.5 py-1 rounded-full bg-amber hover:bg-amber-deep transition-colors"
                   data-testid="push-enable"
                 >
                   {t('push_enable')}
