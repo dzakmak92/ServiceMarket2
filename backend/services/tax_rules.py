@@ -274,8 +274,8 @@ def mandatory_fields(country: str = DEFAULT_COUNTRY) -> list[str]:
 # What issue() refuses over, with the label each code is reported under.
 # German first (the invoice's language), English after it.
 MISSING_LABELS: dict[str, tuple[str, str]] = {
-    "supplier_name": ("Dein Firmenname", "your business name"),
-    "supplier_address": ("Deine Geschäftsadresse (Straße, PLZ, Ort)",
+    "supplier_name": ("Ihr Firmenname", "your business name"),
+    "supplier_address": ("Ihre Geschäftsadresse (Straße, PLZ, Ort)",
                          "your business address (street, postcode, city)"),
     # Asked only of an Austrian business that is not a Kleinunternehmer, so
     # the label says the way out for one who is.
@@ -283,7 +283,7 @@ MISSING_LABELS: dict[str, tuple[str, str]] = {
                         "„Kleinunternehmer“ ankreuzen und die Steuernummer eintragen)",
                         "your VAT ID (UID); as a Kleinunternehmer without one: tick "
                         "Kleinunternehmer and enter your tax number"),
-    "supplier_tax_id": ("Deine USt-IdNr. oder Steuernummer",
+    "supplier_tax_id": ("Ihre USt-IdNr. oder Steuernummer",
                         "your VAT ID or tax number"),
     "customer": ("ein Kunde (Rechnungsempfänger)", "a customer (the recipient)"),
     "customer_name": ("der Name des Kunden", "the customer's name"),
@@ -388,10 +388,10 @@ def foreign_site_refusal(supplier_country: str, site_country: Optional[str]) -> 
     """
     sup = (supplier_country or DEFAULT_COUNTRY).upper()
     if site_country and site_country != sup:
-        return (f"Der Leistungsort liegt in {site_country}, Dein Unternehmen in {sup}. "
+        return (f"Der Leistungsort liegt in {site_country}, Ihr Unternehmen in {sup}. "
                 f"Arbeiten an einem Grundstück sind dort steuerbar, wo es liegt; "
                 f"diese Rechnung kann hier noch nicht korrekt ausgestellt werden. "
-                f"Bitte mit Deiner Steuerberatung klären. "
+                f"Bitte mit Ihrer Steuerberatung klären. "
                 f"(The work site is in {site_country}, your business in {sup}. Work on "
                 f"a property is taxed where it lies, so this invoice cannot be issued "
                 f"correctly here yet.)")

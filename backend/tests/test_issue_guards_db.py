@@ -268,6 +268,30 @@ with TestClient(entry.app) as c:
     worth = (worth.get("customer") or worth)["lifetime_value"]
     check(float(worth) == 0.0, f"and nothing once both are cancelled ({worth})")
 
+    step("the quote's 10 % is for the quote, a Nachtrag is billed in full")
+    for late in (False, True):
+        who = new_pro(c, f"rabatt{int(late)}", uid="ATU12345678", iban=IBAN)
+        job = c.post("/api/jobs", json={"customer_id": who["id"], "title": "Diele"}).json()
+        q = c.post("/api/quotes", json={"job_id": job["id"], "discount_pct": 10, "lines": [
+            {"kind": "labor", "description": "Ausmalen", "qty": 1, "unit": "flat", "unit_price": 1000}]}).json()
+        c.post(f"/api/quotes/{q['id']}/accept")
+        if late:
+            first = c.post(f"/api/jobs/{job['id']}/draft-invoice").json()
+            check(float(first["discount_pct"]) == 10.0, "without a Nachtrag the discount is one for the whole invoice")
+        co = c.post(f"/api/jobs/{job['id']}/change-orders", json={
+            "title": "Rahmen", "net_amount": 100, "vat_rate": 20, "kind": "labor"}).json()
+        c.post(f"/api/jobs/{job['id']}/change-orders/{co['id']}/send")
+        c.post(f"/api/portal/{share_token(c, job['id'])}/change-orders/{co['id']}/approve", json={"name": "Kundin"})
+        if not late:
+            pv = c.get(f"/api/jobs/{job['id']}/invoice-preview").json()
+            check(pv["discount_pct"] == 0 and [float(l["discount_pct"] or 0) for l in
+                  (dict({"discount_pct": 0}, **x) for x in pv["lines"])] == [10.0, 0.0],
+                  "the preview shows it on the quote's line only")
+        d = c.post(f"/api/jobs/{job['id']}/draft-invoice").json()
+        got = c.post(f"/api/invoices/{d['id']}/issue", json=SERVICE).json()
+        check(float(got["net_total"]) == 1000.0 and float(got["gross_total"]) == 1200.0,
+              f"{'approved after' if late else 'before'} the draft: 900 + 100 net ({got.get('net_total')})")
+
     # ── inv-01 ───────────────────────────────────────────────────────────
     step("inv-01: an invoice without bank details is warned about and still payable")
     cust = new_pro(c, "ohnebank", uid="ATU12345678")

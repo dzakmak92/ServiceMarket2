@@ -306,7 +306,7 @@ export function calculate(input, settings = DEFAULT_SETTINGS) {
   const margin = vk - ek;
 
   const notes = [];
-  if (!lines.length) notes.push({ level: 'info', text: 'Noch nichts gezählt. Trag mindestens ein Element ein.' });
+  if (!lines.length) notes.push({ level: 'info', text: 'Noch nichts gezählt. Tragen Sie mindestens ein Element ein.' });
   if (substrate.key === 'putz_tapete') notes.push({ level: 'high', text: 'Wände: nur gespachtelt Q3 folierbar. Der Spachtelanteil ist im Preis, aber die Fläche muss trocken und tragfähig sein.' });
   if (substrate.key === 'kunststoff') notes.push({ level: 'high', text: 'PVC: nur mit Kunststoffprimer. Kein Standardprimer, sonst löst sich die Folie an den Umschlägen.' });
   if (condition.key === 'beschaedigt') notes.push({ level: 'medium', text: 'Beschädigte Kanten werden gespachtelt. Gequollene Spanplatte kann nicht foliert werden; das zeigt das Foto.' });

@@ -109,7 +109,7 @@ const FolierungWizard = forwardRef(function FolierungWizard({ audience = 'custom
       {step === 0 && (
         <section>
           <StepTitle title={surfaceFromDial ? surface.label : 'Was soll foliert werden?'}
-            sub={surfaceFromDial ? `${surface.tagline}. Andere Fläche im Ring oben wählen.` : 'Tipp die Fläche an, die deiner am nächsten kommt. Jede hat ihre eigene Zählzeichnung.'} />
+            sub={surfaceFromDial ? `${surface.tagline}. Andere Fläche im Ring oben wählen.` : 'Tippen Sie die Fläche an, die Ihrer am nächsten kommt. Jede hat ihre eigene Zählzeichnung.'} />
           <div className={`grid grid-cols-2 sm:grid-cols-4 gap-3 ${surfaceFromDial ? 'hidden' : ''}`}>
             {SURFACES.map((s) => (
               <Choice key={s.key} on={s.key === input.surface} onClick={() => chooseSurface(s.key)} testId={`fol-surface-${s.key}`}>
@@ -125,7 +125,7 @@ const FolierungWizard = forwardRef(function FolierungWizard({ audience = 'custom
           {surface.types && (
             <>
               <Kicker className="mt-8">Was gehört dazu?</Kicker>
-              <p className="text-sm text-ink-muted mb-3">Tipp an, was foliert wird, und stell die Anzahl ein. Das setzt die Startwerte; im Zählschritt passt du jedes Teil genau an.</p>
+              <p className="text-sm text-ink-muted mb-3">Tippen Sie an, was foliert wird, und stellen Sie die Anzahl ein. Das setzt die Startwerte; im Zählschritt passen Sie jedes Teil genau an.</p>
               <div className="grid sm:grid-cols-2 gap-2" data-testid="fol-types">
                 {surface.types.map((tp) => {
                   const n = input.types?.[tp.key] || 0;
@@ -159,8 +159,8 @@ const FolierungWizard = forwardRef(function FolierungWizard({ audience = 'custom
 
           {surface.shapes && (
             <>
-              <Kicker className="mt-8">Wie sieht deine {surface.label} aus?</Kicker>
-              <p className="text-sm text-ink-muted mb-3">Tipp die Form an. Das setzt nur Startwerte; gezählt wird im übernächsten Schritt.</p>
+              <Kicker className="mt-8">Wie sieht Ihre {surface.label} aus?</Kicker>
+              <p className="text-sm text-ink-muted mb-3">Tippen Sie die Form an. Das setzt nur Startwerte; gezählt wird im übernächsten Schritt.</p>
               <div className="grid gap-2">
                 {surface.shapes.map((sh) => (
                   <Choice key={sh.key} on={sh.key === input.shape} onClick={() => setInput(withShape(input, sh.key))} row>
@@ -174,7 +174,7 @@ const FolierungWizard = forwardRef(function FolierungWizard({ audience = 'custom
 
           {surface.addons && (
             <>
-              <Kicker className="mt-8">Welche Bausteine hat deine Küche noch?</Kicker>
+              <Kicker className="mt-8">Welche Bausteine hat Ihre Küche noch?</Kicker>
               <p className="text-sm text-ink-muted mb-3">Jeder Baustein bekommt einen eigenen Zählschritt.</p>
               <div className="grid gap-2">
                 {surface.addons.map((a) => {
@@ -197,7 +197,7 @@ const FolierungWizard = forwardRef(function FolierungWizard({ audience = 'custom
 
       {step === 1 && (
         <section>
-          <StepTitle title={`Wie sehen deine ${surface.key === 'kueche' ? 'Fronten' : 'Flächen'} heute aus?`}
+          <StepTitle title={`Wie sehen Ihre ${surface.key === 'kueche' ? 'Fronten' : 'Flächen'} heute aus?`}
             sub="Tippe auf das Bild, das am nächsten kommt. Die Auswahl gilt für alles, auch für Bausteine." />
           <div className="grid gap-2">
             {CONDITIONS.map((c) => (
@@ -213,7 +213,7 @@ const FolierungWizard = forwardRef(function FolierungWizard({ audience = 'custom
           </div>
 
           <Kicker className="mt-8">Woraus ist die Fläche?</Kicker>
-          <p className="text-sm text-ink-muted mb-3">Daraus folgt die Vorarbeit und der Primer. {isPro ? 'Der Vorschlag steht im Preis-Schritt in Millilitern.' : 'Wenn du unsicher bist: lass die Vorauswahl, das Foto klärt es.'}</p>
+          <p className="text-sm text-ink-muted mb-3">Daraus folgt die Vorarbeit und der Primer. {isPro ? 'Der Vorschlag steht im Preis-Schritt in Millilitern.' : 'Wenn Sie unsicher sind: Lassen Sie die Vorauswahl, das Foto klärt es.'}</p>
           <div className="grid gap-2">
             {(SUBSTRATES_FOR[surface.key] || []).map((k) => {
               const s = substrateByKey(k);
@@ -229,7 +229,7 @@ const FolierungWizard = forwardRef(function FolierungWizard({ audience = 'custom
           </div>
 
           <Kicker className="mt-8">Welches Dekor?</Kicker>
-          <p className="text-sm text-ink-muted mb-3">Über 500 Dekore, sortiert in sieben Familien. Die genaue Farbe wählst du am Muster.</p>
+          <p className="text-sm text-ink-muted mb-3">Über 500 Dekore, sortiert in sieben Familien. Die genaue Farbe wählen Sie am Muster.</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {DECORS.map((d) => {
               const on = d.key === input.decor;
@@ -314,8 +314,8 @@ const FolierungWizard = forwardRef(function FolierungWizard({ audience = 'custom
 
       {step === 3 && (
         <section>
-          <StepTitle title={isPro ? 'Kalkulation' : 'Deine drei Wege zum Preis'}
-            sub={isPro ? 'Richtwert, Kosten und Material auf Basis deiner Preise. Den Festpreis machst du nach den Fotos.' : 'Richtwerte auf Basis deiner Angaben. Deinen Festpreis bekommst du nach kostenloser Foto-Einschätzung.'} />
+          <StepTitle title={isPro ? 'Kalkulation' : 'Ihre drei Wege zum Preis'}
+            sub={isPro ? 'Richtwert, Kosten und Material auf Basis Ihrer Preise. Den Festpreis machen Sie nach den Fotos.' : 'Richtwerte auf Basis Ihrer Angaben. Ihren Festpreis bekommen Sie nach kostenloser Foto-Einschätzung.'} />
           <button type="button" onClick={() => go(2)} className="text-sm text-teal underline-offset-2 hover:underline inline-flex items-center gap-1 mb-4"><ArrowLeft size={14} /> Angaben ändern</button>
 
           {result.notes.filter((n) => n.level !== 'info').map((n, i) => (
@@ -325,26 +325,26 @@ const FolierungWizard = forwardRef(function FolierungWizard({ audience = 'custom
           ))}
 
           {/* Weg 1: Montage vor Ort */}
-          <WayCard badge="Meistgewählt" vat={result.vat} isPro={isPro} title="Montage vor Ort" sub="Das Team kommt zu dir, fertig in 1–3 Tagen" way={result.ways.montage}
+          <WayCard badge="Meistgewählt" vat={result.vat} isPro={isPro} title="Montage vor Ort" sub="Das Team kommt zu Ihnen, fertig in 1–3 Tagen" way={result.ways.montage}
             bullets={[`Auch ${surface.key === 'kueche' ? 'Arbeitsplatte, Insel & Nischenrückwand' : 'alles Verbaute, das nicht in die Werkstatt kann'}`, '10 Jahre Herstellergarantie auf Haftung und Farbstabilität', result.perFront ? `ca. ${eur(result.perFront)} je Front` : null]}
             cta={!isPro && <CtaRow waHref={waHref} onCopy={share} copied={copied} label="Festpreis anfragen" />} />
 
           {!isPro && (
             <div className="rounded-2xl border-2 border-amber bg-paper p-5 text-center mb-3">
-              <h3 className="font-headings font-bold text-ink text-lg">Aus dem Richtwert wird dein Festpreis</h3>
-              <p className="text-sm text-ink-muted mt-1 mb-4">Schick 2–3 Handyfotos. Innerhalb von 24 Stunden bekommst du den verbindlichen Preis, inklusive An- und Abfahrt.</p>
+              <h3 className="font-headings font-bold text-ink text-lg">Aus dem Richtwert wird Ihr Festpreis</h3>
+              <p className="text-sm text-ink-muted mt-1 mb-4">Schicken Sie 2–3 Handyfotos. Innerhalb von 24 Stunden bekommen Sie den verbindlichen Preis, inklusive An- und Abfahrt.</p>
               <CtaRow waHref={waHref} onCopy={share} copied={copied} label="Fotos per WhatsApp schicken" stacked />
-              <p className="text-xs text-ink-muted mt-3">Die Einschätzung ist kostenlos. Entscheiden musst du erst, wenn der Festpreis steht.</p>
+              <p className="text-xs text-ink-muted mt-3">Die Einschätzung ist kostenlos. Entscheiden müssen Sie erst, wenn der Festpreis steht.</p>
             </div>
           )}
 
           {result.ways.pickup && (
-            <WayCard vat={result.vat} isPro={isPro} title="Hol- & Bring-Service" sub="Du montierst Fronten & Co. selbst ab, wir holen sie, folieren in der Werkstatt und bringen sie zurück" way={result.ways.pickup}
-              bullets={[`Rund ${Math.round((1 - result.ways.pickup.value / result.ways.montage.value) * 100)} % günstiger als Montage vor Ort`, 'Werkstattzeit 1–2 Wochen', result.ways.pickup.onsiteLeft ? 'Verbautes (Platte, Nische, Korpus) machen wir beim Zurückbringen vor Ort' : null, 'Wiedermontage machst du selbst, oder wir gegen Aufpreis']}
+            <WayCard vat={result.vat} isPro={isPro} title="Hol- & Bring-Service" sub="Sie montieren Fronten & Co. selbst ab, wir holen sie, folieren in der Werkstatt und bringen sie zurück" way={result.ways.pickup}
+              bullets={[`Rund ${Math.round((1 - result.ways.pickup.value / result.ways.montage.value) * 100)} % günstiger als Montage vor Ort`, 'Werkstattzeit 1–2 Wochen', result.ways.pickup.onsiteLeft ? 'Verbautes (Platte, Nische, Korpus) machen wir beim Zurückbringen vor Ort' : null, 'Wiedermontage machen Sie selbst, oder wir gegen Aufpreis']}
               cta={!isPro && <CtaRow waHref={waHref} onCopy={share} copied={copied} label="Abholung anfragen" ghost />} />
           )}
 
-          <WayCard vat={result.vat} isPro={isPro} title="Selbst machen" sub="Zuschnitt-Set nach deinen Maßen, du klebst selbst" way={result.ways.diy}
+          <WayCard vat={result.vat} isPro={isPro} title="Selbst machen" sub="Zuschnitt-Set nach Ihren Maßen, Sie kleben selbst" way={result.ways.diy}
             bullets={[result.material.lfm != null ? `${fmtNum(result.material.lfm, 1)} lfm von der ${settings.nesting?.rollWidthMm || 1220}er-Rolle (${fmtNum(result.material.m2, 1)} m²), auf Maß geschnitten` : `${fmtNum(result.material.m2, 1)} m² Folie inkl. Verschnitt, auf Maß geschnitten`, `Primer dazu: ${result.primer.mode === 'none' ? 'nicht nötig' : result.primer.packs.map((p) => `${p.n} × ${p.ml >= 1000 ? '1 l' : '250 ml'}`).join(' + ')}`, 'Rakel, Cutter und Anleitung liegen bei']}
             cta={!isPro && <CtaRow waHref={waHref} onCopy={share} copied={copied} label="Zuschnitt-Set anfragen" ghost />} />
 
@@ -354,13 +354,13 @@ const FolierungWizard = forwardRef(function FolierungWizard({ audience = 'custom
               <div className="w-10 h-10 rounded-xl bg-teal/10 text-teal flex items-center justify-center shrink-0"><Sparkles size={20} /></div>
               <div className="min-w-0 flex-1">
                 <h3 className="font-headings font-bold text-ink">Vorher / Nachher mit KI</h3>
-                <p className="text-sm text-ink-muted mt-1">Lade ein Foto hoch und sieh dein {surface.label.toLowerCase().includes('küche') ? 'Küche' : surface.short} im gewählten Dekor, bevor du dich entscheidest.</p>
+                <p className="text-sm text-ink-muted mt-1">Laden Sie ein Foto hoch und sehen Sie {surface.label.toLowerCase().includes('küche') ? 'Ihre Küche' : `das Ergebnis (${surface.short})`} im gewählten Dekor, bevor Sie sich entscheiden.</p>
                 {settings.aiUrl ? (
                   <a href={settings.aiUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 mt-3 rounded-xl bg-teal text-paper px-4 py-2.5 text-sm font-semibold hover:bg-teal-deep" data-testid="fol-ai-link">
                     Vorschau öffnen <ExternalLink size={14} />
                   </a>
                 ) : (
-                  <p className="text-xs text-amber-text mt-2">{isPro ? 'Noch kein Link hinterlegt. Trag ihn unter Preise & Einstellungen ein.' : 'Vorschau folgt in Kürze.'}</p>
+                  <p className="text-xs text-amber-text mt-2">{isPro ? 'Noch kein Link hinterlegt. Tragen Sie ihn unter Preise & Einstellungen ein.' : 'Vorschau folgt in Kürze.'}</p>
                 )}
               </div>
             </div>
@@ -426,7 +426,7 @@ function CountBlock({ surface, drawing, elements, input, setCount, active, setAc
         <Drawing kind={drawing} active={activeEl ? raw(activeEl) : null} onPick={pick} only={keys} />
         <p className="text-xs text-ink-muted text-center mt-2 px-2">
           {activeEl ? <><span className="font-semibold text-amber-text">{activeEl.step} {activeEl.label}:</span> {activeEl.rule}</>
-            : <><Info size={12} className="inline -mt-0.5" /> Tipp eine Nummer im Bild oder eine Zeile an, dann steht die Regel hier.</>}
+            : <><Info size={12} className="inline -mt-0.5" /> Tippen Sie eine Nummer im Bild oder eine Zeile an, dann steht die Regel hier.</>}
         </p>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2">

@@ -464,8 +464,9 @@ async def invoice_preview(job_id: str, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     # The document discount too: the editor showed the undiscounted sum as
     # the net, and the draft it then created billed 10 % less.
-    return {"lines": await repo.to_invoice_lines(pro_id, job_id),
-            "discount_pct": await repo.accepted_discount_pct(pro_id, job_id)}
+    lines, pct = await repo.with_document_discount(
+        pro_id, job_id, await repo.to_invoice_lines(pro_id, job_id))
+    return {"lines": lines, "discount_pct": pct}
 
 
 @invoice_router.post("/{job_id}/complete", status_code=201)

@@ -1375,6 +1375,19 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
     return lines
 
 
+async def with_document_discount(pro_id: str, job_id: str,
+                                 lines: list[dict]) -> tuple[list[dict], float]:
+    """The lines and the document discount an invoice for the job starts with.
+
+    The quote's discount is for the quote, not for a Nachtrag agreed later:
+    the job page and an Abschlag count a Nachtrag in full. With a Nachtrag on
+    the invoice the discount therefore goes onto the quote's lines."""
+    pct = await accepted_discount_pct(pro_id, job_id)
+    if pct and any(l.get("source_change_order_id") for l in lines):
+        return quote_model.fold_document_discount(lines, pct), 0.0
+    return lines, pct
+
+
 async def accepted_skonto(pro_id: str, job_id: str) -> dict:
     """The accepted quote's Skonto (migration 088), for the invoice draft."""
     row = await pg.fetchrow(
@@ -1488,6 +1501,20 @@ async def catch_up_draft(job_id: str, change_order_id: Optional[str] = None) -> 
                 "select 1 from invoice_lines l join invoices i on i.id = l.invoice_id "
                 "where i.job_id = $1 and l.source_change_order_id = $2 and i.cancelled_at is null "
                 "and i.type <> 'storno' limit 1", job_id, str(change_order_id)):
+            # The draft's document discount is for what was on it so far, not
+            # for the Nachtrag: it moves onto those lines.
+            pct = await con.fetchval("select discount_pct from invoices where id = $1", draft["id"])
+            if pct:
+                before = [dict(l) for l in await con.fetch(
+                    "select id, description, qty, unit, unit_price, discount_pct, "
+                    "source_change_order_id from invoice_lines where invoice_id = $1", draft["id"])]
+                for l in quote_model.fold_document_discount(before, pct):
+                    await con.execute(
+                        "update invoice_lines set description = $2, qty = $3, unit = $4, "
+                        "unit_price = $5, discount_pct = $6 where id = $1",
+                        l["id"], l["description"], l["qty"], l["unit"], l["unit_price"],
+                        l["discount_pct"])
+                await con.execute("update invoices set discount_pct = 0 where id = $1", draft["id"])
             last = int(await con.fetchval(
                 "select coalesce(max(position), 0) from invoice_lines where invoice_id = $1",
                 draft["id"]) or 0)
@@ -1615,11 +1642,13 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
     #
     # Nachträge are not flipped to `invoiced` here any more: that happens at
     # issue, so a draft that is abandoned or deleted does not take them with it.
+    doc_pct = None
+    if lines and not settled:
+        lines, doc_pct = await with_document_discount(pro_id, job_id, lines)
     inv = await invoices_repo.create_draft(
         pro_id, job_id=job_id, customer_id=str(job["customer_id"]) if job["customer_id"] else None,
         invoice_type=invoice_type, lines=lines,
-        discount_pct=(await accepted_discount_pct(pro_id, job_id)
-                      if lines and not settled else None),
+        discount_pct=doc_pct,
         service_date_start=start, service_date_end=end,
         # The Skonto the customer was offered comes with it (calc_tool-11).
         **(await accepted_skonto(pro_id, job_id) if lines and not settled else {}),
