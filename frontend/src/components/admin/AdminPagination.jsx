@@ -24,7 +24,7 @@ export default function AdminPagination({ page = 1, perPage = 25, total = 0, onP
           <button
             key={n}
             onClick={() => { onPerPageChange(n); onPageChange(1); }}
-            className={`px-2.5 py-0.5 rounded-md font-bold transition-colors
+            className={`px-2.5 py-0.5 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 rounded-md font-bold transition-colors
               ${perPage === n ? 'bg-teal text-paper' : 'bg-cream-soft text-ink-soft hover:bg-cream-deep'}`}
             data-testid={`per-page-${n}`}
           >{n}</button>
@@ -37,14 +37,14 @@ export default function AdminPagination({ page = 1, perPage = 25, total = 0, onP
         <button
           onClick={goPrev}
           disabled={page === 1}
-          className="p-1 rounded border border-sm-border disabled:opacity-30 hover:bg-cream-deep"
+          className="p-1 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 inline-flex items-center justify-center rounded border border-sm-border disabled:opacity-30 hover:bg-cream-deep"
           data-testid="pagination-prev"
         ><ChevronLeft size={14} /></button>
         <span className="font-bold text-ink">{page} / {totalPages}</span>
         <button
           onClick={goNext}
           disabled={page >= totalPages}
-          className="p-1 rounded border border-sm-border disabled:opacity-30 hover:bg-cream-deep"
+          className="p-1 min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 inline-flex items-center justify-center rounded border border-sm-border disabled:opacity-30 hover:bg-cream-deep"
           data-testid="pagination-next"
         ><ChevronRight size={14} /></button>
       </div>

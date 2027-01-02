@@ -219,6 +219,9 @@ with TestClient(entry.app) as c:
     check(rb["rules"]["phone"] == {**rb["rules"]["phone"], "allowed": False, "code": "de_phone_consent"},
           f"German business without consent: no call ({rb['rules']['phone']['code']})")
     call_n = next(s["n"] for s in d["steps"] if s["channel"] == "call")
+    letter = next(s for s in d["steps"] if s["channel"] == "letter")
+    check(d["next"]["count"] == 3 and sum(letter["counts"].values()) == 3,
+          f"a draft counts each business once ({d['next']['count']}, {letter['counts']})")
     check(rb["steps"][str(call_n)]["reason"] == "de_phone_consent", "the call step is skipped for it")
     check(d["de_presumed_phone"] is False and d["email_enabled"] is False, "the file shows both switches off")
 
@@ -319,6 +322,10 @@ with TestClient(entry.app) as c:
           "but records nothing")
     r = c.post(f"{OPEN}/{ra['code']}/callback", json={"name": "Anna", "email": "a@b\nBcc: x@y.at"})
     check(r.status_code == 422, f"a broken address is refused ({r.status_code})")
+    n_cb = qv("select count(*) from campaign_events where kind = 'callback'")
+    r = c.post(f"{OPEN}/{ra['code']}/callback", json={"name": "Anna", "phone": "abc"})
+    check(r.status_code == 422 and qv("select count(*) from campaign_events where kind = 'callback'") == n_cb,
+          f"a phone number without digits is refused and not saved ({r.status_code})")
     fake = FakeMail()
     use_mail(fake)
     try:

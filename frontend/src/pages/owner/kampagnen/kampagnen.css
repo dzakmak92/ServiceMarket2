@@ -796,7 +796,7 @@
    this keeps every screen usable meanwhile. */
 @media (max-width: 1100px) {
   .okamp .c26, .okamp .akg { grid-template-columns: minmax(0, 1fr); }
-  .okamp .cpan { position: static; }
+  .okamp .cpan { position: static; max-height: none; }
 }
 @media (max-width: 767px) {
   .okamp .akh { flex-direction: column; align-items: stretch; gap: 10px; }
@@ -813,6 +813,7 @@
   .okamp .tbar, .okamp .akm-h { overflow-x: auto; }
   .okamp .tbl-wrap, .okamp .rtwrap { overflow-x: auto; }
   .okamp .rtab, .okamp .ctbl { min-width: 620px; }
+  .okamp .rtab { min-width: 700px; }
   .okamp .akm2 { grid-template-columns: minmax(0, 1fr); }
   .okamp .stt-h { display: none; }
   .okamp .str { grid-template-columns: 30px minmax(0, 1fr); row-gap: 6px; }
@@ -843,7 +844,7 @@
 /* The text field fills its frame (it had the browser's default width). */
 .okamp .ed textarea.okta { display: block; width: 100%; max-height: none; border: 0; resize: vertical; background: transparent; }
 .okamp .ed:focus-within { outline: 2px solid var(--action); outline-offset: 1px; }
-.okamp .cpan, .okamp .vdet { scroll-margin-top: 72px; }
+.okamp .cpan, .okamp .vdet, .okamp .akr { scroll-margin-top: 72px; }
 
 /* A phone held sideways: the whole height for the window. */
 @media (max-height: 500px) {
@@ -867,6 +868,8 @@
   .okamp .ed .tb code.var, .okamp code.var[role="button"] { height: 36px; padding: 0 10px; position: relative; }
   .okamp .ed .tb code.var::after { content: ''; position: absolute; inset: -4px; }
   .okamp .okacts { gap: 12px; }
+  .okamp .endl .check, .okamp .okm-b .check { padding: 11px 0; }
+  .okamp .crumbline { min-height: 44px; margin: -10px 0 -6px; }
   .okamp .okf input, .okamp .okf select, .okamp .okin { min-height: 44px; }
   .okamp .okdet summary { min-height: 44px; display: flex; align-items: center; }
   .okamp .smp-tag,

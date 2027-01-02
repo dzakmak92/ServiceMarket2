@@ -194,7 +194,7 @@
 /* Phones: at least 44 px to hit and 12 px to read, in the same look. */
 @media (max-width: 1023px) {
   .okat .btn, .okat .btn.quiet, .okat .ked .ef .btn, .okat .rule .btn.quiet, .okat .input { min-height: 44px; }
-  .okat .seg button { min-height: 44px; }
+  .okat .seg button, .okat .kz2 { min-height: 44px; }
   .okat .smp-tag,
   .okat .hint,
   .okat .cap,

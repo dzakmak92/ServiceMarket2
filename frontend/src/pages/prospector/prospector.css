@@ -274,16 +274,15 @@ textarea.rsp-in { height: auto; padding: 8px 9px; line-height: 18px; }
 @media (max-width: 1023px) {
   .rsp-btn, .rsp-btn.sm, .rsp-acts2 .rsp-btn { height: 44px; }
   .rsp-btn.icon { width: 44px; }
-  .rsp-pf, .rsp-tbar select, .rsp-pager button, .rsp-mini, .rsp-search input { height: 40px; min-width: 40px; position: relative; }
+  .rsp-pf, .rsp-tbar select, .rsp-pager button, .rsp-mini, .rsp-search input { height: 44px; min-width: 44px; position: relative; }
   .rsp-pf::after, .rsp-pager button::after, .rsp-mini::after { content: ''; position: absolute; inset: -2px; }
-  .rsp-tbar select, .rsp-search input, .rsp-msearch { height: 44px; }
   .rsp-in, .rsp-in.\!h-8, .rsp-in.\!h-10 { height: 44px !important; }
   textarea.rsp-in { height: auto !important; }
   .rsp-selbar select, .rsp-selbar .q2 { height: 44px; }
   .rsp-selbar { bottom: calc(72px + env(safe-area-inset-bottom)); }
   .rsp-fbar { gap: 8px 6px; }
   .rsp-pop label { min-height: 44px; }
-  .rsp-pop button { min-height: 40px; min-width: 40px; }
+  .rsp-pop button { min-height: 44px; min-width: 44px; }
   .rsp-dtabs button { padding: 12px 8px 14px; font-size: 13px; }
   .rsp-link { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0; }
   .rsp-strip .k, .rsp-strip .s { font-size: 12px; }

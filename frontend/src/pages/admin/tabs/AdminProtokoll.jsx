@@ -150,7 +150,7 @@ export default function AdminProtokoll() {
                   <td data-label={t('w3a_log_target')}>
                     <span className="block">{r.target_type || '—'}</span>
                     {r.target_id && (
-                      <button type="button" className="text-[12px] lg:text-[11px] underline font-mono truncate max-w-[180px] block"
+                      <button type="button" className="text-[12px] lg:text-[11px] underline font-mono truncate max-w-[180px] block min-h-[44px] lg:min-h-0"
                               title={t('w3a_log_filter_target')}
                               onClick={() => {
                                 const f = { ...EMPTY, target_type: r.target_type || '', target_id: r.target_id };

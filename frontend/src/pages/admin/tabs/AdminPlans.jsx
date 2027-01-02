@@ -202,7 +202,7 @@ export default function AdminPlans({ flash }) {
                <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); load(q.trim()); }}>
                  <input className="admin-input" value={q} onChange={(e) => setQ(e.target.value)}
                         placeholder={t('w1t_adm_search')} aria-label={t('w1t_adm_search')} data-testid="plan-search" />
-                 <button type="submit" className="admin-btn admin-btn-ghost admin-btn-sm" aria-label={t('w1t_adm_search')}>
+                 <button type="submit" className="admin-btn admin-btn-ghost admin-btn-sm min-w-[44px] lg:min-w-0" aria-label={t('w1t_adm_search')}>
                    <Search size={13} />
                  </button>
                </form>
