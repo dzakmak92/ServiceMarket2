@@ -125,7 +125,8 @@ export function whenText(v, c, t, today, locale) {
   if (!v?.day) return '';
   const same = v.day.getFullYear() === today.getFullYear() && v.day.getMonth() === today.getMonth()
     && v.day.getDate() === today.getDate();
-  if (same) return t('ar_today_at', { t: hm(c.visit_time || '08:00') });
+  const at = v.scheduled_start ? new Date(v.scheduled_start) : null;
+  if (same) return t('ar_today_at', { t: hm(at ? `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}` : c.visit_time || '08:00') });
   const wd = v.day.toLocaleDateString(locale, { weekday: 'short' });
   return `${wd} ${dm(v.day)}`;
 }

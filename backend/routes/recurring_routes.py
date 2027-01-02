@@ -149,7 +149,7 @@ async def list_contracts(active: Optional[bool] = None,
 async def create_contract(body: ContractIn, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     if body.ends_on and body.ends_on < body.starts_on:
-        raise HTTPException(400, "ends_on is before starts_on")
+        raise HTTPException(400, "Das Ende des Vertrags liegt vor dem Beginn.")
     if body.cadence in ("weekly", "fortnightly") and body.weekday is None:
         # Without it the visit day is whatever weekday starts_on happens to
         # fall on, which is rarely what was agreed.
@@ -267,7 +267,7 @@ async def patch_contract(contract_id: str, body: ContractPatch,
     starts = patch.get("starts_on", previous["starts_on"])
     ends = None if "ends_on" in clear else patch.get("ends_on", previous["ends_on"])
     if ends and starts and ends < starts:
-        raise HTTPException(400, "ends_on is before starts_on")
+        raise HTTPException(400, "Das Ende des Vertrags liegt vor dem Beginn.")
     if patch.get("cadence", previous["cadence"]) in ("weekly", "fortnightly") \
             and patch.get("weekday", previous["weekday"]) is None:
         raise HTTPException(400, "weekly and fortnightly contracts need a weekday")

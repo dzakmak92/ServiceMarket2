@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, Lock, Receipt } from 'lucide-react';
 import api from '../../../api/client';
+import LoadError from '../../../components/LoadError';
 import { fmtEur } from '../../../utils/money';
 
 /**
@@ -45,6 +46,7 @@ export default function BillingStep({ jobId, job, invoices = [], t, onOpen }) {
   const [cos, setCos] = useState([]);
   const [mats, setMats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(null);
   /* Only the parts the pro has actually touched. Everything else follows its
      own default, which is why this cannot be seeded from `parts` — the parts
      do not exist until the two requests come back. */
@@ -52,15 +54,18 @@ export default function BillingStep({ jobId, job, invoices = [], t, onOpen }) {
 
   const load = useCallback(async () => {
     setLoading(true);
+    setFailed(null);
+    /* A list that could not be read must not leave an extra off the bill. */
+    const none = (e) => { if ([402, 403, 404].includes(e?.response?.status)) return { data: {} }; throw e; };
     try {
       const [c, m] = await Promise.all([
-        api.get(`/api/jobs/${jobId}/change-orders`).catch(() => ({ data: {} })),
-        api.get(`/api/jobs/${jobId}/materials`).catch(() => ({ data: {} })),
+        api.get(`/api/jobs/${jobId}/change-orders`).catch(none),
+        api.get(`/api/jobs/${jobId}/materials`).catch(none),
       ]);
       const rows = Array.isArray(c.data) ? c.data : (c.data?.change_orders || []);
       setCos(Array.isArray(rows) ? rows : []);
       setMats(m.data?.totals || null);
-    } finally { setLoading(false); }
+    } catch (e) { setFailed(e); } finally { setLoading(false); }
   }, [jobId]);
   useEffect(() => { load(); }, [load]);
 
@@ -162,10 +167,12 @@ export default function BillingStep({ jobId, job, invoices = [], t, onOpen }) {
     return <div className="flex justify-center py-8"><Loader2 size={18} className="text-teal animate-spin" /></div>;
   }
 
+  if (failed) return <LoadError compact error={failed} onRetry={load} />;
+
   return (
     <div data-testid="job-bill">
       {settledContract > 0 && (
-        <p className="text-[11.5px] text-ink-soft pb-2 mb-1 border-b border-sm-border"
+        <p className="text-[12px] text-ink-soft pb-2 mb-1 border-b border-sm-border"
            data-testid="job-bill-already">
           {t('job_bill_already', { v: fmtEur(settledContract), n: live.length })}
         </p>
@@ -184,16 +191,16 @@ export default function BillingStep({ jobId, job, invoices = [], t, onOpen }) {
             <button type="button" data-testid={`job-bill-part-${p.key}-box`}
                     onClick={() => setPick((s) => ({ ...s, [p.key]: !on(p) }))}
                     aria-pressed={on(p)} aria-label={p.title}
-                    className={`w-[20px] h-[20px] rounded-[5px] border-2 shrink-0 grid place-items-center
+                    className={`tap-44 w-[20px] h-[20px] rounded-[5px] border-2 shrink-0 grid place-items-center
                                 text-paper text-[11px] font-extrabold
                                 ${on(p) ? 'bg-teal border-teal' : 'border-step-now-line'}`}>
               {on(p) ? '✓' : ''}
             </button>
           )}
           <span className="flex-1 min-w-0">
-            <b className={`block text-[12.5px] font-bold truncate
+            <b className={`block text-[12.5px] font-bold line-clamp-2
                            ${p.locked ? 'line-through' : ''}`}>{p.title}</b>
-            <span className="block text-[10.5px] text-ink-faint truncate">
+            <span className="block text-[12px] text-ink-muted truncate">
               {p.locked && p.lockedBy ? `${p.lockedBy} · ${t('job_bill_locked')}` : p.note}
             </span>
           </span>
@@ -212,7 +219,7 @@ export default function BillingStep({ jobId, job, invoices = [], t, onOpen }) {
           accepted quote, which may be mixed-rate, so any net derived here
           would be a division by an assumed 20 % that the invoice itself would
           then contradict. The invoice document does that breakdown properly. */}
-      <p className="text-[11px] text-ink-faint text-right" data-testid="job-bill-gross-note">
+      <p className="text-[12px] text-ink-muted text-right" data-testid="job-bill-gross-note">
         {t('job_bill_gross_note')}
       </p>
 
@@ -234,7 +241,7 @@ export default function BillingStep({ jobId, job, invoices = [], t, onOpen }) {
         </button>
       )}
       {nothing && (
-        <p className="text-[11.5px] text-ink-faint text-center mt-2" data-testid="job-bill-nothing">
+        <p className="text-[12px] text-ink-faint text-center mt-2" data-testid="job-bill-nothing">
           {t('job_bill_nothing')}
         </p>
       )}

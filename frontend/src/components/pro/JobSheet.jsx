@@ -1,11 +1,13 @@
 import React, { useRef } from 'react';
 import useSheetModal from '../../hooks/useSheetModal';
+import useBusy from '../../hooks/useBusy';
 import { moneyLocale } from '../../utils/money';
 import { Link } from 'react-router-dom';
 import {
   Check, CornerUpRight, ExternalLink, MapPin, Phone, Play, Receipt, User, X,
 } from 'lucide-react';
 import { MIN, durationLabel, hhmm, toMs } from '../../utils/schedule';
+import { dateRange } from '../../utils/board';
 import { telHref } from '../../utils/sms';
 import { jobAddress, routeHref } from '../../utils/maps';
 import JobPeople from '../staff/JobPeople';
@@ -42,6 +44,7 @@ const STATUS_KEY = {
 export default function JobSheet({ appt, onClose, onPrimary, t }) {
   const closeBtn = useRef(null);
   const { panel } = useSheetModal(!!appt, onClose, { initialFocus: closeBtn });
+  const [busy, once] = useBusy();
 
   if (!appt) return null;
   const phone = telHref(appt.customer_phone);
@@ -57,7 +60,10 @@ export default function JobSheet({ appt, onClose, onPrimary, t }) {
   /* Spanning midnight, hhmm() prints time-of-day with no date, so a job
      running to Friday read "16:00 – 17:00 · 49 h" — the range contradicting
      the duration beside it. Name the end day when it is not this one. */
-  const spansDays = !openEnded
+  /* One day of a longer job (utils/board.js blocksOf): its days and the hours
+     of each, not the time between the first morning and the last evening. */
+  const multi = appt.multi ? dateRange(appt.jobStart, appt.jobEnd, moneyLocale()) : '';
+  const spansDays = !multi && !openEnded
     && new Date(toMs(appt.start)).toDateString() !== new Date(toMs(appt.end)).toDateString();
   const urgent = appt.urgency === 'emergency';
 
@@ -71,6 +77,7 @@ export default function JobSheet({ appt, onClose, onPrimary, t }) {
         <div className="flex items-start gap-2 mb-3">
           <div className="flex-1 min-w-0">
             <p className="font-extrabold text-[0.8125rem] text-teal" data-testid="job-sheet-when">
+              {multi && <>{multi} · </>}
               {hhmm(appt.start)}
               {!openEnded && <> – {hhmm(appt.end)}</>}
               {spansDays && (
@@ -80,7 +87,7 @@ export default function JobSheet({ appt, onClose, onPrimary, t }) {
                 </span>
               )}
               <span className="font-bold text-ink-muted">
-                {openEnded ? ` · ${t('job_open_ended')}` : ` · ${durationLabel(mins * MIN)}`}
+                {openEnded ? ` · ${t('job_open_ended')}` : ` · ${multi ? t('day_of_days', { a: appt.dayNo, b: appt.dayTotal }) : durationLabel(mins * MIN)}`}
               </span>
             </p>
             <p className="font-headings font-bold text-[1rem] text-ink mt-0.5 leading-tight"
@@ -99,18 +106,18 @@ export default function JobSheet({ appt, onClose, onPrimary, t }) {
 
         <div className="flex items-center gap-1.5 mb-4">
           {appt.status && (
-            <span className="rounded-full bg-cream-deep px-2.5 py-1 font-bold text-[0.65625rem] text-ink-soft"
+            <span className="rounded-full bg-cream-deep px-2.5 py-1 font-bold text-[0.75rem] text-ink-soft"
                   data-testid="job-sheet-status">
               {t(STATUS_KEY[appt.status] || 'job_st_scheduled')}
             </span>
           )}
           {urgent && (
-            <span className="rounded-full bg-red-warn/15 px-2.5 py-1 font-bold text-[0.65625rem] text-red-text">
+            <span className="rounded-full bg-red-warn/15 px-2.5 py-1 font-bold text-[0.75rem] text-red-text">
               {t('job_emergency')}
             </span>
           )}
           {appt.job_number && (
-            <span className="ml-auto font-bold text-[0.65625rem] text-ink-faint">#{appt.job_number}</span>
+            <span className="ml-auto font-bold text-[0.75rem] text-ink-faint">#{appt.job_number}</span>
           )}
         </div>
 
@@ -157,7 +164,8 @@ export default function JobSheet({ appt, onClose, onPrimary, t }) {
         {action && (
           <button
             type="button"
-            onClick={() => onPrimary?.(appt, action)}
+            disabled={busy}
+            onClick={() => once(async () => onPrimary?.(appt, action))}
             className={`w-full min-h-[48px] rounded-[12px] font-extrabold text-[0.8125rem]
                         flex items-center justify-center gap-2 mb-2.5
               ${action === 'invoice' ? 'bg-amber text-on-amber' : 'bg-teal text-paper'}`}

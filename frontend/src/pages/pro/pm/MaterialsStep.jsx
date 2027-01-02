@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Calculator, Check, ChevronRight, Loader2, Plus } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
-import { fmtEur, moneyLocale } from '../../../utils/money';
+import LoadError from '../../../components/LoadError';
+import useBusy from '../../../hooks/useBusy';
+import { showError } from '../../../utils/showError';
+import { fmtEur, fmtQty } from '../../../utils/money';
 import { parseDecimal } from '../../../utils/number';
 import ArticlePicker from '../kataloge/ArticlePicker';
 import MaterialListSheet from '../material/MaterialListSheet';
@@ -34,18 +37,19 @@ export default function MaterialsStep({ jobId, t, onCount }) {
   const [openId, setOpenId] = useState(null);
   const [busy, setBusy] = useState(null);
   const [draft, setDraft] = useState({ name: '', qty: 1, unit: 'Stk', planned_cost: '' });
-  const [adding, setAdding] = useState(false);
+  const [failed, setFailed] = useState(null);
+  const [adding, once] = useBusy();
   const [err, setErr] = useState('');
   const [picking, setPicking] = useState(false);       // true | the row an article is for
   const [calc, setCalc] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const { data } = await api.get(`/api/jobs/${jobId}/materials`);
+      setFailed(null);
       setItems(data.materials || []);
       setTotals(data.totals || null);
-    } finally { setLoading(false); }
+    } catch (e) { setFailed(e); } finally { setLoading(false); }
   }, [jobId]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { onCount?.(totals); }, [totals, onCount]);
@@ -62,7 +66,7 @@ export default function MaterialsStep({ jobId, t, onCount }) {
       await api.patch(`/api/jobs/${jobId}/materials/${m.id}`,
         { actual_cost: bought ? null : Number(m.planned_cost || 0) });
       await load();
-    } finally { setBusy(null); }
+    } catch (e) { showError(e); } finally { setBusy(null); }
   };
 
   /* Number("12,50") is NaN, JSON turns NaN into null, and null is "not
@@ -71,7 +75,7 @@ export default function MaterialsStep({ jobId, t, onCount }) {
   const setActual = async (m, value) => {
     const raw = String(value).trim();
     const n = raw === '' ? null : parseDecimal(raw);
-    if (raw !== '' && (n == null || n < 0)) { setErr(t('job_num_bad', { v: raw })); return; }
+    if (raw !== '' && (n == null || n < 0)) { showError(t('job_num_bad', { v: raw })); return; }
     setErr('');
     if (n === (m.actual_cost == null ? null : Number(m.actual_cost))) return;
     setBusy(m.id);
@@ -79,20 +83,21 @@ export default function MaterialsStep({ jobId, t, onCount }) {
       await api.patch(`/api/jobs/${jobId}/materials/${m.id}`, { actual_cost: n });
       await load();
     } catch (e) {
-      setErr(formatError(e));
+      showError(e);
     } finally { setBusy(null); }
   };
 
   const remove = async (m) => {
+    if (!window.confirm(t('pm_mat_delete_q', { title: m.name }))) return;
     setBusy(m.id);
-    try { await api.delete(`/api/jobs/${jobId}/materials/${m.id}`); await load(); }
-    finally { setBusy(null); setOpenId(null); }
+    try { await api.delete(`/api/jobs/${jobId}/materials/${m.id}`); setOpenId(null); await load(); }
+    catch (e) { showError(e); } finally { setBusy(null); }
   };
 
   /* "2,5" Stk at "12,50" € was saved as 1 Stk at € 0,00: Number() made
      both NaN and `|| 1` / `|| 0` hid it. Read with parseDecimal, and an
      unreadable figure stops the add instead of becoming a default. */
-  const add = async () => {
+  const add = () => once(async () => {
     if (!draft.name.trim()) return;
     const qtyRaw = String(draft.qty).trim();
     const priceRaw = String(draft.planned_cost).trim();
@@ -100,7 +105,7 @@ export default function MaterialsStep({ jobId, t, onCount }) {
     const price = priceRaw === '' ? 0 : parseDecimal(priceRaw);
     if (qty == null || qty <= 0) { setErr(t('job_num_bad', { v: qtyRaw })); return; }
     if (price == null || price < 0) { setErr(t('job_num_bad', { v: priceRaw })); return; }
-    setAdding(true); setErr('');
+    setErr('');
     try {
       await api.post(`/api/jobs/${jobId}/materials`, {
         name: draft.name.trim(), qty, unit: draft.unit || 'Stk', planned_cost: price,
@@ -109,23 +114,24 @@ export default function MaterialsStep({ jobId, t, onCount }) {
       await load();
     } catch (e) {
       setErr(formatError(e));
-    } finally { setAdding(false); }
-  };
+    }
+  });
 
-  const addArticle = async (body) => {
+  const addArticle = (body) => once(async () => {
     const row = picking;
-    setPicking(false); setAdding(true); setErr('');
+    setPicking(false); setErr('');
     try {
       if (row?.id) await api.patch(`/api/jobs/${jobId}/materials/${row.id}`, articlePatch(body));
       else await api.post(`/api/jobs/${jobId}/materials`, body);
       await load();
-    } catch (e) { setErr(formatError(e)); }
-    setAdding(false);
-  };
+    } catch (e) { setErr(formatError(e)); showError(e); }
+  });
 
   if (loading) {
     return <div className="flex justify-center py-8"><Loader2 size={18} className="text-teal animate-spin" /></div>;
   }
+
+  if (failed && !items.length) return <LoadError compact error={failed} onRetry={() => { setLoading(true); load(); }} />;
 
   const got = items.filter((m) => m.actual_cost !== null && m.actual_cost !== undefined);
   const todo = items.filter((m) => m.actual_cost === null || m.actual_cost === undefined);
@@ -166,7 +172,7 @@ export default function MaterialsStep({ jobId, t, onCount }) {
       )}
 
       {totals && got.length > 0 && totals.variance !== 0 && (
-        <p className="text-[11.5px] text-center mt-2" data-testid="job-mats-variance">
+        <p className="text-[12px] text-center mt-2" data-testid="job-mats-variance">
           <span className={totals.variance > 0 ? 'text-red-text' : 'text-green-text'}>
             {t(totals.variance > 0 ? 'job_mats_over' : 'job_mats_under',
               { v: fmtEur(Math.abs(totals.variance)) })}
@@ -224,7 +230,7 @@ export default function MaterialsStep({ jobId, t, onCount }) {
 
 function Head({ text, value, testid }) {
   return (
-    <p className="flex items-baseline mt-3 first:mt-0 mb-1.5 text-[10px] font-extrabold uppercase
+    <p className="flex items-baseline mt-3 first:mt-0 mb-1.5 text-[12px] font-extrabold uppercase
                   tracking-[0.06em] text-ink-muted" data-testid={testid}>
       {text}
       {value && <b className="ml-auto tabular-nums text-ink-soft">{value}</b>}
@@ -242,23 +248,23 @@ function Row({ m, t, got, busy, open, onToggle, onOpen, onActual, onDelete, onAr
         <button type="button" onClick={onToggle} disabled={busy}
                 data-testid={`job-mat-${m.id}-box`}
                 aria-label={got ? t('job_mats_untick') : t('job_mats_tick')}
-                className={`w-[22px] h-[22px] rounded-md border-2 shrink-0 grid place-items-center
+                className={`tap-44 w-[22px] h-[22px] rounded-md border-2 shrink-0 grid place-items-center
                             ${got ? 'bg-green-pos border-green-pos text-paper' : 'border-step-now-line'}`}>
           {busy ? <Loader2 size={12} className="animate-spin" />
             : got ? <Check size={14} strokeWidth={3} /> : null}
         </button>
         <button type="button" onClick={onOpen} data-testid={`job-mat-${m.id}-open`}
                 className="flex-1 min-w-0 text-left py-2">
-          <span className="block text-[12.5px] font-bold text-ink truncate">{m.name}</span>
-          <span className="block text-[10.5px] text-ink-faint tabular-nums truncate">
-            {qty.toLocaleString(moneyLocale())} {m.unit}{m.supplier ? ` · ${m.supplier}` : ''}
+          <span className="block text-[12.5px] font-bold text-ink line-clamp-2">{m.name}</span>
+          <span className="block text-[12px] text-ink-muted tabular-nums truncate">
+            {fmtQty(qty, m.unit, t)}{m.supplier ? ` · ${m.supplier}` : ''}
           </span>
         </button>
         <span className="shrink-0 text-right">
           <b className="block text-[12.5px] font-extrabold tabular-nums"
              data-testid={`job-mat-${m.id}-line`}>{fmtEur(line)}</b>
           {!got && (
-            <em className="block not-italic text-[9.5px] font-bold text-ink-faint">
+            <em className="block not-italic text-[12px] font-bold text-ink-muted">
               {t('job_mats_planned_short')}
             </em>
           )}
@@ -268,7 +274,7 @@ function Row({ m, t, got, busy, open, onToggle, onOpen, onActual, onDelete, onAr
 
       {open && (
         <div className="border-t border-sm-border px-3 py-2.5" data-testid={`job-mat-${m.id}-sheet`}>
-          <label className="flex items-center gap-2 text-[11.5px] text-ink-muted font-bold">
+          <label className="flex items-center gap-2 text-[12px] text-ink-muted font-bold">
             {t('job_mats_actual')}
             <input defaultValue={m.actual_cost == null ? '' : String(m.actual_cost).replace('.', ',')}
                    inputMode="decimal"
@@ -277,7 +283,7 @@ function Row({ m, t, got, busy, open, onToggle, onOpen, onActual, onDelete, onAr
                    className="ml-auto w-[92px] rounded-lg border border-step-now-line bg-paper
                               px-2 py-1.5 text-[13px] font-extrabold tabular-nums text-right outline-none" />
           </label>
-          <p className="text-[11px] text-ink-faint mt-2 leading-relaxed">
+          <p className="text-[12px] text-ink-muted mt-2 leading-relaxed">
             {[m.brand, m.barcode].filter(Boolean).join(' · ') || t('job_mats_no_extra')}
           </p>
           <div className="flex gap-2 mt-2">
@@ -290,7 +296,7 @@ function Row({ m, t, got, busy, open, onToggle, onOpen, onActual, onDelete, onAr
               </button>
             )}
             <button type="button" onClick={onDelete} data-testid={`job-mat-${m.id}-delete`}
-                    className="min-h-[40px] px-3 rounded-xl border-[1.5px] border-red-warn/40
+                    className="min-h-[44px] px-3 rounded-xl border-[1.5px] border-red-warn/40
                                text-[12px] font-extrabold text-red-text">
               {t('ui_delete')}
             </button>

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import NumberField from '../../components/NumberField';
 import { parseDecimal } from '../../utils/number';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import api, { apiBase, formatError } from '../../api/client';
 import StoredImage from '../../components/StoredImage';
@@ -9,6 +9,10 @@ import { signedUrl } from '../../api/files';
 import { sendOrQueue, newId } from '../../offline/queue';
 import { useLang } from '../../contexts/LangContext';
 import useEscapeKey from '../../hooks/useEscapeKey';
+import useBusy from '../../hooks/useBusy';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
+import LoadError from '../../components/LoadError';
+import { showError } from '../../utils/showError';
 import {
   ArrowLeft, Loader2, Plus, Trash2, KanbanSquare, Boxes, BookOpen, Share2,
   Copy, RefreshCw, ExternalLink, Save, LayoutDashboard, CalendarDays, UserPlus, X, Eye, Receipt,
@@ -29,8 +33,7 @@ import BillingTab from './pm/BillingTab';
 import BarcodeScannerModal from '../../components/BarcodeScannerModal';
 import ExportJobFileModal from '../../components/ExportJobFileModal';
 import ScrollSnapTabStrip, { SwipeableTabPanel } from '../../components/ScrollSnapTabStrip';
-import { fmtEur } from '../../utils/money';
-import { fmtDateTime } from '../../utils/money';
+import { fmtDate, fmtEur, fmtQty } from '../../utils/money';
 import { uploadFile, uploadErrorMessage } from '../../utils/upload';
 
 const BACKEND = apiBase || '';
@@ -53,23 +56,31 @@ export default function PMProjectDetailPage() {
   const [project, setProject] = useState(null);
   /* `?tab=billing` opens a tab directly (the priced Nachtrag, Wave E P02,
      comes back here). */
-  const [tab, setTab] = useState(() => {
-    const want = new URLSearchParams(window.location.search).get('tab');
-    return TABS.some((x) => x.key === want) ? want : 'overview';
-  });
+  const { search } = useLocation();
+  const want = new URLSearchParams(search).get('tab');
+  const tab = TABS.some((x) => x.key === want) ? want : 'overview';
+  const setTab = (k) => navigate({ search: k === 'overview' ? '' : `?tab=${k}` }, { replace: true });
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(null);
   const [exportOpen, setExportOpen] = useState(false);
   /* Only for a `simple` job: the project tools are hidden until asked for,
      and stay open for the rest of the visit once they are. */
   const [tools, setTools] = useState(false);
 
+  const shown = useRef(null);
   const load = async () => {
-    setLoading(true);
+    /* Only another job blanks the page. After a change on this one the open
+       step and what is typed stay where they are. */
+    if (shown.current !== id) { setProject(null); setLoading(true); }
     try {
       const { data } = await api.get(`/api/jobs/${id}`);
       setProject(data);
+      setFailed(null);
+      shown.current = id;
     } catch (e) {
-      if (e?.response?.status === 404) navigate('/projects');
+      if (e?.response?.status === 404) navigate('/projects', { replace: true });
+      else if (shown.current === id) showError(e);
+      else setFailed(e);
     } finally { setLoading(false); }
   };
 
@@ -90,7 +101,16 @@ export default function PMProjectDetailPage() {
   };
 
   if (loading) return <div className="min-h-screen bg-cream flex items-center justify-center"><Loader2 size={28} className="text-teal animate-spin" /></div>;
-  if (!project) return null;
+  if (!project) {
+    return (
+      <div className="min-h-screen bg-cream pb-24 md:pb-12" data-testid="pm-load-failed">
+        <div className="page-container py-0 max-w-3xl">
+          <ProjectHead project={{ title: '' }} t={t} />
+          <LoadError className="mt-5" title={t('pm_load_failed')} error={failed} onRetry={() => { setLoading(true); load(); }} />
+        </div>
+      </div>
+    );
+  }
 
   /* A two-hour visit to somebody's bathroom is not a project, and it used to
      be shown one: seven tabs of Kanban, Gantt, materials, diary, billing and
@@ -175,7 +195,7 @@ export default function PMProjectDetailPage() {
           <p className="text-center text-[12px] text-ink-faint leading-relaxed mt-6">
             {t('job_tools_hint')}{' '}
             <button type="button" onClick={() => setTools(true)} data-testid="job-tools-show"
-                    className="font-bold text-teal underline underline-offset-2">
+                    className="tap-44 font-bold text-teal underline underline-offset-2">
               {t('job_tools_show')}
             </button>
           </p>
@@ -246,7 +266,7 @@ function ProjectLink({ job, reload, t }) {
         <ul className="grid gap-1">
           {under.map((j) => (
             <li key={j.id} className="flex items-baseline gap-2 text-[14px]">
-              <Link to={`/projects/${j.id}`} className="text-teal font-semibold truncate min-w-0">{j.title || j.job_number}</Link>
+              <Link to={`/projects/${j.id}`} className="text-teal font-semibold min-w-0 break-words py-2">{j.title || j.job_number}</Link>
               <span className="ml-auto text-[12px] text-ink-muted shrink-0">{statusLabel(j.status, t, j)}</span>
             </li>
           ))}
@@ -265,7 +285,7 @@ function ProjectLink({ job, reload, t }) {
             {job.project.title || job.project.job_number}
           </Link>
           <button type="button" disabled={busy} onClick={() => link(null)} data-testid="pm-project-unlink"
-                  className="ml-auto text-[12.5px] font-semibold text-ink-muted underline underline-offset-2">
+                  className="tap-44 ml-auto text-[12.5px] font-semibold text-ink-muted underline underline-offset-2">
             {t('w2c_pl_unlink')}
           </button>
         </div>
@@ -275,17 +295,17 @@ function ProjectLink({ job, reload, t }) {
             <label className="sr-only" htmlFor="pm-project-pick">{t('w2c_pl_assign')}</label>
             <select id="pm-project-pick" value={pick} onFocus={loadProjects} onMouseDown={loadProjects}
                     onChange={(e) => setPick(e.target.value)} data-testid="pm-project-pick"
-                    className="input text-[14px] min-w-0 flex-1">
+                    className="input text-[14px] min-w-[200px] flex-1">
               <option value="">{projects === null ? t('w2c_pl_choose') : projects.length ? t('w2c_pl_choose') : t('w2c_pl_none')}</option>
               {(projects || []).map((p) => (
                 <option key={p.id} value={p.id}>{[p.job_number, p.title].filter(Boolean).join(' · ')}</option>
               ))}
             </select>
-            <button type="button" className="btn-primary text-sm min-h-[40px] px-4" disabled={busy || !pick}
+            <button type="button" className="btn-primary text-sm min-h-[44px] px-4" disabled={busy || !pick}
                     onClick={() => link(pick)} data-testid="pm-project-assign">{t('w2c_pl_assign')}</button>
           </div>
           <button type="button" disabled={busy} onClick={makeProject} data-testid="pm-make-project"
-                  className="justify-self-start text-[13px] font-semibold text-teal underline underline-offset-2">
+                  className="tap-44 justify-self-start py-2 text-[13px] font-semibold text-teal underline underline-offset-2">
             {t('w2c_pl_make')}
           </button>
         </>
@@ -314,19 +334,25 @@ function ProjectLink({ job, reload, t }) {
    ────────────────────────────────────────────── */
 function ProjectHead({ project, t, onExport }) {
   const bleed = '-mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8';
+  const navigate = useNavigate();
+  const { key } = useLocation();
+  const home = project.mode === 'project' ? '/projects?mode=project' : '/projects';
+  /* Back to the calendar day, the contract or the list it was opened from;
+     the list only when this is the first page of the visit. */
   const back = (
-    <Link to="/projects" data-testid="pm-back"
-          className="inline-flex items-center justify-center w-8 h-8 -ml-1 rounded-full
+    <Link to={home} data-testid="pm-back" aria-label={t('back')}
+          onClick={(e) => { if (key !== 'default') { e.preventDefault(); navigate(-1); } }}
+          className="tap-44 inline-flex items-center justify-center w-8 h-8 -ml-1 rounded-full
                      hover:bg-white/10 shrink-0">
       <ArrowLeft size={18} />
     </Link>
   );
   const num = project.job_number && (
-    <span className="text-[11.5px] tabular-nums text-teal-tint shrink-0">{project.job_number}</span>
+    <span className="text-[12px] tabular-nums text-teal-tint shrink-0">{project.job_number}</span>
   );
   const exportBtn = ['completed', 'invoiced', 'closed'].includes(project.status) && (
     <button onClick={onExport} data-testid="pm-export-jobfile-btn"
-            className="text-[11.5px] font-bold text-teal-tint underline underline-offset-2">
+            className="tap-44 text-[12px] font-bold text-teal-tint underline underline-offset-2">
       {t('pm_export_jobfile')}
     </button>
   );
@@ -336,10 +362,14 @@ function ProjectHead({ project, t, onExport }) {
       <div className={`${bleed} bg-teal-deep text-paper py-2.5 rounded-b-[18px]`}>
         <div className="flex items-center gap-2">
           {back}
-          <h1 className="text-[17px] font-headings font-bold leading-tight truncate min-w-0 text-paper"
+          <h1 className="text-[17px] font-headings font-bold leading-tight line-clamp-2 break-words min-w-0 text-paper"
               data-testid="job-title">{project.title}</h1>
-          <span className="ml-auto flex items-center gap-3 shrink-0">{exportBtn}{num}</span>
+          <span className="ml-auto flex items-center gap-3 shrink-0">
+            {exportBtn && <span className="hidden sm:inline">{exportBtn}</span>}{num}
+          </span>
         </div>
+        {/* On the phone the link took the width the name needs. */}
+        {exportBtn && <div className="sm:hidden pl-9 pt-1 pb-1">{exportBtn}</div>}
       </div>
     </header>
   );
@@ -360,6 +390,10 @@ function ProjectStatusSelect({ project, reload, t }) {
   const onChange = async (e) => {
     const status = e.target.value;
     if (status === project.status) return;
+    if (status === 'cancelled' && !window.confirm(t('pm_cancel_q'))) {
+      e.target.value = project.status;
+      return;
+    }
     setBusy(true); setError('');
     try {
       await api.patch(`/api/jobs/${project.id}/status`, { status });
@@ -367,7 +401,8 @@ function ProjectStatusSelect({ project, reload, t }) {
     } catch (err) {
       // set_status returns the legal moves in its message; showing it is more
       // use than "something went wrong".
-      setError(err?.response?.data?.detail || t('generic_error'));
+      setError(formatError(err));
+      showError(err);
       e.target.value = project.status;
     } finally { setBusy(false); }
   };
@@ -399,7 +434,7 @@ function ProjectStatusSelect({ project, reload, t }) {
         {busy && <Loader2 size={14} className="text-teal animate-spin" />}
       </div>
       {error && (
-        <span className="text-[11px] text-red-warn" data-testid="pm-status-error">{error}</span>
+        <span className="text-[12px] text-red-warn" data-testid="pm-status-error">{error}</span>
       )}
     </div>
   );
@@ -420,15 +455,17 @@ function MaterialsTab({ projectId, t }) {
   const [lookingUp, setLookingUp] = useState(false);
   const [uploadingId, setUploadingId] = useState(null);
   const [lightbox, setLightbox] = useState(null);
+  const [failed, setFailed] = useState(null);
+  const [adding, once] = useBusy();
   useEscapeKey(!!lightbox, () => setLightbox(null));
 
   const load = async () => {
-    setLoading(true);
     try {
       const { data } = await api.get(`/api/jobs/${projectId}/materials`);
       setItems(data.materials || []);
       setTotals(data.totals || { planned: 0, actual: 0, variance: 0 });
-    } finally { setLoading(false); }
+      setFailed(null);
+    } catch (e) { setFailed(e); } finally { setLoading(false); }
   };
   useEffect(() => {
     load();
@@ -454,9 +491,17 @@ function MaterialsTab({ projectId, t }) {
     } finally { setLookingUp(false); }
   };
 
-  const add = async () => {
+  /* One change and the list again; a refusal is said, and what was typed
+     stays. True when it was saved. */
+  const write = async (fn) => {
+    try { await fn(); } catch (e) { showError(e); return false; }
+    await load();
+    return true;
+  };
+
+  const add = () => once(async () => {
     if (!draft.name.trim()) return;
-    await api.post(`/api/jobs/${projectId}/materials`, {
+    const ok = await write(() => api.post(`/api/jobs/${projectId}/materials`, {
       name: draft.name.trim(),
       /* NumberField hands back numbers (or '' when empty), never text, so
          nothing here re-reads a string with Number(). */
@@ -467,23 +512,17 @@ function MaterialsTab({ projectId, t }) {
       supplier: draft.supplier || null,
       barcode: draft.barcode || null,
       brand: draft.brand || null,
-    });
-    setDraft({ name: '', qty: 1, unit: 'Stk', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
-    await load();
-  };
+    }));
+    if (ok) setDraft({ name: '', qty: 1, unit: 'Stk', planned_cost: 0, actual_cost: '', supplier: '', barcode: '', brand: '' });
+  });
 
-  const addArticle = async (body) => {
+  const addArticle = (body) => once(async () => {
     setPicking(false);
-    try {
-      await api.post(`/api/jobs/${projectId}/materials`, body);
-      await load();
-    } catch (e) { toast.error(formatError(e)); }
-  };
+    await write(() => api.post(`/api/jobs/${projectId}/materials`, body));
+  });
 
-  const updateField = async (id, field, val) => {
-    await api.patch(`/api/jobs/${projectId}/materials/${id}`, { [field]: val });
-    await load();
-  };
+  const updateField = (id, field, val) => write(
+    () => api.patch(`/api/jobs/${projectId}/materials/${id}`, { [field]: val }));
 
   const uploadPhoto = async (mat, file) => {
     if (!file) return;
@@ -508,27 +547,29 @@ function MaterialsTab({ projectId, t }) {
   };
 
   const removePhoto = async (mat, url) => {
+    if (!window.confirm(t('pm_photo_delete_q'))) return;
     const photos = (mat.photos || []).filter((p) => p !== url);
-    await api.patch(`/api/jobs/${projectId}/materials/${mat.id}`, { photos });
-    await load();
+    await write(() => api.patch(`/api/jobs/${projectId}/materials/${mat.id}`, { photos }));
   };
 
-  const remove = async (id) => {
-    await api.delete(`/api/jobs/${projectId}/materials/${id}`);
-    await load();
+  const remove = (m) => {
+    if (!window.confirm(t('pm_mat_delete_q', { title: m.name }))) return;
+    write(() => api.delete(`/api/jobs/${projectId}/materials/${m.id}`));
   };
 
   if (loading) return <div className="flex justify-center py-10"><Loader2 size={20} className="text-teal animate-spin" /></div>;
+
+  if (failed && !items.length) return <LoadError error={failed} onRetry={() => { setLoading(true); load(); }} />;
 
   return (
     <div className="space-y-4" data-testid="pm-materials">
       {picking && <ArticlePicker t={t} mode="cost" onPick={addArticle} onClose={() => setPicking(false)} />}
       {calc && <MaterialListSheet t={t} jobId={projectId} onTaken={load} onClose={() => setCalc(false)} />}
       <div className="grid grid-cols-3 gap-3">
-        <div className="card-lg p-4"><p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_material_planned')}</p><p className="text-xl font-headings font-bold text-ink">{fmtEur(totals.planned)}</p></div>
-        <div className="card-lg p-4"><p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_material_actual')}</p><p className="text-xl font-headings font-bold text-ink">{fmtEur(totals.actual)}</p></div>
+        <div className="card-lg p-4"><p className="text-[12px] uppercase font-bold text-ink-muted">{t('pm_material_planned')}</p><p className="text-xl font-headings font-bold text-ink">{fmtEur(totals.planned)}</p></div>
+        <div className="card-lg p-4"><p className="text-[12px] uppercase font-bold text-ink-muted">{t('pm_material_actual')}</p><p className="text-xl font-headings font-bold text-ink">{fmtEur(totals.actual)}</p></div>
         <div className="card-lg p-4">
-          <p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_material_variance')}</p>
+          <p className="text-[12px] uppercase font-bold text-ink-muted">{t('pm_material_variance')}</p>
           <p className={`text-xl font-headings font-bold ${totals.variance > 0 ? 'text-red-warn' : 'text-green-text'}`}>{fmtEur(totals.variance)}</p>
         </div>
       </div>
@@ -558,13 +599,13 @@ function MaterialsTab({ projectId, t }) {
         </div>
         <div className="flex items-center gap-2 mt-2 flex-wrap">
           <input className="sm-input text-xs flex-1" placeholder={t('pm_material_supplier')} value={draft.supplier} onChange={(e) => setDraft((d) => ({ ...d, supplier: e.target.value }))} />
-          <button onClick={add} className="btn-primary text-xs" data-testid="pm-material-create"><Plus size={12} /> {t('pm_material_add')}</button>
+          <button onClick={add} disabled={adding} className="btn-primary text-xs" data-testid="pm-material-create">{adding ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />} {t('pm_material_add')}</button>
         </div>
       </div>
 
       <div className="card-lg overflow-x-auto">
         <table className="w-full text-sm stack-table">
-          <thead className="text-[10px] uppercase text-ink-muted">
+          <thead className="text-[12px] uppercase text-ink-muted">
             <tr>
               <th className="text-left p-2">{t('pm_material_name')}</th>
               <th className="text-right p-2">{t('pm_material_qty')}</th>
@@ -581,24 +622,27 @@ function MaterialsTab({ projectId, t }) {
               <tr key={m.id} className="border-t border-sm-border" data-testid={`pm-material-${m.id}`}>
                 <td className="p-2 font-medium text-ink">
                   <div>{m.name}
-                    {m.barcode && <span className="ml-1 inline-flex items-center gap-0.5 text-[9px] text-ink-muted align-middle"><ScanBarcode size={9} /> {m.barcode}</span>}
+                    {m.barcode && <span className="ml-1 inline-flex items-center gap-0.5 text-[12px] text-ink-muted align-middle"><ScanBarcode size={9} /> {m.barcode}</span>}
                   </div>
                   <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                     {(m.photos || []).map((ref) => (
-                      <button key={ref} onClick={() => openLightbox(ref)} className="relative group" data-testid={`pm-material-photo-${m.id}`}>
-                        <StoredImage storageRef={ref} alt=""
-                                     className="w-9 h-9 rounded-md object-cover border border-sm-border"
-                                     fallbackClassName="w-9 h-9 rounded-md border border-sm-border flex" />
-                        <span onClick={(e) => { e.stopPropagation(); removePhoto(m, ref); }} className="absolute -top-1.5 -right-1.5 bg-ink text-paper rounded-full w-4 h-4 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity" data-testid={`pm-material-photo-del-${m.id}`}><X size={9} /></span>
-                      </button>
+                      <span key={ref} className="relative group mr-3">
+                        <button type="button" onClick={() => openLightbox(ref)} aria-label={`${m.name}: ${t('b5jo_photos')}`} className="block" data-testid={`pm-material-photo-${m.id}`}>
+                          <StoredImage storageRef={ref} alt=""
+                                       className="w-9 h-9 rounded-md object-cover border border-sm-border"
+                                       fallbackClassName="w-9 h-9 rounded-md border border-sm-border flex" />
+                        </button>
+                        {/* Shown at all times where nothing can hover. */}
+                        <button type="button" onClick={() => removePhoto(m, ref)} aria-label={t('ui_delete')} className="absolute -top-2.5 -right-3 bg-ink text-paper rounded-full w-6 h-6 flex items-center justify-center lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 transition-opacity" data-testid={`pm-material-photo-del-${m.id}`}><X size={13} /></button>
+                      </span>
                     ))}
-                    <label className="w-9 h-9 rounded-md border border-dashed border-sm-border flex items-center justify-center cursor-pointer hover:border-teal hover:text-teal text-ink-muted" data-testid={`pm-material-addphoto-${m.id}`}>
+                    <label className="tap-44 w-9 h-9 rounded-md border border-dashed border-sm-border flex items-center justify-center cursor-pointer hover:border-teal hover:text-teal text-ink-muted" data-testid={`pm-material-addphoto-${m.id}`}>
                       {uploadingId === m.id ? <Loader2 size={13} className="animate-spin" /> : <Camera size={13} />}
                       <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { uploadPhoto(m, e.target.files[0]); e.target.value = ''; }} />
                     </label>
                   </div>
                 </td>
-                <td className="p-2 text-right" data-label={t('pm_material_qty')}>{m.qty} {m.unit}</td>
+                <td className="p-2 text-right" data-label={t('pm_material_qty')}>{fmtQty(m.qty, m.unit, t)}</td>
                 <td className="p-2 text-right" data-label={t('pm_material_planned')}>{Number(m.planned_cost) ? fmtEur(m.planned_cost) : '–'}</td>
                 <td className="p-2 text-right" data-label={t('pm_material_actual')}>
                   <input
@@ -615,7 +659,7 @@ function MaterialsTab({ projectId, t }) {
                 </td>
                 <td className="p-2 text-ink-soft text-xs" data-label={t('pm_material_supplier')}>{m.supplier || '—'}</td>
                 <td className="p-2 text-right">
-                  <button onClick={() => remove(m.id)} className="text-ink-muted hover:text-red-warn"><Trash2 size={12} /></button>
+                  <button onClick={() => remove(m)} aria-label={`${t('ui_delete')}: ${m.name}`} className="tap-44 p-1.5 text-ink-muted hover:text-red-warn" data-testid={`pm-material-delete-${m.id}`}><Trash2 size={16} /></button>
                 </td>
               </tr>
             ))}
@@ -627,7 +671,7 @@ function MaterialsTab({ projectId, t }) {
       {lightbox && (
         <div className="fixed inset-0 z-[60] bg-ink/80 flex items-center justify-center p-4" onClick={() => setLightbox(null)} data-testid="pm-material-lightbox">
           <img src={lightbox} alt="" className="max-w-full max-h-[85vh] rounded-lg" />
-          <button className="absolute top-4 right-4 text-paper" onClick={() => setLightbox(null)}><X size={24} /></button>
+          <button aria-label={t('close')} className="absolute top-4 right-4 w-11 h-11 grid place-items-center text-paper" onClick={() => setLightbox(null)}><X size={24} /></button>
         </div>
       )}
     </div>
@@ -648,50 +692,60 @@ function DiaryTab({ projectId, t }) {
   // Stopwatch hours, kept apart from the hours written into the diary: the
   // total used to count only the diary and ignored every timed interval.
   const [timerHours, setTimerHours] = useState(0);
+  const [failed, setFailed] = useState(null);
+  const [adding, once] = useBusy();
+  useUnsavedGuard(!!draft.note.trim());
 
   const load = async () => {
-    setLoading(true);
     try {
       const { data } = await api.get(`/api/jobs/${projectId}/diary`);
+      setFailed(null);
       setEntries(data.entries || []);
       setTotalHours(data.total_hours || 0);
       try {
         const { data: tl } = await api.get(`/api/jobs/${projectId}/time-logs`);
         setTimerHours(Number(tl.total_hours) || 0);
       } catch { setTimerHours(0); }
-    } finally { setLoading(false); }
+    } catch (e) { setFailed(e); } finally { setLoading(false); }
   };
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId]);
 
-  const add = async () => {
+  const add = () => once(async () => {
     if (!draft.note.trim()) return;
-    // client_id is chosen here, before the request leaves the device, so a
-    // replay from the offline queue lands once instead of twice.
-    const { queued } = await sendOrQueue(api, {
-      url: `/api/jobs/${projectId}/diary`,
-      body: {
-        client_id: newId(),
-        text: draft.note.trim(),
-        hours: typeof draft.hours === 'number' ? draft.hours : 0,
-        // Shown on the customer page only when ticked (migration 077).
-        customer_visible: !!draft.visible,
-      },
-      label: 'Bautagebuch',
-    });
-    setDraft({ note: '', hours: '', visible: false });
-    setPending(queued);
-    if (!queued) await load();
-  };
+    try {
+      // client_id is chosen here, before the request leaves the device, so a
+      // replay from the offline queue lands once instead of twice.
+      const { queued } = await sendOrQueue(api, {
+        url: `/api/jobs/${projectId}/diary`,
+        body: {
+          client_id: newId(),
+          text: draft.note.trim(),
+          hours: typeof draft.hours === 'number' ? draft.hours : 0,
+          // Shown on the customer page only when ticked (migration 077).
+          customer_visible: !!draft.visible,
+        },
+        label: 'Bautagebuch',
+      });
+      setDraft({ note: '', hours: '', visible: false });
+      setPending(queued);
+      if (!queued) await load();
+    } catch (e) { showError(e); }
+  });
 
   const remove = async (entryId) => {
-    await api.delete(`/api/jobs/${projectId}/diary/${entryId}`);
-    await load();
+    if (!window.confirm(t('pm_diary_delete_q'))) return;
+    try {
+      await api.delete(`/api/jobs/${projectId}/diary/${entryId}`);
+      await load();
+    } catch (e) { showError(e); }
   };
 
   if (loading) return <div className="flex justify-center py-10"><Loader2 size={20} className="text-teal animate-spin" /></div>;
+
+  if (failed && !entries.length) return <LoadError error={failed} onRetry={() => { setLoading(true); load(); }} />;
 
   return (
     <div className="space-y-4" data-testid="pm-diary">
@@ -702,11 +756,11 @@ function DiaryTab({ projectId, t }) {
       )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="card-lg">
-          <p className="text-[10px] uppercase font-bold text-ink-muted">{t('pm_diary_total')}</p>
-          <p className="text-2xl font-headings font-bold text-ink" data-testid="pm-diary-total">{(totalHours + timerHours).toFixed(1)} h</p>
+          <p className="text-[12px] uppercase font-bold text-ink-muted">{t('pm_diary_total')}</p>
+          <p className="text-2xl font-headings font-bold text-ink" data-testid="pm-diary-total">{fmtQty(totalHours + timerHours, 'h', t)}</p>
           {timerHours > 0 && (
-            <p className="text-[11px] text-ink-muted mt-0.5">
-              {t('pa_hours_split', { diary: totalHours.toFixed(1), timer: timerHours.toFixed(1) })}
+            <p className="text-[12px] text-ink-muted mt-0.5">
+              {t('pa_hours_split', { diary: fmtQty(totalHours), timer: fmtQty(timerHours) })}
             </p>
           )}
         </div>
@@ -732,7 +786,7 @@ function DiaryTab({ projectId, t }) {
             {/* NumberField: "1,5" typed into type="number" arrived as 15 h. */}
             <NumberField min={0} value={draft.hours === '' ? null : Number(draft.hours)} onChange={(v) => setDraft((d) => ({ ...d, hours: v ?? '' }))} className="sm-input text-xs w-20" data-testid="pm-diary-hours" />
           </label>
-          <button onClick={add} className="btn-primary text-xs ml-auto" data-testid="pm-diary-create"><Plus size={12} /> {t('pm_diary_add')}</button>
+          <button onClick={add} disabled={adding} className="btn-primary text-xs ml-auto" data-testid="pm-diary-create">{adding ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />} {t('pm_diary_add')}</button>
         </div>
       </div>
 
@@ -745,10 +799,10 @@ function DiaryTab({ projectId, t }) {
               <div className="flex-1 min-w-0">
                 <p className="text-sm text-ink whitespace-pre-wrap">{e.text}</p>
                 <p className="text-xs text-ink-muted mt-1">
-                  {fmtDateTime(e.entry_date)}
-                  {e.hours > 0 && <span className="ml-2">· {e.hours.toFixed(1)} h</span>}
-                  {e.source === 'timer' && <span className="ml-2 inline-block bg-amber/15 text-amber-deep text-[9px] uppercase px-1 rounded">timer</span>}
-                  {e.source === 'sub' && <span className="ml-2 inline-block bg-teal/15 text-teal text-[9px] uppercase px-1 rounded">sub</span>}
+                  {fmtDate(e.entry_date)}
+                  {e.hours > 0 && <span className="ml-2">· {fmtQty(e.hours, 'h', t)}</span>}
+                  {e.source === 'timer' && <span className="ml-2 inline-block bg-amber/15 text-amber-deep text-[12px] uppercase px-1 rounded">timer</span>}
+                  {e.source === 'sub' && <span className="ml-2 inline-block bg-teal/15 text-teal text-[12px] uppercase px-1 rounded">sub</span>}
                   <span className="ml-2">
                     <DiaryVisibilityToggle
                       jobId={projectId} entry={e} t={t}
@@ -757,7 +811,7 @@ function DiaryTab({ projectId, t }) {
                   </span>
                 </p>
               </div>
-              <button onClick={() => remove(e.id)} className="text-ink-muted hover:text-red-warn" data-testid={`pm-diary-delete-${e.id}`}><Trash2 size={14} /></button>
+              <button onClick={() => remove(e.id)} aria-label={t('ui_delete')} className="tap-44 p-1.5 text-ink-muted hover:text-red-warn" data-testid={`pm-diary-delete-${e.id}`}><Trash2 size={16} /></button>
             </div>
           </div>
         ))}
@@ -779,6 +833,8 @@ function ShareTab({ project, reload, t }) {
   const [subBusy, setSubBusy] = useState(false);
   const [subToken, setSubToken] = useState(project.sub_token || null);
 
+  useUnsavedGuard(note.trim() !== (project.customer_status_note || '').trim());
+
   const publicUrl = `${window.location.origin}/p/${project.share_token}`;
   const subUrl = subToken ? `${window.location.origin}/sub/${subToken}` : null;
 
@@ -793,6 +849,7 @@ function ShareTab({ project, reload, t }) {
       toast.success(t('pa_status_note_saved'));
     } catch (e) {
       setSaveError(formatError(e));
+      showError(e);
     } finally { setSaving(false); }
   };
 
@@ -805,11 +862,12 @@ function ShareTab({ project, reload, t }) {
   };
 
   const rotate = async () => {
+    if (rotating || !window.confirm(t('pm_share_rotate_q'))) return;
     setRotating(true);
     try {
       await api.post(`/api/jobs/${project.id}/rotate-share-token`);
       await reload();
-    } finally { setRotating(false); }
+    } catch (e) { showError(e); } finally { setRotating(false); }
   };
 
   const issueSub = async () => {
@@ -817,15 +875,16 @@ function ShareTab({ project, reload, t }) {
     try {
       const { data } = await api.post(`/api/jobs/${project.id}/sub-invite`);
       setSubToken(data.sub_token);
-    } finally { setSubBusy(false); }
+    } catch (e) { showError(e); } finally { setSubBusy(false); }
   };
 
   const revokeSub = async () => {
+    if (!window.confirm(t('pm_sub_revoke_q'))) return;
     setSubBusy(true);
     try {
       await api.post(`/api/jobs/${project.id}/sub-revoke`);
       setSubToken(null);
-    } finally { setSubBusy(false); }
+    } catch (e) { showError(e); } finally { setSubBusy(false); }
   };
 
   return (
@@ -883,7 +942,7 @@ function ShareTab({ project, reload, t }) {
               className="sm-textarea text-sm w-full"
               data-testid="pm-status-note"
             />
-            <p className="text-[11px] text-ink-muted mt-1">{t('pm_status_note_help')}</p>
+            <p className="text-[12px] text-ink-muted mt-1">{t('pm_status_note_help')}</p>
           </label>
         </div>
         {saveError && <p className="text-[12px] text-red-warn">{saveError}</p>}

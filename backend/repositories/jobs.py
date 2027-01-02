@@ -12,12 +12,31 @@ Like customers, every accessor is pro-scoped by construction.
 from __future__ import annotations
 
 import secrets
+from decimal import Decimal
 from typing import Any, Optional
 
 from db import pg
 from repositories import customers as customers_repo
 from repositories import ownership
 from repositories.invoices import RECEIVABLE_SQL
+
+# What an agreed Nachtrag adds to a job, gross, each to the cent. `invoiced`
+# ones stay in: they are part of what the customer pays for the job.
+CHANGES_GROSS = ("(select coalesce(sum(round(co.net_amount * (1 + co.vat_rate / 100), 2)), 0) "
+                 "from change_orders co where co.job_id = j.id "
+                 "and co.status in ('approved', 'invoiced'))")
+
+
+def with_order_value(job):
+    """`order_value`: the agreed amount plus the approved Nachträge (gross).
+    None while nothing is agreed, like contract_amount."""
+    if job is None:
+        return None
+    job = dict(job)
+    total = Decimal(job.get("contract_amount") or 0) + Decimal(job.get("changes_gross") or 0)
+    job["order_value"] = total if total else None
+    return job
+
 
 WRITABLE = {
     "customer_id", "mode", "status", "title", "description", "category",
@@ -530,7 +549,7 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
                 f"limit ${len(args)-1} offset ${len(args)}")
     rows = await pg.fetch(
         f"""
-        select j.*,
+        select j.*, {CHANGES_GROSS} as changes_gross,
                c.name  as customer_name,
                c.phone as customer_phone,
                c.address as customer_address,
@@ -542,14 +561,14 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
         """,
         *args,
     )
-    return {"jobs": rows, "total": total}
+    return {"jobs": [with_order_value(r) for r in rows], "total": total}
 
 
 async def detail(pro_id: str, job_id: str) -> Optional[dict]:
     """Job plus its children, in one round trip."""
     job = await pg.fetchrow(
-        """
-        select j.*, row_to_json(c.*) as customer
+        f"""
+        select j.*, {CHANGES_GROSS} as changes_gross, row_to_json(c.*) as customer
           from jobs j
           left join customers c on c.id = j.customer_id and c.pro_id = j.pro_id
          where j.id = $1 and j.pro_id = $2 and j.deleted_at is null
@@ -558,6 +577,7 @@ async def detail(pro_id: str, job_id: str) -> Optional[dict]:
     )
     if not job:
         return None
+    job = with_order_value(job)
 
     job["quotes"] = await pg.fetch(
         "select id, quote_number, tier, version, status, net_total, gross_total, "

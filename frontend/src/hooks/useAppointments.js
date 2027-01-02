@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '../api/client';
 import { dayKey } from '../utils/schedule';
+import { blocksIn } from '../utils/board';
 
 /**
  * The appointments for a window of days, with the last request winning.
@@ -23,8 +24,12 @@ import { dayKey } from '../utils/schedule';
  * `loading` also belongs to the newest request only. Clearing it from a
  * stale response was what removed the spinner while the real request was
  * still running, which is how the wrong day looked settled.
+ *
+ * A job over several days comes back as one block per day it is worked
+ * (utils/board.js blocksOf), so a day it covers is never shown as free.
+ * `whole` keeps it in one piece: the three-week board draws it as one bar.
  */
-export default function useAppointments(from, days, { span = false } = {}) {
+export default function useAppointments(from, days, { whole = false } = {}) {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -47,18 +52,17 @@ export default function useAppointments(from, days, { span = false } = {}) {
        anything open on top of it. */
     if (!loadedOnce.current) setLoading(true);
 
-    /* `span` also brings back what began before `from` and is still running
-       — the three-week board draws a Baustelle from its first day to its
-       last. Sent only when asked, so the other views' requests are as before. */
-    const params = span ? { day: key, days, span: true } : { day: key, days };
+    /* `span` also brings back what began before `from` and is still running. */
+    const params = { day: key, days, span: true };
     api.get('/api/jobs/appointments', { params, signal: ctrl.signal })
       .then((r) => {
         if (mine !== seq.current) return;              // a newer request won
-        setAppointments((r.data?.appointments || []).map((a) => ({
+        const rows = (r.data?.appointments || []).map((a) => ({
           ...a,
           start: new Date(a.scheduled_start),
           end: new Date(a.scheduled_end || a.scheduled_start),
-        })));
+        }));
+        setAppointments(whole ? rows : blocksIn(rows, from, days));
         setFailed(false);
       })
       .catch((err) => {
@@ -75,7 +79,8 @@ export default function useAppointments(from, days, { span = false } = {}) {
         loadedOnce.current = true;
         setLoading(false);
       });
-  }, [key, days, span]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` is `from`
+  }, [key, days, whole]);
 
   useEffect(load, [load]);
   useEffect(() => () => inflight.current?.abort(), []);

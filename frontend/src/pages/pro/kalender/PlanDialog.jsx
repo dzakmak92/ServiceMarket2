@@ -1,8 +1,12 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { toast } from 'sonner';
 import api, { formatError } from '../../../api/client';
-import useEscapeKey from '../../../hooks/useEscapeKey';
+import useSheetModal from '../../../hooks/useSheetModal';
+import useBusy from '../../../hooks/useBusy';
+import useClashes from '../../../hooks/useClashes';
+import ClashNote from '../../../components/pro/ClashNote';
+import { fmtQty } from '../../../utils/money';
 import { kindOf, keyOf } from '../../../utils/board';
 
 /* Hours a day can be booked for. Quarter-hour values only: the API refuses
@@ -36,9 +40,8 @@ export default function PlanDialog({ job, day, onClose, onDone, t, lang }) {
   const [time, setTime] = useState(kind === 'bes' ? '16:00' : '07:00');
   const [dur, setDur] = useState(kind === 'bes' ? 0.5 : kind === 'proj' ? 9 : 4);
   const [days, setDays] = useState(1);
-  const [busy, setBusy] = useState(false);
-  const first = useRef(null);
-  useEscapeKey(true, onClose);
+  const [busy, once] = useBusy();
+  const { panel, dialogProps, close } = useSheetModal(true, onClose, { label: t('k3_plan_title'), typed: true });
 
   const range = useMemo(() => {
     const s = parseLocal(date, time);
@@ -48,9 +51,10 @@ export default function PlanDialog({ job, day, onClose, onDone, t, lang }) {
     return { s, e };
   }, [date, time, dur, days]);
 
-  const save = async () => {
+  const clashes = useClashes(range?.s, range?.e, job.id);
+
+  const save = () => once(async () => {
     if (!range) { toast.error(t('conv_bad_time')); return; }
-    setBusy(true);
     try {
       await api.patch(`/api/jobs/${job.id}/schedule`, {
         scheduled_start: range.s.toISOString(), scheduled_end: range.e.toISOString(),
@@ -59,16 +63,15 @@ export default function PlanDialog({ job, day, onClose, onDone, t, lang }) {
       onDone?.();
     } catch (err) {
       toast.error(formatError(err));
-      setBusy(false);
     }
-  };
+  });
 
-  const fmtH = (h) => (h % 1 ? `${String(h).replace('.', ',')} h` : `${h} h`);
+  const fmtH = (h) => fmtQty(h, 'h', t);
 
   return (
     <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgba(26,58,82,.28)] p-4"
-         onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="k3-plan-h" data-testid="k3-plan"
+         {...dialogProps} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div ref={panel} data-testid="k3-plan"
            className="w-full max-w-[380px] rounded-[14px] bg-paper border border-sm-border shadow-xl p-4">
         <div className="flex items-start gap-2 mb-3">
           <div className="min-w-0 flex-1">
@@ -78,13 +81,13 @@ export default function PlanDialog({ job, day, onClose, onDone, t, lang }) {
             </h2>
             {job.customer_name && <p className="text-[12.5px] text-ink-muted truncate">{job.customer_name}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label={t('k3_close')}
-                  className="w-8 h-8 grid place-items-center rounded-lg hover:bg-cream-soft text-ink-muted"><X size={16} /></button>
+          <button type="button" onClick={close} aria-label={t('k3_close')}
+                  className="tap-44 w-8 h-8 grid place-items-center rounded-lg hover:bg-cream-soft text-ink-muted"><X size={16} /></button>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           <label className="grid gap-1 text-[12px] font-semibold text-ink-muted col-span-2">
             {t('k3_plan_day')}
-            <input ref={first} type="date" value={date} onChange={(e) => setDate(e.target.value)}
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)}
                    className="input text-[14px]" data-testid="k3-plan-date" />
           </label>
           <label className="grid gap-1 text-[12px] font-semibold text-ink-muted">
@@ -111,10 +114,11 @@ export default function PlanDialog({ job, day, onClose, onDone, t, lang }) {
             {range && days > 1 && ` – ${range.e.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' })}`}
           </p>
         </div>
+        <ClashNote list={clashes} t={t} dates={days > 1} />
         {kind === 'bes' && <p className="mt-2 text-[12px] text-ink-muted">{t('k3_plan_visit')}</p>}
         <div className="flex justify-end gap-2 mt-4">
-          <button type="button" className="btn-ghost text-sm min-h-[40px] px-3" onClick={onClose}>{t('ui_cancel')}</button>
-          <button type="button" className="btn-primary text-sm min-h-[40px] px-4" disabled={busy || !range}
+          <button type="button" className="btn-ghost text-sm min-h-[44px] px-3" onClick={close}>{t('ui_cancel')}</button>
+          <button type="button" className="btn-primary text-sm min-h-[44px] px-4" disabled={busy || !range}
                   onClick={save} data-testid="k3-plan-save">{t('k3_plan_go')}</button>
         </div>
       </div>

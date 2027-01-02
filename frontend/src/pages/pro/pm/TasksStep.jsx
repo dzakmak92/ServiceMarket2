@@ -1,6 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Loader2, Play, Plus } from 'lucide-react';
 import api from '../../../api/client';
+import LoadError from '../../../components/LoadError';
+import useBusy from '../../../hooks/useBusy';
+import { showError } from '../../../utils/showError';
+import { TaskSheet, TaskWhen } from '../arbeit/phasen/PhasenPlan';
 
 /**
  * Step 3 — the work, as one list you tick off.
@@ -18,8 +22,8 @@ import api from '../../../api/client';
  *
  * The one thing the chosen design did not specify is how a task reaches
  * "doing" at all, since the box only says done or not. Tapping the box marks
- * done; tapping the row starts and pauses. Both are stated on the row rather
- * than left to be discovered — the running row says so in words.
+ * done, the word on the right starts and pauses, and the name opens the task
+ * (date, team, note, order).
  */
 
 const COLS = ['todo', 'doing', 'done'];
@@ -28,15 +32,17 @@ export default function TasksStep({ jobId, t, onCount }) {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(null);
-  const [adding, setAdding] = useState(false);
+  const [adding, once] = useBusy();
+  const [failed, setFailed] = useState(null);
+  const [edit, setEdit] = useState(null);
   const [title, setTitle] = useState('');
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const { data } = await api.get(`/api/jobs/${jobId}/tasks`);
       setTasks(data.tasks || []);
-    } finally { setLoading(false); }
+      setFailed(null);
+    } catch (e) { setFailed(e); } finally { setLoading(false); }
   }, [jobId]);
   useEffect(() => { load(); }, [load]);
 
@@ -52,35 +58,40 @@ export default function TasksStep({ jobId, t, onCount }) {
   useEffect(() => { onCount?.({ done, total }); }, [done, total, onCount]);
 
   /* Optimistic, because the alternative on a phone with one bar of signal is
-     a checkbox that does nothing for two seconds and then does. A failure
-     reloads rather than guessing what the server has. */
+     a checkbox that does nothing for two seconds and then does. After a
+     failure the task goes back where it was and says so. */
   const move = async (task, column_key) => {
     if (busy) return;
     setBusy(task.id);
     setTasks((prev) => prev.map((x) => (x.id === task.id ? { ...x, column_key } : x)));
     try { await api.patch(`/api/jobs/${jobId}/tasks/${task.id}`, { column_key }); }
-    catch { await load(); } finally { setBusy(null); }
+    catch (e) {
+      setTasks((prev) => prev.map((x) => (x.id === task.id ? { ...x, column_key: task.column_key } : x)));
+      showError(e);
+    } finally { setBusy(null); }
   };
 
-  const add = async () => {
+  const add = () => once(async () => {
     const v = title.trim();
     if (!v) return;
-    setAdding(true);
     try {
       await api.post(`/api/jobs/${jobId}/tasks`, { title: v, column_key: 'todo' });
       setTitle('');
       await load();
-    } finally { setAdding(false); }
-  };
+    } catch (e) { showError(e); }
+  });
 
   if (loading) {
     return <div className="flex justify-center py-8"><Loader2 size={18} className="text-teal animate-spin" /></div>;
   }
 
+  if (failed && !total) return <LoadError compact error={failed} onRetry={load} />;
+
   const pct = total ? Math.round((done / total) * 100) : 0;
 
   return (
     <div data-testid="job-tasks">
+      {edit && <TaskSheet jobId={jobId} taskId={edit} tasks={tasks} t={t} onClose={() => setEdit(null)} onReload={load} />}
       {total > 0 && (
         <div className="h-1.5 rounded-full bg-cream-deep overflow-hidden mb-3" aria-hidden="true">
           <i className="block h-full bg-green-pos" style={{ width: `${pct}%` }} />
@@ -88,20 +99,20 @@ export default function TasksStep({ jobId, t, onCount }) {
       )}
 
       {[...groups.doing, ...groups.todo].map((tk) => (
-        <Row key={tk.id} task={tk} t={t} busy={busy === tk.id}
+        <Row key={tk.id} task={tk} t={t} busy={busy === tk.id} onEdit={() => setEdit(tk.id)}
              onDone={() => move(tk, 'done')}
              onToggleRun={() => move(tk, tk.column_key === 'doing' ? 'todo' : 'doing')} />
       ))}
 
       {groups.done.length > 0 && (
         <>
-          <p className="flex items-baseline mt-3 mb-1.5 text-[10px] font-extrabold uppercase
+          <p className="flex items-baseline mt-3 mb-1.5 text-[12px] font-extrabold uppercase
                         tracking-[0.06em] text-ink-muted">
             {t('job_tasks_done')}
             <b className="ml-auto tabular-nums text-ink-soft">{groups.done.length}</b>
           </p>
           {groups.done.map((tk) => (
-            <Row key={tk.id} task={tk} t={t} busy={busy === tk.id} done
+            <Row key={tk.id} task={tk} t={t} busy={busy === tk.id} done onEdit={() => setEdit(tk.id)}
                  onDone={() => move(tk, 'todo')} />
           ))}
         </>
@@ -122,7 +133,7 @@ export default function TasksStep({ jobId, t, onCount }) {
                className="flex-1 bg-transparent text-[13px] outline-none min-w-0" />
         <button type="button" onClick={add} disabled={!title.trim() || adding}
                 data-testid="job-tasks-add"
-                className="text-[12.5px] font-extrabold text-teal-deep disabled:opacity-40 px-1">
+                className="tap-44 text-[12.5px] font-extrabold text-teal-deep disabled:opacity-40 px-1">
           {adding ? <Loader2 size={14} className="animate-spin" /> : t('job_tasks_save')}
         </button>
       </div>
@@ -130,7 +141,7 @@ export default function TasksStep({ jobId, t, onCount }) {
   );
 }
 
-function Row({ task, t, busy, done, onDone, onToggleRun }) {
+function Row({ task, t, busy, done, onDone, onToggleRun, onEdit }) {
   const running = task.column_key === 'doing';
   return (
     <div data-testid={`job-task-${task.id}`} data-col={task.column_key}
@@ -139,7 +150,7 @@ function Row({ task, t, busy, done, onDone, onToggleRun }) {
       <button type="button" onClick={onDone} disabled={busy}
               data-testid={`job-task-${task.id}-box`}
               aria-label={done ? t('job_tasks_undo') : t('job_tasks_done_do')}
-              className={`w-[22px] h-[22px] rounded-md border-2 shrink-0 grid place-items-center
+              className={`tap-44 w-[22px] h-[22px] rounded-md border-2 shrink-0 grid place-items-center
                           ${done ? 'bg-green-pos border-green-pos text-paper'
                     : running ? 'border-amber bg-step-run text-amber-text' : 'border-step-now-line'}`}>
         {busy ? <Loader2 size={12} className="animate-spin" />
@@ -147,23 +158,22 @@ function Row({ task, t, busy, done, onDone, onToggleRun }) {
             : running ? <Play size={10} fill="currentColor" strokeWidth={0} /> : null}
       </button>
 
-      <button type="button" onClick={onToggleRun} disabled={done || busy}
-              data-testid={`job-task-${task.id}-run`}
-              className="flex-1 min-w-0 text-left py-2 disabled:cursor-default">
+      <button type="button" onClick={onEdit} data-testid={`job-task-${task.id}-edit`}
+              className="flex-1 min-w-0 min-h-[44px] text-left py-1.5 pl-1">
         <span className={`block text-[13px] font-semibold truncate
                           ${done ? 'text-ink-faint line-through' : 'text-ink'}`}>
           {task.title}
         </span>
+        <TaskWhen task={task} />
       </button>
 
-      {running && (
-        <span className="shrink-0 rounded-full bg-step-run px-2 py-[3px] text-[9px] font-extrabold
-                         uppercase tracking-[0.04em] text-amber-text">{t('job_tasks_running')}</span>
-      )}
-      {!running && !done && (
-        <span className="shrink-0 text-[11.5px] font-extrabold text-amber-text">
-          {t('job_tasks_start')}
-        </span>
+      {!done && (
+        <button type="button" onClick={onToggleRun} disabled={busy} aria-pressed={running}
+                data-testid={`job-task-${task.id}-run`}
+                className={`tap-44 shrink-0 text-[12px] font-extrabold text-amber-text ${running
+                  ? 'rounded-full bg-step-run px-2 py-[3px]' : 'py-2'}`}>
+          {t(running ? 'job_tasks_running' : 'job_tasks_start')}
+        </button>
       )}
     </div>
   );

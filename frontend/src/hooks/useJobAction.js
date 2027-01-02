@@ -14,6 +14,9 @@ import { refusalFrom } from '../utils/planLogic';
  * button that does nothing is worse than no button, because the pro believes
  * the job has started.
  *
+ * `appt.ask` (the small buttons in a list): asks before a job is finished.
+ * With tasks still open it asks everywhere.
+ *
  * @param t          the translator
  * @param onChanged  (appt, nextStatus) after the server has agreed. Null as
  *                   the status means "the server refused — your copy of this
@@ -25,7 +28,6 @@ import { refusalFrom } from '../utils/planLogic';
  */
 export default function useJobAction({ t, onChanged }) {
   const navigate = useNavigate();
-
   const lock = useRef(new Set());
   const [busy, setBusy] = useState({});
 
@@ -38,6 +40,13 @@ export default function useJobAction({ t, onChanged }) {
        billed. Here that means the pro lands on the calendar with a message
        rather than on an invoice that does not exist. */
     if (action === 'complete') {
+      const open = await api.get(`/api/jobs/${appt.id}/tasks`)
+        .then((r) => (r.data?.tasks || []).filter((x) => x.column_key !== 'done').length).catch(() => 0);
+      const q = [
+        open ? t(open === 1 ? 'job_finish_open_one' : 'job_finish_open', { n: open }) : null,
+        t('job_finish_q', { title: appt.title || t('nav_jobs_one') }),
+      ].filter(Boolean).join(' ');
+      if ((open || appt.ask) && !window.confirm(q)) return;
       try {
         const { data } = await api.post(`/api/jobs/${appt.id}/complete`);
         const shown = onChanged?.(appt, data?.job?.status || 'completed');

@@ -74,6 +74,10 @@ export function resizeAndSettle(appointments, targetId, newEndMs, opts = {}) {
   let prev = target;
   for (const a of list) {
     if (a.start <= target.start || a.id === targetId) continue;
+    /* One day of a longer job. Its hours are the same on every day, so
+       pushing it here would move all of them: it stays, and the caller warns
+       about the overlap (`clashesWith`). */
+    if (a.multi) continue;
     const earliest = snapQuarter(prev.end + gap, 'ceil');
     if (a.start < earliest) {
       const dur = a.end - a.start;
@@ -92,6 +96,13 @@ export function resizeAndSettle(appointments, targetId, newEndMs, opts = {}) {
   };
 }
 
+/** The appointments that still share time with `draft` after everything in
+ *  `moved` has made room: what stays double booked. */
+export function clashesWith(appointments, draft, moved = []) {
+  const gone = new Set(moved.map((m) => m.id));
+  return appointments.filter((a) => a.id !== draft.id && !gone.has(a.id) && overlaps(draft, a));
+}
+
 /** What a resize would do, without doing it — for the confirmation sheet. */
 export function previewResize(appointments, targetId, newEndMs, opts = {}) {
   const target = appointments.find((a) => a.id === targetId);
@@ -100,7 +111,8 @@ export function previewResize(appointments, targetId, newEndMs, opts = {}) {
   const clashes = appointments.filter(
     (a) => a.id !== targetId && overlaps({ start: toMs(target.start), end }, a));
   const { moved, blocked } = resizeAndSettle(appointments, targetId, end, opts);
-  return { newEnd: new Date(end), clashes, moved, blocked };
+  const stay = clashesWith(appointments, { id: targetId, start: target.start, end }, moved);
+  return { stay, newEnd: new Date(end), clashes, moved, blocked };
 }
 
 /** The id the draft appointment carries while it is only being previewed. */
@@ -123,7 +135,7 @@ export function previewInsert(appointments, draft, opts = {}) {
   const end = toMs(draft.end);
   const list = [...appointments.map((a) => ({ ...a })), { id: DRAFT_ID, start, end }];
   const { moved, blocked } = resizeAndSettle(list, DRAFT_ID, end, opts);
-  return { moved, blocked };
+  return { moved, blocked, stay: clashesWith(appointments, { start, end }, moved) };
 }
 
 /** The raw holes between appointments — not what you can book, see below. */
@@ -134,6 +146,7 @@ export function freeRuns(appointments, dayStart, dayEnd) {
   const runs = [];
   let cursor = toMs(dayStart);
   for (const a of list) {
+    if (a.start >= toMs(dayEnd)) break;
     if (a.start > cursor) runs.push({ start: new Date(cursor), end: new Date(a.start) });
     cursor = Math.max(cursor, a.end);
   }
