@@ -5,11 +5,11 @@ import { errorText, formatError } from '../api/client';
  * An error the person sees wherever the page is scrolled to: a message above
  * the bottom bar (on a desktop top right). `fallback` is for an answer
  * without a reason of its own. Use it beside, not instead of, the red text
- * at a field.
+ * at a field. An ended login has its own window (components/SessionEnded.jsx).
  */
 export function showError(e, fallback) {
   const text = typeof e === 'string' ? e : (fallback ? errorText(e, fallback) : formatError(e));
-  toast.error(text, { duration: 7000, id: text });
+  if (!e?.asksSignIn) toast.error(text, { duration: 7000, id: text });
   return text;
 }
 

@@ -35,7 +35,7 @@ export default function FollowupsCard({ t, stamp, className = '' }) {
           <ul className="grid gap-2 m-0 p-0 list-none">
             {visits.map((v) => (
               <li key={v.id} className={row} data-testid="followup-visit">
-                <Link to={`/recurring?c=${v.contract_id}&view=akte`} className="min-w-0">
+                <Link to={`/recurring?c=${v.contract_id}&view=akte`} className="tap-44 min-w-0">
                   <b className="block text-[13.5px] font-semibold text-ink truncate">{v.contract_title}</b>
                   <span className="block text-[12.5px] text-ink-muted truncate">
                     {[v.customer_name, v.scheduled_start ? fmtDateTime(v.scheduled_start) : fmtDate(v.visit_date)].filter(Boolean).join(' · ')}
@@ -53,7 +53,7 @@ export default function FollowupsCard({ t, stamp, className = '' }) {
           <ul className="grid gap-2 m-0 p-0 list-none">
             {reviews.map((j) => (
               <li key={j.id} className={row} data-testid="followup-review">
-                <Link to={`/projects/${j.id}`} className="min-w-0">
+                <Link to={`/projects/${j.id}`} className="tap-44 min-w-0">
                   <b className="block text-[13.5px] font-semibold text-ink truncate">{j.title}</b>
                   <span className="block text-[12.5px] text-ink-muted truncate">
                     {[j.customer_name, t('b5jo_accepted_on', { d: fmtDate(j.abnahme_at) })].filter(Boolean).join(' · ')}

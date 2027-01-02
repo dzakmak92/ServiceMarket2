@@ -31,6 +31,15 @@ test('a running job is on today once, whatever it was booked for', () => {
   assert.deepEqual(dayNo(job('x', '2026-12-28T08:00:00', '2026-12-29T12:00:00', 'in_progress'), '2026-12-30'), { a: 0, b: 2 });
 });
 
+test('a Baustelle that is running has its daily hours on a weekend between its dates too', () => {
+  const site = job('s', '2026-12-13T07:00:00', '2027-01-28T16:00:00', 'in_progress');
+  assert.ok(!daysOf(site).includes('2027-01-02'));
+  assert.ok(jobsOn([site], '2027-01-02', '2027-01-02').includes(site));
+  assert.deepEqual(hoursOnDay(site, '2027-01-02'), { from: 7, to: 16 });
+  assert.equal(hoursOnDay({ ...site, status: 'scheduled' }, '2027-01-02'), null);
+  assert.equal(hoursOnDay(site, '2027-01-30'), null);
+});
+
 test('late counts from the last day, not from the first', () => {
   const weekend = job('w', '2027-01-01T08:00:00', '2027-01-03T16:00:00');   // Fri to Sun
   const sat = +new Date('2027-01-02T12:00:00');

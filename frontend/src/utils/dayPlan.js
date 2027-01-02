@@ -56,10 +56,12 @@ export function jobsOn(jobs, key, todayKey) {
 
 /** From and to on one day's ruler, in hours, or null when the job has no time
  *  that day. Over several days each day is the daily window (07:00–16:00),
- *  or 8 hours from the start when the two times do not give one. */
+ *  or 8 hours from the start when the two times do not give one. A Baustelle
+ *  that is running has the same window on a weekend between its dates. */
 export function hoursOnDay(j, key) {
   const days = daysOf(j);
-  if (!days.includes(key)) return null;
+  const between = j.status === 'in_progress' && days[0] < key && key < days[days.length - 1];
+  if (!days.includes(key) && !between) return null;
   const s = startOf(j);
   const e = endOf(j);
   const from = s.getHours() + s.getMinutes() / 60;

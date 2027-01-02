@@ -153,7 +153,7 @@ export default function RechnungAkte({ id, t, act, stamp, backTo, focus }) {
                 <MoreHorizontal size={18} aria-hidden="true" />
               </SBtn>
               {menu && (
-                <div className="absolute right-0 top-12 lg:top-11 w-[260px] bg-paper rounded-[10px] p-1.5 z-20"
+                <div className="absolute right-0 top-12 lg:top-11 w-[240px] lg:w-[260px] bg-paper rounded-[10px] p-1.5 z-20"
                      style={{ border: `1px solid ${LINE}`, boxShadow: '0 1px 2px rgba(26,58,82,.06), 0 12px 32px -12px rgba(26,58,82,.22)' }}
                      role="menu" data-testid="rsr-akte-menu">
                   <MenuItem icon={Eye} onClick={() => { setMenu(false); act.preview(inv); }}>{t('myinv_btn_preview')}</MenuItem>

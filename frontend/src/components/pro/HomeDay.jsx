@@ -25,6 +25,7 @@ import { dayNo, endOf, hhmm, hoursOnDay, isOver, startOf } from '../../utils/day
  */
 
 const NAVY = '#1e5490';
+const GREEN = '#367a45';
 const GRAD = 'radial-gradient(120% 200% at 100% 0%, #2f74b8 0%, #1e5490 55%, #173a5e 100%)';
 
 const hours = (d) => d.getHours() + d.getMinutes() / 60;
@@ -214,7 +215,7 @@ export function DayCard({ j, day, t, act }) {
   let whenColor;
   if (no?.a) { when = `${t('k3_day_one', { a: no.a })} / ${no.b}`; whenColor = run ? '#ffd28a' : undefined; }
   else if (run) { when = t('job_running'); whenColor = '#ffd28a'; }
-  else if (finished) { when = t('ov_step_finish'); whenColor = '#3f8a4f'; }
+  else if (finished) { when = t('ov_step_finish'); whenColor = GREEN; }
   else if (late) { when = t('ov_overdue'); whenColor = '#c14655'; }
   else if (s) when = t('home_until', { t: hhmm(endOf(j)) });
 
@@ -225,7 +226,7 @@ export function DayCard({ j, day, t, act }) {
 
   const PIcon = primary?.icon;
   const pCls = 'tap-44 h-9 px-3 rounded-[10px] inline-flex items-center gap-1.5 text-[12.5px] font-bold text-paper whitespace-nowrap';
-  const pStyle = { background: primary?.key === 'bill' ? '#3f8a4f' : NAVY };
+  const pStyle = { background: primary?.key === 'bill' ? GREEN : NAVY };
 
   return (
     <article className="rounded-[18px] px-2.5 pt-2.5 pb-2 grid gap-2"
@@ -233,7 +234,7 @@ export function DayCard({ j, day, t, act }) {
              style={run
                ? { background: GRAD, color: '#fff', boxShadow: '0 12px 24px rgba(23,58,94,.24)' }
                : { background: '#fff', boxShadow: '0 0 0 1px rgba(26,58,82,.08),0 1px 2px rgba(26,58,82,.06),0 4px 12px rgba(26,58,82,.05)' }}>
-      <Link to={open} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-2.5 items-center px-0.5"
+      <Link to={open} className="tap-44 grid grid-cols-[auto_minmax(0,1fr)_auto] gap-2.5 items-center px-0.5"
             data-testid={`home-job-${j.id}-open`}>
         <span className="w-[34px] h-[34px] rounded-[10px] grid place-items-center shrink-0"
               style={run ? { background: 'rgba(255,255,255,.16)', color: '#fff' } : { background: '#eaf2fa', color: NAVY }}>
