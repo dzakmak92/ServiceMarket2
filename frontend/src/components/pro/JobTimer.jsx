@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Play, Square, Loader2 } from 'lucide-react';
 import api, { formatError } from '../../api/client';
+import { TIMER_EVENT } from '../../hooks/useRunningTimer';
 
 /**
  * The stopwatch for one job.
@@ -49,6 +50,7 @@ export default function JobTimer({ jobId, t, onChange }) {
       else await api.post(`/api/jobs/${jobId}/timer/start`);
       await load();
       setNow(Date.now());
+      window.dispatchEvent(new Event(TIMER_EVENT));
       if (onChange) onChange();
     } catch (e) {
       setError(formatError(e));
@@ -60,7 +62,7 @@ export default function JobTimer({ jobId, t, onChange }) {
          data-testid="job-timer">
       <div className="flex items-center gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">{t('pm_timer_title')}</p>
+          <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">{t('pm_timer_title')}</p>
           <p className="text-2xl font-headings font-bold text-ink tabular-nums" data-testid="job-timer-elapsed">
             {here ? elapsedLabel(running.started_at, now) : '00:00:00'}
           </p>

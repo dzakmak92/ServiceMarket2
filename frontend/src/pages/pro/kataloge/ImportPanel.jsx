@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { AlertCircle, FileUp, Loader2 } from 'lucide-react';
-import api, { formatError } from '../../../api/client';
-import { fmtDate, fmtNum } from '../../../utils/money';
+import api, { formatError, isOffline } from '../../../api/client';
+import { fmtDate, fmtEur, fmtNum } from '../../../utils/money';
 import { SUNK } from '../arbeit/ui';
 import { ENCODINGS } from '../../../datanorm/encoding.js';
 import { inspect, readDatanorm, readText } from '../../../datanorm/read.js';
@@ -75,7 +75,7 @@ export default function ImportPanel({ c, t, limits, others, onDone, onClose }) {
     const code = e?.response?.data?.code;
     if (code === 'too_many_articles') return t('b5da_err_too_many', { n: fmtNum(limits.articles) });
     if (code === 'empty') return t('b5da_err_empty');
-    return e?.response || e?.message === 'Network Error' ? formatError(e) : t('b5da_err_read');
+    return e?.response || isOffline(e) ? formatError(e) : t('b5da_err_read');
   };
 
   const readCsv = async (f, encoding, keep) => {
@@ -228,11 +228,17 @@ export default function ImportPanel({ c, t, limits, others, onDone, onClose }) {
                 {[result.version && `DATANORM ${result.version}`, result.kind === 'csv' && 'CSV',
                   result.date && t('b5da_price_date', { d: fmtDate(result.date) })].filter(Boolean).join(' · ')}
               </p>
-              <ul className="mt-2 grid gap-1 text-ink" data-testid="cat-samples">
+              <ul className="mt-2 flex flex-col gap-1 text-ink" data-testid="cat-samples">
                 {result.articles.filter((a) => a.n).slice(0, 3).map((a) => (
-                  <li key={a.no} className="truncate">
-                    <span className="text-ink-muted tabular-nums">{a.no}</span> {a.n}
-                    {(a.np ?? a.lp) !== undefined && ` · ${fmtNum(a.np ?? a.lp, 2)} €${a.pu > 1 ? ` / ${fmtNum(a.pu)}` : ''} ${t(a.np !== undefined ? 'b5da_net' : 'b5da_list')}`}
+                  <li key={a.no} className="flex items-baseline gap-2">
+                    {/* The price is what is checked here: only the name may be cut. */}
+                    <span className="min-w-0 flex-1 truncate"><span className="text-ink-muted tabular-nums">{a.no}</span> {a.n}</span>
+                    {(a.np ?? a.lp) !== undefined && (
+                      <span className="shrink-0 text-right tabular-nums" data-testid="cat-sample-price">
+                        <b className="font-semibold">{fmtEur(a.np ?? a.lp)}</b>
+                        {`${a.pu > 1 ? ` / ${fmtNum(a.pu)}` : ''} ${t(a.np !== undefined ? 'b5da_net' : 'b5da_list')}`}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -241,7 +247,7 @@ export default function ImportPanel({ c, t, limits, others, onDone, onClose }) {
                   <summary className="cursor-pointer font-semibold min-h-[28px] text-ink">{t('b5da_notes_n', { n: fmtNum(skipped) })}</summary>
                   <Reasons t={t} report={result.report} />
                   {result.problems.length > 0 && (
-                    <div className="mt-2 max-h-[180px] overflow-auto rounded-lg bg-paper p-2 text-[11.5px] font-mono">
+                    <div className="mt-2 max-h-[180px] overflow-auto rounded-lg bg-paper p-2 text-[12px] font-mono">
                       {result.problems.map((p, i) => <p key={i} className="whitespace-nowrap">{p.file}:{p.line} {p.text}</p>)}
                     </div>
                   )}

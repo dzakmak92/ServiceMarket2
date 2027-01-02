@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import {
   AlertTriangle, Ban, BookOpen, Calculator, CalendarDays, Check, ClipboardList, Clock, Copy, FileSpreadsheet, FileText, GanttChart,
@@ -6,6 +6,8 @@ import {
   ShieldCheck, Star, Tag, Timer, Truck, Users, Wrench, X,
 } from 'lucide-react';
 import api, { formatError } from '../../api/client';
+import LoadError from '../../components/LoadError';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
 import './owner-catalog.css';
 
 /**
@@ -289,6 +291,7 @@ const draftOf = (i) => ({
   status: i.status || '',
   offer_text: i.offer_text || KTXT[i.key] || '',
 });
+const isChanged = (d, i) => { const base = draftOf(i); return Object.keys(base).some((f) => d[f] !== base[f]); };
 const parsePrice = (s) => {
   const t = String(s || '').trim().replace(/\s|€/g, '').replace(/\./g, '').replace(',', '.');
   if (!t) return null;
@@ -300,8 +303,7 @@ function Editor({ item, vat, byKey, own, seen, draft, setDraft, onSave, onReset,
   const st = kStatus(draft.status);
   const priceN = parsePrice(draft.price);
   const live = { ...item, price: Number.isNaN(priceN) ? item.price : priceN };
-  const base = draftOf(item);
-  const dirty = ['price', 'term', 'status', 'offer_text'].some((f) => draft[f] !== base[f]);
+  const dirty = isChanged(draft, item);
   const changed = item.overridden || [];
   const sum = KPKG[item.key] ? KPKG[item.key].reduce((s, x) => s + (byKey[x]?.price || 0), 0) : 0;
   const [a, b] = KPKG[item.key] ? KPKG[item.key].map((k) => byKey[k]) : [];
@@ -447,15 +449,15 @@ export default function OwnerCatalogPage() {
   const [cat, setCat] = useState(null);
   // A Kleinunternehmer charges no VAT; the flag is the business profile's.
   const vat = cat?.small_business ? 'ohne USt (Kleinunternehmer)' : 'netto zzgl. USt';
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [cur, setCur] = useState('team_plus');
   const [drafts, setDrafts] = useState({});
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
-    setError('');
+    setError(null);
     try { const { data } = await api.get('/api/owner/catalog'); setCat(data); }
-    catch (e) { setError(formatError(e)); }
+    catch (e) { setError(e); }
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -496,7 +498,15 @@ export default function OwnerCatalogPage() {
   };
   const reset = () => put({ price: null, term: null, status: null, offer_text: null }, 'Auf den Vorschlag zurückgesetzt.');
 
-  const pick = (k) => setCur(k);
+  useUnsavedGuard(items.some((i) => drafts[i.key] && isChanged(drafts[i.key], i)));
+  const box = useRef(null);
+  const pick = (k) => {
+    setCur(k);
+    // One column: the editor is far below the list.
+    if (window.matchMedia('(max-width: 1279px)').matches) {
+      setTimeout(() => box.current?.querySelector('.ked')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+    }
+  };
   const add = [...ADD, ...((cat?.groups || []).find((g) => g.key === 'zusatz')?.items || []).map((i) => i.key)]
     .map((k) => byKey[k]).filter(Boolean);
   const planned = (cat?.groups || []).find((g) => g.key === 'geplant')?.items.map((i) => byKey[i.key]) || [];
@@ -517,18 +527,16 @@ export default function OwnerCatalogPage() {
       </div>
 
       {error && (
-        <div className="rule bad" style={{ marginBottom: 14 }}>
-          <AlertTriangle size={15} /><span>{error} <button type="button" className="btn quiet" onClick={load}>Nochmal laden</button></span>
-        </div>
+        <LoadError error={error} onRetry={load} className="max-w-xl mb-4" />
       )}
       {!cat && !error && <div className="loadbox">Katalog wird geladen …</div>}
 
       {cat && item && (
-        <div className="ka">
+        <div className="ka" ref={box}>
           <div className="kmain">
             <section className="kcard">
               <header className="kch"><div><b>Pakete</b>
-                <small>Website, Solo und Team einzeln – oder als Plus mit Anfragen-Rechner. Spalte anklicken zum Bearbeiten.</small></div></header>
+                <small>Website, Solo und Team einzeln – oder als Plus mit Anfragen-Rechner. Antippen zum Bearbeiten.</small></div></header>
               <Ladder byKey={byKey} cur={cur} pick={pick} />
             </section>
             <div className="kadd">

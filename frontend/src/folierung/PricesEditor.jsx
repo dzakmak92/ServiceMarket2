@@ -33,7 +33,7 @@ export default function PricesEditor({ settings: s, onChange, onReset }) {
 
       <div>
         <Head>Folie je m² · EK netto / VK {gross ? 'brutto' : 'netto'}</Head>
-        <p className="mb-1 grid grid-cols-[18px_minmax(0,1fr)_68px_68px_34px] gap-1.5 px-2 text-[9.5px] font-bold uppercase tracking-[.06em] text-ink-faint">
+        <p className="mb-1 grid grid-cols-[18px_minmax(0,1fr)_68px_68px_34px] gap-1.5 px-2 text-[12px] lg:text-[9.5px] font-bold uppercase tracking-[.06em] text-ink-faint">
           <span /><span /><span>EK €</span><span>VK €</span><span className="text-right">Marge</span>
         </p>
         <div className="rounded-[11px] border border-rule overflow-hidden">
@@ -48,7 +48,7 @@ export default function PricesEditor({ settings: s, onChange, onReset }) {
                 <span className="text-[12px] text-ink truncate">{d.label}</span>
                 <Cell label={`${d.label} EK`} value={row.ek} onChange={(v) => setIn('decors', d.key, 'ek', v)} />
                 <Cell label={`${d.label} VK`} value={row.vk} onChange={(v) => setIn('decors', d.key, 'vk', v)} testid={`fol-p-vk-${d.key}`} />
-                <span className={`text-[10.5px] font-bold text-right tabular-nums ${margin < 30 ? 'text-red-text' : 'text-green-text'}`}>{margin} %</span>
+                <span className={`text-[12px] lg:text-[10.5px] font-bold text-right tabular-nums ${margin < 30 ? 'text-red-text' : 'text-green-text'}`}>{margin} %</span>
               </div>
             );
           })}
@@ -145,7 +145,7 @@ export default function PricesEditor({ settings: s, onChange, onReset }) {
         </More>
       </div>
 
-      <div className="flex items-center justify-between gap-2 text-[11px] text-ink-muted">
+      <div className="flex items-center justify-between gap-2 text-[12px] lg:text-[11px] text-ink-muted">
         <span>Änderungen gelten sofort und werden gespeichert.</span>
         <button type="button" data-testid="fol-prices-reset"
                 onClick={() => { if (window.confirm('Alle Preise auf die Standardwerte zurücksetzen?')) onReset(); }}
@@ -158,10 +158,10 @@ export default function PricesEditor({ settings: s, onChange, onReset }) {
 }
 
 const Small = ({ children }) => (
-  <span className="block text-[10px] font-bold uppercase tracking-[.06em] text-ink-muted truncate">{children}</span>
+  <span className="block text-[12px] lg:text-[10px] font-bold uppercase tracking-[.06em] text-ink-muted truncate">{children}</span>
 );
 const Head = ({ children }) => (
-  <p className="m-0 mb-1.5 text-[10px] font-bold uppercase tracking-[.06em] text-ink-muted">{children}</p>
+  <p className="m-0 mb-1.5 text-[12px] lg:text-[10px] font-bold uppercase tracking-[.06em] text-ink-muted">{children}</p>
 );
 
 function Num({ label, unit, value, onChange, testid }) {
@@ -171,7 +171,7 @@ function Num({ label, unit, value, onChange, testid }) {
       <span className="flex items-center rounded-[9px] border border-navy/25 bg-navy/[.05] overflow-hidden">
         <NumberField value={value} onChange={(v) => onChange(v == null ? 0 : v)} min={0} data-testid={testid}
                      className="flex-1 min-w-0 w-full bg-transparent px-2.5 py-2 text-[13px] font-semibold text-ink outline-none tabular-nums" />
-        <span className="pr-2.5 text-[11px] text-ink-muted whitespace-nowrap">{unit}</span>
+        <span className="pr-2.5 text-[12px] lg:text-[11px] text-ink-muted whitespace-nowrap">{unit}</span>
       </span>
     </label>
   );
@@ -206,7 +206,7 @@ function More({ title, sub, children }) {
                          focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal/30">
         <span className="flex-1 min-w-0">
           <span className="block text-[12.5px] font-bold text-ink leading-tight">{title}</span>
-          <span className="block text-[10px] text-ink-muted truncate">{sub}</span>
+          <span className="block text-[12px] lg:text-[10px] text-ink-muted truncate">{sub}</span>
         </span>
         <ChevronDown size={14} aria-hidden="true" className={`shrink-0 text-ink-faint transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>

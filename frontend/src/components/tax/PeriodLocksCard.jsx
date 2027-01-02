@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Lock, LockOpen, Loader2, AlertCircle } from 'lucide-react';
-import api, { formatError } from '../../api/client';
+import api from '../../api/client';
+import LoadError from '../LoadError';
+import useBusy from '../../hooks/useBusy';
+import { showError } from '../../utils/showError';
 import { dayKey } from '../../utils/schedule';
 import { fmtDate, fmtDateTime } from '../../utils/money';
 import { lockablePeriods } from '../../utils/periodLocks';
@@ -17,14 +20,14 @@ export function usePeriodLocks() {
   // Nothing is known until the first answer: a screen must not read the
   // empty list as "no period is locked".
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const reload = useCallback(async () => {
     try {
       const r = await api.get('/api/tax/period-locks');
       setData(r.data || { locks: [], history: [] });
-      setError('');
+      setError(null);
     } catch (e) {
-      setError(formatError(e));
+      setError(e);
     } finally {
       setLoading(false);
     }
@@ -41,7 +44,7 @@ export default function PeriodLocksCard({ year, t, state }) {
   const [kind, setKind] = useState('quarter');
   const [number, setNumber] = useState('');
   const [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useBusy();
   const [error, setError] = useState('');
   const [unlocking, setUnlocking] = useState(null);
   const [reason, setReason] = useState('');
@@ -53,31 +56,31 @@ export default function PeriodLocksCard({ year, t, state }) {
   useEffect(() => { setNumber(options.length ? String(options[options.length - 1].number) : ''); },
     [options]);
 
-  const lock = async () => {
+  const lock = () => once(async () => {
     if (!number) return;
-    setBusy(true); setError('');
+    setError('');
     try {
       await api.post('/api/tax/period-locks',
         { kind, year, number: Number(number), note: note.trim() || undefined });
       setNote('');
       await reload();
     } catch (e) {
-      setError(formatError(e));
-    } finally { setBusy(false); }
-  };
+      setError(showError(e));
+    }
+  });
 
-  const unlock = async () => {
+  const unlock = () => once(async () => {
     if (!unlocking || !confirmed || reason.trim().length < 3) return;
-    setBusy(true); setError('');
+    setError('');
     try {
       await api.post(`/api/tax/period-locks/${unlocking.id}/unlock`,
         { confirm: true, reason: reason.trim() });
       setUnlocking(null); setReason(''); setConfirmed(false);
       await reload();
     } catch (e) {
-      setError(formatError(e));
-    } finally { setBusy(false); }
-  };
+      setError(showError(e));
+    }
+  });
 
   if (available === false) return null;
 
@@ -90,7 +93,7 @@ export default function PeriodLocksCard({ year, t, state }) {
       <p className="text-sm text-ink-muted mb-3">{t('w3b_locks_help')}</p>
 
       {error && (
-        <div className="flex items-start gap-2 text-sm text-red-warn mb-3" role="alert"
+        <div className="flex items-start gap-2 text-sm text-red-text mb-3" role="alert"
              data-testid="tax-period-lock-error">
           <AlertCircle size={14} className="mt-0.5 shrink-0" /><span>{error}</span>
         </div>
@@ -100,12 +103,8 @@ export default function PeriodLocksCard({ year, t, state }) {
         <div className="mb-3" data-testid="tax-period-locks-loading">
           <Loader2 size={14} className="animate-spin text-teal" /></div>
       ) : loadError ? (
-        <div className="flex items-start gap-2 text-sm text-red-warn mb-3" role="alert"
-             data-testid="tax-period-locks-load-error">
-          <AlertCircle size={14} className="mt-0.5 shrink-0" />
-          <span>{t('w3b_locks_load_error')} {loadError}{' '}
-            <button type="button" className="underline" onClick={reload}>{t('w3b_retry')}</button>
-          </span>
+        <div className="mb-3" data-testid="tax-period-locks-load-error">
+          <LoadError compact error={loadError} title={t('w3b_locks_load_error')} onRetry={reload} />
         </div>
       ) : locks.length === 0 ? (
         <p className="text-xs text-ink-muted mb-3" data-testid="tax-period-locks-empty">
@@ -121,7 +120,7 @@ export default function PeriodLocksCard({ year, t, state }) {
                   <span className="text-xs font-normal text-ink-muted">
                     ({fmtDate(l.start)} – {fmtDate(l.end)})</span>
                 </p>
-                <p className="text-[11px] text-ink-muted">
+                <p className="text-xs text-ink-muted">
                   {t('w3b_locks_locked_on', { date: fmtDateTime(l.locked_at), by: l.locked_by || '—' })}
                   {l.note ? ` · ${l.note}` : ''}
                 </p>
@@ -193,18 +192,18 @@ export default function PeriodLocksCard({ year, t, state }) {
           {' '}{t('w3b_locks_lock')}
         </button>
       </div>
-      <p className="text-[11px] text-ink-muted mt-2">{t('w3b_locks_ended_only')}</p>
+      <p className="text-xs text-ink-muted mt-2">{t('w3b_locks_ended_only')}</p>
 
       {history.length > 0 && (
         <div className="mt-3">
-          <button type="button" className="text-xs text-teal underline"
+          <button type="button" className="tap-44 text-xs text-teal underline"
                   onClick={() => setShowHistory((s) => !s)} data-testid="tax-period-lock-history-toggle">
             {showHistory ? t('w3b_locks_history_hide') : t('w3b_locks_history_show', { n: history.length })}
           </button>
           {showHistory && (
             <ul className="mt-2 space-y-1" data-testid="tax-period-lock-history">
               {history.map((l) => (
-                <li key={l.id} className="text-[11px] text-ink-muted">
+                <li key={l.id} className="text-xs text-ink-muted">
                   {t('w3b_locks_history_line', {
                     period: l.label, locked: fmtDateTime(l.locked_at), lockedBy: l.locked_by || '—',
                     unlocked: fmtDateTime(l.unlocked_at), unlockedBy: l.unlocked_by || '—',

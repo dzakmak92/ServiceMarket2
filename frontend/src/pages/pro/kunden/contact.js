@@ -12,3 +12,7 @@ export const mapsHref = (c) => {
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.join(' '))}`
     : undefined;
 };
+
+/* Postcodes with letters or a dash; everywhere else the number pad is right. */
+const PLZ_TEXT = new Set(['GB', 'IE', 'MT', 'NL', 'PL', 'PT']);
+export const plzMode = (country) => (PLZ_TEXT.has(country) ? 'text' : 'numeric');

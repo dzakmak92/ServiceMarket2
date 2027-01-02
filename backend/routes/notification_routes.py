@@ -7,7 +7,7 @@ function cannot hold a connection open, so the client polls.
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from auth import get_current_user
 from db import pg
@@ -16,17 +16,19 @@ router = APIRouter(prefix="/notifications", tags=["notifications"])
 
 
 @router.get("")
-async def list_notifications(user: dict = Depends(get_current_user)):
+async def list_notifications(limit: int = Query(default=50, ge=1, le=500),
+                             user: dict = Depends(get_current_user)):
     rows = await pg.fetch(
         """
         select id::text as id, kind, kind as type, title, body, link_to,
                job_id::text as job_id, is_read, created_at
           from notifications where user_id = $1
-         order by created_at desc limit 50
-        """, user["id"])
-    unread = await pg.fetchval(
-        "select count(*) from notifications where user_id = $1 and not is_read", user["id"])
-    return {"notifications": rows, "unread": int(unread or 0)}
+         order by created_at desc limit $2
+        """, user["id"], limit)
+    n = await pg.fetchrow(
+        "select count(*) as total, count(*) filter (where not is_read) as unread "
+        "from notifications where user_id = $1", user["id"])
+    return {"notifications": rows, "unread": int(n["unread"] or 0), "total": int(n["total"] or 0)}
 
 
 @router.patch("/read-all")

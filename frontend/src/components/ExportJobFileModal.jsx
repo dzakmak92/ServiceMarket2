@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { X, Download, FileText, Loader2 } from 'lucide-react';
 import api from '../api/client';
 import { useLang } from '../contexts/LangContext';
+import useEscapeKey from '../hooks/useEscapeKey';
 
 const LANG_OPTIONS = [
   { code: 'en', label: 'English' },
@@ -23,6 +24,7 @@ export default function ExportJobFileModal({ open, onClose, exportPath, fileName
   const [lang, setLang] = useState(uiLang || 'en');
   const [busy, setBusy] = useState(false);
 
+  useEscapeKey(open, onClose);
   if (!open) return null;
 
   const download = async () => {

@@ -808,7 +808,7 @@ async def bulk(body: BulkIn, admin: dict = Depends(require_admin)):
         # A bulk objection is an objection: block-list rows and log entries
         # for each business, the same as one recorded in the drawer.
         async with pg.transaction() as con:
-            n = await guard.record_objection(con, body.ids, admin.get("id"), note="Objection recorded (bulk)")
+            n = await guard.record_objection(con, body.ids, admin.get("id"), note="Widerspruch eingetragen (Sammelaktion)")
             if body.priority is not None or body.next_follow_up or body.clear_follow_up:
                 await con.execute(
                     "update prospects set priority = coalesce($2, priority), "
@@ -1031,7 +1031,7 @@ def _clear_returned(cur: dict, sets: list, log: list, why: str) -> bool:
         return False
     sets.append("letter_returned_at = null, letter_returned_note = null")
     log.append(("note", "letter_returned_cleared",
-                f"Returned letter cleared: {why}, letters and postcards go out again"))
+                f"Rücksendung erledigt: {why}, Briefe und Postkarten gehen wieder hinaus"))
     return True
 
 
@@ -1102,10 +1102,10 @@ async def patch_prospect(pid: str, body: ProspectPatch, request: Request, admin:
         # Google's pin belonged to the old address; a stale pin misleads more
         # than none (the map shows the business again after a rescore/import).
         sets.append("lat = null, lng = null")
-        log.append(("note", "address", "Address changed: " + (_address(
+        log.append(("note", "address", "Adresse geändert: " + (_address(
             cur.get("street"), cur.get("postal_code"), cur.get("city")) or "–") + " → " + (_address(
             merged["street"], merged["postal_code"], merged["city"]) or "–")))
-        returned_cleared = _clear_returned(cur, sets, log, "the address was corrected")
+        returned_cleared = _clear_returned(cur, sets, log, "Adresse berichtigt")
     if "region" in data and _clean(data["region"]) != cur.get("region"):
         put("region", _clean(data["region"]))
     if "owner_name" in data:
@@ -1124,14 +1124,14 @@ async def patch_prospect(pid: str, body: ProspectPatch, request: Request, admin:
         put("country", new_country)
         put("ref_no", n)
         put("ref_code", code)
-        log.append(("note", "country", f"Country changed: {cur['country']} → {new_country}; "
-                                       f"number {cur.get('ref_code')} → {code}"))
+        log.append(("note", "country", f"Land geändert: {cur['country']} → {new_country}; "
+                                       f"Nummer {cur.get('ref_code')} → {code}"))
         # The country is part of the postal address: a letter that came
         # back to the old one may reach the corrected one.
         if not returned_cleared:
-            returned_cleared = _clear_returned(cur, sets, log, "the country was corrected")
-    for key, col, label in (("consent_email", "consent_email_at", "e-mail"),
-                            ("consent_phone", "consent_phone_at", "phone")):
+            returned_cleared = _clear_returned(cur, sets, log, "Land berichtigt")
+    for key, col, label in (("consent_email", "consent_email_at", "E-Mail"),
+                            ("consent_phone", "consent_phone_at", "Telefon")):
         if key in data and data[key] is not None and bool(cur.get(col)) != data[key]:
             if key == "consent_email":
                 # Consent is for one address (migration 096): the address this
@@ -1144,7 +1144,7 @@ async def patch_prospect(pid: str, body: ProspectPatch, request: Request, admin:
                     if not addr:
                         raise HTTPException(422, "Store the e-mail address first: a consent is given for one address")
                     put("email_consent_address", addr, "::text")
-                    label = f"e-mail to {addr} (counts for campaign e-mail once confirmed through the link sent there)"
+                    label = f"E-Mail an {addr} (gilt für Kampagnen-E-Mails, sobald sie über den dorthin gesendeten Link bestätigt ist)"
                     if has_optin:
                         sets.append("email_optin_confirmed_at = null")
                         optin_addr = addr
@@ -1155,11 +1155,11 @@ async def patch_prospect(pid: str, body: ProspectPatch, request: Request, admin:
                         optin_withdrawn = True
             sets.append(f"{col} = " + ("now()" if data[key] else "null"))
             log.append(("consent", "granted" if data[key] else "withdrawn",
-                        f"Consent for {label} {'recorded' if data[key] else 'withdrawn'}"))
+                        f"Einwilligung für {label} {'eingetragen' if data[key] else 'widerrufen'}"))
     if "art14_notified" in data and data["art14_notified"] is not None \
             and bool(cur.get("art14_notified_at")) != data["art14_notified"]:
         sets.append("art14_notified_at = " + ("now()" if data["art14_notified"] else "null"))
-        log.append(("note", "art14", "Art. 14 notice " + ("given" if data["art14_notified"] else "mark removed")))
+        log.append(("note", "art14", "Datenschutzhinweis (Art. 14) " + ("gegeben" if data["art14_notified"] else "– Vermerk entfernt")))
     if lifting:
         # Both together, or the database keeps the block (migration 070).
         sets.append("do_not_contact = false")
@@ -1182,8 +1182,8 @@ async def patch_prospect(pid: str, body: ProspectPatch, request: Request, admin:
             # The block list would put the block straight back; a lift is the
             # owner's deliberate decision to drop this business's entries too.
             gone = await guard.lift_block(con, pid)
-            log.append(("objection", "lifted", "Block lifted" + (
-                " – removed from the block list: " + ", ".join(f"{k} {v}" for k, v in gone) if gone else "")))
+            log.append(("objection", "lifted", "Sperre aufgehoben" + (
+                " – von der Sperrliste genommen: " + ", ".join(f"{k} {v}" for k, v in gone) if gone else "")))
         if sets:
             await con.execute(f"update prospects set {', '.join(sets)} where id = $1::uuid", *args)
         if lifting and await con.fetchval("select do_not_contact from prospects where id = $1::uuid", pid):
@@ -1386,7 +1386,7 @@ async def add_activity(pid: str, body: ActivityIn, admin: dict = Depends(require
                     pid, body.outcome or "do_not_contact", body.body, admin["id"])
             else:
                 await guard.record_objection(con, [pid], admin.get("id"),
-                                             note=(body.body or "Objection recorded")[:5000])
+                                             note=(body.body or "Widerspruch eingetragen")[:5000])
         return await get_prospect(pid, admin)
     ch = channels(cur, await de_presumed_phone())
     # The log refuses what the law refuses: an e-mail or a call cannot be
@@ -1549,8 +1549,8 @@ async def undo_letter_returned(pid: str, admin: dict = Depends(require_admin)):
         await con.execute(
             "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
             "values ($1::uuid, 'note', 'letter_returned_undone', $2, $3::uuid)", pid,
-            "Returned letter taken back by the owner (entered by mistake): letters and postcards go out again"
-            + (f" – was: {cur.get('letter_returned_note')}" if cur.get("letter_returned_note") else ""),
+            "Rücksendung zurückgenommen (irrtümlich eingetragen): Briefe und Postkarten gehen wieder hinaus"
+            + (f" – war: {cur.get('letter_returned_note')}" if cur.get("letter_returned_note") else ""),
             admin["id"])
     return await get_prospect(pid, admin)
 
@@ -1588,7 +1588,7 @@ async def create_invite(pid: str, request: Request, admin: dict,
     if cur.get("user_id"):
         raise HTTPException(409, "This business already has an account")
     token = sales.new_token()
-    via = f" from campaign {campaign['code']} ({campaign['name']})" if campaign else ""
+    via = f" aus Kampagne {campaign['code']} ({campaign['name']})" if campaign else ""
     async with pg.transaction() as con:
         # Under the row lock: two clicks (or two tabs) cannot both pass.
         open_until = await con.fetchval(
@@ -1606,8 +1606,8 @@ async def create_invite(pid: str, request: Request, admin: dict,
         await con.execute(
             "insert into prospect_activities (prospect_id, kind, outcome, body, created_by) "
             "values ($1::uuid, 'note', 'invite', $2, $3::uuid)",
-            pid, f"Invite link created{via} (valid until {until:%d.%m.%Y})"
-            + ("; the invite that was open until " + f"{open_until:%d.%m.%Y} no longer works" if open_until else ""),
+            pid, f"Einladungs-Link erstellt{via} (gültig bis {until:%d.%m.%Y})"
+            + ("; der frühere Link (gültig bis " + f"{open_until:%d.%m.%Y}) geht nicht mehr" if open_until else ""),
             admin["id"])
     return {"url": f"{_site(request)}/auth?invite={token}", "expires_at": until}
 
@@ -1630,7 +1630,7 @@ async def link_account(pid: str, body: AccountIn, admin: dict = Depends(require_
     if other:
         raise HTTPException(409, f"That account is already linked to {other}")
     async with pg.transaction() as con:
-        await sales.link(con, pid, user["id"], f"Linked to the account {user['email']}", admin.get("id"))
+        await sales.link(con, pid, user["id"], f"Mit dem Konto {user['email']} verknüpft", admin.get("id"))
     return await get_prospect(pid, admin)
 
 

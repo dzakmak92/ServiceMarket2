@@ -5,6 +5,10 @@ import { useLang } from '../contexts/LangContext';
 import { useNotifications } from '../hooks/useNotifications';
 import { useWebPush } from '../hooks/useWebPush';
 import { isPremiumTier } from '../utils/tier';
+import { fmtDateTime } from '../utils/money';
+import useBusy from '../hooks/useBusy';
+import useEscapeKey from '../hooks/useEscapeKey';
+import LoadError from './LoadError';
 
 /* Web push stays off until the API has a /api/push router and VAPID keys.
    Neither exists, so "Enable" asked the browser for permission and then
@@ -20,8 +24,8 @@ const BUTTON = {
   topbar: 'relative w-10 h-10 flex-none grid place-items-center rounded-[10px] hover:bg-[#F7EAD2] transition-colors',
 };
 const BADGE = {
-  header: 'absolute top-1 right-1 w-4 h-4 bg-red-warn text-paper text-[10px] font-bold rounded-full flex items-center justify-center',
-  topbar: 'absolute top-1 right-[3px] min-w-[18px] h-[18px] px-1 rounded-full bg-teal text-paper text-[11px] font-semibold leading-[18px] text-center',
+  header: 'absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-[3px] bg-red-warn text-paper text-[12px] leading-none font-bold rounded-full flex items-center justify-center',
+  topbar: 'absolute top-1 right-[3px] min-w-[18px] h-[18px] px-1 rounded-full bg-teal text-paper text-[12px] font-semibold leading-[18px] text-center',
 };
 const PANEL = {
   header: 'fixed top-[4.5rem] left-2 right-2 sm:absolute sm:top-full sm:mt-2 sm:left-auto sm:right-0 sm:w-80',
@@ -34,7 +38,10 @@ export default function NotificationBell({ user, variant = 'header' }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const {
     notifications, unreadCount, permission, requestPermission, markOneRead, markAllRead, clearAll, refresh,
+    total, error, loaded, loadOlder,
   } = useNotifications(user);
+  const [busy, once] = useBusy();
+  useEscapeKey(notifOpen, () => setNotifOpen(false), { lock: false });
   const push = useWebPush(user);
   const notifRef = useRef(null);
 
@@ -67,12 +74,12 @@ export default function NotificationBell({ user, variant = 'header' }) {
             <span className="font-headings font-bold text-ink text-sm">{t('notif_panel_title')}</span>
             <div className="flex items-center gap-3">
               {unreadCount > 0 && (
-                <button onClick={markAllRead} className="text-xs text-teal hover:underline" data-testid="notif-mark-all-read">
+                <button onClick={() => once(markAllRead)} disabled={busy} className="tap-44 text-xs text-teal hover:underline" data-testid="notif-mark-all-read">
                   {t('notif_mark_all_read')}
                 </button>
               )}
               {notifications.length > 0 && (
-                <button onClick={clearAll} className="text-xs text-red-warn hover:underline" data-testid="notif-clear-all">
+                <button onClick={() => { if (window.confirm(t('notif_clear_confirm', { n: total }))) once(clearAll); }} disabled={busy} className="tap-44 text-xs text-red-warn hover:underline" data-testid="notif-clear-all">
                   {t('notif_clear_all')}
                 </button>
               )}
@@ -90,7 +97,7 @@ export default function NotificationBell({ user, variant = 'header' }) {
             ) : (
               <button
                 onClick={requestPermission}
-                className="text-xs text-teal font-medium flex items-center gap-1.5 hover:underline"
+                className="tap-44 text-xs text-teal font-medium flex items-center gap-1.5 hover:underline"
                 data-testid="enable-browser-notif"
               >
                 <BellRing size={12} /> {t('notif_browser_enable')}
@@ -118,7 +125,7 @@ export default function NotificationBell({ user, variant = 'header' }) {
                 <Link
                   to="/billing"
                   onClick={() => setNotifOpen(false)}
-                  className="text-[11px] text-paper font-medium px-2.5 py-1 rounded-full bg-amber hover:bg-amber-deep transition-colors whitespace-nowrap flex-shrink-0"
+                  className="tap-44 text-[11px] text-paper font-medium px-2.5 py-1 rounded-full bg-amber hover:bg-amber-deep transition-colors whitespace-nowrap flex-shrink-0"
                   data-testid="push-upgrade-cta"
                 >
                   {t('btn_upgrade')}
@@ -127,7 +134,7 @@ export default function NotificationBell({ user, variant = 'header' }) {
                 <button
                   onClick={push.unsubscribe}
                   disabled={push.busy}
-                  className="text-[11px] text-ink-soft font-medium px-2 py-1 rounded-full border border-sm-border hover:bg-cream-soft transition-colors"
+                  className="tap-44 text-[11px] text-ink-soft font-medium px-2 py-1 rounded-full border border-sm-border hover:bg-cream-soft transition-colors"
                   data-testid="push-disable"
                 >
                   {t('push_disable')}
@@ -136,7 +143,7 @@ export default function NotificationBell({ user, variant = 'header' }) {
                 <button
                   onClick={push.subscribe}
                   disabled={push.busy}
-                  className="text-[11px] text-paper font-medium px-2.5 py-1 rounded-full bg-amber hover:bg-amber-deep transition-colors"
+                  className="tap-44 text-[11px] text-paper font-medium px-2.5 py-1 rounded-full bg-amber hover:bg-amber-deep transition-colors"
                   data-testid="push-enable"
                 >
                   {t('push_enable')}
@@ -144,24 +151,34 @@ export default function NotificationBell({ user, variant = 'header' }) {
               )}
             </div>
           )}
-          <div className="max-h-72 overflow-y-auto">
-            {notifications.length === 0 ? (
+          <div className="max-h-[max(9rem,min(24rem,calc(100dvh-12rem)))] overflow-y-auto overscroll-contain">
+            {error && <div className="px-4"><LoadError compact error={error} onRetry={() => refresh()} title={t('notif_load_failed')} /></div>}
+            {notifications.length === 0 ? loaded && !error && (
               <p className="text-center py-6 text-ink-muted text-sm">{t('notif_none')}</p>
-            ) : notifications.slice(0, 10).map(n => (
-              <div
+            ) : notifications.map(n => (
+              <button
                 key={n.id}
+                type="button"
+                data-testid="notif-row"
                 onClick={() => {
                   if (!n.is_read) markOneRead(n.id);
                   setNotifOpen(false);
                   navigate(n.link_to || '/dashboard');
                 }}
-                className={`px-4 py-3 border-b border-sm-border cursor-pointer hover:bg-cream-soft transition-colors
+                className={`block w-full text-left px-4 py-3 border-b border-sm-border cursor-pointer hover:bg-cream-soft transition-colors
                   ${!n.is_read ? 'bg-teal/5' : ''}`}
               >
                 <p className={`text-sm ${!n.is_read ? 'font-semibold text-ink' : 'text-ink-soft'}`}>{n.title}</p>
                 <p className="text-xs text-ink-muted mt-0.5">{n.body}</p>
-              </div>
+                <time className="block text-xs text-ink-muted mt-0.5 tabular-nums" dateTime={n.created_at}>{fmtDateTime(n.created_at)}</time>
+              </button>
             ))}
+            {total > notifications.length && notifications.length < 500 && (
+              <button type="button" disabled={busy} onClick={() => once(loadOlder)} data-testid="notif-older"
+                      className="w-full min-h-[44px] text-sm font-semibold text-teal hover:bg-cream-soft disabled:opacity-60">
+                {t('notif_older')}
+              </button>
+            )}
           </div>
         </div>
       )}

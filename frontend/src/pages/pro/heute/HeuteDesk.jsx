@@ -1,17 +1,21 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle, BookOpen, CalendarClock, Camera, Check, ChevronRight, Clock, FileText, Folder, Inbox,
-  ListChecks, MapPin, Navigation, Package, Phone, Play, Receipt, Send, Users,
+  ListChecks, Loader2, MapPin, Navigation, Package, Phone, Play, Receipt, Send, Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import api, { formatError } from '../../../api/client';
 import useWeather from '../../../hooks/useWeather';
 import { fmtEur, moneyLocale } from '../../../utils/money';
+import { jobWorth } from '../../../utils/jobWorth';
 import { stepStates } from '../../../utils/jobSteps';
 import { jobAddress, routeHref } from '../../../utils/maps';
 import { telHref } from '../../../utils/sms';
-import { kindOf, keyOf, workDays } from '../../../utils/board';
+import { kindOf } from '../../../utils/board';
+import { LIVE, dayNo, endOf, hhmm, jobsOn, startOf } from '../../../utils/dayPlan';
+import useBusy from '../../../hooks/useBusy';
+import LoadError from '../../../components/LoadError';
 import ReadyToInvoiceCard from './ReadyToInvoiceCard';
 import FollowupsCard from '../../../components/pro/FollowupsCard';
 
@@ -34,27 +38,9 @@ import FollowupsCard from '../../../components/pro/FollowupsCard';
  * (utils/jobSteps), the same dots the job page draws.
  */
 
-const LIVE = ['accepted', 'scheduled', 'in_progress'];
-const OPENQ = ['sent', 'viewed', 'negotiating'];
-/* An offer past its validity date is no longer waiting for an answer
-   ("abgelaufen"), even before the server has marked it so. */
-const todayIso = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-const waitingQuote = (q, today) => OPENQ.includes(q.status) && !(q.valid_until && String(q.valid_until).slice(0, 10) < today);
 const STEP_LABELS = ['ov_step_quote', 'ov_step_sched', 'ov_step_work', 'ov_step_finish', 'ov_step_bill'];
-const DAY = 86400000;
 
-const hm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 const ddmm = (d) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`;
-const startOf = (j) => new Date(j.scheduled_start);
-const endOf = (j) => {
-  const s = startOf(j);
-  const e = j.scheduled_end ? new Date(j.scheduled_end) : null;
-  return e && +e > +s ? e : new Date(+s + 3600000);
-};
-const span = (j) => ({ start: startOf(j), end: endOf(j) });
 const durLabel = (ms) => {
   const m = Math.round(ms / 60000);
   if (m < 60) return `${m} min`;
@@ -89,7 +75,7 @@ function Tag({ children, tone = 'muted', icon: Icon }) {
 function Chain({ job, quote, t }) {
   const states = stepStates(job, quote);
   const sub = [
-    quote?.quote_number || (job.contract_amount ? fmtEur(job.contract_amount) : ''),
+    quote?.quote_number || (jobWorth(job) ? fmtEur(jobWorth(job)) : ''),
     job.scheduled_start ? ddmm(startOf(job)) : '',
     job.started_at ? t('h2_since', { d: ddmm(new Date(job.started_at)) }) : '',
     job.completed_at ? ddmm(new Date(job.completed_at)) : '',
@@ -123,14 +109,16 @@ function Chain({ job, quote, t }) {
 }
 
 /* ── the card for the job in front of you ─────────────────────────────── */
-function NowCard({ job, dayIsToday, isDefault, onBack, t, act, detail, setTasks }) {
+function NowCard({ job, dayIsToday, isDefault, onBack, t, act, detail, failed, onRetry, setTasks }) {
+  const [ticking, once] = useBusy();
+  const busy = !!act.busy?.[job.id];
   const kind = kindOf(job);
   const run = job.status === 'in_progress';
   const s = job.scheduled_start ? startOf(job) : null;
   const tasks = detail?.tasks || [];
   const quote = detail?.overview?.quote && Object.keys(detail.overview.quote).length ? detail.overview.quote : null;
   const route = routeHref(job);
-  const tel = telHref(job.customer_phone);
+  const tel = telHref(job.customer_phone) && `tel:${telHref(job.customer_phone)}`;
   const where = jobAddress(job);
   const id = job.id;
 
@@ -152,7 +140,7 @@ function NowCard({ job, dayIsToday, isDefault, onBack, t, act, detail, setTasks 
   else if (LIVE.includes(job.status)) primary = { label: t('h2_start'), icon: Play, onClick: () => act({ id, status: job.status }, 'start') };
 
   const label = run ? t('h2_now_running')
-    : s ? `${dayIsToday ? '' : `${s.toLocaleDateString(moneyLocale(), { weekday: 'short' })} `}${hm(s)} · ${t(`k3_one_${kind}`)}`
+    : s ? `${dayIsToday ? '' : `${s.toLocaleDateString(moneyLocale(), { weekday: 'short' })} `}${hhmm(s)} · ${t(`k3_one_${kind}`)}`
       : t(`k3_one_${kind}`);
   const open = tasks.filter((x) => x.column_key !== 'done');
   const shown = [...tasks.filter((x) => x.column_key === 'done').slice(-2), ...open].slice(0, 6);
@@ -190,6 +178,7 @@ function NowCard({ job, dayIsToday, isDefault, onBack, t, act, detail, setTasks 
           </Link>
         )}
       </div>
+      {failed && <LoadError compact error={failed} onRetry={onRetry} title={t('h2_detail_failed')} />}
       {detail && !tasks.length && (
         <p className="text-[13.5px] text-ink-muted mt-2">
           {t('h2_tasks_none')}{' '}
@@ -201,7 +190,7 @@ function NowCard({ job, dayIsToday, isDefault, onBack, t, act, detail, setTasks 
           {shown.map((x) => (
             <li key={x.id}>
               <label className="flex items-center gap-3 min-h-[38px] text-[14.5px] text-ink cursor-pointer">
-                <input type="checkbox" checked={x.column_key === 'done'} onChange={() => toggle(x)}
+                <input type="checkbox" checked={x.column_key === 'done'} onChange={() => once(() => toggle(x))} disabled={ticking}
                        className="w-5 h-5 accent-[#2D6A7F] shrink-0" />
                 <span className={x.column_key === 'done' ? 'text-ink-muted line-through decoration-[#C9B791]' : ''}>{x.title}</span>
               </label>
@@ -234,9 +223,9 @@ function NowCard({ job, dayIsToday, isDefault, onBack, t, act, detail, setTasks 
             <primary.icon size={18} aria-hidden="true" />{primary.label}
           </Link>
         ) : (
-          <button type="button" onClick={primary.onClick} data-testid="heute-primary"
-                  className="ml-auto inline-flex items-center gap-2 h-12 px-6 rounded-[10px] bg-teal-deep text-paper text-[15px] font-semibold hover:bg-teal">
-            <primary.icon size={18} aria-hidden="true" />{primary.label}
+          <button type="button" onClick={primary.onClick} data-testid="heute-primary" disabled={busy} aria-busy={busy}
+                  className="ml-auto inline-flex items-center gap-2 h-12 px-6 rounded-[10px] bg-teal-deep text-paper text-[15px] font-semibold hover:bg-teal disabled:opacity-70">
+            {busy ? <Loader2 size={18} className="animate-spin" aria-hidden="true" /> : <primary.icon size={18} aria-hidden="true" />}{primary.label}
           </button>
         ))}
       </div>
@@ -252,8 +241,10 @@ function Akte({ job, detail, t }) {
   const quote = ov?.quote && Object.keys(ov.quote).length ? ov.quote : null;
   const photos = (detail?.docs || []).filter((d) => String(d.kind || '').startsWith('photo')).length;
   const hours = (ov?.time?.billable_hours || 0) + (ov?.diary_hours || 0);
-  const tel = telHref(job.customer_phone);
-  const net = Number(job.contract_amount || quote?.net_total || 0);
+  const tel = telHref(job.customer_phone) && `tel:${telHref(job.customer_phone)}`;
+  /* The agreed amount is gross; a quote not accepted yet only has its net. */
+  const gross = jobWorth(job);
+  const worth = gross || Number(quote?.net_total || 0);
   const run = job.status === 'in_progress';
 
   const rows = [
@@ -304,7 +295,7 @@ function Akte({ job, detail, t }) {
       </ul>
       <div className="flex items-center gap-2 px-4 py-3 border-t border-[#EFE3CC] bg-[#FFFCF6]">
         <span className="text-[13px] text-ink-soft">
-          {net ? <>{t('h2_net')} <b className="text-ink">{fmtEur(net)}</b></> : t('h2_no_value')}
+          {worth ? <>{t(gross ? 'h2_gross' : 'h2_net')} <b className="text-ink">{fmtEur(worth)}</b></> : t('h2_no_value')}
         </span>
         <Link to={`/projects/${id}`} className="ml-auto inline-flex items-center gap-1 text-[13px] font-semibold text-teal"
               data-testid="heute-akte-open">
@@ -316,68 +307,29 @@ function Akte({ job, detail, t }) {
 }
 
 /* ── the page ─────────────────────────────────────────────────────────── */
-export default function HeuteDesk({ jobs, t, act }) {
-  const todayKey = keyOf(new Date());
-  const [selDay, setSelDay] = useState(todayKey);
+const WAIT_ICON = { leads: Inbox, quotes: Send, overdue: AlertTriangle, unplanned: CalendarClock, bill: Receipt };
+
+/* What is on a day, what is late and what waits comes from ProHomePage, the
+   same for the phone and for this page. */
+export default function HeuteDesk({ jobs, t, act, todayKey, week, selDay, onPickDay, waits, late, unplanned, stale, waitsFailed }) {
   const [focusId, setFocusId] = useState(null);
   const [detail, setDetail] = useState(null);
-  const [side, setSide] = useState({ counts: null, quotes: [], overdue: [] });
+  const [again, setAgain] = useState(0);
   const { weather, status: wx } = useWeather(7);
 
-  useEffect(() => {
-    let alive = true;
-    Promise.all([
-      api.get('/api/jobs/counts').then((r) => r.data).catch(() => null),
-      api.get('/api/quotes', { params: { limit: 200 } }).then((r) => r.data?.quotes || []).catch(() => []),
-      api.get('/api/invoices/overdue').then((r) => r.data?.invoices || []).catch(() => []),
-    ]).then(([counts, quotes, overdue]) => { if (alive) setSide({ counts, quotes, overdue }); });
-    return () => { alive = false; };
-  }, [jobs]);
-
-  /* Mon–Sun of this week. */
-  const week = useMemo(() => {
-    const now = new Date();
-    const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(mon); d.setDate(mon.getDate() + i);
-      return { d, key: keyOf(d) };
-    });
-  }, []);
-
-  /* Which days each dated job covers. A Baustelle from Monday to Friday is
-     on Wednesday's list too — that is where the pro is on Wednesday. */
-  const dated = useMemo(() => jobs
-    .filter((j) => j.scheduled_start && j.status !== 'cancelled' && !Number.isNaN(+startOf(j)))
-    .map((j) => ({ j, days: new Set(workDays(span(j))) })), [jobs]);
-
-  const listFor = useCallback((key) => {
-    const list = dated.filter((x) => x.days.has(key)).map((x) => x.j);
-    /* A job that is running belongs on today's list even when it was booked
-       for another day: it is what the pro is doing now. */
-    if (key === todayKey) {
-      jobs.filter((j) => j.status === 'in_progress' && !list.some((x) => x.id === j.id))
-        .forEach((j) => list.unshift(j));
-    }
-    const at = (j) => {
-      if (!j.scheduled_start) return 0;
-      const s = startOf(j);
-      return keyOf(s) === key ? hm(s) : `00:${hm(s)}`;   // multi-day work sorts first
-    };
-    return list.sort((a, b) => (at(a) < at(b) ? -1 : at(a) > at(b) ? 1 : 0));
-  }, [dated, jobs, todayKey]);
-
-  const list = useMemo(() => listFor(selDay), [listFor, selDay]);
+  const lists = useMemo(() => Object.fromEntries(week.map((w) => [w.key, jobsOn(jobs, w.key, todayKey)])), [jobs, week, todayKey]);
+  const list = lists[selDay] || [];
   const isToday = selDay === todayKey;
 
   /* The card shows the running job, else the next one still to come today,
      else the first of the day. A click on the list overrides it. */
-  const defaultFocus = useMemo(() => {
+  const defaultFocus = (() => {
     if (!list.length) return null;
     const runJ = list.find((j) => j.status === 'in_progress');
     if (runJ && isToday) return runJ;
     const now = Date.now();
     return (isToday && list.find((j) => j.scheduled_start && +endOf(j) > now)) || list[0];
-  }, [list, isToday]);
+  })();
   const focus = list.find((j) => j.id === focusId) || defaultFocus;
 
   useEffect(() => {
@@ -386,50 +338,21 @@ export default function HeuteDesk({ jobs, t, act }) {
     setDetail(null);
     const id = focus.id;
     Promise.all([
-      api.get(`/api/jobs/${id}/overview`).then((r) => r.data).catch(() => null),
-      api.get(`/api/jobs/${id}/tasks`).then((r) => r.data?.tasks || []).catch(() => []),
-      api.get(`/api/jobs/${id}/documents`).then((r) => r.data?.documents || r.data || []).catch(() => []),
+      api.get(`/api/jobs/${id}/overview`).then((r) => r.data),
+      api.get(`/api/jobs/${id}/tasks`).then((r) => r.data?.tasks || []),
+      api.get(`/api/jobs/${id}/documents`).then((r) => r.data?.documents || r.data || []),
     ]).then(([overview, tasks, docs]) => {
       if (alive) setDetail({ id, overview, tasks, docs: Array.isArray(docs) ? docs : [] });
-    });
+    }).catch((error) => { if (alive) setDetail({ id, error }); });
     return () => { alive = false; };
-  }, [focus?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focus?.id, again]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const late = useMemo(() => jobs.filter((j) => LIVE.includes(j.status) && j.status !== 'in_progress'
-    && j.scheduled_start && +endOf(j) < Date.now() - 3600000
-    && keyOf(startOf(j)) !== todayKey), [jobs, todayKey]);
-  const unplanned = jobs.filter((j) => LIVE.includes(j.status) && !j.scheduled_start).length;
-
-  /* What is waiting — only what the APIs can actually count. */
-  const waits = useMemo(() => {
-    const out = [];
-    const c = side.counts || {};
-    /* To the inbox, where each enquiry has its Kalkulieren (it pointed at an
-       empty calculator, with no enquiry attached). */
-    if (c.leads) out.push({ key: 'leads', icon: Inbox, title: t('h2_w_leads'), meta: t('h2_w_leads_m', { n: c.leads }), b: t('anf_h2_open'), to: '/anfragen' });
-    const today = todayIso();
-    const openQ = side.quotes.filter((q) => waitingQuote(q, today));
-    if (openQ.length) {
-      const oldest = openQ.reduce((m, q) => Math.min(m, +new Date(q.sent_at || q.created_at)), Date.now());
-      out.push({ key: 'quotes', icon: Send, title: t('h2_w_quotes'),
-        meta: t('h2_w_quotes_m', { n: openQ.length, d: Math.max(0, Math.floor((Date.now() - oldest) / DAY)) }),
-        b: t('h2_w_quotes_b'), to: '/quotes' });
-    }
-    if (side.overdue.length) {
-      const sum = side.overdue.reduce((s, i) => s + Number(i.outstanding || 0), 0);
-      out.push({ key: 'overdue', icon: AlertTriangle, bad: true, title: t('h2_w_overdue'),
-        meta: t('h2_w_overdue_m', { n: side.overdue.length, v: fmtEur(sum) }), b: t('h2_w_overdue_b'), to: '/overdue' });
-    }
-    if (unplanned) out.push({ key: 'unplanned', icon: CalendarClock, title: t('h2_w_unplanned'), meta: t('h2_w_unplanned_m', { n: unplanned }), b: t('h2_w_unplanned_b'), to: '/schedule?view=3w' });
-    if (c.awaiting_invoice) out.push({ key: 'bill', icon: Receipt, title: t('h2_w_bill'), meta: t('h2_w_bill_m', { n: c.awaiting_invoice }), b: t('h2_w_bill_b'), to: '/projects?mode=simple' });
-    return out;
-  }, [side, unplanned, t]);
+  const shown = detail && focus && detail.id === focus.id ? detail : null;
+  const ready = shown && !shown.error ? shown : null;
 
   const loc = moneyLocale();
   const selDate = week.find((w) => w.key === selDay)?.d || new Date();
   const wxNow = wx === 'ok' && weather?.current ? weather : null;
-
-  const dayCounts = useMemo(() => Object.fromEntries(week.map((w) => [w.key, listFor(w.key).length])), [week, listFor]);
 
   return (
     <div className="min-h-screen bg-cream pb-12" data-testid="heute-desk">
@@ -444,6 +367,7 @@ export default function HeuteDesk({ jobs, t, act }) {
             )}
           </p>
           <h1 className="font-headings font-bold text-[28px] leading-tight text-ink">{t('h2_title')}</h1>
+          {stale}
         </header>
 
         <div className="grid gap-5 items-start lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_400px]">
@@ -451,7 +375,7 @@ export default function HeuteDesk({ jobs, t, act }) {
             {focus ? (
               <NowCard key={focus.id} job={focus} dayIsToday={isToday} isDefault={!focusId || focusId === defaultFocus?.id}
                        onBack={() => setFocusId(null)} t={t} act={act}
-                       detail={detail && detail.id === focus.id ? detail : null}
+                       detail={ready} failed={shown?.error} onRetry={() => setAgain((n) => n + 1)}
                        setTasks={(tasks) => setDetail((d) => (d ? { ...d, tasks } : d))} />
             ) : (
               <section className="bg-paper border border-[#E6D6B8] rounded-[16px] px-5 py-6" data-testid="heute-free">
@@ -459,7 +383,7 @@ export default function HeuteDesk({ jobs, t, act }) {
                   {isToday ? t('h2_free_title') : t('h2_free_day', { d: selDate.toLocaleDateString(loc, { weekday: 'long' }) })}
                 </b>
                 <p className="text-[14px] text-ink-muted mt-1">
-                  {unplanned ? t(unplanned === 1 ? 'home_empty_unplanned_one' : 'home_empty_unplanned', { n: unplanned }) : t('h2_free_sub')}
+                  {unplanned ? t(unplanned === 1 ? 'home_empty_unplanned_one' : 'home_empty_unplanned', { n: unplanned }) : t('home_free_sub')}
                 </p>
                 <div className="flex gap-2 mt-3">
                   <Link to="/schedule?view=3w" className="btn-secondary text-sm min-h-[40px] px-4 inline-flex items-center">{t('home_plan_date')}</Link>
@@ -494,9 +418,7 @@ export default function HeuteDesk({ jobs, t, act }) {
                     const ks = KIND_STYLE[kind];
                     const s = j.scheduled_start ? startOf(j) : null;
                     const e = j.scheduled_start ? endOf(j) : null;
-                    const days = s ? workDays(span(j)) : [];
-                    const multi = days.length > 1;
-                    const idx = days.indexOf(selDay);
+                    const no = dayNo(j, selDay);
                     const sel = focus && focus.id === j.id;
                     const run = j.status === 'in_progress';
                     return (
@@ -504,10 +426,10 @@ export default function HeuteDesk({ jobs, t, act }) {
                               data-testid={`heute-row-${j.id}`}
                               className={`w-full text-left grid grid-cols-[64px_4px_minmax(0,1fr)_auto] gap-3 items-center px-4 py-3 border-b border-[#F4EBDA] last:border-b-0 transition-colors ${sel ? 'bg-[#EEF4F5]' : 'hover:bg-[#FFFCF6]'}`}>
                         <span className="tabular-nums">
-                          <b className="block font-headings text-[16px] leading-5 text-ink">{s ? hm(s) : '—'}</b>
+                          <b className="block font-headings text-[16px] leading-5 text-ink">{s ? hhmm(s) : '—'}</b>
                           <small className="block text-[12px] text-ink-muted">
-                            {multi
-                              ? (idx >= 0 ? `${t('k3_day_one', { a: idx + 1 })} / ${days.length}` : t('k3_until', { d: ddmm(e) }))
+                            {no
+                              ? (no.a ? `${t('k3_day_one', { a: no.a })} / ${no.b}` : t('k3_until', { d: ddmm(e) }))
                               : (s ? durLabel(+e - +s) : '')}
                           </small>
                         </span>
@@ -520,6 +442,7 @@ export default function HeuteDesk({ jobs, t, act }) {
                         </span>
                         <span className="flex items-center gap-2">
                           {run ? <Tag tone="now">{t('k3_running')}</Tag>
+                            : ['completed', 'invoiced', 'closed'].includes(j.status) ? <Tag tone="ok">{t(`pm_status_${j.status}`)}</Tag>
                             : <span className="inline-flex items-center rounded-[6px] px-2 h-[22px] text-[12px] font-semibold" style={{ background: ks.bg, color: ks.fg }}>{t(`k3_one_${kind}`)}</span>}
                           {sel && list.length > 1 && <span className="hidden xl:inline text-[12px] text-teal font-semibold">{t('h2_showing')}</span>}
                         </span>
@@ -535,15 +458,15 @@ export default function HeuteDesk({ jobs, t, act }) {
             {/* What is missing before the first invoice; gone once nothing
                 required is (backend/services/invoice_readiness.py). */}
             <ReadyToInvoiceCard t={t} />
-            <FollowupsCard t={t} />
+            <FollowupsCard t={t} stamp={jobs} />
             <div className="grid grid-cols-7 gap-1.5" role="tablist" aria-label={t('home_week_aria')} data-testid="home-week">
               {week.map((w, i) => {
                 const on = w.key === selDay;
                 const today = w.key === todayKey;
-                const n = dayCounts[w.key];
+                const n = lists[w.key].length;
                 return (
                   <button key={w.key} type="button" role="tab" aria-selected={on} data-testid={`home-day-${i}`}
-                          onClick={() => { setSelDay(w.key); setFocusId(null); }}
+                          onClick={() => { onPickDay(w.key); setFocusId(null); }}
                           className={`grid justify-items-center gap-0.5 py-2 rounded-[11px] border transition-colors ${on ? 'bg-teal-deep border-teal-deep text-paper' : 'bg-paper border-[#E6D6B8] text-ink hover:bg-[#FFFCF6]'}`}>
                     <span className={`text-[12px] ${on ? 'text-teal-tint' : today ? 'text-teal font-semibold' : 'text-ink-muted'}`}>
                       {w.d.toLocaleDateString(loc, { weekday: 'short' }).replace('.', '')}
@@ -559,7 +482,7 @@ export default function HeuteDesk({ jobs, t, act }) {
               })}
             </div>
 
-            {focus && <Akte job={focus} detail={detail && detail.id === focus.id ? detail : null} t={t} />}
+            {focus && <Akte job={focus} detail={ready} t={t} />}
 
             <section data-testid="heute-wait">
               <h2 className="flex items-center gap-2 text-[14px] font-semibold text-ink-soft mb-2">
@@ -569,7 +492,7 @@ export default function HeuteDesk({ jobs, t, act }) {
               {waits.length ? (
                 <div className="bg-paper border border-[#E6D6B8] rounded-[14px] overflow-hidden">
                   {waits.map((w) => {
-                    const Icon = w.icon;
+                    const Icon = WAIT_ICON[w.key];
                     return (
                       <div key={w.key} className="grid grid-cols-[36px_minmax(0,1fr)_auto] gap-3 items-center px-3.5 py-3 border-b border-[#F4EBDA] last:border-b-0"
                            data-testid={`heute-wait-${w.key}`}>
@@ -588,9 +511,10 @@ export default function HeuteDesk({ jobs, t, act }) {
                     );
                   })}
                 </div>
-              ) : (
+              ) : !waitsFailed && (
                 <p className="text-[13.5px] text-ink-muted bg-paper border border-[#E6D6B8] rounded-[14px] px-4 py-3">{t('h2_wait_none')}</p>
               )}
+              {waitsFailed}
             </section>
           </aside>
         </div>

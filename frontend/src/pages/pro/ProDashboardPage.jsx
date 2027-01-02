@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowDownRight, ChevronRight, Lock, Receipt, FileText } from 'lucide-react';
 import { useLang } from '../../contexts/LangContext';
@@ -7,6 +7,9 @@ import { isPremiumTier } from '../../utils/tier';
 import { fmtEur, fmtEur0, moneyLocale } from '../../utils/money';
 import { tradeOf } from '../../utils/trade';
 import TradeMark from '../../components/TradeMark';
+import LoadError from '../../components/LoadError';
+import useLoad from '../../hooks/useLoad';
+import useScrollMemory from '../../hooks/useScrollMemory';
 import SkeletonList from '../../components/motion/SkeletonList';
 import { SKINS } from '../../components/pro/JobOverview';
 import KleinLimitCard from '../../components/tax/KleinLimitCard';
@@ -39,11 +42,20 @@ const STATUS_DOT = {
 
 export default function ProDashboard() {
   const { t } = useLang();
-  const [profile, setProfile] = useState(null);
-  const [quotes, setQuotes] = useState([]);
-  const [inv, setInv] = useState(null);
-  const [cash, setCash] = useState(null);
-  const [loading, setLoading] = useState(true);
+  /* The quotes are the page; the profile and the two money parts may fail on
+     their own and are then named as missing. */
+  const main = useLoad(() => api.get('/api/quotes', { params: { limit: 200 } }).then((r) => r.data?.quotes || []), []);
+  const side = useLoad(async () => {
+    let error = null;
+    const ask = (path) => api.get(path).then((r) => r.data).catch((e) => { error = error || e; return null; });
+    const [profile, inv, cash] = await Promise.all([
+      ask('/api/profile/pro'), ask('/api/invoices/stats'), ask('/api/invoices/cashflow')]);
+    return { profile, inv, cash, error };
+  }, []);
+  const quotes = useMemo(() => main.data || [], [main.data]);
+  const { profile, inv, cash } = side.data || {};
+  const loading = (main.loading && !main.data) || !side.data;
+  useScrollMemory(!loading);
   const [scope, setScopeState] = useState(() => {
     try { return localStorage.getItem('sm_dash_scope') === 'year' ? 'year' : 'month'; } catch { return 'month'; }
   });
@@ -52,21 +64,7 @@ export default function ProDashboard() {
     try { localStorage.setItem('sm_dash_scope', s); } catch { /* private mode */ }
   };
 
-  useEffect(() => {
-    Promise.all([
-      api.get('/api/profile/pro').catch(() => null),
-      api.get('/api/invoices/stats').catch(() => null),
-      api.get('/api/invoices/cashflow').catch(() => null),
-      api.get('/api/quotes', { params: { limit: 200 } }).catch(() => null),
-    ]).then(([p, s, cf, q]) => {
-      setProfile(p?.data || null);
-      setInv(s?.data || null);
-      setCash(cf?.data || null);
-      setQuotes(q?.data?.quotes || []);
-    }).finally(() => setLoading(false));
-  }, []);
-
-  const isPro = isPremiumTier(profile?.plan_tier);
+  const isPro = !profile || isPremiumTier(profile?.plan_tier);
   const skin = SKINS.jobs;
 
   const d = useMemo(() => {
@@ -134,6 +132,16 @@ export default function ProDashboard() {
     );
   }
 
+  if (!main.data) {
+    return (
+      <div className="min-h-screen bg-paper pb-24">
+        <div className="page-container max-w-3xl py-6">
+          <LoadError error={main.error} onRetry={() => { main.reload(); side.reload(); }} title={t('db_load_failed')} />
+        </div>
+      </div>
+    );
+  }
+
   const delta = d.booked - d.bookedPrev;
   /* Three letters, not one: J, J, J and M, M under the bars were guesswork.
      The locale gives "Jän" in Austria and "Jan" in Germany. */
@@ -160,13 +168,15 @@ export default function ProDashboard() {
             {['month', 'year'].map((s) => (
               <button key={s} type="button" role="tab" aria-selected={scope === s} onClick={() => setScope(s)}
                       data-testid={`db-scope-${s}`}
-                      className={`px-3 py-[5px] rounded-lg transition-colors duration-ui
+                      className={`tap-44 px-3 py-[5px] rounded-lg transition-colors duration-ui
                                   ${scope === s ? 'bg-paper text-[#1e5490] shadow-sm' : 'text-ink-muted'}`}>
                 {t(s === 'month' ? 'db_month' : 'db_year')}
               </button>
             ))}
           </div>
         </div>
+
+        {side.data.error && <LoadError compact error={side.data.error} onRetry={side.reload} title={t('db_part_failed')} />}
 
         {/* Only when a Kleinunternehmer is near or over the limit. */}
         {profile?.is_kleinunternehmer && <KleinLimitCard year={new Date().getFullYear()} t={t} onlyWarnings />}
@@ -175,11 +185,11 @@ export default function ProDashboard() {
         <div className="rounded-[22px] p-4 text-paper grid gap-2.5"
              style={{ background: skin.grad, boxShadow: '0 14px 28px rgba(23,58,94,.26)' }} data-testid="db-hero">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10.5px] font-bold uppercase tracking-[0.1em]" style={{ color: skin.soft }}>
+            <span className="text-[12px] font-bold uppercase tracking-[0.1em]" style={{ color: skin.soft }}>
               {t('db_so_far', { p: d.label })}
             </span>
             {(d.booked > 0 || d.bookedPrev > 0) && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold rounded-full px-2.5 py-[3px]"
+              <span className="inline-flex items-center gap-1 text-[12px] font-bold rounded-full px-2.5 py-[3px]"
                     style={{ background: 'rgba(255,255,255,.14)', border: '1px solid rgba(255,255,255,.2)' }}
                     data-testid="db-delta">
                 {delta >= 0 ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
@@ -193,14 +203,14 @@ export default function ProDashboard() {
           <p className="text-[12px]" style={{ color: skin.soft }}>
             {t(d.nWon === 1 ? 'db_booked_one' : 'db_booked_many', { n: d.nWon })}
           </p>
-          <div className="grid grid-cols-12 gap-1 h-[96px] items-end mt-1" aria-hidden="true">
+          <div className="grid grid-cols-12 gap-1 max-[375px]:gap-0.5 h-[104px] items-end mt-1" aria-hidden="true">
             {d.bars.map((b) => (
               <div key={b.i} className="relative flex flex-col justify-end gap-[3px] h-full">
                 {/* A faint line before each quarter, so the year reads in four parts. */}
                 {b.i % 3 === 0 && b.i > 0 && (
                   <i className="absolute -left-[2.5px] top-3.5 bottom-4 w-px" style={{ background: 'rgba(255,255,255,.16)' }} />
                 )}
-                <span className="text-[9.5px] text-center font-bold tabular-nums whitespace-nowrap min-h-[12px]"
+                <span className="text-[12px] leading-[14px] text-center font-bold tabular-nums whitespace-nowrap min-h-[12px]"
                       data-testid={b.cur ? 'db-bar-cur' : undefined}>
                   {b.cur && b.sent ? `${b.sent}/${b.won}` : ''}
                 </span>
@@ -210,13 +220,13 @@ export default function ProDashboard() {
                   <u className="absolute inset-x-0 bottom-0 bg-paper"
                      style={{ height: b.sent ? `${(b.won / b.sent) * 100}%` : 0 }} />
                 </i>
-                <span className="text-[9.5px] text-center tracking-[-0.02em]" style={{ color: b.cur ? '#fff' : '#a9c3dc', fontWeight: b.cur ? 700 : 400 }}>
+                <span className="text-[12px] leading-[14px] text-center tracking-[-0.04em] whitespace-nowrap" style={{ color: b.cur ? '#fff' : '#a9c3dc', fontWeight: b.cur ? 700 : 400 }}>
                   {months[b.i]}
                 </span>
               </div>
             ))}
           </div>
-          <p className="flex items-center gap-1.5 text-[10.5px]" style={{ color: skin.soft }}>
+          <p className="flex items-center gap-1.5 text-[12px]" style={{ color: skin.soft }}>
             <i className="w-2 h-2 rounded-sm" style={{ background: 'rgba(255,255,255,.35)' }} />{t('db_bar_sent')}
             <i className="w-2 h-2 rounded-sm bg-paper ml-2" />{t('db_bar_won')}
           </p>
@@ -226,13 +236,13 @@ export default function ProDashboard() {
         <div className="grid grid-cols-3 gap-1.5" data-testid="db-kpis">
           {[
             { k: 'sent', v: String(d.sentNow), l: t('db_kp_sent') },
-            { k: 'rate', v: d.rate == null ? '—' : `${d.rate} %`, l: t('db_kp_rate'), c: '#3f8a4f' },
+            { k: 'rate', v: d.rate == null ? '—' : `${d.rate} %`, l: t('db_kp_rate'), c: '#357a44' },
             { k: 'avg', v: d.avg ? fmtEur0(d.avg) : '—', l: t('db_kp_avg') },
           ].map((x) => (
             <div key={x.k} className="rounded-[14px] px-2.5 py-2 grid gap-px min-w-0"
                  style={{ border: '1.5px solid #e3e9ee' }} data-testid={`db-kp-${x.k}`}>
               <b className="font-headings text-[18px] tabular-nums truncate" style={{ color: x.c || '#1a3a52' }}>{x.v}</b>
-              <span className="text-[10.5px] text-ink-muted truncate">{x.l}</span>
+              <span className="text-[12px] leading-[14px] text-ink-muted">{x.l}</span>
             </div>
           ))}
         </div>
@@ -242,11 +252,11 @@ export default function ProDashboard() {
              data-testid="db-funnel">
           <p className="flex items-baseline justify-between text-[13.5px] font-bold text-ink">
             {t('db_funnel')}
-            <span className="text-[11.5px] font-medium text-ink-muted">{new Date().getFullYear()}</span>
+            <span className="text-[12px] font-medium text-ink-muted">{new Date().getFullYear()}</span>
           </p>
           <div className="grid gap-[5px]">
             {d.funnel.map((f) => (
-              <div key={f.key} className="flex items-center justify-between rounded-[9px] px-2.5 py-1.5 text-paper text-[11.5px] font-semibold min-w-[110px]"
+              <div key={f.key} className="flex items-center justify-between rounded-[9px] px-2.5 py-1.5 text-paper text-[12px] font-semibold min-w-[110px]"
                    style={{ width: `${Math.max(32, (f.n / funnelMax) * 100)}%`, background: FUNNEL_BG[f.key] }}>
                 <span className="truncate">{t(`db_f_${f.key}`)}</span>
                 <b className="font-headings tabular-nums ml-2">{f.n}</b>
@@ -266,7 +276,7 @@ export default function ProDashboard() {
             </span>
             <span className="min-w-0">
               <b className="block text-[14px] text-ink tabular-nums">{t('db_open', { v: fmtEur(pending) })}</b>
-              <small className="block text-[11.5px] text-ink-muted truncate">
+              <small className="block text-[12px] text-ink-muted truncate">
                 {t(Number(inv?.pending_count) === 1 ? 'db_open_one' : 'db_open_many', { n: inv?.pending_count || 0 })}
               </small>
             </span>
@@ -284,11 +294,11 @@ export default function ProDashboard() {
                 const a = Number(w.amount || 0);
                 return (
                   <div key={w.label} className="grid justify-items-center content-end gap-[3px] h-full">
-                    <small className="text-[10px] font-bold text-[#3f8a4f] h-3 tabular-nums">{a ? fmtEur0(a) : ''}</small>
+                    <small className="text-[12px] leading-[14px] font-bold text-[#357a44] h-3.5 tabular-nums">{a ? fmtEur0(a) : ''}</small>
                     <span className="w-full max-w-[40px] rounded-[7px]"
                           style={{ height: `${Math.max(6, (a / cashMax) * 56)}px`,
                                    background: a ? 'linear-gradient(135deg,#62c176,#3f8a4f 55%,#2c6b39)' : '#eef2f5' }} />
-                    <em className="not-italic text-[10px] text-ink-faint">{w.label}</em>
+                    <em className="not-italic text-[12px] leading-[14px] text-ink-faint">{w.label}</em>
                   </div>
                 );
               })}
@@ -301,7 +311,7 @@ export default function ProDashboard() {
              data-testid="db-recent">
           <p className="flex items-baseline justify-between text-[13.5px] font-bold text-ink">
             {t('dash_recent_quotes')}
-            <Link to="/quotes" className="text-[11.5px] font-semibold text-teal">{t('btn_view_all')}</Link>
+            <Link to="/quotes" className="tap-44 text-[12px] font-semibold text-teal">{t('btn_view_all')}</Link>
           </p>
           {d.recent.length === 0 ? (
             <div className="text-center py-6">
@@ -322,7 +332,7 @@ export default function ProDashboard() {
                 </span>
                 <span className="min-w-0">
                   <b className="block text-[13px] text-ink truncate">{q.title || q.job_title || t('quote')}</b>
-                  <small className="flex items-center gap-1.5 text-[11px] text-ink-muted truncate">
+                  <small className="flex items-center gap-1.5 text-[12px] text-ink-muted truncate">
                     <i className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: STATUS_DOT[q.status] || '#8b9aa7' }} />
                     {[q.quote_number, t(`quote_status_${q.status}`)].filter(Boolean).join(' · ')}
                   </small>

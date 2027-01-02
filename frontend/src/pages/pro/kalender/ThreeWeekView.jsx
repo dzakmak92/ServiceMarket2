@@ -54,7 +54,7 @@ const ddmm = (d) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth
 export default function ThreeWeekView({
   weekStart, isNow, onShift, onToday, onPickDate, onOpenDay, t, lang = 'de-AT',
 }) {
-  const { appointments: raw, loading, failed, reload } = useAppointments(weekStart, DAYS, { span: true });
+  const { appointments: raw, loading, failed, reload } = useAppointments(weekStart, DAYS, { whole: true });
   const [jobs, setJobs] = useState([]);
   const [kinds, setKinds] = useState(() => new Set(KINDS));
   const [pop, setPop] = useState(null);          // { a, x, y }
@@ -131,7 +131,7 @@ export default function ThreeWeekView({
   }, [jobs]);
 
   const closePop = useCallback(() => setPop(null), []);
-  useEscapeKey(!!pop, closePop);
+  useEscapeKey(!!pop, closePop, { lock: false });
   useEffect(() => {
     if (!pop) return undefined;
     const fn = (e) => {
@@ -200,7 +200,7 @@ export default function ThreeWeekView({
         <div className="k3-card px-3 pt-2.5 pb-2" data-testid="k3-filter">
           <div className="flex items-baseline justify-between mb-1">
             <span className="k3-h">{t('k3_filter')}</span>
-            <span className="text-[11.5px] text-ink-muted">{t('k3_in_range')}</span>
+            <span className="text-[12px] text-ink-muted">{t('k3_in_range')}</span>
           </div>
           {KINDS.map((k) => (
             <label key={k} className="k3-f">
@@ -220,7 +220,7 @@ export default function ThreeWeekView({
           </div>
           {unplanned.length ? (
             <>
-              <p className="text-[11.5px] text-ink-muted mt-0.5">{t('k3_unplanned_hint')}</p>
+              <p className="text-[12px] text-ink-muted mt-0.5">{t('k3_unplanned_hint')}</p>
               {(trayAll ? unplanned : unplanned.slice(0, TRAY_SHOW)).map((j) => {
                 const k = kindOf(j);
                 return (

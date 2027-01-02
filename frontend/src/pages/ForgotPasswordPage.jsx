@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
-import api, { formatError } from '../api/client';
+import api, { fieldErrors, formatError } from '../api/client';
 import { useLang } from '../contexts/LangContext';
+import useBusy from '../hooks/useBusy';
 import { Hammer, Loader2, MailCheck, KeyRound, ArrowLeft } from 'lucide-react';
 
 /**
@@ -25,26 +26,30 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [again, setAgain] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useBusy();
+  const [dead, setDead] = useState(false);   // the link was used or has run out
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
 
-  const request = async (e) => {
-    e.preventDefault();
-    setBusy(true); setError('');
+  const request = (e) => { e.preventDefault(); once(askLink); };
+  const askLink = async () => {
+    setError('');
     try {
       await api.post('/api/auth/forgot-password', { email: email.trim().toLowerCase() });
       setSent(true);
     } catch (err) {
       setError(formatError(err));
-    } finally { setBusy(false); }
+    }
   };
 
-  const reset = async (e) => {
+  const reset = (e) => {
     e.preventDefault();
-    if (pw.length < 8) return setError(t('pw_too_short'));
-    if (pw !== again) return setError(t('pw_mismatch'));
-    setBusy(true); setError('');
+    if (pw.length < 8) { setError(t('pw_too_short')); return; }
+    if (pw !== again) { setError(t('pw_mismatch')); return; }
+    once(redeem);
+  };
+  const redeem = async () => {
+    setError('');
     try {
       const { data } = await api.post('/api/auth/reset-password', { token, new_password: pw });
       // The endpoint signs the session in, so there is nowhere to send them
@@ -53,7 +58,11 @@ export default function ForgotPasswordPage() {
       navigate(data?.mfa_required ? '/auth' : '/', { replace: true });
     } catch (err) {
       setError(formatError(err));
-    } finally { setBusy(false); }
+      const said = err?.response?.data?.server_detail || err?.response?.data?.detail;
+      // A link the mail program cut off fails the length check (422) before it
+      // is looked up: dead all the same.
+      setDead(!!fieldErrors(err).token || /link is no longer valid|Dieser Link ist abgelaufen/i.test(String(said)));
+    }
   };
 
   return (
@@ -93,12 +102,21 @@ export default function ForgotPasswordPage() {
                        className="sm-input w-full" value={again}
                        onChange={(e) => setAgain(e.target.value)} data-testid="reset-pw2" />
               </div>
-              {error && <p className="text-sm text-red-warn" data-testid="reset-error">{error}</p>}
-              <button type="submit" disabled={busy} className="btn-primary w-full py-3"
+              {error && <p className="text-sm text-red-warn" role="alert" data-testid="reset-error">{error}</p>}
+              {dead && (
+                <Link to="/forgot-password" className="btn-primary w-full py-3" data-testid="reset-new-link"
+                      onClick={() => { setDead(false); setError(''); setPw(''); setAgain(''); }}>
+                  {t('sf_reset_new')}
+                </Link>
+              )}
+              <button type="submit" disabled={busy} className={`${dead ? 'btn-ghost' : 'btn-primary'} w-full py-3`}
                       data-testid="reset-submit">
                 {busy ? <Loader2 size={16} className="animate-spin" /> : <KeyRound size={16} />}
                 {t('auth_reset_submit')}
               </button>
+              <Link to="/auth" className="flex items-center justify-center min-h-[44px] text-[13px] text-ink-muted hover:text-teal" data-testid="reset-login">
+                {t('auth_back_to_signin')}
+              </Link>
             </form>
           ) : sent ? (
             <div className="text-center py-4" data-testid="forgot-sent">
@@ -123,18 +141,18 @@ export default function ForgotPasswordPage() {
                 <label htmlFor="fp-email" className="block text-sm font-medium text-ink mb-1.5">
                   {t('email')}
                 </label>
-                <input id="fp-email" type="email" required autoFocus
+                <input id="fp-email" name="email" type="email" required autoFocus autoComplete="username" autoCapitalize="none"
                        className="sm-input w-full" value={email}
                        onChange={(e) => setEmail(e.target.value)}
                        placeholder="you@example.com" data-testid="forgot-email" />
               </div>
-              {error && <p className="text-sm text-red-warn">{error}</p>}
+              {error && <p className="text-sm text-red-warn" role="alert">{error}</p>}
               <button type="submit" disabled={busy || !email.trim()}
                       className="btn-primary w-full py-3" data-testid="forgot-submit">
                 {busy ? <Loader2 size={16} className="animate-spin" /> : null}
                 {t('auth_forgot_submit')}
               </button>
-              <Link to="/auth" className="block text-center text-xs text-ink-muted hover:text-teal">
+              <Link to="/auth" className="flex items-center justify-center min-h-[44px] text-[13px] text-ink-muted hover:text-teal">
                 {t('auth_back_to_signin')}
               </Link>
             </form>

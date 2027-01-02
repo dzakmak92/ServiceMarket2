@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import api, { errorText } from '../../api/client';
+import api from '../../api/client';
+import useBusy from '../../hooks/useBusy';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
+import { showError, focusFirstError } from '../../utils/showError';
+import { plzMode } from './kunden/contact';
 import { useLang } from '../../contexts/LangContext';
 import { Loader2, ClipboardPaste, AlertCircle, Check, Wand2 } from 'lucide-react';
 import { parseLead } from '../../utils/leadParse';
@@ -26,11 +30,15 @@ export default function LeadCapturePage() {
   const [search] = useSearchParams();
   const [pasted, setPasted] = useState('');
   /* `?mode=project` from "Neues Projekt" on Projekte starts as a project. */
-  const [form, setForm] = useState(() => (['project', 'recurring'].includes(search.get('mode'))
+  const [start] = useState(() => (['project', 'recurring'].includes(search.get('mode'))
     ? { ...EMPTY, mode: search.get('mode') } : EMPTY));
-  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState(start);
+  const [saving, once] = useBusy();
   const [error, setError] = useState('');
   const [parsed, setParsed] = useState(false);
+
+  const dirty = useMemo(() => !!pasted.trim() || JSON.stringify(form) !== JSON.stringify(start), [pasted, form, start]);
+  const leave = useUnsavedGuard(dirty);
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const setCust = (k, v) => setForm((f) => ({ ...f, customer: { ...f.customer, [k]: v } }));
@@ -52,10 +60,12 @@ export default function LeadCapturePage() {
     setParsed(true);
   };
 
-  const submit = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
     if (form.title.trim().length < 3 || !form.customer.name.trim()) return;
-    setSaving(true);
+    once(send);
+  };
+  const send = async () => {
     setError('');
     try {
       const payload = {
@@ -65,14 +75,16 @@ export default function LeadCapturePage() {
         mode: form.mode,
         source: form.source,
         urgency: form.urgency,
-        site_address: form.site_address || undefined,
-        site_postal_code: form.site_postal_code || undefined,
-        site_city: form.site_city || undefined,
+        // Found in the pasted text; the person may have corrected it since.
+        site_address: (form.site_address && form.customer.address) || undefined,
+        site_postal_code: (form.site_postal_code && form.customer.postal_code) || undefined,
+        site_city: (form.site_city && form.customer.city) || undefined,
         customer: Object.fromEntries(
           Object.entries(form.customer).filter(([, v]) => v !== '' && v != null)
         ),
       };
       const { data } = await api.post('/api/jobs/from-lead', payload);
+      leave();
       const jobId = data?.job?.id || data?.id;
       /* A near match is reported, never merged: a new record was made, and
          the job card's "Ändern" swaps it for the existing one if it is the
@@ -90,9 +102,8 @@ export default function LeadCapturePage() {
       }
       navigate(jobId ? `/projects/${jobId}` : '/projects');
     } catch (e2) {
-      setError(errorText(e2, t('lead_err_capture')));
-    } finally {
-      setSaving(false);
+      setError(showError(e2, t('lead_err_capture')));
+      focusFirstError();
     }
   };
 
@@ -130,12 +141,6 @@ export default function LeadCapturePage() {
             </p>
           )}
         </div>
-
-        {error && (
-          <div className="card mb-3 flex items-start gap-2 text-sm text-red-warn" data-testid="lead-error">
-            <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
-          </div>
-        )}
 
         {/* Every field is labelled, and the label is tied to its input with
             htmlFor/id. This form had none: it was placeholders only, with the
@@ -193,9 +198,17 @@ export default function LeadCapturePage() {
                        onChange={(e) => setCust('phone', e.target.value)} />
               </Field>
             </div>
+            <div className="mt-2">
+              <Field id="lead-cust-street-f" label={t('pr_addr_street')}>
+                <input id="lead-cust-street-f" className="input w-full" autoComplete="off"
+                       value={form.customer.address}
+                       onChange={(e) => setCust('address', e.target.value)}
+                       data-testid="lead-customer-street" />
+              </Field>
+            </div>
             <div className="grid grid-cols-3 gap-3 mt-2">
               <Field id="lead-cust-plz-f" label={t('postal_code')}>
-                <input id="lead-cust-plz-f" className="input w-full"
+                <input id="lead-cust-plz-f" className="input w-full" inputMode={plzMode('AT')}
                        value={form.customer.postal_code}
                        onChange={(e) => setCust('postal_code', e.target.value)} />
               </Field>
@@ -215,6 +228,11 @@ export default function LeadCapturePage() {
                       onChange={(e) => set('description', e.target.value)} />
           </Field>
 
+          {error && (
+            <div role="alert" className="flex items-start gap-2 text-sm text-red-warn" data-testid="lead-error">
+              <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
+            </div>
+          )}
           <button type="submit" className="btn-primary w-full" disabled={saving || !ready}
                   data-testid="lead-save">
             {saving ? <Loader2 size={16} className="animate-spin mx-auto" />

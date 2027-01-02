@@ -63,6 +63,18 @@ export function openQuoteFigures(quotes) {
   return { list, count: list.length, gross: offerWorth(list) };
 }
 
+/** What was billed on these jobs and what of it is unpaid, gross: issued
+ *  documents only, a cancelled one and its Storno net to zero. */
+export function billedOn(jobs, invoices) {
+  const ids = new Set((jobs || []).map((j) => j.id));
+  return (invoices || []).filter((i) => ids.has(i.job_id) && i.status !== 'draft')
+    .reduce((s, i) => ({
+      gross: s.gross + num(i.gross_total),
+      open: s.open + (!i.cancelled_at && i.type !== 'storno' ? num(i.outstanding) : 0),
+      n: s.n + 1,
+    }), { gross: 0, open: 0, n: 0 });
+}
+
 /**
  * Aufträge / Projekte, the figures of the blue ring and the cards under it.
  *
@@ -85,8 +97,9 @@ export function jobPipeline(jobs, quotes) {
   }
   /* What a won job is worth: the agreed amount, gross. An older acceptance
      path left contract_amount empty; the accepted quote's gross stands in.
+     Approved change orders (`changes_gross`) come on top.
      (It used to be the quote's *net* total, beside gross contract sums.) */
-  const worth = (j) => num(j.contract_amount) || num(wonFor[j.id]?.gross_total);
+  const worth = (j) => (num(j.contract_amount) || num(wonFor[j.id]?.gross_total)) + num(j.changes_gross);
   /* What a job still in the pipeline is worth: the offer it is waiting on. */
   const pipeWorth = (j) => num(sentFor[j.id]?.gross_total) || num(j.contract_amount);
   const amountOf = (j) => (JOB_PIPE.includes(j.status) ? pipeWorth(j) : worth(j));

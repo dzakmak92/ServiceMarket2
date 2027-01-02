@@ -302,8 +302,11 @@ def readable_answers(qs: list[dict], clean: dict) -> list[dict]:
             vl = "Ja" if v else "Nein"
         else:
             unit = q.get("unit") or ""
-            num = (f"{v:,}".replace(",", "X").replace(".", ",").replace("X", ".")
-                   if isinstance(v, (int, float)) else str(v))
+            if unit == "Jahr" and isinstance(v, (int, float)):
+                num = str(int(v))              # a year is not an amount: 1975, not 1.975
+            else:
+                num = (f"{v:,}".replace(",", "X").replace(".", ",").replace("X", ".")
+                       if isinstance(v, (int, float)) else str(v))
             vl = f"{num} {unit}".strip() if unit and unit != "Jahr" else num
         out.append({"key": q["key"], "label": q["label"], "value": v, "value_label": vl,
                     "scope": q.get("scope") or "job"})

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, Loader2, Paperclip, Send, Eye, Pencil, RotateCcw } from 'lucide-react';
 import api from '../../api/client';
 import useSheetModal from '../../hooks/useSheetModal';
+import useBusy from '../../hooks/useBusy';
 import { fmtDateTime } from '../../utils/money';
 import {
   docPath, initialState, validate, edit, backToEdit, showsResult, previewBody, sendBody, canSend,
@@ -30,10 +31,13 @@ const TONE = {
  */
 export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent }) {
   const title = t(kind === 'visit' ? 'b5jo_visit_write' : 'w2d_title');
-  const { panel, dialogProps } = useSheetModal(true, onClose, { label: title });
   const [draft, setDraft] = useState(null);
   const [state, setState] = useState(null);
-  const [busy, setBusy] = useState(false);
+  // An edited text that has not gone out yet; after the send closing asks nothing.
+  const dirty = !!draft && !!state && state.step !== 'done'
+    && (state.subject !== (draft.subject || '') || state.text !== (draft.text || ''));
+  const { panel, dialogProps, close } = useSheetModal(true, onClose, { label: title, dirty });
+  const [busy, once] = useBusy();
   const [loadErr, setLoadErr] = useState(null);
 
   const load = useCallback(async () => {
@@ -51,22 +55,18 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
   const errs = state ? validate(state) : {};
   const refusal = refusalOf(draft);
 
-  const showPreview = async () => {
-    if (busy || Object.keys(errs).length) return;
-    setBusy(true);
+  const showPreview = () => once(async () => {
+    if (Object.keys(errs).length) return;
     try {
       const { data } = await api.post(`${docPath(kind, id)}/email/preview`, previewBody(state, draft?.level));
       setState((s) => ({ ...s, step: 'preview', preview: data, error: null }));
     } catch (e) {
       setState((s) => ({ ...s, error: errorOf(e) }));
-    } finally {
-      setBusy(false);
     }
-  };
+  });
 
-  const send = async () => {
+  const send = () => once(async () => {
     if (!canSend(state, draft, busy)) return;
-    setBusy(true);
     try {
       const { data } = await api.post(`${docPath(kind, id)}/email`, sendBody(state, draft?.level));
       setState((s) => afterSend(s, data));
@@ -74,10 +74,8 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
       onSent?.(data);
     } catch (e) {
       setState((s) => ({ ...s, error: errorOf(e) }));
-    } finally {
-      setBusy(false);
     }
-  };
+  });
 
   const label = draft ? [draft.label, draft.number].filter(Boolean).join(' ') : t('w2d_title');
   const row = 'grid grid-cols-[88px_minmax(0,1fr)] gap-x-2 text-[13px] leading-[19px]';
@@ -86,7 +84,7 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
   // progress ticks show through the dialog.
   return createPortal(
     <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgba(26,58,82,.28)] p-3"
-         {...dialogProps} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+         {...dialogProps} onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}
          data-testid="send-doc-dialog">
       <div ref={panel} className="w-full max-w-[560px] max-h-[92vh] overflow-y-auto rounded-[14px] bg-paper border border-sm-border shadow-xl p-4">
         <div className="flex items-start gap-2 mb-3">
@@ -94,11 +92,16 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
             <h2 className="font-headings font-bold text-[17px] leading-snug text-ink">{title}</h2>
             <p className="text-[12.5px] text-ink-muted mt-0.5 truncate">{label}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label={t('ui_close')}
-                  className="w-8 h-8 grid place-items-center rounded-lg hover:bg-cream-soft text-ink-muted"><X size={16} /></button>
+          <button type="button" onClick={close} aria-label={t('ui_close')}
+                  className="tap-44 w-8 h-8 grid place-items-center rounded-lg hover:bg-cream-soft text-ink-muted"><X size={16} /></button>
         </div>
 
-        {loadErr && <p role="alert" className="text-[13px] text-red-text" data-testid="send-doc-load-error">{errorText(loadErr, t, kind)}</p>}
+        {loadErr && (
+          <div className="flex items-center gap-3 flex-wrap">
+            <p role="alert" className="flex-1 min-w-[12rem] text-[13px] text-red-text" data-testid="send-doc-load-error">{errorText(loadErr, t, kind)}</p>
+            <button type="button" onClick={load} className="btn-ghost min-h-[44px]" data-testid="send-doc-retry">{t('sh_retry')}</button>
+          </div>
+        )}
         {!draft && !loadErr && <div className="flex justify-center py-8"><Loader2 size={22} className="text-teal animate-spin" /></div>}
 
         {draft && state && (
@@ -169,7 +172,7 @@ export default function SendDocumentDialog({ kind, id, level, t, onClose, onSent
             <div className="flex flex-wrap justify-end gap-2 mt-4">
               {state.step === 'edit' && (
                 <>
-                  <button type="button" className="btn-secondary h-10 px-4 text-[14px]" onClick={onClose}>{t('cancel')}</button>
+                  <button type="button" className="btn-secondary h-10 px-4 text-[14px]" onClick={close}>{t('cancel')}</button>
                   <button type="button" className="btn-primary h-10 px-4 text-[14px] inline-flex items-center gap-1.5"
                           disabled={busy || Object.keys(errs).length > 0} onClick={showPreview} data-testid="send-doc-preview-btn">
                     {busy ? <Loader2 size={15} className="animate-spin" /> : <Eye size={15} aria-hidden="true" />}{t('w2d_preview')}

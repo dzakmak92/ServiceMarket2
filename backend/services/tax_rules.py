@@ -46,6 +46,27 @@ def vat_rate(treatment: str, country: str = DEFAULT_COUNTRY) -> float:
     return table.get(treatment, table["standard"])
 
 
+def line_rate(treatment: str, given: Any, country: str = DEFAULT_COUNTRY) -> Any:
+    """The VAT rate of a new line in `country`.
+
+    `given` is kept, except when it belongs to the other country: after a
+    business changed its country, the lines of a quote accepted before still
+    say 20 %, and a German invoice took that over. Such a rate becomes the
+    one of the same kind here (20 and 19, 10/13 and 7).
+    """
+    if treatment in ZERO_RATED or given is None:
+        return vat_rate(treatment, country)
+    c = (country or DEFAULT_COUNTRY).upper()
+    rate = float(given)
+    if c not in RATES or rate in RATES[c].values():
+        return given
+    for other, table in RATES.items():
+        kind = next((k for k, r in table.items() if r == rate), None)
+        if other != c and kind:
+            return RATES[c][kind]
+    return given
+
+
 def valid_rates(country: str = DEFAULT_COUNTRY) -> set[float]:
     """The VAT rates that exist in a country, 0 included."""
     return set((RATES.get((country or DEFAULT_COUNTRY).upper()) or RATES[DEFAULT_COUNTRY]).values())
@@ -253,8 +274,8 @@ def mandatory_fields(country: str = DEFAULT_COUNTRY) -> list[str]:
 # What issue() refuses over, with the label each code is reported under.
 # German first (the invoice's language), English after it.
 MISSING_LABELS: dict[str, tuple[str, str]] = {
-    "supplier_name": ("Dein Firmenname", "your business name"),
-    "supplier_address": ("Deine Geschäftsadresse (Straße, PLZ, Ort)",
+    "supplier_name": ("Ihr Firmenname", "your business name"),
+    "supplier_address": ("Ihre Geschäftsadresse (Straße, PLZ, Ort)",
                          "your business address (street, postcode, city)"),
     # Asked only of an Austrian business that is not a Kleinunternehmer, so
     # the label says the way out for one who is.
@@ -262,7 +283,7 @@ MISSING_LABELS: dict[str, tuple[str, str]] = {
                         "„Kleinunternehmer“ ankreuzen und die Steuernummer eintragen)",
                         "your VAT ID (UID); as a Kleinunternehmer without one: tick "
                         "Kleinunternehmer and enter your tax number"),
-    "supplier_tax_id": ("Deine USt-IdNr. oder Steuernummer",
+    "supplier_tax_id": ("Ihre USt-IdNr. oder Steuernummer",
                         "your VAT ID or tax number"),
     "customer": ("ein Kunde (Rechnungsempfänger)", "a customer (the recipient)"),
     "customer_name": ("der Name des Kunden", "the customer's name"),
@@ -367,10 +388,10 @@ def foreign_site_refusal(supplier_country: str, site_country: Optional[str]) -> 
     """
     sup = (supplier_country or DEFAULT_COUNTRY).upper()
     if site_country and site_country != sup:
-        return (f"Der Leistungsort liegt in {site_country}, Dein Unternehmen in {sup}. "
+        return (f"Der Leistungsort liegt in {site_country}, Ihr Unternehmen in {sup}. "
                 f"Arbeiten an einem Grundstück sind dort steuerbar, wo es liegt; "
                 f"diese Rechnung kann hier noch nicht korrekt ausgestellt werden. "
-                f"Bitte mit Deiner Steuerberatung klären. "
+                f"Bitte mit Ihrer Steuerberatung klären. "
                 f"(The work site is in {site_country}, your business in {sup}. Work on "
                 f"a property is taxed where it lies, so this invoice cannot be issued "
                 f"correctly here yet.)")

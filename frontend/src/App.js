@@ -24,6 +24,7 @@ import ProHomePage from "./pages/pro/ProHomePage";
 import { PlanProvider } from "./contexts/PlanContext";
 import TrialBanner from "./components/plan/TrialBanner";
 import PaywallDialog from "./components/plan/PaywallDialog";
+import SessionEnded from "./components/SessionEnded";
 import EmailVerifyBanner from "./components/EmailVerifyBanner";
 
 import { nextFrom } from "./utils/authNext";
@@ -659,6 +660,19 @@ function AccountLanguage() {
   return null;
 }
 
+/* On a phone above the bottom bar (and the keyboard): at the top a message
+   lay on the bell and the account button, and far from the thumb. A page with
+   a bar of its own above the bottom bar says its height in --dock-h. */
+const TOAST_BOTTOM = "calc(min(max(var(--tabbar-h, 0px) + var(--dock-h, 0px), var(--kb, 0px)), 100vh - 160px) + 12px)";
+function Messages() {
+  const desktop = useIsDesktop();
+  return (
+    <Toaster position={desktop ? "top-right" : "bottom-center"} richColors closeButton
+             offset={desktop ? undefined : { bottom: TOAST_BOTTOM }}
+             mobileOffset={{ bottom: TOAST_BOTTOM, left: 12, right: 12 }} />
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -670,8 +684,9 @@ export default function App() {
               <AppShell />
               {/* A 402 from the plan gate opens this (api/client.js). */}
               <PaywallDialog />
+              <SessionEnded />
             </PlanProvider>
-            <Toaster position="top-right" richColors closeButton />
+            <Messages />
           </CookieConsentProvider>
         </AuthProvider>
       </LangProvider>

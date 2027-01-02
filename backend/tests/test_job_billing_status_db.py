@@ -157,6 +157,10 @@ def _status(c: TestClient, jid: str) -> str:
     return (j.get("job") or j)["status"]
 
 
+def _notices(c: TestClient) -> list:
+    return c.get("/api/notifications").json()["notifications"]
+
+
 def _issue(c: TestClient, inv_id: str, amount: float = 130.0) -> dict:
     c.put(f"/api/invoices/{inv_id}/lines", json={"lines": [
         {"description": "Arbeitszeit", "qty": 1, "unit": "psch",
@@ -214,9 +218,13 @@ def phone_job(c: TestClient) -> None:
               f"a Nachtrag sent on a paid-off job opens it again ({_status(c, jid)})")
         c.headers, saved = {}, dict(c.headers)
         r = c.post(f"/api/portal/{share}/change-orders/{co['id']}/{decision}",
-                   json={"name": "Frau Beispiel"})
+                   json={"name": "Frau Beispiel",
+                         **({"reason": " Zu teuer "} if decision == "reject" else {})})
         c.headers = saved
         check(r.status_code == 200, f"the customer can {decision} it -> {r.status_code}")
+        if decision == "reject":
+            check(any("Begründung: Zu teuer" in (n.get("body") or "") for n in _notices(c)),
+                  "the reason reaches the business with the notice")
         check(_status(c, jid) == after, f"after {decision}: {after} ({_status(c, jid)})")
 
     r = c.post(f"/api/invoices/{inv['id']}/storno", json={"reason": "falscher Betrag"})
@@ -284,11 +292,59 @@ def migration_079(c: TestClient) -> None:
     check(again == got, "and running it again changes nothing")
 
 
+def double_tap(c: TestClient) -> None:
+    """Two taps on "Fertig" that reach the server together: one invoice."""
+    print("\n── two taps on Fertig ──")
+    from concurrent.futures import ThreadPoolExecutor
+    from repositories import quotes as quotes_repo
+    pro(c)
+    r = c.post("/api/customers", json={
+        "name": "Herr Muster", "address": "Musterweg 7", "postal_code": "4020",
+        "city": "Linz", "country": "AT", "force": True})
+    cust = (r.json().get("customer") or r.json())["id"]
+    r = c.post("/api/jobs", json={"title": "Anruf ohne Baustelle", "customer_id": cust})
+    row = next(j for j in c.get("/api/jobs").json()["jobs"] if j["title"] == "Anruf ohne Baustelle")
+    check((row["customer_address"], row["customer_postal_code"], row["customer_city"])
+          == ("Musterweg 7", "4020", "Linz"), "the job list carries the customer's whole address")
+
+    # Hold each request between "no draft yet" and the insert, where the
+    # second one used to slip in.
+    looked = quotes_repo._open_draft
+
+    async def slow(*a):
+        row = await looked(*a)
+        await asyncio.sleep(0.3)
+        return row
+
+    quotes_repo._open_draft = slow
+    try:
+        for path in ("complete", "draft-invoice"):
+            jid = _job(c, cust, f"Doppelt {path}")
+            with ThreadPoolExecutor(3) as pool:
+                got = list(pool.map(lambda _: c.post(f"/api/jobs/{jid}/{path}"), range(3)))
+            n = sql("select count(*) as n from invoices where job_id = $1::uuid", jid)[0]["n"]
+            ids = {(g.json().get("invoice") or g.json()).get("id") for g in got}
+            check(n == 1 and len(ids) == 1 and all(g.status_code in (200, 201) for g in got),
+                  f"{path}: three at once make one draft, and all get it ({n}, "
+                  f"{[g.status_code for g in got]})")
+    finally:
+        quotes_repo._open_draft = looked
+
+    # Finished and billed already, draft still open: the draft is the answer.
+    jid = _job(c, cust, "Zweiter Tipp später")
+    first = c.post(f"/api/jobs/{jid}/complete").json()["invoice"]["id"]
+    sql("update jobs set status = 'invoiced' where id = $1::uuid", jid)
+    r = c.post(f"/api/jobs/{jid}/complete")
+    check(r.status_code == 201 and r.json()["invoice"]["id"] == first,
+          f"a late second tap opens the same draft -> {r.status_code}")
+
+
 def main() -> int:
     with TestClient(entry.app) as c:
         zero_nachtrag(c)
         phone_job(c)
         migration_079(c)
+        double_tap(c)
     print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURE(S)"))
     return 1 if fails else 0
 

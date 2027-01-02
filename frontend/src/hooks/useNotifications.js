@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import api from '../api/client';
 import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
+import { useLang } from '../contexts/LangContext';
+import { showError } from '../utils/showError';
+
+const PAGE = 50;
 
 /**
  * Real-time notification hook.
@@ -10,7 +15,15 @@ import { toast } from 'sonner';
  * permission is granted AND the tab is hidden) and an in-app toast.
  */
 export function useNotifications(user) {
+  const { t } = useLang();
+  const go = useRef();
+  const navigate = useNavigate();
+  go.current = { t, navigate };
   const [notifications, setNotifications] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [error, setError] = useState(null);
+  const [loaded, setLoaded] = useState(false);
+  const limit = useRef(PAGE);
   const [unreadCount, setUnreadCount] = useState(0);
   const [permission, setPermission] = useState(
     typeof window !== 'undefined' && 'Notification' in window
@@ -52,9 +65,9 @@ export function useNotifications(user) {
   );
 
   const ingest = useCallback(
-    (list, { firstLoad = false } = {}) => {
+    (list, { firstLoad = false, unread } = {}) => {
       setNotifications(list);
-      setUnreadCount(list.filter((x) => !x.is_read).length);
+      setUnreadCount(unread ?? list.filter((x) => !x.is_read).length);
 
       if (firstLoad) {
         list.forEach((n) => seenIds.current.add(n.id));
@@ -67,10 +80,10 @@ export function useNotifications(user) {
           try {
             const isImportant = ['support_resolved', 'support_closed', 'fee_cancelled', 'fee_adjusted', 'pay_link_shared'].includes(n.kind);
             const toastFn = isImportant ? toast.success : toast;
-            toastFn(n.title || 'Notification', {
+            toastFn(n.title || go.current.t('nav_notifications'), {
               description: (n.body || '').slice(0, 240),
               duration: isImportant ? 6500 : 4500,
-              action: n.link_to ? { label: 'Open', onClick: () => { window.location.href = n.link_to; } } : undefined,
+              action: n.link_to ? { label: go.current.t('notif_open'), onClick: () => go.current.navigate(n.link_to) } : undefined,
             });
           } catch {
             /* sonner not mounted yet */
@@ -82,27 +95,36 @@ export function useNotifications(user) {
     [showDesktopNotification]
   );
 
-  const refresh = useCallback(async () => {
+  /* `quiet`: older entries asked for with "Ältere anzeigen" are not news. */
+  const refresh = useCallback(async ({ quiet = false } = {}) => {
     if (!user) return;
     try {
-      const { data } = await api.get('/api/notifications');
-      ingest(data.notifications || [], { firstLoad: !loadedOnce.current });
+      const { data } = await api.get('/api/notifications', { params: { limit: limit.current } });
+      ingest(data.notifications || [], { firstLoad: quiet || !loadedOnce.current, unread: data.unread });
+      setTotal(data.total ?? (data.notifications || []).length);
+      setError(null);
+      setLoaded(true);
       loadedOnce.current = true;
-    } catch {
-      /* silent */
+    } catch (e) {
+      setError(e);               // said in the panel, not as a toast every 90 s
     }
   }, [user, ingest]);
+
+  const loadOlder = useCallback(() => {
+    limit.current = Math.min(limit.current + PAGE, 500);
+    return refresh({ quiet: true });
+  }, [refresh]);
 
   useEffect(() => {
     if (!user) return;
     // 1) initial fetch + slow polling fallback (every 90s)
     refresh();
-    const t = setInterval(refresh, 90_000);
+    const timer = setInterval(refresh, 90_000);
 
     // No stream: /api/notifications is served by a serverless function,
     // which cannot hold a connection open. The poll above is the channel.
 
-    return () => clearInterval(t);
+    return () => clearInterval(timer);
   }, [user, refresh]);
 
   const markOneRead = async (id) => {
@@ -113,7 +135,7 @@ export function useNotifications(user) {
       );
       setUnreadCount((c) => Math.max(0, c - 1));
     } catch {
-      /* noop */
+      /* it stays unread and the page it points to opens all the same */
     }
   };
 
@@ -122,8 +144,8 @@ export function useNotifications(user) {
       await api.patch('/api/notifications/read-all');
       setUnreadCount(0);
       setNotifications((n) => n.map((x) => ({ ...x, is_read: true })));
-    } catch {
-      /* noop */
+    } catch (e) {
+      showError(e, t('generic_error'));
     }
   };
 
@@ -131,11 +153,13 @@ export function useNotifications(user) {
     try {
       await api.delete('/api/notifications');
       setNotifications([]);
+      setTotal(0);
+      limit.current = PAGE;
       setUnreadCount(0);
       seenIds.current = new Set();
       loadedOnce.current = true;
-    } catch {
-      /* noop */
+    } catch (e) {
+      showError(e, t('generic_error'));
     }
   };
 
@@ -145,6 +169,10 @@ export function useNotifications(user) {
     permission,
     requestPermission,
     refresh,
+    total,
+    error,
+    loaded,
+    loadOlder,
     markOneRead,
     markAllRead,
     clearAll,

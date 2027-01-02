@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import useOverlay from './useOverlay';
 
 /**
  * What makes a bottom sheet a dialog rather than a decorated div.
@@ -14,16 +15,21 @@ import { useEffect, useRef } from 'react';
  * A hook rather than a component because the sheets differ in everything else
  * — layout, header, footer, how they close — and only agree on this.
  *
+ * The back button, Escape and the locked page come from useOverlay.
+ *
  * @param open     whether the sheet is on screen
- * @param onClose  what Escape and the backdrop do
+ * @param onClose  what Escape, back and the backdrop do
  * @param opts.initialFocus  ref to focus on open; defaults to the first
  *                           focusable thing in the panel
- * @returns {{ panel, dialogProps }} spread `dialogProps` on the backdrop and
- *          put `panel` on the panel element.
+ * @param opts.dirty / opts.typed  ask before typed data is lost (useOverlay)
+ * @returns {{ panel, dialogProps, close }} spread `dialogProps` on the backdrop
+ *          and put `panel` on the panel element. `close` is for the X, the
+ *          backdrop and "Abbrechen" of a sheet with dirty/typed: it asks.
  */
 export default function useSheetModal(open, onClose, opts = {}) {
   const panel = useRef(null);
-  const { initialFocus, label } = opts;
+  const { initialFocus, label, dirty, typed } = opts;
+  const close = useOverlay(open, onClose, { dirty, typed });
 
   useEffect(() => {
     if (!open) return undefined;
@@ -37,7 +43,6 @@ export default function useSheetModal(open, onClose, opts = {}) {
     (initialFocus?.current || focusables()[0])?.focus();
 
     const onKey = (e) => {
-      if (e.key === 'Escape') { e.stopPropagation(); onClose?.(); return; }
       if (e.key !== 'Tab') return;
       const items = focusables();
       if (!items.length) return;
@@ -53,19 +58,12 @@ export default function useSheetModal(open, onClose, opts = {}) {
     };
 
     document.addEventListener('keydown', onKey, true);
-    /* The page behind a bottom sheet must not scroll: on a phone, a gesture
-       that starts on the backdrop otherwise drags the calendar around
-       underneath it. */
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey, true);
-      document.body.style.overflow = prev;
-    };
-  }, [open, onClose, initialFocus]);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [open, initialFocus]);
 
   return {
     panel,
+    close,
     dialogProps: { role: 'dialog', 'aria-modal': 'true', 'aria-label': label || undefined },
   };
 }

@@ -63,7 +63,7 @@ export default function AdminInsights({ flash }) {
           <div>
             <h2 className="font-headings font-bold text-ink text-lg">{t('insights_title')}</h2>
             <p className="text-xs text-ink-muted">{t('insights_subtitle')}</p>
-            <p className="text-[11px] text-ink-muted mt-1">
+            <p className="text-[12px] lg:text-[11px] text-ink-muted mt-1">
               {counts.fb} {t('insights_feedback')} · {counts.rv} {t('insights_reviews')}
             </p>
           </div>
@@ -89,9 +89,9 @@ export default function AdminInsights({ flash }) {
         <>
           {/* Overview + meta */}
           <div className="card-lg" data-testid="admin-insights-overview">
-            <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-2">{t('insights_overview')}</p>
+            <p className="text-[12px] lg:text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-2">{t('insights_overview')}</p>
             <p className="text-sm text-ink leading-relaxed">{analysis.overview}</p>
-            <p className="text-[11px] text-ink-muted mt-3">
+            <p className="text-[12px] lg:text-[11px] text-ink-muted mt-3">
               {t('insights_generated')} {analysis.generated_at ? new Date(analysis.generated_at).toLocaleString() : '—'} · {analysis.model} · {analysis.feedback_analysed}+{analysis.reviews_analysed} {t('insights_items')}
             </p>
           </div>
@@ -99,13 +99,13 @@ export default function AdminInsights({ flash }) {
           {/* Sentiment */}
           {sentiment && (
             <div className="card-lg" data-testid="admin-insights-sentiment">
-              <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-2 flex items-center gap-2"><TrendingUp size={12} /> {t('insights_sentiment')}</p>
+              <p className="text-[12px] lg:text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-2 flex items-center gap-2"><TrendingUp size={12} /> {t('insights_sentiment')}</p>
               <div className="flex h-3 rounded-full overflow-hidden bg-cream-deep">
                 <div className="bg-green-pos h-full" style={{ width: `${sentiment.positive || 0}%` }} title={`Positive ${sentiment.positive}%`} />
                 <div className="bg-ink-muted/40 h-full" style={{ width: `${sentiment.neutral || 0}%` }} title={`Neutral ${sentiment.neutral}%`} />
                 <div className="bg-red-warn h-full" style={{ width: `${sentiment.negative || 0}%` }} title={`Negative ${sentiment.negative}%`} />
               </div>
-              <div className="flex justify-between text-[11px] mt-2">
+              <div className="flex justify-between text-[12px] lg:text-[11px] mt-2">
                 <span className="text-green-text font-semibold">▲ {sentiment.positive || 0}% {t('insights_positive')}</span>
                 <span className="text-ink-muted">● {sentiment.neutral || 0}% {t('insights_neutral')}</span>
                 <span className="text-red-warn font-semibold">▼ {sentiment.negative || 0}% {t('insights_negative')}</span>
@@ -141,7 +141,7 @@ export default function AdminInsights({ flash }) {
                           <div className="flex items-start justify-between gap-2">
                             <p className="text-sm font-semibold text-ink">{it.title}</p>
                             {it.mentions != null && (
-                              <span className="text-[10px] font-bold text-ink-muted bg-paper px-1.5 py-0.5 rounded-full flex-shrink-0">{it.mentions}×</span>
+                              <span className="text-[12px] lg:text-[10px] font-bold text-ink-muted bg-paper px-1.5 py-0.5 rounded-full flex-shrink-0">{it.mentions}×</span>
                             )}
                           </div>
                           {it.detail && <p className="text-xs text-ink-muted mt-0.5">{it.detail}</p>}

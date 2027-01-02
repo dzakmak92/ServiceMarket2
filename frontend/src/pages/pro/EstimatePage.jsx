@@ -21,7 +21,12 @@ import { scopedKey } from '../../utils/userScope';
 import { toast } from 'sonner';
 import { notifyDraftSaved } from '../../utils/draftToast';
 import { SURFACES as FOL_SURFACES } from '../../folierung/catalog';
-import { fmtEur0 as fmtEur, fmtEur as fmtEur2, fmtNum as fmtNumRaw } from '../../utils/money';
+import { fmtEur, fmtNum as fmtNumRaw } from '../../utils/money';
+import { doneText, sendCalculation, priceChanged, sendError } from '../../utils/calcQuote';
+import { showError } from '../../utils/showError';
+import useBusy from '../../hooks/useBusy';
+import LoadError from '../../components/LoadError';
+import useSheetModal from '../../hooks/useSheetModal';
 
 import {
   Loader2, AlertTriangle, ArrowLeft, TrendingUp,
@@ -75,6 +80,31 @@ export default function EstimatePage() {
   return <EstimateWorkspace wide={wide} />;
 }
 
+/** "Angebot erstellt", with net and gross as the quote stores them. Back and
+ *  Escape close it and leave an empty calculator: the calculation is the
+ *  quote now. */
+function CreatedDialog({ t, created, onGo, onClose }) {
+  const { panel, dialogProps } = useSheetModal(true, onClose, { label: t('est_created_title') });
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center px-6 bg-ink/40 animate-scrim-in"
+         {...dialogProps} data-testid="estimate-created">
+      <div ref={panel} className="w-full max-w-sm rounded-2xl bg-paper p-4 shadow-xl text-center animate-dialog-in">
+        <SuccessCheck />
+        <p className="font-headings font-bold text-ink text-[17px]">{t('est_created_title')}</p>
+        <p className="text-[14px] text-ink-muted mt-1.5 tabular-nums">
+          {[created.number, Number(created.vat) > 0
+            ? t('est_created_gross', { n: fmtEur(created.net), g: fmtEur(created.gross) })
+            : t('est_created_net', { v: fmtEur(created.net) })].filter(Boolean).join(' · ')}
+        </p>
+        <button type="button" onClick={onGo} data-testid="estimate-created-go"
+                className="w-full min-h-[46px] mt-4 rounded-xl bg-teal text-paper font-bold text-[14px]">
+          {t('est_created_go')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function EstimateWorkspace({ wide }) {
   const { t, lang } = useLang();
   // Entered from a job or from the quote form, the target is already known.
@@ -100,7 +130,8 @@ function EstimateWorkspace({ wide }) {
      Folierung is on. */
   const folRef = useRef(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState(null);
+  const [loadRun, setLoadRun] = useState(0);
   /* How this trade's templates are chunked, from the API. Null for a search
      and for the seventeen trades small enough to read as a flat list. */
   const [sections, setSections] = useState(null);
@@ -109,6 +140,7 @@ function EstimateWorkspace({ wide }) {
      against `sections` at render, because the trade can change under this
      state and a key from the previous trade would open nothing. */
   const [group, setGroup] = useState(null);
+  const [pickedKeys, setPickedKeys] = useState('');
 
   /* `/estimate` is a doorway, not a screen.
      
@@ -153,7 +185,14 @@ function EstimateWorkspace({ wide }) {
   }, [trade]);
 
 
-  const [targetJob] = useState(params.get('job') || '');
+  /* A calculation opened again without its address (the menu, back) still
+     belongs to the job, draft quote or Nachtrag it was started for. */
+  const [kept] = useState(() => {
+    if (['job', 'into', 'nachtrag', 'customer'].some((k) => params.get(k))) return null;
+    const d = getDraft(params.get('draft')) || getDraft(currentDraftId());
+    return d?.kind === 'estimate' ? d : null;
+  });
+  const [targetJob, setTargetJob] = useState(params.get('job') || kept?.jobId || '');
   /* "Kalkulieren" on an enquiry (Anfragen inbox): /estimate?job=<id>&from=
      anfrage. The enquiry's estimate (Leistung and the estimator's answers,
      GET /api/jobs/{id}/inquiry) opens as a draft through the same restore
@@ -169,9 +208,10 @@ function EstimateWorkspace({ wide }) {
      positions go onto that draft (calc_tool-17). `?nachtrag=1` with `?job=`:
      a priced Nachtrag on that job (calc_tool-13); "auf derselben Baustelle"
      leaves out the setup, the Mindesteinsatz and the Notdienst-Anfahrt. */
-  const [intoQuote] = useState(params.get('into') || '');
-  const [nachtrag] = useState(params.get('nachtrag') === '1' && !!params.get('job'));
-  const [sameSite, setSameSite] = useState(true);
+  const [intoQuote, setIntoQuote] = useState(params.get('into') || kept?.payload?.target?.into || '');
+  const [nachtrag, setNachtrag] = useState((params.get('nachtrag') === '1' && !!params.get('job'))
+    || (!!kept?.jobId && !!kept?.payload?.target?.nachtrag));
+  const [sameSite, setSameSite] = useState(() => (getDraft(params.get('draft')) || kept)?.payload?.target?.sameSite !== false);
   /* Arrived from the contacts page with somebody chosen. It is what the quote
      is for, and it is also what settles the tax: `quotes_repo.create` resolves
      the treatment from the customer, which is why the card feet say the rate
@@ -209,7 +249,7 @@ function EstimateWorkspace({ wide }) {
     })();
     return () => { live = false; };
   }, [urlCustomer, targetJob]);
-  const [creating, setCreating] = useState(false);
+  const [creating, once] = useBusy();
   const [notice, setNotice] = useState('');
   const [createdQuote, setCreatedQuote] = useState(false);
   // The quote that was just made, for the dialog that says so. Null until one
@@ -242,12 +282,17 @@ function EstimateWorkspace({ wide }) {
      typed in by hand starts with empty cards rather than with whatever
      other calculation happened to be open. */
   const restoredDraft = useMemo(() => {
-    const d = getDraft(draftParam) || (fromAnfrage ? null : getDraft(currentDraftId()));
+    const open = getDraft(currentDraftId());
+    /* Not one that was started for another job, draft quote or Nachtrag. */
+    const other = !!open && ((!!open.jobId && open.jobId !== targetJob)
+      || (open.payload?.target?.into || '') !== intoQuote || !!open.payload?.target?.nachtrag !== nachtrag);
+    const d = getDraft(draftParam) || (fromAnfrage || other ? null : open);
     return d?.kind === 'estimate' ? d : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draftParam, discarded, draftsSynced]);
   const estDraftId = useRef(null);
   const pickedRef = useRef({});
+  const requestRef = useRef(null);
   const metaRef = useRef({});
   const reported = useRef(false);
   const selRef = useRef(selection);
@@ -314,6 +359,7 @@ function EstimateWorkspace({ wide }) {
         if (!live) return;
         setMeta(m);
         setJobs(j.jobs || []);
+        setLoadError(null);
         // Not awaited with the rest: the picker must not wait on a panel that
         // is empty until the business has finished a few jobs.
         api.get('/api/estimate/accuracy')
@@ -323,17 +369,14 @@ function EstimateWorkspace({ wide }) {
           .then(({ data }) => { if (live) setRates(data.rates || []); })
           .catch(() => { if (live) setRates([]); });
       } catch (e) {
-        if (live) setError(e?.response?.data?.detail || t('est_err_catalogue'));
+        if (live) setLoadError(e);
       } finally {
         if (live) setLoading(false);
       }
     })();
     return () => { live = false; };
-    /* `lang` is in the deps and `t` is not. Switching language has to refetch,
-       because the trade names and the template titles are server strings; the
-       error text in the catch is resolved when it fires and needs no reload. */
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
+    /* The trade names and the template titles are server strings. */
+  }, [lang, loadRun]);
 
   /* The enquiry behind ?job= (Kalkulieren in the inbox, or its draft
      reopened later): read once the catalogue is in, so its job can be
@@ -609,6 +652,17 @@ function EstimateWorkspace({ wide }) {
 
   /* Resolved, not stored: `group` can name a section that this trade does not
      have, or one whose templates have all been retired. */
+  const pickedSet = useMemo(() => new Set(pickedKeys.split('|')), [pickedKeys]);
+  const marks = useMemo(() => Object.fromEntries((sectionsFor === trade ? sections || [] : [])
+    .map((s) => [s.key, s.job_keys.filter((k) => pickedSet.has(k)).length])), [sections, sectionsFor, trade, pickedSet]);
+  /* A calculation opened again starts at its first chosen position, not at
+     a group without one. */
+  useEffect(() => {
+    if (!dial) return;
+    const keys = Object.keys(pickedRef.current || {}).map(jobOfInst);
+    const at = keys.map((k) => (sections || []).find((s) => s.job_keys.includes(k))?.key).find(Boolean);
+    if (at) setGroup((cur) => cur || at);
+  }, [dial, sections, restoredDraft]);
   const openGroup = (dial && dial.some((w) => w.key === group) ? group : dial?.[0]?.key) || null;
 
   /**
@@ -651,14 +705,22 @@ function EstimateWorkspace({ wide }) {
     const label = (posTrades.length ? posTrades : [trade]).map(tradeName).join(' + ');
     const unpriced = sel.unpriced || 0;
     const c = custRef.current;
+    const first = jobs.find((j) => j.key === jobOfInst(Object.keys(picked)[0]));
+    const firstName = first ? [first.label || first.label_de, Object.values(picked)[0]?.label].filter(Boolean).join(' · ') : '';
+    const request = requestRef.current;
     saveDraft({
       id: estDraftId.current, kind: 'estimate', trade: posTrades[0] || trade,
       jobId: targetJob || null,
-      title: `${label} · ${n} ${n === 1 ? 'Position' : 'Positionen'}`,
-      sub: unpriced ? `${unpriced} noch ohne Menge` : 'bereit für ein Angebot',
-      step: unpriced ? 1 : 2, steps: 2, net: sel.total,
+      title: `${label} · ${n === 1 ? t('est_one_position') : t('est_n_positions', { n })}`,
+      sub: unpriced ? t('est_missing_qty', { n: unpriced }) : t('cd_ready'),
+      step: unpriced ? 1 : 2, steps: 2, net: request?.opts.expectedNet ?? sel.total,
+      gross: request?.gross ?? null,
       payload: {
-        picked, positions: sel.positions, meta: metaRef.current,
+        picked, meta: metaRef.current,
+        /* What the list shows, and the request its "Angebot anlegen" sends. */
+        name: firstName && n > 1 ? `${firstName} + ${n - 1}` : firstName,
+        who: c ? customerName(c) : '', request,
+        target: { into: intoQuote || null, nachtrag, sameSite },
         customer: c && !c.fromJob ? { id: c.id, name: c.name, company_name: c.company_name,
                                       postal_code: c.postal_code, city: c.city } : null,
       },
@@ -673,7 +735,8 @@ function EstimateWorkspace({ wide }) {
     persist();
   };
 
-  const onPickedChange = (picked, meta) => {
+  const onPickedChange = (picked, meta, request) => {
+    requestRef.current = request || null;
     /* The enquiry's position as priced now, for the banner's comparison
        with the range the visitor saw. */
     if (anfKeyRef.current) {
@@ -682,6 +745,7 @@ function EstimateWorkspace({ wide }) {
       setAnfLive((cur) => (JSON.stringify(cur) === JSON.stringify(live) ? cur : live));
     }
     pickedRef.current = picked;
+    setPickedKeys(Object.keys(picked).map(jobOfInst).sort().join('|'));
     metaRef.current = meta || {};
     reported.current = true;
     persist();
@@ -693,6 +757,9 @@ function EstimateWorkspace({ wide }) {
     clearCurrentDraft();
     estDraftId.current = null;
     pickedRef.current = {};
+    setPickedKeys('');
+    requestRef.current = null;
+    if (kept) { setTargetJob(''); setIntoQuote(''); setNachtrag(false); setSameSite(true); }
     selRef.current = { positions: [], total: 0, unpriced: 0 };
     setSelection(selRef.current);
     setPriceNotice('');
@@ -722,14 +789,16 @@ function EstimateWorkspace({ wide }) {
 
   /* ── Meine Pakete / Zuletzt verwendet (Wave E P01, calc_tool-16) ── */
   const [packages, setPackages] = useState(null);
+  const [pkgError, setPkgError] = useState(null);
+  const [pkgRun, setPkgRun] = useState(0);
   const [recent, setRecent] = useState(readRecent);
   useEffect(() => {
     let live = true;
     api.get('/api/calc/packages')
-      .then(({ data }) => { if (live) setPackages(data.packages || []); })
-      .catch(() => { if (live) setPackages([]); });
+      .then(({ data }) => { if (live) { setPackages(data.packages || []); setPkgError(null); } })
+      .catch((err) => { if (live) setPkgError(err); });
     return () => { live = false; };
-  }, []);
+  }, [pkgRun]);
   /* The ticked positions as a package: what they are and how they were
      answered, without prices (priced again when opened) and without the
      edge figures an Aufmaß set, which belong to that customer's rooms. */
@@ -755,8 +824,7 @@ function EstimateWorkspace({ wide }) {
       toast.success(t('est_pkg_saved', { name: data.name }));
       return true;
     } catch (e) {
-      const d = e?.response?.data?.detail;
-      toast.error(typeof d === 'string' ? d : t('est_pkg_save_failed'));
+      showError(e, t('est_pkg_save_failed'));
       return false;
     }
   };
@@ -770,7 +838,7 @@ function EstimateWorkspace({ wide }) {
   const deletePackage = async (pkg) => {
     try {
       await api.delete(`/api/calc/packages/${pkg.id}`);
-    } catch { toast.error(t('est_pkg_delete_failed')); return; }
+    } catch (e) { showError(e, t('est_pkg_delete_failed')); return; }
     setPackages((ps) => (ps || []).filter((x) => x.id !== pkg.id));
     toast(t('est_pkg_deleted', { name: pkg.name }), {
       duration: 5000,
@@ -788,163 +856,81 @@ function EstimateWorkspace({ wide }) {
   const leave = (to) => {
     if (trade === FOL_KEY) { folRef.current?.requestLeave(to); navigate(to); return; }
     const s0 = selRef.current;
-    if ((s0.positions.length || s0.unpriced) && estDraftId.current) notifyDraftSaved(estDraftId.current, navigate);
+    if ((s0.positions.length || s0.unpriced) && estDraftId.current) notifyDraftSaved(estDraftId.current, navigate, t);
     navigate(to);
   };
 
   /* Auch über die Navigationsleiste: wer mit Auswahl geht, erfährt, wo sie liegt. */
   useEffect(() => () => {
     const s0 = selRef.current;
-    if ((s0.positions.length || s0.unpriced) && estDraftId.current) notifyDraftSaved(estDraftId.current, navigate);
+    if ((s0.positions.length || s0.unpriced) && estDraftId.current) notifyDraftSaved(estDraftId.current, navigate, t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
-  /** Wave E P02: the positions onto an existing draft, or as a Nachtrag.
-      The same price check as a new quote (price_changed). */
-  const createTargeted = async (positions, expected, { oneVisit = false, workTime = null } = {}) => {
-    setCreating(true); setError(''); setNotice(''); setPriceNotice('');
-    try {
-      if (intoQuote) {
-        await api.post(`/api/estimate/quote/${intoQuote}/append`, {
-          positions, lang, expected_lines_net: expected });
-      } else {
-        /* The bar's "Ein Termin" and Ausführungszeit (Wave E P03) price the
-           Nachtrag too, or the server's total would not be the bar's. */
-        await api.post('/api/estimate/change-order', {
-          positions, lang, job_id: targetJob, same_site: sameSite,
-          one_visit: !!oneVisit, work_time: workTime || null,
-          expected_lines_net: expected });
-      }
-      if (estDraftId.current) removeDraft(estDraftId.current);
-      clearCurrentDraft();
-      estDraftId.current = null;
-      reported.current = false;
-      rememberRecent(positions.map((p) => p.job_key));
-      selRef.current = { positions: [], total: 0, unpriced: 0 };
-      toast.success(t(intoQuote ? 'est_into_done' : 'est_nachtrag_done'));
-      navigate(intoQuote ? `/quotes/${intoQuote}` : `/projects/${targetJob}?tab=billing`);
-      return true;
-    } catch (e) {
-      const detail = e?.response?.data?.detail;
-      if (e?.response?.status === 409 && detail?.code === 'price_changed') {
-        setPriceNotice(t('est_price_changed', { new: fmtEur2(detail.actual),
-                                                old: fmtEur2(detail.expected) }));
-        setReprice((n) => n + 1);
-        return null;
-      }
-      setError((typeof detail === 'string' && detail) || detail?.message || t('est_err_multi'));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return null;
-    } finally { setCreating(false); }
+  /** The calculation is a document now: nothing of it stays open. */
+  const sent = (positions) => {
+    if (estDraftId.current) removeDraft(estDraftId.current);
+    clearCurrentDraft();
+    estDraftId.current = null;
+    reported.current = false;
+    rememberRecent(positions.map((p) => p.job_key));
+    setRecent(readRecent());
+    selRef.current = { positions: [], total: 0, unpriced: 0 };
   };
 
-  /** Several ticked templates, one quote.
+  /** Several ticked templates, one quote — or, with a target, more lines of
+      a draft quote or a Nachtrag (Wave E P02). The only way into a document
+      from this screen; the list of started calculations uses the same call
+      (utils/calcQuote).
 
-      The only quote path on this screen. The single-job screen it used to sit
-      beside (a guided form, tier comparison and one-position quote) could not
-      be reached — nothing opened it — and was removed in Wave B (E12); a
-      bathroom is tiling and plumbing and painting, and quoting it as three
-      documents is something nobody does by hand. */
-  const createMultiQuote = async (positions, { then = 'confirm', who, ask = true,
-                                              binding = false, expected = null,
-                                              oneVisit = false, workTime = null } = {}) => {
-    if ((intoQuote || nachtrag) && then !== 'home') {
-      return createTargeted(positions, expected, { oneVisit, workTime });
-    }
-    /* Ask who it is for before the quote exists. Without a customer the PDF
-       opens "Guten Tag," with no address, and the invoice drawn from it
-       later has no recipient. Going on without one stays possible — a quote
-       can be assigned later on the job — but it is a choice, not the
-       default. Not asked on the way out of an abandoned calculation, where
-       the draft is being kept on the way somewhere else. */
+      Without a customer the PDF opens "Guten Tag," with no address and the
+      invoice drawn from it has no recipient, so a new quote asks first.
+      Going on without one stays possible: it can be assigned on the job. */
+  const createDocument = (positions, opts = {}, { who, ask = true } = {}) => {
     const forId = who === undefined ? customerId : (who?.id || '');
-    if (!forId && ask && then !== 'home') {
-      setPicker({ run: (c) => createMultiQuote(positions, { then, who: c, ask: false, binding, expected,
-                                                            oneVisit, workTime }) });
-      return null;
+    if (!intoQuote && !nachtrag && !forId && ask) {
+      setPicker({ run: (c) => createDocument(positions, opts, { who: c, ask: false }) });
+      return undefined;
     }
-    setCreating(true); setError(''); setNotice(''); setPriceNotice('');
-    try {
-      const { data } = await api.post('/api/estimate/quote/multi', {
-        positions, job_id: targetJob || null, customer_id: forId || null, lang,
-        kva_binding: !!binding,
-        /* "Ein Termin, ein Betrieb" (Wave E P03): the bar merged across trades. */
-        one_visit: !!oneVisit,
-        /* Ausführungszeit (Wave E P03): the surcharge the bar added. */
-        work_time: workTime || null,
-        /* The net the bar showed (before Nachlass). The server prices the
-           positions again and refuses to write a different figure (ph-01,
-           acc-01); the quote is then exactly what the pro saw. */
-        expected_lines_net: expected,
-      });
-      /* Report the outcome where the button is.
-
-         This used to set a notice and stay put, and the notice renders at the
-         top of the page while the button that triggers it is pinned to the
-         bottom of a list that is around four thousand pixels tall. The quote
-         was created every time — it just happened entirely off screen, so the
-         only readable outcome of pressing "create quote" was that nothing
-         appeared to happen.
-
-         It then navigated straight into the new quote, which fixed that but
-         skipped past the fact that a quote had been made at all. Now it says
-         so, in a dialog, and goes to the list when the pro is ready — except
-         on the way out of an abandoned calculation, where the draft is being
-         kept on the way to somewhere else and a second dialog would be one
-         more thing to dismiss. */
-      const q = data?.quotes?.[0];
-      if (q?.id) {
-        /* The calculation became a quote: it is no longer open (ph-08). */
-        if (estDraftId.current) removeDraft(estDraftId.current);
-        clearCurrentDraft();
-        estDraftId.current = null;
-        reported.current = false;
-        rememberRecent(positions.map((p) => p.job_key));
-        setRecent(readRecent());               // nothing more is saved from this screen
-        selRef.current = { positions: [], total: 0, unpriced: 0 };
-      }
-      if (q?.id && then === 'home') { navigate('/'); return data; }
-      if (q?.id) {
-        /* The gross too. `quotes` has always carried `vat_total` and
-           `gross_total` — the trigger on `quote_lines` fills them on insert —
-           and this dialog reported only the net, so a quote stored at 453,67
-           announced itself as 378,06 and read as one written without VAT. */
+    return once(async () => {
+      setNotice(''); setPriceNotice('');
+      try {
+        const out = await sendCalculation({ positions, opts },
+          { jobId: targetJob, into: intoQuote, nachtrag, customerId: forId }, lang);
+        if (out.kind === 'into' || out.kind === 'nachtrag') {
+          sent(positions);
+          toast.success(doneText(out, t));
+          navigate(out.kind === 'into' ? `/quotes/${intoQuote}` : `/projects/${targetJob}?tab=billing`);
+          return;
+        }
+        const q = out.quote;
+        if (!q?.id) {
+          setNotice(t('est_multi_created', { n: positions.length }));
+          setCreatedQuote(true);
+          return;
+        }
+        sent(positions);
+        /* Said in a window, where the button is, with net and gross as the
+           quote stores them. */
         setCreated({ id: q.id, number: q.quote_number, net: q.net_total,
-                     gross: q.gross_total, vat: q.vat_total,
-                     n: positions.length });
+                     gross: q.gross_total, vat: q.vat_total, n: positions.length });
         api.get('/api/estimate/accuracy').then(({ data: a }) => setAccuracy(a)).catch(() => {});
-        return data;
-      }
-      // No id came back, so there is nothing to navigate to and the notice is
-      // the only thing left that can report the outcome.
-      setNotice(t('est_multi_created', { n: positions.length }));
-      setCreatedQuote(true);
-      api.get('/api/estimate/accuracy').then(({ data: a }) => setAccuracy(a)).catch(() => {});
-      return data;
-    } catch (e) {
-      const detail = e?.response?.data?.detail;
-      if (e?.response?.status === 409 && detail?.code === 'price_changed') {
+      } catch (e) {
         /* The server's price for these positions is not the one on screen.
            Nothing was created: the cards are priced again and the bar says
            what changed, so the next tap creates what is then shown. */
-        setPriceNotice(t('est_price_changed', { new: fmtEur2(detail.actual),
-                                                old: fmtEur2(detail.expected) }));
-        setReprice((n) => n + 1);
-        return null;
+        const moved = priceChanged(e, t);
+        if (moved) { setPriceNotice(moved); setReprice((n) => n + 1); return; }
+        showError(sendError(e, t));
       }
-      /* The failure has to be visible from where the button is. Without this
-         the error message lands at the top of the page too, and a quote that
-         failed looks exactly like a quote that succeeded: nothing happens. */
-      setError((typeof detail === 'string' && detail) || detail?.message || t('est_err_multi'));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return null;
-    } finally { setCreating(false); }
+    });
   };
 
   /** Rebuild the speed correction from every finished, timed job.
       Rebuilt rather than nudged, so correcting one bad timer entry actually
       fixes the number instead of leaving it baked in. */
   const recalibrate = async () => {
-    setCalibrating(true); setError('');
+    setCalibrating(true);
     try {
       const { data } = await api.post('/api/estimate/calibrate');
       const { data: a } = await api.get('/api/estimate/accuracy');
@@ -953,7 +939,7 @@ function EstimateWorkspace({ wide }) {
       setNotice(n === 1 ? t('est_recalibrated_one')
         : t('est_recalibrated_many', { n }));
     } catch (e) {
-      setError(e?.response?.data?.detail || t('est_err_recalibrate'));
+      showError(e, t('est_err_recalibrate'));
     } finally { setCalibrating(false); }
   };
 
@@ -973,6 +959,19 @@ function EstimateWorkspace({ wide }) {
     return (
       <div className="min-h-screen bg-cream flex items-center justify-center">
         <Loader2 className="animate-spin text-ink-muted" size={24} />
+      </div>
+    );
+  }
+
+  /* Without the catalogue there is nothing to calculate with; an empty
+     calculator looked like a business without templates. */
+  if (loadError && !meta) {
+    return (
+      <div className="min-h-screen bg-cream px-4 pt-6">
+        <div className="max-w-xl mx-auto">
+          <LoadError error={loadError} title={t('est_err_catalogue')}
+                     onRetry={() => { setLoading(true); setLoadRun((n) => n + 1); }} />
+        </div>
       </div>
     );
   }
@@ -1045,16 +1044,16 @@ function EstimateWorkspace({ wide }) {
                           bg-teal/[.06] px-3 py-2" data-testid="estimate-restored" role="status">
             <div className="min-w-0 flex-1">
               <p className="text-[12.5px] font-bold text-ink">{t(aiFresh ? 'b5ai_loaded' : 'est_restored')}</p>
-              <p className="text-[11px] text-ink-muted">{t(aiFresh ? 'b5ai_loaded_hint' : 'est_restored_hint')}</p>
+              <p className="text-[12px] lg:text-[11px] text-ink-muted">{t(aiFresh ? 'b5ai_loaded_hint' : 'est_restored_hint')}</p>
             </div>
             <button type="button" onClick={discard} data-testid="estimate-discard"
-                    className="shrink-0 min-h-[36px] rounded-[10px] border border-sm-border
+                    className="tap-44 shrink-0 min-h-[36px] rounded-[10px] border border-sm-border
                                bg-paper px-3 text-[12px] font-bold text-red-warn">
               {t('est_discard')}
             </button>
             <button type="button" onClick={() => setRestoredShown(null)}
                     aria-label={t('ui_close')} data-testid="estimate-restored-close"
-                    className="shrink-0 min-h-[36px] min-w-[36px] rounded-[10px] text-ink-muted">
+                    className="tap-44 shrink-0 min-h-[36px] min-w-[36px] rounded-[10px] text-ink-muted">
               <X size={15} aria-hidden="true" className="mx-auto" />
             </button>
           </div>
@@ -1076,28 +1075,19 @@ function EstimateWorkspace({ wide }) {
         )}
     </>
   );
-  const errorEl = (
-    <>
-      {error && (
-          <div className="card mb-3 flex items-start gap-2 text-sm text-red-warn" data-testid="estimate-error">
-            <AlertTriangle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
-          </div>
-        )}
-    </>
-  );
   const targetEl = (
     <>
       {(intoQuote || nachtrag) && (
           <div className="card mb-3 text-sm text-ink" data-testid="estimate-target">
             <p className="font-semibold">{t(intoQuote ? 'est_into_banner' : 'est_nachtrag_banner')}</p>
             {nachtrag && (
-              <label className="mt-2 flex items-start gap-2 text-[13px] cursor-pointer">
-                <input type="checkbox" className="h-4 w-4 accent-teal mt-0.5" checked={sameSite}
+              <label className="mt-2 flex items-start gap-2 min-h-[44px] text-[13px] cursor-pointer">
+                <input type="checkbox" className="h-5 w-5 lg:h-4 lg:w-4 shrink-0 accent-teal mt-0.5" checked={sameSite}
                        onChange={(e) => setSameSite(e.target.checked)}
                        data-testid="estimate-same-site" />
                 <span>
                   <span className="text-ink">{t('est_same_site')}</span>
-                  <span className="block text-[11.5px] text-ink-muted">{t('est_same_site_hint')}</span>
+                  <span className="block text-[12px] lg:text-[11.5px] text-ink-muted">{t('est_same_site_hint')}</span>
                 </span>
               </label>
             )}
@@ -1123,29 +1113,8 @@ function EstimateWorkspace({ wide }) {
   const createdEl = (
     <>
       {created && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-6 bg-ink/40 animate-scrim-in"
-             role="dialog" aria-modal="true" data-testid="estimate-created">
-          <div className="w-full max-w-sm rounded-2xl bg-paper p-4 shadow-xl text-center animate-dialog-in">
-            <SuccessCheck />
-            <p className="font-headings font-bold text-ink text-[17px]">
-              {t('est_created_title')}
-            </p>
-            <p className="text-[14px] text-ink-muted mt-1.5">
-              {[created.number,
-                Number(created.vat) > 0
-                  ? t('est_created_gross', { n: fmtEur(created.net),
-                                             g: fmtEur(created.gross) })
-                  : t('est_created_net', { v: fmtEur(created.net) })]
-                .filter(Boolean).join(' · ')}
-            </p>
-            <button type="button" onClick={() => navigate('/quotes')}
-                    data-testid="estimate-created-go"
-                    className="w-full min-h-[46px] mt-4 rounded-xl bg-teal text-paper
-                               font-bold text-[14px]">
-              {t('est_created_go')}
-            </button>
-          </div>
-        </div>
+        <CreatedDialog t={t} created={created} onGo={() => navigate('/quotes')}
+                       onClose={() => { setCreated(null); discard(); }} />
       )}
     </>
   );
@@ -1154,13 +1123,15 @@ function EstimateWorkspace({ wide }) {
                             onToggle={() => setShowAccuracy((o) => !o)}
                             onRecalibrate={recalibrate} calibrating={calibrating} />
   );
-  const packagesEl = (wrap) => (
+  const packagesEl = (wrap) => (pkgError ? (
+    <LoadError compact error={pkgError} title={t('est_pkg_load_failed')} onRetry={() => setPkgRun((n) => n + 1)} />
+  ) : (
     <PackagesRow t={t} packages={packages || []} wrap={wrap}
                  recent={recent.map((k) => jobs.find((j) => j.key === k)).filter(Boolean)}
                  canSave={selection.positions.length > 0 || selection.unpriced > 0}
                  onSave={savePackage} onOpen={openPackage} onDelete={deletePackage}
                  onRecent={openRecent} />
-  );
+  ));
 
   const aiButton = (className) => (
     <AiQuoteButton jobId={targetJob || null} customer={customer} params={params.toString()} className={className} />
@@ -1171,7 +1142,7 @@ function EstimateWorkspace({ wide }) {
     jobs: visible, sections, vat: meta?.vat,
     hourly: meta?.hourly_rate || null, market: meta?.market_rates || null,
     match: foundCards, allJobs: jobs, trade, tradeLabels, addRequest,
-    lang, quoting: creating, onQuote: createMultiQuote,
+    lang, quoting: creating, onQuote: createDocument, sameSite: nachtrag && sameSite,
     /* Appending to a draft merges with lines the bar cannot see: no
        one-visit or Ausführungszeit lever there. */
     levers: !intoQuote,
@@ -1184,7 +1155,7 @@ function EstimateWorkspace({ wide }) {
        the next report would overwrite or delete the saved draft. */
     initialPicked: (reported.current ? pickedRef.current : restoredDraft?.payload?.picked) || null,
     initialMeta: (reported.current ? metaRef.current : restoredDraft?.payload?.meta) || null,
-    onPickedChange, priceNotice, reprice, onSelection: onSelectionChange,
+    onPickedChange, priceNotice, reprice, onSelection: onSelectionChange, onShowGroup: setGroup,
   };
 
   /* ── Desktop (≥ 1024 px): the editor of design screen 06 ─────────────
@@ -1262,7 +1233,7 @@ function EstimateWorkspace({ wide }) {
             </button>
           )}
         </label>
-        <p className="flex items-start gap-1.5 rounded-md px-2 py-[5px] text-[11.5px] leading-[15px] font-semibold text-teal-deep"
+        <p className="flex items-start gap-1.5 rounded-md px-2 py-[5px] text-[12px] lg:text-[11.5px] leading-[15px] font-semibold text-teal-deep"
            style={{ background: TINT }} data-testid="rsk-trade-lock">
           <Lock size={13} className="shrink-0 mt-px" aria-hidden="true" />
           {t('rsk_lock', { trade: (ownTrades[0]?.label || tradeLabels[trade] || trade), n: nTemplates })}
@@ -1307,7 +1278,6 @@ function EstimateWorkspace({ wide }) {
             {anfrageEl}
             {restoredEl}
             {pickerEl}
-            {errorEl}
             {targetEl}
             {noticeEl}
           </div>
@@ -1427,7 +1397,6 @@ function EstimateWorkspace({ wide }) {
         {trade && packagesEl(false)}
         {pickerEl}
 
-        {errorEl}
         {targetEl}
         {noticeEl}
 
@@ -1453,7 +1422,7 @@ function EstimateWorkspace({ wide }) {
                                 both write the same URL. */
                              <DialSwipe order={swipeOrder} value={trade}
                                         onChange={(k) => switchTrade(k)}
-                                        dials={dials} group={openGroup} onGroup={setGroup}
+                                        dials={dials} group={openGroup} onGroup={setGroup} marks={marks}
                                         label={t('est_groups')}
                                         promise={t('est_promise_lead')}
                                         seconds={t('est_promise_time')}
@@ -1464,7 +1433,7 @@ function EstimateWorkspace({ wide }) {
                              /* Same reason: `dial` can be null for a render
                                 while `dials` already has this trade. */
                              <GroupDial groups={dial || dials[trade]} value={openGroup}
-                                        onChange={setGroup}
+                                        onChange={setGroup} marks={marks}
                                         label={t('est_groups')}
                                         promise={t('est_promise_lead')}
                                         seconds={t('est_promise_time')} />
@@ -1577,7 +1546,7 @@ function JobPicker({ jobs, sections, t, lang, cards, dial, found = null, foundHe
 
       {elsewhere.length > 0 && (
         <div className="mt-5" data-testid="estimate-search-elsewhere">
-          <h2 className="text-[9.5px] font-extrabold uppercase tracking-[.11em] text-ink-muted mb-2 px-0.5">
+          <h2 className="text-[12px] lg:text-[9.5px] font-extrabold uppercase tracking-[.11em] text-ink-muted mb-2 px-0.5">
             {t('est_search_other')}
           </h2>
           <ul className="space-y-1.5">
@@ -1633,7 +1602,7 @@ function PackagesRow({ t, packages, recent, canSave, onSave, onOpen, onDelete, o
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   if (!packages.length && !recent.length && !canSave) return null;
-  const chip = 'shrink-0 inline-flex items-center gap-1 rounded-full border px-2.5 min-h-[32px] '
+  const chip = 'shrink-0 inline-flex items-center gap-1 rounded-full border px-2.5 min-h-[44px] lg:min-h-[32px] '
     + 'text-[12px] font-bold';
   const save = async () => {
     const n = name.replace(/\s+/g, ' ').trim();
@@ -1647,20 +1616,20 @@ function PackagesRow({ t, packages, recent, canSave, onSave, onOpen, onDelete, o
     <div className={wrap ? 'space-y-1.5' : 'mb-3 space-y-1.5'} data-testid="estimate-packages">
       {packages.length > 0 && (
         <div className={`flex items-center gap-1.5 pb-0.5 ${wrap ? 'flex-wrap' : 'overflow-x-auto'}`}>
-          <span className="shrink-0 flex items-center gap-1 text-[10px] font-extrabold uppercase
+          <span className="shrink-0 flex items-center gap-1 text-[12px] lg:text-[10px] font-extrabold uppercase
                            tracking-[.06em] text-ink-muted">
             <Package size={12} aria-hidden="true" /> {t('est_pkg_mine')}
           </span>
           {packages.map((p) => (
             <span key={p.id} className={`${chip} border-teal/35 bg-paper text-teal pr-1 max-w-full`}>
               <button type="button" onClick={() => onOpen(p)} data-testid={`estimate-pkg-${p.id}`}
-                      className="min-w-0 truncate"
+                      className="min-w-0 min-h-[42px] lg:min-h-0 truncate"
                       title={t('est_pkg_open_hint', { n: p.positions.length })}>
                 {p.name} <span className="font-semibold text-ink-muted">· {p.positions.length}</span>
               </button>
               <button type="button" onClick={() => onDelete(p)} aria-label={t('est_pkg_delete')}
                       title={t('est_pkg_delete')} data-testid={`estimate-pkg-delete-${p.id}`}
-                      className="ml-0.5 h-6 w-6 rounded-full text-ink-muted hover:text-red-warn">
+                      className="ml-0.5 h-[42px] w-10 lg:h-6 lg:w-6 rounded-full text-ink-muted hover:text-red-warn">
                 <X size={12} className="mx-auto" aria-hidden="true" />
               </button>
             </span>
@@ -1669,7 +1638,7 @@ function PackagesRow({ t, packages, recent, canSave, onSave, onOpen, onDelete, o
       )}
       {recent.length > 0 && (
         <div className={`flex items-center gap-1.5 pb-0.5 ${wrap ? 'flex-wrap' : 'overflow-x-auto'}`}>
-          <span className="shrink-0 flex items-center gap-1 text-[10px] font-extrabold uppercase
+          <span className="shrink-0 flex items-center gap-1 text-[12px] lg:text-[10px] font-extrabold uppercase
                            tracking-[.06em] text-ink-muted">
             <History size={12} aria-hidden="true" /> {t('est_recent')}
           </span>
@@ -1684,7 +1653,7 @@ function PackagesRow({ t, packages, recent, canSave, onSave, onOpen, onDelete, o
       )}
       {canSave && !naming && (
         <button type="button" onClick={() => setNaming(true)} data-testid="estimate-pkg-save"
-                className="flex items-center gap-1 text-[11.5px] font-bold text-navy">
+                className="flex items-center gap-1 min-h-[44px] lg:min-h-0 text-[12px] lg:text-[11.5px] font-bold text-navy">
           <Package size={12} aria-hidden="true" /> {t('est_pkg_save')}
         </button>
       )}
@@ -1695,16 +1664,16 @@ function PackagesRow({ t, packages, recent, canSave, onSave, onOpen, onDelete, o
                  onKeyDown={(e) => { if (e.key === 'Enter') save(); if (e.key === 'Escape') setNaming(false); }}
                  placeholder={t('est_pkg_name_ph')} aria-label={t('est_pkg_name')}
                  data-testid="estimate-pkg-name"
-                 className="min-w-0 flex-1 rounded-[9px] border border-rule bg-paper px-2.5 py-1.5
+                 className="min-w-0 flex-1 min-h-[44px] lg:min-h-0 rounded-[9px] border border-rule bg-paper px-2.5 py-1.5
                             text-[13px] text-ink outline-none focus:border-navy/40" />
           <button type="button" onClick={save} disabled={!name.trim() || busy}
                   data-testid="estimate-pkg-save-confirm"
-                  className="shrink-0 min-h-[34px] rounded-[9px] bg-teal px-3 text-[12px] font-bold
+                  className="shrink-0 min-h-[44px] lg:min-h-[34px] rounded-[9px] bg-teal px-3 text-[12px] font-bold
                              text-paper disabled:opacity-50">
             {busy ? <Loader2 size={13} className="animate-spin" /> : t('est_pkg_save_short')}
           </button>
           <button type="button" onClick={() => setNaming(false)} aria-label={t('ui_close')}
-                  className="shrink-0 h-[34px] w-[34px] rounded-[9px] text-ink-muted">
+                  className="shrink-0 h-11 w-11 lg:h-[34px] lg:w-[34px] rounded-[9px] text-ink-muted">
             <X size={14} className="mx-auto" aria-hidden="true" />
           </button>
         </div>
@@ -1721,7 +1690,7 @@ function CustomerBar({ customer, t, onPick }) {
     <div className="mb-3 flex items-center gap-3 rounded-[12px] border border-sm-border bg-row px-3 py-2"
          data-testid="estimate-customer">
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.05em] text-ink-muted">
+        <p className="text-[12px] lg:text-[10px] font-extrabold uppercase tracking-[0.05em] text-ink-muted">
           {t('cp_for')}
         </p>
         <p className={`text-[13.5px] font-bold truncate ${customer ? 'text-ink' : 'text-ink-muted'}`}>
@@ -1729,7 +1698,7 @@ function CustomerBar({ customer, t, onPick }) {
         </p>
       </div>
       <button type="button" onClick={onPick} data-testid="estimate-customer-pick"
-              className="shrink-0 min-h-[40px] px-3 rounded-[10px] border border-teal/35 bg-paper
+              className="shrink-0 min-h-[44px] px-3 rounded-[10px] border border-teal/35 bg-paper
                          text-[12.5px] font-bold text-teal">
         {customer ? t('job_cust_change') : t('job_cust_pick')}
       </button>
@@ -1755,7 +1724,7 @@ function AccuracyCard({ data, open, onToggle, onRecalibrate, calibrating }) {
         <div className="flex items-baseline justify-between gap-3 mt-1">
           <p className="font-headings font-bold text-ink text-xl">
             {data.realised_hourly_all != null
-              ? `${fmtEur2(data.realised_hourly_all)} / h tatsächlich`
+              ? `${fmtEur(data.realised_hourly_all)} / h tatsächlich`
               : `${data.jobs_measured} Aufträge gemessen`}
           </p>
           <span className="text-xs text-ink-muted">
@@ -1804,7 +1773,7 @@ function AccuracyCard({ data, open, onToggle, onRecalibrate, calibrating }) {
           {data.jobs.some((j) => j.excluded) && (
             // Shown rather than silently dropped, so a forgotten timer can be
             // found and corrected instead of quietly skewing nothing.
-            <p className="text-[11px] text-ink-muted pt-1">
+            <p className="text-[12px] lg:text-[11px] text-ink-muted pt-1">
               {t('est_excluded_help')}
             </p>
           )}
@@ -1874,7 +1843,7 @@ function RateCard({ rates, open, onToggle, onSave, onReset }) {
                  data-testid={`estimate-rate-${r.key}`}>
               <span className="text-ink min-w-0">
                 {r.label || r.key}
-                <span className="block text-[11px] text-ink-muted">
+                <span className="block text-[12px] lg:text-[11px] text-ink-muted">
                   {/* The spread, because a rate built from prices between 38
                       and 92 means something different from one built from
                       prices between 61 and 64. */}
@@ -1882,7 +1851,7 @@ function RateCard({ rates, open, onToggle, onSave, onReset }) {
                     ? (r.n_samples === 1 ? t('est_quotes_one')
                       : t('est_quotes_many', { n: r.n_samples }))
                       + (r.low != null && r.high != null && r.low !== r.high
-                          ? ` · ${fmtEur2(r.low)}–${fmtEur2(r.high)}` : '')
+                          ? ` · ${fmtEur(r.low)}–${fmtEur(r.high)}` : '')
                     : 'ohne Belege'}
                   {r.is_manual && ' · selbst gesetzt'}
                 </span>
@@ -1905,7 +1874,7 @@ function RateCard({ rates, open, onToggle, onSave, onReset }) {
               ) : (
                 <span className="flex items-center gap-2 shrink-0">
                   <span className="text-ink font-medium whitespace-nowrap">
-                    {fmtEur2(r.amount)}{r.unit ? ` / ${r.unit}` : ''}
+                    {fmtEur(r.amount)}{r.unit ? ` / ${r.unit}` : ''}
                   </span>
                   <button type="button"
                           className="text-ink-muted hover:text-teal p-1"
@@ -1928,7 +1897,7 @@ function RateCard({ rates, open, onToggle, onSave, onReset }) {
               )}
             </div>
           ))}
-          <p className="text-[11px] text-ink-muted pt-2">
+          <p className="text-[12px] lg:text-[11px] text-ink-muted pt-2">
             {t('est_manual_price_help')}
           </p>
         </div>

@@ -10,7 +10,9 @@ import {
   API, CHANNEL, HINT, REASON, STATE, canInvite, consentTxt, errText, fmtDate, fmtDateTime, fromLocalInput, inviteOpen, inviteSendBlock,
   openInviteUntil, optinState, presumedCall, replaceQuestion, returned, toLocalInput,
 } from './lib';
-import { Field, Modal, Seg, Tag } from './parts';
+import { Cancel, Field, Modal, Seg, Tag } from './parts';
+import useBusy from '../../../hooks/useBusy';
+import useUnsavedGuard from '../../../hooks/useUnsavedGuard';
 
 /* The right column of the campaign file: the selected business, what may be
    done with it (from the Prospector's contact rules), each step for it, and
@@ -69,18 +71,20 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
   const [owner, setOwner] = useState(null);
   const idx = list.findIndex((x) => x.id === r.id);
   const url = `${site}/v/${r.code}`;
-  const saveOwner = async () => {
+  const [busy, once] = useBusy();
+  useUnsavedGuard(owner !== null && owner !== (r.owner_name || ''));
+  const saveOwner = () => once(async () => {
     try {
       await api.patch(`/api/prospector/${r.prospect_id}`, { owner_name: owner.trim() || null });
       toast.success('Inhaber gespeichert');
       setOwner(null);
       onChanged();
     } catch (e) { toast.error(errText(e)); }
-  };
-  const remove = async () => {
+  });
+  const remove = () => once(async () => {
     if (!window.confirm(`${r.name} aus der Kampagne entfernen?`)) return;
     try { await api.delete(`${API}/${c.id}/recipients/${r.id}`); toast.success('Entfernt'); onChanged(); } catch (e) { toast.error(errText(e)); }
-  };
+  });
   const phoneOk = r.rules.phone.allowed || r.state === 'callback';
   const steps = d.steps;
   return (
@@ -108,7 +112,7 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
             <div className="okacts" style={{ marginTop: 6 }}>
               <input className="okin" style={{ flex: 1, minHeight: 32 }} value={owner} onChange={(e) => setOwner(e.target.value)} maxLength={120}
                 placeholder="Vor- und Nachname, für die Anrede" aria-label="Inhaber" onKeyDown={(e) => { if (e.key === 'Enter') saveOwner(); }} />
-              <button type="button" className="btn primary sm" onClick={saveOwner}>Speichern</button>
+              <button type="button" className="btn primary sm" disabled={busy} onClick={saveOwner}>Speichern</button>
               <button type="button" className="btn secondary sm" onClick={() => setOwner(null)}>Abbrechen</button>
             </div>
           )}
@@ -187,10 +191,10 @@ export default function AkteProfile({ d, rec: r, list, onStep, onChanged, site }
           <div className="akhint"><AlertTriangle className="i s16" /><span>{r.ready.hints.map((h) => HINT[h]).join(' · ')}</span></div>
         )}
         {!draft && !r.do_not_contact && r.state !== 'removed' && !closed && (
-          <div className="akp-k"><button className="btn quiet sm danger-q" type="button" onClick={remove}><X className="i s16" />Aus Kampagne entfernen</button></div>
+          <div className="akp-k"><button className="btn quiet sm danger-q" type="button" disabled={busy} onClick={remove}><X className="i s16" />Aus Kampagne entfernen</button></div>
         )}
         {draft && !r.do_not_contact && (
-          <div className="akp-k"><button className="btn quiet sm danger-q" type="button" onClick={remove} data-testid="remove-rec"><X className="i s16" />Aus Kampagne entfernen</button></div>
+          <div className="akp-k"><button className="btn quiet sm danger-q" type="button" disabled={busy} onClick={remove} data-testid="remove-rec"><X className="i s16" />Aus Kampagne entfernen</button></div>
         )}
       </section>
 
@@ -460,7 +464,7 @@ function ActionDialog({ mode, d, r, onClose, onDone }) {
   }
   return (
     <Modal title={title} onClose={onClose} testid={`dlg-${mode}`}
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
+      foot={<><Cancel />
         <button type="button" className="btn primary" disabled={busy || (mode === 'call' && presumed && !f.body.trim())} onClick={() => run(go)} data-testid="dlg-save">Speichern</button></>}>
       {body}
     </Modal>

@@ -644,9 +644,6 @@ async def get_campaign(cid: str, _: dict = Depends(require_admin)):
             s["counts"][d["state"]] = s["counts"].get(d["state"], 0) + 1
             if d["state"] == "due":
                 s["due_ids"].append(r["id"])
-            elif c["status"] == "draft" and d["state"] == "later":
-                # A draft shows who each step would reach.
-                s["counts"]["would"] = s["counts"].get("would", 0) + 1
     active = [r for r in recs if r["state"] != "removed"]
     f = cmp.funnel(active, contacted)
     f["visit_rate"] = cmp.pct(f["visited"], f["contacted"])
@@ -704,7 +701,7 @@ def _next_step(c: dict, steps: list[dict], recs: list[dict], today: date) -> Opt
         if due:
             return {"n": s["n"], "channel": s["channel"], "date": s.get("date") or today, "count": due, "now": True}
     for s in steps:
-        later = s["counts"].get("later", 0) + s["counts"].get("would", 0)
+        later = s["counts"].get("later", 0)
         if later and s["enabled"]:
             return {"n": s["n"], "channel": s["channel"], "date": s.get("date"), "count": later,
                     "send_time": s["send_time"], "now": False}
@@ -1816,7 +1813,7 @@ async def open_callback(code: str, body: CallbackIn, request: Request):
         raise HTTPException(422, "Bitte Telefonnummer oder E-Mail angeben.")
     if email and not mailer.clean_reply_to(email):
         raise HTTPException(422, "Diese E-Mail-Adresse sieht nicht richtig aus.")
-    if len(guard.digits(phone)) and len(guard.digits(phone)) < 6:
+    if phone and len(guard.digits(phone)) < 6:
         raise HTTPException(422, "Diese Telefonnummer ist zu kurz.")
     from routes import site_open_routes
     if site_open_routes._turnstile_site_key():

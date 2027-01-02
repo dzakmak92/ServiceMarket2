@@ -6,6 +6,7 @@ import LoadFailed from '../../components/pro/LoadFailed';
 import useWeather from '../../hooks/useWeather';
 import useAppointments from '../../hooks/useAppointments';
 import useHolidays from '../../hooks/useHolidays';
+import { lanesOf } from '../../utils/board';
 import useAssignments from '../../hooks/useAssignments';
 import DayCrew, { CrewNames } from '../../components/staff/DayCrew';
 import { crewOf, matchesPerson } from '../../utils/staff';
@@ -148,13 +149,13 @@ export default function WeekScheduleView({
           a third of the screen. min-w is in rem so the threshold grows with
           the text that causes it. */}
       <div className="flex flex-wrap gap-1.5 mb-3">
-        {[[t('week_appointments'), appts.length, ''],
+        {[[t('week_appointments'), new Set(appts.map((a) => a.id)).size, ''],
           [t('week_booked'), durationLabel(totalMinutes * MIN), 'text-teal'],
           [t('week_free_days'), freeDays, 'text-amber-text']].map(([label, value, tone]) => (
           <div key={label}
                className="flex-1 min-w-[7rem] rounded-[11px] border border-sm-border
                           bg-paper px-2.5 py-2">
-            <p className="font-bold text-[0.5625rem] uppercase tracking-wide text-ink-muted">{label}</p>
+            <p className="font-bold text-[0.75rem] uppercase tracking-wide text-ink-muted">{label}</p>
             <p className={`font-extrabold text-[0.9375rem] mt-px ${tone || 'text-ink'}`}>{value}</p>
           </div>
         ))}
@@ -165,7 +166,7 @@ export default function WeekScheduleView({
            data-testid="week-grid">
         <div className="w-[24px] flex-none relative" style={{ height: HEAD_H + GRID_H }}>
           {Array.from({ length: SPAN / 2 + 1 }, (_, i) => DAY_FROM + i * 2).map((h) => (
-            <span key={h} className="absolute right-[3px] font-bold text-[0.53125rem] text-ink-faint"
+            <span key={h} className="absolute right-[3px] font-bold text-[0.75rem] text-ink-faint"
                   style={{ top: HEAD_H + ((h - DAY_FROM) / SPAN) * GRID_H, transform: 'translateY(-50%)' }}>
               {String(h).padStart(2, '0')}
             </span>
@@ -175,6 +176,7 @@ export default function WeekScheduleView({
         <div className="flex-1 flex gap-[3px]">
           {days.map((d) => {
             const list = byDay.get(dayKey(d)) || [];
+            const lanes = lanesOf(list);
             const isToday = sameDay(d, now);
             const isSel = sameDay(d, selected);
             const wxDay = weather?.days?.find((w) => w.date === dayKey(d));
@@ -197,13 +199,13 @@ export default function WeekScheduleView({
                 {/* Absolute, because a button centres its own content vertically
                     and `display: block` on the button does not stop it — the
                     weekday label was landing halfway down the column. */}
-                <span className={`absolute left-0 right-0 top-0 text-center font-bold text-[0.5625rem]
-                  h-[48px] ${isToday ? 'text-teal' : 'text-ink-muted'}`}>
+                <span className={`absolute left-0 right-0 top-0 text-center font-bold text-[0.75rem]
+                  h-[48px] leading-[15px] ${isToday ? 'text-teal' : 'text-ink-muted'}`}>
                   {d.toLocaleDateString(lang, { weekday: 'short' })}
-                  <b className={`block font-extrabold text-[0.6875rem] ${isToday ? 'text-teal' : 'text-ink'}`}>
+                  <b className={`block font-extrabold text-[0.75rem] ${isToday ? 'text-teal' : 'text-ink'}`}>
                     {d.getDate()}
                   </b>
-                  {wxDay && <b className="block text-[0.5rem] font-bold text-sky-deep">
+                  {wxDay && <b className="block text-[0.75rem] font-bold text-sky-deep">
                     {Math.round(wxDay.high)}°
                   </b>}
                 </span>
@@ -222,6 +224,7 @@ export default function WeekScheduleView({
                   {list.map((a) => {
                     const top = frac(a.start) * GRID_H;
                     const h = Math.max(4, (frac(a.end) - frac(a.start)) * GRID_H - 1.5);
+                    const { lane, lanes: of } = lanes.get(a.id);
                     return (
                       <span
                         key={a.id}
@@ -230,8 +233,8 @@ export default function WeekScheduleView({
                            and a third colour on the same channel would make one
                            bar say two things. The ring is inset so the block
                            stays exactly as wide as its slot. */
-                        className={`absolute left-px right-px rounded-[3px] overflow-hidden
-                                    font-extrabold text-[0.46875rem] pl-[2px] pt-px
+                        className={`absolute rounded-[3px] overflow-hidden
+                                    font-extrabold text-[0.75rem] pl-[2px] pt-px
                           ${isProject(a)
                             /* The hour label is darkened, not hidden. The first
                                version made it `text-transparent` so it would not
@@ -245,12 +248,12 @@ export default function WeekScheduleView({
                                   ? 'ring-red-warn text-red-warn' : 'ring-teal text-teal-deep'}`
                             : `text-paper ${a.urgency === 'emergency' ? 'bg-red-warn' : 'bg-teal'}`}`}
                         data-project={isProject(a) ? '1' : undefined}
-                        style={{ top, height: h }}
+                        style={{ top, height: h, left: `calc(${(lane / of) * 100}% + 1px)`, width: `calc(${100 / of}% - 2px)` }}
                         data-testid={`week-block-${a.id}`}
                         data-start={new Date(a.start).toISOString()}
                         data-end={new Date(a.end).toISOString()}
                       >
-                        {h > 16 ? hhmm(a.start).slice(0, 2) : ''}
+                        {h > 16 && of < 3 ? hhmm(a.start).slice(0, 2) : ''}
                       </span>
                     );
                   })}
@@ -274,17 +277,17 @@ export default function WeekScheduleView({
           {selected.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'short' })}
         </p>
         {holidays.has(dayKey(selected)) && (
-          <span className="font-bold text-[0.65625rem] text-amber-text" data-testid="week-sel-holiday">
+          <span className="font-bold text-[0.75rem] text-amber-text" data-testid="week-sel-holiday">
             · {holidayNames(selected)}
           </span>
         )}
         {selectedAppts.length > 0 && (
-          <span className="font-bold text-[0.65625rem] text-ink-muted">
+          <span className="font-bold text-[0.75rem] text-ink-muted">
             · {durationLabel(minutesOn(selected) * MIN)}
           </span>
         )}
         <button type="button" onClick={() => onOpenDay?.(selected)}
-                className="ml-auto font-bold text-[0.6875rem] text-teal min-h-[44px] px-2
+                className="ml-auto font-bold text-[0.75rem] text-teal min-h-[44px] px-2
                         flex items-center"
                 data-testid="week-open-day">
           {t('week_open_day')}
@@ -293,7 +296,7 @@ export default function WeekScheduleView({
 
       {selectedAppts.length === 0 ? (
         <div className="rounded-[11px] border-[1.5px] border-dashed border-sm-border
-                        bg-cream-soft py-3 text-center font-bold text-[0.6875rem] text-ink-muted"
+                        bg-cream-soft py-3 text-center font-bold text-[0.75rem] text-ink-muted"
              data-testid="week-sel-empty">
           {t(person ? 'b5st_day_none' : 'week_day_free')}
         </div>
@@ -307,11 +310,11 @@ export default function WeekScheduleView({
                         && toMs(r.end) <= toMs(a.start))
             .map((r) => (
               <div key={+r.start} className="flex items-center gap-2 ml-[53px] mb-1.5">
-                <span className="flex items-center gap-1 font-bold text-[0.59375rem] text-ink-faint">
+                <span className="flex items-center gap-1 font-bold text-[0.75rem] text-ink-faint">
                   <Car size={10} /> {durationLabel(15 * MIN)}
                 </span>
                 <span className="flex-1 border-t-[1.5px] border-dashed border-teal-tint" />
-                <span className="font-bold text-[0.59375rem] text-ink-faint" data-testid="week-gap">
+                <span className="font-bold text-[0.75rem] text-ink-faint" data-testid="week-gap">
                   {durationLabel(toMs(r.end) - toMs(r.start))} {t('day_free')}
                 </span>
               </div>
@@ -325,8 +328,8 @@ export default function WeekScheduleView({
             data-testid={`week-sel-${a.id}`}
           >
             <span className="w-[44px] flex-none">
-              <b className="block font-extrabold text-[0.71875rem] text-teal">{hhmm(a.start)}</b>
-              <i className="block not-italic font-bold text-[0.5625rem] text-ink-faint mt-px">
+              <b className="block font-extrabold text-[0.75rem] text-teal">{hhmm(a.start)}</b>
+              <i className="block not-italic font-bold text-[0.75rem] text-ink-faint mt-px">
                 {durationLabel(toMs(a.end) - toMs(a.start))}
               </i>
             </span>
@@ -336,12 +339,12 @@ export default function WeekScheduleView({
                 {/* The word, because fill alone would leave the difference on
                     a purely visual channel — WCAG 1.4.1. */}
                 {isProject(a) && (
-                  <i className="not-italic ml-1.5 align-middle font-extrabold text-[0.5625rem]
+                  <i className="not-italic ml-1.5 align-middle font-extrabold text-[0.75rem]
                                 uppercase tracking-wide text-teal-deep bg-teal-tint
                                 rounded px-1.5 py-px">{t(PROJECT_KEY)}</i>
                 )}
               </b>
-              <span className="flex items-center gap-1 font-bold text-[0.625rem] text-ink-muted mt-0.5">
+              <span className="flex items-center gap-1 font-bold text-[0.75rem] text-ink-muted mt-0.5">
                 {a.customer_name && <><User size={10} /> {a.customer_name}</>}
                 {(a.site_city || a.customer_city) && (
                   <><MapPin size={10} className="ml-1" /> {a.site_city || a.customer_city}</>

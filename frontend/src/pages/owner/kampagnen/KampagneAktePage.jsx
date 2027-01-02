@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
@@ -6,10 +6,13 @@ import {
   Play, Plus, Repeat, Send, UserPlus, Users,
 } from 'lucide-react';
 import api from '../../../api/client';
+import LoadError from '../../../components/LoadError';
 import {
   API, CHANNEL, REASON, STATUS, canInvite, errText, fmtDate, fmtDateTime, fmtWhen, inviteOpen, nf, openInviteUntil, pct, pl, reach, returned,
 } from './lib';
-import { Empty, Field, Modal, Seg, Tag, VStrip } from './parts';
+import { Cancel, Empty, Failed, Field, Modal, Seg, Tag, VStrip, showBelow } from './parts';
+import useBusy from '../../../hooks/useBusy';
+import useUnsavedGuard from '../../../hooks/useUnsavedGuard';
 import AkteProfile, { copyText, recTag } from './AkteProfile';
 import { MessageTab, PrintButton, ScheduleTab, StartDialog } from './AkteTabs';
 import { nextItems } from './KampagnenPage';
@@ -41,10 +44,15 @@ export default function KampagneAktePage() {
   const [rename, setRename] = useState(null);
   const [adding, setAdding] = useState(false);
   const [builds, setBuilds] = useState(false);
+  const details = useRef(null);
+  const [busy, once] = useBusy();
+  /* Unsaved texts by template: they survive another step, business or tab. */
+  const [texts, setTexts] = useState({});
+  useUnsavedGuard(changedTexts(texts, tpl?.templates).length > 0);
 
   const load = useCallback(() => api.get(`${API}/${id}`).then(({ data }) => { setD(data); setErr(null); })
-    .catch((e) => setErr(e?.response?.status === 404 ? 'Diese Kampagne gibt es nicht (mehr).' : errText(e))), [id]);
-  const loadTpl = useCallback(() => api.get(`${API}/templates`).then(({ data }) => setTpl(data)).catch(() => {}), []);
+    .catch((e) => setErr(e?.response?.status === 404 ? 'Diese Kampagne gibt es nicht (mehr).' : e)), [id]);
+  const loadTpl = useCallback(() => api.get(`${API}/templates`).then(({ data }) => setTpl(data)).catch((e) => toast.error(errText(e))), []);
   useEffect(() => { load(); loadTpl(); }, [load, loadTpl]);
 
   const setTab = (k) => { const n = new URLSearchParams(sp); n.set('tab', k); setSp(n, { replace: true }); };
@@ -58,17 +66,18 @@ export default function KampagneAktePage() {
     if (n) setSel(n.id);
   };
 
-  if (err) return <div className="okamp"><Empty title={err} action={<Link className="btn secondary" to="/owner/kampagnen">Zu den Kampagnen</Link>} /></div>;
+  if (err && typeof err !== 'string' && !d) return <div className="okamp"><Failed error={err} onRetry={load} /></div>;
+  if (typeof err === 'string') return <div className="okamp"><Empty title={err} action={<Link className="btn secondary" to="/owner/kampagnen">Zu den Kampagnen</Link>} /></div>;
   if (!d) return <div className="okamp"><p className="meta">Lädt …</p></div>;
   const c = d.campaign;
   const draft = c.status === 'draft';
   const st = STATUS[c.display_status] || STATUS.draft;
   const chans = [...new Set(d.steps.filter((s) => s.enabled).map((s) => CHANNEL[s.channel].l))].join(' + ');
   const blocked = visible.filter((r) => r.do_not_contact).length;
-  const life = async (what) => {
+  const life = (what) => once(async () => {
     if (what === 'finish' && !window.confirm('Kampagne abschließen? Danach geht kein Schritt mehr raus.')) return;
     try { const { data } = await api.post(`${API}/${c.id}/${what}`); setD(data); } catch (e) { toast.error(errText(e)); }
-  };
+  });
   const del = async () => {
     if (!window.confirm('Entwurf löschen?')) return;
     try { await api.delete(`${API}/${c.id}`); nav('/owner/kampagnen'); } catch (e) { toast.error(errText(e)); }
@@ -132,9 +141,9 @@ export default function KampagneAktePage() {
           {BUILD_QUEUE_ON && c.status !== 'done' && <button className="btn secondary" type="button" onClick={() => setBuilds(true)} data-testid="build-queue-open">
             <Monitor className="i" />Vorschauen bauen</button>}
           {draft && <button className="btn primary" type="button" onClick={() => setStart(true)} data-testid="start"><Send className="i" />Kampagne starten</button>}
-          {c.status === 'running' && <button className="btn secondary" type="button" onClick={() => life('pause')} data-testid="pause"><Pause className="i" />Pausieren</button>}
-          {c.status === 'paused' && <button className="btn primary" type="button" onClick={() => life('resume')} data-testid="resume"><Play className="i" />Fortsetzen</button>}
-          {(c.status === 'running' || c.status === 'paused') && <button className="btn secondary" type="button" onClick={() => life('finish')}><Check className="i" />Abschließen</button>}
+          {c.status === 'running' && <button className="btn secondary" type="button" disabled={busy} onClick={() => life('pause')} data-testid="pause"><Pause className="i" />Pausieren</button>}
+          {c.status === 'paused' && <button className="btn primary" type="button" disabled={busy} onClick={() => life('resume')} data-testid="resume"><Play className="i" />Fortsetzen</button>}
+          {(c.status === 'running' || c.status === 'paused') && <button className="btn secondary" type="button" disabled={busy} onClick={() => life('finish')}><Check className="i" />Abschließen</button>}
         </div>
       </div>
       <VStrip cls="s5 aksum" cells={sum} />
@@ -149,14 +158,14 @@ export default function KampagneAktePage() {
       </div>
       <div className="akg">
         <div className="aksheet">
-          {tab === 'empfaenger' && <Recipients d={d} list={list} all={visible} fil={fil} setFil={setFil} sel={rec?.id} setSel={setSel}
+          {tab === 'empfaenger' && <Recipients d={d} list={list} all={visible} fil={fil} setFil={setFil} sel={rec?.id} setSel={(x) => { setSel(x); showBelow(details); }}
             onAdd={() => setAdding(true)} setData={setD} onChanged={load} />}
           {tab === 'nachricht' && <div className="tpad"><MessageTab d={d} rec={rec} onStep={step} templates={tpl?.templates} variables={tpl?.variables}
-            reloadTemplates={loadTpl} onChanged={load} /></div>}
+            texts={texts} setTexts={setTexts} reloadTemplates={loadTpl} onChanged={load} /></div>}
           {tab === 'ablauf' && <div className="tpad"><ScheduleTab d={d} templates={tpl?.templates} onChanged={load} setData={setD} /></div>}
           {tab === 'verlauf' && <Log cid={c.id} total={d.events_total} draft={draft} />}
         </div>
-        <aside className="akr">
+        <aside className="akr" ref={details}>
           {rec ? <AkteProfile d={d} rec={rec} list={list.length ? list : visible} onStep={step} onChanged={load} site={window.location.origin} />
             : <section className="akbox"><Empty title="Noch keine Empfänger">Im Prospector Betriebe auswählen und „Zur Kampagne“ wählen.</Empty></section>}
         </aside>
@@ -167,6 +176,10 @@ export default function KampagneAktePage() {
     </div>
   );
 }
+
+/* Templates whose text here differs from the saved one. */
+export const changedTexts = (texts, templates) => (templates || []).filter((t) => texts[t.id]
+  && (texts[t.id].subject !== (t.subject || '') || texts[t.id].body !== t.body));
 
 function filterRecs(rs, fil, d) {
   if (!d || fil === 'alle') return rs;
@@ -211,7 +224,7 @@ function RowInvite({ c, r, onChanged }) {
     } catch (err) {
       // Opened meanwhile (another tab): say so, replace only from the file.
       const until = openInviteUntil(err);
-      toast.error(until ? `Eine Einladung ist schon offen bis ${fmtDate(until)} – ersetzen nur im Bereich „Einladung“ rechts.` : errText(err));
+      toast.error(until ? `Eine Einladung ist schon offen bis ${fmtDate(until)} – ersetzen nur beim Betrieb im Bereich „Einladung“.` : errText(err));
       if (until) onChanged();
     } finally { setBusy(false); }
   };
@@ -235,7 +248,7 @@ function Recipients({ d, list, all, fil, setFil, sel, setSel, onAdd, setData, on
     <>
       <div className="aksh">
         <div><h3>Empfänger <span className="cnt">{all.length}</span></h3>
-          <p className="meta">{draft ? 'Aus dem Prospector · Klick zeigt Details rechts' : `endet je Betrieb bei ${['Widerspruch', ...c.end_on.map((k) => ({ termin: 'Termin', customer: 'Kunde', no_interest: 'Kein Interesse' }[k]))].join(', ')}`}</p></div>
+          <p className="meta">{draft ? 'Aus dem Prospector · Antippen zeigt die Details' : `endet je Betrieb bei ${['Widerspruch', ...c.end_on.map((k) => ({ termin: 'Termin', customer: 'Kunde', no_interest: 'Kein Interesse' }[k]))].join(', ')}`}</p></div>
         <div className="ph-actions">
           <Link className="btn quiet sm" to="/prospector"><MapIcon className="i s16" />Im Prospector auswählen</Link>
           {c.status !== 'done' && <button className="btn secondary sm" type="button" onClick={onAdd} data-testid="add-rec"><Plus className="i s16" />Betrieb hinzufügen</button>}
@@ -256,7 +269,7 @@ function Recipients({ d, list, all, fil, setFil, sel, setSel, onAdd, setData, on
       <div className="tbar" style={{ padding: '0 16px 10px' }}><Seg sm value={fil} onChange={setFil} label="Filter" items={filters} /></div>
       {!list.length ? <Empty title={all.length ? 'Kein Betrieb in diesem Filter' : 'Noch keine Empfänger'}>
         {all.length ? null : 'Im Prospector Betriebe auswählen und „Zur Kampagne“ wählen.'}</Empty> : (
-        <table className="tbl rtab">
+        <div className="rtwrap"><table className="tbl rtab">
           {draft ? (
             <>
               <colgroup><col className="c-b" /><col className="c-k" /><col className="c-n" /><col className="c-c" /><col className="c-e" /><col className="c-s" /></colgroup>
@@ -312,7 +325,7 @@ function Recipients({ d, list, all, fil, setFil, sel, setSel, onAdd, setData, on
               </tbody>
             </>
           )}
-        </table>
+        </table></div>
       )}
       <div className="aknote"><span>Brief geht an alle mit Postanschrift. E-Mail nur, wenn eingeschaltet, und nur an die Adresse mit Einwilligung. Anruf nur mit Einwilligung, in Österreich und in Deutschland{d.de_presumed_phone ? ' (deutsche Betriebe: mutmaßliche Einwilligung eingeschaltet, Anlass wird protokolliert)' : ''}.</span>
         <span>Ein Widerspruch über den Link im Brief sperrt den Betrieb und löscht seine Daten.</span></div>
@@ -327,17 +340,20 @@ const KIND_ICON = { letter_printed: FileText, email_sent: Mail, call: Phone, vis
 function Log({ cid, total, draft }) {
   const [k, setK] = useState('alle');
   const [rows, setRows] = useState(null);
+  const [failed, setFailed] = useState(null);
+  const [again, setAgain] = useState(0);
   useEffect(() => {
     setRows(null);
+    setFailed(null);
     api.get(`${API}/${cid}/events`, { params: { kind: k === 'alle' ? undefined : k } })
-      .then(({ data }) => setRows(data.events)).catch((e) => { toast.error(errText(e)); setRows([]); });
-  }, [cid, k, total]);
+      .then(({ data }) => setRows(data.events)).catch(setFailed);
+  }, [cid, k, total, again]);
   return (
     <>
       <div className="aksh"><div><h3>Verlauf</h3><p className="meta">{draft ? 'Was mit diesem Entwurf passiert ist · ab dem Start kommen Briefe, Besuche, Rückrufe und Anrufe dazu' : 'Jeder Schritt, jeder Besuch der Vorschau-Seite und jedes Ergebnis'}</p></div>
         <Seg sm value={k} onChange={setK} label="Filter" items={FEED} /></div>
       <div className="tpad" style={{ paddingTop: 4 }}>
-        {!rows ? <p className="meta">Lädt …</p> : !rows.length ? <p className="meta">Noch keine Einträge.</p> : (
+        {failed ? <LoadError compact error={failed} onRetry={() => setAgain((n) => n + 1)} /> : !rows ? <p className="meta">Lädt …</p> : !rows.length ? <p className="meta">Noch keine Einträge.</p> : (
           <div className="akfeed">
             {rows.map((e) => {
               const I = KIND_ICON[e.kind] || Clock;
@@ -364,24 +380,25 @@ function AddDialog({ cid, onClose, onAdded }) {
     if (q.trim().length < 2) { setRows([]); return undefined; }
     const t = setTimeout(() => {
       api.get('/api/prospector/list', { params: { q: q.trim(), per_page: 12, sort: 'newest' } })
-        .then(({ data }) => setRows(data.rows)).catch(() => setRows([]));
+        .then(({ data }) => setRows(data.rows)).catch((e) => toast.error(errText(e)));
     }, 300);
     return () => clearTimeout(t);
   }, [q]);
-  const go = async () => {
+  const [busy, once] = useBusy();
+  const go = () => once(async () => {
     try {
       const { data } = await api.post(`${API}/${cid}/recipients`, { prospect_ids: pick });
       const a = data.added;
       toast.success(`${a.added} hinzugefügt${a.blocked ? ` · ${a.blocked} gesperrt` : ''}${a.already ? ` · ${a.already} schon dabei` : ''}`);
       onAdded(data);
     } catch (e) { toast.error(errText(e)); }
-  };
+  });
   return (
     <Modal title="Betrieb hinzufügen" sub="Suche im Prospector. Gesperrte Betriebe werden nicht übernommen." onClose={onClose} testid="add-dialog"
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
-        <button type="button" className="btn primary" disabled={!pick.length} onClick={go}>{pick.length || ''} Hinzufügen</button></>}>
+      foot={<><Cancel />
+        <button type="button" className="btn primary" disabled={busy || !pick.length} onClick={go}>{pick.length || ''} Hinzufügen</button></>}>
       <div className="okform">
-        <Field label="Name, Ort oder Telefon" htmlFor="ad-q"><input id="ad-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="mindestens 2 Zeichen" /></Field>
+        <Field label="Name, Ort oder Telefon" htmlFor="ad-q"><input id="ad-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="mindestens 2 Zeichen" /></Field>
         {rows.map((r) => (
           <label className="check okrad" key={r.id}>
             <input type="checkbox" checked={pick.includes(r.id)} disabled={r.do_not_contact}

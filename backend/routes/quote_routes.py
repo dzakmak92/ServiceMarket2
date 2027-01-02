@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from auth import get_current_user
 from db import pg
+from repositories import invoices as invoices_repo
 from repositories import jobs as jobs_repo
 from repositories import quotes as repo
 from services import plan_guard
@@ -463,8 +464,9 @@ async def invoice_preview(job_id: str, user: dict = Depends(get_current_user)):
     pro_id = await require_pro_id(user)
     # The document discount too: the editor showed the undiscounted sum as
     # the net, and the draft it then created billed 10 % less.
-    return {"lines": await repo.to_invoice_lines(pro_id, job_id),
-            "discount_pct": await repo.accepted_discount_pct(pro_id, job_id)}
+    lines, pct = await repo.with_document_discount(
+        pro_id, job_id, await repo.to_invoice_lines(pro_id, job_id))
+    return {"lines": lines, "discount_pct": pct}
 
 
 @invoice_router.post("/{job_id}/complete", status_code=201)
@@ -492,7 +494,15 @@ async def complete_job(job_id: str,
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
-        raise HTTPException(409, str(e))
+        # The second tap on a slow connection: the first one has finished the
+        # job and drawn the draft up. That draft is the answer, not an error.
+        already = await jobs_repo.get(pro_id, job_id)
+        draft = already and already["status"] == "invoiced" and \
+            await repo.open_draft_id(pro_id, job_id, invoice_type)
+        if not draft:
+            raise HTTPException(409, str(e))
+        return {"job": already, "invoice": await invoices_repo.get(pro_id, draft),
+                "invoice_error": None}
     # A visit under monthly or quarterly billing is billed with its period,
     # not on its own; a draft per visit would bill it twice. A contract from
     # before migration 110 has no monthly price yet, and the pro is told.
@@ -513,11 +523,12 @@ async def complete_job(job_id: str,
     # The work is finished whatever the plan says; only a new draft invoice
     # is a new Rechnung. At the trial's limit the job is completed and the
     # refusal comes back in place of the invoice (plan_refusal: the 402 body).
-    new = not await repo.open_draft_for_job(pro_id, job_id, invoice_type)
     try:
-        async with plan_guard.creating(user, pro_id, "rechnungen" if new else None):
-            invoice = await repo.draft_invoice_from_job(pro_id, job_id,
-                                                        invoice_type=invoice_type)
+        async with repo.one_draft_at_a_time(job_id):
+            new = not await repo.open_draft_for_job(pro_id, job_id, invoice_type)
+            async with plan_guard.creating(user, pro_id, "rechnungen" if new else None):
+                invoice = await repo.draft_invoice_from_job(pro_id, job_id,
+                                                            invoice_type=invoice_type)
     except plan_guard.PlanRefused as e:
         body = e.refusal.body()
         return {"job": job, "invoice": None, "invoice_error": body["detail"],
@@ -551,10 +562,11 @@ async def draft_invoice(job_id: str,
     pro_id = await require_pro_id(user)
     # "Weiter bearbeiten" lands here too and gets the open draft back: that
     # creates nothing, so only a new draft is a new Rechnung for the plan.
-    new = not await repo.open_draft_for_job(pro_id, job_id, invoice_type)
     try:
-        async with plan_guard.creating(user, pro_id, "rechnungen" if new else None):
-            return await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
+        async with repo.one_draft_at_a_time(job_id):
+            new = not await repo.open_draft_for_job(pro_id, job_id, invoice_type)
+            async with plan_guard.creating(user, pro_id, "rechnungen" if new else None):
+                return await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
@@ -662,7 +674,9 @@ _PORTAL_QUOTE_HIDDEN = ("pro_id", "customer_id", "job_id", "supersedes_id",
                         "legacy_id")
 # `trade` stays: the page prints a multi-trade quote by Titel (E23), and the
 # Gewerk is printed on the PDF anyway. The catalogue job key is a working note.
-_PORTAL_LINE_HIDDEN = ("quote_id", "rate_key", "waste_factor", "uplift", "job_key")
+# `waste_factor` too: the PDF says "inkl. 8 % Verschnitt", and without it
+# quantity x price on the page did not come to the amount beside it.
+_PORTAL_LINE_HIDDEN = ("quote_id", "rate_key", "uplift", "job_key")
 # Wave E P03: the Einkaufspreis is the business's margin, and the crew class
 # its internal costing (migration 090).
 _PORTAL_LINE_HIDDEN += ("ek_net", "crew_class")

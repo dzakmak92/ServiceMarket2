@@ -2,12 +2,16 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import LoadError from '../../components/LoadError';
+import useBusy from '../../hooks/useBusy';
+import { showError } from '../../utils/showError';
 import { fmtEur, fmtDateLong as fmtDate, fmtDateTime } from '../../utils/money';
 import { stage, reminderText as buildText } from './rechnungen/dunning';
 import {
   AlertTriangle, Loader2, Copy, Check, Eye, CheckCircle2, Mail, Phone, Send, Undo2, ChevronLeft,
 } from 'lucide-react';
 import { LINE } from './arbeit/ui';
+import { MarkPaidModal } from './rechnungen/dialogs';
 import SendDocumentDialog from '../../components/pro/SendDocumentDialog';
 import { deliveryLine } from '../../components/pro/sendDocumentLogic';
 import { STRONG } from './rechnungen/ui';
@@ -50,7 +54,12 @@ export default function OverduePage() {
   const [rows, setRows] = useState([]);
   const [pro, setPro] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(null);
+  // Nothing loaded is not "nothing overdue".
+  const [failed, setFailed] = useState(null);
+  const [paying, setPaying] = useState(null);
+  // Shown to copy by hand where the browser refuses the clipboard.
+  const [shown, setShown] = useState(null);
+  const [, once] = useBusy();
   const [copied, setCopied] = useState(null);
   const [marking, setMarking] = useState(null);
   const [rowError, setRowError] = useState({});
@@ -72,6 +81,9 @@ export default function OverduePage() {
       ]);
       setRows(data.invoices || []);
       setPro(p);
+      setFailed(null);
+    } catch (e) {
+      if (silent) showError(e); else setFailed(e);
     } finally { setLoading(false); }
   }, []);
 
@@ -88,27 +100,28 @@ export default function OverduePage() {
   /* Recorded only when the pro says the reminder went out. The server
      keeps one row per level and day and answers the next step, so the list
      is reloaded rather than guessed. */
-  const markSent = async (r) => {
+  const markSent = (r) => once(async () => {
     setMarking(r.id);
     setRowError((e) => ({ ...e, [r.id]: '' }));
     try {
       await api.post(`/api/invoices/${r.id}/reminders`, {
         level: stage(r).key, channel: channel[r.id] || 'other',
       });
-      await load();
+      await load({ silent: true });
     } catch (e) {
-      setRowError((x) => ({ ...x, [r.id]: e?.response?.data?.detail || t('error_generic') }));
+      const text = showError(e);
+      setRowError((x) => ({ ...x, [r.id]: text }));
     } finally { setMarking(null); }
-  };
+  });
 
-  const undoSent = async (r) => {
+  const undoSent = (r) => once(async () => {
     setMarking(r.id);
     try {
       await api.delete(`/api/invoices/${r.id}/reminders/${r.last_reminder_id}`);
-      await load();
-    } catch { setRowError((x) => ({ ...x, [r.id]: t('error_generic') })); }
+      await load({ silent: true });
+    } catch (e) { const text = showError(e); setRowError((x) => ({ ...x, [r.id]: text })); }
     finally { setMarking(null); }
-  };
+  });
 
   /* A preview: the same level gives the same text however often it is
      copied, and nothing is recorded. */
@@ -117,13 +130,7 @@ export default function OverduePage() {
       await navigator.clipboard.writeText(reminderText(r));
       setCopied(r.id);
       setTimeout(() => setCopied((c) => (c === r.id ? null : c)), 2500);
-    } catch { /* clipboard blocked — the text is still on screen below */ }
-  };
-
-  const markPaid = async (r) => {
-    setBusy(r.id);
-    try { await api.post(`/api/invoices/${r.id}/mark-paid`); await load(); }
-    finally { setBusy(null); }
+    } catch { setShown(r.id); showError(t('b5jo_copy_failed')); }
   };
 
   if (loading) return (
@@ -132,13 +139,20 @@ export default function OverduePage() {
     </div>
   );
 
-  const ghost = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] text-[13px] font-semibold text-ink bg-paper hover:bg-[#fcf6ea] disabled:opacity-50';
+  if (failed) return (
+    <div className="min-h-screen bg-cream px-4 md:px-6 xl:px-8 py-5 lg:py-6 max-w-[1100px] mx-auto">
+      <h1 className="font-headings font-bold text-[26px] lg:text-[28px] leading-[34px] text-ink mb-4">{t('overdue_title')}</h1>
+      <LoadError error={failed} onRetry={load} />
+    </div>
+  );
+
+  const ghost = 'inline-flex items-center gap-1.5 h-11 lg:h-9 px-3 rounded-[10px] text-[13px] font-semibold text-ink bg-paper hover:bg-[#fcf6ea] disabled:opacity-50';
   const ghostStyle = { border: `1px solid ${STRONG}` };
 
   return (
     <div className="min-h-screen bg-cream pb-24 md:pb-12">
       <div className="px-4 md:px-6 xl:px-8 py-5 lg:py-6 max-w-[1100px] mx-auto">
-        <Link to="/my-invoices" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal mb-1.5"
+        <Link to="/my-invoices" className="tap-44 inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal mb-1.5"
               data-testid="overdue-back">
           <ChevronLeft size={16} aria-hidden="true" />{t('side_invoices')}
         </Link>
@@ -202,7 +216,7 @@ export default function OverduePage() {
                         <p className="font-headings font-bold text-[19px] leading-6 tabular-nums text-ink">
                           {fmtEur(r.outstanding)}
                         </p>
-                        <span className={`inline-block text-[11px] font-semibold px-2 py-0.5 rounded-md mt-1 ${s.tone}`}>
+                        <span className={`inline-block text-xs font-semibold px-2 py-0.5 rounded-md mt-1 ${s.tone}`}>
                           {t('overdue_days', { n: r.days_overdue })}
                         </span>
                       </div>
@@ -222,7 +236,7 @@ export default function OverduePage() {
                         })}
                         {r.last_reminder_undoable && r.last_reminder_id && (
                           <button onClick={() => undoSent(r)} disabled={marking === r.id}
-                                  className="ml-2 underline text-ink-soft inline-flex items-center gap-0.5"
+                                  className="tap-44 ml-2 underline text-ink-soft inline-flex items-center gap-0.5"
                                   data-testid={`overdue-undo-${r.id}`}>
                             <Undo2 size={11} /> {t('overdue_undo')}
                           </button>
@@ -249,10 +263,14 @@ export default function OverduePage() {
                       <p className="text-[12px] text-red-text mt-1" role="alert">{rowError[r.id]}</p>
                     )}
 
+                    {shown === r.id && (
+                      <pre className="mt-2 whitespace-pre-wrap break-words rounded-[10px] bg-cream text-ink p-3 text-[12.5px] leading-[18px] font-sans max-h-72 overflow-y-auto"
+                           data-testid={`overdue-text-${r.id}`}>{reminderText(r)}</pre>
+                    )}
                     <div className="flex flex-wrap items-center gap-2 mt-3">
                       {!s.waiting && (
                         <button onClick={() => markSent(r)} disabled={marking === r.id}
-                                className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] text-[13px] font-semibold bg-teal text-paper hover:bg-teal-deep disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 h-11 lg:h-9 px-3 rounded-[10px] text-[13px] font-semibold bg-teal text-paper hover:bg-teal-deep disabled:opacity-50"
                                 title={t('overdue_mark_sent_hint')}
                                 data-testid={`overdue-sent-${r.id}`}>
                           {marking === r.id
@@ -288,12 +306,10 @@ export default function OverduePage() {
                             data-testid={`overdue-view-${r.id}`}>
                         <Eye size={13} /> {t('overdue_view')}
                       </Link>
-                      <button onClick={() => markPaid(r)} disabled={busy === r.id}
-                              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-[10px] text-[13px] font-semibold ml-auto text-green-text hover:bg-green-pos/10 disabled:opacity-50"
+                      <button onClick={() => setPaying(r)}
+                              className="inline-flex items-center gap-1.5 h-11 lg:h-9 px-3 rounded-[10px] text-[13px] font-semibold ml-auto text-green-text hover:bg-green-pos/10 disabled:opacity-50"
                               data-testid={`overdue-paid-${r.id}`}>
-                        {busy === r.id
-                          ? <Loader2 size={13} className="animate-spin" />
-                          : <CheckCircle2 size={13} />}
+                        <CheckCircle2 size={13} />
                         {t('overdue_mark_paid')}
                       </button>
                     </div>
@@ -304,6 +320,9 @@ export default function OverduePage() {
 
             <p className="text-[12px] text-ink-muted mt-4">{t('overdue_legal_note')}</p>
           </>
+        )}
+        {paying && (
+          <MarkPaidModal invoice={paying} onClose={() => setPaying(null)} reload={() => load({ silent: true })} t={t} />
         )}
         {mailing && (
           <SendDocumentDialog kind="reminder" id={mailing.id} level={mailing.level} t={t}

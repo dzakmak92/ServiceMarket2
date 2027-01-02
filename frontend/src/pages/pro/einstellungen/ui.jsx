@@ -21,18 +21,20 @@ export function SetBox({ title, right, children, className = '', testid, ...rest
   );
 }
 
-/** A label over its control. `span` widens it across the grid ("full" = every column). */
-export function Field({ label, htmlFor, children, span, hint, className = '' }) {
+/** A label over its control. `span` widens it across the grid ("full" = every column).
+ *  `error` marks the control and says under it what is wrong, in place of `hint`. */
+export function Field({ label, htmlFor, children, span, hint, error, className = '' }) {
   const spanCls = span === 'full' ? 'sm:col-span-2 lg:col-span-3' : span === 2 ? 'sm:col-span-2' : '';
   return (
-    <div className={`flex flex-col gap-1 min-w-0 ${spanCls} ${className}`}>
+    <div className={`flex flex-col gap-1 min-w-0 ${spanCls} ${className}`} data-error={error ? 'true' : undefined}>
       {label && (
         <label htmlFor={htmlFor} className="text-[12.5px] leading-4 font-semibold text-ink-muted flex items-center gap-1.5">
           {label}
         </label>
       )}
-      {children}
-      {hint}
+      {error && React.isValidElement(children)
+        ? React.cloneElement(children, { 'aria-invalid': true, 'aria-describedby': `${htmlFor}-error` }) : children}
+      {error ? <p id={`${htmlFor}-error`} role="alert" className="text-[12.5px] leading-[17px] text-red-warn">{error}</p> : hint}
     </div>
   );
 }
@@ -51,7 +53,7 @@ export function Switch({ on, onClick, disabled, testid, label }) {
   return (
     <button type="button" role="switch" aria-checked={!!on} aria-label={label}
             data-testid={testid} onClick={onClick} disabled={disabled}
-            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors
+            className={`tap-44 relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors
               ${on ? 'bg-teal' : 'bg-[#c9b896]'} ${disabled ? 'opacity-40 cursor-not-allowed' : ''}`}>
       <span className={`inline-block h-4 w-4 transform rounded-full bg-paper transition-transform ${on ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>
@@ -75,7 +77,7 @@ export function SetRow({ title, desc, children }) {
 export function ChipToggle({ on, onClick, children, testid }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={!!on} data-testid={testid}
-            className={`inline-flex items-center h-9 lg:h-8 px-3 rounded-[8px] text-[13px] font-semibold transition-colors
+            className={`tap-44 inline-flex items-center h-9 lg:h-8 px-3 rounded-[8px] text-[13px] font-semibold transition-colors
               ${on ? 'bg-[#d9e7eb] text-teal-deep' : 'bg-paper text-ink-soft hover:bg-[#f7ead2]'}`}
             style={{ border: `1px solid ${on ? '#9fc0cb' : LINE}` }}>
       {children}

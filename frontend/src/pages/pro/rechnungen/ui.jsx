@@ -141,7 +141,7 @@ export function FlowBar({ steps, testid }) {
               {s.st === 'cur' && <i className="block w-2 h-2 rounded-full" style={{ background: ACTION }} />}
             </span>
             <span className="truncate max-w-full">{s.label}</span>
-            <small className="block text-[11.5px] font-medium text-ink-muted truncate max-w-full">{s.sub || '\u00a0'}</small>
+            <small className="block text-xs font-medium text-ink-muted truncate max-w-full">{s.sub || '\u00a0'}</small>
           </li>
         ))}
       </ol>
@@ -179,7 +179,7 @@ export function Sect({ label, right, children, testid }) {
 export function SBtn({ as: As = 'button', className = '', children, ...rest }) {
   return (
     <As {...rest}
-        className={`inline-flex items-center justify-center gap-2 h-10 px-4 rounded-[10px] text-[14px] font-semibold whitespace-nowrap bg-paper text-ink hover:bg-[#fcf6ea] disabled:opacity-50 transition-colors duration-ui ${className}`}
+        className={`inline-flex items-center justify-center gap-2 h-11 lg:h-10 px-4 rounded-[10px] text-[14px] font-semibold whitespace-nowrap bg-paper text-ink hover:bg-[#fcf6ea] disabled:opacity-50 transition-colors duration-ui ${className}`}
         style={{ border: `1px solid ${STRONG}` }}>
       {children}
     </As>
@@ -190,7 +190,7 @@ export function SBtn({ as: As = 'button', className = '', children, ...rest }) {
 export function IconBtn({ label, children, className = '', ...rest }) {
   return (
     <button type="button" title={label} aria-label={label} {...rest}
-            className={`inline-flex items-center justify-center w-9 h-9 rounded-[10px] bg-paper text-ink hover:bg-[#fcf6ea] disabled:opacity-50 ${className}`}
+            className={`inline-flex items-center justify-center w-11 h-11 lg:w-9 lg:h-9 rounded-[10px] bg-paper text-ink hover:bg-[#fcf6ea] disabled:opacity-50 ${className}`}
             style={{ border: `1px solid ${LINE}` }}>
       {children}
     </button>

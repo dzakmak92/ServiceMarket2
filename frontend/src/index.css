@@ -187,6 +187,7 @@
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2
            disabled:cursor-not-allowed disabled:opacity-50;
   }
+  .sm-input[aria-invalid='true'] { border-color: #c0392b; }
   .sm-select {
     @apply flex h-12 w-full rounded-[14px] border border-sm-border bg-paper px-4 py-2 text-sm text-ink
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal
@@ -349,7 +350,7 @@
     }
     .admin-table tbody td[data-label]::before, .stack-table tbody td[data-label]::before {
       content: attr(data-label);
-      @apply block text-[10px] uppercase tracking-[0.06em] font-bold text-ink-muted mb-0.5;
+      @apply block text-xs uppercase tracking-[0.06em] font-bold text-ink-muted mb-0.5;
     }
     /* action / button cells: keep buttons inline and full-width */
     .admin-table tbody td .flex, .stack-table tbody td .flex { @apply justify-start flex-wrap; }
@@ -443,3 +444,56 @@
 .prospect-popup .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 8px 28px rgba(26, 58, 82, 0.18); }
 .prospect-popup .leaflet-popup-content { margin: 12px 14px; }
 .prospect-popup a.leaflet-popup-close-button { width: 28px; height: 28px; font-size: 20px; color: #4d6477; }
+
+/* ── Phones (below the sidebar width) ─────────────────── */
+
+/* An iPhone zooms into any field whose text is smaller than 16 px and stays
+   zoomed. One rule for every field of the app, whatever its class says; a
+   field that is meant to be larger keeps its size. */
+@media (max-width: 1023px) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([class*="text-lg"]):not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]):not([class*="text-[17"]):not([class*="text-[18"]):not([class*="text-[2"]),
+  select:not([class*="text-lg"]):not([class*="text-xl"]),
+  textarea { font-size: 16px !important; }
+  /* A date or a long choice is never wider than its place: at 16 px the two
+     dates of a form pushed each other out of the card. */
+  :where(input:not([type=checkbox]):not([type=radio]), select, textarea) { max-width: 100%; }
+  :where(input[type=date], input[type=time], input[type=month], input[type=datetime-local]) { min-width: 0; }
+}
+
+/* `tap-44`: a small button keeps its look and gets a touch area of at least
+   44 × 44 px around its middle. Needs free space: where two of them are
+   closer than that they share the gap, the later one on top. The shared
+   button and chip classes have it built in. :where, so that a button placed
+   with `absolute` or `sticky` stays where it is. */
+@media (max-width: 1023px) {
+  :where(.tap-44, .btn-primary, .btn-amber, .btn-ghost, .btn-secondary, .btn-danger, .chip, .chip-active, .admin-btn, .admin-chip) { position: relative; }
+  :is(.tap-44, .btn-primary, .btn-amber, .btn-ghost, .btn-secondary, .btn-danger, .chip, .chip-active, .admin-btn, .admin-chip)::after {
+    content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 100%; height: 100%; min-width: 44px; min-height: 44px;
+  }
+  /* In a strip that scrolls sideways the area must not add a vertical scroll. */
+  .overflow-x-auto:has(> :is(.tap-44, .chip, .chip-active, .admin-chip)) { overflow-y: hidden; }
+}
+
+/* "Rückgängig" in a message is there for six seconds: a full touch area. */
+@media (max-width: 1023px) {
+  [data-sonner-toast] [data-button] { position: relative; min-height: 32px; font-size: 13px; }
+  [data-sonner-toast] [data-button]::after { content: ''; position: absolute; inset: -6px; }
+}
+
+/* Messages lie behind the sign-in window, not over its password field. */
+body:has([data-testid="session-ended"]) [data-sonner-toaster] { z-index: 1999; }
+
+/* A window over the page ends where the keyboard begins (--kb, lib/viewport.js)
+   and is never taller than what is left: with the keyboard open or the phone
+   held sideways its content scrolls instead of leaving the screen. */
+.fixed.inset-0.flex, .fixed.inset-0.grid { bottom: var(--kb, 0px); }
+.kb-open .fixed.inset-0.flex > *, .kb-open .fixed.inset-0.grid > *, .kb-open [data-sheet] {
+  max-height: calc(100vh - var(--kb, 0px) - 16px) !important; overflow-y: auto;
+}
+@media (max-height: 500px) {
+  .fixed.inset-0.flex > *, .fixed.inset-0.grid > *, [data-sheet] {
+    max-height: calc(100vh - 16px) !important; max-height: calc(100dvh - var(--kb, 0px) - 16px) !important; overflow-y: auto;
+  }
+}
+[data-sheet] { max-height: calc(100vh - 16px); overflow-y: auto; }

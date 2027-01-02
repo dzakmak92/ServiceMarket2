@@ -95,17 +95,19 @@ export default function ProspectTable({
           return (
             <li key={r.id} className={`flex gap-2.5 px-3.5 py-3 ${r.id === selectedId ? 'bg-[#d9e7eb]' : checked.includes(r.id) ? 'bg-[#eef4f5]' : ''} ${r.do_not_contact ? 'opacity-60' : ''}`}
               style={{ borderBottom: '1px solid var(--d-line)' }}>
-              <input type="checkbox" checked={checked.includes(r.id)} onChange={() => toggle(r.id)} className="rsp-chk mt-0.5 shrink-0" aria-label={t('rsp_pick_one', { name: r.name })} />
+              <label className="shrink-0 -ml-3.5 -my-3 -mr-2.5 pl-3.5 py-3 pr-3 cursor-pointer">
+                <input type="checkbox" checked={checked.includes(r.id)} onChange={() => toggle(r.id)} className="rsp-chk mt-0.5 block" aria-label={t('rsp_pick_one', { name: r.name })} />
+              </label>
               <button type="button" onClick={() => onPick(r.id)} className="flex-1 min-w-0 text-left" data-testid="prospect-card">
                 <div className="flex items-start gap-2">
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-ink text-[14px] leading-snug break-words">
-                      {r.priority > 0 && <span className="rsp-star text-[11px] mr-1">{'★'.repeat(r.priority)}</span>}
+                      {r.priority > 0 && <span className="rsp-star text-[12px] lg:text-[11px] mr-1">{'★'.repeat(r.priority)}</span>}
                       {r.name}
                     </div>
                     <div className="text-[12px] text-ink-muted truncate flex items-center gap-1"><Ref code={r.ref_code} />{catLabel(r.category_key)} · {r.city || '–'} {r.country}</div>
                   </div>
-                  <span className="text-[11px] font-semibold text-ink-muted tabular-nums shrink-0" title={t('rsp_fit_hint')}>{t('rsp_fit')} {r.fit}</span>
+                  <span className="text-[12px] lg:text-[11px] font-semibold text-ink-muted tabular-nums shrink-0" title={t('rsp_fit_hint')}>{t('rsp_fit')} {r.fit}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[12px]">
                   <StageTag status={r.status} dnc={r.do_not_contact} t={t} />
@@ -149,7 +151,7 @@ export default function ProspectTable({
                   <td className="fitc num text-[12.5px] font-semibold text-ink-soft" title={t('rsp_fit_hint')}>{r.fit}</td>
                   <td title={r.name}>
                     <span className="nm">
-                      {r.priority > 0 && <span className="rsp-star text-[11px] mr-1" title={t('rsp_priority')}>{'★'.repeat(r.priority)}</span>}
+                      {r.priority > 0 && <span className="rsp-star text-[12px] lg:text-[11px] mr-1" title={t('rsp_priority')}>{'★'.repeat(r.priority)}</span>}
                       {r.name}
                       {r.sole_proprietor && <UserRound size={12} className="inline ml-1 -mt-0.5 text-ink-muted" aria-label={t('rsp_sole_short')} />}
                     </span>

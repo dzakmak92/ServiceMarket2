@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import useOverlay from './useOverlay';
 
 /**
  * Escape closes the thing on top.
@@ -13,19 +13,11 @@ import { useEffect } from 'react';
  * the overlays that are not full dialogs, and it can be dropped into a
  * component in one line.
  *
- * Bound in the capture phase so a nested overlay does not have to fight its
- * parent for the key, and `stopPropagation` keeps two stacked overlays from
- * both closing on one press.
+ * The phone's back button is the same wish, so it does the same, and the page
+ * behind stays still (useOverlay). `opts` are useOverlay's: `dirty`/`typed`
+ * ask before typed data is lost, `lock: false` is for a small popover.
+ * Returns the `close` that asks, for the X and the backdrop.
  */
-export default function useEscapeKey(active, onClose) {
-  useEffect(() => {
-    if (!active || !onClose) return undefined;
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      onClose();
-    };
-    document.addEventListener('keydown', onKey, true);
-    return () => document.removeEventListener('keydown', onKey, true);
-  }, [active, onClose]);
+export default function useEscapeKey(active, onClose, opts) {
+  return useOverlay(!!active && !!onClose, onClose, opts);
 }

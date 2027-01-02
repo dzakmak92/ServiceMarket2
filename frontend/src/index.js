@@ -3,6 +3,8 @@ import ReactDOM from "react-dom/client";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "@/index.css";
+import "@/lib/businessTime";
+import "@/lib/viewport";
 import App from "@/App";
 import { apiBase } from "@/api/client";
 import { installErrorReporting } from "@/lib/errorReport";

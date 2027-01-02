@@ -5,10 +5,14 @@ import {
   Eye, Ban, CheckCircle2, CreditCard, Landmark, Loader2, FileText, Banknote, Phone,
 } from 'lucide-react';
 import api from '../../../api/client';
+import LoadError from '../../../components/LoadError';
+import useBusy from '../../../hooks/useBusy';
+import useOverlay from '../../../hooks/useOverlay';
+import { showError } from '../../../utils/showError';
 import EInvoiceActions from '../../../components/pro/EInvoiceActions';
 import DocumentMailPanel from '../../../components/pro/DocumentMailPanel';
 import SendDocumentDialog from '../../../components/pro/SendDocumentDialog';
-import { fmtEur, fmtDateLong } from '../../../utils/money';
+import { fmtEur, fmtDateLong, fmtQty } from '../../../utils/money';
 import { Tag, LINE, SUNK } from '../arbeit/ui';
 import { Steps, FlowBar, KontoRow, SBtn, STRONG } from './ui';
 import {
@@ -37,13 +41,15 @@ const DOC_TITLE = {
  */
 export default function RechnungAkte({ id, t, act, stamp, backTo, focus }) {
   const [data, setData] = useState(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null);
   const [mailStamp, setMailStamp] = useState(0);
   const [menu, setMenu] = useState(false);
   const menuRef = useRef(null);
 
   const load = useCallback(async () => {
-    setFailed(false);
+    setFailed(null);
+    let gap = null;  // what could not be read besides the invoice itself
+    const miss = (empty) => (e) => { gap = e; return empty; };
     try {
       const { data: det } = await api.get(`/api/invoices/${id}`);
       const [list, rem, ovl, job, pro] = await Promise.all([
@@ -52,30 +58,29 @@ export default function RechnungAkte({ id, t, act, stamp, backTo, focus }) {
             .then((r) => r.data?.invoices || []).catch(() => [])
           : Promise.resolve([]),
         det.status === 'draft' ? Promise.resolve([])
-          : api.get(`/api/invoices/${id}/reminders`).then((r) => r.data?.reminders || []).catch(() => []),
-        api.get('/api/invoices/overdue').then((r) => r.data?.invoices || []).catch(() => []),
+          : api.get(`/api/invoices/${id}/reminders`).then((r) => r.data?.reminders || []).catch(miss([])),
+        api.get('/api/invoices/overdue').then((r) => r.data?.invoices || []).catch(miss([])),
         det.job_id ? api.get(`/api/jobs/${det.job_id}`).then((r) => r.data).catch(() => null) : Promise.resolve(null),
         api.get('/api/profile/pro').then((r) => r.data).catch(() => null),
       ]);
       const row = list.find((r) => r.id === id) || {};
       setData({
-        det, rem, job, pro,
+        det, rem, job, pro, gap,
         inv: { ...normalizeRow({ ...row, ...det, customer_name: row.customer_name }), payments: det.payments || [] },
         ovRow: ovl.find((r) => r.id === id) || null,
       });
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      setFailed(e);
     }
   }, [id]);
   useEffect(() => { load(); }, [load, stamp]);
 
+  useOverlay(menu, () => setMenu(false), { lock: false });
   useEffect(() => {
     if (!menu) return undefined;
     const off = (e) => { if (menuRef.current && !menuRef.current.contains(e.target)) setMenu(false); };
-    const esc = (e) => { if (e.key === 'Escape') setMenu(false); };
     document.addEventListener('mousedown', off);
-    document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('mousedown', off); document.removeEventListener('keydown', esc); };
+    return () => document.removeEventListener('mousedown', off);
   }, [menu]);
 
   useEffect(() => {
@@ -83,16 +88,16 @@ export default function RechnungAkte({ id, t, act, stamp, backTo, focus }) {
   }, [data, focus]);
 
   const crumb = (
-    <Link to={backTo} className="inline-flex items-center gap-1.5 text-[13px] leading-[18px] font-semibold text-teal mb-1.5"
+    <Link to={backTo} className="tap-44 inline-flex items-center gap-1.5 text-[13px] leading-[18px] font-semibold text-teal mb-1.5"
           data-testid="rsr-akte-back">
       <ChevronLeft size={16} aria-hidden="true" />{t('side_invoices')}
       {data?.inv && <span className="font-medium text-ink-muted">· {data.inv.invoice_number || t('myinv_status_draft')}</span>}
     </Link>
   );
 
-  if (failed) {
+  if (failed && !data) {
     return (
-      <Shell>{crumb}<p className="text-[14px] text-ink-muted mt-4" data-testid="rsr-akte-failed">{t('rsr_akte_failed')}</p></Shell>
+      <Shell>{crumb}<div data-testid="rsr-akte-failed"><LoadError error={failed} onRetry={load} title={t('rsr_akte_failed')} className="mt-4" /></div></Shell>
     );
   }
   if (!data) {
@@ -117,6 +122,7 @@ export default function RechnungAkte({ id, t, act, stamp, backTo, focus }) {
   }));
   const steps = viewSteps(historySteps(inv, { payments: inv.payments, reminders: rem, overdueRow: ovRow }), t);
   const reload = async () => { await act.reload(); };
+  const gapError = failed || data.gap;
   const payable = !isDraft && s.key !== 'storno' && s.key !== 'cancelled' && s.key !== 'paid';
 
   return (
@@ -147,7 +153,7 @@ export default function RechnungAkte({ id, t, act, stamp, backTo, focus }) {
                 <MoreHorizontal size={18} aria-hidden="true" />
               </SBtn>
               {menu && (
-                <div className="absolute right-0 top-11 w-[260px] bg-paper rounded-[10px] p-1.5 z-20"
+                <div className="absolute right-0 top-12 lg:top-11 w-[240px] lg:w-[260px] bg-paper rounded-[10px] p-1.5 z-20"
                      style={{ border: `1px solid ${LINE}`, boxShadow: '0 1px 2px rgba(26,58,82,.06), 0 12px 32px -12px rgba(26,58,82,.22)' }}
                      role="menu" data-testid="rsr-akte-menu">
                   <MenuItem icon={Eye} onClick={() => { setMenu(false); act.preview(inv); }}>{t('myinv_btn_preview')}</MenuItem>
@@ -165,6 +171,8 @@ export default function RechnungAkte({ id, t, act, stamp, backTo, focus }) {
         )}
       </div>
 
+      {gapError && <LoadError compact error={gapError} onRetry={load} className="mb-3" />}
+
       <FlowBar steps={flow} testid="rsr-akte-flow" />
 
       <div className="grid gap-5 items-start grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -173,7 +181,7 @@ export default function RechnungAkte({ id, t, act, stamp, backTo, focus }) {
           {!isDraft && (
             <p className="text-[12.5px] text-ink-muted mt-3 flex items-center gap-1.5 flex-wrap">
               {t('rsr_paper_note')}
-              <button type="button" onClick={() => act.preview(inv)} className="font-semibold text-teal hover:underline" data-testid="rsr-akte-pdf2">
+              <button type="button" onClick={() => act.preview(inv)} className="tap-44 font-semibold text-teal hover:underline" data-testid="rsr-akte-pdf2">
                 {t('rsr_pdf_view')}
               </button>
             </p>
@@ -208,7 +216,7 @@ export default function RechnungAkte({ id, t, act, stamp, backTo, focus }) {
             <h4 className="flex items-center justify-between text-[13px] font-semibold text-ink-muted mb-2.5">
               {t('rsr_payments')}
               {(payable || (inv.payments || []).length > 0) && !isDraft && (
-                <button type="button" onClick={() => act.addPayment(inv)} className="font-semibold text-teal hover:underline"
+                <button type="button" onClick={() => act.addPayment(inv)} className="tap-44 font-semibold text-teal hover:underline"
                         data-testid="rsr-akte-addpay">
                   {payable ? `+ ${t('myinv_payment_add')}` : t('myinv_payments_view')}
                 </button>
@@ -271,21 +279,20 @@ function Shell({ children }) {
 function MenuItem({ icon: Icon, children, danger, onClick, testid }) {
   return (
     <button type="button" role="menuitem" onClick={onClick} data-testid={testid}
-            className={`flex w-full items-center gap-2.5 px-2.5 h-10 rounded-lg text-left text-[14px] font-medium hover:bg-[#f7ead2] ${danger ? 'text-[#ab3c4a]' : 'text-ink'}`}>
+            className={`flex w-full items-center gap-2.5 px-2.5 h-11 lg:h-10 rounded-lg text-left text-[14px] font-medium hover:bg-[#f7ead2] ${danger ? 'text-[#ab3c4a]' : 'text-ink'}`}>
       <Icon size={16} aria-hidden="true" />{children}
     </button>
   );
 }
 
 function UndoReminder({ inv, ovRow, t, reload }) {
-  const [busy, setBusy] = useState(false);
-  const undo = async () => {
-    setBusy(true);
+  const [busy, once] = useBusy();
+  const undo = () => once(async () => {
     try { await api.delete(`/api/invoices/${inv.id}/reminders/${ovRow.last_reminder_id}`); await reload(); }
-    catch { /* the list stays as it was */ } finally { setBusy(false); }
-  };
+    catch (e) { showError(e); }
+  });
   return (
-    <button type="button" onClick={undo} disabled={busy} className="inline-flex items-center gap-1 font-semibold text-ink-soft underline"
+    <button type="button" onClick={undo} disabled={busy} className="tap-44 inline-flex items-center gap-1 font-semibold text-ink-soft underline"
             data-testid={`overdue-undo-${inv.id}`}>
       <Undo2 size={12} aria-hidden="true" />{t('overdue_undo')}
     </button>
@@ -297,15 +304,15 @@ function UndoReminder({ inv, ovRow, t, reload }) {
 function NextCard({ inv, s, move, ovRow, pro, t, act, reload }) {
   const [copied, setCopied] = useState(false);
   const [showText, setShowText] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useBusy();
   const [err, setErr] = useState('');
   const [channel, setChannel] = useState('other');
   // The level the dialog was opened for: a reload after the send must not
   // change it (a new level would reload the dialog as a fresh form).
   const [mailing, setMailing] = useState(null);
 
-  const btnP = 'inline-flex items-center gap-2 h-10 px-4 rounded-[10px] text-[14px] font-semibold whitespace-nowrap bg-cream text-teal-deep hover:bg-paper disabled:opacity-60';
-  const btnQ = 'inline-flex items-center gap-1.5 h-10 px-2 rounded-[10px] text-[14px] font-semibold whitespace-nowrap text-cream hover:underline';
+  const btnP = 'inline-flex items-center gap-2 h-11 lg:h-10 px-4 rounded-[10px] text-[14px] font-semibold whitespace-nowrap bg-cream text-teal-deep hover:bg-paper disabled:opacity-60';
+  const btnQ = 'inline-flex items-center gap-1.5 h-11 lg:h-10 px-2 rounded-[10px] text-[14px] font-semibold whitespace-nowrap text-cream hover:underline';
 
   let kicker = t('rsr_next_kicker');
   let head;
@@ -322,14 +329,13 @@ function NextCard({ inv, s, move, ovRow, pro, t, act, reload }) {
       try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2500); }
       catch { setShowText(true); }
     };
-    const markSent = async () => {
-      setBusy(true); setErr('');
+    const markSent = () => once(async () => {
+      setErr('');
       try {
         await api.post(`/api/invoices/${inv.id}/reminders`, { level: st.key, channel });
         await reload();
-      } catch (e) { setErr(e?.response?.data?.detail || t('error_generic')); }
-      finally { setBusy(false); }
-    };
+      } catch (e) { setErr(showError(e)); }
+    });
     kicker = `${t('rsr_next_kicker')} · ${t('rsr_level_n', { n: ['reminder', 'first', 'second'].indexOf(st.key) + 1 })}`;
     head = move.kind === 'remind' ? t('rsr_send_level', { l: t(`overdue_stage_${st.key}`) })
       : t('rsr_next_level_from', { l: t(`overdue_stage_${st.next}`), d: ddmm(st.opensOn) });
@@ -360,7 +366,7 @@ function NextCard({ inv, s, move, ovRow, pro, t, act, reload }) {
           <a href={`tel:${ovRow.customer_phone}`} className={btnQ}><Phone size={15} aria-hidden="true" />{t('overdue_call')}</a>
         )}
         <button type="button" onClick={() => setShowText((v) => !v)} aria-expanded={showText}
-                className="basis-full text-left text-[13px] font-semibold text-cream/80 underline underline-offset-2 hover:text-cream px-2" data-testid={`rsr-remind-text-${inv.id}`}>
+                className="basis-full min-h-[44px] lg:min-h-0 text-left text-[13px] font-semibold text-cream/80 underline underline-offset-2 hover:text-cream px-2" data-testid={`rsr-remind-text-${inv.id}`}>
           {t(showText ? 'rsr_text_hide' : 'rsr_text_show')}
         </button>
       </>
@@ -380,7 +386,7 @@ function NextCard({ inv, s, move, ovRow, pro, t, act, reload }) {
           </p>
         )}
         {err && <p className="mt-2 text-[12.5px] text-[#fbd5da]" role="alert">{err}</p>}
-        <p className="mt-3 text-[11.5px] leading-4 text-[#c9dce2]">{t('overdue_legal_note')}</p>
+        <p className="mt-3 text-xs leading-4 text-[#c9dce2]">{t('overdue_legal_note')}</p>
         {mailing && (
           <SendDocumentDialog kind="reminder" id={inv.id} level={mailing} t={t}
                               onClose={() => setMailing(null)} onSent={() => { reload(); }} />
@@ -475,7 +481,7 @@ function Paper({ inv, det, cust, custName, t, overdue }) {
           <div className="flex justify-between gap-4 pb-3" style={{ borderBottom: '2px solid #1a3a52' }}>
             <div className="min-w-0">
               <b className="block font-headings font-bold text-[16px] leading-5">{pro.business_name || ''}</b>
-              <small className="block text-[11.5px] leading-4 text-ink-muted">{proLine}</small>
+              <small className="block text-xs leading-4 text-ink-muted">{proLine}</small>
             </div>
             {initials && (
               <span className="w-9 h-9 rounded-lg grid place-items-center font-headings font-bold text-[13px] shrink-0"
@@ -511,7 +517,7 @@ function Paper({ inv, det, cust, custName, t, overdue }) {
       <div className="overflow-x-auto">
         <table className="w-full border-collapse mt-1" data-testid="rsr-akte-lines">
           <thead>
-            <tr className="text-[11.5px] leading-4 font-semibold text-ink-muted" style={{ background: SUNK }}>
+            <tr className="text-xs leading-4 font-semibold text-ink-muted" style={{ background: SUNK }}>
               <th className="text-left px-1.5 py-2 w-10" style={{ borderBottom: `1px solid ${STRONG}` }}>{t('rsr_p_pos')}</th>
               <th className="text-left px-1.5 py-2" style={{ borderBottom: `1px solid ${STRONG}` }}>{t('rsr_p_desc')}</th>
               <th className="text-right px-1.5 py-2 whitespace-nowrap" style={{ borderBottom: `1px solid ${STRONG}` }}>{t('rsr_p_qty')}</th>
@@ -523,9 +529,15 @@ function Paper({ inv, det, cust, custName, t, overdue }) {
             {lines.map((l, i) => (
               <tr key={l.id || i} className="align-top">
                 <td className="px-1.5 py-2.5" style={{ borderBottom: `1px solid ${LINE}` }}>{i + 1}</td>
-                <td className="px-1.5 py-2.5 break-words" style={{ borderBottom: `1px solid ${LINE}` }}>{l.description}</td>
+                <td className="px-1.5 py-2.5 break-words" style={{ borderBottom: `1px solid ${LINE}` }}>
+                  {l.description}
+                  {/* The unit price has no column on a phone. */}
+                  <span className="sm:hidden block text-xs text-ink-muted tabular-nums" data-testid="rsr-line-unit">
+                    {t('rsr_p_unit_price')} {fmtEur(l.unit_price)}
+                  </span>
+                </td>
                 <td className="px-1.5 py-2.5 text-right whitespace-nowrap tabular-nums" style={{ borderBottom: `1px solid ${LINE}` }}>
-                  {String(Number(l.qty)).replace('.', ',')} {l.unit === 'pcs' ? t('rsr_unit_pcs') : (l.unit || '')}
+                  {fmtQty(l.qty, l.unit, t)}
                 </td>
                 <td className="px-1.5 py-2.5 text-right whitespace-nowrap tabular-nums hidden sm:table-cell" style={{ borderBottom: `1px solid ${LINE}` }}>{bare2(l.unit_price)}</td>
                 <td className="px-1.5 py-2.5 text-right whitespace-nowrap tabular-nums" style={{ borderBottom: `1px solid ${LINE}` }}>{bare2(l.net_amount)}</td>
@@ -550,7 +562,7 @@ function Paper({ inv, det, cust, custName, t, overdue }) {
           )}
         </div>
       )}
-      {(det.legal_notes || []).map((n) => <p key={n} className="text-[11.5px] italic text-ink-muted mt-2">{n}</p>)}
+      {(det.legal_notes || []).map((n) => <p key={n} className="text-xs italic text-ink-muted mt-2">{n}</p>)}
 
       {!isDraft && det.due_date && (
         <div className="mt-4 rounded-[10px] px-4 py-3 text-[12px] leading-[17px]" style={{ border: `1px solid ${LINE}`, background: '#fffcf6' }}

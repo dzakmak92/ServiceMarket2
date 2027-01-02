@@ -1,19 +1,46 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
 import api, { formatError } from '../../api/client';
 import { toast } from 'sonner';
 import { useLang } from '../../contexts/LangContext';
-import { statusLabel } from '../../utils/jobStatus';
+import LoadError from '../../components/LoadError';
+import useBusy from '../../hooks/useBusy';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
+import { showError, focusFirstError } from '../../utils/showError';
 import { fmtEur, fmtDate } from '../../utils/money';
 import {
   ArrowLeft, Loader2, AlertCircle, Mail, Phone, MapPin, Building2, User,
-  Briefcase, Receipt,
+  BarChart3, CircleAlert, History,
 } from 'lucide-react';
-import { useWide } from './arbeit/ui';
+import { useWide, FigGrid } from './arbeit/ui';
 import { Dialog } from './kunden/ui';
 import { CustomerEditForm, DeleteBox } from './kunden/CustomerEdit';
 import KundeAkteDesk from './kunden/KundeAkteDesk';
 import useCustomerFile from './kunden/useCustomerFile';
+import ContactStrip from './kunden/ContactStrip';
+import { FileTimeline, Points, useFileView } from './kunden/FileView';
+import { FILE_TABS, yearBars } from './kunden/kundenLogic';
+import ListBack from './kunden/ListBack';
+import { YearBars, MainContact } from './kunden/CustomerBits';
+import { addressLine, mapsHref } from './kunden/contact';
+
+const HEAD = 'text-xs uppercase font-bold text-ink-muted tracking-wider mb-2 flex items-center gap-1.5';
+
+const formOf = (c) => ({
+  type: c.type || 'private',
+  name: c.name || '',
+  company_name: c.company_name || '',
+  contact_person: c.contact_person || '',
+  email: c.email || '',
+  phone: c.phone || '',
+  address: c.address || '',
+  postal_code: c.postal_code || '',
+  city: c.city || '',
+  vat_id: c.vat_id || '',
+  country: c.country || 'AT',
+  is_bauleister: !!c.is_bauleister,
+  notes: c.notes || '',
+});
 
 /**
  * One customer: the record, their history, and the ability to correct it.
@@ -37,53 +64,32 @@ export default function CustomerDetailPage() {
   const navigate = useNavigate();
   const { t, lang } = useLang();
   const wide = useWide();
-  /* The desk's Kundenakte reads jobs, invoices and /activity itself; the
-     phone layout keeps its own two lists below. */
-  const file = useCustomerFile(wide ? customerId : null);
-  const [editing, setEditing] = useState(false);
+  const file = useCustomerFile(customerId);
+  const view = useFileView(file, t);
+  const bars = useMemo(() => yearBars(file.act?.paid_by_year || [], view.year), [file.act, view.year]);
+  const [fileTab, setFileTab] = useState('all');
+  /* "beim Kunden ergänzen" on an invoice draft: after saving, back to it. */
+  const { fixFor: fix = null, fromList } = useLocation().state || {};
+  const [editing, setEditing] = useState(!!fix);
 
   const [customer, setCustomer] = useState(null);
   const [vies, setVies] = useState(null);       // last VIES answer, this visit
   const [checking, setChecking] = useState(false);
   const [form, setForm] = useState(null);
-  const [jobs, setJobs] = useState([]);
-  const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [saving, once] = useBusy();
+  const [loadError, setLoadError] = useState(null);
   const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true); setError('');
+    setLoading(true); setLoadError(null);
     try {
       const { data } = await api.get(`/api/customers/${customerId}`);
       setCustomer(data);
-      setForm({
-        type: data.type || 'private',
-        name: data.name || '',
-        company_name: data.company_name || '',
-        contact_person: data.contact_person || '',
-        email: data.email || '',
-        phone: data.phone || '',
-        address: data.address || '',
-        postal_code: data.postal_code || '',
-        city: data.city || '',
-        vat_id: data.vat_id || '',
-        country: data.country || 'AT',
-        is_bauleister: !!data.is_bauleister,
-        notes: data.notes || '',
-      });
-      // Their history, from the list endpoints that already filter by customer.
-      const [j, i] = await Promise.all([
-        api.get('/api/jobs', { params: { customer_id: customerId, limit: 100 } })
-          .catch(() => ({ data: { jobs: [] } })),
-        api.get('/api/invoices', { params: { customer_id: customerId, limit: 100 } })
-          .catch(() => ({ data: { invoices: [] } })),
-      ]);
-      setJobs(j.data.jobs || []);
-      setInvoices(i.data.invoices || []);
+      setForm(formOf(data));
     } catch (e) {
-      setError(formatError(e));
+      setLoadError(e);
     } finally {
       setLoading(false);
     }
@@ -93,50 +99,59 @@ export default function CustomerDetailPage() {
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
-  const save = async (e) => {
+  const dirty = useMemo(() => !!customer && !!form
+    && JSON.stringify(form) !== JSON.stringify(formOf(customer)), [customer, form]);
+  const leave = useUnsavedGuard(dirty);
+
+  const save = (e) => {
     e.preventDefault();
-    setSaving(true); setError('');
-    try {
-      // Empty strings are sent as null so a field can be cleared. Omitting
-      // them would make "delete this phone number" impossible — PATCH drops
-      // what it is not sent.
-      const body = Object.fromEntries(
-        Object.entries(form).map(([k, v]) => [k, v === '' ? null : v]));
-      const { data } = await api.patch(`/api/customers/${customerId}`, body);
-      setCustomer(data);
-      /* Saving redrew the header with the new name and changed nothing else,
-         so on a page where the form is already filled in there was no way to
-         tell a successful save from a press that did nothing. */
-      toast.success(t('customer_saved'));
-      setEditing(false);
-    } catch (e2) {
-      setError(formatError(e2));
-    } finally { setSaving(false); }
+    once(async () => {
+      setError('');
+      try {
+        // Empty strings are sent as null so a field can be cleared. Omitting
+        // them would make "delete this phone number" impossible — PATCH drops
+        // what it is not sent.
+        const body = Object.fromEntries(
+          Object.entries(form).map(([k, v]) => [k, v === '' ? null : v]));
+        const { data } = await api.patch(`/api/customers/${customerId}`, body);
+        leave();
+        setCustomer(data);
+        setForm(formOf(data));
+        /* Saving redrew the header with the new name and changed nothing else,
+           so on a page where the form is already filled in there was no way to
+           tell a successful save from a press that did nothing. */
+        toast.success(t('customer_saved'));
+        setEditing(false);
+        if (fix) navigate(-1);
+      } catch (e2) {
+        setError(showError(e2));
+        focusFirstError();
+      }
+    });
   };
 
   /* Ask the EU's VIES register. "unavailable" is common (member-state
      registers go offline) and changes nothing on the record. */
   const checkVat = async () => {
-    setChecking(true); setError(''); setVies(null);
+    setChecking(true); setVies(null);
     try {
       const { data } = await api.post(`/api/customers/${customerId}/check-vat`);
       setVies(data);
       if (data.customer) setCustomer(data.customer);
     } catch (e) {
-      setError(formatError(e));
+      showError(e);
     } finally { setChecking(false); }
   };
 
-  const remove = async () => {
-    setSaving(true); setError('');
+  const remove = () => once(async () => {
     try {
       await api.delete(`/api/customers/${customerId}`);
-      navigate('/customers', { replace: true });
+      leave();
+      if (fromList) navigate(-1); else navigate('/customers', { replace: true });
     } catch (e) {
-      setError(formatError(e));
-      setSaving(false);
+      showError(e);
     }
-  };
+  });
 
   if (loading) {
     return (
@@ -145,15 +160,22 @@ export default function CustomerDetailPage() {
       </div>
     );
   }
+  if (loadError && loadError.response?.status !== 404) {
+    return (
+      <div className="min-h-screen bg-cream p-4 pt-6">
+        <LoadError error={loadError} title={t('kd_cust_failed')} onRetry={load} className="max-w-3xl mx-auto" />
+      </div>
+    );
+  }
   if (!customer || !form) {
     return (
       <div className="min-h-screen bg-cream p-6">
         <div className="card-lg text-center" data-testid="customer-detail-missing">
           <AlertCircle size={26} className="text-red-warn mx-auto mb-2" />
-          <p className="text-ink">{error || t('customer_not_found')}</p>
-          <Link to="/customers" className="btn-secondary mt-4 inline-flex">
+          <p className="text-ink">{loadError ? formatError(loadError) : t('customer_not_found')}</p>
+          <ListBack className="btn-secondary mt-4 inline-flex">
             <ArrowLeft size={14} /> {t('customers')}
-          </Link>
+          </ListBack>
         </div>
       </div>
     );
@@ -161,28 +183,31 @@ export default function CustomerDetailPage() {
 
   const editForm = (
     <CustomerEditForm form={form} set={set} customer={customer} vies={vies} checking={checking}
-                      onCheck={checkVat} onSave={save} saving={saving} t={t} lang={lang} bare={wide} />
+                      onCheck={checkVat} onSave={save} saving={saving} error={error} t={t} lang={lang} bare={wide} />
   );
   const deleteBox = (
     <DeleteBox confirm={confirmDelete} setConfirm={setConfirmDelete} onRemove={remove}
                saving={saving} t={t} bare={wide} />
   );
 
+  const backToInvoice = fix && (
+    <Link to={fix} onClick={(e) => { e.preventDefault(); navigate(-1); }} data-testid="customer-back-invoice"
+          className="inline-flex items-center gap-1 min-h-[44px] text-sm font-semibold text-teal">
+      <ArrowLeft size={15} /> {t('settings_back_to_invoice')}
+    </Link>
+  );
+
   if (wide) {
     return (
       <div className="min-h-screen bg-cream pb-12">
-        <KundeAkteDesk customer={customer} file={file} t={t} error={editing ? '' : error}
+        {fix && <div className="px-6 xl:px-8 max-w-[1500px] mx-auto">{backToInvoice}</div>}
+        <KundeAkteDesk customer={customer} file={file} t={t}
                        onEdit={() => { setError(''); setEditing(true); }}
                        onEstimate={() => navigate(`/estimate?customer=${customer.id}`)} />
         {editing && (
           <Dialog title={t('rsc_edit_title')} sub={customer.company_name || customer.name}
-                  onClose={() => { setEditing(false); setConfirmDelete(false); }}
-                  testid="customer-edit-dialog" t={t} wide>
-            {error && (
-              <div className="mb-3 flex items-start gap-2 text-[13px] text-red-warn" data-testid="customer-detail-error">
-                <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
-              </div>
-            )}
+                  onClose={() => { setEditing(false); setConfirmDelete(false); setError(''); setForm(formOf(customer)); }}
+                  testid="customer-edit-dialog" t={t} wide dirty={dirty}>
             {editForm}
             <div className="mt-5 pt-4 border-t border-cream-dark">{deleteBox}</div>
           </Dialog>
@@ -194,10 +219,12 @@ export default function CustomerDetailPage() {
   return (
     <div className="min-h-screen bg-cream pb-28">
       <div className="max-w-3xl mx-auto px-4 pt-6">
-        <Link to="/customers"
-              className="text-sm text-ink-muted hover:text-ink inline-flex items-center gap-1 mb-3">
-          <ArrowLeft size={14} /> {t('customers')}
-        </Link>
+        {backToInvoice || (
+          <ListBack data-testid="kakte-back"
+                    className="text-sm text-ink-muted hover:text-ink inline-flex items-center gap-1 min-h-[44px] pr-3 -mt-2">
+            <ArrowLeft size={14} /> {t('customers')}
+          </ListBack>
+        )}
 
         <div className="card-lg mb-4">
           <div className="flex items-start gap-3">
@@ -205,92 +232,95 @@ export default function CustomerDetailPage() {
               {customer.type === 'business' ? <Building2 size={20} /> : <User size={20} />}
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="font-headings font-bold text-ink text-xl truncate">
+              <h1 className="font-headings font-bold text-ink text-xl break-words" data-testid="kakte-name">
                 {customer.company_name || customer.name}
               </h1>
-              <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-muted">
+              <div className="mt-1 text-sm text-ink-muted [&>a]:flex [&>a]:items-center [&>a]:gap-1.5 [&>a]:min-h-[44px] [&_svg]:shrink-0">
                 {customer.email && (
-                  <a href={`mailto:${customer.email}`} className="flex items-center gap-1 hover:text-teal">
-                    <Mail size={13} /> {customer.email}
+                  <a href={`mailto:${customer.email}`} className="hover:text-teal">
+                    <Mail size={13} /> <span className="min-w-0 break-all">{customer.email}</span>
                   </a>
                 )}
                 {customer.phone && (
-                  <a href={`tel:${customer.phone}`} className="flex items-center gap-1 hover:text-teal">
+                  <a href={`tel:${customer.phone}`} className="hover:text-teal">
                     <Phone size={13} /> {customer.phone}
                   </a>
                 )}
-                {(customer.city || customer.postal_code) && (
-                  <span className="flex items-center gap-1">
-                    <MapPin size={13} /> {[customer.postal_code, customer.city].filter(Boolean).join(' ')}
-                  </span>
+                {addressLine(customer) && (
+                  <a href={mapsHref(customer)} target="_blank" rel="noreferrer" className="hover:text-teal"
+                     data-testid="customer-address">
+                    <MapPin size={13} /> <span className="min-w-0 break-words">{addressLine(customer)}</span>
+                  </a>
                 )}
               </div>
             </div>
           </div>
 
+          {(customer.contact_person || (customer.company_name && customer.name !== customer.company_name)) && (
+            <MainContact c={customer} t={t} className="mt-2" />
+          )}
+
+          <ContactStrip c={customer} t={t} onEstimate={() => navigate(`/estimate?customer=${customer.id}`)} className="mt-3 -mx-2" />
+
+          <div className="mt-4">
+            {!file.loading && !file.act
+              ? <LoadError compact error={file.error} title={t('kd_figs_failed')} onRetry={file.reload} />
+              : <FigGrid testid="kakte-strip" items={view.strip} stacked />}
+          </div>
+
           <div className="grid grid-cols-3 gap-3 mt-4 pt-3 border-t border-cream-dark text-center">
             <div>
-              <div className="font-headings font-bold text-ink">{customer.jobs_count ?? jobs.length}</div>
-              <div className="text-[11px] text-ink-muted">{t('cust_jobs')}</div>
+              <div className="font-headings font-bold text-ink">{customer.jobs_count ?? file.jobs.length}</div>
+              <div className="text-[12px] leading-4 text-ink-muted">{t('cust_jobs')}</div>
             </div>
             <div>
               <div className="font-headings font-bold text-ink" data-testid="customer-ltv">
                 {fmtEur(customer.lifetime_value)}
               </div>
-              <div className="text-[11px] text-ink-muted">{t('cust_lifetime_value')}</div>
+              <div className="text-[12px] leading-4 text-ink-muted">{t('cust_lifetime_value')}</div>
             </div>
             <div>
               <div className="font-headings font-bold text-ink">{fmtDate(customer.last_job_at)}</div>
-              <div className="text-[11px] text-ink-muted">{t('cust_last_job')}</div>
+              <div className="text-[12px] leading-4 text-ink-muted">{t('cust_last_job')}</div>
             </div>
           </div>
         </div>
 
-        {error && (
-          <div className="card mb-3 flex items-start gap-2 text-sm text-red-warn"
-               data-testid="customer-detail-error">
-            <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
+        {view.points.length > 0 && (
+          <div className="card-lg mb-4" data-testid="kakte-points">
+            <p className={HEAD}><CircleAlert size={12} /> {t('rsc_points')}</p>
+            <Points points={view.points} loading={file.loading} t={t} />
+          </div>
+        )}
+
+        {bars.some((b) => b.paid > 0) && (
+          <div className="card-lg mb-4" data-testid="kakte-years">
+            <p className={HEAD}><BarChart3 size={12} /> {t('rsc_by_year')}</p>
+            <p className="text-[12px] text-ink-muted mb-2">{t('rsc_by_year_sub')} · €</p>
+            <YearBars bars={bars} />
           </div>
         )}
 
         {editForm}
 
-        {jobs.length > 0 && (
-          <div className="card-lg mb-4">
-            <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2 flex items-center gap-1.5">
-              <Briefcase size={12} /> {t('cust_jobs')}
-            </p>
-            <div className="divide-y divide-cream-dark" data-testid="customer-jobs">
-              {jobs.map((j) => (
-                <Link key={j.id} to={`/projects/${j.id}`}
-                      className="flex items-center justify-between gap-3 py-2 group">
-                  <span className="min-w-0 truncate text-sm text-ink group-hover:text-teal">
-                    {j.job_number ? `${j.job_number} · ` : ''}{j.title}
-                  </span>
-                  <span className="text-xs text-ink-muted shrink-0">{statusLabel(j.status, t, j)}</span>
-                </Link>
-              ))}
-            </div>
+        <div className="card-lg mb-4 !px-4">
+          <p className={HEAD}><History size={12} /> {t('rsc_file')}</p>
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-2" style={{ scrollbarWidth: 'none' }}
+               role="tablist" data-testid="kakte-tab">
+            {FILE_TABS.map((k) => (
+              <button key={k} type="button" role="tab" aria-selected={fileTab === k} onClick={() => setFileTab(k)}
+                      data-testid={`kakte-tab-${k}`}
+                      className={`${fileTab === k ? 'chip-active' : 'chip'} shrink-0 whitespace-nowrap`}>
+                {t(`rsc_ft_${k}`)}
+                {k !== 'all' && view.counts[k] > 0 && <span className="ml-1.5 tabular-nums opacity-80">{view.counts[k]}</span>}
+              </button>
+            ))}
           </div>
-        )}
-
-        {invoices.length > 0 && (
-          <div className="card-lg mb-4">
-            <p className="text-xs uppercase font-bold text-ink-muted tracking-wider mb-2 flex items-center gap-1.5">
-              <Receipt size={12} /> {t('invoices')}
-            </p>
-            <div className="divide-y divide-cream-dark" data-testid="customer-invoices">
-              {invoices.map((i) => (
-                <div key={i.id} className="flex items-center justify-between gap-3 py-2">
-                  <span className="min-w-0 truncate text-sm text-ink">
-                    {i.invoice_number || t('myinv_status_draft')} · {fmtDate(i.issue_date)}
-                  </span>
-                  <span className="text-sm text-ink shrink-0">{fmtEur(i.gross_total)}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+          {file.error && <LoadError compact error={file.error} title={t('kd_file_failed')} onRetry={file.reload} />}
+          {file.loading
+            ? <div className="flex justify-center py-8"><Loader2 size={22} className="text-teal animate-spin" /></div>
+            : !file.failed && <FileTimeline events={view.events} tab={fileTab} t={t} phone />}
+        </div>
 
         {deleteBox}
       </div>

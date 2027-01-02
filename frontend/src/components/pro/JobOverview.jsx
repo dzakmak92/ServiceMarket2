@@ -11,6 +11,7 @@ import { stepStates, daysSince } from '../../utils/jobSteps';
 import { routeHref } from '../../utils/maps';
 import { telHref } from '../../utils/sms';
 import { openQuotePdf } from '../../utils/openPdf';
+import { blocksOf } from '../../utils/board';
 import { tradeOf } from '../../utils/trade';
 
 /**
@@ -35,6 +36,14 @@ export const SKINS = {
     grad: 'radial-gradient(120% 140% at 100% 0%, #2d8597 0%, #1f5f70 45%, #163a47 100%)',
     head: 'radial-gradient(120% 200% at 100% 0%, #2d8597 0%, #1f5f70 55%, #163a47 100%)',
   },
+};
+
+/** When a running job began: the time today, else the day (22:53 said
+ *  nothing about a job that started yesterday). */
+export const sinceText = (v) => {
+  const d = new Date(v);
+  return d.toDateString() === new Date().toDateString() ? hhmm(d)
+    : d.toLocaleDateString(moneyLocale(), { day: '2-digit', month: '2-digit' });
 };
 
 const hhmm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -80,7 +89,7 @@ function subline({ jobs, projects, t }) {
   return `${t('ov_ring_sub')} · ${parts.join(', ')}`;
 }
 
-export function OverviewHero({ amounts, total, counts, tab, onPick, skin, t }) {
+export function OverviewHero({ amounts, total, counts, tab, onPick, skin, t, billed }) {
   const R = 30;
   const C = 2 * Math.PI * R;
   let acc = 0;
@@ -108,7 +117,7 @@ export function OverviewHero({ amounts, total, counts, tab, onPick, skin, t }) {
         <div className="min-w-0">
           <p className="font-headings font-bold text-[32px] leading-none tabular-nums"
              data-testid="ov-hero-total">{fmtEur0(total)}</p>
-          <p className="text-[12.5px] mt-1.5 truncate" style={{ color: skin.soft }}>
+          <p className="text-[12.5px] mt-1.5 " style={{ color: skin.soft }}>
             {subline({ ...counts, t })}
           </p>
         </div>
@@ -123,7 +132,7 @@ export function OverviewHero({ amounts, total, counts, tab, onPick, skin, t }) {
                     style={on
                       ? { background: '#fff', color: skin.accent }
                       : { background: 'rgba(255,255,255,.10)', border: '1px solid rgba(255,255,255,.14)', color: skin.soft }}>
-              <span className="block text-[8.5px] min-[400px]:text-[9.5px] font-bold uppercase tracking-[0.02em] min-[400px]:tracking-[0.02em] truncate">
+              <span className="block text-[12px] font-bold tracking-[-0.01em] truncate">
                 {t(p.shortKey)}
               </span>
               <span className="block text-[13.5px] min-[400px]:text-[15px] font-bold tabular-nums truncate"
@@ -134,6 +143,17 @@ export function OverviewHero({ amounts, total, counts, tab, onPick, skin, t }) {
           );
         })}
       </div>
+      {billed && (
+        <dl className="grid grid-cols-2 gap-2 pt-3 text-[12px]" style={{ borderTop: '1px solid rgba(255,255,255,.18)', color: skin.soft }}
+            data-testid="ov-hero-billed">
+          {[['ar_pf_billed', billed.gross], ['ar_pf_open', billed.open]].map(([k, v]) => (
+            <div key={k} className="min-w-0">
+              <dt>{t(k)}</dt>
+              <dd className="text-[15px] font-bold tabular-nums text-paper">{billed.failed ? '—' : fmtEur(v)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 }
@@ -162,13 +182,20 @@ export function WeekCalendar({ jobs, skin, t }) {
     let n = 0;
     for (const j of jobs || []) {
       if (!j.scheduled_start) continue;
-      const d = new Date(j.scheduled_start);
-      if (Number.isNaN(+d)) continue;
-      const off = Math.floor((+new Date(d.getFullYear(), d.getMonth(), d.getDate()) - +first) / DAY);
-      if (off < 0 || off >= 42) continue;
-      n += 1;
-      perWeek[Math.floor(off / 7)] += 1;
-      if (off < 7 && (!firstAt[off] || d < firstAt[off])) firstAt[off] = d;
+      const start = new Date(j.scheduled_start);
+      if (Number.isNaN(+start)) continue;
+      /* A job over several days counts in every week and on every day it
+         covers, as in the calendar. */
+      const inWeeks = new Set();
+      for (const b of blocksOf({ id: j.id, start, end: j.scheduled_end ? new Date(j.scheduled_end) : start })) {
+        const d = b.start;
+        const off = Math.round((+new Date(d.getFullYear(), d.getMonth(), d.getDate()) - +first) / DAY);
+        if (off < 0 || off >= 42) continue;
+        inWeeks.add(Math.floor(off / 7));
+        if (off < 7 && (!firstAt[off] || d < firstAt[off])) firstAt[off] = d;
+      }
+      if (inWeeks.size) n += 1;
+      inWeeks.forEach((w) => { perWeek[w] += 1; });
     }
     const todayOff = Math.floor((+now - +first) / DAY);
     const w = perWeek.map((c, i) => {
@@ -203,8 +230,8 @@ export function WeekCalendar({ jobs, skin, t }) {
                    style={{ width: `${Math.min(100, 18 + w.count * 16)}%`, background: skin.grad }} />
               )}
             </i>
-            <span className="text-[10.5px] tabular-nums"
-                  style={w.cur ? { color: skin.accent, fontWeight: 700 } : { color: '#8b9aa7' }}>
+            <span className="text-[12px] tabular-nums"
+                  style={w.cur ? { color: skin.accent, fontWeight: 700 } : { color: '#5f6f7d' }}>
               {w.cur ? `KW ${w.kw}` : w.kw}
             </span>
           </div>
@@ -214,14 +241,14 @@ export function WeekCalendar({ jobs, skin, t }) {
            data-testid="ov-cal-days">
         {days.map((d) => (
           <div key={d.key} className="grid justify-items-center gap-[3px]" data-today={d.today ? 'yes' : 'no'}>
-            <span className="text-[10px] font-semibold uppercase text-ink-faint">{d.lbl}</span>
+            <span className="text-[12px] font-semibold text-ink-muted">{d.lbl}</span>
             <b className="grid place-items-center w-[34px] h-[34px] rounded-xl text-[15px] font-semibold tabular-nums"
                style={d.today
                  ? { background: skin.accent, color: '#fff', boxShadow: '0 6px 12px rgba(30,84,144,.28)' }
                  : d.at ? { background: skin.tint, color: skin.accent } : { color: '#1a3a52' }}>
               {d.n}
             </b>
-            <small className="text-[9.5px] font-bold h-3 tabular-nums" style={{ color: skin.accent }}>
+            <small className="text-[12px] font-bold h-4 tabular-nums" style={{ color: skin.accent }}>
               {d.at ? hhmm(d.at) : ''}
             </small>
           </div>
@@ -257,7 +284,7 @@ export function StatusPills({ tabs, tab, counts, onPick, lead, skin, t, styles =
           return (
             <button key={key} type="button" role="tab" aria-selected={on}
                     onClick={() => onPick(key)} data-testid={`ov-pill-${key}`}
-                    className="flex-auto flex items-center justify-center gap-[5px] min-[400px]:gap-1.5 rounded-full min-w-0
+                    className="tap-44 flex-auto flex items-center justify-center gap-[5px] min-[400px]:gap-1.5 rounded-full min-w-0
                                py-1 pl-1 pr-2 min-[400px]:py-[5px] min-[400px]:pl-[5px] min-[400px]:pr-2.5
                                text-[12px] min-[400px]:text-[13px] font-bold transition-[background,box-shadow] duration-ui"
                     style={on
@@ -342,7 +369,7 @@ export function Timeline({ states, labels, tone }) {
           );
         })}
       </div>
-      <div className="flex text-[9.5px]">
+      <div className="flex text-[12px]">
         {states.map((s, i) => {
           const on = s === 'now' || s === 'run';
           return (
@@ -375,14 +402,14 @@ export function TileCard({
             {trade ? <TradeMark trade={trade} size={24} /> : <Briefcase size={20} aria-hidden="true" />}
           </span>
           <span className="min-w-0">
-            <span className="block font-headings font-bold text-[15px] leading-[1.2] truncate">{title}</span>
-            <span className="block text-[11px] mt-0.5 truncate" style={{ color: tone.soft }}>{sub}</span>
+            <span className="block font-headings font-bold text-[15px] leading-[1.2] line-clamp-2 break-words">{title}</span>
+            <span className="block text-[12px] mt-0.5 truncate" style={{ color: tone.soft }}>{sub}</span>
           </span>
           <span className="text-right pl-2">
             <span className="block font-headings font-bold text-[15.5px] leading-[1.05] tabular-nums whitespace-nowrap">
               {big}
             </span>
-            <span className="block text-[10px] mt-0.5 whitespace-nowrap"
+            <span className="block text-[12px] mt-0.5 whitespace-nowrap"
                   style={{ color: smallColor || tone.soft, fontWeight: smallColor ? 700 : 400 }}>
               {small}
             </span>
@@ -393,7 +420,7 @@ export function TileCard({
       <div className="flex items-center justify-between gap-3 px-[13px] py-2" style={{ borderTop: '1px solid #dfe7ee' }}>
         <span className="font-bold text-[14px] text-ink tabular-nums truncate">
           {amount}
-          {note && <small className="font-medium text-[11px] text-ink-faint ml-1">{note}</small>}
+          {note && <small className="font-medium text-[12px] text-ink-muted ml-1">{note}</small>}
         </span>
         <span className="flex items-center gap-[7px] shrink-0">
           {icons.map((a) => <TileBtn key={a.key} a={a} />)}
@@ -427,7 +454,7 @@ export function JobTile({ j, tab, q, worth, t, act, skin }) {
 
   let when;
   if (tab === 'live') {
-    if (running) when = { big: j.started_at ? hhmm(new Date(j.started_at)) : '●', small: t('job_running') };
+    if (running) when = { big: j.started_at ? sinceText(j.started_at) : '●', small: t('job_running') };
     else if (start && +start < Date.now() - 3600000) when = { big: hhmm(start), small: t('ov_overdue'), color: '#ffb3bd' };
     else if (start) when = { big: hhmm(start), small: shortDay(start) };
     else when = { big: '—', small: t('ov_no_date'), color: '#ffd28a' };
@@ -455,7 +482,7 @@ export function JobTile({ j, tab, q, worth, t, act, skin }) {
         : { key: 'call', icon: Phone, label: t('ov_add_phone'), to: open },
     ];
     if (noDate) primary = { key: 'plan', icon: CalendarPlus, label: t('ov_plan'), to: open, color: '#e0951f' };
-    else if (running) primary = { key: 'finish', icon: Check, label: t('ov_tab_done'), onClick: () => act({ id: j.id, status: j.status }, 'complete') };
+    else if (running) primary = { key: 'finish', icon: Check, label: t('ov_tab_done'), onClick: () => act({ id: j.id, status: j.status, title: j.title, ask: true }, 'complete') };
     else primary = { key: 'start', icon: Play, label: t('ov_start'), onClick: () => act({ id: j.id, status: j.status }, 'start') };
   } else if (tab === 'pipeline' && j.status === 'quoted' && q) {
     icons = [{ key: 'pdf', icon: FileText, label: t('job_quote_pdf'), onClick: pdf }];
@@ -482,8 +509,8 @@ export function JobTile({ j, tab, q, worth, t, act, skin }) {
 export function TileBtn({ a, primary, tone }) {
   const Icon = a.icon;
   const cls = primary
-    ? 'h-8 px-[13px] rounded-[10px] inline-flex items-center gap-1.5 text-[12px] font-bold text-paper'
-    : 'w-8 h-8 rounded-[10px] grid place-items-center text-ink bg-paper border border-[#e3e9ee]';
+    ? 'tap-44 h-8 px-[13px] rounded-[10px] inline-flex items-center gap-1.5 text-[12px] font-bold text-paper'
+    : 'tap-44 w-8 h-8 rounded-[10px] grid place-items-center text-ink bg-paper border border-[#e3e9ee]';
   const style = primary
     ? { background: a.color || tone.accent, boxShadow: `0 3px 8px ${tone.shadow}` }
     : undefined;

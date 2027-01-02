@@ -6,6 +6,7 @@
  */
 import {
   kindOf, buildDays, workDays, runsIn, hoursOn, findClashes, isoWeek, dayRange, isMultiDay,
+  blocksOf, blocksIn, lanesOf, dateRange, daysOf, keyOf,
 } from './board.js';
 
 let pass = 0, fail = 0;
@@ -66,6 +67,26 @@ eq(findClashes([v1, v2], '2026-12-30').length, 0, 'past clashes are not reported
 eq(dayRange(['2027-01-07', '2027-01-08']), '07.–08.01.', 'range in one month');
 eq(dayRange(['2026-12-31', '2027-01-01']), '31.12.–01.01.', 'range over the year');
 eq(dayRange(['2026-12-29']), '29.12.', 'one day');
+
+// Mon 4 Jan 08:00 – Wed 6 Jan 16:00 is three days of eight hours, not 56.
+const three = ap('p', at('2027-01-04', 8), at('2027-01-06', 16));
+const blocks = blocksOf(three);
+eq(blocks.map((b) => keyOf(b.start)), ['2027-01-04', '2027-01-05', '2027-01-06'], 'one block per working day');
+eq(blocks.map((b) => (b.end - b.start) / 3600000), [8, 8, 8], 'each with its own hours');
+eq(blocks.map((b) => `${b.dayNo}/${b.dayTotal}`), ['1/3', '2/3', '3/3'], 'and which day it is');
+ok(blocks.every((b) => b.multi && +b.jobEnd === +three.end), 'a block knows the whole job');
+eq(blocksOf(ap('w', at('2027-01-08', 8), at('2027-01-12', 16))).map((b) => keyOf(b.start)),
+   ['2027-01-08', '2027-01-11', '2027-01-12'], 'the weekend between carries no block');
+eq(blocksOf(ap('s', at('2027-01-09', 8), at('2027-01-09', 12))).length, 1, 'a job booked on a Saturday shows there');
+eq(blocksIn([three], at('2027-01-05', 0), 1).map((b) => b.dayNo), [2], 'one day asks for one block');
+
+const lanes = lanesOf([ap('a', at('2027-01-04', 8), at('2027-01-04', 12)), ap('b', at('2027-01-04', 9), at('2027-01-04', 10)),
+  ap('c', at('2027-01-04', 13), at('2027-01-04', 14))]);
+eq([lanes.get('a'), lanes.get('b'), lanes.get('c')], [{ lane: 0, lanes: 2 }, { lane: 1, lanes: 2 }, { lane: 0, lanes: 1 }],
+   'double booked blocks stand side by side, the next one has the full width');
+eq(dateRange(at('2027-01-04'), at('2027-01-06', 16)), '4.–6. Jän.', 'a range within a month');
+eq(dateRange(at('2027-01-04'), at('2027-01-04', 16)), '4. Jän.', 'one day is one day');
+eq(daysOf(at('2027-01-04'), at('2027-01-06', 16)), 3, 'both ends counted');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

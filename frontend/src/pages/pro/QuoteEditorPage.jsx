@@ -1,23 +1,33 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
-import { fmtEur, fmtEur0, fmtNum, fmtDate } from '../../utils/money';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
+import useBusy from '../../hooks/useBusy';
+import useDockHeight from '../../hooks/useDockHeight';
+import LoadError from '../../components/LoadError';
+import { focusFirstError, showError } from '../../utils/showError';
+import { openQuotePdf } from '../../utils/openPdf';
+import { fmtEur, fmtEur0, fmtDate, fmtPct, fmtQty } from '../../utils/money';
 import ConvertSheet from '../../components/pro/ConvertSheet';
 import QuoteDocumentPanel from '../../components/pro/QuoteDocumentPanel';
 import { groupTitles, oz } from '../../utils/quoteTitles';
 import SendQuoteSheet from '../../components/pro/SendQuoteSheet';
 import DocumentMailPanel from '../../components/pro/DocumentMailPanel';
-import { useWide } from './arbeit/ui';
-import { counts, rawNet, lineNet, lostError } from './angebote/angeboteLogic';
+import { Tag, useWide } from './arbeit/ui';
+import {
+  counts, rawNet, lineNet, discountEur, lostError, lostSub, headTagParts, tagOf, verdictOf, unnamedLine, TIER_KEY,
+} from './angebote/angeboteLogic';
+import { say, telOf } from './angebote/AkteParts';
+import { listHref } from './angebote/listPlace';
 import LineFields from './angebote/LineFields';
 import EditorDesk from './angebote/EditorDesk';
 import LostDialog from './angebote/LostDialog';
 import ArticlePicker from './kataloge/ArticlePicker';
 import {
   ArrowLeft, Loader2, Plus, Save, FileDown, Check, Ban,
-  AlertCircle, BookOpen, CalendarPlus, Pencil, Repeat, Copy, Calculator,
+  AlertCircle, BookOpen, Briefcase, CalendarPlus, Pencil, Phone, Repeat, Copy, Calculator, RotateCcw, Send,
 } from 'lucide-react';
 
 
@@ -42,9 +52,19 @@ const KINDS = ['labor', 'material', 'travel', 'other'];
 
 /* The one button shape this screen uses below the document. Written once
    because there are seven of them and they must not drift apart. */
-const CHIP = 'min-h-[38px] px-3 rounded-[10px] border text-[13px] font-semibold '
+const CHIP = 'tap-44 min-h-[38px] px-3 rounded-[10px] border text-[13px] font-semibold '
   + 'inline-flex items-center gap-1.5 disabled:opacity-50';
 const CHIP_PLAIN = 'border-sm-border bg-paper text-ink';
+const CHIP_MAIN = 'bg-teal text-paper border-teal';
+
+/** Server lines as the editor holds them: every figure a number. */
+const toLines = (lines) => (lines || []).map((l) => ({
+  ...l,
+  qty: Number(l.qty ?? 1),
+  unit_price: Number(l.unit_price ?? 0),
+  waste_factor: Number(l.waste_factor ?? 0),
+  discount_pct: Number(l.discount_pct ?? 0),
+}));
 
 /* Whether a line is in the price, and what it contributes (the rule of the
    recalc_quote_totals trigger, migration 088): counts / rawNet / lineNet in
@@ -69,6 +89,7 @@ const CHIP_PLAIN = 'border-sm-border bg-paper text-ink';
  * Nachtrag, on the job.
  */
 export default function QuoteEditorPage() {
+  const dock = useDockHeight();
   const { quoteId } = useParams();
   const { t } = useLang();
   const navigate = useNavigate();
@@ -80,6 +101,15 @@ export default function QuoteEditorPage() {
   const [losing, setLosing] = useState(false);   // "Verloren": the reason dialog
   const [error, setError] = useState('');
   const [dirty, setDirty] = useState(false);
+  // Texts, discount and terms typed in the document panel but not saved there.
+  const [docDirty, setDocDirty] = useState(false);
+  const unsaved = dirty || docDirty;
+  const leave = useUnsavedGuard(unsaved);
+  const [failed, setFailed] = useState(null);      // the load that did not work
+  const [missing, setMissing] = useState(-1);      // the line that needs a description
+  const linesNow = useRef(lines);
+  linesNow.current = lines;
+  const shownId = useRef(null);
   // Turning the quote into work. This used to live on the quotes list as a
   // full-width amber bar on every row; the row is a summary now, so the sheet
   // opens from here — the page you are on when you decide the work is real.
@@ -89,20 +119,20 @@ export default function QuoteEditorPage() {
   const [editing, setEditing] = useState(null);
 
   const load = useCallback(async () => {
-    setLoading(true); setError('');
+    // Read again after an action on the same quote, the page stays where it is.
+    if (shownId.current !== quoteId) { setLoading(true); setQuote(null); }
+    setError(''); setFailed(null);
     try {
       const { data } = await api.get(`/api/quotes/${quoteId}`);
+      shownId.current = quoteId;
       setQuote(data);
-      setLines((data.lines || []).map((l) => ({
-        ...l,
-        qty: Number(l.qty ?? 1),
-        unit_price: Number(l.unit_price ?? 0),
-        waste_factor: Number(l.waste_factor ?? 0),
-        discount_pct: Number(l.discount_pct ?? 0),
-      })));
-      setDirty(false);
+      setLines(toLines(data.lines));
+      // What is open may no longer be editable (accepted, sent, replaced).
+      setEditing(null); setMissing(-1);
+      setDirty(false); setDocDirty(false);
     } catch (e) {
-      setError(e?.response?.data?.detail || t('generic_error'));
+      if (shownId.current === quoteId) setError(showError(e, t('generic_error')));
+      else setFailed(e);
     } finally {
       setLoading(false);
     }
@@ -117,12 +147,14 @@ export default function QuoteEditorPage() {
   const [job, setJob] = useState(null);
   const [profile, setProfile] = useState(null);
   const jobId = quote?.job_id;
+  const won = verdictOf(quote) === 'won';
   useEffect(() => {
-    if (!wide || !jobId) { setJob(null); return undefined; }
+    // The phone asks for the job only once there is one to go to.
+    if (!jobId || !(wide || won)) { setJob(null); return undefined; }
     let live = true;
     api.get(`/api/jobs/${jobId}`).then(({ data }) => { if (live) setJob(data); }).catch(() => { if (live) setJob(null); });
     return () => { live = false; };
-  }, [wide, jobId, quote?.status]);
+  }, [wide, jobId, won, quote?.status]);
   useEffect(() => {
     if (!wide) return undefined;
     let live = true;
@@ -136,15 +168,15 @@ export default function QuoteEditorPage() {
      Rasenmähen …) offers the recurring contract it implies. Asked only once
      the quote is accepted; the Wartungsverträge screen opens pre-filled. */
   const [contractOffer, setContractOffer] = useState(false);
-  const won = quote?.status === 'accepted';
+  const accepted = quote?.status === 'accepted';
   useEffect(() => {
-    if (!won || !quoteId) { setContractOffer(false); return undefined; }
+    if (!accepted || !quoteId) { setContractOffer(false); return undefined; }
     let live = true;
     api.get('/api/recurring/suggest', { params: { quote_id: quoteId } })
       .then(({ data }) => { if (live) setContractOffer((data.suggestions || []).length > 0); })
       .catch(() => { if (live) setContractOffer(false); });
     return () => { live = false; };
-  }, [won, quoteId]);
+  }, [accepted, quoteId]);
 
   const setLine = (i, k, v) => {
     /* "Optional" takes the line out of the total (dsk-06). It only set
@@ -158,6 +190,7 @@ export default function QuoteEditorPage() {
        add-on or one of a set of alternatives (the server applies the same). */
     if (k === 'contingent' && v) patch = { contingent: true, is_optional: false, is_selected: true };
     if (k === 'is_optional' && v) patch = { ...patch, contingent: false };
+    if (k === 'description' && i === missing) setMissing(-1);
     setLines((ls) => ls.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
     setDirty(true);
   };
@@ -189,7 +222,7 @@ export default function QuoteEditorPage() {
 
   const removeLine = (i) => {
     setLines((ls) => ls.filter((_, x) => x !== i));
-    setEditing(null); setDirty(true);
+    setMissing(-1); setEditing(null); setDirty(true);
   };
 
   // A new line lands in the section it was added from, and opens straight
@@ -298,32 +331,57 @@ export default function QuoteEditorPage() {
       crew_class: l.crew_class || undefined,
     }));
 
-  const run = async (what, fn) => {
+  const [, once] = useBusy();
+  const run = (what, fn) => once(async () => {
     setBusy(what); setError('');
     try { await fn(); } catch (e) {
-      setError(e?.response?.data?.detail || t('generic_error'));
+      // At the top of the page too, but the buttons are at its end.
+      setError(showError(e, t('generic_error')));
     } finally { setBusy(''); }
-  };
+  });
 
   const save = () => run('save', async () => {
+    /* A line with a price and no words was left out of the saved quote, and
+       its price with it, while the screen still showed both. */
+    const bare = unnamedLine(lines);
+    if (bare >= 0) {
+      setEditing(bare); setMissing(bare);
+      setError(showError(t('qf_need_desc')));
+      focusFirstError();
+      return;
+    }
+    const sent = lines;
     if (quote.status !== 'draft') {
       /* The customer has this version. Changes become the next one, a draft
          until it is sent, and this screen moves on to it. */
       const { data } = await api.post(`/api/quotes/${quoteId}/revise`, { lines: payload() });
       toast.success(t('quote_revised_ok', { v: data.version }));
+      leave();
       navigate(`/quotes/${data.id}`, { replace: true });
       return;
     }
     const { data } = await api.put(`/api/quotes/${quoteId}/lines`, { lines: payload() });
-    setQuote(data); setDirty(false);
+    setQuote(data);
+    // Typed on while it was saving: that stays, and stays unsaved.
+    if (linesNow.current === sent) {
+      const next = toLines(data.lines);
+      if (next.length !== sent.length) setEditing(null);
+      setLines(next); setDirty(false);
+    }
   });
+
+  /* Everything that takes the quote further, or copies or prints it, works on
+     what the server has. With unsaved changes on the screen it would be the
+     old price, and an accepted quote cannot be edited any more: save first. */
+  const locked = unsaved ? t('rsq_save_first') : '';
+  const go = (fn) => { if (locked) showError(locked); else fn(); };
 
   const act = (path, body) => run(path, async () => {
     await api.post(`/api/quotes/${quoteId}/${path}`, body || {});
     await load();
   });
   /* "Abgelehnt / verloren" asks why first (optional), then rejects. */
-  const actOrAsk = (path, body) => (path === 'reject' ? setLosing(true) : act(path, body));
+  const actOrAsk = (path, body) => go(() => (path === 'reject' ? setLosing(true) : act(path, body)));
   const lostDialog = losing && (
     <LostDialog q={quote} t={t} onClose={() => setLosing(false)}
                 onSave={async (body) => {
@@ -347,10 +405,10 @@ export default function QuoteEditorPage() {
      opens and its choice marks the quote sent (POST /send, which also moves
      a lead's job to "quoted"); a quote from before share links is sent
      directly. */
-  const send = () => {
+  const send = () => go(() => {
     if (quote.share_token) { setSending(true); return; }
     if (quote.status === 'draft') act('send');
-  };
+  });
 
   // Angebot kopieren (calc_tool-17): a new draft with the same lines and
   // terms, on the same job.
@@ -360,15 +418,9 @@ export default function QuoteEditorPage() {
     navigate(`/quotes/${data.id}`);
   });
 
-  const openPdf = () => run('pdf', async () => {
-    const r = await api.get(`/api/quotes/${quoteId}/pdf`, { responseType: 'blob' });
-    const url = window.URL.createObjectURL(new Blob([r.data], { type: 'application/pdf' }));
-    // A new tab rather than a download: the pro checks it on the phone before
-    // it goes out, and a forced download makes that two taps and a file
-    // manager. Revoked late so the tab has had time to fetch it.
-    window.open(url, '_blank', 'noopener');
-    setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
-  });
+  // A new tab rather than a download: the pro checks it on the phone before
+  // it goes out (utils/openPdf).
+  const openPdf = () => run('pdf', () => openQuotePdf(quoteId));
 
   if (loading) {
     return (
@@ -381,9 +433,15 @@ export default function QuoteEditorPage() {
     return (
       <div className="min-h-screen bg-cream p-6">
         <div className="card-lg text-center" data-testid="quote-editor-missing">
-          <AlertCircle size={26} className="text-red-warn mx-auto mb-2" />
-          <p className="text-ink">{error || t('quote_not_found')}</p>
-          <Link to="/quotes" className="btn-secondary mt-4 inline-flex">
+          {failed && ![403, 404, 422].includes(failed.response?.status)
+            ? <LoadError error={failed} onRetry={load} className="!p-0 !border-0 !shadow-none !bg-transparent" />
+            : (
+              <>
+                <AlertCircle size={26} className="text-red-warn mx-auto mb-2" />
+                <p className="text-ink">{t('quote_not_found')}</p>
+              </>
+            )}
+          <Link to={listHref()} state={{ back: true }} className="btn-secondary mt-4 inline-flex">
             <ArrowLeft size={14} /> {t('quotes')}
           </Link>
         </div>
@@ -397,13 +455,21 @@ export default function QuoteEditorPage() {
   const pending = quote.pending_revision_id;
   const editable = EDITABLE.includes(quote.status) && !pending;
 
-  const onDocError = (e) => setError(e?.response?.data?.detail || t('generic_error'));
+  const onDocError = (e) => setError(showError(e, t('generic_error')));
   const convertSheet = converting && (
     <ConvertSheet
       quote={quote}
       onClose={() => setConverting(false)}
       onDone={() => { setConverting(false); load(); }}
     />
+  );
+
+  const sendSheet = sending && (
+    <SendQuoteSheet q={quote} t={t} onClose={() => setSending(false)}
+                    onSend={(q) => { if (q.status === 'draft') act('send'); }} />
+  );
+  const docPanel = (
+    <QuoteDocumentPanel key={quote.id} quote={quote} t={t} onSaved={setQuote} onError={onDocError} onDirty={setDocDirty} />
   );
 
   if (wide) {
@@ -415,49 +481,66 @@ export default function QuoteEditorPage() {
           addAlternative={addAlternative} removeLine={removeLine} fromCatalog={() => setPicking(true)}
           editable={editable} pending={pending} dirty={dirty} previewNet={previewNet}
           busy={busy} error={error} contractOffer={contractOffer}
+          locked={locked} missing={missing}
           on={{
-            save, act: actOrAsk, openPdf, duplicate, send,
-            convert: () => setConverting(true),
+            save, act: actOrAsk, openPdf: () => go(openPdf), duplicate: () => go(duplicate), send,
+            convert: () => go(() => setConverting(true)),
             contract: () => navigate(`/recurring?from_quote=${quoteId}`),
             append: () => navigate(`/estimate?into=${quoteId}&job=${quote.job_id}`),
           }}
           terms={<QuoteTerms quote={quote} t={t} onSaved={setQuote} onError={onDocError} />}
           docPanel={(
             <>
-              <QuoteDocumentPanel quote={quote} t={t} onSaved={setQuote} onError={onDocError} />
+              {docPanel}
               <DocumentMailPanel kind="quote" id={quote.id} t={t} enabled={MAILABLE.includes(quote.status)} className="mt-3" />
             </>
           )} />
         {convertSheet}
         {lostDialog}
         {picker}
-        {sending && (
-          <SendQuoteSheet q={quote} t={t} onClose={() => setSending(false)}
-                          onSend={(q) => { if (q.status === 'draft') act('send'); }} />
-        )}
+        {sendSheet}
       </>
     );
   }
 
+  /* Once the job has its date or is under way, "Arbeit planen" is done and the
+     job itself is the next stop. */
+  const jobHref = won && quote.job_id ? `/projects/${quote.job_id}` : null;
+  const planned = won && !!job && (!!job.scheduled_start || !['accepted', 'quoted', 'lead'].includes(job.status));
+  const open = verdictOf(quote) === 'open';
+  const lost = verdictOf(quote) === 'lost';
+  const why = quote.status === 'rejected' ? say(t, lostSub(quote)) : '';
+  const call = open && quote.status !== 'draft' ? telOf(quote.customer_phone) : null;
+  const lockable = `disabled:opacity-50 ${locked ? 'opacity-50' : ''}`;
+
   return (
     <div className="min-h-screen bg-cream pb-28">
       <div className="max-w-3xl mx-auto px-4 pt-6">
-        <Link to="/quotes" className="text-sm text-ink-muted hover:text-ink inline-flex items-center gap-1 mb-3">
+        <Link to={listHref()} state={{ back: true }} className="tap-44 text-sm text-ink-muted hover:text-ink inline-flex items-center gap-1 mb-3">
           <ArrowLeft size={14} /> {t('quotes')}
         </Link>
 
         <div className="card-lg mb-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <h1 className="font-headings font-bold text-ink text-xl leading-tight">
+              <span className="flex flex-wrap gap-1.5 mb-1.5">
+                <Tag tone={tagOf(quote).tone} testid="quote-editor-tag">
+                  {headTagParts(quote).map(([k, vars]) => t(k, vars)).join(' · ')}
+                </Tag>
+                {quote.has_tiers && TIER_KEY[quote.tier] && <Tag testid="quote-editor-tier">{t(TIER_KEY[quote.tier])}</Tag>}
+              </span>
+              <h1 className="font-headings font-bold text-ink text-xl leading-tight break-words">
                 {quote.title || quote.job_title || t('quote')}
               </h1>
               {/* `job_number` too: a draft has no `quote_number` yet — it is
                   given one when it is sent (AN-…, migration 036) — and the
                   job number (A-…) is what ties the two together. */}
-              <p className="text-sm text-ink-muted">
-                {[quote.quote_number, quote.job_number, quote.customer_name,
-                  `v${quote.version || 1}`].filter(Boolean).join(' · ')}
+              <p className="text-sm text-ink-muted [overflow-wrap:anywhere]">
+                {quote.quote_number ? `${quote.quote_number} · ` : ''}
+                {quote.job_number && (jobHref
+                  ? <><Link to={jobHref} className="text-teal underline font-semibold" data-testid="quote-editor-job">{quote.job_number}</Link> · </>
+                  : `${quote.job_number} · `)}
+                {[quote.customer_name, `v${quote.version || 1}`].filter(Boolean).join(' · ')}
               </p>
               {/* When it was written and when it went out. The list has carried
                   the created date since the dashboard work; opening the quote
@@ -478,10 +561,15 @@ export default function QuoteEditorPage() {
             </div>
           </div>
 
-          <QuoteTerms quote={quote} t={t} onSaved={setQuote}
-                      onError={(e) => setError(e?.response?.data?.detail || t('generic_error'))} />
-          <QuoteDocumentPanel quote={quote} t={t} onSaved={setQuote}
-                              onError={(e) => setError(e?.response?.data?.detail || t('generic_error'))} />
+          {why && (
+            <p className="mt-3 rounded-[10px] bg-red-warn/[.08] px-3 py-2 text-[13.5px] text-ink [overflow-wrap:anywhere]"
+               data-testid="quote-editor-lost">
+              <b>{t('rsq_step_rejected')}:</b> {why}
+            </p>
+          )}
+
+          <QuoteTerms quote={quote} t={t} onSaved={setQuote} onError={onDocError} />
+          {docPanel}
           <DocumentMailPanel kind="quote" id={quote.id} t={t} enabled={MAILABLE.includes(quote.status)} className="mt-3" />
 
           {editable && quote.status !== 'draft' && (
@@ -503,7 +591,7 @@ export default function QuoteEditorPage() {
             <p className="text-xs text-ink-muted mt-3 flex items-start gap-1.5"
                data-testid="quote-frozen-note">
               <AlertCircle size={13} className="mt-0.5 shrink-0" />
-              {quote.status === 'accepted' ? t('quote_accepted_note') : t('quote_frozen_note')}
+              {t(won ? 'quote_accepted_note' : lost ? 'qf_frozen_lost' : 'qf_frozen_old')}
             </p>
           )}
         </div>
@@ -528,7 +616,7 @@ export default function QuoteEditorPage() {
           {sections.map((sec) => (
             <div key={sec.key}>
               <div className="flex items-baseline justify-between px-1 mt-4 mb-1.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-[.12em]
+                <span className="text-[12px] font-bold uppercase tracking-[.06em]
                                  text-ink-muted"
                       data-testid={sec.trade ? `quote-editor-titel-${sec.trade}` : undefined}>
                   {sec.label}
@@ -543,7 +631,7 @@ export default function QuoteEditorPage() {
 
               <div className="card !p-0 overflow-hidden">
                 {sec.rows.map(([l, i], row) => {
-                  const open = editing === i;
+                  const open = editable && editing === i;
                   return (
                     <div key={l.id || i} data-testid="quote-editor-line"
                          className="border-b border-sm-border last:border-b-0">
@@ -562,20 +650,22 @@ export default function QuoteEditorPage() {
                               when they are not zero — a row of "0 %" on every
                               line teaches nobody anything. */}
                           <div className="text-[12px] text-ink-muted mt-0.5">
-                            {fmtNum(l.qty, 2)} {l.unit} × {fmtEur(l.unit_price)}
+                            {fmtQty(l.qty, l.unit, t)} × {fmtEur(l.unit_price)}
                             {Number(l.waste_factor) > 0
-                              && ` · +${fmtNum(Number(l.waste_factor) * 100, 0)} % ${t('waste_short')}`}
+                              && ` · +${fmtPct(Number(l.waste_factor) * 100)} ${t('waste_short')}`}
                             {Number(l.discount_pct) > 0
-                              && ` · −${fmtNum(l.discount_pct, 0)} %`}
+                              && (discountEur(l, lines) != null
+                                ? ` · −${fmtEur(discountEur(l, lines))} ${t('est_discount')}`
+                                : ` · −${fmtPct(l.discount_pct)}`)}
                           </div>
                           {l.alt_group && (
-                            <div className="text-[11px] font-bold text-teal mt-0.5"
+                            <div className="text-[12px] font-bold text-teal mt-0.5"
                                  data-testid={`quote-editor-alt-${i}`}>
                               {l.is_selected ? t('quote_line_alt_base') : t('quote_line_alt')}
                             </div>
                           )}
                           {l.contingent && (
-                            <div className="text-[11px] font-bold text-amber-text mt-0.5"
+                            <div className="text-[12px] font-bold text-amber-text mt-0.5"
                                  data-testid={`quote-editor-contingent-${i}`}>
                               {t('quote_line_contingent')}
                               <span className="block font-semibold text-ink-muted">
@@ -584,7 +674,7 @@ export default function QuoteEditorPage() {
                             </div>
                           )}
                           {l.is_optional && (
-                            <div className="text-[11px] font-bold text-amber-text mt-0.5"
+                            <div className="text-[12px] font-bold text-amber-text mt-0.5"
                                  data-testid={`quote-editor-optional-${i}`}>
                               {t('quote_line_optional')}
                               <span className="block font-semibold text-ink-muted">
@@ -612,7 +702,7 @@ export default function QuoteEditorPage() {
                                      hairline reads as one more cell in a row
                                      of numbers; the wash is what says "this
                                      one is a control". Open just deepens it. */
-                                  className={`shrink-0 min-h-[38px] min-w-[38px] rounded-[10px]
+                                  className={`tap-44 shrink-0 min-h-[38px] min-w-[38px] rounded-[10px]
                                               border text-teal flex items-center justify-center
                                               ${open ? 'bg-teal/[.16] border-teal/45'
                                                      : 'bg-teal/[.07] border-teal/25'}`}>
@@ -623,7 +713,7 @@ export default function QuoteEditorPage() {
 
                       {open && (
                         <LineFields l={l} i={i} t={t} setLine={setLine} addAlternative={addAlternative}
-                                    removeLine={removeLine} canRemove={lines.length > 1}
+                                    removeLine={removeLine} canRemove={lines.length > 1} missing={missing === i}
                                     regie={quote.pricing_mode === 'regie'} />
                       )}
                     </div>
@@ -634,7 +724,7 @@ export default function QuoteEditorPage() {
                   <button type="button"
                           data-testid={`quote-editor-add-${sec.trade || sec.kind}`}
                           onClick={() => addLine(sec.kind, sec.trade)}
-                          className="w-full min-h-[42px] text-[13px] font-bold text-teal
+                          className="w-full min-h-[44px] text-[13px] font-bold text-teal
                                      border-t border-sm-border flex items-center
                                      justify-center gap-1.5">
                     <Plus size={14} />{t('add_line')}
@@ -669,8 +759,7 @@ export default function QuoteEditorPage() {
         {Number(quote.discount_pct || 0) > 0 && (
           <div className="card mt-4 flex items-center justify-between text-sm">
             <span className="text-ink-muted">
-              {t('quote_doc_discount').replace('{pct}',
-                String(Number(quote.discount_pct).toFixed(0)))}
+              {t('quote_doc_discount').replace('{pct}', fmtQty(quote.discount_pct))}
             </span>
             <span className="font-bold text-amber-text" data-testid="quote-editor-discount">
               −{fmtEur((dirty ? previewNet : Number(quote.net_total))
@@ -686,17 +775,63 @@ export default function QuoteEditorPage() {
             document whose loudest thing should be its total. Same size and
             shape as the "+ Anfahrt / + Sonstiges" chips above, because these
             are the same weight of action. */}
-        <div className="flex flex-wrap gap-2 mt-4">
+        {locked && (
+          <p className="mt-4 text-[13px] font-semibold text-amber-text flex items-start gap-1.5" data-testid="quote-editor-locked">
+            <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />{locked}
+          </p>
+        )}
+        <div className={`flex flex-wrap gap-2 ${locked ? 'mt-2' : 'mt-4'}`}>
+          {/* The next step, as on the desk (QuoteNext): a draft is sent, a sent
+              one followed up, a lost one opened again, a won one is its job. */}
+          {quote.status === 'draft' && (
+            <button type="button" className={`${CHIP} ${CHIP_MAIN} ${lockable}`} disabled={!!busy} onClick={send}
+                    data-testid="quote-editor-send">
+              <Send size={14} />{t('quote_row_send')}
+            </button>
+          )}
+          {planned && jobHref && (
+            <Link to={jobHref} className={`${CHIP} ${CHIP_MAIN}`} data-testid="quote-editor-to-job">
+              <Briefcase size={14} />{t('rsq_nx_to_job')}
+            </Link>
+          )}
           {/* Accepting and planning are one decision — the sheet asks whether
               it is a job or a project and books it — so this is the one chip
               that is filled, wherever a quote can still be won, and the way to
               schedule one that already was. */}
           {['draft', 'sent', 'viewed', 'negotiating', 'accepted'].includes(quote.status) && (
-            <button type="button" className={`${CHIP} bg-teal text-paper border-teal`}
-                    disabled={!!busy} onClick={() => setConverting(true)}
+            <button type="button"
+                    className={`${CHIP} ${quote.status === 'draft' || planned ? CHIP_PLAIN : CHIP_MAIN} ${lockable}`}
+                    disabled={!!busy} onClick={() => go(() => setConverting(true))}
                     data-testid="quote-editor-convert">
               {quote.status === 'accepted' ? <CalendarPlus size={14} /> : <Check size={14} />}
               {quote.status === 'accepted' ? t('conv_cta_plain') : t('conv_cta_accept')}
+            </button>
+          )}
+          {!planned && jobHref && (
+            <Link to={jobHref} className={`${CHIP} ${CHIP_PLAIN}`} data-testid="quote-editor-to-job">
+              <Briefcase size={14} />{t('rsq_nx_to_job')}
+            </Link>
+          )}
+          {jobHref && (
+            <Link to={`${jobHref}?tab=billing`} className={`${CHIP} ${CHIP_PLAIN}`} data-testid="quote-editor-co">
+              <Plus size={14} />{t('rsq_change_orders_open')}
+            </Link>
+          )}
+          {open && quote.status !== 'draft' && quote.share_token && (
+            <button type="button" className={`${CHIP} ${CHIP_PLAIN} ${lockable}`} disabled={!!busy} onClick={send}
+                    data-testid="quote-editor-remind">
+              <Send size={14} />{t('rsq_nx_remind')}
+            </button>
+          )}
+          {call && (
+            <a href={call} className={`${CHIP} ${CHIP_PLAIN}`} data-testid="quote-editor-call">
+              <Phone size={14} />{t('rsq_nx_call')}
+            </a>
+          )}
+          {lost && (
+            <button type="button" className={`${CHIP} ${CHIP_MAIN}`} disabled={!!busy} onClick={() => act('reopen')}
+                    data-testid="quote-editor-reopen">
+              <RotateCcw size={14} />{t('rsq_nx_reopen')}
             </button>
           )}
           {contractOffer && (
@@ -710,27 +845,27 @@ export default function QuoteEditorPage() {
               from the estimate screen onto this draft, the setup merged. */}
           {quote.status === 'draft' && (
             <button type="button" className={`${CHIP} ${CHIP_PLAIN}`}
-                    disabled={!!busy || dirty} data-testid="quote-editor-append"
-                    title={dirty ? t('quote_append_save_first') : undefined}
+                    disabled={!!busy || unsaved} data-testid="quote-editor-append"
+                    title={unsaved ? t('quote_append_save_first') : undefined}
                     onClick={() => navigate(`/estimate?into=${quoteId}&job=${quote.job_id}`)}>
               <Calculator size={14} />{t('quote_append')}
             </button>
           )}
           {/* Angebot kopieren (calc_tool-17): a new draft with the same
               lines and terms, on the same job. */}
-          <button type="button" className={`${CHIP} ${CHIP_PLAIN}`}
+          <button type="button" className={`${CHIP} ${CHIP_PLAIN} ${lockable}`}
                   disabled={!!busy} data-testid="quote-editor-duplicate"
-                  onClick={duplicate}>
+                  onClick={() => go(duplicate)}>
             <Copy size={14} />{t('quote_duplicate')}
           </button>
           {['draft', 'sent', 'viewed', 'negotiating'].includes(quote.status) && (
             <>
-              <button type="button" className={`${CHIP} ${CHIP_PLAIN}`}
-                      disabled={!!busy} onClick={() => act('accept')} data-testid="quote-editor-accept">
+              <button type="button" className={`${CHIP} ${CHIP_PLAIN} ${lockable}`}
+                      disabled={!!busy} onClick={() => actOrAsk('accept')} data-testid="quote-editor-accept">
                 <Check size={14} />{t('mark_accepted')}
               </button>
-              <button type="button" className={`${CHIP} ${CHIP_PLAIN}`}
-                      disabled={!!busy} onClick={() => setLosing(true)}
+              <button type="button" className={`${CHIP} ${CHIP_PLAIN} ${lockable}`}
+                      disabled={!!busy} onClick={() => actOrAsk('reject')}
                       data-testid="quote-editor-reject">
                 <Ban size={14} />{t('mark_rejected')}
               </button>
@@ -746,29 +881,30 @@ export default function QuoteEditorPage() {
 
           Lifted clear of the mobile tab bar rather than sticking to the
           viewport bottom, which would have put Speichern underneath it. */}
-      <div className="sticky bottom-[calc(56px+env(safe-area-inset-bottom))] md:bottom-0 z-30"
+      <div ref={dock} className="sticky bottom-[var(--tabbar-h,72px)] md:bottom-0 z-30"
            data-testid="quote-editor-bar">
         <div className="max-w-3xl mx-auto px-4">
           <div className="flex items-center justify-between gap-3 rounded-t-[16px]
-                          border border-b-0 border-sm-border bg-paper px-4 py-2.5
+                          border border-b-0 border-sm-border bg-paper px-3 min-[380px]:px-4 py-2.5
                           shadow-[0_-3px_14px_rgba(26,58,82,.09)]">
-            <div className="min-w-0">
-              <p className="text-[10px] font-extrabold uppercase tracking-[.12em] text-ink-muted">
+            <div className="shrink-0">
+              <p className="text-[12px] font-bold text-ink-muted whitespace-nowrap">
                 {t('net_preview')}
               </p>
-              <p className="font-headings text-[19px] font-extrabold text-ink tabular-nums"
+              <p className="font-headings text-[19px] font-extrabold text-ink tabular-nums whitespace-nowrap"
                  data-testid="quote-editor-net">
                 {fmtEur(dirty ? previewNet : quote.net_total)}
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button type="button" onClick={openPdf} disabled={!!busy}
-                      data-testid="quote-editor-pdf"
-                      className="min-h-[42px] px-3.5 rounded-xl border border-sm-border
+            <div className="flex items-center gap-2 min-w-0">
+              <button type="button" onClick={() => go(openPdf)} disabled={!!busy}
+                      data-testid="quote-editor-pdf" aria-label={t('quote_pdf')}
+                      className="tap-44 shrink-0 min-h-[42px] min-w-[42px] justify-center px-3 rounded-xl border border-sm-border
                                  bg-paper text-[13px] font-bold text-ink flex items-center gap-1.5">
                 {busy === 'pdf' ? <Loader2 size={14} className="animate-spin" />
-                                : <FileDown size={14} />}
-                {t('quote_pdf')}
+                                : <FileDown size={16} />}
+                {/* Beside "Speichern" the total needs the room more. */}
+                <span className={editable ? 'hidden min-[430px]:inline' : ''}>{t('quote_pdf')}</span>
               </button>
               {editable && (
                 /* Amber, and only here. This is the one action on the screen
@@ -776,12 +912,17 @@ export default function QuoteEditorPage() {
                    and it greys out the moment there is nothing to save. */
                 <button type="button" onClick={save} disabled={!!busy || !dirty}
                         data-testid="quote-editor-save"
-                        className="min-h-[42px] px-4 rounded-xl bg-amber text-on-amber
+                        className="tap-44 min-h-[42px] px-3.5 min-[380px]:px-4 rounded-xl bg-amber text-on-amber
                                    text-[13px] font-bold flex items-center gap-1.5
                                    disabled:opacity-45">
                   {busy === 'save' ? <Loader2 size={14} className="animate-spin" />
                                    : <Save size={14} />}
-                  {quote.status === 'draft' ? t('save') : t('quote_save_revision')}
+                  {quote.status === 'draft' ? t('save') : (
+                    <>
+                      <span className="sm:hidden whitespace-nowrap">{t('qf_new_version')}</span>
+                      <span className="hidden sm:inline">{t('quote_save_revision')}</span>
+                    </>
+                  )}
                 </button>
               )}
             </div>
@@ -792,6 +933,7 @@ export default function QuoteEditorPage() {
       {convertSheet}
       {lostDialog}
       {picker}
+      {sendSheet}
     </div>
   );
 }
@@ -805,12 +947,17 @@ export default function QuoteEditorPage() {
 function QuoteTerms({ quote, t, onSaved, onError }) {
   const [saving, setSaving] = useState(false);
   const draft = quote.status === 'draft';
+  const until = quote.valid_until ? String(quote.valid_until).slice(0, 10) : '';
+  // Typed by hand the date passes through year 2 and "nothing": only a whole
+  // date still ahead is saved at once, anything else when the field is left.
+  const [day, setDay] = useState(until);
+  useEffect(() => { setDay(until); }, [until]);
   const patch = async (body) => {
     setSaving(true);
     try {
       const { data } = await api.patch(`/api/quotes/${quote.id}`, body);
       onSaved(data);
-    } catch (e) { onError(e); } finally { setSaving(false); }
+    } catch (e) { setDay(until); onError(e); } finally { setSaving(false); }
   };
   const kva = quote.kva_clause;
   if (!draft) {
@@ -823,19 +970,27 @@ function QuoteTerms({ quote, t, onSaved, onError }) {
       </p>
     );
   }
-  const today = new Date().toISOString().slice(0, 10);
+  const d = new Date();
+  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   return (
     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]" data-testid="quote-terms">
-      <label className="flex items-center gap-2">
+      <label className="flex items-center gap-2 min-h-[44px] lg:min-h-0">
         <span className="text-ink-muted">{t('valid_until')}</span>
         <input type="date" className="input !h-9 !py-1 !w-auto" min={today}
-               value={quote.valid_until ? String(quote.valid_until).slice(0, 10) : ''}
+               value={day}
                disabled={saving}
-               onChange={(e) => patch({ valid_until: e.target.value || null })}
+               onChange={(e) => {
+                 setDay(e.target.value);
+                 if (e.target.value >= today) patch({ valid_until: e.target.value });
+               }}
+               onBlur={(e) => {
+                 if (e.target.validity.badInput) { setDay(until); return; }
+                 if (e.target.value !== until) patch({ valid_until: e.target.value || null });
+               }}
                data-testid="quote-valid-until" />
       </label>
-      <label className="flex items-center gap-2 cursor-pointer">
-        <input type="checkbox" className="h-4 w-4 accent-teal" disabled={saving}
+      <label className="flex items-center gap-2 cursor-pointer min-h-[44px] lg:min-h-0">
+        <input type="checkbox" className="h-5 w-5 lg:h-4 lg:w-4 accent-teal" disabled={saving}
                checked={!!quote.subject_to_site_visit}
                onChange={(e) => patch({ subject_to_site_visit: e.target.checked })}
                data-testid="quote-site-visit" />
@@ -844,7 +999,7 @@ function QuoteTerms({ quote, t, onSaved, onError }) {
       {/* Verbindlicher Kostenvoranschlag or not (migration 080). Locked to
           unverbindlich while the site-visit reservation is on. */}
       <div role="radiogroup" aria-label={t('est_kva_label')}
-           className="flex items-center gap-1.5" data-testid="quote-kva">
+           className="flex flex-wrap items-center gap-x-1.5 gap-y-1 min-h-[44px] lg:min-h-0" data-testid="quote-kva">
         <span className="text-ink-muted">{t('est_kva_label')}</span>
         {[[false, 'est_kva_nonbinding'], [true, 'est_kva_binding']].map(([v, k]) => (
           <button key={k} type="button" role="radio"
@@ -852,7 +1007,7 @@ function QuoteTerms({ quote, t, onSaved, onError }) {
                   disabled={saving || (v && !!quote.subject_to_site_visit)}
                   onClick={() => patch({ kva_binding: v })}
                   data-testid={`quote-kva-${v ? 'binding' : 'nonbinding'}`}
-                  className={`rounded-full border px-2.5 py-1 text-[12px] font-bold
+                  className={`tap-44 rounded-full border px-2.5 py-1 text-[12px] font-bold
                               disabled:opacity-50
                               ${quote.kva_binding === v ? 'border-navy bg-navy/[.08] text-ink'
                                                         : 'border-sm-border text-ink-muted'}`}>
@@ -861,7 +1016,7 @@ function QuoteTerms({ quote, t, onSaved, onError }) {
         ))}
       </div>
       {kva && (
-        <p className="basis-full text-[11.5px] text-ink-soft" data-testid="quote-kva-clause">
+        <p className="basis-full text-[12px] text-ink-soft" data-testid="quote-kva-clause">
           <b>{kva.label}:</b> {kva.text}
         </p>
       )}

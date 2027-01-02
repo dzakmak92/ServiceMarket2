@@ -51,6 +51,7 @@ from services import materials
 from services import price_index
 from services import region as region_mod
 from services import tax_rules
+from services.numbers_de import de_num
 
 logger = logging.getLogger(__name__)
 
@@ -245,6 +246,9 @@ class PositionIn(BaseModel):
     # painting is keen and the scaffolding is not — and a document-level
     # figure cannot say that.
     discount_pct: float = Field(default=0, ge=0, le=100)
+    # And an amount in EUR off what the percentage left. It stays that amount
+    # on the document (estimate_merge.apply_nachlass).
+    discount_eur: float = Field(default=0, ge=0, le=100_000_000)
     # Wave D (E24): optional positions ticked on the card, by rate key.
     optional_on: list[str] = Field(default_factory=list, max_length=20)
     # Wave E P01 (calc_tool-01): which room or part this position is, when
@@ -318,6 +322,8 @@ class MultiQuoteIn(BaseModel):
     # (what `lines_net` below reports). When given, the quote is written only
     # if the positions still come to it — see `price_mismatch`.
     expected_lines_net: Optional[float] = Field(default=None, ge=0, le=100_000_000)
+    # The same after the positions' Nachlass: the figure above the button.
+    expected_net: Optional[float] = Field(default=None, ge=0, le=100_000_000)
     # Wave E P03 (handwerker_klein-03): "Ein Termin, ein Betrieb" — one setup
     # and one Mindesteinsatz for the whole quote, across trades. Opt-in, off
     # by default (services/estimate_merge.py says why).
@@ -336,7 +342,23 @@ class MultiQuoteIn(BaseModel):
 PRICE_TOLERANCE = 0.005
 
 
-def price_mismatch(expected: Optional[float], lines: list[dict]) -> Optional[dict]:
+def _nachlass(body) -> list[tuple]:
+    return [(p.discount_pct, p.discount_eur) for p in body.positions]
+
+
+def check_total(body, lines: list[dict]) -> None:
+    """After the Nachlass: the figure the screen showed, and a document that
+    asks for money. Raises before anything is written."""
+    refused = price_mismatch(body.expected_net, lines, net=estimate_merge.net_after)
+    if refused:
+        raise HTTPException(409, refused)
+    from services.quote_model import counts
+    if estimate_merge.net_after([ln for ln in lines if counts(ln)]) <= 0:
+        raise HTTPException(422, "Der Betrag ist 0 €. Bitte prüfen Sie den Nachlass.")
+
+
+def price_mismatch(expected: Optional[float], lines: list[dict], *,
+                   net=estimator.printed_net) -> Optional[dict]:
     """Why the quote must not be written, or None.
 
     The calculator prices on screen with `/api/estimate` and this endpoint
@@ -355,7 +377,7 @@ def price_mismatch(expected: Optional[float], lines: list[dict]) -> Optional[dic
     # sums (`is_selected or not is_optional`), so outside this check too —
     # else every quote with a ticked Wurzelstock was refused as changed.
     from services.quote_model import counts
-    actual = round(estimator.printed_net([ln for ln in lines if counts(ln)]), 2)
+    actual = round(net([ln for ln in lines if counts(ln)]), 2)
     if abs(actual - float(expected)) <= PRICE_TOLERANCE:
         return None
     return {
@@ -642,7 +664,7 @@ async def list_jobs(trade: Optional[str] = None, group: Optional[str] = None,
     country = await _country_for(pro_id)
     enabled = await trades.enabled_for(pro_id)
     if trade and trade not in enabled:
-        raise HTTPException(403, "Diese Kalkulation ist für dein Konto nicht freigeschaltet.")
+        raise HTTPException(403, "Diese Kalkulation ist für Ihr Konto nicht freigeschaltet.")
     # `country` also drops a job priced for one country only (Wave D).
     found = [j for j in estimator.jobs(trade=trade, group=group, country=country)
              if j["trade"] not in trades.ALL_TRADES or j["trade"] in enabled]
@@ -1106,16 +1128,11 @@ async def _price_positions(pro_id: str, body) -> tuple[list, list, list]:
         if pos.excluded:
             drop = set(pos.excluded)
             r["lines"] = [ln for ln in r["lines"] if ln.get("rate_key") not in drop]
-        # Stamped on every line the position produced. `_insert_lines` passes
-        # it straight through to `quote_lines.discount_pct`, which the quote
-        # PDF prints against the line and the invoice applies before tax.
-        if pos.discount_pct:
-            for ln in r["lines"]:
-                ln["discount_pct"] = pos.discount_pct
         # Copies: the merge edits quantities and descriptions, and in German
         # `r` is the estimate itself, whose snapshot is stored below as the
         # prediction for this position on its own.
-        copies = [dict(ln) for ln in r["lines"]]
+        # `_pos`: the Nachlass goes on after the merge (apply_nachlass).
+        copies = [{**ln, "_pos": len(parts)} for ln in r["lines"]]
         # Wave E P01: "Bad: Wandfliesen verlegen", and the pro's remark.
         apply_position_text(copies, pos.label, pos.note)
         parts.append({"result": r, "lines": copies, "excluded": pos.excluded})
@@ -1190,6 +1207,7 @@ async def _multi_position_quote(body: MultiQuoteIn, pro_id: str):
         one_visit=body.one_visit,
         work_time=(body.work_time.model_dump() if body.work_time else None),
         lang=body.lang)
+    estimate_merge.apply_nachlass(lines, _nachlass(body))
     # Wave D (E24): the optional positions the pro ticked, after everything
     # priced — after the merge, which must not count them (they are not in
     # the price until the customer picks one).
@@ -1207,6 +1225,7 @@ async def _multi_position_quote(body: MultiQuoteIn, pro_id: str):
     refused = price_mismatch(body.expected_lines_net, lines)
     if refused:
         raise HTTPException(409, refused)
+    check_total(body, lines)
 
     seen: set[str] = set()
     assumptions = []
@@ -1298,6 +1317,8 @@ class AppendIn(BaseModel):
     # The net the calculator showed for the new positions (before Nachlass,
     # before the merge with the draft's lines), as on MultiQuoteIn.
     expected_lines_net: Optional[float] = Field(default=None, ge=0, le=100_000_000)
+    # The same after the positions' Nachlass: the figure above the button.
+    expected_net: Optional[float] = Field(default=None, ge=0, le=100_000_000)
 
 
 def _merge_kw(lang: str) -> dict:
@@ -1342,11 +1363,14 @@ async def append_to_quote(quote_id: str, body: AppendIn,
     refused = price_mismatch(body.expected_lines_net, probe)
     if refused:
         raise HTTPException(409, refused)
+    estimate_merge.apply_nachlass(probe, _nachlass(body))
+    check_total(body, probe)
 
     existing = [tax_rules.carried_line(dict(ln)) for ln in q["lines"]]
-    before = estimator.printed_net([ln for ln in existing if quote_model.counts(ln)])
+    before = estimate_merge.net_after([ln for ln in existing if quote_model.counts(ln)])
     lines, merged = estimate_merge.append_lines(
         existing, parts, counts=quote_model.counts, **_merge_kw(body.lang))
+    estimate_merge.apply_nachlass(lines, _nachlass(body))
     for pos, r in zip(body.positions, localised):
         extra = _picked_optional(r, pos.optional_on, pos.discount_pct)
         apply_position_text(extra, pos.label, None)  # Wave E P01, as the multi quote
@@ -1375,7 +1399,7 @@ async def append_to_quote(quote_id: str, body: AppendIn,
         except Exception as exc:  # noqa: BLE001 — the quote is the deliverable
             logger.error("estimate snapshot not stored for quote %s (%s): %s",
                          quote_id, r["job"]["key"], exc)
-    after = estimator.printed_net([ln for ln in lines if quote_model.counts(ln)])
+    after = estimate_merge.net_after([ln for ln in lines if quote_model.counts(ln)])
     return {"quote": out, "added_net": round(after - before, 2),
             "lines_net": estimator.printed_net(probe),
             "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout")}}
@@ -1400,6 +1424,7 @@ class ChangeOrderEstimateIn(AppendIn):
 async def change_order_from_estimate(body: ChangeOrderEstimateIn,
                                      user: dict = Depends(get_current_user)):
     from repositories import pm as pm_repo
+    from services import quote_model
     pro_id = await require_pro_id(user)
     results, localised, parts = await _price_positions(pro_id, body)
     kw = {**_merge_kw(body.lang), "one_visit": body.one_visit,
@@ -1408,14 +1433,18 @@ async def change_order_from_estimate(body: ChangeOrderEstimateIn,
     # Untouched copies: the merge edits lines in place.
     fresh = [{**p, "lines": [dict(ln) for ln in p["lines"]]} for p in parts]
     lines, merged = estimate_merge.quote_lines(parts, **kw)
-    refused = price_mismatch(body.expected_lines_net, lines)
-    if refused:
-        raise HTTPException(409, refused)
     cut = 0.0
     if body.same_site:
         lines, cut = estimate_merge.same_site_lines(fresh, **kw)
+    # Against the lines that are written: on the same site the setup, the
+    # Mindesteinsatz and the Notdienst-Anfahrt are not in the price shown.
+    refused = price_mismatch(body.expected_lines_net, lines)
+    if refused:
+        raise HTTPException(409, refused)
+    estimate_merge.apply_nachlass(lines, _nachlass(body))
     if not lines or estimator.printed_net(lines) <= 0:
         raise HTTPException(422, "Ein Nachtrag braucht einen Betrag über 0 €.")
+    check_total(body, lines)
     ref = localised[0]
     title = body.title or (ref["job"].get("label") or ref["job"]["label_de"])
     if len(localised) > 1 and not body.title:
@@ -1425,8 +1454,16 @@ async def change_order_from_estimate(body: ChangeOrderEstimateIn,
         by_kind[ln["kind"]] = by_kind.get(ln["kind"], 0.0) + estimate_merge.line_net(ln)
     # The portal shows the description, and the decision hash covers it: the
     # customer approves the positions, not only a total.
+    def cut_text(ln: dict) -> str:
+        if not ln.get("discount_pct"):
+            return ""
+        eur = quote_model.discount_eur(ln, lines)
+        return (f" abzüglich {de_num(ln['discount_pct'])} %" if eur is None
+                else f" abzüglich € {de_num(eur, 2)}")
+
     breakdown = "\n".join(
-        f"{float(ln['qty']):g} {ln['unit']} {ln['description']} à {float(ln['unit_price']):.2f} EUR"
+        f"{de_num(ln['qty'])} {ln['unit']} {ln['description']} à € {de_num(ln['unit_price'], 2)}"
+        + cut_text(ln)
         for ln in lines)
     try:
         co = await pm_repo.create_priced_change_order(pro_id, body.job_id, {

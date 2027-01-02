@@ -1,8 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { Calculator, Loader2, Plus, Send } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
-import { fmtEur, moneyLocale } from '../../../utils/money';
+import LoadError from '../../../components/LoadError';
+import useBusy from '../../../hooks/useBusy';
+import useUnsavedGuard from '../../../hooks/useUnsavedGuard';
+import { showError } from '../../../utils/showError';
+import { fmtEur, fmtQty, moneyLocale } from '../../../utils/money';
 import { parseDecimal } from '../../../utils/number';
 import { DiaryVisibilityToggle, DiaryVisibilityCheckbox } from '../../../components/pro/DiaryVisibility';
 
@@ -39,20 +44,30 @@ export default function NotesStep({ jobId, t, onCount }) {
   // `visible`: shown on the customer page. Off unless the pro ticks it.
   const [note, setNote] = useState({ text: '', hours: '', visible: false });
   const [co, setCo] = useState({ title: '', amount: '' });
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useBusy();
   const [err, setErr] = useState('');
+  const [failed, setFailed] = useState(null);
+  useUnsavedGuard(!!(note.text.trim() || co.title.trim() || String(co.amount).trim()));
+  /* Closing a form with something in it asks first. */
+  const show = (next) => {
+    const typed = form === 'note' ? note.text.trim() || String(note.hours).trim() : form === 'co' ? co.title.trim() || String(co.amount).trim() : '';
+    if (typed && !window.confirm(t('sh_discard'))) return;
+    setNote({ text: '', hours: '', visible: false }); setCo({ title: '', amount: '' });
+    setErr(''); setForm(next);
+  };
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const [d, c] = await Promise.all([
         api.get(`/api/jobs/${jobId}/diary`),
-        api.get(`/api/jobs/${jobId}/change-orders`).catch(() => ({ data: [] })),
+        api.get(`/api/jobs/${jobId}/change-orders`)
+          .catch((e) => { if ([402, 403, 404].includes(e?.response?.status)) return { data: [] }; throw e; }),
       ]);
       setEntries(d.data.entries || []);
       setHours(d.data.total_hours || 0);
       setCos(Array.isArray(c.data) ? c.data : (c.data?.change_orders || []));
-    } finally { setLoading(false); }
+      setFailed(null);
+    } catch (e) { setFailed(e); } finally { setLoading(false); }
   }, [jobId]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { onCount?.({ hours, cos: cos.length }); }, [hours, cos.length, onCount]);
@@ -67,14 +82,14 @@ export default function NotesStep({ jobId, t, onCount }) {
      — saved at € 0,00, with the send button under it. parseDecimal reads
      both conventions and says null when it cannot, and null is refused here
      rather than guessed at. */
-  const saveNote = async () => {
+  const saveNote = () => once(async () => {
     if (!note.text.trim()) return;
     const raw = String(note.hours).trim();
     const hours = raw === '' ? null : parseDecimal(raw);
     if (raw !== '' && (hours == null || hours < 0)) {
       setErr(t('job_num_bad', { v: raw })); return;
     }
-    setBusy(true); setErr('');
+    setErr('');
     try {
       await api.post(`/api/jobs/${jobId}/diary`, {
         text: note.text.trim(),
@@ -84,17 +99,17 @@ export default function NotesStep({ jobId, t, onCount }) {
       setNote({ text: '', hours: '', visible: false }); setForm(null); await load();
     } catch (e) {
       setErr(formatError(e));
-    } finally { setBusy(false); }
-  };
+    }
+  });
 
-  const saveCo = async () => {
+  const saveCo = () => once(async () => {
     if (!co.title.trim()) return;
     const raw = String(co.amount).trim();
     const amount = parseDecimal(raw);
     if (raw !== '' && amount == null) { setErr(t('job_num_bad', { v: raw })); return; }
     /* The server refuses it too (422); saying so here keeps what was typed. */
     if (amount == null || amount <= 0) { setErr(t('job_co_zero')); return; }
-    setBusy(true); setErr('');
+    setErr('');
     try {
       // No vat_rate: the server resolves it from the pro's country rules.
       await api.post(`/api/jobs/${jobId}/change-orders`, {
@@ -104,18 +119,18 @@ export default function NotesStep({ jobId, t, onCount }) {
       setCo({ title: '', amount: '' }); setForm(null); await load();
     } catch (e) {
       setErr(formatError(e));
-    } finally { setBusy(false); }
-  };
+    }
+  });
 
-  const sendCo = async (id) => {
-    setBusy(true); setErr('');
+  const sendCo = (id) => once(async () => {
     try {
       await api.post(`/api/jobs/${jobId}/change-orders/${id}/send`);
+      toast.success(t('cd_co_sent'));
       await load();
     } catch (e) {
-      setErr(formatError(e));
-    } finally { setBusy(false); }
-  };
+      showError(e);
+    }
+  });
 
   if (loading) {
     return <div className="flex justify-center py-8"><Loader2 size={18} className="text-teal animate-spin" /></div>;
@@ -132,9 +147,10 @@ export default function NotesStep({ jobId, t, onCount }) {
   const day = (v) => (v ? new Date(v).toLocaleDateString(moneyLocale(),
     { day: 'numeric', month: 'short' }) : '');
 
+  if (failed && !stream.length) return <LoadError compact error={failed} onRetry={() => { setLoading(true); load(); }} />;
+
   return (
     <div data-testid="job-notes">
-      {err && !form && <p className="text-[12px] text-red-text mb-2" role="alert">{err}</p>}
       {stream.length === 0 && (
         <p className="text-[12.5px] text-ink-faint text-center py-2" data-testid="job-notes-empty">
           {t('job_notes_empty')}
@@ -144,9 +160,9 @@ export default function NotesStep({ jobId, t, onCount }) {
       {stream.map((it) => (it.kind === 'co' ? (
         <div key={`co-${it.row.id}`} data-testid={`job-co-${it.row.id}`}
              className="rounded-xl border border-step-run-line bg-step-run-soft px-3 py-2.5 mb-1.5">
-          <p className="flex items-baseline gap-2 text-[10.5px] font-bold text-ink-faint">
+          <p className="flex items-baseline gap-2 text-[12px] font-bold text-ink-muted">
             {day(it.at)} · {t('job_notes_co')}
-            <span className={`rounded-full px-2 py-[2px] text-[9px] font-extrabold uppercase
+            <span className={`rounded-full px-2 py-[2px] text-[12px] font-extrabold uppercase
                               tracking-[0.04em] ${CO_TONE[it.row.status] || CO_TONE.draft}`}>
               {t(`job_co_${it.row.status}`)}
             </span>
@@ -165,19 +181,19 @@ export default function NotesStep({ jobId, t, onCount }) {
           {it.row.status === 'draft' && (
             <button type="button" onClick={() => sendCo(it.row.id)} disabled={busy}
                     data-testid={`job-co-${it.row.id}-send`}
-                    className="mt-2 min-h-[36px] px-3 rounded-lg bg-amber text-on-amber text-[12px]
+                    className="tap-44 mt-2 min-h-[36px] px-3 rounded-lg bg-amber text-on-amber text-[12px]
                                font-extrabold inline-flex items-center gap-1.5 disabled:opacity-60">
               <Send size={13} /> {t('job_co_send')}
             </button>
           )}
           {it.row.status === 'sent' && (
-            <p className="mt-1 text-[11.5px] text-ink-muted">{t('job_co_sent_hint')}</p>
+            <p className="mt-1 text-[12px] text-ink-muted">{t('job_co_sent_hint')}</p>
           )}
         </div>
       ) : (
         <div key={`n-${it.row.id}`} data-testid={`job-note-${it.row.id}`}
              className="rounded-xl border border-sm-border bg-paper px-3 py-2.5 mb-1.5">
-          <p className="flex items-baseline gap-2 text-[10.5px] font-bold text-ink-faint">
+          <p className="flex items-baseline gap-2 text-[12px] font-bold text-ink-muted">
             {day(it.at)}
             <DiaryVisibilityToggle
               jobId={jobId} entry={it.row} t={t}
@@ -185,7 +201,7 @@ export default function NotesStep({ jobId, t, onCount }) {
             />
             {it.row.hours ? (
               <b className="ml-auto tabular-nums text-ink-soft">
-                {t('job_notes_h', { h: Number(it.row.hours).toFixed(1).replace('.', ',') })}
+                {fmtQty(it.row.hours, 'h', t)}
               </b>
             ) : null}
           </p>
@@ -215,12 +231,12 @@ export default function NotesStep({ jobId, t, onCount }) {
                                      onChange={(v) => setNote({ ...note, visible: v })} />
           </div>
           <div className="flex items-center gap-2 mt-1">
-            <span className="text-[11.5px] font-bold text-ink-muted">{t('job_notes_hours')}</span>
+            <span className="text-[12px] font-bold text-ink-muted">{t('job_notes_hours')}</span>
             <input value={note.hours} inputMode="decimal" data-testid="job-note-hours"
                    onChange={(e) => setNote({ ...note, hours: e.target.value })}
                    className="w-[70px] rounded-lg border border-step-now-line bg-paper px-2 py-1.5
                               text-[13px] font-extrabold tabular-nums outline-none" />
-            <Save onCancel={() => { setForm(null); setErr(''); }} onSave={saveNote} busy={busy} t={t}
+            <Save onCancel={() => show(null)} onSave={saveNote} busy={busy} t={t}
                   testid="job-note-save" />
           </div>
           {err && <p className="text-[12px] text-red-text mt-2" role="alert" data-testid="job-note-error">{err}</p>}
@@ -233,12 +249,12 @@ export default function NotesStep({ jobId, t, onCount }) {
                  placeholder={t('job_co_ph')} data-testid="job-co-title"
                  className="w-full bg-transparent text-[13px] outline-none min-h-[36px]" />
           <div className="flex items-center gap-2 mt-1">
-            <span className="text-[11.5px] font-bold text-ink-muted">{t('job_co_amount')}</span>
+            <span className="text-[12px] font-bold text-ink-muted">{t('job_co_amount')}</span>
             <input value={co.amount} inputMode="decimal" data-testid="job-co-amount"
                    onChange={(e) => setCo({ ...co, amount: e.target.value })}
                    className="w-[92px] rounded-lg border border-step-run-line bg-paper px-2 py-1.5
                               text-[13px] font-extrabold tabular-nums outline-none" />
-            <Save onCancel={() => { setForm(null); setErr(''); }} onSave={saveCo} busy={busy} t={t}
+            <Save onCancel={() => show(null)} onSave={saveCo} busy={busy} t={t}
                   testid="job-co-save" />
           </div>
           {err && <p className="text-[12px] text-red-text mt-2" role="alert" data-testid="job-co-error">{err}</p>}
@@ -252,13 +268,13 @@ export default function NotesStep({ jobId, t, onCount }) {
 
       {/* The buttons at the foot, after the content — not 470 px before it. */}
       <div className="flex gap-2 mt-3 pt-3 border-t border-sm-border">
-        <button type="button" onClick={() => { setErr(''); setForm(form === 'note' ? null : 'note'); }}
+        <button type="button" onClick={() => show(form === 'note' ? null : 'note')}
                 data-testid="job-notes-new"
                 className="flex-1 min-h-[44px] rounded-xl bg-teal-deep text-paper text-[12.5px]
                            font-extrabold flex items-center justify-center gap-1.5">
           <Plus size={16} /> {t('job_notes_new')}
         </button>
-        <button type="button" onClick={() => { setErr(''); setForm(form === 'co' ? null : 'co'); }}
+        <button type="button" onClick={() => show(form === 'co' ? null : 'co')}
                 data-testid="job-co-new"
                 className="flex-1 min-h-[44px] rounded-xl bg-amber text-on-amber text-[12.5px]
                            font-extrabold flex items-center justify-center gap-1.5">
@@ -273,11 +289,11 @@ function Save({ onCancel, onSave, busy, t, testid }) {
   return (
     <span className="ml-auto flex gap-2">
       <button type="button" onClick={onCancel}
-              className="min-h-[38px] px-3 rounded-lg text-[12px] font-extrabold text-ink-muted">
+              className="tap-44 min-h-[38px] px-3 rounded-lg text-[12px] font-extrabold text-ink-muted">
         {t('ui_cancel')}
       </button>
       <button type="button" onClick={onSave} disabled={busy} data-testid={testid}
-              className="min-h-[38px] px-4 rounded-lg bg-teal-deep text-paper text-[12.5px]
+              className="tap-44 min-h-[38px] px-4 rounded-lg bg-teal-deep text-paper text-[12.5px]
                          font-extrabold disabled:opacity-60 flex items-center gap-1.5">
         {busy && <Loader2 size={13} className="animate-spin" />}{t('ui_save')}
       </button>

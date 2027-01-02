@@ -36,8 +36,10 @@ rules below are written once and checked without a database.
 """
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Iterable, Optional
+
+from services.numbers_de import de_num
 
 PRICING_MODES = ("einheitspreis", "pauschal", "regie")
 FUNDING_CONDITIONS = ("aufschiebend", "aufloesend")
@@ -70,6 +72,68 @@ SECURITY_650M = Decimal("5")
 
 def _d(v: Any) -> Decimal:
     return Decimal(str(v or 0))
+
+
+def discount_eur(line: dict, lines: Iterable[dict] = ()) -> Optional[Decimal]:
+    """The amount a line's Nachlass takes off, when it was given in EUR.
+
+    `discount_pct` is the only place a line keeps a Nachlass, so an amount is
+    stored as odd percentages that come to it to the cent
+    (estimate_merge.nachlass_steps); a document says the amount, not "1,62 %".
+    None: no Nachlass, or a percentage somebody typed (steps of 0,05, and no
+    such line beside it)."""
+    d = _d(line.get("discount_pct"))
+    if d <= 0:
+        return None
+
+    def typed(p: Decimal) -> bool:
+        return p * 20 == int(p * 20)
+
+    if typed(d) and not any(
+            not typed(p) and abs(p - d) < Decimal("0.15")
+            for p in (_d(x.get("discount_pct")) for x in lines)):
+        return None
+    full = (_d(line.get("qty")) * (1 + _d(line.get("waste_factor")))
+            * _d(line.get("unit_price")))
+    cent = Decimal("0.01")
+    return abs(full.quantize(cent, ROUND_HALF_UP)
+               - (full * (1 - d / 100)).quantize(cent, ROUND_HALF_UP))
+
+
+def fold_document_discount(lines: Iterable[dict], pct: Any) -> list[dict]:
+    """The quote's document discount, put onto the quote's own lines.
+
+    An invoice has one document discount for all of it. A Nachtrag is agreed
+    at its own price and the quote's discount does not apply to it, so an
+    invoice with both carries the discount per line instead: each quote line
+    comes to the cent it came to before, a Nachtrag line stays as it is.
+
+    Two discounts on one line (7,5 % and 3 %) can need more places than the
+    column has. Where the nearest one misses the cent, the line becomes a
+    flat one at its amount, and its text says what it was."""
+    cent = Decimal("0.01")
+    keep = 1 - _d(pct) / 100
+    out = []
+    for raw in lines:
+        l = dict(raw)
+        out.append(l)
+        if l.get("source_change_order_id") or keep == 1:
+            continue
+        qty = _d(l.get("qty")).quantize(Decimal("0.001"), ROUND_HALF_UP)
+        price, own = _d(l.get("unit_price")), _d(l.get("discount_pct"))
+        net = ((qty * price * (1 - own / 100)).quantize(cent, ROUND_HALF_UP)
+               * keep).quantize(cent, ROUND_HALF_UP)
+        both = (100 - (100 - own) * keep).quantize(cent, ROUND_HALF_UP)
+        for d in (both, both - cent, both + cent):
+            if 0 <= d <= 100 and (qty * price * (1 - d / 100)).quantize(cent, ROUND_HALF_UP) == net:
+                l["discount_pct"] = d
+                break
+        else:
+            l["description"] = (
+                f"{l.get('description') or ''} ({de_num(qty)} {l.get('unit') or ''} "
+                f"à € {de_num(price, 2)}, abzüglich {de_num(both)} % Rabatt)").strip()
+            l.update(qty=1, unit="psch", unit_price=net, discount_pct=0)
+    return out
 
 
 def counts(line: dict) -> bool:

@@ -36,7 +36,7 @@ export default function DocumentMailPanel({ kind, id, t, enabled = true, classNa
         {t('w2d_panel_title')}
         {enabled && (
           <button type="button" onClick={() => setOpen(true)}
-                  className="inline-flex items-center gap-1.5 font-semibold text-teal hover:underline"
+                  className="tap-44 inline-flex items-center gap-1.5 font-semibold text-teal hover:underline"
                   data-testid={`doc-mail-open-${kind}`}>
             <Mail size={14} aria-hidden="true" />{t('w2d_send')}
           </button>
@@ -45,7 +45,7 @@ export default function DocumentMailPanel({ kind, id, t, enabled = true, classNa
       {state === 'error' && (
         <p role="alert" className="text-[12.5px] text-red-text mb-1.5" data-testid={`doc-mail-log-error-${kind}`}>
           {t('w2d_log_error')}{' '}
-          <button type="button" onClick={load} className="font-semibold text-teal hover:underline">{t('w2d_retry')}</button>
+          <button type="button" onClick={load} className="tap-44 font-semibold text-teal hover:underline">{t('w2d_retry')}</button>
         </p>
       )}
       {rows.length > 0 && <DeliveryList rows={rows.slice(0, 8)} t={t} testid={`doc-mail-log-${kind}`} />}

@@ -4,14 +4,18 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useLang } from '../../contexts/LangContext';
 import { useAuth } from '../../contexts/AuthContext';
-import api, { formatError } from '../../api/client';
+import api, { fieldErrors } from '../../api/client';
 import ServiceRadiusPicker from '../../components/ServiceRadiusPicker';
 import PrivacySettings from '../../components/PrivacySettings';
 import PriceIndexSetting from '../../components/pro/PriceIndexSetting';
 import SkontoSetting from '../../components/pro/SkontoSetting';
 import TradeLockCard from '../../components/pro/TradeLockCard';
 import ScrollSnapTabStrip from '../../components/ScrollSnapTabStrip';
-import { lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
+import { followIban, isBicOk, lookupBankFromIban, isValidIban } from '../../utils/ibanBicLookup';
+import { focusFirstError, showError } from '../../utils/showError';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
+import useBusy from '../../hooks/useBusy';
+import LoadError from '../../components/LoadError';
 import { isPremiumTier, planLabel } from '../../utils/tier';
 import { usePlan } from '../../contexts/PlanContext';
 import { PRO_TRADES } from '../../utils/trade';
@@ -33,6 +37,7 @@ import StaffSection from './einstellungen/StaffSection';
 import InvoiceNumberSection from './einstellungen/InvoiceNumberSection';
 import CompanyRegisterBox from './einstellungen/CompanyRegisterBox';
 import { registerValues } from './einstellungen/registerFields';
+import { FIELD_AT, TAX_RATE, profileProblems, taxCountryNote } from './einstellungen/profileCheck';
 import PortfolioTab from './einstellungen/PortfolioTab';
 import { ChangePassword, LogoutEverywhere } from './einstellungen/AccountSecurity';
 import { reviewUrlOk } from '../../components/pro/followupLogic';
@@ -112,6 +117,23 @@ function buildProPayload(form, cats, langs) {
   };
 }
 
+/* The account fields and the switches as the server has them. */
+const userSeed = (u) => ({ name: u?.name || '', phone: u?.phone || '', city: u?.city || '', lang: u?.lang || 'en' });
+const notifSeed = (u) => ({
+  notif_email: u?.notif_email ?? true,
+  notif_sms: u?.notif_sms ?? false,
+  notif_new_message: u?.notif_new_message ?? true,
+  notif_new_review: u?.notif_new_review ?? true,
+  notif_new_job_match: u?.notif_new_job_match ?? true,
+  notif_quote_accepted: u?.notif_quote_accepted ?? true,
+  notif_booking_confirmed: u?.notif_booking_confirmed ?? true,
+  notif_job_status: u?.notif_job_status ?? true,
+  notif_payment_receipt: u?.notif_payment_receipt ?? true,
+});
+/* `next`, except where the form no longer holds what `prev` put there. */
+const takeUntouched = (form, prev, next) => Object.fromEntries(
+  Object.keys(next).map((k) => [k, form[k] === prev[k] ? next[k] : form[k]]));
+
 export default function ProSettingsPage() {
   const { user, refreshUser } = useAuth();
   const { t, lang, changeLang } = useLang();
@@ -134,9 +156,11 @@ export default function ProSettingsPage() {
     if (firstTab.current) { firstTab.current = false; return; }
     window.scrollTo({ top: 0 });
   }, [tab]);
+  /* Set by "Konto löschen": the privacy section opens at its delete box. */
+  const toDelete = React.useRef(false);
   const [tradePending, setTradePending] = useState(false);
   const [proProfile, setProProfile] = useState(null);
-  const [userForm, setUserForm] = useState({ name: '', phone: '', city: '', lang: 'en' });
+  const [userForm, setUserForm] = useState(() => userSeed(user));
   const [proForm, setProForm] = useState({
     business_name: '', tagline: '', website: '', description: '', hourly_rate: '',
     years_experience: '', service_areas: '',
@@ -148,13 +172,8 @@ export default function ProSettingsPage() {
   });
   const [selectedCats, setSelectedCats] = useState([]);
   const [spokenLangs, setSpokenLangs] = useState([]);
-  const [notifForm, setNotifForm] = useState({
-    notif_email: true, notif_sms: false,
-    notif_new_message: true, notif_new_review: true, notif_new_job_match: true,
-    notif_quote_accepted: true, notif_booking_confirmed: true,
-    notif_job_status: true, notif_payment_receipt: true,
-  });
-  const [saving, setSaving] = useState(false);
+  const [notifForm, setNotifForm] = useState(() => notifSeed(user));
+  const [saving, once] = useBusy();
   /* Whether the pro touched the language select on this visit — see save(). */
   const [langTouched, setLangTouched] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -162,36 +181,37 @@ export default function ProSettingsPage() {
      rejected field looked exactly like a successful one. */
   const [saveError, setSaveError] = useState('');
 
-  /* The account fields and the switches as the server has them. Run when
-     the user loads or changes, and by Verwerfen. */
-  const seedFromUser = React.useCallback((u) => {
+  /* Run when the user loads or changes (what was typed stays), and by
+     Verwerfen (`all`). */
+  const [account, setAccount] = useState(() => ({ u: userSeed(user), n: notifSeed(user) }));
+  const seeded = React.useRef(account);
+  seeded.current = account;
+  const seedFromUser = React.useCallback((u, all) => {
     if (!u) return;
-    setUserForm({ name: u.name || '', phone: u.phone || '', city: u.city || '', lang: u.lang || 'en' });
-    setNotifForm({
-      notif_email: u.notif_email ?? true,
-      notif_sms: u.notif_sms ?? false,
-      notif_new_message: u.notif_new_message ?? true,
-      notif_new_review: u.notif_new_review ?? true,
-      notif_new_job_match: u.notif_new_job_match ?? true,
-      notif_quote_accepted: u.notif_quote_accepted ?? true,
-      notif_booking_confirmed: u.notif_booking_confirmed ?? true,
-      notif_job_status: u.notif_job_status ?? true,
-      notif_payment_receipt: u.notif_payment_receipt ?? true,
-    });
+    const prev = seeded.current;
+    const next = { u: userSeed(u), n: notifSeed(u) };
+    setAccount(next);
+    setUserForm((f) => (all ? next.u : takeUntouched(f, prev.u, next.u)));
+    setNotifForm((f) => (all ? next.n : takeUntouched(f, prev.n, next.n)));
   }, []);
   useEffect(() => { seedFromUser(user); }, [user, seedFromUser]);
+
+  /* Wrong fields, named at the field: { field: sentence }. */
+  const [errs, setErrs] = useState({});
+  /* The IBAN that BIC and bank name on screen belong to. */
+  const bankFor = React.useRef('');
 
   /* The profile as it was loaded, in buildProPayload's shape. null until the
      first GET /api/profile/pro succeeded: until then the form only holds its
      empty defaults, so it stays locked and Save is disabled. */
   const [baseline, setBaseline] = useState(null);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(null);
   /* Counts the loads of the profile. The map is keyed on it, so it starts
      from the loaded centre and radius, not from what it showed before. */
   const [loadGen, setLoadGen] = useState(0);
 
   const fetchProProfile = React.useCallback(() => {
-    setLoadFailed(false);
+    setLoadFailed(null);
     api.get('/api/profile/pro').then((r) => {
       const p = r.data;
       setProProfile(p);
@@ -227,18 +247,64 @@ export default function ProSettingsPage() {
       setSelectedCats(cats);
       setSpokenLangs(langs);
       setBaseline(buildProPayload(nextForm, cats, langs));
+      setErrs({});
+      bankFor.current = nextForm.bank_iban;
       setLoadGen((g) => g + 1);
-    }).catch(() => {
+    }).catch((e) => {
       /* Was .catch(() => {}): the form stayed empty and Save wrote it over
          the saved profile. Now the page says so and offers a retry. A failed
          re-fetch after an earlier good load keeps that load (and its
          baseline), so only real changes can still be sent. */
-      setLoadFailed(true);
+      setLoadFailed(e);
     });
-  }, [user]);
+    // Once per account: loading again on every change of `user` (after a save,
+    // a changed switch) would drop what is typed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
   const profileReady = baseline !== null;
 
   useEffect(() => { fetchProProfile(); }, [fetchProProfile]);
+
+  /* After a change of the trade: the trades from the server, everything typed
+     on the page stays. */
+  const reloadTrades = async () => {
+    try {
+      const { data } = await api.get('/api/profile/pro');
+      const cats = data.service_categories || [];
+      setProProfile(data);
+      setSelectedCats(cats);
+      setBaseline((b) => (b ? { ...b, service_categories: cats } : b));
+    } catch { fetchProProfile(); }
+  };
+
+  const current = buildProPayload(proForm, selectedCats, spokenLangs);
+  const changed = baseline ? changedFields(baseline, current) : {};
+  const dirty = Object.keys(changed).length > 0 || Object.keys(changedFields(account.u, userForm)).length > 0
+    || Object.keys(changedFields(account.n, notifForm)).length > 0;
+  useUnsavedGuard(dirty);
+
+  /* Named under the button, marked at the field, and the page goes there. */
+  const refuse = (wrong) => {
+    setErrs(wrong);
+    const first = Object.keys(wrong)[0];
+    setSaveError(Object.keys(wrong).map((k) => `${t(FIELD_AT[k][1])}: ${wrong[k]}`).join(' '));
+    const at = FIELD_AT[first][0];
+    if (at !== tab) setTab(at);
+    focusFirstError();
+  };
+  /* A corrected field is no longer marked. */
+  useEffect(() => {
+    setErrs((e) => {
+      const keys = Object.keys(e);
+      if (!keys.length) return e;
+      const still = profileProblems(changedFields(baseline, buildProPayload(proForm, selectedCats, spokenLangs)));
+      const left = keys.filter((k) => still[k]);
+      if (left.length === keys.length) return e;
+      if (!left.length) setSaveError('');
+      return Object.fromEntries(left.map((k) => [k, e[k]]));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [proForm]);
 
   const toggleCat = (cat) => {
     setSelectedCats((prev) => prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]);
@@ -247,21 +313,36 @@ export default function ProSettingsPage() {
     setSpokenLangs((prev) => prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]);
   };
 
-  const saveProfile = async () => {
-    if (!profileReady) return;
-    setSaving(true);
+  const countryName = (c) => t(`co_${String(c || 'AT').toLowerCase()}`);
+  const taxVars = (c) => ({
+    country: countryName(c),
+    rate: proForm.is_kleinunternehmer || !TAX_RATE[c] ? '' : ` (${TAX_RATE[c]} %)`,
+  });
+  const showProfile = (data) => {
+    if (proProfile && data.invoice_country !== proProfile.invoice_country) {
+      toast.success(t('sf_tax_done', taxVars(data.invoice_country)), { duration: 9000 });
+    }
+    setProProfile(data);
+  };
+
+  const saveProfile = () => profileReady && once(async () => {
     setSaveError('');
+    /* Only what the pro changed since the profile loaded. Settings used to
+       PATCH its whole form, and when GET /api/profile/pro had failed the
+       form was still its empty default: one Save wrote '' over the business
+       name, address, UID and IBAN and reset the country to AT. */
+    const wrong = profileProblems(changed);
+    if (Object.keys(wrong).length) {
+      refuse(Object.fromEntries(Object.entries(wrong).map(([k, key]) => [k, t(key)])));
+      return;
+    }
     try {
       await api.patch('/api/profile', { ...userForm, ...notifForm });
-      /* Only what the pro changed since the profile loaded. Settings used to
-         PATCH its whole form, and when GET /api/profile/pro had failed the
-         form was still its empty default: one Save wrote '' over the business
-         name, address, UID and IBAN and reset the country to AT. */
-      const current = buildProPayload(proForm, selectedCats, spokenLangs);
-      const changed = changedFields(baseline, current);
+      setAccount({ u: userForm, n: notifForm });
       if (Object.keys(changed).length) {
-        await api.patch('/api/profile/pro', changed);
+        const { data } = await api.patch('/api/profile/pro', changed);
         setBaseline(current);
+        showProfile(data);
       }
       /* Only when the pro actually touched the language field.
          `userForm.lang` is seeded from `users.lang` in the database, which
@@ -273,20 +354,29 @@ export default function ProSettingsPage() {
          own onChange and by nothing else. */
       if (langTouched && userForm.lang !== lang) changeLang(userForm.lang);
       await refreshUser();
-      const { data } = await api.get('/api/profile/pro');
-      setProProfile(data);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (e) {
-      setSaveError(formatError(e) || t('inv_set_save_failed'));
-    } finally { setSaving(false); }
-  };
+      const named = Object.fromEntries(Object.entries(fieldErrors(e)).filter(([k]) => FIELD_AT[k]));
+      if (Object.keys(named).length) refuse(named);
+      else setSaveError(showError(e, t('inv_set_save_failed')));
+    }
+  });
+
+  /* A business saved with an address in one country and the tax rules of the
+     other (before the two were tied together). */
+  const fixTaxCountry = (c) => once(async () => {
+    try {
+      const { data } = await api.patch('/api/profile/pro', { invoice_country: c });
+      showProfile(data);
+    } catch (e) { showError(e, t('inv_set_save_failed')); }
+  });
 
   /* Verwerfen: back to what the server has. The account and the switches
      from the user, the profile fields by loading it again (which also
      restarts the map from the saved centre). */
   const discard = () => {
-    seedFromUser(user);
+    seedFromUser(user, true);
     setLangTouched(false);
     setSaveError('');
     fetchProProfile();
@@ -321,18 +411,26 @@ export default function ProSettingsPage() {
   /* Phones keep a full-width Save under each section; the desktop has it in the head. */
   const saveRow = (testid) => (!wide ? (
     <div className="space-y-2">
-      <button type="button" onClick={saveProfile} disabled={saving || !profileReady}
-              className="btn-primary w-full" data-testid={testid}>
-        {saveLabel}
-      </button>
+      {dirty && <p className="text-[13px] text-amber-text" role="status" data-testid="settings-unsaved">{t('sf_unsaved')}</p>}
+      <div className="flex gap-2">
+        {dirty && (
+          <button type="button" onClick={discard} disabled={saving || !profileReady}
+                  className="btn-ghost shrink-0" data-testid="rse-discard-phone">
+            <RotateCcw size={16} aria-hidden="true" />{t('rse_discard')}
+          </button>
+        )}
+        <button type="button" onClick={saveProfile} disabled={saving || !profileReady}
+                className="btn-primary flex-1 min-w-0" data-testid={testid}>
+          {saveLabel}
+        </button>
+      </div>
       {saveError_}
     </div>
   ) : null);
 
   /* Confirms the Kleinunternehmer answer as the switch shows it, saved or
      not, and records when (tax_status_confirmed_at). */
-  const confirmTaxStatus = async () => {
-    setSaving(true);
+  const confirmTaxStatus = () => once(async () => {
     setSaveError('');
     try {
       const klein = !!proForm.is_kleinunternehmer;
@@ -340,9 +438,9 @@ export default function ProSettingsPage() {
       setProProfile(data);
       setBaseline((b) => (b ? { ...b, is_kleinunternehmer: klein } : b));
     } catch (e) {
-      setSaveError(formatError(e) || t('inv_set_save_failed'));
-    } finally { setSaving(false); }
-  };
+      setSaveError(showError(e, t('inv_set_save_failed')));
+    }
+  });
 
   const kleinunternehmer = (testRow, testToggle) => (
     <div className="rounded-xl p-3 bg-[#fdf8ef]" style={{ border: '1px solid #e6d6b8' }} data-testid={testRow}>
@@ -389,7 +487,7 @@ export default function ProSettingsPage() {
       const match = lookupBankFromIban(ibanClean);
       return match ? (
         <p className="text-xs text-teal flex items-center gap-1" data-testid="bank-detect-hint">
-          <CheckCircle2 size={11} /> {match.name} detected
+          <CheckCircle2 size={11} /> {t('sf_bank_found', { name: match.name })}
         </p>
       ) : (
         <p className="text-xs text-green-text flex items-center gap-1">
@@ -402,7 +500,21 @@ export default function ProSettingsPage() {
     }
     return null;
   })();
-  const bicBad = proForm.bank_bic && ![8, 11].includes(proForm.bank_bic.replace(/\s/g, '').length);
+  const bicBad = !isBicOk(proForm.bank_bic);
+
+  const de = proForm.business_country === 'DE';
+  const tax = taxCountryNote(proForm.business_country, proProfile?.business_country, proProfile?.invoice_country);
+  const taxLine = (
+    <div className={`mt-3 rounded-xl px-3 py-2 text-[13px] leading-[18px] ${tax.kind === 'now' ? 'bg-[#fcf6ea] text-ink-muted' : 'bg-[#fbebcb] text-amber-text'}`}
+         role="status" data-testid={`tax-country-${tax.kind}`}>
+      {t({ now: 'sf_tax_now', next: 'sf_tax_next', other: 'sf_tax_other', fix: 'sf_tax_now' }[tax.kind],
+        taxVars(tax.kind === 'fix' ? proProfile?.invoice_country : tax.country))}
+      {tax.kind === 'fix' && (
+        <button type="button" className="btn-secondary mt-2" disabled={saving} onClick={() => fixTaxCountry(tax.country)}
+                data-testid="tax-country-fix-btn">{t('sf_tax_fix', { country: countryName(tax.country) })}</button>
+      )}
+    </div>
+  );
 
   const notifRows = (items, gated) => items.map((item) => (
     <SetRow key={item.key} title={item.label} desc={item.desc}>
@@ -417,16 +529,8 @@ export default function ProSettingsPage() {
     <>
       {!profileReady && PROFILE_SECTIONS.includes(tab) && (
         loadFailed ? (
-          <div role="alert" className="bg-paper rounded-2xl px-[18px] py-4 flex items-start gap-3"
-               style={{ border: '1px solid #e8b9bf' }} data-testid="settings-load-error">
-            <AlertCircle size={18} className="text-red-warn shrink-0 mt-0.5" />
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold text-ink text-sm">{t('settings_load_failed_title')}</p>
-              <p className="text-xs text-ink-muted mt-0.5">{t('settings_load_failed_body')}</p>
-            </div>
-            <button type="button" onClick={fetchProProfile} className="btn-secondary shrink-0" data-testid="settings-load-retry">
-              {t('ui_retry')}
-            </button>
+          <div data-testid="settings-load-error">
+            <LoadError error={loadFailed} title={t('settings_load_failed_title')} onRetry={fetchProProfile} />
           </div>
         ) : (
           <div className="flex items-center gap-2 text-sm text-ink-muted" data-testid="settings-loading">
@@ -451,7 +555,7 @@ export default function ProSettingsPage() {
                             isPro={isPro} proProfile={proProfile} />
             <SetBox title={t('rse_box_business')}>
               <FormGrid>
-                <Field label={t('settings_business_name')} htmlFor="rse-business-name">
+                <Field label={t('settings_business_name')} htmlFor="rse-business-name" error={errs.business_name}>
                   <input id="rse-business-name" value={proForm.business_name} onChange={setPro('business_name')}
                          className="sm-input" placeholder="Weber Installations" />
                 </Field>
@@ -463,26 +567,25 @@ export default function ProSettingsPage() {
                   <input id="rse-tagline" value={proForm.tagline} onChange={setPro('tagline')}
                          className="sm-input" placeholder={t('settings_tagline_placeholder')} />
                 </Field>
-                <Field label={t('w2h_website')} htmlFor="rse-website">
+                <Field label={t('w2h_website')} htmlFor="rse-website" error={errs.website}
+                       hint={profileProblems({ website: proForm.website }).website
+                         ? <p className="text-[12.5px] text-red-warn">{t('w2h_website_bad')}</p> : null}>
                   <input id="rse-website" value={proForm.website} onChange={setPro('website')} inputMode="url" maxLength={500}
                          className="sm-input" placeholder="www.beispiel.at" data-testid="settings-website" />
-                  {proForm.website.trim() && (/\s/.test(proForm.website.trim()) || !proForm.website.includes('.')) && (
-                    <p className="text-[11.5px] text-red-warn mt-1">{t('w2h_website_bad')}</p>
-                  )}
                 </Field>
                 <Field label={t('settings_about_me')} htmlFor="rse-description" span="full">
                   <textarea id="rse-description" value={proForm.description} onChange={setPro('description')}
                             className="sm-textarea" rows={4} placeholder={t('settings_about_me_placeholder')} />
                 </Field>
-                <Field label={t('settings_hourly_rate')} htmlFor="rse-hourly">
+                <Field label={t('settings_hourly_rate')} htmlFor="rse-hourly" error={errs.hourly_rate}>
                   {/* NumberField, and no parseInt on save: "65,50" in type="number"
                       arrived as 6550, and parseInt dropped any cents. */}
                   <NumberField id="rse-hourly" value={proForm.hourly_rate === '' ? null : Number(proForm.hourly_rate)}
                                onChange={(v) => setProForm((f) => ({ ...f, hourly_rate: v ?? '' }))}
                                className="sm-input" min={0} data-testid="settings-hourly-rate" />
                 </Field>
-                <Field label={t('settings_years_exp')} htmlFor="rse-years">
-                  <input id="rse-years" type="number" value={proForm.years_experience} onChange={setPro('years_experience')}
+                <Field label={t('settings_years_exp')} htmlFor="rse-years" error={errs.years_experience}>
+                  <input id="rse-years" type="number" value={proForm.years_experience} onChange={setPro('years_experience')} inputMode="numeric"
                          className="sm-input" min="0" />
                 </Field>
                 <Field label={<><Globe size={13} aria-hidden="true" />{t('change_language')}</>} htmlFor="rse-lang">
@@ -504,12 +607,11 @@ export default function ProSettingsPage() {
 
             {proForm.review_url !== undefined && (
               <SetBox title={t('b5jo_rev_card')} testid="settings-review">
-                <Field label={t('b5jo_url_label')} htmlFor="rse-review-url">
+                <Field label={t('b5jo_url_label')} htmlFor="rse-review-url" error={errs.review_url}
+                       hint={!reviewUrlOk(proForm.review_url)
+                         ? <p className="text-[12.5px] text-red-warn" data-testid="settings-review-url-bad">{t('b5jo_url_bad')}</p> : null}>
                   <input id="rse-review-url" type="url" value={proForm.review_url} onChange={setPro('review_url')} inputMode="url" maxLength={500}
                          className="sm-input" placeholder="https://" data-testid="settings-review-url" />
-                  {!reviewUrlOk(proForm.review_url) && (
-                    <p className="text-[11.5px] text-red-warn mt-1" data-testid="settings-review-url-bad">{t('b5jo_url_bad')}</p>
-                  )}
                 </Field>
                 <p className="text-[12.5px] leading-[17px] text-ink-muted mt-2">{t('b5jo_url_hint')}</p>
               </SetBox>
@@ -548,7 +650,7 @@ export default function ProSettingsPage() {
                 once, changed only with the Gewerbeschein and an admin's
                 approval (migration 091). Only "Sonstiges" and old
                 marketplace words stay free to switch here. */}
-            <TradeLockCard t={t} onChanged={fetchProProfile} onLoaded={(d) => setTradePending(!!d?.pending)} />
+            <TradeLockCard t={t} onChanged={reloadTrades} onLoaded={(d) => setTradePending(!!d?.pending)} />
 
             <SetBox title={t('settings_services')}>
               <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3">{t('trade_lock_other_hint')}</p>
@@ -565,7 +667,7 @@ export default function ProSettingsPage() {
             <SetBox title={t('settings_service_areas')}>
               <Field label={t('settings_areas_help')} htmlFor="rse-areas">
                 <input id="rse-areas" value={proForm.service_areas} onChange={setPro('service_areas')}
-                       className="sm-input" placeholder="1010, 1020, 4020 …" />
+                       className="sm-input" placeholder={de ? '80331, 80333, 81667 …' : '1010, 1020, 4020 …'} />
               </Field>
             </SetBox>
 
@@ -589,30 +691,31 @@ export default function ProSettingsPage() {
             <SetBox title={t('settings_business_address_title')} right={t('rse_on_invoices')}>
               <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3">{t('settings_business_address_help')}</p>
               <FormGrid>
-                <Field label={t('settings_address_street')} htmlFor="rse-street" span={2}>
+                <Field label={t('settings_address_street')} htmlFor="rse-street" span={2} error={errs.business_address}>
                   <input id="rse-street" value={proForm.business_address} onChange={setPro('business_address')}
                          className="sm-input" placeholder="Hauptstraße 12" data-testid="business-address-input" />
                 </Field>
                 <Field label={t('settings_postal_code')} htmlFor="rse-postal">
                   <input id="rse-postal" value={proForm.business_postal_code} onChange={setPro('business_postal_code')}
-                         className="sm-input" placeholder="1010" data-testid="business-postal-input" />
+                         className="sm-input" placeholder={de ? '80331' : '1010'} inputMode="numeric" data-testid="business-postal-input" />
                 </Field>
                 <Field label={t('settings_city')} htmlFor="rse-city" span={2}>
                   <input id="rse-city" value={proForm.business_city} onChange={setPro('business_city')}
-                         className="sm-input" placeholder="Wien" data-testid="business-city-input" />
+                         className="sm-input" placeholder={de ? 'München' : 'Wien'} data-testid="business-city-input" />
                 </Field>
                 <Field label={t('settings_country')} htmlFor="rse-country">
                   <select id="rse-country" value={proForm.business_country || 'AT'} onChange={setPro('business_country')}
                           className="sm-select" data-testid="business-country-input">
-                    {COUNTRIES.map((c) => <option key={c} value={c}>{t(`co_${c.toLowerCase()}`)}</option>)}
+                    {COUNTRIES.map((c) => <option key={c} value={c}>{countryName(c)}</option>)}
                   </select>
                 </Field>
               </FormGrid>
+              {profileReady && taxLine}
             </SetBox>
 
             <SetBox title={t('rse_box_tax')}>
               <FormGrid>
-                <Field label={t('inv_set_vat_id')} htmlFor="set-vat-id">
+                <Field label={t('inv_set_vat_id')} htmlFor="set-vat-id" error={errs.vat_id}>
                   <input id="set-vat-id" value={proForm.vat_id}
                          onChange={(e) => setProForm((f) => ({ ...f, vat_id: e.target.value.toUpperCase() }))}
                          className="sm-input font-mono text-sm"
@@ -635,7 +738,7 @@ export default function ProSettingsPage() {
             </SetBox>
 
             <CompanyRegisterBox t={t} form={proForm} setPro={setPro}
-                                country={proProfile?.invoice_country || proForm.business_country} />
+                                country={TAX_RATE[proForm.business_country] ? proForm.business_country : proProfile?.invoice_country} />
 
             <SetBox title={t('settings_bank_section_title')}>
               <p className="text-[13px] leading-[18px] text-ink-muted -mt-1 mb-3">{t('settings_invoice_details_help')}</p>
@@ -644,30 +747,17 @@ export default function ProSettingsPage() {
                   <input id="rse-holder" value={proForm.bank_account_holder} onChange={setPro('bank_account_holder')}
                          className="sm-input" placeholder="Max Mustermann" data-testid="bank-holder-input" />
                 </Field>
-                <Field label={t('settings_iban')} htmlFor="rse-iban" hint={ibanHint}>
+                <Field label={t('settings_iban')} htmlFor="rse-iban" hint={ibanHint} error={errs.bank_iban}>
                   <input id="rse-iban" value={proForm.bank_iban}
                          onChange={(e) => {
-                           const raw = e.target.value.toUpperCase();
-                           const clean = raw.replace(/\s/g, '');
-                           setProForm((f) => ({ ...f, bank_iban: raw }));
-                           // Auto-detect BIC + bank name when IBAN is structurally valid
-                           if (isValidIban(clean)) {
-                             const match = lookupBankFromIban(clean);
-                             if (match) {
-                               setProForm((f) => ({
-                                 ...f,
-                                 bank_iban: raw,
-                                 // Only auto-fill BIC if field is empty and we have a result
-                                 bank_bic: (!f.bank_bic && match.bic) ? match.bic : f.bank_bic,
-                                 bank_name: !f.bank_name ? match.name : f.bank_name,
-                               }));
-                             }
-                           }
+                           const r = followIban(proForm, e.target.value.toUpperCase(), bankFor.current, baseline || {});
+                           bankFor.current = r.of;
+                           setProForm(r.form);
                          }}
                          className="sm-input font-mono text-sm" placeholder="AT12 3456 7890 1234 5678"
                          data-testid="bank-iban-input" />
                 </Field>
-                <Field label={t('settings_bic')} htmlFor="rse-bic"
+                <Field label={t('settings_bic')} htmlFor="rse-bic" error={errs.bank_bic}
                        hint={bicBad ? <p className="text-xs text-red-warn">{t('set_bic_format')}</p> : null}>
                   <input id="rse-bic" value={proForm.bank_bic}
                          onChange={(e) => setProForm((f) => ({ ...f, bank_bic: e.target.value.replace(/\s/g, '').toUpperCase() }))}
@@ -695,7 +785,8 @@ export default function ProSettingsPage() {
             {/* Default Skonto for new quotes (Wave E P02). Saved on its own. */}
             <SkontoSetting />
 
-            <LogoSection t={t} proProfile={proProfile} reload={fetchProProfile} initials={initials} />
+            <LogoSection t={t} proProfile={proProfile} initials={initials}
+                         onLogo={(logo_url) => setProProfile((p) => ({ ...p, logo_url }))} />
 
             {!proProfile?.has_invoice_toolkit && proProfile && (
               <div className="rounded-xl p-3 text-sm text-amber-text flex items-center gap-2 bg-[#fbebcb]"
@@ -756,7 +847,7 @@ export default function ProSettingsPage() {
                 </Field>
                 <Field label={t('phone')} htmlFor="rse-phone">
                   <input id="rse-phone" value={userForm.phone} onChange={(e) => setUserForm((f) => ({ ...f, phone: e.target.value }))}
-                         className="sm-input" placeholder="+43 ..." />
+                         className="sm-input" placeholder={de ? '+49 ...' : '+43 ...'} type="tel" inputMode="tel" />
                 </Field>
               </FormGrid>
             </SetBox>
@@ -772,7 +863,7 @@ export default function ProSettingsPage() {
             <SetBox title={t('rse_box_close')}>
               <p className="text-[13px] leading-[18px] text-ink-muted mb-3">{t('settings_delete_redirect_help')}</p>
               <button type="button" className="btn-ghost !text-red-warn" data-testid="pro-delete-account-btn"
-                      onClick={() => setTab('privacy')}>
+                      onClick={() => { toDelete.current = true; setTab('privacy'); }}>
                 <Trash2 size={14} aria-hidden="true" /> {t('settings_delete_account')}
               </button>
             </SetBox>
@@ -782,7 +873,7 @@ export default function ProSettingsPage() {
         {tab === 'privacy' && (
           <>
             <PriceIndexSetting />
-            <PrivacySettings />
+            <PrivacySettings toDelete={toDelete} />
           </>
         )}
       </fieldset>

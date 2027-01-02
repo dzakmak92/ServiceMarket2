@@ -1,6 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import api, { formatError } from '../../../api/client';
+import api from '../../../api/client';
+import LoadError from '../../../components/LoadError';
+import useBusy from '../../../hooks/useBusy';
+import useUnsavedGuard from '../../../hooks/useUnsavedGuard';
+import { showError } from '../../../utils/showError';
 import { SetBox, Field, FormGrid } from './ui';
 
 /* Rechnungsnummern (W3-DATA): the prefix, yearly or running counter and the
@@ -12,16 +16,19 @@ export default function InvoiceNumberSection({ t }) {
   const [state, setState] = useState(null);
   const [form, setForm] = useState(null);
   const [preview, setPreview] = useState(null);
-  const [saving, setSaving] = useState(false);
+  const [saving, once] = useBusy();
+  const [failed, setFailed] = useState(null);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const seq = useRef(0);
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setFailed(null);
     api.get('/api/profile/pro/invoice-number')
       .then(({ data }) => { setState(data); setForm({ prefix: data.prefix, yearly: data.yearly, digits: data.digits }); setPreview(data); })
-      .catch((e) => setErr(formatError(e)));
+      .catch(setFailed);
   }, []);
+  useEffect(() => { load(); }, [load]);
 
   useEffect(() => {
     if (!form) return undefined;
@@ -34,20 +41,21 @@ export default function InvoiceNumberSection({ t }) {
     return () => clearTimeout(id);
   }, [form]);
 
+  const dirty = !!form && !!state && (form.prefix !== state.saved.prefix || form.yearly !== state.saved.yearly
+    || Number(form.digits) !== state.saved.digits);
+  useUnsavedGuard(dirty);
+
   if (!form) {
     return (
       <SetBox title={t('w3d_num_title')} testid="invoice-number-section">
-        {err ? <p className="text-[13px] text-red-warn">{err}</p> : <div className="h-16" aria-hidden="true" />}
+        {failed ? <LoadError compact error={failed} onRetry={load} /> : <div className="h-16" aria-hidden="true" />}
       </SetBox>
     );
   }
 
   const set = (k, v) => { setMsg(''); setErr(''); setForm((f) => ({ ...f, [k]: v })); };
-  const dirty = state && (form.prefix !== state.saved.prefix || form.yearly !== state.saved.yearly
-    || Number(form.digits) !== state.saved.digits);
 
-  const save = async () => {
-    setSaving(true);
+  const save = () => once(async () => {
     setErr('');
     try {
       const { data } = await api.put('/api/profile/pro/invoice-number', { ...form, digits: Number(form.digits) });
@@ -55,11 +63,9 @@ export default function InvoiceNumberSection({ t }) {
       setPreview(data);
       setMsg(t('w3d_num_saved', { next: data.next }));
     } catch (e) {
-      setErr(formatError(e));
-    } finally {
-      setSaving(false);
+      setErr(showError(e));
     }
-  };
+  });
 
   return (
     <SetBox title={t('w3d_num_title')} testid="invoice-number-section">

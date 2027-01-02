@@ -55,6 +55,16 @@ ok('visit state: done, running, today, to come, cancelled', () => {
   assert.equal(visitState(V('a', '2027-01-04', 'cancelled'), TODAY), 'off');
 });
 
+ok('a moved visit counts on the day it was moved to', () => {
+  const moved = { ...V('a', '2026-12-28'), scheduled_start: new Date(2027, 0, 7, 10, 0).toISOString() };
+  assert.equal(visitState(moved, TODAY), 'next');
+  const s = summarize(C(), [moved, V('b', '2027-01-04')], [], TODAY);
+  assert.deepEqual(s.list.map((v) => v.id), ['b', 'a']);
+  assert.equal(s.list[1].day.getDate(), 7);
+  assert.equal(s.next.id, 'b');
+  assert.equal(visitState({ ...V('c', '2027-01-04'), scheduled_start: new Date(2026, 11, 28, 15, 0).toISOString() }, TODAY), 'now');
+});
+
 const visits = [V('v3', '2027-01-04'), V('v1', '2026-12-14', 'closed'), V('v2', '2026-12-21', 'completed'),
   V('v4', '2027-01-11'), V('vx', '2026-12-28', 'cancelled')];
 const invoices = [INV('v1', { payment_state: 'paid', paid_total: 288, outstanding: 0 }), INV('v2', { status: 'draft', net_total: 0 })];

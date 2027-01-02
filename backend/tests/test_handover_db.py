@@ -374,7 +374,7 @@ with TestClient(entry.app) as c:
                          "and outcome in ('invite', 'invite_sent') order by created_at", pa)
     check(len(acts) >= 3 and all("campaign" in a["body"] or "K-" in a["body"] for a in acts),
           f"every invite is on the prospect's timeline with the campaign ({[a['body'][:40] for a in acts]})")
-    check(any("no longer works" in a["body"] for a in acts if a["outcome"] == "invite"),
+    check(any("geht nicht mehr" in a["body"] for a in acts if a["outcome"] == "invite"),
           "and the replacement says the open invite stopped")
     check(qv("select count(*) from campaign_events where recipient_id = $1::uuid and outcome in ('invite', 'invite_sent')",
              ra["id"]) == 2, "and in the campaign log (one sent, one copied)")

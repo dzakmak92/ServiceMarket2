@@ -159,4 +159,4 @@ async def require_job(pro_id: str, job_key: str) -> None:
     # Only the switchable trades are gated; a job filed under a trade that is
     # not on offer at all is the catalogue's business, not this switch's.
     if trade in ALL_TRADES and trade not in await enabled_for(pro_id):
-        raise HTTPException(403, "Diese Kalkulation ist für dein Konto nicht freigeschaltet.")
+        raise HTTPException(403, "Diese Kalkulation ist für Ihr Konto nicht freigeschaltet.")

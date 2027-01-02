@@ -103,4 +103,13 @@ ok('admin usage summary lists only used sections', () => {
   assert.equal(m.usageSummary(null), '');
 });
 
+ok('after it was closed, pressing the button again shows the paywall again', () => {
+  const r = { code: 'plan_limit', section: 'anfragen' };
+  const closed = { [m.paywallKey(r)]: 100000 };
+  assert.equal(m.shouldShowPaywall(r, closed, 103000, undefined, 102000), true);
+  // the press that closed the dialog, and a page saving long after a press
+  assert.equal(m.shouldShowPaywall(r, closed, 103000, undefined, 99990), false);
+  assert.equal(m.shouldShowPaywall(r, closed, 130000, undefined, 102000), false);
+});
+
 console.log(`${n} passed`);

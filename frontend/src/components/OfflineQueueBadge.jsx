@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CloudOff, TriangleAlert } from 'lucide-react';
 import { listFor, QUEUE_EVENT } from '../offline/queue';
 import QueueList from './QueueList';
+import useEscapeKey from '../hooks/useEscapeKey';
 
 /**
  * "N nicht gesendet" in the header while this pro has offline entries waiting.
@@ -42,6 +43,7 @@ export default function OfflineQueueBadge({ userId, t }) {
     return () => document.removeEventListener('mousedown', close);
   }, [open]);
 
+  useEscapeKey(open && entries.length > 0, () => setOpen(false), { lock: false });
   if (!entries.length) return null;
 
   const refused = entries.some((e) => e.rejected);

@@ -196,6 +196,9 @@ async function send(api, entry, onProgress) {
 }
 
 let flushing = null;
+let signIn = false;
+/** The last run stopped because the login has ended, not for lack of a connection. */
+export const waitsForSignIn = () => signIn;
 let again = false;
 /* Entries somebody is looking at right now (submit): seq → its progress
    callback, and afterwards what became of it. */
@@ -242,6 +245,7 @@ export async function flush(api, userId) {
   })();
   let result;
   try { result = await flushing; } finally { flushing = null; }
+  signIn = result.waiting;
   try { window.dispatchEvent(new CustomEvent(QUEUE_EVENT, { detail: result })); } catch { /* no window */ }
   return result;
 }
@@ -312,6 +316,7 @@ export function startAutoFlush(api, userId) {
   // some mobile browsers fire unreliably after a screen lock.
   const onVisible = () => { if (document.visibilityState === 'visible') run(); };
   window.addEventListener('online', run);
+  window.addEventListener('sm:session-back', run);
   document.addEventListener('visibilitychange', onVisible);
   // And neither fires when a dead spot simply ends.
   const timer = setInterval(async () => {
@@ -321,6 +326,7 @@ export function startAutoFlush(api, userId) {
   return () => {
     clearInterval(timer);
     window.removeEventListener('online', run);
+    window.removeEventListener('sm:session-back', run);
     document.removeEventListener('visibilitychange', onVisible);
   };
 }

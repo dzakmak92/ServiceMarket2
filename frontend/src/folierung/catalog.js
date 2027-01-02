@@ -35,7 +35,7 @@ const KITCHEN_ELEMENTS = [
   el('fronten', 'Fronten', { step: 1, rule: 'Jede Tür, Schublade und Klappe zählt einzeln.', area: 0.42, edge: 2.6, hours: 0.45, default: 16 }),
   el('platte', 'Arbeitsplatte', { step: 2, unit: 'm', rule: 'Vorn an der Kante gemessen, in Metern. Nicht folieren? Dann 0.', area: 0.85, edge: 1.4, hours: 0.9, default: 5, portable: false, stepSize: 0.5 }),
   el('ausschnitte', 'Ausschnitte in der Platte', { step: 3, rule: 'Spüle und Kochfeld sind meist 2.', area: 0, edge: 2.0, hours: 0.35, default: 1, portable: false }),
-  el('nische', 'Nischenrückwand', { step: 4, unit: 'm', rule: 'Dein Fliesenspiegel zwischen Platte und Oberschränken, in Metern.', area: 0.6, edge: 0.4, hours: 0.6, default: 0, portable: false, stepSize: 0.5 }),
+  el('nische', 'Nischenrückwand', { step: 4, unit: 'm', rule: 'Ihr Fliesenspiegel zwischen Platte und Oberschränken, in Metern.', area: 0.6, edge: 0.4, hours: 0.6, default: 0, portable: false, stepSize: 0.5 }),
   el('sockel', 'Sockelleiste', { step: 5, unit: 'm', rule: 'Die Leiste ganz unten zwischen Schrank und Boden, in Metern.', area: 0.16, edge: 0.3, hours: 0.15, default: 5, stepSize: 0.5 }),
   el('blenden', 'Blenden', { step: 6, rule: 'Schmale Leisten in Lücken, nur wenige Zentimeter breit.', area: 0.1, edge: 1.2, hours: 0.2, default: 0 }),
   el('seiten', 'Sichtbare Schrankseiten', { step: 7, rule: 'Die freie Seite eines Schranks, so tief wie der Schrank.', area: 0.55, edge: 2.4, hours: 0.5, default: 2, portable: false }),
@@ -47,7 +47,7 @@ export const SURFACES = [
     key: 'kueche', label: 'Küche', short: 'Küche',
     tagline: 'Fronten, Arbeitsplatte, Nische, Sockel',
     drawing: 'kitchen',
-    intro: 'Zähl alles, was an den Wänden deiner Küche steht: Fronten zählen, Längen schätzen. Was nicht foliert werden soll, stellst du auf 0.',
+    intro: 'Zählen Sie alles, was an den Wänden Ihrer Küche steht: Fronten zählen, Längen schätzen. Was nicht foliert werden soll, stellen Sie auf 0.',
     /* Formvorwahl, wie bei Retrena: setzt nur Startwerte, zählen muss man trotzdem. */
     shapes: [
       { key: 'zeile', label: 'Küchenzeile', hint: 'eine Reihe an einer Wand · ca. 8–12 Fronten', preset: { fronten: 10, platte: 3, sockel: 3, seiten: 1 } },
@@ -74,7 +74,7 @@ export const SURFACES = [
     key: 'tueren', label: 'Türen & Zargen', short: 'Türen',
     tagline: 'Zimmertüren, Zargen, Haustür innen',
     drawing: 'door',
-    intro: 'Eine Tür ist Blatt plus Zarge. Zähl beides getrennt, weil die Zarge vor Ort gemacht wird und das Blatt auch in der Werkstatt sein kann.',
+    intro: 'Eine Tür ist Blatt plus Zarge. Zählen Sie beides getrennt, weil die Zarge vor Ort gemacht wird und das Blatt auch in der Werkstatt sein kann.',
     /* Wie bei der Küche die Form: Typen mit Bild. Jeder Typ trägt, was eine
        Einheit davon an Elementen bedeutet; die Anzahl je Typ addiert sich in
        die Zählung. Die Vorgabe sorgt dafür, dass sofort ein Preis dasteht. */
@@ -141,7 +141,7 @@ export const SURFACES = [
     key: 'waende', label: 'Wände & Decken', short: 'Wände',
     tagline: 'Glatte Wandflächen, Paneele, Säulen',
     drawing: 'wall',
-    intro: 'Architekturfolie braucht einen glatten, tragfähigen Grund. Raufaser und Putz werden vorher gespachtelt und geschliffen; der Primer-Vorschlag sagt dir, wie viel.',
+    intro: 'Architekturfolie braucht einen glatten, tragfähigen Grund. Raufaser und Putz werden vorher gespachtelt und geschliffen; der Primer-Vorschlag sagt Ihnen, wie viel.',
     types: [
       { key: 'akzentwand', label: 'Akzentwand', hint: 'ca. 8 m² glatte Wand', preset: { wand: 8 } },
       { key: 'paneele', label: 'Paneelwand', hint: '6 Paneele', preset: { paneel: 6 } },

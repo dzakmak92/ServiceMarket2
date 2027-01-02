@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import api, { apiBase, formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import LoadError from '../../components/LoadError';
 import { STATUS, WEB, WEB_PARTS, fitParts, fmtDate, fmtDateTime, isoDay, mapsUrl } from './lib';
 import { webFindings, shortDay } from './prospectorLogic';
 import { StageTag, WebChip, Ref, Sec } from './ui';
@@ -40,6 +41,12 @@ function outcomeText(t, o) {
   return s === k ? o.replace(/_/g, ' ') : s;
 }
 
+/* A change of stage is stored as "contacted → replied". */
+function bodyText(t, a) {
+  const m = a.kind === 'status' && /^(\w+) → (\w+)$/.exec(a.body || '');
+  return m && STATUS[m[1]] && STATUS[m[2]] ? `${t(`rsp_st_${m[1]}`)} → ${t(`rsp_st_${m[2]}`)}` : a.body;
+}
+
 /* What to do next, in one sentence. Derived from the stage, the channels the
    law allows, the website rating and whether a demo exists. */
 function nextStep(p, ch, demos, build, t) {
@@ -71,7 +78,7 @@ const Bar = ({ value, max, color = '#2d6a7f' }) => (
 
 let builderStatus = null; // fetched once per page load
 
-export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLabel, inline, picked, onTogglePick, flash }) {
+export default function ProspectDrawer({ id, onClose, onGone = onClose, onUnsaved, onChanged, onLocate, catLabel, inline, picked, onTogglePick, flash }) {
   const { t } = useLang();
   // The server names each contact rule with a code; show it in the user's language.
   const known = (k) => (t(k) !== k ? t(k) : null);
@@ -91,19 +98,26 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   const openTab = (k) => { setTab(k); if (bodyRef.current) bodyRef.current.scrollTop = 0; };
 
   const take = useCallback((data) => { setD(data); setNotes(data.prospect.notes || ''); setBuild(data.build || null); }, []);
+  const [failed, setFailed] = useState(null);
   const reload = useCallback(() => api.get(`/api/prospector/${id}`).then(({ data }) => take(data)), [id, take]);
 
+  const [tries, setTries] = useState(0);
   useEffect(() => {
-    setD(null); setTab('overview'); setPlace(null);
+    setD(null); setTab('overview'); setPlace(null); setFailed(null); setLinkEmail('');
+    // Text typed for one business must not end up in the history of the next.
+    setAct({ kind: 'note', outcome: '', body: '', next_follow_up: '', art14_notice: false });
     let live = true;
     api.get(`/api/prospector/${id}`).then(({ data }) => { if (live) take(data); })
-      .catch((e) => { toast.error(formatError(e)); onClose(); });
+      .catch((e) => { if (live) setFailed(e); });
     if (!builderStatus) {
       api.get('/api/prospector/builder/status').then(({ data }) => { builderStatus = data; if (live) setBuilder(data); }).catch(() => {});
     }
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, tries]);
+
+  const unsaved = !!d && (!!act.body.trim() || !!place || notes !== (d.prospect.notes || ''));
+  useEffect(() => { onUnsaved?.(unsaved); return () => onUnsaved?.(false); }, [unsaved, onUnsaved]);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
@@ -138,6 +152,12 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buildStatus, id, reload, onChanged]);
 
+  /* One at a time: a second tap while the first is under way does nothing. */
+  const single = (fn) => async (...a) => {
+    if (busy) return;
+    setBusy(true);
+    try { await fn(...a); } finally { setBusy(false); }
+  };
   const patch = async (body, okMsg) => {
     setBusy(true);
     try {
@@ -159,7 +179,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   };
 
   const chatMode = builder?.mode === 'chat';
-  const startBuild = async () => {
+  const startBuild = single(async () => {
     const p = d.prospect;
     const how = chatMode
       ? t('rsp_build_how_chat')
@@ -174,7 +194,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
       if (tabWin && data?.session_url) tabWin.location.href = data.session_url; else if (tabWin) tabWin.close();
       toast.success(chatMode ? t('rsp_build_chat_started') : t('rsp_build_started'));
     } catch (e) { if (tabWin) tabWin.close(); toast.error(formatError(e)); }
-  };
+  });
 
   // Demo drafts are admin-only. The tab navigates straight to the API, which
   // serves the page with `Content-Security-Policy: sandbox` (no
@@ -222,7 +242,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   };
   // An open invite is replaced only after a question (w2h_): the link the
   // business already has, e.g. from the invite e-mail, stops working.
-  const makeInvite = async () => {
+  const makeInvite = single(async () => {
     const ask = (until) => window.confirm(t('w2h_invite_replace', { date: fmtDate(until) }));
     const open = d.prospect.invite_expires_at;
     let replace = false;
@@ -241,14 +261,14 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
       }
       await copyLink(res.data.url, t('pr_invite_copied')); reload(); onChanged();
     } catch (e) { toast.error(formatError(e)); }
-  };
-  const undoReturned = async () => {
+  });
+  const undoReturned = single(async () => {
     if (!window.confirm(t('w2h_returned_undo_ask'))) return;
     try {
       await api.delete(`/api/prospector/${id}/letter-returned`);
       toast.success(t('w2h_returned_undone')); reload(); onChanged();
     } catch (e) { toast.error(formatError(e)); }
-  };
+  });
   const linkAccount = async () => {
     if (!linkEmail.trim()) return;
     if (await post('account', { email: linkEmail.trim() }, t('pr_account_linked'))) setLinkEmail('');
@@ -258,14 +278,14 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
     setBusy(true);
     try { const { data } = await api.delete(`/api/prospector/${id}/account`); take(data); onChanged(); } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
   };
-  const shareDemo = async (demo) => {
+  const shareDemo = single(async (demo) => {
     try {
       const { data } = await api.post(`/api/prospector/${id}/demos/${demo.id}/share`);
       await copyLink(data.url, t('pr_share_copied').replace('{date}', fmtDate(data.expires_at))); reload();
     } catch (e) { toast.error(formatError(e)); }
-  };
+  });
   // Art. 15: everything held about this business, as one file.
-  const exportData = async () => {
+  const exportData = single(async () => {
     try {
       const { data } = await api.get(`/api/prospector/${id}/export`);
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -274,7 +294,11 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
       a.href = url; a.download = `prospect-${(data.prospect.ref_code || id).replace(/\//g, '-')}.json`; a.click();
       URL.revokeObjectURL(url);
     } catch (e) { toast.error(formatError(e)); }
-  };
+  });
+  const deleteEntry = single(async (a) => {
+    if (!window.confirm(t('rsp_entry_delete_confirm'))) return;
+    try { const { data } = await api.delete(`/api/prospector/${id}/activities/${a.id}`); take(data); } catch (e) { toast.error(formatError(e)); }
+  });
   // Art. 17: the row goes; its identifiers stay only as hashes on the block list.
   const erase = async () => {
     const reason = window.prompt(t('pr_erase_reason_prompt'));
@@ -286,7 +310,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
       // Duplicate rows of the same business go with it (Art. 17 covers them too).
       const twins = (data?.erased || []).filter((r) => r && r !== data.ref_code);
       toast.success(twins.length ? t('pr_erased_twins', { n: twins.length, refs: twins.join(', ') }) : t('pr_erased'));
-      onChanged(); onClose();
+      onChanged(); onGone();
     } catch (e) { toast.error(formatError(e)); } finally { setBusy(false); }
   };
   const block = () => {
@@ -318,7 +342,9 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
   if (!d) {
     return (
       <aside ref={asideRef} className={`${frame} ${inline ? 'min-h-[320px] items-center justify-center' : 'items-center justify-center'}`} data-testid="prospect-drawer-loading">
-        <Loader2 size={24} className="text-teal animate-spin m-auto" />
+        {failed
+          ? <div className="p-4 m-auto w-full"><LoadError error={failed} onRetry={() => setTries((n) => n + 1)} /><button type="button" className="rsp-btn w-full mt-2" onClick={onClose}>{t('rsp_close')}</button></div>
+          : <Loader2 size={24} className="text-teal animate-spin m-auto" />}
       </aside>
     );
   }
@@ -346,7 +372,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
         <div className="flex items-center gap-2">
           <StageTag status={p.status} dnc={p.do_not_contact} t={t} testid="det-stage" />
           <Ref code={p.ref_code} />
-          <button type="button" onClick={onClose} className="ml-auto w-8 h-8 -mr-2 rounded-full hover:bg-[#f7ead2] flex items-center justify-center text-ink-soft shrink-0"
+          <button type="button" onClick={onClose} className="tap-44 ml-auto w-8 h-8 -mr-2 rounded-full hover:bg-[#f7ead2] flex items-center justify-center text-ink-soft shrink-0"
             aria-label={t('rsp_close')} data-testid="drawer-close"><X size={17} /></button>
         </div>
         <h2>{p.name}</h2>
@@ -392,7 +418,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
               <div className={`rounded-[10px] px-3 py-2.5 flex gap-2 ${TONE[step.tone]}`} data-testid="next-step">
                 {step.tone === 'red' ? <Ban size={16} className="shrink-0 mt-0.5" /> : <ArrowRight size={16} className="shrink-0 mt-0.5" />}
                 <div>
-                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.05em] opacity-80">{t('rsp_next_step')}</div>
+                  <div className="text-[12px] lg:text-[11.5px] font-semibold uppercase tracking-[0.05em] opacity-80">{t('rsp_next_step')}</div>
                   <div className="text-[13px] font-semibold leading-[18px]">{step.text}</div>
                 </div>
               </div>
@@ -403,13 +429,13 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                 <dt>{t('rsp_col_phone')}</dt>
                 <dd>
                   {p.phone ? <a className="text-teal font-semibold tabular-nums" href={`tel:${p.phone.replace(/\s/g, '')}`}>{p.phone}</a> : <span className="text-ink-muted">{t('rsp_not_listed')}</span>}
-                  {p.phone && !ch.phone.allowed && <div className="text-[11.5px] text-red-warn">{t('rsp_no_calls', { why: whyOf(ch.phone) })}</div>}
+                  {p.phone && !ch.phone.allowed && <div className="text-[12px] lg:text-[11.5px] text-red-warn">{t('rsp_no_calls', { why: whyOf(ch.phone) })}</div>}
                 </dd>
                 <dt>{t('rsp_email')}</dt>
                 <dd>
                   {p.email ? <span className="break-all">{p.email}</span> : <span className="text-ink-muted">{t('rsp_none_published')}</span>}
-                  {(p.emails || []).length > 1 && <div className="text-[11.5px] text-ink-muted">{t('rsp_also', { list: p.emails.filter((e) => e !== p.email).join(', ') })}</div>}
-                  {p.email && !ch.email.allowed && <div className="text-[11.5px] text-red-warn">{t('rsp_no_emails', { why: whyOf(ch.email) })}</div>}
+                  {(p.emails || []).length > 1 && <div className="text-[12px] lg:text-[11.5px] text-ink-muted">{t('rsp_also', { list: p.emails.filter((e) => e !== p.email).join(', ') })}</div>}
+                  {p.email && !ch.email.allowed && <div className="text-[12px] lg:text-[11.5px] text-red-warn">{t('rsp_no_emails', { why: whyOf(ch.email) })}</div>}
                 </dd>
                 <dt>{t('rsp_address')}</dt>
                 <dd>
@@ -427,7 +453,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                         className="rsp-in" data-testid="edit-country">
                         <option value="AT">{t('pr_country_at')} (AT)</option><option value="DE">{t('pr_country_de')} (DE)</option>
                       </select>
-                      {place.country !== p.country && <div className="text-[11.5px] text-[#8a5a10]">{t('pr_country_change_hint')}</div>}
+                      {place.country !== p.country && <div className="text-[12px] lg:text-[11.5px] text-[#8a5a10]">{t('pr_country_change_hint')}</div>}
                       <div className="flex gap-1.5">
                         <button type="button" className="rsp-mini primary" disabled={busy} data-testid="edit-address-save"
                           onClick={async () => { if (await patch(place, t('pr_address_saved'))) setPlace(null); }}>{t('pr_save')}</button>
@@ -438,7 +464,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                     <span>{address || '–'} <span className="text-ink-muted">· {p.country}{p.region ? ` · ${p.region}` : ''}</span></span>
                   )}
                   {p.letter_returned_at && (
-                    <div className="text-[11px] text-[#8a2a1a] mt-1" data-testid="letter-returned">
+                    <div className="text-[12px] lg:text-[11px] text-[#8a2a1a] mt-1" data-testid="letter-returned">
                       {t('w2h_returned_notice', { date: fmtDate(p.letter_returned_at) })}
                       {p.letter_returned_note ? ` · ${p.letter_returned_note}` : ''}
                       {' · '}<button type="button" className="underline font-semibold" onClick={undoReturned}
@@ -485,7 +511,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                 <div className="flex" role="radiogroup" aria-label={t('rsp_priority')}>
                   {[1, 2, 3].map((n) => (
                     <button type="button" key={n} role="radio" aria-checked={p.priority === n} onClick={() => patch({ priority: p.priority === n ? 0 : n })} aria-label={t(`rsp_prio_${n}`)}
-                      className={`w-7 h-7 flex items-center justify-center ${p.priority >= n ? 'rsp-star' : 'text-ink-muted/30 hover:text-amber'}`}><Star size={17} fill="currentColor" /></button>
+                      className={`w-11 h-11 lg:w-7 lg:h-7 flex items-center justify-center ${p.priority >= n ? 'rsp-star' : 'text-ink-muted/30 hover:text-amber'}`}><Star size={17} fill="currentColor" /></button>
                   ))}
                 </div>
                 <span className="font-semibold text-ink">{t(`rsp_prio_${p.priority || 0}`)}</span>
@@ -494,7 +520,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                 <textarea value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => { if (notes !== (p.notes || '')) patch({ notes }, t('rsp_notes_saved')); }}
                   placeholder={t('rsp_notes_ph')} rows={3} data-testid="drawer-notes" className="rsp-in mt-0.5" />
               </label>
-              <div className="text-[11.5px] text-ink-muted">{t('rsp_notes_hint')}</div>
+              <div className="text-[12px] lg:text-[11.5px] text-ink-muted">{t('rsp_notes_hint')}</div>
             </Sec>
 
             <Sec title={t('rsp_demo_title')} right={<small>{t('rsp_demo_private')}</small>}>
@@ -508,13 +534,13 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                       <LayoutTemplate size={15} className="text-teal shrink-0" />
                       <div className="flex-1 min-w-0">
                         <div className="text-[13px] font-semibold text-ink truncate">{m.kind === 'compare' ? t('rsp_demo_compare') : t('rsp_demo_site')}</div>
-                        <div className="text-[11px] text-ink-muted">{m.kept ? t(m.kept_reason === 'site' ? 'w2s_demo_kept_site' : 'w1b_demo_kept', { made: fmtDate(m.created_at) }) : t('rsp_demo_dates', { made: fmtDate(m.created_at), del: fmtDate(m.delete_after) })}</div>
-                        {m.shared && <div className="text-[11px] text-teal-deep">{t('pr_share_active').replace('{date}', fmtDate(m.share_expires_at))}{m.share_viewed_at ? ` · ${t('pr_share_viewed').replace('{date}', fmtDate(m.share_viewed_at))}` : ''}</div>}
+                        <div className="text-[12px] lg:text-[11px] text-ink-muted">{m.kept ? t(m.kept_reason === 'site' ? 'w2s_demo_kept_site' : 'w1b_demo_kept', { made: fmtDate(m.created_at) }) : t('rsp_demo_dates', { made: fmtDate(m.created_at), del: fmtDate(m.delete_after) })}</div>
+                        {m.shared && <div className="text-[12px] lg:text-[11px] text-teal-deep">{t('pr_share_active').replace('{date}', fmtDate(m.share_expires_at))}{m.share_viewed_at ? ` · ${t('pr_share_viewed').replace('{date}', fmtDate(m.share_viewed_at))}` : ''}</div>}
                       </div>
                       <button type="button" onClick={() => shareDemo(m)} disabled={busy || p.do_not_contact} data-testid="share-demo"
-                        className="w-7 h-7 rounded-full text-ink-muted hover:text-teal hover:bg-[#d9e7eb] flex items-center justify-center disabled:opacity-40" aria-label={t('pr_share_demo')} title={t('pr_share_demo_hint')}><Link2 size={14} /></button>
-                      <button type="button" onClick={() => openDemo(m)} data-testid="open-demo" className="rsp-mini !h-7 !px-2"><ExternalLink size={12} />{t('rsp_open')}</button>
-                      <button type="button" onClick={() => deleteDemo(m)} disabled={busy} className="w-7 h-7 rounded-full text-ink-muted hover:text-red-warn flex items-center justify-center" aria-label={t('rsp_demo_delete', { title: m.title })} title={t('rsp_demo_delete_hint')}><Trash2 size={13} /></button>
+                        className="tap-44 w-7 h-7 rounded-full text-ink-muted hover:text-teal hover:bg-[#d9e7eb] flex items-center justify-center disabled:opacity-40" aria-label={t('pr_share_demo')} title={t('pr_share_demo_hint')}><Link2 size={14} /></button>
+                      <button type="button" onClick={() => openDemo(m)} data-testid="open-demo" className="rsp-mini lg:!h-7 !px-2"><ExternalLink size={12} />{t('rsp_open')}</button>
+                      <button type="button" onClick={() => deleteDemo(m)} disabled={busy} className="tap-44 w-7 h-7 rounded-full text-ink-muted hover:text-red-warn flex items-center justify-center" aria-label={t('rsp_demo_delete', { title: m.title })} title={t('rsp_demo_delete_hint')}><Trash2 size={13} /></button>
                     </li>
                   ))}
                 </ul>
@@ -532,11 +558,11 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                 </label>
               </div>
               {builder && !builder.configured && (
-                <p className="mt-2 text-[11.5px] text-ink-muted flex gap-1.5"><Info size={13} className="shrink-0 mt-px" />
+                <p className="mt-2 text-[12px] lg:text-[11.5px] text-ink-muted flex gap-1.5"><Info size={13} className="shrink-0 mt-px" />
                   <span>{t('rsp_builder_off', { missing: (builder.missing || []).join(' / ') })}</span></p>
               )}
               {builder?.configured && !chatMode && !builder.has_treg && (
-                <p className="mt-2 text-[11.5px] text-ink-muted flex gap-1.5"><Info size={13} className="shrink-0 mt-px" />{t('rsp_builder_no_treg')}</p>
+                <p className="mt-2 text-[12px] lg:text-[11.5px] text-ink-muted flex gap-1.5"><Info size={13} className="shrink-0 mt-px" />{t('rsp_builder_no_treg')}</p>
               )}
             </Sec>
 
@@ -544,18 +570,18 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
               {d.account ? (
                 <div className="text-[12.5px]" data-testid="prospect-account">
                   <div className="text-ink"><b>{d.account.business_name || d.account.name}</b> · {d.account.email}</div>
-                  <div className="text-ink-muted text-[11.5px]">{t('pr_account_since').replace('{date}', fmtDate(d.account.created_at))}
+                  <div className="text-ink-muted text-[12px] lg:text-[11.5px]">{t('pr_account_since').replace('{date}', fmtDate(d.account.created_at))}
                     {' · '}{d.account.onboarding_complete ? t('pr_account_onboarded') : t('pr_account_not_onboarded')}</div>
-                  <button type="button" onClick={unlinkAccount} disabled={busy} className="mt-1.5 text-[11.5px] text-ink-muted hover:text-ink underline">{t('pr_unlink')}</button>
+                  <button type="button" onClick={unlinkAccount} disabled={busy} className="mt-1.5 text-[12px] lg:text-[11.5px] text-ink-muted hover:text-ink underline">{t('pr_unlink')}</button>
                 </div>
               ) : (
                 <>
                   <p className="text-[12px] text-ink-soft mb-2">{t('pr_account_hint')}</p>
                   <button type="button" className="rsp-mini" onClick={makeInvite} disabled={busy || p.do_not_contact} data-testid="make-invite"><UserPlus size={13} />{t('pr_make_invite')}</button>
-                  {p.invite_expires_at && <div className="text-[11px] text-ink-muted mt-1">{t('pr_invite_open').replace('{date}', fmtDate(p.invite_expires_at))}</div>}
+                  {p.invite_expires_at && <div className="text-[12px] lg:text-[11px] text-ink-muted mt-1">{t('pr_invite_open').replace('{date}', fmtDate(p.invite_expires_at))}</div>}
                   <div className="flex gap-1.5 mt-2">
                     <input value={linkEmail} onChange={(e) => setLinkEmail(e.target.value)} placeholder={t('pr_link_email')} type="email" data-testid="link-email"
-                      className="rsp-in flex-1 min-w-0 !h-[30px]" />
+                      className="rsp-in flex-1 min-w-0 lg:!h-[30px]" />
                     <button type="button" className="rsp-mini" onClick={linkAccount} disabled={busy || !linkEmail.trim()}>{t('pr_link')}</button>
                   </div>
                 </>
@@ -566,7 +592,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
               <ul className="rsp-hist" data-testid="det-history">
                 {recent.map((a) => (
                   <li key={a.id}><span>{shortDay(a.created_at)}</span>
-                    <span className="!text-ink truncate">{t(`rsp_kind_${a.kind}`)}{a.outcome ? ` · ${outcomeText(t, a.outcome)}` : ''}{a.body ? ` · ${a.body}` : ''}</span></li>
+                    <span className="!text-ink truncate">{t(`rsp_kind_${a.kind}`)}{a.outcome ? ` · ${outcomeText(t, a.outcome)}` : ''}{a.body ? ` · ${bodyText(t, a)}` : ''}</span></li>
                 ))}
                 {['new', 'researched'].includes(p.status) && !p.do_not_contact && !d.activities.some((a) => ['letter', 'call', 'email', 'meeting'].includes(a.kind)) && (
                   <li className="todo"><span>–</span>{t('rsp_not_contacted')}</li>
@@ -596,7 +622,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                 })}
               </div>
               {KINDS.some(([, , gate]) => gate && !ch[gate].allowed) && (
-                <div className="text-[11.5px] text-ink-muted mt-1.5">{t('rsp_greyed')}</div>
+                <div className="text-[12px] lg:text-[11.5px] text-ink-muted mt-1.5">{t('rsp_greyed')}</div>
               )}
               {OUTCOMES[act.kind].length > 0 && (
                 <select value={act.outcome} onChange={(e) => setAct({ ...act, outcome: e.target.value })} className="rsp-in mt-2" data-testid="activity-outcome">
@@ -607,7 +633,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
               <textarea value={act.body} onChange={(e) => setAct({ ...act, body: e.target.value })} rows={3} placeholder={t('rsp_what_happened')} data-testid="activity-body"
                 className="rsp-in mt-2" />
               {act.kind === 'call' && ch.phone.presumed && (
-                <div className="text-[11.5px] text-[#8a5a10] mt-1" data-testid="activity-presumed">{t('w1k_presumed_reason')}</div>
+                <div className="text-[12px] lg:text-[11.5px] text-[#8a5a10] mt-1" data-testid="activity-presumed">{t('w1k_presumed_reason')}</div>
               )}
               <label className="block text-[12px] text-ink-soft mt-2">{t('rsp_follow_up_opt')}
                 <input type="date" value={act.next_follow_up} onChange={(e) => setAct({ ...act, next_follow_up: e.target.value })} className="rsp-in mt-0.5" />
@@ -621,7 +647,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
               )}
               <button type="button" className="rsp-btn primary sm w-full mt-2" onClick={logActivity} disabled={busy} data-testid="activity-save"><Send size={14} />{t('rsp_save_history')}</button>
               {['letter', 'call', 'email', 'meeting'].includes(act.kind) && ['new', 'researched'].includes(p.status) && (
-                <div className="text-[11.5px] text-ink-muted mt-1.5">{t('rsp_moves_contacted')}</div>
+                <div className="text-[12px] lg:text-[11.5px] text-ink-muted mt-1.5">{t('rsp_moves_contacted')}</div>
               )}
             </Sec>
             <Sec title={t('rsp_history')}>
@@ -631,15 +657,15 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                   const Icon = ACT_ICON[a.kind] || StickyNote;
                   return (
                     <li key={a.id} className="flex gap-2.5 text-[12.5px]">
-                      <span className="w-7 h-7 rounded-full bg-[#f7ead2] text-ink-soft flex items-center justify-center shrink-0"><Icon size={13} /></span>
+                      <span className="tap-44 w-7 h-7 rounded-full bg-[#f7ead2] text-ink-soft flex items-center justify-center shrink-0"><Icon size={13} /></span>
                       <div className="flex-1 min-w-0">
                         <div className="text-ink"><b>{t(`rsp_kind_${a.kind}`)}</b>{a.outcome ? ` · ${outcomeText(t, a.outcome)}` : ''}
-                          <span className="text-ink-muted text-[11px]"> · {fmtDateTime(a.created_at)}{a.by_name ? ` · ${a.by_name}` : ''}</span></div>
-                        {a.body && <div className="text-ink-soft whitespace-pre-wrap break-words mt-0.5">{a.body}</div>}
+                          <span className="text-ink-muted text-[12px] lg:text-[11px]"> · {fmtDateTime(a.created_at)}{a.by_name ? ` · ${a.by_name}` : ''}</span></div>
+                        {a.body && <div className="text-ink-soft whitespace-pre-wrap break-words mt-0.5">{bodyText(t, a)}</div>}
                       </div>
                       {['note', 'call', 'letter', 'email', 'meeting'].includes(a.kind) && (
-                        <button type="button" onClick={async () => { if (!window.confirm(t('rsp_entry_delete_confirm'))) return; const { data } = await api.delete(`/api/prospector/${id}/activities/${a.id}`); take(data); }}
-                          className="w-7 h-7 rounded-full text-ink-muted/60 hover:text-red-warn flex items-center justify-center shrink-0" aria-label={t('rsp_entry_delete')} title={t('rsp_entry_delete')}><Trash2 size={13} /></button>
+                        <button type="button" onClick={() => deleteEntry(a)} disabled={busy}
+                          className="tap-44 w-7 h-7 rounded-full text-ink-muted/60 hover:text-red-warn flex items-center justify-center shrink-0" aria-label={t('rsp_entry_delete')} title={t('rsp_entry_delete')}><Trash2 size={13} /></button>
                       )}
                     </li>
                   );
@@ -669,16 +695,16 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
             {found.no.length > 0 && (
               <>
                 <div className="text-[12px] font-semibold text-ink mt-3.5 mb-1.5">{t('rsp_whats_wrong')}</div>
-                <div className="flex flex-wrap gap-1.5">{found.no.map(([, key, vars]) => <span key={key} className="text-[11.5px] rounded-md px-2 py-0.5 bg-[#f8e1e4] text-[#ab3c4a] font-medium">{t(key, vars)}</span>)}</div>
+                <div className="flex flex-wrap gap-1.5">{found.no.map(([, key, vars]) => <span key={key} className="text-[12px] lg:text-[11.5px] rounded-md px-2 py-0.5 bg-[#f8e1e4] text-[#ab3c4a] font-medium">{t(key, vars)}</span>)}</div>
               </>
             )}
             {found.yes.length > 0 && (
               <>
                 <div className="text-[12px] font-semibold text-ink mt-3 mb-1.5">{t('rsp_what_they_have')}</div>
-                <div className="flex flex-wrap gap-1.5">{found.yes.map(([, key, vars]) => <span key={key} className="text-[11.5px] rounded-md px-2 py-0.5 bg-[#f7ead2] text-ink-soft font-medium">{t(key, vars)}</span>)}</div>
+                <div className="flex flex-wrap gap-1.5">{found.yes.map(([, key, vars]) => <span key={key} className="text-[12px] lg:text-[11.5px] rounded-md px-2 py-0.5 bg-[#f7ead2] text-ink-soft font-medium">{t(key, vars)}</span>)}</div>
               </>
             )}
-            <p className="text-[11.5px] text-ink-muted mt-3">{t('rsp_web_check_note')}</p>
+            <p className="text-[12px] lg:text-[11.5px] text-ink-muted mt-3">{t('rsp_web_check_note')}</p>
           </Sec>
         )}
 
@@ -708,7 +734,7 @@ export default function ProspectDrawer({ id, onClose, onChanged, onLocate, catLa
                     : <span className="text-[#8a5a10]"> · {t('w1k_consent_no_address')}</span>)}
                   {!p.consent_email_at && !p.email && <span className="text-ink-muted"> · {t('w1k_consent_needs_email')}</span>}</>} />
                 {p.consent_email_at && p.email_consent_address && (
-                  <div className="pl-6 text-[11.5px]" data-testid="drawer-optin">
+                  <div className="pl-6 text-[12px] lg:text-[11.5px]" data-testid="drawer-optin">
                     {p.email_optin_confirmed_at
                       ? <span className="text-[#3b6f32]">{t('w2o_optin_confirmed', { date: fmtDate(p.email_optin_confirmed_at) })}</span>
                       : <span className="text-[#8a5a10]">{d.optin?.mail_sent_at && !d.optin?.superseded_at && !d.optin?.confirmed_at
@@ -834,7 +860,7 @@ function BuildStatus({ build, t }) {
         <div className="flex items-center gap-2 text-[12.5px] font-semibold text-teal-deep">
           <Loader2 size={14} className="animate-spin" />{build.stage || t('rsp_chat_working')}
         </div>
-        <div className="text-[11.5px] text-ink-soft mt-1">
+        <div className="text-[12px] lg:text-[11.5px] text-ink-soft mt-1">
           {t('rsp_chat_since', { date: fmtDateTime(build.started_at) })}
           {build.stale && <b className="text-[#8a5a10]"> {t('rsp_chat_stale')}</b>}
         </div>
@@ -855,11 +881,11 @@ function BuildStatus({ build, t }) {
         {BUILD_STEPS.map((k, i) => (
           <li key={k} className="flex-1">
             <div className={`h-1 rounded-full ${i < at ? 'bg-teal' : i === at ? 'bg-teal/60 animate-pulse' : 'bg-[#f7ead2]'}`} />
-            <div className={`text-[10.5px] mt-1 ${i <= at ? 'text-teal-deep font-semibold' : 'text-ink-muted'}`}>{t(`rsp_bstep_${k}`)}</div>
+            <div className={`text-[12px] lg:text-[10.5px] mt-1 ${i <= at ? 'text-teal-deep font-semibold' : 'text-ink-muted'}`}>{t(`rsp_bstep_${k}`)}</div>
           </li>
         ))}
       </ol>
-      <div className="text-[11px] text-ink-muted mt-1.5">{t('rsp_build_started_at', { date: fmtDateTime(build.started_at) })}</div>
+      <div className="text-[12px] lg:text-[11px] text-ink-muted mt-1.5">{t('rsp_build_started_at', { date: fmtDateTime(build.started_at) })}</div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { KeyRound, Loader2, LogOut } from 'lucide-react';
-import api, { formatError } from '../../../api/client';
+import api, { errorText, formatError } from '../../../api/client';
+import useUnsavedGuard from '../../../hooks/useUnsavedGuard';
 import { useAuth } from '../../../contexts/AuthContext';
 
 /* Moved here from ProSettingsPage unchanged in behaviour. */
@@ -70,6 +71,7 @@ export function ChangePassword({ t }) {
   const [again, setAgain] = useState('');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
+  useUnsavedGuard(open && !!(current || next || again));
 
   const submit = async () => {
     setMsg(null);
@@ -87,7 +89,7 @@ export function ChangePassword({ t }) {
         : t('pw_changed') });
       setCurrent(''); setNext(''); setAgain('');
     } catch (e) {
-      setMsg({ bad: true, text: e?.response?.data?.detail || t('generic_error') });
+      setMsg({ bad: true, text: errorText(e, t('generic_error')) });
     } finally { setBusy(false); }
   };
 
@@ -117,7 +119,7 @@ export function ChangePassword({ t }) {
               ))}
           </div>
           {msg && (
-            <p className={`text-xs ${msg.bad ? 'text-red-warn' : 'text-green-text'}`}
+            <p role={msg.bad ? 'alert' : 'status'} className={`text-[13px] ${msg.bad ? 'text-red-warn' : 'text-green-text'}`}
                data-testid="change-password-msg">{msg.text}</p>
           )}
           <div className="flex flex-wrap gap-2">
@@ -126,7 +128,7 @@ export function ChangePassword({ t }) {
               {busy ? <Loader2 size={14} className="animate-spin" /> : <KeyRound size={14} />}
               {t('btn_save')}
             </button>
-            <button type="button" className="btn-ghost" onClick={() => { setOpen(false); setMsg(null); }}>
+            <button type="button" className="btn-ghost" onClick={() => { setOpen(false); setMsg(null); setCurrent(''); setNext(''); setAgain(''); }}>
               {t('cancel')}
             </button>
           </div>

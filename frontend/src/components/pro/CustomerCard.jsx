@@ -3,6 +3,8 @@ import { Phone, CornerUpRight, MessageSquare } from 'lucide-react';
 import { telHref, smsHref } from '../../utils/sms';
 import { jobAddress, routeHref } from '../../utils/maps';
 import { fmtEur, moneyLocale } from '../../utils/money';
+import { jobWorth } from '../../utils/jobWorth';
+import { blocksOf, dateRange, isMultiDay } from '../../utils/board';
 
 /**
  * Who the work is for, at the top of the screen.
@@ -32,7 +34,7 @@ export function initialsOf(name = '') {
 function Row({ label, children }) {
   return (
     <>
-      <dt className="text-[10px] font-extrabold uppercase tracking-[0.05em] text-ink-muted
+      <dt className="text-[12px] font-extrabold uppercase tracking-[0.05em] text-ink-muted
                      whitespace-nowrap pt-[3px]">{label}</dt>
       <dd className="text-[13.5px] font-semibold leading-snug text-ink">{children}</dd>
     </>
@@ -88,7 +90,7 @@ export default function CustomerCard({
 
   const start = job?.scheduled_start ? new Date(job.scheduled_start) : null;
   const end = job?.scheduled_end ? new Date(job.scheduled_end) : null;
-  const amount = job ? Number(job.contract_amount || 0) : 0;
+  const amount = jobWorth(job);
 
   return (
     <div className="rounded-[15px] border border-sm-border bg-paper overflow-hidden"
@@ -99,14 +101,14 @@ export default function CustomerCard({
               aria-hidden="true">{initialsOf(c.name)}</span>
         <span className="min-w-0 flex-1">
           <b className="block text-[16px] font-extrabold tracking-[-0.01em] leading-tight text-ink
-                        truncate" data-testid={`${testid}-name`}>{c.name}</b>
-          <span className="block text-[12px] text-ink-faint mt-px truncate">
+                        line-clamp-2 break-words" data-testid={`${testid}-name`}>{c.name}</b>
+          <span className="block text-[12px] text-ink-faint mt-px line-clamp-2 break-words">
             {subtitle || c.email || c.phone || '—'}
           </span>
         </span>
         {onEdit && (
           <button type="button" onClick={onEdit} data-testid={`${testid}-edit`}
-                  className="shrink-0 min-h-[44px] px-1 text-[11.5px] font-bold text-teal">
+                  className="shrink-0 min-h-[44px] px-1 text-[12px] font-bold text-teal">
             {t('job_cust_change')}
           </button>
         )}
@@ -116,7 +118,7 @@ export default function CustomerCard({
         {address && (
           <Row label={t('job_f_site')}>
             {address.split(', ')[0]}
-            <small className="block text-[11.5px] font-medium text-ink-faint">
+            <small className="block text-[12px] font-medium text-ink-faint">
               {address.split(', ').slice(1).join(', ') || ' '}
             </small>
           </Row>
@@ -124,25 +126,23 @@ export default function CustomerCard({
         {c.phone && (
           <Row label={t('job_f_contact')}>
             <span className="tabular-nums">{c.phone}</span>
-            {c.email && <small className="block text-[11.5px] font-medium text-ink-faint truncate">
+            {c.email && <small className="block text-[12px] font-medium text-ink-faint truncate">
               {c.email}</small>}
           </Row>
         )}
         {job && (
           <Row label={t('job_f_when')}>
             {start
-              ? <>{fmtWhen(start, end)}
-                  <small className="block text-[11.5px] font-medium text-ink-faint">
+              ? <>{fmtWhen(start, end, t)}
+                  <small className="block text-[12px] font-medium text-ink-faint">
                     {relDay(start, t)}</small></>
               : <span className="text-teal">{t('job_not_scheduled')}</span>}
           </Row>
         )}
         {job && amount > 0 && (
           <Row label={t('job_f_worth')}>
-            {/* contract_amount is the accepted quote's gross total; it was
-                labelled "netto". */}
             <span className="tabular-nums">{fmtEur(amount)} {t('ov_gross')}</span>
-            {job.title && <small className="block text-[11.5px] font-medium text-ink-faint truncate">
+            {job.title && <small className="block text-[12px] font-medium text-ink-faint line-clamp-2 break-words">
               {job.title}</small>}
           </Row>
         )}
@@ -185,13 +185,22 @@ function Act({ href, icon: Icon, label, testid, external }) {
    09:00 appointment turned into the previous day the moment it went through
    UTC. The calendar learned that twice; this card starts there. */
 
-export function fmtWhen(start, end) {
+export function fmtWhen(start, end, t) {
   /* The app's locale, not the browser's. `undefined` here printed
      "Sat, Aug 8" on a German page, because the machine happened to be set to
      en-US — the one locale in this app that is never the user's choice. */
   const day = start.toLocaleDateString(moneyLocale(),
     { weekday: 'short', day: 'numeric', month: 'short' });
   const hhmm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (end && isMultiDay({ start, end })) {
+    /* "4.–6. Jän. · 08:00–16:00 · 3 Tage": the hours of each day, not from
+       the first morning to the last evening. */
+    const b = blocksOf({ start, end });
+    const same = b.length > 1 && end - start >= 86400000;
+    return [dateRange(start, end, moneyLocale()),
+      `${hhmm(start)}–${hhmm(same ? b[0].end : end)}`,
+      t && t('ov_days', { n: b.length })].filter(Boolean).join(' · ');
+  }
   return end ? `${day} · ${hhmm(start)}–${hhmm(end)}` : `${day} · ${hhmm(start)}`;
 }
 

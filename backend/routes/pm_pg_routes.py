@@ -4,15 +4,17 @@ from __future__ import annotations
 
 from datetime import date, datetime, timezone
 from typing import Optional
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 from auth import get_current_user
 from db import pg
 from repositories import my_work, ownership
 from repositories import pm as repo
 from routes._pro import require_owner_id, require_pro_id, staff_id, user_uuid
+from services.numbers_de import de_num
 
 router = APIRouter(prefix="/jobs", tags=["project"])
 
@@ -24,6 +26,13 @@ class TaskIn(BaseModel):
     sort_order: Optional[int] = None
     assignee: Optional[str] = None
     due_date: Optional[date] = None
+    # The task this one waits on; "" and null both mean none.
+    depends_on: Optional[UUID] = None
+
+    @field_validator("depends_on", mode="before")
+    @classmethod
+    def _none(cls, v):
+        return None if v == "" else v
 
 
 class TaskPatch(TaskIn):
@@ -36,7 +45,7 @@ class MaterialIn(BaseModel):
     brand: Optional[str] = None
     barcode: Optional[str] = None
     qty: float = 1
-    unit: str = "pcs"
+    unit: str = "Stk"
     planned_cost: float = 0
     actual_cost: Optional[float] = None
     supplier: Optional[str] = None
@@ -189,6 +198,8 @@ async def add_task(job_id: str, body: TaskIn, user: dict = Depends(get_current_u
     try:
         return await repo.create_task(await require_pro_id(user), job_id,
                                       body.model_dump(exclude_none=True))
+    except repo.BadDependency as e:
+        raise HTTPException(400, str(e))
     except LookupError as e:
         raise _nf(e)
 
@@ -197,11 +208,13 @@ async def add_task(job_id: str, body: TaskIn, user: dict = Depends(get_current_u
 async def patch_task(job_id: str, task_id: str, body: TaskPatch,
                      user: dict = Depends(get_current_user)):
     try:
-        # due_date sent as null removes the date; other nulls change nothing.
-        clear = tuple(f for f in ("due_date",)
+        # due_date and depends_on sent as null are removed; other nulls change nothing.
+        clear = tuple(f for f in ("due_date", "depends_on")
                       if f in body.model_fields_set and getattr(body, f) is None)
         row = await repo.update_task(await require_pro_id(user), job_id, task_id,
                                      body.model_dump(exclude_none=True), clear=clear)
+    except repo.BadDependency as e:
+        raise HTTPException(400, str(e))
     except LookupError as e:
         raise _nf(e)
     if not row:
@@ -521,7 +534,7 @@ async def add_change_order(job_id: str, body: ChangeOrderIn,
         # per Nachtrag would be worse than this.
         if body.items:
             breakdown = "\n".join(
-                f"{i.qty:g} x {i.description} à {i.unit_net:.2f} EUR"
+                f"{de_num(i.qty)} x {i.description} à € {de_num(i.unit_net, 2)}"
                 for i in body.items)
             data["description"] = "\n".join(
                 filter(None, [body.description, breakdown]))
@@ -637,6 +650,11 @@ class CoDecisionIn(BaseModel):
     name: str = Field(min_length=2, max_length=200)
 
 
+class CoRejectIn(CoDecisionIn):
+    # Why not, in the customer's words; goes to the business with the notice.
+    reason: str = Field(default="", max_length=500)
+
+
 async def _co_in_job(share_token: str, co_id: str) -> bool:
     """The Nachtrag belongs to this link, and its job still takes decisions."""
     from db import pg
@@ -683,7 +701,7 @@ async def portal_change_orders(share_token: str):
     return {"change_orders": rows}
 
 
-async def _tell_pro_about_co(row: dict, *, approved: bool) -> None:
+async def _tell_pro_about_co(row: dict, *, approved: bool, reason: str = "") -> None:
     """In-app notice and mail to the pro; see services/notify."""
     from db import pg
     from services.notify import NEUTRAL_HINT, eur, notify_pro
@@ -697,9 +715,10 @@ async def _tell_pro_about_co(row: dict, *, approved: bool) -> None:
         title=title,
         body=(f"{row.get('approved_by') or 'Ihr Kunde'} hat den Nachtrag "
               f"„{row.get('title') or ''}“ ({eur(row.get('net_amount'))} netto) für "
-              f"„{job['title'] or ''}“ {verb}."),
+              f"„{job['title'] or ''}“ {verb}."
+              + (f"\nBegründung: {reason}" if reason else "")),
         link_to=f"/projects/{job['id']}", job_id=str(job["id"]),
-        # Unconfirmed address: no name, title or amount (services/notify).
+        # Unconfirmed address: no name, title, amount or reason (services/notify).
         mail_without_pii=(title, f"Ein Nachtrag wurde {verb}. Die Einzelheiten sehen Sie in der App."
                                  + NEUTRAL_HINT))
 
@@ -718,7 +737,7 @@ async def portal_approve_co(share_token: str, co_id: str, body: CoDecisionIn,
 
 
 @portal_router.post("/{share_token}/change-orders/{co_id}/reject")
-async def portal_reject_co(share_token: str, co_id: str, body: CoDecisionIn,
+async def portal_reject_co(share_token: str, co_id: str, body: CoRejectIn,
                            request: Request):
     if not await _co_in_job(share_token, co_id):
         raise HTTPException(404, "This link is no longer valid.")
@@ -726,7 +745,7 @@ async def portal_reject_co(share_token: str, co_id: str, body: CoDecisionIn,
                                          make_evidence=_co_evidence(request, "rejected", body.name))
     if not row:
         raise HTTPException(409, "This change order has already been decided.")
-    await _tell_pro_about_co(dict(row), approved=False)
+    await _tell_pro_about_co(dict(row), approved=False, reason=body.reason)
     return row
 
 

@@ -43,9 +43,9 @@ export default function MiniMonth({ anchor, rangeStart, rangeDays = 21, onPick, 
         <b className="font-headings text-[14px] flex-1 truncate" data-testid="k3-mini-month">
           {month.toLocaleDateString(lang, { month: 'long', year: 'numeric' })}
         </b>
-        <button type="button" className="k3-btn k3-ib !h-7 !w-7" onClick={() => step(-1)}
+        <button type="button" className="k3-btn k3-ib tap-44 !h-7 !w-7" onClick={() => step(-1)}
                 aria-label={t('job_cal_prev')}><ChevronLeft size={15} /></button>
-        <button type="button" className="k3-btn k3-ib !h-7 !w-7" onClick={() => step(1)}
+        <button type="button" className="k3-btn k3-ib tap-44 !h-7 !w-7" onClick={() => step(1)}
                 aria-label={t('job_cal_next')}><ChevronRight size={15} /></button>
       </div>
       <table>

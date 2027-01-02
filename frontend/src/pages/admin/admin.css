@@ -292,3 +292,14 @@
   .rsa .admin-table tbody tr { border: 0; border-bottom: 1px solid var(--d-line); border-radius: 0; margin: 0; padding: 10px 0; }
   .rsa .admin-table tbody td small { display: block; }
 }
+
+/* Phones: at least 44 px to hit and 12 px to read, in the same look. */
+@media (max-width: 1023px) {
+  .rsa .btn, .rsa .btn.sm, .rsa .q-item .qa .btn, .rsa .admin-btn, .rsa .tchip, .rsa .setnav a { min-height: 44px; }
+  .rsa .input, .rsa .q-item .qx .input, .rsa .admin-input { min-height: 44px; }
+  .rsa .seg button, .rsa .acard-h .seg button { min-height: 44px; }
+  .rsa .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .rsa .seg button { flex: none; }
+  .rsa .nbadge,
+  .rsa .plr .pp small { font-size: 12px; }
+}

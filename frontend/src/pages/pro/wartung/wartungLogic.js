@@ -67,12 +67,19 @@ export function billOf(jobId, invoices) {
   return { issued, draft, paid };
 }
 
+/** The day a visit takes place: where it was moved to in the calendar, else
+ *  the day of the contract's rhythm (`visit_date` stays that). */
+export function visitDay(v) {
+  const s = v?.scheduled_start ? new Date(v.scheduled_start) : null;
+  return s && !Number.isNaN(+s) ? startOfDay(s) : parseDay(v?.visit_date);
+}
+
 /** done (finished), now (running or today), next (to come), off (cancelled). */
 export function visitState(v, today) {
   if (v.status === 'cancelled') return 'off';
   if (DONE.has(v.status)) return 'done';
   if (v.status === 'in_progress') return 'now';
-  const d = parseDay(v.visit_date);
+  const d = visitDay(v);
   if (d && daysBetween(today, d) === 0) return 'now';
   return 'next';
 }
@@ -87,8 +94,9 @@ export function summarize(contract, visits, invoices, today) {
     .sort((a, b) => String(a.visit_date).localeCompare(String(b.visit_date)))
     .map((v, i) => {
       const bill = billOf(v.id, invoices);
-      return { ...v, n: i + 1, state: visitState(v, today), bill, day: parseDay(v.visit_date) };
-    });
+      return { ...v, n: i + 1, state: visitState(v, today), bill, day: visitDay(v) };
+    })
+    .sort((a, b) => (a.day || 0) - (b.day || 0));
   const live = list.filter((v) => v.state !== 'off');
   const done = live.filter((v) => v.state === 'done');
   // A visit billed with its period is no visit to bill, unless the pro has
@@ -162,7 +170,7 @@ export function groupContracts(contracts, sums, today, chip = 'active', q = '') 
     if (!s || !matches(c, q)) return;
     by[groupOf(c, s, today)].push(c);
   });
-  const when = (c) => (sums[c.id].next?.visit_date || '9999');
+  const when = (c) => (sums[c.id].next?.day ? dayKey(sums[c.id].next.day) : '9999');
   Object.values(by).forEach((l) => l.sort((a, b) => when(a).localeCompare(when(b)) || String(a.title).localeCompare(String(b.title))));
   return want.map((g) => ({ key: g, rows: by[g] })).filter((g) => g.rows.length);
 }

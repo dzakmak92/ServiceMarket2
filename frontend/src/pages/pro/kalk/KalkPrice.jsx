@@ -29,7 +29,7 @@ export default function KalkPrice({ b, t }) {
       </section>
     );
   }
-  const vatAmount = b.taxedNet - b.total;
+  const vatAmount = Math.round((b.taxedNet - b.total) * 100) / 100;
   return (
     <section className="bg-paper rounded-xl p-4 grid gap-3" style={{ border: `1px solid ${LINE}` }}
              data-testid="estimate-total-bar">
@@ -160,7 +160,7 @@ export default function KalkPrice({ b, t }) {
                 );
               })}
               {b.workTime && (
-                <span className="inline-flex items-center rounded-[8px] border border-teal/30 bg-paper pl-1.5 pr-1"
+                <span className={`inline-flex items-center rounded-[8px] border bg-paper pl-1.5 pr-1 ${b.wtBad ? 'border-red-warn' : 'border-teal/30'}`}
                       title={t('est_wt_hint')}>
                   <input type="text" inputMode="decimal" value={b.workTime.pct}
                          onChange={(e) => b.setPct(e.target.value)} aria-label={t('est_wt_pct')}
@@ -187,7 +187,10 @@ export default function KalkPrice({ b, t }) {
           <ShoppingCart size={15} aria-hidden="true" />{t('mat_open')}
         </button>
       )}
-      <button type="button" disabled={b.quoting || b.pending > 0 || !b.chosen || b.stale || b.aiOpen > 0}
+      {b.blocked && (
+        <p className="text-[12.5px] font-semibold text-red-warn" role="alert" data-testid="estimate-blocked">{b.blocked}</p>
+      )}
+      <button type="button" disabled={b.quoting || !b.ready}
               title={b.aiOpen ? t('b5ai_confirm_first') : b.stale ? t('est_quote_wait') : undefined}
               onClick={b.onQuote} data-testid="estimate-multi-quote"
               className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-[10px] bg-teal text-paper text-[14.5px] font-semibold hover:bg-teal-deep disabled:bg-[#f7ead2] disabled:text-ink-muted disabled:cursor-not-allowed">

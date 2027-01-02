@@ -5,7 +5,9 @@ import {
 } from 'lucide-react';
 import api from '../../../api/client';
 import { fmtEur, fmtNum } from '../../../utils/money';
-import { jobPipeline } from '../../../utils/moneyFigures';
+import { billedOn, jobPipeline } from '../../../utils/moneyFigures';
+import { jobWorth } from '../../../utils/jobWorth';
+import LoadError from '../../../components/LoadError';
 import { statusLabel } from '../../../utils/jobStatus';
 import {
   bucketOf, bauWindow, barOf, orderPhases, phaseProgress, phaseState, shortRange, spanOf,
@@ -46,7 +48,7 @@ export default function ProjekteDesktop({ t }) {
   const [invoices, setInvoices] = useState([]);
   const [tasks, setTasks] = useState({});
   const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null);
   const [chip, setChip] = useState('active');
   const [search, setSearch] = useState('');
   const selected = params.get('p');
@@ -62,16 +64,16 @@ export default function ProjekteDesktop({ t }) {
       const list = j.data?.jobs || [];
       setJobs(list);
       setQuotes(q?.data?.quotes || []);
-      setInvoices(inv?.data?.invoices || []);
-      setFailed(false);
+      setInvoices(inv?.data?.invoices || null);
+      setFailed(null);
       /* Phases for the list's progress dots and chips. One small request per
          project, the open ones first; a business runs a handful at a time. */
       const order = [...list].sort((a, b) => (bucketOf(a) === 'past') - (bucketOf(b) === 'past')).slice(0, 40);
       const got = await Promise.all(order.map((p) => api.get(`/api/jobs/${p.id}/tasks`)
         .then((r) => [p.id, r.data?.tasks || []]).catch(() => [p.id, []])));
       setTasks(Object.fromEntries(got));
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      setFailed(e);
     } finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -102,15 +104,7 @@ export default function ProjekteDesktop({ t }) {
 
   /* Money already billed on the active projects, gross, from the invoice
      list: issued documents only, a cancelled one and its Storno net to zero. */
-  const billed = useMemo(() => {
-    const ids = new Set(active.map((j) => j.id));
-    return invoices.filter((i) => ids.has(i.job_id) && i.status !== 'draft')
-      .reduce((s, i) => ({
-        gross: s.gross + num(i.gross_total),
-        open: s.open + (!i.cancelled_at && i.type !== 'storno' ? num(i.outstanding) : 0),
-        n: s.n + 1,
-      }), { gross: 0, open: 0, n: 0 });
-  }, [invoices, active]);
+  const billed = useMemo(() => billedOn(active, invoices), [invoices, active]);
 
   useEffect(() => {
     if (loading || selected) return;
@@ -124,10 +118,10 @@ export default function ProjekteDesktop({ t }) {
       sub: t('ar_pf_active_sub', { a: by.run.length, b: by.plan.length }) },
     { key: 'sum', label: t('ar_pf_sum'), value: fmtEur(active.reduce((s, j) => s + pipe.amountOf(j), 0)),
       sub: `${t('ov_gross')} · ${t(active.length === 1 ? 'ar_n_projects_one' : 'ar_n_projects', { n: active.length })}` },
-    { key: 'billed', label: t('ar_pf_billed'), value: fmtEur(billed.gross),
-      sub: `${t('ov_gross')} · ${t(billed.n === 1 ? 'ar_n_invoices_one' : 'ar_n_invoices', { n: billed.n })}` },
-    { key: 'open', label: t('ar_pf_open'), value: fmtEur(billed.open), tone: billed.open > 0 ? 'warn' : undefined,
-      sub: billed.open > 0 ? t('ar_pf_open_sub') : t('ar_all_paid') },
+    { key: 'billed', label: t('ar_pf_billed'), value: invoices ? fmtEur(billed.gross) : '—',
+      sub: !invoices ? t('ar_not_loaded') : `${t('ov_gross')} · ${t(billed.n === 1 ? 'ar_n_invoices_one' : 'ar_n_invoices', { n: billed.n })}` },
+    { key: 'open', label: t('ar_pf_open'), value: invoices ? fmtEur(billed.open) : '—', tone: billed.open > 0 ? 'warn' : undefined,
+      sub: !invoices ? t('ar_not_loaded') : billed.open > 0 ? t('ar_pf_open_sub') : t('ar_all_paid') },
   ];
 
   const counts = Object.fromEntries(Object.entries(CHIPS).map(([k, bs]) => [k, bs.reduce((s, b) => s + by[b].length, 0)]));
@@ -158,7 +152,7 @@ export default function ProjekteDesktop({ t }) {
         </div>
 
         <div className="grid grid-cols-2 gap-3.5 mb-3.5">
-          <FigGrid items={figs} testid="pj-figs" />
+          {failed && !jobs.length ? <span /> : <FigGrid items={figs} testid="pj-figs" />}
           <Bauzeiten projects={[...by.run, ...by.plan]} today={today} sel={selected} onPick={pick} t={t} />
         </div>
 
@@ -180,8 +174,8 @@ export default function ProjekteDesktop({ t }) {
             </div>
             {loading ? (
               <div className="flex justify-center py-12"><Loader2 size={22} className="text-teal animate-spin" /></div>
-            ) : failed ? (
-              <p className="px-4 py-8 text-[13px] text-ink-muted">{t('ar_load_failed')}</p>
+            ) : failed && !jobs.length ? (
+              <div className="px-3.5 pb-3.5"><LoadError error={failed} onRetry={load} /></div>
             ) : groups.length === 0 ? (
               <div className="px-4 py-10 text-center text-[13.5px] text-ink-muted" data-testid={`pj-empty-${chip}`}>
                 {search ? t('ar_empty_search') : t('ar_empty_projects')}
@@ -213,7 +207,7 @@ export default function ProjekteDesktop({ t }) {
 
 /* ── Bauzeiten: weeks across, one bar per active project ─────────── */
 
-function Bauzeiten({ projects, today, sel, onPick, t }) {
+export function Bauzeiten({ projects, today, sel, onPick, t }) {
   const win = useMemo(() => bauWindow(today, 8), [today]);
   const rows = projects.map((p) => ({ p, bar: barOf(p, win, today), span: spanOf(p) })).slice(0, 5);
   const pct = (v) => `${(v * 100).toFixed(2)}%`;
@@ -224,7 +218,7 @@ function Bauzeiten({ projects, today, sel, onPick, t }) {
         <b className="font-headings font-semibold text-[15px] text-ink">{t('ar_bau')}</b>
         <span className="text-[12px] text-ink-muted">{t('ar_kw_range', { a: win.ticks[0].kw, b: win.ticks[win.ticks.length - 1].kw })}</span>
       </div>
-      <div className="grid grid-cols-[128px_minmax(0,1fr)_72px] gap-x-2 mt-1.5 text-[12px]">
+      <div className="grid grid-cols-[92px_minmax(0,1fr)_68px] sm:grid-cols-[128px_minmax(0,1fr)_72px] gap-x-2 mt-1.5 text-[12px]">
         <span />
         <span className="relative h-[18px]" style={{ borderBottom: `1px solid ${LINE}` }}>
           {win.ticks.map((k) => (
@@ -308,19 +302,27 @@ function ProjectRow({ j, t, tasks, amount, sel, onPick }) {
   );
 }
 
+/* A project's figures; `lost` when they could not be read, so that the box
+   says so instead of turning for ever. */
+function useNumbers(id) {
+  const [got, setGot] = useState({ ov: null, detail: null, lost: null });
+  const [tries, setTries] = useState(0);
+  useEffect(() => {
+    let live = true;
+    setGot((g) => ({ ...g, lost: null }));
+    Promise.all([api.get(`/api/jobs/${id}/overview`), api.get(`/api/jobs/${id}`)])
+      .then(([a, b]) => { if (live) setGot({ ov: a.data, detail: b.data, lost: null }); })
+      .catch((e) => { if (live) setGot((g) => ({ ...g, lost: e })); });
+    return () => { live = false; };
+  }, [id, tries]);
+  const again = useCallback(() => setTries((n) => n + 1), []);
+  return { ...got, again };
+}
+
 /* ── the selected project: phases under the title, numbers beside ── */
 
 function ProjectAkte({ job, tasks, t, onEditPhases }) {
-  const [ov, setOv] = useState(null);
-  const [detail, setDetail] = useState(null);
-  useEffect(() => {
-    let live = true;
-    Promise.all([
-      api.get(`/api/jobs/${job.id}/overview`).catch(() => null),
-      api.get(`/api/jobs/${job.id}`).catch(() => null),
-    ]).then(([a, b]) => { if (live) { setOv(a?.data || null); setDetail(b?.data || null); } });
-    return () => { live = false; };
-  }, [job.id]);
+  const { ov, detail, lost, again } = useNumbers(job.id);
 
   const ph = orderPhases(tasks || detail?.tasks);
   const pr = phaseProgress(ph);
@@ -383,13 +385,16 @@ function ProjectAkte({ job, tasks, t, onEditPhases }) {
             <Link to={`/projects/${job.id}?tab=share`} className="inline-flex items-center gap-1.5"><Share2 size={15} aria-hidden="true" />{t('ar_share')}</Link>
           </div>
         </Box>
-        <Zahlen job={job} ov={ov} detail={detail} pr={pr} t={t} />
+        <Zahlen job={job} ov={ov} detail={detail} lost={lost} again={again} pr={pr} t={t} />
       </div>
     </div>
   );
 }
 
-function Zahlen({ job, ov, detail, pr, t }) {
+function Zahlen({ job, ov, detail, lost, again, pr, t }) {
+  if (lost) {
+    return <Box title={t('ar_numbers')} testid="pj-numbers"><LoadError compact error={lost} onRetry={again} /></Box>;
+  }
   if (!ov) {
     return <Box title={t('ar_numbers')} testid="pj-numbers"><Loader2 size={18} className="text-teal animate-spin" /></Box>;
   }
@@ -399,6 +404,7 @@ function Zahlen({ job, ov, detail, pr, t }) {
   const pending = cos.filter((c) => ['draft', 'sent'].includes(c.status));
   const pendingSum = pending.reduce((s, c) => s + num(c.net_amount), 0);
   const budget = num(quote?.net_total) + approved;
+  const extraGross = num(detail?.changes_gross ?? job.changes_gross);
   const f = ov.financials || {};
   const hours = num(ov.time?.billable_hours);
   const diaryH = num(ov.diary_hours);
@@ -427,9 +433,12 @@ function Zahlen({ job, ov, detail, pr, t }) {
       )}
       {quote ? <KV k={`${t('quote')} ${quote.quote_number || ''} · ${t('ov_net')}`} v={fmtEur(quote.net_total)} />
         : num(job.contract_amount) > 0 && <KV k={t('ar_agreed_gross')} v={fmtEur(job.contract_amount)} />}
-      {approved > 0 && <KV k={t('ar_extras_ok')} v={`+ ${fmtEur(approved)}`} />}
+      {quote && approved > 0 && <KV k={t('ar_extras_ok')} v={`+ ${fmtEur(approved)}`} />}
+      {/* Without a quote the agreed amount is gross, so the extras are too. */}
+      {!quote && extraGross > 0 && <KV k={t('job_changes_gross')} v={`+ ${fmtEur(extraGross)}`} />}
       {pending.length > 0 && <KV muted k={t(pending.length === 1 ? 'ar_extras_open_one' : 'ar_extras_open', { n: pending.length })} v={`(${fmtEur(pendingSum)})`} testid="pj-extras-open" />}
       {quote && <KV sum k={`${t('ar_budget')} · ${t('ov_net')}`} v={fmtEur(budget)} testid="pj-budget" />}
+      {!quote && extraGross > 0 && <KV sum k={`${t('ar_budget')} · ${t('ov_gross')}`} v={fmtEur(jobWorth(detail || job))} testid="pj-budget" />}
       <div className="grid grid-cols-2 gap-2 mt-3">
         {cells.map((c) => (
           <div key={c.k} className="rounded-[10px] px-3 py-2 min-w-0" style={{ border: `1px solid ${LINE}`, background: c.warn ? '#fff8ec' : undefined }}
@@ -450,16 +459,7 @@ function Zahlen({ job, ov, detail, pr, t }) {
 /* ── Phasen bearbeiten (design 13): the plan left, the numbers right ─ */
 
 function PhasenView({ job, tasks, allTasks, t, onBack, onReload }) {
-  const [ov, setOv] = useState(null);
-  const [detail, setDetail] = useState(null);
-  useEffect(() => {
-    let live = true;
-    Promise.all([
-      api.get(`/api/jobs/${job.id}/overview`).catch(() => null),
-      api.get(`/api/jobs/${job.id}`).catch(() => null),
-    ]).then(([a, b]) => { if (live) { setOv(a?.data || null); setDetail(b?.data || null); } });
-    return () => { live = false; };
-  }, [job.id]);
+  const { ov, detail, lost, again } = useNumbers(job.id);
   useEffect(() => { window.scrollTo?.(0, 0); }, []);
 
   const ph = orderPhases(tasks || detail?.tasks);
@@ -513,7 +513,7 @@ function PhasenView({ job, tasks, allTasks, t, onBack, onReload }) {
             </div>
           </div>
           <aside className="grid gap-4 min-w-0">
-            <Zahlen job={job} ov={ov} detail={detail} pr={pr} t={t} />
+            <Zahlen job={job} ov={ov} detail={detail} lost={lost} again={again} pr={pr} t={t} />
             <TeamBox tasks={tasks} t={t} />
           </aside>
         </div>

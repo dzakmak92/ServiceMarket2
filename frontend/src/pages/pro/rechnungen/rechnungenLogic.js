@@ -15,8 +15,8 @@
 export const MAIN_TABS = ['all', 'unpaid', 'partial', 'overdue', 'paid', 'draft'];
 /** The remaining filters, behind "Weitere". */
 export const MORE_TABS = ['issued', 'storno', 'cancelled'];
-/** The phone tab strip, as it always was. */
-export const PHONE_TABS = ['all', 'issued', 'partial', 'paid', 'storno', 'cancelled'];
+/** The phone tab strip: the same filters, one after the other. */
+export const PHONE_TABS = [...MAIN_TABS, ...MORE_TABS];
 
 /**
  * The query a tab sends to GET /api/invoices.
@@ -24,10 +24,13 @@ export const PHONE_TABS = ['all', 'issued', 'partial', 'paid', 'storno', 'cancel
  * The tabs mix three columns — document status, payment state and document
  * type — so each is sent as the filter it actually is. Every tab that is not
  * a status or a type is a payment_state (unpaid, partial, overdue, paid).
+ * "Offen" is everything still owed, part-paid and overdue included: the same
+ * invoices the tile "Offen" adds up, without credit notes.
  */
 export function listFilter(tab) {
   if (tab === 'issued' || tab === 'cancelled' || tab === 'draft') return { status: tab };
   if (tab === 'storno') return { type: 'storno' };
+  if (tab === 'unpaid') return { payment_state: 'open' };
   if (tab && tab !== 'all') return { payment_state: tab };
   return {};
 }
@@ -36,8 +39,40 @@ export function listFilter(tab) {
  *  the payment state `payment_status` and has no type filter. */
 export function exportFilter(tab) {
   if (tab === 'issued' || tab === 'cancelled' || tab === 'draft') return { status: tab };
+  if (tab === 'unpaid') return { payment_status: 'open' };
   if (tab && tab !== 'all' && tab !== 'storno') return { payment_status: tab };
   return {};
+}
+
+/* ── the list in the address ──────────────────────────────────────────── */
+
+const LIST_KEYS = { status: 'all', sort: 'invoice_date', order: 'desc', year: '', month: '', q: '' };
+
+/** Filter, sort and search as the address holds them (?status=…&year=…). */
+export function readList(search) {
+  const p = new URLSearchParams(search);
+  const int = (k) => Number.parseInt(p.get(k), 10) || null;
+  const year = int('year');
+  return {
+    status: [...MAIN_TABS, ...MORE_TABS].includes(p.get('status')) ? p.get('status') : 'all',
+    sort: p.get('sort') || 'invoice_date',
+    order: p.get('order') === 'asc' ? 'asc' : 'desc',
+    year,
+    month: year ? int('month') : null,
+    q: p.get('q') || '',
+  };
+}
+
+/** The address of a list state; what is the default is left out, and
+ *  parameters of others (?new=…) stay. */
+export function writeList(search, list) {
+  const p = new URLSearchParams(search);
+  Object.entries(LIST_KEYS).forEach(([k, d]) => {
+    const v = list[k] ?? '';
+    if (String(v) === d) p.delete(k); else p.set(k, v);
+  });
+  const s = p.toString();
+  return s ? `?${s}` : '';
 }
 
 /* ── one row ──────────────────────────────────────────────────────────── */
@@ -147,6 +182,27 @@ export function dunningDots(inv, { overdue = false, waiting = false } = {}) {
   const sent = LEVELS.indexOf(inv.last_reminder_level) + 1;
   const due = overdue && !waiting && sent < LEVELS.length;
   return { sent, due, stage: due ? sent + 1 : sent };
+}
+
+/* ── typed lines ──────────────────────────────────────────────────────── */
+
+/**
+ * What a typed invoice line still lacks before it can be saved:
+ * 'desc' | 'qty' | 'price', null when complete, 'blank' when nobody has
+ * touched it. Only a blank line may be dropped: every other one is in the
+ * total on screen, and dropping it takes money off the invoice unnoticed.
+ */
+export function lineGap({ description, qty, unit_price: price }) {
+  const text = String(description || '').trim();
+  if (!text) return !Number(price) && (qty == null || Number(qty) === 1) ? 'blank' : 'desc';
+  if (!Number(qty)) return 'qty';
+  return price == null || price === '' ? 'price' : null;
+}
+
+/** Payment days as typed: 0 is "sofort", only an empty field is the default. */
+export function termsOf(v, fallback = 14) {
+  const n = Number.parseInt(v, 10);
+  return Number.isFinite(n) ? Math.min(180, Math.max(0, n)) : fallback;
 }
 
 /* ── sums ─────────────────────────────────────────────────────────────── */

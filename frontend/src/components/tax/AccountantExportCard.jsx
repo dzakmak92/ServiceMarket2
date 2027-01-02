@@ -62,11 +62,11 @@ export default function AccountantExportCard({ year, t, isDE }) {
       <div className="flex items-center gap-2 mb-1">
         <FileArchive size={14} className="text-teal" />
         <p className="text-sm font-headings font-bold text-ink">{t('w3b_export_title')}</p>
-        <span className="ml-auto text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full bg-cream-soft text-ink-soft uppercase">
+        <span className="ml-auto text-xs font-bold tracking-wide px-2 py-0.5 rounded-full bg-cream-soft text-ink-soft uppercase">
           {t('w3b_export_badge')}</span>
       </div>
       <p className="text-xs text-ink-muted mb-1">{t('w3b_export_help')}</p>
-      <p className="text-[11px] text-amber-deep mb-3" data-testid="accountant-export-generic">
+      <p className="text-xs text-amber-text mb-3" data-testid="accountant-export-generic">
         {t('w3b_export_generic')}{!isDE && ` ${t('b5bm_zip_hint')}`}</p>
 
       <div className="flex items-end gap-2 flex-wrap">
@@ -100,18 +100,18 @@ export default function AccountantExportCard({ year, t, isDE }) {
         </button>
       </div>
 
-      <p className="text-[11px] text-ink-muted mt-2">{t('w3b_export_size')}</p>
+      <p className="text-xs text-ink-muted mt-2">{t('w3b_export_size')}</p>
 
       {link && !error && (
         <p className="mt-2 text-xs text-ink-muted" data-testid="accountant-export-link">
           {t('w3b_export_ready')}{' '}
-          <a href={link.url} download={link.name} rel="noopener" className="text-teal underline">
+          <a href={link.url} download={link.name} rel="noopener" className="tap-44 text-teal underline break-all">
             {link.name}</a>
         </p>
       )}
 
       {error && (
-        <p className="mt-3 text-xs text-red-700 flex items-start gap-1" role="alert"
+        <p className="mt-3 text-xs text-red-text flex items-start gap-1" role="alert"
            data-testid="accountant-export-error">
           <AlertCircle size={12} className="mt-0.5 shrink-0" /> <span>{error}</span>
         </p>

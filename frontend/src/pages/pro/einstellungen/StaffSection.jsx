@@ -2,11 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, Check, Copy, Loader2, Pencil, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
-import api, { formatError } from '../../../api/client';
+import api from '../../../api/client';
 import { fmtDate } from '../../../utils/money';
 import Person from '../../../components/staff/Person';
 import { Tag } from '../arbeit/ui';
 import StaffHours from './StaffHours';
+import useUnsavedGuard from '../../../hooks/useUnsavedGuard';
+import LoadError from '../../../components/LoadError';
+import { showError } from '../../../utils/showError';
 import { Field, FormGrid, LINE, SetBox } from './ui';
 
 const ROLES = ['worker', 'office'];
@@ -23,16 +26,16 @@ const EMPTY = { name: '', role: 'worker', email: '', phone: '' };
    The server decides what each role reaches (services/staff_access.py). */
 export default function StaffSection({ t }) {
   const [data, setData] = useState(null);
-  const [failed, setFailed] = useState('');
+  const [failed, setFailed] = useState(null);
   const [inviting, setInviting] = useState(false);
   const [handed, setHanded] = useState(null);      // { name, link, mail }
 
   const load = useCallback(async () => {
-    setFailed('');
+    setFailed(null);
     try {
       const { data: d } = await api.get('/api/staff');
       setData(d);
-    } catch (e) { setFailed(formatError(e)); }
+    } catch (e) { setFailed(e); }
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -40,10 +43,7 @@ export default function StaffSection({ t }) {
     return (
       <SetBox title={t('b5st_staff')} testid="staff-section">
         {failed ? (
-          <div role="alert" className="flex items-center gap-3 flex-wrap text-[13.5px] text-red-warn" data-testid="staff-load-error">
-            <span className="min-w-0 flex-1">{failed}</span>
-            <button type="button" onClick={load} className="btn-secondary">{t('ui_retry')}</button>
-          </div>
+          <div data-testid="staff-load-error"><LoadError compact error={failed} onRetry={load} /></div>
         ) : (
           <p className="flex items-center gap-2 text-sm text-ink-muted" data-testid="staff-loading">
             <Loader2 size={14} className="animate-spin" aria-hidden="true" /> {t('loading')}
@@ -122,6 +122,8 @@ function InviteForm({ t, mail, days, onDone, onClose }) {
   const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [sent, setSent] = useState(false);
+  useUnsavedGuard(!sent && !!(form.name || form.email || form.phone));
   const first = useRef(null);
   useEffect(() => { first.current?.focus(); }, []);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -137,8 +139,9 @@ function InviteForm({ t, mail, days, onDone, onClose }) {
         ...(form.email.trim() ? { email: form.email.trim() } : {}),
         ...(form.phone.trim() ? { phone: form.phone.trim() } : {}),
       });
+      setSent(true);
       onDone(data);
-    } catch (x) { setErr(formatError(x)); setBusy(false); }
+    } catch (x) { setErr(showError(x)); setBusy(false); }
   };
 
   return (
@@ -219,7 +222,7 @@ function Member({ s, t, colors, available, onChanged, onLink }) {
       const { data } = await fn();
       setAsking(null); setEditing(false);
       if (done) done(data); else onChanged();
-    } catch (e) { setErr(formatError(e)); } finally { setBusy(false); }
+    } catch (e) { setErr(showError(e)); } finally { setBusy(false); }
   };
   const open = !s.accepted_at && s.status !== 'deactivated';
   const since = s.status === 'active' ? (s.last_login_at ? t('b5st_last_login', { d: fmtDate(s.last_login_at) }) : null)
@@ -309,6 +312,7 @@ function Member({ s, t, colors, available, onChanged, onLink }) {
 
 function EditForm({ s, t, colors, busy, onSave, onClose }) {
   const [f, setF] = useState({ name: s.name, role: s.role, phone: s.phone || '', color: s.color });
+  useUnsavedGuard(f.name !== s.name || f.role !== s.role || f.phone !== (s.phone || '') || f.color !== s.color);
   const submit = (e) => {
     e.preventDefault();
     if (f.name.trim()) onSave({ name: f.name.trim(), role: f.role, phone: f.phone.trim(), color: f.color });
@@ -331,7 +335,7 @@ function EditForm({ s, t, colors, busy, onSave, onClose }) {
       <div className="flex flex-wrap gap-2 mt-3" role="radiogroup" aria-label={t('b5st_color')}>
         {colors.map((c, i) => (
           <button key={c} type="button" role="radio" aria-checked={f.color === c} aria-label={`${t('b5st_color')} ${i + 1}`}
-                  onClick={() => setF({ ...f, color: c })} className="w-9 h-9 rounded-full grid place-items-center"
+                  onClick={() => setF({ ...f, color: c })} className="tap-44 w-9 h-9 rounded-full grid place-items-center"
                   style={{ background: c, boxShadow: f.color === c ? `0 0 0 2px #fff, 0 0 0 4px ${c}` : undefined }}>
             {f.color === c && <Check size={15} color="#fff" aria-hidden="true" />}
           </button>

@@ -6,6 +6,7 @@ import { useLang } from '../../contexts/LangContext';
 import PlanUsage from '../../components/plan/PlanUsage';
 import { fmtEur, moneyLocale } from '../../utils/money';
 import { jobPipeline } from '../../utils/moneyFigures';
+import LoadError from '../../components/LoadError';
 import { statusLabel } from '../../utils/jobStatus';
 import {
   workWeek, onDay, bucketOf, shortRange, spanOf, matches, sameDay, dayKeyOf, ON_SITE,
@@ -42,8 +43,14 @@ export default function AuftraegePage() {
   const [jobs, setJobs] = useState([]);
   const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
-  const [chip, setChip] = useState('now');
+  const [failed, setFailed] = useState(null);
+  /* In the address, so that back from a job finds the same list. */
+  const chip = GROUPS[params.get('f')] ? params.get('f') : 'now';
+  const setChip = (k) => setParams((p) => {
+    const n = new URLSearchParams(p);
+    if (k === 'now') n.delete('f'); else n.set('f', k);
+    return n;
+  }, { replace: true });
   const [search, setSearch] = useState('');
   const [weekOff, setWeekOff] = useState(0);
   const [day, setDay] = useState(null);
@@ -57,9 +64,9 @@ export default function AuftraegePage() {
       ]);
       setJobs((j.data?.jobs || []).filter((x) => x.mode !== 'recurring'));
       setQuotes(q?.data?.quotes || []);
-      setFailed(false);
-    } catch {
-      setFailed(true);
+      setFailed(null);
+    } catch (e) {
+      setFailed(e);
     } finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -141,7 +148,7 @@ export default function AuftraegePage() {
     <section className={`bg-paper overflow-hidden min-w-0 flex flex-col ${wide ? 'h-full' : 'rounded-xl'}`}
              style={wide ? undefined : { border: `1px solid ${LINE}` }} data-testid="ar-list">
       <div className="p-3.5 grid gap-2.5">
-        <label className="flex items-center gap-2 h-10 px-3 rounded-[10px] bg-paper" style={{ border: '1px solid #9c8866' }}>
+        <label className="flex items-center gap-2 h-11 px-3 rounded-[10px] bg-paper" style={{ border: '1px solid #9c8866' }}>
           <Search size={16} className="text-ink-muted shrink-0" aria-hidden="true" />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('ar_search_jobs')}
                  className="flex-1 min-w-0 bg-transparent outline-none text-[14px]" data-testid="ar-search" />
@@ -154,8 +161,8 @@ export default function AuftraegePage() {
       </div>
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 size={22} className="text-teal animate-spin" /></div>
-      ) : failed ? (
-        <p className="px-4 py-8 text-[13px] text-ink-muted" data-testid="ar-failed">{t('ar_load_failed')}</p>
+      ) : failed && !jobs.length ? (
+        <div className="px-3.5 pb-3.5" data-testid="ar-failed"><LoadError error={failed} onRetry={load} /></div>
       ) : groups.length === 0 ? (
         <Empty chip={chip} t={t} search={search} />
       ) : groups.map((g) => (
@@ -190,7 +197,7 @@ export default function AuftraegePage() {
             </Btn>
           </div>
         </div>
-        {top}
+        {!(failed && !jobs.length) && top}
         {wide ? (
           <div className="grid grid-cols-[minmax(340px,400px)_minmax(0,1fr)] gap-0 bg-paper rounded-xl overflow-hidden items-stretch"
                style={{ border: `1px solid ${LINE}` }}>
@@ -232,12 +239,12 @@ function WeekTiles({ week, weekJobs, today, day, onDay: pickDay, onWeek, weekOff
         )}
         <span className={`${picked ? '' : 'ml-auto'} flex items-center gap-0.5`}>
           <button type="button" onClick={() => onWeek(-1)} aria-label={t('ar_week_prev')} data-testid="ar-week-prev"
-                  className="w-6 h-6 grid place-items-center rounded-md text-ink-muted hover:bg-[#f7ead2]"><ChevronLeft size={15} /></button>
+                  className="tap-44 w-6 h-6 grid place-items-center rounded-md text-ink-muted hover:bg-[#f7ead2]"><ChevronLeft size={15} /></button>
           {weekOff !== 0 && (
             <button type="button" onClick={() => onWeek(-weekOff)} className="text-[11.5px] font-semibold text-teal px-1">{t('ar_week_now')}</button>
           )}
           <button type="button" onClick={() => onWeek(1)} aria-label={t('ar_week_next')} data-testid="ar-week-next"
-                  className="w-6 h-6 grid place-items-center rounded-md text-ink-muted hover:bg-[#f7ead2]"><ChevronRight size={15} /></button>
+                  className="tap-44 w-6 h-6 grid place-items-center rounded-md text-ink-muted hover:bg-[#f7ead2]"><ChevronRight size={15} /></button>
         </span>
       </div>
       <div className="grid grid-cols-5 gap-1.5 mt-2 flex-1">

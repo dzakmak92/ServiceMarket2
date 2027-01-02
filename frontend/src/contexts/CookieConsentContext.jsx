@@ -1,6 +1,7 @@
 import { useLang } from './LangContext';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import api from '../api/client';
+import useEscapeKey from '../hooks/useEscapeKey';
 import { POLICY_VERSION } from '../pages/legal/policyVersion';
 
 /**
@@ -120,6 +121,7 @@ function CookieBanner({ preferencesOpen, setPreferencesOpen }) {
   // This dialogue was English on a German-first product, and it is the first
   // thing a customer opening their tradesperson's link is shown.
   const { t } = useLang();
+  useEscapeKey(preferencesOpen, () => setPreferencesOpen(false));
   const [analytics, setAnalytics] = useState(ctx.consent?.cookies_analytics ?? false);
   const [marketing, setMarketing] = useState(ctx.consent?.cookies_marketing ?? false);
 

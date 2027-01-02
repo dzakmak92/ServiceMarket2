@@ -22,6 +22,7 @@ const { cardFields, isIgnored, seedAnswers, optionSurcharges, bandReading, bandT
         marketBand,
         jobOfInst, instNo, instId, instancesOf, nextInst, normalizePicked, tradesOf,
         cleanLabel, aufmassTotals, defaultBasis, edgeOverrides, thresholdFor,
+        nachlassSteps, discountedCents, vatCents, priceLines, fieldProblem,
         roundTo } = await import(
   `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
 
@@ -713,6 +714,58 @@ ok(voidCases.every(([form, a], i) => JSON.stringify(
    'card and estimator void the same questions');
 ok(voidCases.every(([form, a], i) => cardFields(form, a).every((q) => !pyVoid[i].includes(q.key))),
    'a void question is not drawn');
+
+/* ── Nachlass and "auf derselben Baustelle": card = document ──────────── */
+console.log('\n── Nachlass per line, same site ──');
+const nl = JSON.parse(execFileSync('python3', ['-c', `
+import json, random, sys
+sys.path.insert(0, ${JSON.stringify(backend)})
+from decimal import Decimal as D, ROUND_HALF_UP
+from services import estimator as E, estimate_merge as M
+rnd = random.Random(7)
+out = []
+for n in range(600):
+    lines = [{"qty": rnd.randint(1, 300000) / 1000, "unit_price": rnd.randint(1, 9000) / 100,
+              "waste_factor": rnd.choice([0, 0.1, 0.05])} for _ in range(rnd.randint(1, 7))]
+    pct = rnd.choice([0, 0, rnd.randint(0, 10000) / 100])
+    eur = rnd.choice([0, 50, rnd.randint(1, 30000) / 100])
+    steps = M.nachlass_steps(lines, pct, eur)
+    nets = [M.discounted_cents(ln, d) for ln, d in zip(lines, steps)]
+    vat = [int((D(c) * 19 / 100).quantize(D(1), ROUND_HALF_UP)) for c in nets]
+    out.append({"lines": lines, "pct": pct, "eur": eur, "steps": steps, "nets": nets, "vat": vat})
+def part(key, answers):
+    r = E.estimate(key, answers, country="AT")
+    return r
+SITE = [[("maler.decke", {"m2": 25})], [("maler.decke", {"m2": 2})],
+        [("maler.decke", {"m2": 25}), ("maler.innenanstrich", {"m2": 40})],
+        [("elektrik.leuchte_montieren", {"qty": 1}), ("maler.decke", {"m2": 12})]]
+site = []
+for specs in SITE:
+    for wt in (None, {"slot": "samstag", "pct": 25}):
+        ests = [E.estimate(k, a, country="AT") for k, a in specs]
+        parts = [{"result": r, "excluded": [], "lines": [dict(ln) for ln in r["lines"]]} for r in ests]
+        lines, cut = M.same_site_lines(parts, work_time=wt)
+        site.append({"ests": ests, "wt": wt, "net": E.printed_net(lines), "cut": cut})
+print(json.dumps({"cases": out, "site": site}))
+`], { maxBuffer: 64 * 1024 * 1024 }).toString());
+ok(nl.cases.every((c) => JSON.stringify(nachlassSteps(c.lines, c.pct, c.eur)) === JSON.stringify(c.steps)),
+   'the same percentages as the server');
+ok(nl.cases.every((c) => c.lines.every((ln, i) => discountedCents(ln, c.steps[i]) === c.nets[i])),
+   'the same cents per line');
+ok(nl.cases.every((c) => c.nets.every((n, i) => vatCents(n, 19) === c.vat[i])), 'the same VAT per line');
+ok(nl.cases.every((c) => {
+  const x = priceLines(c.lines, { pct: c.pct, eur: c.eur, rate: 19 });
+  const net = c.nets.reduce((a, b) => a + b, 0);
+  return x.net === net / 100 && x.gross === (net + c.vat.reduce((a, b) => a + b, 0)) / 100;
+}), 'net and gross are the sums the quote stores');
+for (const c of nl.site) {
+  const m = mergeQuote(c.ests.map((est) => ({ est, excluded: [] })), { sameSite: true, workTime: c.wt });
+  ok(Math.abs(m.total - c.net) < 0.001 && Math.abs(m.sameSiteCut - c.cut) < 0.011,
+     `same site ${c.ests.map((e) => e.job.key)} ${c.wt ? 'samstag' : ''}: ${m.total} = ${c.net}, cut ${m.sameSiteCut} = ${c.cut}`);
+}
+ok(fieldProblem('150', 150, 100) === 'max' && fieldProblem('-3', -3) === 'neg'
+  && fieldProblem('12a', null) === 'num' && fieldProblem('', null) === null && fieldProblem('7,5', 7.5, 100) === null,
+   'what cannot be used is named');
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -9,6 +9,7 @@ import { openQuotePdf } from '../../utils/openPdf';
 import TradeMark from '../TradeMark';
 import { tradeOf } from '../../utils/trade';
 import { fmtEur } from '../../utils/money';
+import { sinceText } from './JobOverview';
 import { daysSince } from '../../utils/jobSteps';
 import { routeHref } from '../../utils/maps';
 import { telHref } from '../../utils/sms';
@@ -66,7 +67,7 @@ export default function JobListView({
                                 border-r border-sm-border last:border-r-0 transition-colors
                                 duration-ui ease-out ${on ? TAB_FILL[key] : 'text-ink-muted'}`}>
               {t(labelKey)}
-              <span className="block text-[11px] font-semibold opacity-90">{counts[key]}</span>
+              <span className="block text-[12px] font-semibold opacity-90">{counts[key]}</span>
             </button>
           );
         })}
@@ -140,7 +141,7 @@ function JobRow({ j, i, tab, q, worth, t, act, navigate, locale }) {
 
   let pill;
   if (tab === 'live') {
-    if (running) pill = { tone: 'green', text: j.started_at ? t('ov_running_since', { t: hhmm(new Date(j.started_at)) }) : t('job_running') };
+    if (running) pill = { tone: 'green', text: j.started_at ? t('ov_running_since', { t: sinceText(j.started_at) }) : t('job_running') };
     else if (late) pill = { tone: 'red', text: t('ov_overdue') };
     else if (start) pill = { tone: 'teal', text: `${start.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })} ${hhmm(start)}` };
     else pill = { tone: 'amber', text: t('job_not_scheduled') };
@@ -170,7 +171,7 @@ function JobRow({ j, i, tab, q, worth, t, act, navigate, locale }) {
         : { key: 'call', label: t('ov_add_phone'), icon: UserPlus, to: open },
       running
         ? { key: 'finish', label: t('job_finish_do'), icon: Check, primary: true,
-            onClick: () => act({ id: j.id, status: j.status }, 'complete') }
+            onClick: () => act({ id: j.id, status: j.status, title: j.title, ask: true }, 'complete') }
         : { key: 'start', label: t('ov_start'), icon: Play, primary: true,
             onClick: () => act({ id: j.id, status: j.status }, 'start') },
     ];

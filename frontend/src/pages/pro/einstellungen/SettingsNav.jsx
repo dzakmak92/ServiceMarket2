@@ -46,7 +46,7 @@ export default function SettingsNav({ t, sections, active, hrefFor, tradePending
             <Icon size={18} aria-hidden="true" />
             <span className="min-w-0">{t(SECTION_LABEL[k])}</span>
             {k === 'services_areas' && tradePending && (
-              <Tag tone="warn" className="ml-auto !h-5 !text-[11px]" testid="rse-nav-trade-pending">{t('rse_nav_request')}</Tag>
+              <Tag tone="warn" className="ml-auto !h-5 !text-[12px]" testid="rse-nav-trade-pending">{t('rse_nav_request')}</Tag>
             )}
           </Link>
         );

@@ -17,8 +17,10 @@ from __future__ import annotations
 
 import json
 import logging
+from contextlib import asynccontextmanager
 from datetime import date, timedelta
-from typing import Any, Optional
+from decimal import Decimal
+from typing import Any, AsyncIterator, Optional
 
 import asyncpg
 
@@ -164,8 +166,7 @@ async def _insert_lines(con, quote_id: str, lines: list[dict],
                 line.pop(k, None)
         treatment = tax_rules.resolve_treatment(ctx, requested=line.get("tax_treatment"))
         line["tax_treatment"] = treatment
-        if treatment in tax_rules.ZERO_RATED or "vat_rate" not in line:
-            line["vat_rate"] = tax_rules.vat_rate(treatment, ctx.supplier_country)
+        line["vat_rate"] = tax_rules.line_rate(treatment, line.get("vat_rate"), ctx.supplier_country)
         line["quote_id"] = quote_id
         cols = list(line)
         await con.execute(
@@ -245,6 +246,10 @@ async def get(pro_id: str, quote_id: str) -> Optional[dict]:
                j.title as job_title, j.share_token,
                c.phone as customer_phone, c.email::text as customer_email,
                c.country as customer_country,
+               -- Every quote has a tier; only an offer written in more than
+               -- one is told apart by it.
+               exists(select 1 from quotes g where g.group_id = q.group_id
+                   and g.pro_id = q.pro_id and g.tier <> q.tier) as has_tiers,
                -- The unsent next version, if one is being written. The
                -- editor opens on whatever was clicked, and a pro looking at
                -- the version the customer holds needs to know the change
@@ -272,6 +277,39 @@ async def get(pro_id: str, quote_id: str) -> Optional[dict]:
         q["funding_clause"] = quote_model.funding_clause(q, country or "AT")
         q["funding_suggested"] = quote_model.funding_suggested(q, q["lines"], country or "AT")
     return q
+
+
+def vat_note(quote: dict, country: Optional[str]) -> str:
+    """Why a quote without VAT has none, in the words its PDF prints. The
+    customer's page read "inkl. MwSt." over an amount that carries no tax."""
+    if Decimal(str(quote.get("vat_total") or 0)) != 0:
+        return ""
+    used = {l.get("tax_treatment") for l in quote.get("lines") or []}
+    for treatment in ("kleinunternehmer", "reverse_charge_13b", "intra_eu"):
+        if treatment in used:
+            return tax_rules.legal_note(treatment, country or "AT") or ""
+    return ""
+
+
+async def _declined_by_customer(job_id) -> list[dict]:
+    """Offers the customer turned down on this page, for the closed card that
+    stays there. Not one the business marked lost itself: that is its own
+    note, and neither its reason nor the fact is the customer's business.
+    Kept apart from `quotes`, which are the ones a decision can still hit."""
+    try:
+        return await pg.fetch(
+            "select q.id, q.title, q.tier::text as tier, q.quote_number, "
+            "q.net_total, q.vat_total, q.gross_total, d.decided_at, d.typed_name "
+            "from quotes q join lateral ("
+            "  select decided_at, typed_name from customer_decisions d "
+            "   where d.job_id = q.job_id and d.subject = 'quote' "
+            "     and d.subject_id::text = q.id::text and d.decision = 'rejected' "
+            "   order by decided_at desc limit 1) d on true "
+            "where q.job_id = $1 and q.status = 'rejected' "
+            "order by d.decided_at desc", job_id)
+    except Exception:  # noqa: BLE001 — migration 045 not applied; the page still loads
+        logger.warning("customer_decisions unavailable (migration 045 applied?)")
+        return []
 
 
 async def get_by_share_token(token: str) -> Optional[dict]:
@@ -341,6 +379,7 @@ async def get_by_share_token(token: str) -> Optional[dict]:
             "select * from quote_lines where quote_id = $1 order by position", q["id"])
         _decode(q)
         q["funding_clause"] = quote_model.funding_clause(q, country or "AT")
+        q["vat_note"] = vat_note(q, country)
         # Sent before the job had its accepted quote: it can no longer be
         # accepted, and the page says why instead of greying the buttons.
         if has_contract and q["status"] != "accepted":
@@ -421,6 +460,7 @@ async def get_by_share_token(token: str) -> Optional[dict]:
         # price is the error with legal weight, the reverse is only verbose.
         "customer_type": customer_type or "private",
         "quotes": quotes,
+        "declined_quotes": [dict(q) for q in await _declined_by_customer(job["id"])],
         "pro": dict(pro) if pro else {},
         "progress": {"tasks_total": total, "tasks_done": done,
                      "pct": round(done / total * 100) if total else 0},
@@ -535,6 +575,24 @@ async def readdress_for_job(pro_id: str, job_id: str, customer_id: str) -> None:
         elif q["customer_id"] is None:
             await pg.execute(
                 "update quotes set customer_id = $2 where id = $1", q["id"], customer_id)
+
+
+async def retax_drafts(pro_id: str) -> int:
+    """After a change of the business's tax country: quotes not sent yet take
+    its VAT. Sent ones stay as the customer holds them, and draft invoices
+    follow when they are opened or issued (invoices._follow_profile)."""
+    rows = await pg.fetch(
+        "select id, customer_id from quotes where pro_id = $1 and status = 'draft'", pro_id)
+    for q in rows:
+        ctx = await _tax_context(pro_id, str(q["customer_id"]) if q["customer_id"] else None)
+        async with pg.transaction() as con:
+            lines = await con.fetch(
+                "select * from quote_lines where quote_id = $1 order by position", q["id"])
+            carried = [tax_rules.resolve_carried(ctx, tax_rules.carried_line(dict(l)))
+                       for l in lines]
+            await con.execute("delete from quote_lines where quote_id = $1", q["id"])
+            await _insert_lines(con, str(q["id"]), carried, ctx)
+    return len(rows)
 
 
 # What a draft's header may be changed to. Lines have their own PUT.
@@ -1317,6 +1375,19 @@ async def to_invoice_lines(pro_id: str, job_id: str) -> list[dict]:
     return lines
 
 
+async def with_document_discount(pro_id: str, job_id: str,
+                                 lines: list[dict]) -> tuple[list[dict], float]:
+    """The lines and the document discount an invoice for the job starts with.
+
+    The quote's discount is for the quote, not for a Nachtrag agreed later:
+    the job page and an Abschlag count a Nachtrag in full. With a Nachtrag on
+    the invoice the discount therefore goes onto the quote's lines."""
+    pct = await accepted_discount_pct(pro_id, job_id)
+    if pct and any(l.get("source_change_order_id") for l in lines):
+        return quote_model.fold_document_discount(lines, pct), 0.0
+    return lines, pct
+
+
 async def accepted_skonto(pro_id: str, job_id: str) -> dict:
     """The accepted quote's Skonto (migration 088), for the invoice draft."""
     row = await pg.fetchrow(
@@ -1368,14 +1439,97 @@ async def _invoice_type_for(job_id: str, invoice_type: str) -> tuple[str, bool]:
     return invoice_type, settled
 
 
+@asynccontextmanager
+async def one_draft_at_a_time(job_id: str) -> AsyncIterator[None]:
+    """Around "is there an open draft?" and making one.
+
+    Two taps on "Fertig" that reached the server together both found none
+    and both made one. An advisory lock, not a row lock: a malformed id must
+    still get its own answer. Taken before the plan's lock everywhere, so
+    the two cannot block each other."""
+    async with pg.bound_transaction():
+        await pg.execute("select pg_advisory_xact_lock(hashtext($1))", f"job-draft:{job_id}")
+        yield
+
+
+async def open_draft_id(pro_id: str, job_id: str, invoice_type: str = "standard") -> Optional[str]:
+    """The open draft draft_invoice_from_job would hand back, if any."""
+    resolved, _ = await _invoice_type_for(job_id, invoice_type)
+    row = await _open_draft(pro_id, job_id, resolved)
+    if not row and resolved == "schluss":
+        row = await _open_draft(pro_id, job_id, "standard")
+    return str(row["id"]) if row else None
+
+
+async def catch_up_draft(job_id: str, change_order_id: Optional[str] = None) -> None:
+    """Keep the job's open full or final draft true to the job.
+
+    "Fertig melden" draws up a plain draft. When an Abschlag was issued after
+    that, the draft could no longer be issued (issue() asks for a
+    Schlussrechnung) and no button made one; when a Nachtrag was approved
+    after it, the draft did not have it. So:
+
+    · a plain draft becomes the Schlussrechnung once an Abschlag is live, and
+      deducts it;
+    · `change_order_id`, just approved, is added as positions. Only at that
+      moment: a position the pro has taken off the draft stays off.
+    """
+    from repositories import invoices as invoices_repo
+    kind, _ = await _invoice_type_for(job_id, "standard")
+    drafts = await pg.fetch(
+        "select id, pro_id, customer_id, type::text as type from invoices "
+        "where job_id = $1 and status = 'draft' and type in ('standard', 'schluss') "
+        "order by created_at desc", job_id)
+    if not drafts:
+        return
+    draft = next((d for d in drafts if d["type"] == "schluss"), drafts[0])
+    lines: list[dict] = []
+    if change_order_id:
+        co = str(change_order_id)
+        lines = [l for l in await to_invoice_lines(str(draft["pro_id"]), job_id)
+                 if l.get("source_change_order_id") == co]
+    ctx = await invoices_repo._tax_context(
+        str(draft["pro_id"]), str(draft["customer_id"]) if draft["customer_id"] else None)
+    async with pg.transaction() as con:
+        # The draft may have been issued or deleted meanwhile.
+        if not await con.fetchval(
+                "select 1 from invoices where id = $1 and status = 'draft' for update", draft["id"]):
+            return
+        if kind == "schluss" and draft["type"] == "standard":
+            await con.execute("update invoices set type = 'schluss' where id = $1", draft["id"])
+        if lines and not await con.fetchval(
+                "select 1 from invoice_lines l join invoices i on i.id = l.invoice_id "
+                "where i.job_id = $1 and l.source_change_order_id = $2 and i.cancelled_at is null "
+                "and i.type <> 'storno' limit 1", job_id, str(change_order_id)):
+            # The draft's document discount is for what was on it so far, not
+            # for the Nachtrag: it moves onto those lines.
+            pct = await con.fetchval("select discount_pct from invoices where id = $1", draft["id"])
+            if pct:
+                before = [dict(l) for l in await con.fetch(
+                    "select id, description, qty, unit, unit_price, discount_pct, "
+                    "source_change_order_id from invoice_lines where invoice_id = $1", draft["id"])]
+                for l in quote_model.fold_document_discount(before, pct):
+                    await con.execute(
+                        "update invoice_lines set description = $2, qty = $3, unit = $4, "
+                        "unit_price = $5, discount_pct = $6 where id = $1",
+                        l["id"], l["description"], l["qty"], l["unit"], l["unit_price"],
+                        l["discount_pct"])
+                await con.execute("update invoices set discount_pct = 0 where id = $1", draft["id"])
+            last = int(await con.fetchval(
+                "select coalesce(max(position), 0) from invoice_lines where invoice_id = $1",
+                draft["id"]) or 0)
+            for i, l in enumerate(lines, start=last + 1):
+                l["position"] = i
+            await invoices_repo._insert_lines(con, str(draft["id"]), lines, ctx)
+
+
 async def open_draft_for_job(pro_id: str, job_id: str, invoice_type: str) -> bool:
     """Whether draft_invoice_from_job would hand back an open draft rather
     than make a new one (the plan counts only new Rechnungen)."""
     if invoice_type == "abschlag":
         return False
     try:
-        resolved, _ = await _invoice_type_for(job_id, invoice_type)
-        return bool(await _open_draft(pro_id, job_id, resolved))
+        return bool(await open_draft_id(pro_id, job_id, invoice_type))
     except Exception:  # noqa: BLE001 — a malformed id: the draft route answers it
         return False
 
@@ -1447,6 +1601,10 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
     invoice_type, settled = await _invoice_type_for(job_id, invoice_type)
 
     existing = await _open_draft(pro_id, job_id, invoice_type)
+    if not existing and invoice_type == "schluss":
+        # Left over from before the first Abschlag (see catch_up_draft).
+        await catch_up_draft(job_id)
+        existing = await _open_draft(pro_id, job_id, invoice_type)
     if existing:
         return await invoices_repo.get(pro_id, str(existing["id"]))
 
@@ -1484,11 +1642,13 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
     #
     # Nachträge are not flipped to `invoiced` here any more: that happens at
     # issue, so a draft that is abandoned or deleted does not take them with it.
+    doc_pct = None
+    if lines and not settled:
+        lines, doc_pct = await with_document_discount(pro_id, job_id, lines)
     inv = await invoices_repo.create_draft(
         pro_id, job_id=job_id, customer_id=str(job["customer_id"]) if job["customer_id"] else None,
         invoice_type=invoice_type, lines=lines,
-        discount_pct=(await accepted_discount_pct(pro_id, job_id)
-                      if lines and not settled else None),
+        discount_pct=doc_pct,
         service_date_start=start, service_date_end=end,
         # The Skonto the customer was offered comes with it (calc_tool-11).
         **(await accepted_skonto(pro_id, job_id) if lines and not settled else {}),
@@ -1580,6 +1740,10 @@ async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
     overstate the tax, and the Schlussrechnung would then deduct the wrong
     amount per rate.
 
+    Approved Nachträge belong to the contract sum, as on the job page, and the
+    Schlussrechnung bills them. An instalment of the Zahlungsplan is a share of
+    the quote alone: that is what the customer was told it comes to.
+
     Without an accepted quote (a phone job) there is nothing to split, so only
     an amount is accepted and it is billed at the business's standard rate.
     """
@@ -1633,13 +1797,35 @@ async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
     groups: dict[tuple, dict[str, Decimal]] = {}
     if quote:
         keep = Decimal(1) - Decimal(str(quote["discount_pct"] or 0)) / Decimal(100)
+        home = await pg.fetchval("select invoice_country from pro_profiles where id = $1", pro_id)
         for l in await pg.fetch(
                 "select kind::text as kind, tax_treatment::text as tax_treatment, "
                 "vat_rate, net_amount from quote_lines where quote_id = $1 "
                 "and quote_line_counts(is_optional, is_selected, alt_group, contingent)", quote["id"]):
-            key = (l["kind"], l["tax_treatment"], Decimal(str(l["vat_rate"])))
+            key = (l["kind"], l["tax_treatment"],
+                   Decimal(str(tax_rules.line_rate(l["tax_treatment"], l["vat_rate"], home))))
             g = groups.setdefault(key, {"net": Decimal(0)})
             g["net"] += money(Decimal(str(l["net_amount"])) * keep)
+    quote_groups = {k: dict(g) for k, g in groups.items() if g["net"] > 0}
+    changes = 0
+    if quote_groups:
+        ctx = await invoices_repo._tax_context(
+            pro_id, str(job["customer_id"]) if job["customer_id"] else None)
+        # A quote wholly under reverse charge: its Nachträge are the same work.
+        only_rc = {k[1] for k in quote_groups} == {"reverse_charge_13b"}
+        cos = set()
+        for l in await to_invoice_lines(pro_id, job_id):
+            if not l.get("source_change_order_id"):
+                continue
+            cos.add(l["source_change_order_id"])
+            treatment = tax_rules.resolve_treatment(
+                ctx, requested="reverse_charge_13b" if only_rc else l.get("tax_treatment"))
+            key = (l["kind"], treatment,
+                   Decimal(str(tax_rules.line_rate(treatment, None, ctx.supplier_country))))
+            net = money(Decimal(str(l["qty"])) * Decimal(str(l["unit_price"]))
+                        * (1 - Decimal(str(l.get("discount_pct") or 0)) / 100))
+            groups.setdefault(key, {"net": Decimal(0)})["net"] += net
+        changes = len(cos)
     groups = {k: g for k, g in groups.items() if g["net"] > 0}
 
     already = Decimal(str(await pg.fetchval(
@@ -1651,21 +1837,29 @@ async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
         "and status <> 'draft' and cancelled_at is null", job_id) or 0) + 1
 
     if groups:
-        contract_gross = sum((money(g["net"]) + money(g["net"] * k[2] / 100)
-                              for k, g in groups.items()), Decimal(0))
+        def gross_of(gs):
+            return sum((money(g["net"]) + money(g["net"] * k[2] / 100)
+                        for k, g in gs.items()), Decimal(0))
+
+        contract_gross = gross_of(groups)
+        if plan_step is not None:
+            groups, changes = quote_groups, 0
+        base_gross = gross_of(groups)
         if percent is not None:
             share = Decimal(str(percent)) / Decimal(100)
         else:
-            share = Decimal(str(amount_gross)) / contract_gross
+            share = Decimal(str(amount_gross)) / base_gross
         if share <= 0:
             raise ValueError("Der Abschlag muss größer als 0 sein.")
-        wanted = money(contract_gross * share)
+        wanted = money(base_gross * share)
         if already + wanted > contract_gross + cent:
             raise ValueError(
                 f"Der Abschlag übersteigt die offene Auftragssumme. Bereits "
                 f"abgerechnet: {_de(already)} € von {_de(contract_gross)} € brutto.")
         pct_txt = _de_num(share * 100)
         ref = f" lt. Angebot {quote['quote_number']}" if quote["quote_number"] else ""
+        if changes:
+            ref += " inkl. Nachtrag" if changes == 1 else " inkl. Nachträgen"
         multi = len(groups) > 1
         lines = []
         for i, ((kind, treatment, rate), g) in enumerate(sorted(

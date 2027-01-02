@@ -9,8 +9,8 @@ import AiQuoteButton from '../../../components/pro/aiquote/AiQuoteButton';
 import { useCalcDrafts } from '../../../components/pro/CalcDraftList';
 import { removeDraft, restoreDraft, clearCurrentDraft } from '../../../utils/calcDrafts';
 import { fmtEur } from '../../../utils/money';
-import { positionLines } from '../estimateCardLogic';
-import { discountOf } from '../EstimateCards';
+import { draftAddress } from '../../../utils/calcQuote';
+import { positionPrice } from '../EstimateCards';
 import { Box, Btn, Chips, GroupHead, KV, NextStep, Tag, LINE } from '../arbeit/ui';
 import { Chain, FigRow, SegBar } from './ui';
 import {
@@ -110,7 +110,7 @@ export default function KalkOverview() {
     clearCurrentDraft();
     navigate(`/estimate/${tr}`);
   };
-  const resume = (d) => navigate(`/estimate/${d.trade}?draft=${d.id}${d.jobId ? `&job=${d.jobId}` : ''}`);
+  const resume = (d) => navigate(draftAddress(d));
   const del = (d) => {
     removeDraft(d.id);
     toast(t('rsk_draft_deleted'), { action: { label: t('undo'), onClick: () => restoreDraft(d) }, duration: 5000 });
@@ -296,6 +296,7 @@ function DraftAkte({ d, title, t, lang, jobsByKey, tradeLabel, onResume, onDelet
   const rates = new Set(pos.filter((p) => p.state.est).map((p) => Number(p.state.est?.vat?.rate)));
   const rate = rates.size === 1 ? [...rates][0] : null;
   const net = Number(d.net) || 0;
+  const gross = Number(d.gross) || Math.round(net * (100 + (rate || 0))) / 100;
   const ready = c.n === null ? true : c.n > 0 && !c.unpriced;
   return (
     <>
@@ -321,7 +322,7 @@ function DraftAkte({ d, title, t, lang, jobsByKey, tradeLabel, onResume, onDelet
             <div>
               {pos.map((p) => {
                 const est = p.state.est;
-                const amount = est ? discountOf(p.state, positionLines(est, p.state.excluded).net).net : null;
+                const amount = est ? positionPrice(p.state).net : null;
                 return (
                   <div key={p.key} className="flex justify-between gap-3 py-2 text-[13.5px] leading-[19px]"
                        style={{ borderBottom: `1px solid ${LINE}` }}>
@@ -343,8 +344,8 @@ function DraftAkte({ d, title, t, lang, jobsByKey, tradeLabel, onResume, onDelet
             <KV k={t('rsk_net_est')} v={fmtEur(net)} />
             {rate != null && rate > 0 && (
               <>
-                <KV k={t('rsk_vat', { p: String(rate).replace('.', ',') })} v={fmtEur(net * rate / 100)} muted />
-                <KV k={t('rsk_gross')} v={fmtEur(net * (1 + rate / 100))} sum />
+                <KV k={t('rsk_vat', { p: String(rate).replace('.', ',') })} v={fmtEur(gross - net)} muted />
+                <KV k={t('rsk_gross')} v={fmtEur(gross)} sum />
               </>
             )}
             {c.unpriced > 0 && (

@@ -147,6 +147,10 @@ def test_readable_answers_are_plain_words():
     rows = {r["key"]: r for r in cp.readable_answers(qs, clean)}
     assert rows["wandflaeche"]["value_label"] == "1.200,5 m2"
     assert rows["untergrund"]["value_label"] == "Raufasertapete"
+    # A year is not an amount: no thousands separator.
+    clean, _e, _c = cp.read_answers(qs, {"wandflaeche": 80, "baujahr_gebaeude": 1975})
+    rows = {r["key"]: r for r in cp.readable_answers(qs, clean)}
+    assert rows["baujahr_gebaeude"]["value_label"] == "1975"
 
 
 # ── The range ──────────────────────────────────────────────────────────

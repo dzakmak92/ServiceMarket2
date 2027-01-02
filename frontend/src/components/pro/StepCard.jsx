@@ -53,7 +53,7 @@ export function Knot({ state, n, label }) {
   return (
     <span aria-hidden="true"
           className={`absolute -left-[34px] top-3 w-[25px] h-[25px] rounded-full border-[3px]
-                      grid place-items-center text-[11px] font-extrabold z-[2] ${skin.knot}`}
+                      grid place-items-center text-[12px] font-extrabold z-[2] ${skin.knot}`}
           data-testid={label ? `${label}-knot` : undefined}
           data-state={state}>
       {state === 'done' ? <Check size={13} strokeWidth={3} /> : n}

@@ -69,7 +69,7 @@ export default function DataRightsPage() {
               data-testid="data-rights-email"
               placeholder={t('dsr_email_hint')}
             />
-            <p className="text-[10px] text-ink-muted mt-1">
+            <p className="text-[12px] text-ink-muted mt-1">
               {t('dsr_verify_hint')}
             </p>
           </div>

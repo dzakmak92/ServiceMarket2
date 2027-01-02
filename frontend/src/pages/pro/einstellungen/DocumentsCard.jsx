@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { AlertCircle, FileText, Loader2, Upload } from 'lucide-react';
 import api from '../../../api/client';
 import { uploadFile, uploadErrorMessage } from '../../../utils/upload';
+import { showError } from '../../../utils/showError';
 import { Tag } from '../arbeit/ui';
 import { SetBox, LINE } from './ui';
 
@@ -32,7 +33,7 @@ export default function DocumentsCard({ t, proProfile, onUpdated }) {
       const r = await api.put(`/api/profile/pro/documents/${kind}`, { storage_ref: data.storage_ref });
       onUpdated(r.data);
     } catch (e) {
-      setError(e.response?.status === 503 ? t('settings_docs_unavailable') : uploadErrorMessage(e, t));
+      setError(showError(e.response?.status === 503 ? t('settings_docs_unavailable') : uploadErrorMessage(e, t)));
     } finally {
       setBusy('');
       if (inputs.current[kind]) inputs.current[kind].value = '';

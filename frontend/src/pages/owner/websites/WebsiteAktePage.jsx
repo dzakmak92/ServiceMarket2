@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { ChevronLeft, Download, Lock, Pencil, Plus, Trash2, Unlock } from 'lucide-react';
 import api from '../../../api/client';
-import { Empty, Field, Modal, Tag, VStrip } from '../kampagnen/parts';
+import { Cancel, Empty, Failed, Field, Modal, Tag, VStrip } from '../kampagnen/parts';
 import {
   API, BLOCKER_TEXT, ENTRY_STATE, HOLDER, MINUTE_STEPS, STATUS, billBlockers, errText, euro, fmtDate, minutesLabel, monthLabel,
   todayIso,
@@ -23,17 +23,18 @@ export default function WebsiteAktePage() {
   const { id } = useParams();
   const nav = useNavigate();
   const [d, setD] = useState(null);
-  const [err, setErr] = useState(null);
+  const [err, setErr] = useState(null);      // a failed request, or a text when the site is gone
   const [editing, setEditing] = useState(false);
   const [dns, setDns] = useState(false);
   const [entry, setEntry] = useState(null);
   const [billing, setBilling] = useState(null);
 
   const load = useCallback(() => api.get(`${API}/${id}`).then(({ data }) => { setD(data); setErr(null); })
-    .catch((e) => setErr(e?.response?.status === 404 ? 'Diese Website gibt es nicht (mehr).' : errText(e))), [id]);
+    .catch((e) => setErr(e?.response?.status === 404 ? 'Diese Website gibt es nicht (mehr).' : e)), [id]);
   useEffect(() => { load(); }, [load]);
 
-  if (err) return <div className="okamp"><Empty title={err} action={<Link className="btn secondary" to="/owner/websites">Zu den Websites</Link>} /></div>;
+  if (err && typeof err !== 'string' && !d) return <div className="okamp"><Failed error={err} onRetry={load} /></div>;
+  if (typeof err === 'string') return <div className="okamp"><Empty title={err} action={<Link className="btn secondary" to="/owner/websites">Zu den Websites</Link>} /></div>;
   if (!d) return <div className="okamp"><p className="meta">Lädt …</p></div>;
   const s = d.site;
   const t = d.terms;
@@ -209,7 +210,7 @@ function EntryDialog({ site, entry, onClose, onSaved }) {
   return (
     <Modal title={isNew ? 'Änderung eintragen' : 'Eintrag bearbeiten'} onClose={onClose} testid="entry-dialog"
       sub="In 15-Minuten-Schritten. Was über die Inklusivminuten hinausgeht, wird nur mit Freigabe des Kunden abgerechnet."
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
+      foot={<><Cancel />
         <button type="button" className="btn primary" onClick={save} disabled={busy || !f.what.trim() || !f.work_date} data-testid="entry-save">Speichern</button></>}>
       <div className="okform">
         <div className="row2">
@@ -244,7 +245,7 @@ function BillDialog({ site, m, onClose, onSaved }) {
   return (
     <Modal title={`${monthLabel(m.month)} als abgerechnet markieren`} onClose={onClose} testid="bill-dialog"
       sub="Die Rechnung stellen Sie aus Ihrem eigenen Betrieb in der App aus; hier tragen Sie deren Nummer ein. Solange der Monat abgerechnet ist, lassen sich seine Einträge nicht ändern; „Abrechnung aufheben“ öffnet ihn wieder (etwa nach einem Storno)."
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
+      foot={<><Cancel />
         <button type="button" className="btn primary" onClick={save} disabled={busy || !no.trim() || !ok} data-testid="bill-save">Abgerechnet</button></>}>
       <div className="okform">
         <p className="meta">{minutesLabel(m.billable_minutes)} abrechenbar · <b>{euro(m.amount_net)} netto</b> · {m.included_minutes} von {m.allowance_minutes} Min. inklusive</p>

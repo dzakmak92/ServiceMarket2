@@ -376,8 +376,7 @@ async def _insert_lines(con, invoice_id: str, lines: list[dict],
         # An explicit rate wins only when it is not a zero-rated treatment;
         # letting a caller put 20% on a §13b line would produce an illegal
         # invoice.
-        if treatment in tax_rules.ZERO_RATED or "vat_rate" not in line:
-            line["vat_rate"] = tax_rules.vat_rate(treatment, ctx.supplier_country)
+        line["vat_rate"] = tax_rules.line_rate(treatment, line.get("vat_rate"), ctx.supplier_country)
 
         line["invoice_id"] = invoice_id
         cols = list(line)
@@ -693,7 +692,9 @@ async def issue(pro_id: str, invoice_id: str, *,
             return json.dumps({k: str(v) if v is not None else None
                                for k, v in dict(rec).items()}) if rec else None
 
-        terms = payment_terms_days or inv["payment_terms_days"] or 14
+        # 0 days is "sofort fällig", not a missing value.
+        terms = next((v for v in (payment_terms_days, inv["payment_terms_days"])
+                      if v is not None), 14)
         # The business's own calendar day. The database clock is UTC, so an
         # invoice issued in the first hour of 1 January was dated 31 December
         # and numbered in the old year's series (the number trigger takes its
@@ -761,6 +762,10 @@ async def issue(pro_id: str, invoice_id: str, *,
 
     if issued and issued["customer_id"]:
         await customers_repo.refresh_rollups(str(issued["customer_id"]))
+    if issued and issued["type"] == "abschlag" and issued["job_id"]:
+        # The draft "Fertig melden" left behind is now the Schlussrechnung.
+        from repositories import quotes as quotes_repo
+        await quotes_repo.catch_up_draft(str(issued["job_id"]))
     return dict(issued)
 
 
@@ -1065,6 +1070,13 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
         await mark_overdue(pro_id)
     where = ["i.pro_id = $1"]
     args: list[Any] = [pro_id]
+    # "Offen", "Teilbezahlt" and "Überfällig" ask who still owes money: the same
+    # rows receivables() counts, so neither a credit note nor what it cancelled.
+    # 'open' is all three together.
+    if payment_state in ("open", "unpaid", "partial", "overdue"):
+        where.append(f"i.id in (select id from invoices where pro_id = $1 and {RECEIVABLE_SQL})")
+    if payment_state == "open":
+        payment_state = None
     for col, val, cast in (("status", status, "::invoice_status"),
                            ("payment_state", payment_state, "::payment_state"),
                            ("type", type, "::invoice_type"),

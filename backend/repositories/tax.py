@@ -158,11 +158,13 @@ async def ust_va(pro_id: str, year: int, *, month: Optional[int] = None,
                    "from": start.isoformat(), "to": end.isoformat()},
         "by_rate": [
             {"vat_rate": float(r["vat_rate"]), "treatment": r["treatment"],
-             "net": float(r["net"]), "vat": float(r["vat"])}
+             "net": float(r["net"]), "vat": float(r["vat"]),
+             "gross": float(Decimal(str(r["net"])) + Decimal(str(r["vat"])))}
             for r in rows
         ],
         "output_net": float(out_net),
         "output_vat": float(out_vat),
+        "output_gross": float(out_net + out_vat),
         "reverse_charge_net": float(reverse_charge_net),
         "zero_rated_net": float(zero_rated_net),
         "input_net": float(inp["net"]),
@@ -327,6 +329,22 @@ async def _open_credits(pro_id: str) -> list[dict]:
     } for r in rows]
 
 
+async def invoice_counts(pro_id: str, year: int) -> dict[int, int]:
+    """Issued invoices per quarter, by issue date. A Storno is a correction,
+    not another invoice, and is not counted."""
+    start, end = _period(year)
+    rows = await pg.fetch(
+        """
+        select extract(quarter from issue_date)::int as q, count(*) as n
+          from invoices
+         where pro_id = $1 and status <> 'draft' and type <> 'storno'
+           and issue_date >= $2 and issue_date < $3
+         group by 1
+        """, pro_id, start, end)
+    found = {r["q"]: int(r["n"]) for r in rows}
+    return {q: found.get(q, 0) for q in (1, 2, 3, 4)}
+
+
 async def eur(pro_id: str, year: int) -> dict:
     """Einnahmen-Ausgaben-Rechnung (AT) / EÜR (DE) — cash-basis P&L.
 
@@ -353,6 +371,7 @@ async def eur(pro_id: str, year: int) -> dict:
         """, pro_id, start, end)
 
     exp_net = sum(Decimal(str(e["net"])) for e in expenses)
+    exp_gross = sum(Decimal(str(e["gross"])) for e in expenses)
     svs_paid = sum(Decimal(str(e["net"])) for e in expenses
                    if e["category"] == SVS_CATEGORY)
     return {
@@ -366,6 +385,7 @@ async def eur(pro_id: str, year: int) -> dict:
         "income_vat": float(income_gross - income_net),
         "open_credits": open_credits,
         "expenses_net": float(exp_net),
+        "expenses_gross": float(exp_gross),
         "profit": float(round(income_net - exp_net, 2)),
         "by_category": [
             {"category": e["category"], "net": float(e["net"]),
@@ -550,12 +570,17 @@ async def list_expenses(pro_id: str, *, year: Optional[int] = None,
     if needs_review is not None:
         where.append("needs_review" if needs_review else "not needs_review")
     clause = " and ".join(where)
-    total = await pg.fetchval(f"select count(*) from expenses where {clause}", *args)
+    # The sums are of the whole selection, not of the rows on this page.
+    agg = await pg.fetchrow(
+        "select count(*) as n, coalesce(sum(gross_amount), 0) as gross, "
+        "coalesce(sum(vat_amount) filter (where vat_deductible), 0) as input_vat "
+        f"from expenses where {clause}", *args)
     args.extend([limit, offset])
     rows = await pg.fetch(
         f"select * from expenses where {clause} order by expense_date desc "
         f"limit ${len(args)-1} offset ${len(args)}", *args)
-    return {"expenses": rows, "total": total}
+    return {"expenses": rows, "total": int(agg["n"]),
+            "sum_gross": float(agg["gross"]), "sum_input_vat": float(agg["input_vat"])}
 
 
 async def update_expense(pro_id: str, expense_id: str, data: dict, *,

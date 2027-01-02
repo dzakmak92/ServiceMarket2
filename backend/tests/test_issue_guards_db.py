@@ -186,6 +186,112 @@ with TestClient(entry.app) as c:
     r = c.post(f"/api/invoices/{extra['id']}/issue", json=SERVICE)
     check(r.status_code == 200, f"and bills it without a confirmation ({r.status_code} {detail(r) if r.status_code != 200 else ''})")
 
+    step("an Abschlag is a share of the contract with its approved Nachtrag")
+    job = c.post("/api/jobs", json={"customer_id": cust["id"], "title": "Vorzimmer", "mode": "project"}).json()
+    q = c.post("/api/quotes", json={"job_id": job["id"], "lines": [
+        {"kind": "labor", "description": "Ausmalen", "qty": 1, "unit": "flat", "unit_price": 1000}]}).json()
+    c.post(f"/api/quotes/{q['id']}/accept")
+    co = c.post(f"/api/jobs/{job['id']}/change-orders", json={
+        "title": "Decke", "items": [{"description": "Decke streichen", "qty": 1, "unit_net": 80.0}],
+        "vat_rate": 20, "kind": "material"}).json()
+    c.post(f"/api/jobs/{job['id']}/change-orders/{co['id']}/send")
+    r = c.post(f"/api/jobs/{job['id']}/abschlag-invoice", json={"percent": 30}).json()
+    gross = round(sum(float(x["net_amount"]) + float(x["vat_amount"]) for x in r["lines"]), 2)
+    check(gross == 360.0, f"a Nachtrag only sent does not count ({gross})")
+    c.delete(f"/api/invoices/{r['id']}")
+    c.post(f"/api/portal/{share_token(c, job['id'])}/change-orders/{co['id']}/approve", json={"name": "Kundin"})
+    j = c.get(f"/api/jobs/{job['id']}").json()
+    check(float((j.get("job") or j)["order_value"]) == 1296.0, "the job is worth 1.296,00 with it")
+    r = c.post(f"/api/jobs/{job['id']}/abschlag-invoice", json={"percent": 30}).json()
+    gross = round(sum(float(x["net_amount"]) + float(x["vat_amount"]) for x in r["lines"]), 2)
+    check(gross == 388.8, f"30 % of 1.296,00 once approved ({gross})")
+    check({x["kind"]: float(x["net_amount"]) for x in r["lines"]} == {"labor": 300.0, "material": 24.0}
+          and "inkl. Nachtrag" in r["lines"][0]["description"],
+          f"split by kind and worded so ({r['lines'][0]['description']})")
+    ab = c.post(f"/api/invoices/{r['id']}/issue", json=SERVICE).json()
+    r = c.post(f"/api/jobs/{job['id']}/abschlag-invoice", json={"amount_gross": 907.5})
+    check(r.status_code == 400 and "1.296,00" in detail(r), f"more than what is left is refused ({detail(r)})")
+    r = c.post(f"/api/jobs/{job['id']}/abschlag-invoice", json={"amount_gross": 907.2})
+    check(r.status_code == 201, f"all of what is left is not ({r.status_code})")
+    c.delete(f"/api/invoices/{r.json()['id']}")
+    fin = c.post(f"/api/jobs/{job['id']}/draft-invoice").json()
+    fin = c.post(f"/api/invoices/{fin['id']}/issue", json=SERVICE).json()
+    check(float(fin["gross_total"]) == 1296.0 and float(fin["outstanding"]) == 907.2,
+          f"the Schlussrechnung deducts it ({fin['gross_total']}, {fin['outstanding']} left)")
+
+    step("Offen: what is still owed, without credit notes")
+    st = c.post(f"/api/invoices/{ab['id']}/storno", json={"reason": "Test"})
+    c.post(f"/api/invoices/{fin['id']}/storno", json={"reason": "Test"})
+    c.post(f"/api/invoices/{first['id']}/payments", json={"amount": 10})
+    rows = c.get("/api/invoices", params={"payment_state": "open", "per_page": 200}).json()
+    stats = c.get("/api/invoices/stats").json()
+    check(not any(i["type"] == "storno" or i.get("cancelled_at") for i in rows["invoices"]),
+          "no credit note and nothing cancelled is listed")
+    check(rows["total"] == stats["pending_count"] > 0, f"as many as the tile says ({rows['total']}, {stats['pending_count']})")
+    check("partial" in {i["payment_state"] for i in rows["invoices"]}, "a part-paid one is still open")
+
+    step("finished first, then a Nachtrag and an Abschlag: the draft becomes the Schlussrechnung")
+    who = new_pro(c, "zuerstfertig", uid="ATU12345678", iban=IBAN)
+    job = c.post("/api/jobs", json={"customer_id": who["id"], "title": "Diele"}).json()
+    q = c.post("/api/quotes", json={"job_id": job["id"], "lines": [
+        {"kind": "labor", "description": "Ausmalen", "qty": 1, "unit": "flat", "unit_price": 1000}]}).json()
+    c.post(f"/api/quotes/{q['id']}/accept")
+    done = c.post(f"/api/jobs/{job['id']}/draft-invoice").json()
+    check(done["type"] == "standard" and len(done["lines"]) == 1, "a plain draft with the quote")
+    co = c.post(f"/api/jobs/{job['id']}/change-orders", json={
+        "title": "Türrahmen", "items": [{"description": "Türrahmen", "qty": 2.5, "unit_net": 40.0}],
+        "vat_rate": 20, "kind": "labor"}).json()
+    check("2,5 x Türrahmen à € 40,00" in co["description"], f"the Nachtrag text is in German figures ({co['description']})")
+    c.post(f"/api/jobs/{job['id']}/change-orders/{co['id']}/send")
+    c.post(f"/api/portal/{share_token(c, job['id'])}/change-orders/{co['id']}/approve", json={"name": "Kundin"})
+    d = c.get(f"/api/invoices/{done['id']}").json()
+    check(d["type"] == "standard" and sum(float(l["net_amount"]) for l in d["lines"]) == 1100.0,
+          "the approved Nachtrag is on the draft")
+    ab2 = c.post(f"/api/jobs/{job['id']}/abschlag-invoice", json={"percent": 30}).json()
+    ab2 = c.post(f"/api/invoices/{ab2['id']}/issue", json=SERVICE).json()
+    again = c.post(f"/api/jobs/{job['id']}/draft-invoice").json()
+    check(again["id"] == done["id"] and again["type"] == "schluss" and len(again["lines"]) == 2,
+          f"the same draft is now the Schlussrechnung ({again['type']}, {len(again['lines'])} lines)")
+    r = c.post(f"/api/invoices/{done['id']}/issue", json=SERVICE)
+    got = r.json()
+    check(r.status_code == 200 and float(got["gross_total"]) == 1320.0 and float(got["outstanding"]) == 924.0,
+          f"it is issued and deducts the Abschlag ({r.status_code} {got.get('gross_total')}, {got.get('outstanding')})")
+    ov = c.get(f"/api/jobs/{job['id']}/overview").json()
+    rev = (ov.get("pl") or ov.get("profit") or ov).get("revenue_eur")
+    check(rev == 1100.0, f"the job earned 1.100,00 net, the Abschlag counted once ({rev})")
+    worth = c.get(f"/api/customers/{who['id']}").json()
+    worth = (worth.get("customer") or worth)["lifetime_value"]
+    check(float(worth) == 1320.0, f"and the customer is worth 1.320,00 ({worth})")
+    for x in (got, ab2):
+        c.post(f"/api/invoices/{x['id']}/storno", json={"reason": "Test"})
+    worth = c.get(f"/api/customers/{who['id']}").json()
+    worth = (worth.get("customer") or worth)["lifetime_value"]
+    check(float(worth) == 0.0, f"and nothing once both are cancelled ({worth})")
+
+    step("the quote's 10 % is for the quote, a Nachtrag is billed in full")
+    for late in (False, True):
+        who = new_pro(c, f"rabatt{int(late)}", uid="ATU12345678", iban=IBAN)
+        job = c.post("/api/jobs", json={"customer_id": who["id"], "title": "Diele"}).json()
+        q = c.post("/api/quotes", json={"job_id": job["id"], "discount_pct": 10, "lines": [
+            {"kind": "labor", "description": "Ausmalen", "qty": 1, "unit": "flat", "unit_price": 1000}]}).json()
+        c.post(f"/api/quotes/{q['id']}/accept")
+        if late:
+            first = c.post(f"/api/jobs/{job['id']}/draft-invoice").json()
+            check(float(first["discount_pct"]) == 10.0, "without a Nachtrag the discount is one for the whole invoice")
+        co = c.post(f"/api/jobs/{job['id']}/change-orders", json={
+            "title": "Rahmen", "net_amount": 100, "vat_rate": 20, "kind": "labor"}).json()
+        c.post(f"/api/jobs/{job['id']}/change-orders/{co['id']}/send")
+        c.post(f"/api/portal/{share_token(c, job['id'])}/change-orders/{co['id']}/approve", json={"name": "Kundin"})
+        if not late:
+            pv = c.get(f"/api/jobs/{job['id']}/invoice-preview").json()
+            check(pv["discount_pct"] == 0 and [float(l["discount_pct"] or 0) for l in
+                  (dict({"discount_pct": 0}, **x) for x in pv["lines"])] == [10.0, 0.0],
+                  "the preview shows it on the quote's line only")
+        d = c.post(f"/api/jobs/{job['id']}/draft-invoice").json()
+        got = c.post(f"/api/invoices/{d['id']}/issue", json=SERVICE).json()
+        check(float(got["net_total"]) == 1000.0 and float(got["gross_total"]) == 1200.0,
+              f"{'approved after' if late else 'before'} the draft: 900 + 100 net ({got.get('net_total')})")
+
     # ── inv-01 ───────────────────────────────────────────────────────────
     step("inv-01: an invoice without bank details is warned about and still payable")
     cust = new_pro(c, "ohnebank", uid="ATU12345678")

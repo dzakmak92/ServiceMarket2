@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../../api/client';
-import { fmtEur, fmtDateLong as fmtDate } from '../../../utils/money';
+import { tradeName } from '../../../utils/trade';
+import LoadError from '../../../components/LoadError';
+import useBusy from '../../../hooks/useBusy';
+import { showError } from '../../../utils/showError';
+import { fmtEur, fmtNum, fmtDateLong as fmtDate } from '../../../utils/money';
 import { fmtDateTime } from '../../../utils/money';
 import {
   Loader2, MessageSquare, Phone, Mail, MapPin, FileText, Receipt, Clock,
@@ -22,13 +26,15 @@ export default function OverviewTab({ projectId, t, onJumpTab }) {
   const [loading, setLoading] = useState(true);
   const [timer, setTimer] = useState(null);
   const [now, setNow] = useState(Date.now());
+  const [failed, setFailed] = useState(null);
+  const [busy, once] = useBusy();
 
   const load = async () => {
-    setLoading(true);
     try {
       const { data: d } = await api.get(`/api/jobs/${projectId}/overview`);
       setData(d);
-    } finally { setLoading(false); }
+      setFailed(null);
+    } catch (e) { setFailed(e); } finally { setLoading(false); }
   };
   const loadTimer = async () => {
     try {
@@ -49,17 +55,20 @@ export default function OverviewTab({ projectId, t, onJumpTab }) {
     return () => clearInterval(i);
   }, [timer, projectId]);
 
-  const toggleTimer = async () => {
-    if (timer && timer.job_id === projectId) {
-      await api.post(`/api/jobs/${projectId}/timer/stop`);
-    } else {
-      await api.post(`/api/jobs/${projectId}/timer/start`);
-      setNow(Date.now()); // reset tick baseline immediately
-    }
-    await loadTimer();
-    await load();
-  };
+  const toggleTimer = () => once(async () => {
+    try {
+      if (timer && timer.job_id === projectId) {
+        await api.post(`/api/jobs/${projectId}/timer/stop`);
+      } else {
+        await api.post(`/api/jobs/${projectId}/timer/start`);
+        setNow(Date.now()); // reset tick baseline immediately
+      }
+      await loadTimer();
+      await load();
+    } catch (e) { showError(e); }
+  });
 
+  if (failed && !data) return <LoadError error={failed} onRetry={() => { setLoading(true); load(); }} />;
   if (loading || !data) return <div className="flex justify-center py-10"><Loader2 size={24} className="text-teal animate-spin" /></div>;
 
   const isTimerOnThis = timer && timer.job_id === projectId;
@@ -84,40 +93,40 @@ export default function OverviewTab({ projectId, t, onJumpTab }) {
       {/* ─── KPI strip ─── */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <div className="card-lg p-4">
-          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">{t('pm_progress')}</p>
+          <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">{t('pm_progress')}</p>
           <p className="text-2xl font-headings font-bold text-ink mt-0.5">{data.progress_pct}%</p>
           <div className="h-1 bg-cream-deep rounded-full overflow-hidden mt-2">
             <div className="h-full bg-teal transition-all" style={{ width: `${data.progress_pct}%` }} />
           </div>
-          <p className="text-[11px] text-ink-muted mt-1">{data.tasks_done}/{data.tasks_total} {t('pm_tasks_total').toLowerCase()}</p>
+          <p className="text-[12px] text-ink-muted mt-1">{data.tasks_done}/{data.tasks_total} {t('pm_tasks_total').toLowerCase()}</p>
         </div>
 
         <div className="card-lg p-4" data-testid="pm-overview-revenue">
-          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">{t('pm_overview_revenue')}</p>
+          <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">{t('pm_overview_revenue')}</p>
           <p className="text-2xl font-headings font-bold text-ink mt-0.5">{fmtEur(pl.revenue_eur)}</p>
-          <p className="text-[11px] text-ink-muted mt-1">{t('pm_overview_quote_base')}</p>
+          <p className="text-[12px] text-ink-muted mt-1">{t('pm_overview_quote_base')}</p>
         </div>
 
         <div className="card-lg p-4" data-testid="pm-overview-materials">
-          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">{t('pm_overview_materials')}</p>
+          <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">{t('pm_overview_materials')}</p>
           <p className="text-2xl font-headings font-bold text-ink mt-0.5">{fmtEur(pl.materials_actual_eur)}</p>
-          <p className="text-[11px] text-ink-muted mt-1">{t('pm_material_planned')}: {fmtEur(pl.materials_planned_eur)}</p>
+          <p className="text-[12px] text-ink-muted mt-1">{t('pm_material_planned')}: {fmtEur(pl.materials_planned_eur)}</p>
         </div>
 
         <div className="card-lg p-4" data-testid="pm-overview-hours">
-          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">{t('pm_overview_labour')}</p>
-          <p className="text-2xl font-headings font-bold text-ink mt-0.5">{Number(pl.labour_hours || 0).toFixed(1)} h</p>
-          <p className="text-[11px] text-ink-muted mt-1">× {fmtEur(pl.labour_rate_eur)}/h = {fmtEur(pl.labour_cost_eur)}</p>
+          <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">{t('pm_overview_labour')}</p>
+          <p className="text-2xl font-headings font-bold text-ink mt-0.5">{fmtNum(pl.labour_hours || 0, 1)} h</p>
+          <p className="text-[12px] text-ink-muted mt-1">× {fmtEur(pl.labour_rate_eur)}/h = {fmtEur(pl.labour_cost_eur)}</p>
         </div>
 
         <div className={`card-lg p-4 col-span-2 lg:col-span-1 ${profitPositive ? 'bg-green-pos/5 border-green-pos/30' : 'bg-red-warn/5 border-red-warn/30'}`} data-testid="pm-overview-profit">
-          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider flex items-center gap-1">
+          <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider flex items-center gap-1">
             <TrendingUp size={10} /> {t('pm_overview_profit')}
           </p>
           <p className={`text-2xl font-headings font-bold mt-0.5 ${profitPositive ? 'text-green-text' : 'text-red-warn'}`}>
             {fmtEur(pl.profit_eur)}
           </p>
-          <p className="text-[11px] text-ink-muted mt-1">{t('pm_overview_margin')} {pl.margin_pct}%</p>
+          <p className="text-[12px] text-ink-muted mt-1">{t('pm_overview_margin')} {pl.margin_pct}%</p>
         </div>
       </div>
 
@@ -127,13 +136,13 @@ export default function OverviewTab({ projectId, t, onJumpTab }) {
           <Clock size={22} className={isTimerOnThis ? 'text-amber-deep' : 'text-ink-muted'} />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">{t('pm_timer_title')}</p>
+          <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">{t('pm_timer_title')}</p>
           <p className="text-2xl font-headings font-bold text-ink tabular-nums" data-testid="pm-timer-elapsed">
             {isTimerOnThis ? `${hh}:${mm}:${ss}` : '00:00:00'}
           </p>
         </div>
         <button
-          onClick={toggleTimer}
+          onClick={toggleTimer} disabled={busy}
           className={`btn-primary text-sm ${isTimerOnThis ? 'bg-red-warn hover:bg-red-warn/90' : ''}`}
           data-testid="pm-timer-toggle"
         >
@@ -149,8 +158,8 @@ export default function OverviewTab({ projectId, t, onJumpTab }) {
             <p className="text-xs uppercase font-bold text-ink-muted tracking-wider">{t('pm_overview_job_title')}</p>
           </div>
           <h3 className="font-headings font-bold text-ink text-base mb-1">{job.title || '—'}</h3>
-          <p className="text-[11px] text-ink-muted mb-3">
-            {job.category || job.job_number} · {job.site_postal_code} {job.site_city}
+          <p className="text-[12px] text-ink-muted mb-3">
+            {tradeName(job.category, t) || job.job_number} · {job.site_postal_code} {job.site_city}
           </p>
           {job.description && (
             <div className="bg-cream-soft rounded-[10px] p-3 mb-3 max-h-32 overflow-y-auto">
@@ -204,8 +213,8 @@ export default function OverviewTab({ projectId, t, onJumpTab }) {
           {data.chat?.thread_id && (
             <div className="mt-3 pt-3 border-t border-sm-border">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider flex items-center gap-1"><MessageSquare size={10} /> {t('pm_overview_chat_recent')}</p>
-                <Link to={`/messages?thread=${data.chat.thread_id}`} className="text-[11px] text-teal hover:underline" data-testid="pm-overview-open-chat">{t('pm_overview_open_chat')}</Link>
+                <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider flex items-center gap-1"><MessageSquare size={10} /> {t('pm_overview_chat_recent')}</p>
+                <Link to={`/messages?thread=${data.chat.thread_id}`} className="text-[12px] text-teal hover:underline" data-testid="pm-overview-open-chat">{t('pm_overview_open_chat')}</Link>
               </div>
               {(data.chat?.messages || []).length === 0 ? (
                 <p className="text-xs text-ink-muted italic">{t('pm_overview_chat_empty')}</p>
@@ -213,7 +222,7 @@ export default function OverviewTab({ projectId, t, onJumpTab }) {
                 <ul className="space-y-1.5">
                   {(data.chat?.messages || []).map((m) => (
                     <li key={m.id} className={`text-xs rounded-[8px] px-2 py-1.5 ${m.sent_by_me ? 'bg-teal/10 text-ink' : 'bg-cream-soft text-ink'}`}>
-                      <span className="font-semibold text-[10px] uppercase">{m.sent_by_me ? t('pm_overview_chat_me') : (cust.name || 'Customer')}: </span>
+                      <span className="font-semibold text-[12px] uppercase">{m.sent_by_me ? t('pm_overview_chat_me') : (cust.name || 'Customer')}: </span>
                       {m.body}
                     </li>
                   ))}
@@ -237,7 +246,7 @@ export default function OverviewTab({ projectId, t, onJumpTab }) {
           )}
           {quote.intro && <p className="text-sm text-ink-soft mt-2 italic">"{quote.intro}"</p>}
           {quote.decided_at && (
-            <p className="text-[11px] text-ink-muted mt-2 inline-flex items-center gap-1"><CalendarIcon size={10} /> {t('pm_overview_accepted')} {fmtDate(quote.decided_at)}</p>
+            <p className="text-[12px] text-ink-muted mt-2 inline-flex items-center gap-1"><CalendarIcon size={10} /> {t('pm_overview_accepted')} {fmtDate(quote.decided_at)}</p>
           )}
         </div>
 
@@ -249,7 +258,7 @@ export default function OverviewTab({ projectId, t, onJumpTab }) {
             </div>
             <Link
               to={`/invoice-from-project/${projectId}`}
-              className="text-[11px] text-teal hover:underline inline-flex items-center gap-1"
+              className="text-[12px] text-teal hover:underline inline-flex items-center gap-1"
               data-testid="pm-overview-create-invoice"
             >
               {t('pm_overview_create_invoice')} →
@@ -292,7 +301,7 @@ export default function OverviewTab({ projectId, t, onJumpTab }) {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-ink leading-tight">{a.label}</p>
-                    <p className="text-[11px] text-ink-muted mt-0.5">{a.ts && fmtDateTime(a.ts)}</p>
+                    <p className="text-[12px] text-ink-muted mt-0.5">{a.ts && fmtDateTime(a.ts)}</p>
                   </div>
                 </li>
               );

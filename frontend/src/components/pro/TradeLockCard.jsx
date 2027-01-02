@@ -1,7 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, Check, Clock, FileText, Loader2, Lock, PenLine } from 'lucide-react';
-import api, { formatError } from '../../api/client';
+import api from '../../api/client';
 import { uploadFile, uploadErrorMessage } from '../../utils/upload';
+import { showError } from '../../utils/showError';
+import useBusy from '../../hooks/useBusy';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
+import LoadError from '../LoadError';
 import TradeMark from '../TradeMark';
 import { fmtDate } from '../../utils/money';
 
@@ -24,12 +28,13 @@ export default function TradeLockCard({ t, onChanged, onLoaded }) {
   const loadedRef = useRef(onLoaded);
   loadedRef.current = onLoaded;
   const [data, setData] = useState(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null);
   const [picked, setPicked] = useState([]);
   const [asking, setAsking] = useState(false);
   const [file, setFile] = useState(null);
   const [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useBusy();
+  useUnsavedGuard(asking && !!(file || note.trim()));
   const [error, setError] = useState('');
   const fileInput = useRef(null);
 
@@ -39,9 +44,9 @@ export default function TradeLockCard({ t, onChanged, onLoaded }) {
       setData(r.data);
       loadedRef.current?.(r.data);
       setPicked(r.data.enabled.filter((k) => k !== 'folierung'));
-      setFailed(false);
-    } catch {
-      setFailed(true);
+      setFailed(null);
+    } catch (e) {
+      setFailed(e);
     }
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -49,24 +54,24 @@ export default function TradeLockCard({ t, onChanged, onLoaded }) {
   const label = (k) => t(`trade_${k}`);
   const toggle = (k) => setPicked((p) => (p.includes(k) ? p.filter((x) => x !== k) : [...p, k]));
 
-  const chooseFirst = async () => {
-    setBusy(true); setError('');
+  const chooseFirst = () => once(async () => {
+    setError('');
     try {
       const r = await api.post('/api/profile/trades/initial', { trades: picked });
       setData(r.data);
       loadedRef.current?.(r.data);
       onChanged?.();
     } catch (e) {
-      setError(formatError(e) || t('generic_error'));
-    } finally { setBusy(false); }
-  };
+      setError(showError(e, t('generic_error')));
+    }
+  });
 
-  const sendRequest = async () => {
+  const sendRequest = () => once(async () => {
     if (!file) { setError(t('trade_lock_need_licence')); return; }
     if (file.type !== 'application/pdf' && !file.type.startsWith('image/')) {
       setError(t('onboarding_doc_type_error')); return;
     }
-    setBusy(true); setError('');
+    setError('');
     try {
       const up = await uploadFile(file, { kind: 'document' });
       await api.post('/api/profile/trade-requests', {
@@ -75,19 +80,19 @@ export default function TradeLockCard({ t, onChanged, onLoaded }) {
       setAsking(false); setFile(null); setNote('');
       await load();
     } catch (e) {
-      setError(e.response ? (formatError(e) || t('generic_error')) : uploadErrorMessage(e, t));
-    } finally { setBusy(false); }
-  };
+      setError(showError(e.response ? e : uploadErrorMessage(e, t), e.response && t('generic_error')));
+    }
+  });
 
-  const withdraw = async (id) => {
-    setBusy(true); setError('');
+  const withdraw = (id) => once(async () => {
+    setError('');
     try {
       await api.delete(`/api/profile/trade-requests/${id}`);
       await load();
     } catch (e) {
-      setError(formatError(e) || t('generic_error'));
-    } finally { setBusy(false); }
-  };
+      setError(showError(e, t('generic_error')));
+    }
+  });
 
   const boxStyle = { border: `1px solid ${LINE}` };
   const heading = (right) => (
@@ -100,8 +105,7 @@ export default function TradeLockCard({ t, onChanged, onLoaded }) {
     return (
       <section className={BOX} style={boxStyle} data-testid="trade-lock-card">
         {heading(null)}
-        <p className="text-sm text-red-warn" role="alert">{t('trade_lock_load_failed')}</p>
-        <button type="button" className="btn-ghost mt-2 text-sm" onClick={load}>{t('ui_retry')}</button>
+        <LoadError compact error={failed} title={t('trade_lock_load_failed')} onRetry={load} />
       </section>
     );
   }
@@ -124,7 +128,7 @@ export default function TradeLockCard({ t, onChanged, onLoaded }) {
   const chip = (k, on, onClick) => (
     <button key={k} type="button" onClick={onClick} aria-pressed={on}
             data-testid={`trade-lock-pick-${k}`}
-            className={`inline-flex items-center gap-1 h-9 lg:h-8 px-3 rounded-[8px] text-[13px] font-semibold transition-colors
+            className={`tap-44 inline-flex items-center gap-1 h-9 lg:h-8 px-3 rounded-[8px] text-[13px] font-semibold transition-colors
               ${on ? 'bg-[#d9e7eb] text-teal-deep' : 'bg-paper text-ink-soft hover:bg-[#f7ead2]'}`}
             style={{ border: `1px solid ${on ? '#9fc0cb' : LINE}` }}>
       {on && <Check size={13} strokeWidth={3} aria-hidden="true" />}
@@ -190,7 +194,7 @@ export default function TradeLockCard({ t, onChanged, onLoaded }) {
             {steps.map(([h, sub], i) => (
               <li key={h} className="rounded-xl px-3 py-2.5 text-[12.5px] leading-[17px] text-ink-muted" style={boxStyle}>
                 <b className="flex items-center gap-2 text-[13.5px] font-semibold text-ink mb-0.5">
-                  <i className="not-italic w-5 h-5 rounded-full bg-ink text-paper grid place-items-center text-[11px]">{i + 1}</i>
+                  <i className="not-italic w-5 h-5 rounded-full bg-ink text-paper grid place-items-center text-[12px]">{i + 1}</i>
                   {t(h)}
                 </b>
                 {t(sub)}

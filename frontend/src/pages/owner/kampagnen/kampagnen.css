@@ -728,8 +728,9 @@
 .okamp .peq3 .cr.rq svg.i {color:var(--warn)}
 .okamp .peq3 .cr.tot {background:var(--ink);color:#fff;font-weight:700}
 /* ── Additions for the live screens (not in the prototype) ── */
-.okamp.okm { position: fixed; inset: 0; z-index: 80; padding: 24px; background: rgba(26,58,82,.38); display: grid; place-items: center; }
-.okamp .okm-box { width: min(520px, 100%); max-height: calc(100vh - 48px); display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r-l); box-shadow: var(--e2); overflow: hidden; }
+/* Above every bottom bar (the Prospector's is z 1000), and ends where the keyboard begins. */
+.okamp.okm { position: fixed; inset: 0; bottom: var(--kb, 0px); z-index: 1050; padding: 24px; background: rgba(26,58,82,.38); display: grid; place-items: center; }
+.okamp .okm-box { width: min(520px, 100%); max-height: calc(100vh - 48px); max-height: calc(100dvh - var(--kb, 0px) - 48px); display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r-l); box-shadow: var(--e2); overflow: hidden; }
 .okamp .okm-box.wide { width: min(760px, 100%); }
 .okamp .okm-h { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
 .okamp .okm-h > div { flex: 1; min-width: 0; }
@@ -795,7 +796,7 @@
    this keeps every screen usable meanwhile. */
 @media (max-width: 1100px) {
   .okamp .c26, .okamp .akg { grid-template-columns: minmax(0, 1fr); }
-  .okamp .cpan { position: static; }
+  .okamp .cpan { position: static; max-height: none; }
 }
 @media (max-width: 767px) {
   .okamp .akh { flex-direction: column; align-items: stretch; gap: 10px; }
@@ -810,8 +811,9 @@
   .okamp .aksh { flex-direction: column; align-items: stretch; }
   .okamp .aksh .ph-actions { flex-wrap: wrap; }
   .okamp .tbar, .okamp .akm-h { overflow-x: auto; }
-  .okamp .tbl-wrap, .okamp .aksheet { overflow-x: auto; }
+  .okamp .tbl-wrap, .okamp .rtwrap { overflow-x: auto; }
   .okamp .rtab, .okamp .ctbl { min-width: 620px; }
+  .okamp .rtab { min-width: 700px; }
   .okamp .akm2 { grid-template-columns: minmax(0, 1fr); }
   .okamp .stt-h { display: none; }
   .okamp .str { grid-template-columns: 30px minmax(0, 1fr); row-gap: 6px; }
@@ -821,12 +823,15 @@
   .okamp .akp-a { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .okamp .okform .row2 { grid-template-columns: minmax(0, 1fr); }
   .okamp.okm { padding: 8px; align-items: end; }
-  .okamp .okm-box { max-height: calc(100vh - 16px); }
+  .okamp .okm-box { max-height: calc(100vh - 16px); max-height: calc(100dvh - var(--kb, 0px) - 16px); }
 }
 @media (max-width: 767px) {
   .okamp .vstrip.s5, .okamp .vstrip.aksum { grid-template-columns: repeat(2, minmax(0, 1fr)); height: auto; }
   .okamp .vstrip.s5 .vs:last-child { grid-column: 1 / -1; }
   .okamp .aknote { grid-template-columns: minmax(0, 1fr); display: grid; }
+  .okamp .aknote span:last-child { white-space: normal; }
+  .okamp .rtab td b, .okamp .rtab td .sub { white-space: normal; overflow-wrap: anywhere; }
+  .okamp .rtab td { height: auto; padding-top: 8px; padding-bottom: 8px; }
 }
 
 /* Regeln für alle Kampagnen (campaign safety switches) */
@@ -836,3 +841,75 @@
 /* Recipient status cell: several tags and the invite button wrap onto a second line instead of being cut off. */
 .okamp .tbl td.wrap.tags { display: table-cell; }
 .okamp .tbl td.wrap.tags > * { display: inline-flex; vertical-align: middle; margin: 2px 4px 2px 0; }
+/* The text field fills its frame (it had the browser's default width). */
+.okamp .ed textarea.okta { display: block; width: 100%; max-height: none; border: 0; resize: vertical; background: transparent; }
+.okamp .ed:focus-within { outline: 2px solid var(--action); outline-offset: 1px; }
+.okamp .cpan, .okamp .vdet, .okamp .akr { scroll-margin-top: 72px; }
+
+/* A phone held sideways: the whole height for the window. */
+@media (max-height: 500px) {
+  .okamp.okm { padding: 8px; }
+  .okamp .okm-box { max-height: calc(100vh - 16px); max-height: calc(100dvh - var(--kb, 0px) - 16px); }
+  .okamp .okm-h { padding: 8px 14px; }
+  .okamp .okm-f { padding: 8px 14px; }
+}
+
+/* Phones: at least 44 px to hit and 12 px to read, in the same look. */
+@media (max-width: 1023px) {
+  .okamp .btn, .okamp .btn.sm, .okamp .vdet .dhead .ph-actions .btn, .okamp .pkw .btn.primary { min-height: 44px; }
+  .okamp .iconbtn, .okamp .iconbtn.sm, .okamp .akh .iconbtn.sm { min-width: 44px; min-height: 44px; }
+  .okamp .seg button, .okamp .seg.sm button { min-height: 44px; }
+  .okamp .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  /* A link inside a line of text: the line keeps its height. */
+  .okamp .btn.quiet.sm[style*="22px"] { min-height: 0; position: relative; }
+  .okamp .btn.quiet.sm[style*="22px"]::after { content: ''; position: absolute; inset: -13px 0 -11px; }
+  .okamp .rsw { height: 46px; } .okamp .rsw button { width: 44px; height: 44px; }
+  .okamp .ed .tb { gap: 8px; }
+  .okamp .ed .tb code.var, .okamp code.var[role="button"] { height: 36px; padding: 0 10px; position: relative; }
+  .okamp .ed .tb code.var::after { content: ''; position: absolute; inset: -4px; }
+  .okamp .okacts { gap: 12px; }
+  .okamp .endl .check, .okamp .okm-b .check { padding: 11px 0; }
+  .okamp .crumbline { min-height: 44px; margin: -10px 0 -6px; }
+  .okamp .okf input, .okamp .okf select, .okamp .okin { min-height: 44px; }
+  .okamp .okdet summary { min-height: 44px; display: flex; align-items: center; }
+  .okamp .smp-tag,
+  .okamp .seg.sm button .cnt,
+  .okamp .grp-h,
+  .okamp .lockchip,
+  .okamp code.var,
+  .okamp .rec,
+  .okamp .fld .hint,
+  .okamp .scale .me b,
+  .okamp .scale .tk,
+  .okamp .ed .tb code.var,
+  .okamp .ed .tx .tk,
+  .okamp .ed .ft,
+  .okamp .vtab th,
+  .okamp .site .calc .res small,
+  .okamp .site .form .cons,
+  .okamp .site .sfoot,
+  .okamp .site .demo-rib,
+  .okamp .quote small,
+  .okamp .vli .t1 .tag,
+  .okamp .abv .h .tag,
+  .okamp .tplprev .tk,
+  .okamp .ctbl td .tag,
+  .okamp .cf .nm small,
+  .okamp .ctbl th,
+  .okamp .rt2 td .tag,
+  .okamp .thumb .bb .url,
+  .okamp .tl2 .n small,
+  .okamp .akc .st,
+  .okamp .rtab td .tag,
+  .okamp .akp-h .tg .tag,
+  .okamp .akp-f dd small,
+  .okamp .akm-h .seg button .cnt,
+  .okamp .mprev .mb p.mf,
+  .okamp .script li::before,
+  .okamp .str .c-x .tag,
+  .okamp .endl small,
+  .okamp .rtab td .sub,
+  .okamp .rtab td .note,
+  .okamp .rtab td:nth-child(2) .sub,
+  .okamp .rqchip { font-size: 12px; }
+}

@@ -107,7 +107,7 @@ export default function PortfolioTab({ proProfile, onChange, t }) {
               <>
                 <Plus size={20} className="text-teal" />
                 <span className="text-xs text-ink font-medium">{t('settings_portfolio_add')}</span>
-                <span className="text-[10px] text-ink-muted">{t('settings_portfolio_max').replace('{n}', MAX)}</span>
+                <span className="text-[12px] text-ink-muted">{t('settings_portfolio_max').replace('{n}', MAX)}</span>
               </>
             )}
           </button>

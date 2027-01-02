@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { X, MessageCircle, Mail, Link2, Share2, Check } from 'lucide-react';
 import useSheetModal from '../../hooks/useSheetModal';
+import { showError } from '../../utils/showError';
 import { moneyLocale } from '../../utils/money';
 import { waLink } from '../../utils/phone';
 import { useProCountry } from './CustomerTaxFields';
@@ -40,14 +41,24 @@ export default function SendQuoteSheet({ q, t, onClose, onSend }) {
   const mail = q.customer_email || '';
   const subject = [[t('quote'), q.quote_number].filter(Boolean).join(' '), q.title || q.job_title].filter(Boolean).join(' · ');
 
-  const send = () => { onSend(q); };
+  /* Once per sheet: WhatsApp and then "Link kopieren" is one sending, and the
+     server refuses the second. */
+  const sent = useRef(false);
+  const send = () => { if (!sent.current) { sent.current = true; onSend(q); } };
   const copy = async () => {
-    try { await navigator.clipboard.writeText(url); setCopied(true); } catch { setCopied(false); }
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // Nothing left the phone, so the quote is not marked as sent either.
+      showError(t('qf_copy_failed'));
+      return;
+    }
+    setCopied(true);
     send();
   };
   const nativeShare = async () => {
+    try { await navigator.share({ title: subject, text, url }); } catch { return; /* cancelled */ }
     send();
-    try { await navigator.share({ title: subject, text, url }); } catch { /* cancelled */ }
     onClose();
   };
 
@@ -58,22 +69,22 @@ export default function SendQuoteSheet({ q, t, onClose, onSend }) {
     <div className="fixed inset-0 z-[60] bg-ink/40 flex items-end md:items-center justify-center"
          {...dialogProps} onClick={onClose} data-testid="send-sheet">
       <div ref={panel} onClick={(e) => e.stopPropagation()}
-           className="w-full max-w-md bg-cream rounded-t-[22px] md:rounded-[22px] p-4 pb-[calc(16px+env(safe-area-inset-bottom))] grid gap-3">
+           className="w-full max-w-md bg-cream rounded-t-[22px] md:rounded-[22px] p-4 pb-[calc(16px+env(safe-area-inset-bottom))] grid grid-cols-[minmax(0,1fr)] gap-3 max-h-[92dvh] overflow-y-auto">
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="font-headings font-bold text-[17px] text-ink">{t('send_sheet_title')}</p>
             <p className="text-[12.5px] text-ink-muted truncate">
               {[q.title || q.job_title, name, gross].filter(Boolean).join(' · ')}
             </p>
           </div>
           <button type="button" onClick={onClose} aria-label={t('cookie_close')}
-                  className="w-9 h-9 rounded-xl grid place-items-center text-ink-muted"><X size={18} /></button>
+                  className="tap-44 shrink-0 w-9 h-9 rounded-xl grid place-items-center text-ink-muted"><X size={18} /></button>
         </div>
 
         {!url && <p className="text-[13px] text-red-text">{t('send_sheet_nolink')}</p>}
 
         {url && (
-          <div className="grid gap-2">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
             <a className={row} data-testid="send-whatsapp" onClick={send} target="_blank" rel="noreferrer"
                href={wa}>
               <span className={ico} style={{ background: '#e3f6ea', color: '#1f8a4c' }}><MessageCircle size={19} /></span>
@@ -101,7 +112,7 @@ export default function SendQuoteSheet({ q, t, onClose, onSend }) {
             </button>
           </div>
         )}
-        <p className="text-[11.5px] text-ink-faint px-1">{t('send_sheet_note')}</p>
+        <p className="text-[12px] text-ink-muted px-1">{t('send_sheet_note')}</p>
       </div>
     </div>
   );

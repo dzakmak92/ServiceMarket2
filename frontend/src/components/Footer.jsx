@@ -20,7 +20,8 @@ export default function Footer({ className = '' }) {
             <Shield size={12} className="text-teal" />
             <span>© {year} ServiceMarket · servicemarket.at</span>
           </div>
-          <nav className="flex items-center gap-x-4 gap-y-1 flex-wrap text-xs text-ink-muted">
+          <nav className="flex items-center gap-x-4 gap-y-1 max-lg:gap-y-0 flex-wrap text-xs text-ink-muted
+                          max-lg:[&>*]:min-h-[44px] max-lg:[&>*]:min-w-[44px] max-lg:[&>*]:inline-flex max-lg:[&>*]:items-center">
             <Link to="/privacy" className="hover:text-teal transition-colors" data-testid="footer-privacy-link">{t('ft_privacy')}</Link>
             <Link to="/terms" className="hover:text-teal transition-colors" data-testid="footer-terms-link">{t('ft_terms')}</Link>
             <Link to="/imprint" className="hover:text-teal transition-colors" data-testid="footer-imprint-link">{t('ft_imprint')}</Link>

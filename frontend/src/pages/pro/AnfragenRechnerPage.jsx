@@ -10,6 +10,11 @@ import { useLang } from '../../contexts/LangContext';
 import { usePlan } from '../../contexts/PlanContext';
 import { joinNames, planNamesFor } from '../../utils/planLogic';
 import { savedOf, draftOf, sameDraft, jobKeysPatch } from './rechnerDraft.js';
+import LoadError from '../../components/LoadError';
+import useBusy from '../../hooks/useBusy';
+import useDockHeight from '../../hooks/useDockHeight';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
+import { showError } from '../../utils/showError';
 import { clearanceItems, clearanceBlocksSwitchOn, licenceKey, dateDe } from '../../utils/speedToLead';
 
 /**
@@ -132,10 +137,12 @@ function WidgetPreview({ publicKey, lang, nonce }) {
 }
 
 export default function AnfragenRechnerPage() {
+  const dock = useDockHeight();
   const { t, lang } = useLang();
   const { plan } = usePlan();
   const [data, setData] = useState(null);
-  const [loadError, setLoadError] = useState('');
+  const [loadError, setLoadError] = useState(null);
+  const [, once] = useBusy();
   const [draft, setDraft] = useState(null);
   const [saving, setSaving] = useState(false);
   const [toggling, setToggling] = useState(false);
@@ -169,18 +176,20 @@ export default function AnfragenRechnerPage() {
   }, []);
 
   const load = useCallback(async () => {
-    setLoadError('');
+    setLoadError(null);
     try {
       const { data: d } = await api.get('/api/calculator', { params: { lang } });
       apply(d);
     } catch (e) {
-      setLoadError(formatError(e));
+      setLoadError(e);
     }
   }, [lang, apply]);
   useEffect(() => { load(); }, [load]);
 
   const saved = useMemo(() => (data ? savedOf(data) : null), [data]);
   const dirty = !!(draft && saved && !sameDraft(draft, saved));
+  // A website typed in but not added yet counts too.
+  useUnsavedGuard(dirty || !!site.trim());
   const jobsInvalid = !!(draft && modeOf(data) !== 'contact' && !draft.allJobs && draft.job_keys.length === 0);
   const accentInvalid = !!(draft && draft.accent && !HEX.test(draft.accent.trim()));
   const emailInvalid = !!(draft && draft.contact_email.trim() && !EMAIL.test(draft.contact_email.trim()));
@@ -241,16 +250,16 @@ export default function AnfragenRechnerPage() {
     return d;
   };
 
-  const save = async () => {
+  const save = () => once(async () => {
     if (blocked) return;
     setSaving(true); setSaveError('');
     try {
       await put(payloadFromDraft(contactTouched || !!data.contact_saved));
       toast.success(t('rch_saved'));
     } catch (e) {
-      setSaveError(formatError(e));
+      setSaveError(showError(e));
     } finally { setSaving(false); }
-  };
+  });
 
   const focusMissing = (what) => {
     if (what === 'allowed_origins') { siteInput.current?.focus(); siteInput.current?.scrollIntoView({ block: 'center' }); }
@@ -262,7 +271,7 @@ export default function AnfragenRechnerPage() {
     }
   };
 
-  const toggle = async () => {
+  const toggle = () => once(async () => {
     if (!data) return;
     const next = !data.enabled;
     setSwitchNote('');
@@ -284,12 +293,12 @@ export default function AnfragenRechnerPage() {
       await put(body);
       toast.success(next ? t('rch_switched_on') : t('rch_switched_off'));
     } catch (e) {
-      setSwitchNote(formatError(e));
+      setSwitchNote(showError(e));
     } finally { setToggling(false); }
-  };
+  });
 
-  const addSite = async (ev) => {
-    ev.preventDefault();
+  const addSite = (ev) => { ev.preventDefault(); once(sendSite); };
+  const sendSite = async () => {
     setSiteError('');
     const raw = site.trim();
     if (!raw) { setSiteError(t('rch_site_empty_input')); siteInput.current?.focus(); return; }
@@ -335,7 +344,7 @@ export default function AnfragenRechnerPage() {
 
   /* "Preise bestätigt am …": the business checked the prices the
      calculator shows; confirming again moves the date. */
-  const confirmRates = async () => {
+  const confirmRates = () => once(async () => {
     setConfirming(true); setRateError('');
     try {
       const { data: d } = await api.post('/api/calculator/confirm-rates', null, { params: { lang } });
@@ -344,7 +353,7 @@ export default function AnfragenRechnerPage() {
     } catch (e) {
       setRateError(formatError(e));
     } finally { setConfirming(false); }
-  };
+  });
 
   const copySnippet = async () => {
     try {
@@ -355,7 +364,7 @@ export default function AnfragenRechnerPage() {
     }
   };
 
-  const rotate = async () => {
+  const rotate = () => once(async () => {
     setRotating(true);
     try {
       const { data: d } = await api.post('/api/calculator/rotate-key', null, { params: { lang } });
@@ -363,9 +372,9 @@ export default function AnfragenRechnerPage() {
       setConfirmRotate(false);
       toast.success(t('rch_rotated'));
     } catch (e) {
-      toast.error(formatError(e));
+      showError(e);
     } finally { setRotating(false); }
-  };
+  });
 
   const jobsByTrade = useMemo(() => {
     const out = new Map();
@@ -388,15 +397,8 @@ export default function AnfragenRechnerPage() {
     return (
       <div className="min-h-screen bg-cream pb-24 md:pb-12">
         <div className="page-container py-6 max-w-3xl">
-          <div role="alert" className="card-lg flex items-start gap-3" data-testid="ar-load-error">
-            <AlertCircle size={18} className="text-red-warn shrink-0 mt-0.5" />
-            <div className="flex-1 min-w-0">
-              <p className="font-semibold text-ink text-sm">{t('rch_load_failed')}</p>
-              <p className="text-sm text-ink-muted mt-0.5">{loadError}</p>
-              <button type="button" className="btn-secondary mt-3" onClick={load}>
-                <RefreshCw size={15} />{t('rch_retry')}
-              </button>
-            </div>
+          <div data-testid="ar-load-error">
+            <LoadError error={loadError} title={t('rch_load_failed')} onRetry={load} />
           </div>
         </div>
       </div>
@@ -445,7 +447,7 @@ export default function AnfragenRechnerPage() {
   return (
     <div className="min-h-screen bg-cream pb-32 md:pb-24" data-testid="anfragen-rechner-page">
       <div className="page-container py-6 max-w-3xl">
-        <Link to="/settings" className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink mb-3"
+        <Link to="/settings" className="inline-flex items-center gap-1.5 min-h-[44px] text-sm text-ink-muted hover:text-ink -mt-2 mb-1"
               data-testid="ar-back">
           <ArrowLeft size={15} />{t('rch_back')}
         </Link>
@@ -595,7 +597,7 @@ export default function AnfragenRechnerPage() {
                       {g.origins.length > 1 && <p className="text-xs text-ink-muted">{t('rch_site_both')}</p>}
                     </div>
                     <button type="button" onClick={() => removeSite(g)} disabled={siteBusy}
-                            className="w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:text-red-warn hover:bg-red-warn/10
+                            className="tap-44 w-10 h-10 rounded-full flex items-center justify-center text-ink-muted hover:text-red-warn hover:bg-red-warn/10
                                        focus:outline-none focus-visible:ring-2 focus-visible:ring-teal"
                             aria-label={t('rch_site_remove', { host: g.label })} data-testid={`ar-site-remove-${g.label}`}>
                       <Trash2 size={16} />
@@ -665,7 +667,7 @@ export default function AnfragenRechnerPage() {
                             {trade}
                           </p>
                           {jobs.map((j) => (
-                            <label key={j.key} className="flex items-center gap-3 px-3.5 py-2.5 border-b border-sm-border last:border-b-0 cursor-pointer hover:bg-cream-soft">
+                            <label key={j.key} className="flex items-center gap-3 px-3.5 py-2.5 min-h-[44px] border-b border-sm-border last:border-b-0 cursor-pointer hover:bg-cream-soft">
                               <input type="checkbox" className="w-4 h-4 accent-teal" checked={draft.job_keys.includes(j.key)}
                                      onChange={() => toggleJob(j.key)} data-testid={`ar-job-${j.key}`} />
                               <span className="text-sm text-ink">{j.label}</span>
@@ -846,7 +848,7 @@ export default function AnfragenRechnerPage() {
         </div>
         {/* Save bar for the draft fields (Leistungen, text, colour, privacy URL, visitor contact). */}
         {dirty && (
-          <div className="fixed left-0 right-0 bottom-[var(--tabbar-h,0px)] z-30 border-t border-sm-border bg-paper/95 backdrop-blur
+          <div ref={dock} className="fixed left-0 right-0 bottom-[var(--tabbar-h,0px)] z-30 border-t border-sm-border bg-paper/95 backdrop-blur
                           shadow-[0_-3px_14px_rgba(26,58,82,.07)]
                           md:sticky md:bottom-3 md:mt-5 md:rounded-[16px] md:border"
                data-testid="ar-savebar">

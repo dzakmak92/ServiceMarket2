@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { AlertCircle, ArrowLeft, FileUp, Loader2, Percent, Plus, RotateCw, Trash2 } from 'lucide-react';
-import api, { formatError } from '../../../api/client';
+import { ArrowLeft, FileUp, Loader2, Percent, Plus, Trash2 } from 'lucide-react';
+import api from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
+import LoadError from '../../../components/LoadError';
+import useUnsavedGuard from '../../../hooks/useUnsavedGuard';
+import { showError } from '../../../utils/showError';
 import NumberField from '../../../components/NumberField';
 import SkeletonList from '../../../components/motion/SkeletonList';
 import { fmtDate, fmtNum } from '../../../utils/money';
@@ -24,13 +27,14 @@ import DiscountPanel from './DiscountPanel';
  * API: backend/routes/catalog_routes.py.
  */
 
-const BTN = 'inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded-[10px] border '
+const BTN = 'tap-44 inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 rounded-[10px] border '
   + 'border-sm-border bg-paper text-[13px] font-semibold text-ink hover:bg-cream-soft disabled:opacity-50';
 
 function NewCatalog({ t, onDone, onCancel, busy, setBusy }) {
   const [name, setName] = useState('');
   const [pct, setPct] = useState(null);
   const [error, setError] = useState('');
+  useUnsavedGuard(!!name.trim() || pct !== null);
   const save = async (e) => {
     e.preventDefault();
     if (!name.trim() || busy) return;
@@ -38,7 +42,7 @@ function NewCatalog({ t, onDone, onCancel, busy, setBusy }) {
     try {
       const { data } = await api.post('/api/catalogs', { supplier: name.trim(), markup_pct: pct });
       onDone(data);
-    } catch (err) { setError(formatError(err)); } finally { setBusy(false); }
+    } catch (err) { setError(showError(err)); } finally { setBusy(false); }
   };
   return (
     <SetBox title={t('b5da_new_title')} testid="cat-new">
@@ -78,7 +82,7 @@ function CatalogBox({ c, t, limits, others, open, setOpen, reload }) {
     try {
       await api.patch(`/api/catalogs/${c.id}`, { markup_pct: pct });
       toast.success(t('b5da_saved')); reload(true);
-    } catch (e) { setError(formatError(e)); }
+    } catch (e) { setError(showError(e)); }
   };
   const remove = async () => {
     if (!window.confirm(t('b5da_delete_confirm', { s: c.supplier, n: fmtNum(c.article_count) }))) return;
@@ -86,12 +90,12 @@ function CatalogBox({ c, t, limits, others, open, setOpen, reload }) {
     try {
       await api.delete(`/api/catalogs/${c.id}`);
       toast.success(t('b5da_deleted', { s: c.supplier })); reload(true);
-    } catch (e) { setError(formatError(e)); setBusy(''); }
+    } catch (e) { setError(showError(e)); setBusy(''); }
   };
   const giveUp = async () => {
     if (!window.confirm(t(c.running.mode === 'update' ? 'b5da_discard_confirm_update' : 'b5da_discard_confirm'))) return;
     setBusy('discard'); setError('');
-    try { await api.delete(`/api/catalogs/${c.id}/imports/${c.running.id}`); reload(true); } catch (e) { setError(formatError(e)); }
+    try { await api.delete(`/api/catalogs/${c.id}/imports/${c.running.id}`); reload(true); } catch (e) { setError(showError(e)); }
     setBusy('');
   };
 
@@ -167,14 +171,14 @@ function CatalogBox({ c, t, limits, others, open, setOpen, reload }) {
 export default function CatalogsPage() {
   const { t } = useLang();
   const [data, setData] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState({ id: '', what: '' });
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async (quiet) => {
-    if (!quiet) { setData(null); setError(''); }
-    try { setData((await api.get('/api/catalogs')).data); setError(''); } catch (e) { setError(formatError(e)); }
+    if (!quiet) { setData(null); setError(null); }
+    try { setData((await api.get('/api/catalogs')).data); setError(null); } catch (e) { setError(e); }
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -186,7 +190,7 @@ export default function CatalogsPage() {
   return (
     <div className="min-h-screen bg-cream pb-32 md:pb-24" data-testid="catalogs-page">
       <div className="page-container py-6 max-w-3xl">
-        <Link to="/settings" className="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink mb-3" data-testid="cat-back">
+        <Link to="/settings" className="tap-44 inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-ink mb-3" data-testid="cat-back">
           <ArrowLeft size={15} />{t('rch_back')}
         </Link>
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
@@ -203,10 +207,8 @@ export default function CatalogsPage() {
         </div>
 
         {error && (
-          <div role="alert" className="card mb-4 flex items-start gap-3" data-testid="cat-error">
-            <AlertCircle size={18} className="text-red-warn shrink-0 mt-0.5" />
-            <p className="flex-1 min-w-0 text-[13.5px] text-ink">{t('b5da_load_failed')} {error}</p>
-            <button type="button" className={BTN} onClick={() => load()} data-testid="cat-retry"><RotateCw size={14} />{t('ui_retry')}</button>
+          <div className="mb-4" data-testid="cat-error">
+            <LoadError error={error} title={t('b5da_load_failed')} onRetry={() => load()} />
           </div>
         )}
         {!data && !error && <SkeletonList rows={3} testId="cat-loading" />}

@@ -15,7 +15,7 @@ from typing import Any, Optional
 from db import pg
 from repositories import ownership
 from repositories import staff as staff_repo
-from services import materials
+from services import local_time, materials
 
 
 async def _own_job(pro_id: str, job_id: str) -> bool:
@@ -40,8 +40,41 @@ async def list_tasks(pro_id: str, job_id: str) -> list[dict]:
         "select * from job_tasks where job_id = $1 order by column_key, sort_order", job_id)
 
 
+class BadDependency(ValueError):
+    """depends_on names no task of this job, the task itself, or a circle."""
+
+
+async def _check_dependency(con, job_id: str, task_id: Optional[str], depends_on) -> None:
+    if depends_on is None:
+        return
+    chain = [str(r["id"]) for r in await con.fetch(
+        "with recursive up as ("
+        "  select id, depends_on from job_tasks where id = $1 and job_id = $2"
+        "  union select t.id, t.depends_on from job_tasks t join up on t.id = up.depends_on"
+        "   where t.job_id = $2) select id from up", depends_on, job_id)]
+    if not chain:
+        raise BadDependency("Task not found")
+    if task_id and str(task_id) in chain:
+        raise BadDependency("A task cannot depend on itself")
+
+
+# Everything that waits on a task, directly or further down. What is done
+# stays where it was.
+_SHIFT_DEPENDENTS = """
+with recursive dep as (
+  select id from job_tasks where depends_on = $1 and job_id = $2
+  union select t.id from job_tasks t join dep on t.depends_on = dep.id where t.job_id = $2
+)
+update job_tasks t set due_date = t.due_date + $3::int
+  from dep
+ where t.id = dep.id and t.id <> $1 and t.due_date is not null and t.column_key <> 'done'
+returning t.id
+"""
+
+
 async def create_task(pro_id: str, job_id: str, data: dict) -> dict:
     await _guard(pro_id, job_id)
+    await _check_dependency(pg, job_id, None, data.get("depends_on"))
     payload = {k: v for k, v in data.items() if k in TASK_FIELDS and v is not None}
     payload["job_id"] = job_id
     if "sort_order" not in payload:
@@ -56,7 +89,10 @@ async def create_task(pro_id: str, job_id: str, data: dict) -> dict:
 async def update_task(pro_id: str, job_id: str, task_id: str, data: dict,
                       clear: tuple = ()) -> Optional[dict]:
     """`clear`: fields sent as null on purpose (e.g. a phase without a date
-    any more); everything else that is None is left alone."""
+    any more); everything else that is None is left alone.
+
+    A new date moves the tasks that wait on this one by the same number of
+    days, in the same transaction; `moved` says how many."""
     await _guard(pro_id, job_id)
     payload = {k: v for k, v in data.items() if k in TASK_FIELDS and v is not None}
     payload.update({k: None for k in clear if k in TASK_FIELDS})
@@ -73,7 +109,24 @@ async def update_task(pro_id: str, job_id: str, task_id: str, data: dict,
     sql, args = pg.build_update("job_tasks", payload, "id = $1 and job_id = $2",
                                 [task_id, job_id])
     sql = sql.replace(" where ", extra + " where ", 1)
-    return await pg.fetchrow(sql, *args)
+    if not payload.get("due_date") and not payload.get("depends_on"):
+        # Nothing waits on a title or a tick.
+        return await pg.fetchrow(sql, *args)
+    async with pg.transaction() as con:
+        # One change of the chain at a time per job: two moves at once would
+        # both shift from the same old date.
+        await con.fetchrow("select id from jobs where id = $1 for update", job_id)
+        await _check_dependency(con, job_id, task_id, payload.get("depends_on"))
+        old = await con.fetchval(
+            "select due_date from job_tasks where id = $1 and job_id = $2", task_id, job_id)
+        row = await con.fetchrow(sql, *args)
+        if row is None:
+            return None
+        new = payload.get("due_date")
+        moved = []
+        if old and new and new != old:
+            moved = await con.fetch(_SHIFT_DEPENDENTS, task_id, job_id, (new - old).days)
+        return {**dict(row), "moved": len(moved)}
 
 
 async def delete_task(pro_id: str, job_id: str, task_id: str) -> bool:
@@ -301,6 +354,10 @@ async def add_diary(pro_id: str, job_id: str, data: dict) -> dict:
                         "customer_visible"}
                and v is not None}
     payload["job_id"] = job_id
+    if "entry_date" not in payload:
+        # The column default is the server's UTC day, yesterday until 1 or 2 h.
+        payload["entry_date"] = local_time.today(await pg.fetchval(
+            "select business_country from pro_profiles where id = $1", pro_id))
     if data.get("created_by") and await staff_repo.ready():
         payload["created_by"] = data["created_by"]
 
@@ -732,6 +789,10 @@ async def decide_change_order(co_id: str, *, approve: bool, signed_by: str = "",
             # A rejection can leave a paid-off job with nothing pending: closed.
             from repositories import jobs as jobs_repo
             await jobs_repo.sync_billing_status(con, row["job_id"])
+    if row and approve:
+        # The invoice draft that is already there gets the Nachtrag too.
+        from repositories import quotes as quotes_repo
+        await quotes_repo.catch_up_draft(str(row["job_id"]), str(row["id"]))
     return dict(row) if row else None
 
 
@@ -788,7 +849,9 @@ async def overview(pro_id: str, job_id: str) -> dict:
         -- net to zero — excluding the original subtracted the amount twice.
         -- Outstanding is a receivable, and neither a cancelled invoice nor a
         -- credit note is one.
-        select coalesce(sum(net_total), 0) as invoiced_net,
+        -- A Schlussrechnung states the whole job again and deducts its
+        -- Abschläge, which are in this sum themselves: counted once.
+        select coalesce(sum(net_total - prior_payments_net), 0) as invoiced_net,
                coalesce(sum(paid_total), 0) as paid,
                coalesce(sum(outstanding) filter (
                    where cancelled_at is null and type <> 'storno'), 0) as outstanding
@@ -802,12 +865,15 @@ async def overview(pro_id: str, job_id: str) -> dict:
     # `data.customer`, `data.quote` and `data.invoices`, got undefined for
     # every one, and threw on render. Since it is the default tab of the job
     # detail page, every route into a job landed on a blank screen.
+    from repositories import jobs as jobs_repo
     job = await pg.fetchrow(
         "select id, job_number, title, description, status::text as status, "
         "category, site_address, site_postal_code, site_city, site_lat, "
         "site_lng, urgency, scheduled_start, scheduled_end, started_at, "
-        "completed_at, abnahme_at, contract_amount, share_token, created_at "
-        "from jobs where id = $1", job_id)
+        "completed_at, abnahme_at, contract_amount, share_token, created_at, "
+        f"{jobs_repo.CHANGES_GROSS} as changes_gross "
+        "from jobs j where id = $1", job_id)
+    job = jobs_repo.with_order_value(job)
     customer = None
     cust_id = await pg.fetchval("select customer_id from jobs where id = $1", job_id)
     if cust_id:

@@ -11,15 +11,15 @@ import VisitActions from './VisitActions';
  * the customer, and accepted jobs whose customer can be asked for a review
  * (GET /api/followups). Gone when there is nothing; a failed load draws
  * nothing, as the readiness card: it is a hint, every row is also in its
- * contract or job file.
+ * contract or job file. `stamp`: loads again when it changes.
  */
-export default function FollowupsCard({ t, className = '' }) {
+export default function FollowupsCard({ t, stamp, className = '' }) {
   const [data, setData] = useState(null);
   const [asking, setAsking] = useState(null);
   const alive = useRef(true);
   const load = useCallback(() => api.get('/api/followups')
     .then((r) => { if (alive.current) setData(r.data); }).catch(() => {}), []);
-  useEffect(() => { alive.current = true; load(); return () => { alive.current = false; }; }, [load]);
+  useEffect(() => { alive.current = true; load(); return () => { alive.current = false; }; }, [load, stamp]);
 
   const visits = data?.visits || [];
   const reviews = data?.reviews || [];
@@ -35,7 +35,7 @@ export default function FollowupsCard({ t, className = '' }) {
           <ul className="grid gap-2 m-0 p-0 list-none">
             {visits.map((v) => (
               <li key={v.id} className={row} data-testid="followup-visit">
-                <Link to={`/recurring?c=${v.contract_id}&view=akte`} className="min-w-0">
+                <Link to={`/recurring?c=${v.contract_id}&view=akte`} className="tap-44 min-w-0">
                   <b className="block text-[13.5px] font-semibold text-ink truncate">{v.contract_title}</b>
                   <span className="block text-[12.5px] text-ink-muted truncate">
                     {[v.customer_name, v.scheduled_start ? fmtDateTime(v.scheduled_start) : fmtDate(v.visit_date)].filter(Boolean).join(' · ')}
@@ -53,7 +53,7 @@ export default function FollowupsCard({ t, className = '' }) {
           <ul className="grid gap-2 m-0 p-0 list-none">
             {reviews.map((j) => (
               <li key={j.id} className={row} data-testid="followup-review">
-                <Link to={`/projects/${j.id}`} className="min-w-0">
+                <Link to={`/projects/${j.id}`} className="tap-44 min-w-0">
                   <b className="block text-[13.5px] font-semibold text-ink truncate">{j.title}</b>
                   <span className="block text-[12.5px] text-ink-muted truncate">
                     {[j.customer_name, t('b5jo_accepted_on', { d: fmtDate(j.abnahme_at) })].filter(Boolean).join(' · ')}

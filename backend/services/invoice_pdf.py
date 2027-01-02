@@ -26,7 +26,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from io import BytesIO
 from typing import Any, Optional
 
-from services import tax_rules
+from services import quote_model, tax_rules
 from services.units import label_de
 from services.epc_qr import build_epc_qr_png
 
@@ -78,23 +78,24 @@ def _esc(v: Any) -> str:
     return escape(str(v if v is not None else ""))
 
 
-def _position(line: dict) -> str:
+def _position(line: dict, lines: list = ()) -> str:
     """Description, plus the line discount when there is one: the Netto
     column prints the discounted amount, and without this note 10 × 60,00 €
     sat beside 510,00 € with nothing on the page explaining the difference."""
     text = line.get("description", "") or ""
     disc = _d(line.get("discount_pct"))
     if disc:
-        text += f"\nabzgl. {_pct(disc)} % Rabatt"
+        eur = quote_model.discount_eur(line, lines)
+        text += f"\nabzgl. {_pct(disc)} % Rabatt" if eur is None else f"\nabzgl. {_eur(eur)} Rabatt"
     return text
 
 
-def _position_cell(line: dict, style) -> Any:
+def _position_cell(line: dict, style, lines: list = ()) -> Any:
     """The description as a wrapping Paragraph. A bare string in a reportlab
     Table never wraps, so a long position ran across the Menge and price
     columns. The discount note keeps its own line, in the muted size."""
     from reportlab.platypus import Paragraph
-    text = _position(line)
+    text = _position(line, lines)
     head, _, note = text.partition("\n")
     html = _esc(head).replace("\n", "<br/>")
     if note:
@@ -340,7 +341,7 @@ def render_invoice_pdf(invoice: dict, logo: Optional[bytes] = None) -> bytes:
     rows = [["Pos.", "Bezeichnung", "Menge", "Einheit", "Einzelpreis", "USt", "Netto"]]
     for i, l in enumerate(lines, 1):
         rows.append([
-            str(i), _position_cell(l, cell),
+            str(i), _position_cell(l, cell, lines),
             _qty(l.get("qty")), label_de(l.get("unit")),
             _eur(l.get("unit_price")),
             f"{_pct(l.get('vat_rate'))} %",

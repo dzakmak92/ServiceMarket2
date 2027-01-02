@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
+import useEscapeKey from '../../../hooks/useEscapeKey';
 import {
   Loader2, FileText, Calculator, FolderKanban, Sparkles, Users, TrendingUp, RotateCcw, X, Rocket,
 } from 'lucide-react';
@@ -77,7 +78,7 @@ function ToolkitCard({ icon: Icon, name, data, accent, bundleSubs }) {
           </span>
           <h3 className="font-headings font-bold text-ink text-base">{name}</h3>
           {fullyBundled && (
-            <span className="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-green-pos/15 text-green-text"
+            <span className="text-[12px] lg:text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-green-pos/15 text-green-text"
                   title={t('adm_bundled_hint')}
                   data-testid={`toolkit-card-${name.toLowerCase()}-bundled`}>
               {t('adm_bundled')}
@@ -88,15 +89,15 @@ function ToolkitCard({ icon: Icon, name, data, accent, bundleSubs }) {
       </div>
       <div className="grid grid-cols-3 gap-3">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">{t('adm_subs')}</p>
+          <p className="text-[12px] lg:text-[10px] font-bold uppercase tracking-wider text-ink-muted">{t('adm_subs')}</p>
           <p className="font-headings font-bold text-2xl text-ink">{data.subs}</p>
         </div>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">MRR</p>
+          <p className="text-[12px] lg:text-[10px] font-bold uppercase tracking-wider text-ink-muted">MRR</p>
           <p className="font-headings font-bold text-2xl text-ink">€{data.mrr.toFixed(2)}</p>
         </div>
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">Std / Pro</p>
+          <p className="text-[12px] lg:text-[10px] font-bold uppercase tracking-wider text-ink-muted">Std / Pro</p>
           <p className="font-headings font-bold text-2xl text-ink">{data.standard_tier}/{data.pro_tier}</p>
         </div>
       </div>
@@ -154,6 +155,7 @@ function OcrPanel() {
 }
 
 function RefundModal({ pro, toolkit, onClose, onDone }) {
+  useEscapeKey(true, onClose);
   const { t } = useLang();
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);

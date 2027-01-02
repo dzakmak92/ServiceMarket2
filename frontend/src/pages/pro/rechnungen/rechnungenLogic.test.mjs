@@ -4,6 +4,7 @@ import {
   listFilter, exportFilter, normalizeRow, snapshotName, snap, dayOf, daysBetween,
   rowState, dunningDots, pageSums, overdueSummary, draftSummary, historySteps,
   nextMove, flowSteps, outstandingOf, MAIN_TABS, MORE_TABS, PHONE_TABS,
+  lineGap, termsOf, readList, writeList,
 } from './rechnungenLogic.js';
 import { stage, reminderText, reminderMailto } from './dunning.js';
 
@@ -21,10 +22,41 @@ ok('tab filters: the old six send what they always sent', () => {
 });
 
 ok('tab filters: the new ones', () => {
-  assert.deepEqual(listFilter('unpaid'), { payment_state: 'unpaid' });
+  assert.deepEqual(listFilter('unpaid'), { payment_state: 'open' });
   assert.deepEqual(listFilter('overdue'), { payment_state: 'overdue' });
   assert.deepEqual(listFilter('draft'), { status: 'draft' });
   for (const k of [...MAIN_TABS, ...MORE_TABS, ...PHONE_TABS]) assert.equal(typeof listFilter(k), 'object');
+});
+
+ok('the phone has every filter the desktop has', () => {
+  for (const k of [...MAIN_TABS, ...MORE_TABS]) assert.ok(PHONE_TABS.includes(k), k);
+});
+
+ok('a line is only blank when nothing was typed; money without a text is a gap', () => {
+  assert.equal(lineGap({ description: '', qty: 1, unit_price: null }), 'blank');
+  assert.equal(lineGap({ description: '  ', qty: 1, unit_price: 0 }), 'blank');
+  assert.equal(lineGap({ description: '', qty: 2, unit_price: 50 }), 'desc');
+  assert.equal(lineGap({ description: '', qty: 1, unit_price: 50 }), 'desc');
+  assert.equal(lineGap({ description: 'Farbe', qty: null, unit_price: 50 }), 'qty');
+  assert.equal(lineGap({ description: 'Farbe', qty: 1, unit_price: null }), 'price');
+  assert.equal(lineGap({ description: 'Gratis', qty: 1, unit_price: 0 }), null);
+});
+
+ok('payment days: 0 is at once, only an empty field is the default', () => {
+  assert.equal(termsOf('0'), 0);
+  assert.equal(termsOf(''), 14);
+  assert.equal(termsOf(null, 30), 30);
+  assert.equal(termsOf('500'), 180);
+  assert.equal(termsOf('-3'), 0);
+});
+
+ok('the list state survives the address; defaults and strangers do not', () => {
+  const st = { status: 'overdue', sort: 'due_date', order: 'asc', year: 2026, month: 12, q: 'Gruber & Co' };
+  assert.deepEqual(readList(writeList('', st)), st);
+  assert.equal(writeList('', readList('')), '');
+  assert.equal(writeList('?new=7', readList('')), '?new=7');
+  assert.equal(readList('?status=quatsch').status, 'all');
+  assert.equal(readList('?month=5').month, null);
 });
 
 ok('export filter: as before for the old tabs, status for drafts', () => {
@@ -32,6 +64,7 @@ ok('export filter: as before for the old tabs, status for drafts', () => {
   assert.deepEqual(exportFilter('storno'), {});
   assert.deepEqual(exportFilter('issued'), { status: 'issued' });
   assert.deepEqual(exportFilter('cancelled'), { status: 'cancelled' });
+  assert.deepEqual(exportFilter('unpaid'), { payment_status: 'open' });
   assert.deepEqual(exportFilter('paid'), { payment_status: 'paid' });
   assert.deepEqual(exportFilter('overdue'), { payment_status: 'overdue' });
   assert.deepEqual(exportFilter('draft'), { status: 'draft' });

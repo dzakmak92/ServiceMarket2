@@ -4,6 +4,10 @@ import { dayKey } from '../../../utils/schedule';
 import { planRows } from '../arbeit/phasen/phasenLogic';
 import { Loader2, CalendarDays, AlertCircle, Users } from 'lucide-react';
 import Gantt from 'frappe-gantt';
+import LoadError from '../../../components/LoadError';
+import { moneyLocale } from '../../../utils/money';
+import { showError } from '../../../utils/showError';
+import { TaskSheet, tellMoved } from '../arbeit/phasen/PhasenPlan';
 import { useLang } from '../../../contexts/LangContext';
 import '../../../vendor/frappe-gantt.css';
 
@@ -27,14 +31,18 @@ export default function GanttTab({ projectId, t }) {
   const ganttRef = useRef(null);
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(null);
+  const [edit, setEdit] = useState(null);
   const [viewMode, setViewMode] = useState('Week');
+  /* The chart drags with a mouse only; a finger opens the task instead. */
+  const [touch] = useState(() => window.matchMedia?.('(pointer: coarse)').matches);
 
   const load = async () => {
-    setLoading(true);
     try {
       const { data } = await api.get(`/api/jobs/${projectId}/tasks`);
       setTasks(data.tasks || []);
-    } finally { setLoading(false); }
+      setFailed(null);
+    } catch (e) { setFailed(e); } finally { setLoading(false); }
   };
   useEffect(() => {
     load();
@@ -89,12 +97,13 @@ export default function GanttTab({ projectId, t }) {
         /* frappe-gantt 1.x reads `language` for month names and `popup` for
            the card; `custom_popup_html` is the 0.x name and was ignored, so
            the library's English "days … Progress" card showed instead. */
-        language: lang,
-        popup: (p) => {
+        language: moneyLocale(),
+        on_click: (task) => { if (touch) setEdit(task.id); },
+        popup: touch ? false : (p) => {
           // set_title writes innerHTML; a task title is text, not markup.
           p.set_title(escapeHtml(p.task.name));
           p.set_subtitle('');
-          const fmt = (d) => new Date(d).toLocaleDateString(lang, { day: 'numeric', month: 'short' });
+          const fmt = (d) => new Date(d).toLocaleDateString(moneyLocale(), { day: 'numeric', month: 'short' });
           p.set_details(t('pa_gantt_popup', {
             from: fmt(p.task._start),
             to: fmt(new Date(p.task._end.getTime() - 1000)),
@@ -105,10 +114,11 @@ export default function GanttTab({ projectId, t }) {
           // Persist the new dates
           try {
             // Only the end day is stored; the start follows the task before.
-            await api.patch(`/api/jobs/${projectId}/tasks/${task.id}`, {
+            const { data } = await api.patch(`/api/jobs/${projectId}/tasks/${task.id}`, {
               due_date: isoDay(new Date(new Date(end).getTime() - 1000)),
             });
-          } catch (e) { console.error('failed to save date', e); }
+            tellMoved(data, t);
+          } catch (e) { showError(e); }
           /* Draw what is stored: a phase has no start of its own (it starts
              when the one before ends), so a moved start snaps back now,
              not on the next visit. */
@@ -121,23 +131,26 @@ export default function GanttTab({ projectId, t }) {
     } catch (e) {
       console.error('Gantt render failed', e);
     }
-  }, [tasks, loading, viewMode, projectId, lang, t]);
+  }, [tasks, loading, viewMode, projectId, lang, t, touch]);
 
   if (loading) return <div className="flex justify-center py-10"><Loader2 size={20} className="text-teal animate-spin" /></div>;
 
+  if (failed && !tasks.length) return <LoadError error={failed} onRetry={() => { setLoading(true); load(); }} />;
+
   return (
     <div className="space-y-4" data-testid="pm-gantt-tab">
+      {edit && <TaskSheet jobId={projectId} taskId={edit} tasks={tasks} t={t} onClose={() => setEdit(null)} onReload={load} />}
       <div className="card-lg flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <CalendarDays size={18} className="text-teal" />
           <p className="text-sm font-headings font-bold text-ink">{t('pm_gantt_title')}</p>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 flex-wrap">
           {Object.keys(VIEW_LABEL).map((v) => (
             <button
               key={v}
               onClick={() => setViewMode(v)}
-              className={`text-[11px] px-2 py-1 rounded-[8px] transition-colors ${viewMode === v ? 'bg-teal text-paper' : 'text-ink-muted hover:bg-cream-deep'}`}
+              className={`min-h-[44px] lg:min-h-0 text-[12px] px-2.5 py-1 rounded-[8px] transition-colors ${viewMode === v ? 'bg-teal text-paper' : 'text-ink-muted hover:bg-cream-deep'}`}
               data-testid={`pm-gantt-view-${v.replace(/\s/g, '').toLowerCase()}`}
             >
               {t(VIEW_LABEL[v])}
@@ -153,13 +166,13 @@ export default function GanttTab({ projectId, t }) {
         </div>
       ) : (
         <div className="card-lg overflow-x-auto">
-          <p className="text-[11px] text-ink-muted italic mb-2">{t('pm_gantt_hint')}</p>
+          <p className="text-[12px] text-ink-muted italic mb-2">{t(touch ? 'pm_gantt_hint_touch' : 'pm_gantt_hint')}</p>
           <div ref={containerRef} className="gantt-target" />
         </div>
       )}
 
       {tasks.length > 0 && (
-        <CrewDependencyEditor projectId={projectId} tasks={tasks} reload={load} t={t} />
+        <CrewDependencyEditor projectId={projectId} tasks={tasks} reload={load} onEdit={setEdit} touch={touch} t={t} />
       )}
 
       {/* Inline overrides for frappe-gantt colors so it matches our design system */}
@@ -180,7 +193,7 @@ export default function GanttTab({ projectId, t }) {
         .gantt-popup strong { font-weight: 700; display: block; margin-bottom: 4px; }
         .gantt-popup p { margin: 2px 0; }
         .gantt .grid-header  { fill: #faf8f4; }
-        .gantt .lower-text, .gantt .upper-text { fill: #5a5a5a; font-size: 11px; }
+        .gantt-container { --g-text-muted: #3f4a4f; }
         .gantt .row-line, .gantt .tick { stroke: #e5e0d6; }
       `}</style>
     </div>
@@ -188,27 +201,43 @@ export default function GanttTab({ projectId, t }) {
 }
 
 /* ── Crew assignment + task dependencies (drives smart auto-shift) ───────── */
-function CrewDependencyEditor({ projectId, tasks, reload, t }) {
+function CrewDependencyEditor({ projectId, tasks, reload, onEdit, touch, t }) {
   const [savingId, setSavingId] = useState(null);
   const patch = async (id, body) => {
     setSavingId(id);
     try {
-      await api.patch(`/api/jobs/${projectId}/tasks/${id}`, body);
-      await reload();
-    } finally { setSavingId(null); }
+      const { data } = await api.patch(`/api/jobs/${projectId}/tasks/${id}`, body);
+      tellMoved(data, t);
+    } catch (e) { showError(e); }
+    /* After a refusal too: the fields show what is stored again. */
+    await reload();
+    setSavingId(null);
+  };
+  /* A phone's date picker gives one finished date; a typed one is only
+     finished when the field is left. */
+  const setDue = (tk, el) => {
+    const v = el.value;
+    if (v === (tk.due_date ? String(tk.due_date).slice(0, 10) : '') || el.validity.badInput) return;
+    patch(tk.id, { due_date: v || null });
   };
   return (
     <div className="card-lg" data-testid="pm-crew-editor">
       <p className="text-sm font-headings font-bold text-ink flex items-center gap-2 mb-1">
         <Users size={16} className="text-teal" /> {t('pm_crew_title')}
       </p>
-      <p className="text-[11px] text-ink-muted mb-3">{t('pm_crew_help')}</p>
+      <p className="text-[12px] text-ink-muted mb-3">{t('pm_crew_help')}</p>
       <div className="space-y-2">
         {tasks.map((tk) => (
           <div key={tk.id} className="grid grid-cols-12 gap-2 items-center" data-testid={`pm-crew-row-${tk.id}`}>
-            <p className="col-span-12 sm:col-span-5 text-sm text-ink truncate flex items-center gap-1">
-              {savingId === tk.id && <Loader2 size={11} className="animate-spin text-teal" />}{tk.title}
-            </p>
+            <button type="button" onClick={() => onEdit(tk.id)} data-testid={`pm-crew-open-${tk.id}`}
+                    className="tap-44 col-span-7 sm:col-span-3 text-sm text-ink text-left flex items-center gap-1 min-w-0">
+              {savingId === tk.id && <Loader2 size={11} className="animate-spin text-teal shrink-0" />}
+              <span className="line-clamp-2 break-words min-w-0">{tk.title}</span>
+            </button>
+            <input type="date" key={`d-${tk.due_date || ''}`} defaultValue={tk.due_date ? String(tk.due_date).slice(0, 10) : ''}
+                   aria-label={`${t('rsw_ph_until')}: ${tk.title}`} data-testid={`pm-crew-due-${tk.id}`}
+                   onChange={touch ? (e) => setDue(tk, e.target) : undefined} onBlur={(e) => setDue(tk, e.target)}
+                   className="sm-input text-xs col-span-5 sm:col-span-3 min-w-0" />
             <input
               className="sm-input text-xs col-span-6 sm:col-span-3"
               placeholder={t('pm_crew_assignee')}
@@ -217,7 +246,7 @@ function CrewDependencyEditor({ projectId, tasks, reload, t }) {
               data-testid={`pm-crew-assignee-${tk.id}`}
             />
             <select
-              className="sm-input text-xs col-span-6 sm:col-span-4"
+              className="sm-input text-xs col-span-6 sm:col-span-3 min-w-0"
               value={tk.depends_on || ''}
               onChange={(e) => patch(tk.id, { depends_on: e.target.value })}
               data-testid={`pm-crew-depends-${tk.id}`}

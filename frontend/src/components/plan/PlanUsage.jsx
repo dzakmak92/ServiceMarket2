@@ -15,7 +15,7 @@ export default function PlanUsage({ section, className = '' }) {
   const label = t('w1t_usage', { used: u.used, limit: u.limit, section: t(`w1t_sec_${section}`) });
   const tone = u.full ? 'bg-[#fbeee0] text-[#7a4a10] border-[#ecd2ad]'
     : 'bg-[#eef3f4] text-ink-soft border-sm-border';
-  const cls = `inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap ${tone} ${className}`;
+  const cls = `tap-44 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap ${tone} ${className}`;
   return u.full ? (
     <OwnerLink keep to="/billing" className={cls} data-testid={`plan-usage-${section}`} title={t('w1t_choose_plan')}>
       {label}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, Inbox, FileText, ClipboardList, Receipt, Repeat, Wallet } from 'lucide-react';
-import useEscapeKey from '../../../hooks/useEscapeKey';
+import useSheetModal from '../../../hooks/useSheetModal';
 import { LINE, SUNK } from '../arbeit/ui';
 
 /* The pieces Kunden draws that Aufträge does not have: the one-line figure
@@ -47,13 +47,17 @@ export function Seg({ options, value, onChange, testid, small }) {
   );
 }
 
-/** A dialog over the page; Escape and a click beside it close it. */
-export function Dialog({ title, sub, onClose, children, testid, t, wide }) {
-  useEscapeKey(true, onClose);
+/**
+ * A dialog over the page; Escape, back and a click beside it close it. With
+ * `typed` or `dirty` it asks before typed data is lost; a button inside that
+ * cancels gets the asking `close` by passing children as a function.
+ */
+export function Dialog({ title, sub, onClose, children, testid, t, wide, typed, dirty }) {
+  const { panel, dialogProps, close } = useSheetModal(true, onClose, { typed, dirty });
   return (
     <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgba(26,58,82,.28)] p-4 overflow-y-auto"
-         onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby={`${testid}-h`} data-testid={testid}
+         onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div ref={panel} {...dialogProps} aria-labelledby={`${testid}-h`} data-testid={testid}
            className={`w-full ${wide ? 'max-w-[620px]' : 'max-w-[440px]'} rounded-[14px] bg-paper shadow-xl p-5 my-6`}
            style={{ border: `1px solid ${LINE}` }}>
         <div className="flex items-start gap-2 mb-4">
@@ -61,10 +65,10 @@ export function Dialog({ title, sub, onClose, children, testid, t, wide }) {
             <h2 id={`${testid}-h`} className="font-headings font-bold text-[19px] leading-snug text-ink">{title}</h2>
             {sub && <p className="text-[13px] text-ink-muted mt-0.5">{sub}</p>}
           </div>
-          <button type="button" onClick={onClose} aria-label={t('ui_close')} data-testid={`${testid}-close`}
-                  className="w-8 h-8 grid place-items-center rounded-lg hover:bg-cream-soft text-ink-muted"><X size={16} /></button>
+          <button type="button" onClick={close} aria-label={t('ui_close')} data-testid={`${testid}-close`}
+                  className="tap-44 w-8 h-8 grid place-items-center rounded-lg hover:bg-cream-soft text-ink-muted"><X size={16} /></button>
         </div>
-        {children}
+        {typeof children === 'function' ? children(close) : children}
       </div>
     </div>
   );

@@ -628,11 +628,13 @@ async def accountant_view(token: str, year: Optional[int] = None):
     # carries no customer names.
     eur["open_credits"] = [{k: v for k, v in oc.items() if k != "customer"}
                            for oc in eur.get("open_credits") or []]
+    counts = await repo.invoice_counts(pro_id, y)
     return {
         "business": dict(pro),
         "year": y,
         "eur": eur,
-        "ust_va": {f"Q{q}": await repo.ust_va(pro_id, y, quarter=q) for q in (1, 2, 3, 4)},
+        "ust_va": {f"Q{q}": {**await repo.ust_va(pro_id, y, quarter=q),
+                             "invoice_count": counts[q]} for q in (1, 2, 3, 4)},
         "mileage": await repo.mileage(pro_id, y),
         "liability": (tax_at.liability(eur["income_net"], eur["expenses_net"], y,
                                        svs_paid_net=eur["svs_paid_net"])

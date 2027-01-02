@@ -64,9 +64,11 @@ export default function ScrollSnapTabStrip({
     stripRef.current.scrollBy({ left: dir * 220, behavior: 'smooth' });
   };
 
+  /* On a phone a pill is a finger high by a see-through edge above and below:
+     it looks as before and takes the strip's own padding for it. */
   const baseTab = variant === 'pills'
-    ? 'px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors flex-shrink-0 scroll-snap-align-start'
-    : 'px-3 py-2 text-sm font-bold border-b-2 transition-colors flex-shrink-0 scroll-snap-align-start whitespace-nowrap';
+    ? 'px-4 py-1.5 max-md:border-y-8 max-md:border-transparent max-md:bg-clip-padding rounded-full text-xs font-bold uppercase tracking-wider transition-colors flex-shrink-0 scroll-snap-align-start'
+    : 'px-3 py-2 max-md:min-h-[44px] text-sm font-bold border-b-2 transition-colors flex-shrink-0 scroll-snap-align-start whitespace-nowrap';
 
   const activeStyles = variant === 'pills'
     ? 'bg-teal text-paper'
@@ -81,7 +83,7 @@ export default function ScrollSnapTabStrip({
       {showArrows.left && (
         <button
           onClick={() => nudge(-1)}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-paper border border-sm-border shadow-md flex items-center justify-center hover:bg-cream-deep transition-colors md:hidden"
+          className="tap-44 absolute left-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-paper border border-sm-border shadow-md flex items-center justify-center hover:bg-cream-deep transition-colors md:hidden"
           aria-label={t('ui_scroll_left')}
           data-testid={`${testidPrefix}-scroll-left`}
         >
@@ -92,7 +94,7 @@ export default function ScrollSnapTabStrip({
       {showArrows.right && (
         <button
           onClick={() => nudge(1)}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-paper border border-sm-border shadow-md flex items-center justify-center hover:bg-cream-deep transition-colors md:hidden"
+          className="tap-44 absolute right-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-paper border border-sm-border shadow-md flex items-center justify-center hover:bg-cream-deep transition-colors md:hidden"
           aria-label={t('ui_scroll_right')}
           data-testid={`${testidPrefix}-scroll-right`}
         >
@@ -101,7 +103,7 @@ export default function ScrollSnapTabStrip({
       )}
       <div
         ref={stripRef}
-        className={`flex gap-1 overflow-x-auto scroll-smooth scrollbar-hide ${variant === 'pills' ? 'py-2 px-2' : ''}`}
+        className={`flex gap-1 overflow-x-auto scroll-smooth scrollbar-hide ${variant === 'pills' ? 'md:py-2 px-2' : ''}`}
         style={{ scrollSnapType: 'x proximity', WebkitOverflowScrolling: 'touch' }}
         data-testid={`${testidPrefix}-strip`}
       >
@@ -115,7 +117,7 @@ export default function ScrollSnapTabStrip({
           >
             {t.label}
             {t.count != null && (
-              <span className={`ml-1.5 text-[10px] ${activeKey === t.key ? 'opacity-90' : 'opacity-60'}`}>
+              <span className={`ml-1.5 text-xs ${activeKey === t.key ? 'opacity-90' : 'opacity-80'}`}>
                 {t.count}
               </span>
             )}

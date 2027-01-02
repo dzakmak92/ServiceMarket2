@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
@@ -7,14 +7,16 @@ import {
   Briefcase, Loader2, Search, CalendarClock, LayoutDashboard, List,
 } from 'lucide-react';
 import { moneyLocale, fmtEur } from '../../utils/money';
-import { jobPipeline, JOB_LIVE as LIVE, JOB_PIPE as PIPE, JOB_DONE as DONE } from '../../utils/moneyFigures';
+import { billedOn, jobPipeline, JOB_LIVE as LIVE, JOB_PIPE as PIPE, JOB_DONE as DONE } from '../../utils/moneyFigures';
 import useJobAction from '../../hooks/useJobAction';
 import JobListView from '../../components/pro/JobListView';
 import {
   OverviewHero, WeekCalendar, StatusPills, JobTile, SKINS,
 } from '../../components/pro/JobOverview';
 import { useWide } from './arbeit/ui';
-import ProjekteDesktop from './arbeit/ProjekteDesktop';
+import ProjekteDesktop, { Bauzeiten } from './arbeit/ProjekteDesktop';
+import LoadError from '../../components/LoadError';
+import { showError } from '../../utils/showError';
 import OwnerLink from '../../components/OwnerLink';
 
 /**
@@ -69,6 +71,10 @@ export default function PMProjectsPage() {
   const [params] = useSearchParams();
   if (wide && params.get('mode') === 'simple') return <Navigate to="/auftraege" replace />;
   if (wide) return <ProjekteDesktop t={t} />;
+  /* The desktop's address of "Phasen bearbeiten": here phases are edited on
+     the project's board. */
+  const p = params.get('p');
+  if (p && params.get('phasen') === '1') return <Navigate to={`/projects/${encodeURIComponent(p)}?tab=kanban`} replace />;
   return <PMProjectsMobile />;
 }
 
@@ -78,7 +84,7 @@ function PMProjectsMobile() {
   // `?mode=project` narrows this to jobs carrying the full PM toolkit,
   // `?mode=simple` to plain jobs. Without it the Projekt tile and the Auftrag
   // tile on the home screen landed on the identical screen.
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const mode = params.get('mode');
   const isProject = mode === 'project';
 
@@ -86,7 +92,15 @@ function PMProjectsMobile() {
   const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [needsToolkit, setNeedsToolkit] = useState(false);
-  const [tab, setTab] = useState('live');
+  const [invoices, setInvoices] = useState([]);   // null: not loaded, no figure
+  const [failed, setFailed] = useState(null);
+  /* In the address, so that back from a job finds the same tab. */
+  const tab = TABS.some((x) => x.key === params.get('f')) ? params.get('f') : 'live';
+  const setTab = (k) => setParams((p) => {
+    const n = new URLSearchParams(p);
+    if (k === 'live') n.delete('f'); else n.set('f', k);
+    return n;
+  }, { replace: true });
   const [search, setSearch] = useState('');
   /* Two ways to read the same buckets: the ring-and-spine overview, and a
      list drawn like the Angebote. Remembered per page, so Aufträge can stay
@@ -103,21 +117,28 @@ function PMProjectsMobile() {
     try { setViewState(localStorage.getItem(viewKey) === 'list' ? 'list' : 'overview'); } catch { /* ignore */ }
   }, [viewKey]);
 
+  const shown = useRef(null);
   const load = useCallback(async () => {
-    setLoading(true);
+    if (shown.current !== (mode || 'all')) setLoading(true);
     try {
       /* Two requests, no new endpoint. The quotes are here because a job that
          has been quoted carries no `contract_amount` yet — the column is only
          filled on acceptance — so without them the offered slice of the ring
          would always be zero. */
-      const [j, q] = await Promise.all([
+      const [j, q, inv] = await Promise.all([
         api.get('/api/jobs', { params: { limit: 200, ...(mode ? { mode } : {}) } }),
         api.get('/api/quotes', { params: { limit: 200 } }).catch(() => null),
+        mode === 'project' ? api.get('/api/invoices', { params: { limit: 200 } }).catch(() => null) : null,
       ]);
       setJobs(j.data.jobs || []);
       setQuotes(q?.data?.quotes || []);
+      setInvoices(inv?.data?.invoices || null);
+      setFailed(null);
+      shown.current = mode || 'all';
     } catch (e) {
       if (e?.response?.status === 402) setNeedsToolkit(true);
+      else if (shown.current === (mode || 'all')) showError(e);
+      else setFailed(e);
     } finally { setLoading(false); }
   }, [mode]);
 
@@ -158,6 +179,9 @@ function PMProjectsMobile() {
   const tabCounts = useMemo(() => ({
     live: buckets.live.length, pipeline: buckets.pipeline.length, done: buckets.done.length,
   }), [buckets]);
+
+  const billed = useMemo(() => (isProject
+    ? { ...billedOn([...buckets.live, ...buckets.done], invoices), failed: !invoices } : null), [isProject, buckets, invoices]);
 
   const rows = useMemo(() => {
     const list = buckets[tab] || [];
@@ -205,7 +229,7 @@ function PMProjectsMobile() {
             </h1>
           </span>
           {isProject && <PlanUsage section="projekte" className="shrink-0" />}
-          <Link to="/schedule" className="ml-auto shrink-0 w-10 h-10 rounded-[13px] bg-paper
+          <Link to="/schedule" className="ml-auto tap-44 shrink-0 w-10 h-10 rounded-[13px] bg-paper
                      border grid place-items-center text-ink-muted"
                 style={{ borderColor: '#dbe4ec' }}
                 aria-label={t('pm_schedule_title')} data-testid="pm-open-schedule">
@@ -238,6 +262,8 @@ function PMProjectsMobile() {
           <div className="flex justify-center py-14" data-testid="ov-loading">
             <Loader2 size={24} className="text-teal animate-spin" />
           </div>
+        ) : failed ? (
+          <LoadError error={failed} onRetry={load} />
         ) : view === 'list' ? (
           <JobListView tabs={TABS} tab={tab} onTab={setTab} buckets={buckets} counts={tabCounts}
                        sentFor={sentFor} worth={worth} t={t} act={act} navigate={navigate}
@@ -245,9 +271,14 @@ function PMProjectsMobile() {
         ) : (
           <div className="grid gap-4">
             <OverviewHero amounts={amounts} total={total} counts={counts} tab={tab}
-                          onPick={setTab} skin={tileSkin} t={t} />
+                          onPick={setTab} skin={tileSkin} t={t} billed={billed} />
 
             <WeekCalendar jobs={jobs} skin={tileSkin} t={t} />
+
+            {isProject && buckets.live.length > 0 && (
+              <Bauzeiten projects={buckets.live} today={new Date(new Date().toDateString())}
+                         onPick={(id) => navigate(`/projects/${id}`)} t={t} />
+            )}
 
             <StatusPills tabs={TABS} tab={tab} counts={tabCounts} onPick={setTab} skin={tileSkin} t={t}
                          lead={rows.length ? {

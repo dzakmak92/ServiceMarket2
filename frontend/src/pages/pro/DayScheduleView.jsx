@@ -10,10 +10,12 @@ import {
   previewResize, resizeAndSettle, snapQuarter, toMs,
 } from '../../utils/schedule';
 import { isProject, PROJECT_KEY } from '../../utils/apptStyle';
+import { lanesOf } from '../../utils/board';
 import { TEMPLATES, buildSms, sendViaPhone, smsSegments, telHref } from '../../utils/sms';
 import { routeHref } from '../../utils/maps';
 import WeatherCard from '../../components/pro/WeatherCard';
 import JobSheet from '../../components/pro/JobSheet';
+import ClashNote from '../../components/pro/ClashNote';
 import LoadFailed from '../../components/pro/LoadFailed';
 import useWeather from '../../hooks/useWeather';
 import useJobAction from '../../hooks/useJobAction';
@@ -21,8 +23,10 @@ import useAppointments from '../../hooks/useAppointments';
 import useAssignments from '../../hooks/useAssignments';
 import DayCrew, { CrewNames } from '../../components/staff/DayCrew';
 import { crewOf, matchesPerson } from '../../utils/staff';
+import { showError } from '../../utils/showError';
 import useHolidays from '../../hooks/useHolidays';
 import useSheetModal from '../../hooks/useSheetModal';
+import useBusy from '../../hooks/useBusy';
 import {
   AlertTriangle, Car, Check, CheckCircle2, ChevronDown, ChevronUp, Copy, FileText,
   Lock, MapPin, Phone, CornerUpRight, Play, Plus, Receipt, User, X,
@@ -75,7 +79,7 @@ function Grid({ liveFrom, liveTo }) {
         <span
           key={`h${h}`}
           className="absolute font-bold text-ink-soft text-right"
-          style={{ left: -34, top, width: 30, transform: 'translateY(-50%)', fontSize: 10.5 }}
+          style={{ left: -38, top, width: 34, transform: 'translateY(-50%)', fontSize: 12 }}
         >
           {String(h).padStart(2, '0')}:00
         </span>,
@@ -97,14 +101,18 @@ function primaryAction(status) {
 
 /* ────────────────────────────────────────────── one appointment block */
 function Block({ appt, top, height, running, progress, dragging, conflict,
-                 onGrab, onNudge, onPrimary, onOpen, crew = [], pale = false, t }) {
-  const room = { body: height >= 96, actions: height >= 150 && !dragging };
+                 onGrab, onNudge, onPrimary, onOpen, crew = [], pale = false,
+                 lane = 0, lanes = 1, t }) {
+  /* Beside another appointment there is no width for the four-button bar. */
+  const slim = lanes > 1;
+  const room = { body: height >= 96, actions: height >= 150 && !dragging && !slim };
   const phone = telHref(appt.customer_phone);
-  const action = primaryAction(appt.status);
+  const action = slim && height < 84 ? null : primaryAction(appt.status);
   return (
     <div
-      className="absolute left-0 right-0"
-      style={{ top, height: height - 3, zIndex: dragging ? 8 : 2, opacity: pale ? 0.4 : undefined }}
+      className="absolute"
+      style={{ top, left: `${(lane / lanes) * 100}%`, width: slim ? `calc(${100 / lanes}% - 3px)` : '100%',
+               height: height - 3, zIndex: dragging ? 8 : 2, opacity: pale ? 0.4 : undefined }}
       data-pale={pale ? '1' : undefined}
       data-testid={`day-block-${appt.id}`}
       data-start={new Date(appt.start).toISOString()}
@@ -122,29 +130,36 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
             than hue — red is Notdienst here and a third colour would make one
             header say two things. teal-deep on teal-tint is 6,7:1, so the
             time stays as readable as it was on the solid head. */}
-        <div className={`flex items-center gap-2 px-3 flex-none
+        {/* A tap anywhere on the head opens the job, like the middle below. */}
+        <div onClick={() => onOpen(appt)}
+             className={`cursor-pointer flex items-center flex-none ${slim ? 'flex-wrap gap-x-2 gap-y-1 px-2' : 'gap-2 px-3'}
           ${action && !room.actions ? 'py-1' : 'py-[7px]'}
           ${isProject(appt)
             ? 'bg-teal-tint text-teal-deep border-b-[1.5px] border-teal'
             : running ? 'bg-teal text-paper' : 'bg-teal-deep text-paper'}`}
           data-project={isProject(appt) ? '1' : undefined}>
-          <p className="font-extrabold text-[0.8125rem]">{hhmm(appt.start)}–{hhmm(appt.end)}</p>
+          <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(appt); }} tabIndex={-1} aria-hidden="true"
+                  className="self-stretch -my-[7px] py-[7px] font-extrabold text-[0.8125rem]">{hhmm(appt.start)}–{hhmm(appt.end)}</button>
           {isProject(appt) && (
-            <span className="font-extrabold text-[0.5625rem] uppercase tracking-wide
+            <span className="font-extrabold text-[0.75rem] uppercase tracking-wide
                              rounded bg-teal text-paper px-1.5 py-px">{t(PROJECT_KEY)}</span>
           )}
           {/* Full strength on the hollow head. 75 % of white on a dark fill is
               still legible; 75 % of teal-deep on teal-tint measures 3,82:1 and
               fails AA at this size. The opacity is a solid-head device. */}
-          <p className={`font-bold text-[0.65625rem] ${isProject(appt) ? '' : 'opacity-75'}`}>
-            · {durationLabel(toMs(appt.end) - toMs(appt.start))}
-          </p>
+          {!(slim && !appt.multi) && (
+            <p className={`font-bold text-[0.75rem] ${isProject(appt) ? '' : 'opacity-75'}`}
+               data-testid={appt.multi ? `day-of-${appt.id}` : undefined}>
+              {appt.multi ? t('day_of_days', { a: appt.dayNo, b: appt.dayTotal })
+                : `· ${durationLabel(toMs(appt.end) - toMs(appt.start))}`}
+            </p>
+          )}
           {action && !room.actions ? (
             <button
               type="button"
-              onClick={() => onPrimary(appt, action)}
+              onClick={(e) => { e.stopPropagation(); onPrimary(appt, action); }}
               className={`ml-auto rounded-full px-3 min-h-[36px] flex items-center gap-1.5
-                text-[0.6875rem] font-extrabold
+                text-[0.75rem] font-extrabold
                 ${action === 'invoice' ? 'bg-amber text-on-amber' : 'bg-paper text-teal-deep'}`}
               data-testid={`day-primary-${appt.id}`}
             >
@@ -153,17 +168,19 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
               {action === 'invoice' && <><Receipt size={12} /> {t('day_invoice')}</>}
             </button>
           ) : running ? (
-            <span className="ml-auto bg-black/20 rounded-full px-2 py-[2px] text-[0.5625rem] font-extrabold">
+            <span className="ml-auto bg-black/20 rounded-full px-2 py-[2px] text-[0.75rem] font-extrabold">
               {t('day_running')}
             </span>
           ) : null}
         </div>
 
-        <div className="px-3 pt-2 pb-[7px] flex-1 min-h-0 overflow-hidden">
+        {/* The whole middle opens the job: the name alone is one thin line. */}
+        <div className={`${slim ? 'px-2' : 'px-3'} pt-2 pb-[7px] flex-1 min-h-0 overflow-hidden cursor-pointer`}
+             onClick={() => onOpen(appt)}>
           {/* The job, not the project dashboard. A two-hour visit does not
               want a tab strip for Kanban and Gantt in front of the address. */}
-          <button type="button" onClick={() => onOpen(appt)}
-                  className="text-left font-extrabold text-[0.84375rem] text-ink leading-tight"
+          <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(appt); }}
+                  className="w-full text-left font-extrabold text-[0.84375rem] text-ink leading-tight break-words"
                   data-testid={`day-open-${appt.id}`}>
             {appt.title}
           </button>
@@ -171,12 +188,12 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
             <>
               <CrewNames crew={crew} className="mt-1" />
               {appt.customer_name && (
-                <p className="font-semibold text-[0.71875rem] text-ink-soft mt-1 flex items-center gap-1.5">
+                <p className="font-semibold text-[0.75rem] text-ink-soft mt-1 flex items-center gap-1.5">
                   <User size={12} className="text-ink-muted" /> {appt.customer_name}
                 </p>
               )}
               {(appt.site_address || appt.customer_address) && (
-                <p className="text-[0.71875rem] text-ink-muted mt-0.5 flex items-center gap-1.5">
+                <p className="text-[0.75rem] text-ink-muted mt-0.5 flex items-center gap-1.5">
                   <MapPin size={12} />
                   {appt.site_address || appt.customer_address}
                   {appt.site_city || appt.customer_city ? `, ${appt.site_city || appt.customer_city}` : ''}
@@ -187,10 +204,10 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
           {running && room.actions && progress != null && (
             <div className="mt-2">
               <div className="flex justify-between items-baseline mb-1">
-                <span className="font-bold text-[0.65625rem] text-ink-soft">
+                <span className="font-bold text-[0.75rem] text-ink-soft">
                   {t('day_since')} {durationLabel(progress.elapsed)}
                 </span>
-                <span className="font-extrabold text-[0.6875rem] text-red-warn">
+                <span className="font-extrabold text-[0.75rem] text-red-warn">
                   {t('day_left')} {durationLabel(progress.remaining)}
                 </span>
               </div>
@@ -209,7 +226,7 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
               target="_blank" rel="noreferrer"
               aria-disabled={!routeHref(appt)}
               className={`flex-1 min-h-[44px] flex items-center justify-center gap-1
-                         font-bold text-[0.65625rem] text-teal
+                         font-bold text-[0.75rem] text-teal
                          ${routeHref(appt) ? '' : 'opacity-40 pointer-events-none'}`}
               data-testid="day-route"
             >
@@ -219,7 +236,7 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
               href={phone ? `tel:${phone}` : undefined}
               aria-disabled={!phone}
               className={`flex-1 min-h-[44px] flex items-center justify-center gap-1
-                font-bold text-[0.65625rem] border-l border-sm-border
+                font-bold text-[0.75rem] border-l border-sm-border
                 ${phone ? 'text-teal' : 'text-ink-faint pointer-events-none'}`}
             >
               <Phone size={13} /> {t('day_call')}
@@ -228,7 +245,7 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
               type="button"
               onClick={() => onOpen(appt)}
               className="flex-1 min-h-[44px] flex items-center justify-center gap-1
-                         font-bold text-[0.65625rem] text-teal border-l border-sm-border"
+                         font-bold text-[0.75rem] text-teal border-l border-sm-border"
             >
               <FileText size={13} /> {t('day_note')}
             </button>
@@ -237,7 +254,7 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
                 type="button"
                 onClick={() => onPrimary(appt, action)}
                 className={`flex-1 min-h-[44px] flex items-center justify-center gap-1
-                  font-extrabold text-[0.65625rem] border-l border-sm-border
+                  font-extrabold text-[0.75rem] border-l border-sm-border
                   ${action === 'invoice' ? 'bg-amber text-on-amber' : 'bg-teal text-paper'}`}
                 data-testid={`day-primary-${appt.id}`}
               >
@@ -251,8 +268,10 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
       </div>
 
       {/* 22px of ink inside a 44px target. A finger — often a gloved one —
-          needs the larger box; the smaller circle is all the design wants. */}
-      <button
+          needs the larger box; the smaller circle is all the design wants.
+          Not on a job over several days: its hours are changed on its page,
+          for all of its days at once. */}
+      {!appt.multi && <button
         type="button"
         onPointerDown={(e) => onGrab(e, appt)}
         /* Dragging was the only way to change an appointment's length, so on
@@ -284,7 +303,7 @@ function Block({ appt, top, height, running, progress, dragging, conflict,
             <Plus size={14} strokeWidth={3} />
           </span>
         )}
-      </button>
+      </button>}
     </div>
   );
 }
@@ -387,7 +406,7 @@ export default function DayScheduleView({ date, onDateChange, proName, person = 
     const endMs = Math.max(floor, snapQuarter(toMs(appt.end) + deltaMs));
     if (endMs === toMs(appt.end)) return;
     const preview = previewResize(apptsRef.current, appt.id, endMs, { dayEnd });
-    if (!preview.moved.length) { commitRef.current(appt.id, endMs, []); return; }
+    if (!preview.moved.length && !preview.stay.length) { commitRef.current(appt.id, endMs, []); return; }
     setPending({ id: appt.id, endMs, ...preview });
   };
 
@@ -407,7 +426,7 @@ export default function DayScheduleView({ date, onDateChange, proName, person = 
       setDrag(null);
       if (!d || d.endMs === d.originalEnd) return;        // a tap, not a drag
       const preview = previewResize(apptsRef.current, d.id, d.endMs, { dayEnd });
-      if (!preview.moved.length) { commitRef.current(d.id, d.endMs, []); return; }
+      if (!preview.moved.length && !preview.stay.length) { commitRef.current(d.id, d.endMs, []); return; }
       setPending({ id: d.id, endMs: d.endMs, ...preview });
     };
     window.addEventListener('pointermove', move);
@@ -431,8 +450,8 @@ export default function DayScheduleView({ date, onDateChange, proName, person = 
         scheduled_start: new Date(a.start).toISOString(),
         scheduled_end: new Date(a.end).toISOString(),
       })));
-    } catch {
-      toast.error(t('day_save_failed'));
+    } catch (err) {
+      showError(err, t('day_save_failed'));
       load();                                              // put the truth back
     }
   };
@@ -444,7 +463,7 @@ export default function DayScheduleView({ date, onDateChange, proName, person = 
     await commit(p.id, p.endMs, p.moved);
     if (!withSms) return;
     const first = p.moved[0];
-    const appt = appts.find((a) => a.id === first.id);
+    const appt = first && appts.find((a) => a.id === first.id);
     if (!appt) return;
     setSms({
       appt,
@@ -553,6 +572,8 @@ export default function DayScheduleView({ date, onDateChange, proName, person = 
      and into the job after both come out of the hole, and a run that no longer
      holds half an hour once they have is not offered at all. */
   const runs = useMemo(() => bookableRuns(appts, dayStart, dayEnd), [appts, dayStart, dayEnd]);
+  const lanes = useMemo(() => lanesOf(appts), [appts]);
+  const longJob = appts.some((a) => a.multi);
   const topOf = (v) => (toMs(v) - toMs(dayStart)) * PX_PER_MS;
 
   /* The rail draws 08:00–20:00 and nothing used to keep a block inside it.
@@ -644,7 +665,7 @@ export default function DayScheduleView({ date, onDateChange, proName, person = 
                 {/* The span is what the empty time is actually worth. It goes
                     only when there is no room for it, never truncated. */}
                 {height >= 62 && (
-                  <span className="font-bold text-[0.625rem] text-ink-muted">
+                  <span className="font-bold text-[0.75rem] text-ink-muted">
                     {hhmm(r.start)}–{hhmm(r.end)} · {durationLabel(span)}
                   </span>
                 )}
@@ -660,7 +681,7 @@ export default function DayScheduleView({ date, onDateChange, proName, person = 
           {showNow && now >= toMs(dayStart) && now <= toMs(dayEnd) && (
             <>
               <span className="absolute bg-red-warn text-paper rounded-full px-1.5 py-[2px]
-                               font-extrabold text-[0.5625rem]"
+                               font-extrabold text-[0.75rem]"
                     style={{ left: -40, top: topOf(now), transform: 'translateY(-50%)', zIndex: 6 }}
                     data-testid="day-now">
                 {hhmm(now)}
@@ -696,6 +717,8 @@ export default function DayScheduleView({ date, onDateChange, proName, person = 
                 onOpen={setOpenJob}
                 crew={crewOf(assignments, a.id, dateKey)}
                 pale={!matchesPerson(a, assignments, person, dateKey)}
+                lane={lanes.get(a.id)?.lane}
+                lanes={lanes.get(a.id)?.lanes}
                 t={t}
               />
             );
@@ -711,7 +734,7 @@ export default function DayScheduleView({ date, onDateChange, proName, person = 
                     style={{ boxShadow: '0 3px 10px rgba(0,0,0,.35)' }}>
                 {t('day_until')} {hhmm(drag.endMs)}
               </span>
-              <span className="bg-teal text-paper rounded-full px-2 py-[3px] font-extrabold text-[0.625rem]">
+              <span className="bg-teal text-paper rounded-full px-2 py-[3px] font-extrabold text-[0.75rem]">
                 {drag.endMs >= toMs(appts.find((a) => a.id === drag.id).end) ? '+' : '−'}
                 {Math.abs(Math.round((drag.endMs - toMs(appts.find((a) => a.id === drag.id).end)) / MIN))} min
               </span>
@@ -719,6 +742,17 @@ export default function DayScheduleView({ date, onDateChange, proName, person = 
           )}
         </div>
       </div>
+
+      {/* A short visit in the middle of a Baustelle is ordinary, and a day it
+          fills has no free slot left to tap. The sheet says what it overlaps. */}
+      {longJob && (
+        <button type="button" data-testid="day-book-between"
+                onClick={() => setBooking({ run: { start: dayStart, end: dayEnd, insetBefore: false, insetAfter: false } })}
+                className="w-full min-h-[44px] mt-3 rounded-[12px] border-[1.5px] border-dashed border-teal/40
+                           bg-teal/[0.09] text-teal font-bold text-[0.78125rem] flex items-center justify-center gap-1.5">
+          <Plus size={15} strokeWidth={2.4} /> {t('day_book_between')}
+        </button>
+      )}
 
       <DayCrew assignments={assignments} day={dateKey} person={person} t={t} />
 
@@ -779,8 +813,9 @@ function ConflictSheet({ pending, appts, onCancel, onConfirm, t }) {
      behind the scrim. */
   const { panel, dialogProps } = useSheetModal(true, onCancel, { label: t('day_conflict_title') });
   const [withSms, setWithSms] = useState(true);
+  /* Nothing to push, only an overlap with something that stays where it is. */
   const first = pending.moved[0];
-  const affected = appts.find((a) => a.id === first.id);
+  const affected = first && appts.find((a) => a.id === first.id);
   const hasPhone = !!telHref(affected?.customer_phone);
   return (
     <div className="fixed inset-0 z-[210] bg-black/40 flex items-end" onClick={onCancel}
@@ -792,27 +827,28 @@ function ConflictSheet({ pending, appts, onCancel, onConfirm, t }) {
           <AlertTriangle size={20} className="text-red-warn flex-none mt-0.5" />
           <div className="flex-1">
             <p className="font-headings font-bold text-[0.9375rem] text-ink">
-              {t('day_conflict_title')}
+              {t(first ? 'day_conflict_title' : 'day_clash_title')}
             </p>
-            <p className="text-[0.75rem] text-ink-soft mt-1 leading-relaxed">
+            {first && <p className="text-[0.75rem] text-ink-soft mt-1 leading-relaxed">
               {pending.moved.length === 1
                 ? t('day_conflict_one')
                     .replace('{title}', affected?.title || '—')
                     .replace('{customer}', affected?.customer_name || '—')
                 : t('day_conflict_many').replace('{n}', String(pending.moved.length))}
               {' '}{t('day_conflict_gap').replace('{gap}', durationLabel(TRAVEL_GAP))}
-            </p>
+            </p>}
+            <ClashNote list={pending.stay} t={t} />
           </div>
         </div>
 
-        <div className="bg-cream-soft rounded-[12px] p-3 mb-3" data-testid="day-conflict-times">
+        {first && <div className="bg-cream-soft rounded-[12px] p-3 mb-3" data-testid="day-conflict-times">
           {pending.moved.map((m) => {
             const a = appts.find((x) => x.id === m.id);
             return (
               <div key={m.id} className="mb-1.5 last:mb-0">
-                <p className="font-bold text-[0.71875rem] text-ink">{a?.title}</p>
+                <p className="font-bold text-[0.75rem] text-ink">{a?.title}</p>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="font-bold text-[0.6875rem] text-ink-muted w-14">
+                  <span className="font-bold text-[0.75rem] text-ink-muted w-14">
                     {t('day_before')}
                   </span>
                   <span className="font-bold text-[0.75rem] text-ink line-through decoration-ink-faint">
@@ -820,7 +856,7 @@ function ConflictSheet({ pending, appts, onCancel, onConfirm, t }) {
                   </span>
                 </div>
                 <div className="flex items-center gap-2 mt-0.5">
-                  <span className="font-bold text-[0.6875rem] text-ink-muted w-14">
+                  <span className="font-bold text-[0.75rem] text-ink-muted w-14">
                     {t('day_after')}
                   </span>
                   <span className="font-extrabold text-[0.75rem] text-teal">
@@ -830,16 +866,16 @@ function ConflictSheet({ pending, appts, onCancel, onConfirm, t }) {
               </div>
             );
           })}
-        </div>
+        </div>}
 
         {pending.blocked.length > 0 && (
-          <p className="text-[0.71875rem] text-red-warn mb-3 flex items-center gap-1.5">
+          <p className="text-[0.75rem] text-red-warn mb-3 flex items-center gap-1.5">
             <AlertTriangle size={13} />
             {t('day_past_end', { time: DAY_END_LABEL })}
           </p>
         )}
 
-        <button
+        {first && <button
           type="button"
           onClick={() => hasPhone && setWithSms((v) => !v)}
           disabled={!hasPhone}
@@ -851,18 +887,18 @@ function ConflictSheet({ pending, appts, onCancel, onConfirm, t }) {
             ${withSms && hasPhone ? 'bg-teal text-paper' : 'border border-sm-border bg-paper'}`}>
             {withSms && hasPhone ? '✓' : ''}
           </span>
-          <span className="font-bold text-[0.71875rem] text-ink flex-1">
+          <span className="font-bold text-[0.75rem] text-ink flex-1">
             {hasPhone
               ? `${affected?.customer_name || t('day_customer')} ${t('day_notify')}`
               : t('day_no_phone')}
           </span>
           {hasPhone && (
-            <span className="text-[0.625rem] text-ink-muted">{affected.customer_phone}</span>
+            <span className="text-[0.75rem] text-ink-muted">{affected.customer_phone}</span>
           )}
-        </button>
+        </button>}
 
         <div className="flex gap-2">
-          <button
+          {first && <button
             type="button"
             onClick={() => onConfirm(withSms && hasPhone)}
             className="flex-1 min-h-[46px] rounded-[12px] bg-teal text-paper font-extrabold text-[0.78125rem]"
@@ -871,19 +907,19 @@ function ConflictSheet({ pending, appts, onCancel, onConfirm, t }) {
             {withSms && hasPhone
               ? t('day_move_and_sms')
               : t('day_move')}
-          </button>
+          </button>}
           <button
             type="button"
             onClick={() => onConfirm(false)}
-            className="min-h-[46px] px-4 rounded-[12px] border border-sm-border bg-paper
-                       text-ink-soft font-bold text-[0.75rem] whitespace-nowrap"
+            className={`min-h-[46px] px-4 rounded-[12px] border border-sm-border bg-paper
+                       text-ink-soft font-bold text-[0.75rem] whitespace-nowrap ${first ? '' : 'flex-1'}`}
             data-testid="day-allow-overlap"
           >
             {t('day_allow_overlap')}
           </button>
         </div>
         <button type="button" onClick={onCancel}
-                className="w-full text-center font-semibold text-[0.6875rem] text-ink-muted mt-3 py-2">
+                className="w-full min-h-[44px] text-center font-semibold text-[0.75rem] text-ink-muted mt-2">
           {t('cancel')}
         </button>
       </div>
@@ -1043,7 +1079,7 @@ function SlotBand({ run, startMin, minutes, maxMinutes, windowMinutes,
                     flex-wrap" data-testid="day-new-readout">
         <span>{hhmm(start)} – {hhmm(end)} · {durationLabel(minutes * MIN)}</span>
         {over > 0 && (
-          <span className="font-extrabold text-[0.6875rem] text-red-warn">
+          <span className="font-extrabold text-[0.75rem] text-red-warn">
             · {durationLabel(over * MIN)} {t('day_over_window')}
           </span>
         )}
@@ -1078,7 +1114,7 @@ function SlotBand({ run, startMin, minutes, maxMinutes, windowMinutes,
         {ticks}
         <div
           className="absolute top-0 bottom-0 bg-teal flex items-center pl-2.5
-                     text-paper font-extrabold text-[0.71875rem]"
+                     text-paper font-extrabold text-[0.75rem]"
           style={{ left: pc(startMin),
                    width: pc(Math.max(0, Math.min(endMin, windowMinutes) - startMin)),
                    borderRadius: over > 0 ? '9px 0 0 9px' : 9 }}
@@ -1097,7 +1133,7 @@ function SlotBand({ run, startMin, minutes, maxMinutes, windowMinutes,
         {over > 0 && (
           <div
             className="absolute top-0 bottom-0 rounded-r-[9px] bg-red-warn flex items-center
-                       justify-center text-paper font-extrabold text-[0.625rem]"
+                       justify-center text-paper font-extrabold text-[0.75rem]"
             style={{ left: pc(Math.max(startMin, windowMinutes)), width: pc(over) }}
             data-testid="day-new-over"
           >
@@ -1123,7 +1159,7 @@ function SlotBand({ run, startMin, minutes, maxMinutes, windowMinutes,
                   style={{ left: pc(fromL),
                            width: pc((toMs(m.from.end) - toMs(m.from.start)) / MIN) }} />
             <span className="absolute top-0 bottom-0 rounded-[6px] bg-amber flex items-center
-                             px-1.5 font-extrabold text-[0.59375rem] text-on-amber
+                             px-1.5 font-extrabold text-[0.75rem] text-on-amber
                              overflow-hidden whitespace-nowrap"
                   style={{ left: pc(toL), width: pc(w) }}>
               {hhmm(m.to.start)}
@@ -1132,7 +1168,7 @@ function SlotBand({ run, startMin, minutes, maxMinutes, windowMinutes,
         );
       })}
 
-      <div className="relative h-[13px] mt-1.5 font-bold text-[0.625rem] text-ink-muted"
+      <div className="relative h-[13px] mt-1.5 font-bold text-[0.75rem] text-ink-muted"
            data-testid="day-new-axis">
         <span className="absolute left-0 top-0">{hhmm(run.start)}</span>
         {axis.map(({ f, at }) => (
@@ -1148,22 +1184,22 @@ function SlotBand({ run, startMin, minutes, maxMinutes, windowMinutes,
         /* The drive is only claimed on a side that actually has a neighbour —
            the first slot of the day has nothing to drive from. */
         <div className="flex items-center justify-between gap-2 mt-1.5">
-          <span className="flex items-center gap-1 font-bold text-[0.59375rem] text-ink-faint">
+          <span className="flex items-center gap-1 font-bold text-[0.75rem] text-ink-faint">
             {run.insetBefore && <><Car size={11} /> {t('day_drive_before')}</>}
           </span>
           {rest > 0 && (
-            <span className="font-bold text-[0.625rem] text-ink-muted whitespace-nowrap"
+            <span className="font-bold text-[0.75rem] text-ink-muted whitespace-nowrap"
                   data-testid="day-new-rest">
               {durationLabel(rest * MIN)} {t('day_stays_free')}
             </span>
           )}
-          <span className="flex items-center gap-1 font-bold text-[0.59375rem] text-ink-faint">
+          <span className="flex items-center gap-1 font-bold text-[0.75rem] text-ink-faint">
             {run.insetAfter && <>{t('day_drive_after')} <Car size={11} /></>}
           </span>
         </div>
       ) : (
         <>
-          <div className="flex items-start gap-1.5 mt-2 font-bold text-[0.65625rem]
+          <div className="flex items-start gap-1.5 mt-2 font-bold text-[0.75rem]
                           text-red-warn leading-snug" data-testid="day-new-warning">
             <AlertTriangle size={12} className="flex-none mt-px" />
             <span>
@@ -1177,11 +1213,11 @@ function SlotBand({ run, startMin, minutes, maxMinutes, windowMinutes,
                 : t('day_pushes_many', { from: hhmm(run.end), n: moved.length })}
             </span>
           </div>
-          <p className="text-[0.625rem] text-ink-muted mt-1 leading-relaxed">
+          <p className="text-[0.75rem] text-ink-muted mt-1 leading-relaxed">
             {t('day_pushes_note')}
           </p>
           {blocked.length > 0 && (
-            <p className="text-[0.625rem] text-red-warn font-bold mt-1"
+            <p className="text-[0.75rem] text-red-warn font-bold mt-1"
                data-testid="day-new-blocked">
               {t('day_past_end', { time: DAY_END_LABEL })}
             </p>
@@ -1206,11 +1242,11 @@ function durationSteps(maxMinutes) {
   return out;
 }
 
-function NewAppointmentSheet({ run, appts, dayEnd, onCreate, onClose, t }) {
+function NewAppointmentSheet({ run, appts, dayEnd, onCreate, onClose: done, t }) {
   /* A dialog, not a decorated div — Escape, a focus trap and a scroll lock.
      Without this, Tab walked out of the sheet and onto the bottom navigation
      behind the scrim. */
-  const { panel, dialogProps } = useSheetModal(true, onClose, { label: t('day_new_title_label') });
+  const { panel, dialogProps, close: onClose } = useSheetModal(true, done, { label: t('day_new_title_label'), typed: true });
   const windowMinutes = Math.round((toMs(run.end) - toMs(run.start)) / MIN);
   const [title, setTitle] = useState('');
   const [customerId, setCustomerId] = useState('');
@@ -1222,7 +1258,7 @@ function NewAppointmentSheet({ run, appts, dayEnd, onCreate, onClose, t }) {
   /* Minutes after the window opens that the appointment begins. Zero is the
      common case and stays the default; the band's left grip changes it. */
   const [startMin, setStartMin] = useState(0);
-  const [saving, setSaving] = useState(false);
+  const [saving, once] = useBusy();
 
   useEffect(() => {
     api.get('/api/customers', { params: { limit: 200 } })
@@ -1247,7 +1283,7 @@ function NewAppointmentSheet({ run, appts, dayEnd, onCreate, onClose, t }) {
 
   /* What this booking would cost, recomputed on every change of either edge:
      the appointments it pushes and any it pushes past the end of the day. */
-  const { moved, blocked } = useMemo(
+  const { moved, blocked, stay } = useMemo(
     () => previewInsert(appts, { start, end }, { dayEnd }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [appts, run.start, startMin, minutes, dayEnd]);
@@ -1260,15 +1296,14 @@ function NewAppointmentSheet({ run, appts, dayEnd, onCreate, onClose, t }) {
 
   const submit = (e) => {
     e.preventDefault();
-    if (title.trim().length < 3 || saving) return;
-    setSaving(true);
-    onCreate({
+    if (title.trim().length < 3) return;
+    once(() => onCreate({
       title: title.trim(),
       customerId,
       start,
       end,
       moved: movedNamed,
-    }).finally?.(() => setSaving(false));
+    }));
   };
 
   return (
@@ -1296,9 +1331,15 @@ function NewAppointmentSheet({ run, appts, dayEnd, onCreate, onClose, t }) {
                     onChange={({ startMin: sm, minutes: m }) => {
                       setStartMin(sm); setMinutes(m);
                     }} t={t} />
+          {stay.length > 0 && (
+            <div className="flex items-start gap-1.5 -mt-2 mb-4" role="status">
+              <AlertTriangle size={14} className="flex-none mt-1 text-red-warn" />
+              <ClashNote list={stay} t={t} />
+            </div>
+          )}
         </div>
 
-        <label className="block font-bold text-[0.6875rem] text-ink-soft mb-1.5">
+        <label className="block font-bold text-[0.75rem] text-ink-soft mb-1.5">
           {t('day_what')}
         </label>
         <input
@@ -1311,7 +1352,7 @@ function NewAppointmentSheet({ run, appts, dayEnd, onCreate, onClose, t }) {
           autoFocus
         />
 
-        <label className="block font-bold text-[0.6875rem] text-ink-soft mb-1.5">
+        <label className="block font-bold text-[0.75rem] text-ink-soft mb-1.5">
           {t('day_customer')}
         </label>
         <select
@@ -1327,7 +1368,7 @@ function NewAppointmentSheet({ run, appts, dayEnd, onCreate, onClose, t }) {
           ))}
         </select>
 
-        <label className="block font-bold text-[0.6875rem] text-ink-soft mb-1.5">
+        <label className="block font-bold text-[0.75rem] text-ink-soft mb-1.5">
           {t('day_duration')}
         </label>
         <div className="flex gap-1.5 overflow-x-auto pb-1 mb-4" data-testid="day-new-durations">
@@ -1357,11 +1398,11 @@ function NewAppointmentSheet({ run, appts, dayEnd, onCreate, onClose, t }) {
           className={`w-full min-h-[48px] rounded-[12px] font-extrabold text-[0.8125rem]
                       flex items-center justify-center gap-2
             ${title.trim().length < 3 || saving ? 'bg-cream-deep text-ink-faint'
-              : movedNamed.length ? 'bg-red-warn text-paper' : 'bg-teal text-paper'}`}
+              : movedNamed.length || stay.length ? 'bg-red-warn text-paper' : 'bg-teal text-paper'}`}
           data-testid="day-new-submit"
         >
           {movedNamed.length > 0 && <Car size={15} />}
-          {movedNamed.length === 0 ? t('day_create_appt')
+          {movedNamed.length === 0 ? t(stay.length ? 'day_create_anyway' : 'day_create_appt')
             : movedNamed.length === 1 ? t('day_create_and_push')
             : t('day_create_and_push_n', { n: movedNamed.length })}
         </button>
@@ -1398,7 +1439,7 @@ function CompletedSheet({ appt, hasToolkit, onInvoice, onUnlock, onClose, t }) {
           <>
             <div className="flex items-start gap-2.5 bg-cream-soft rounded-[12px] p-3 mb-3">
               <Lock size={16} className="text-ink-muted flex-none mt-0.5" />
-              <p className="text-[0.71875rem] text-ink-soft leading-relaxed">
+              <p className="text-[0.75rem] text-ink-soft leading-relaxed">
                 {t('einv_day_invoice_locked')}
               </p>
             </div>
@@ -1429,7 +1470,7 @@ function CompletedSheet({ appt, hasToolkit, onInvoice, onUnlock, onClose, t }) {
           </>
         )}
         <button type="button" onClick={onClose}
-                className="w-full text-center font-semibold text-[0.71875rem] text-ink-muted mt-3 py-2.5
+                className="w-full text-center font-semibold text-[0.75rem] text-ink-muted mt-3 py-2.5
                            min-h-[44px]"
                 data-testid="day-invoice-later">
           {t('day_later')}
@@ -1467,7 +1508,7 @@ function SmsSheet({ sms, body, onTemplate, onClose, t }) {
           <p className="font-headings font-bold text-[0.9375rem] text-ink flex-1">
             {t('day_sms_to').replace('{name}', sms.appt.customer_name || '—')}
           </p>
-          <span className="text-[0.6875rem] text-ink-muted">{phone}</span>
+          <span className="text-[0.75rem] text-ink-muted">{phone}</span>
           <button type="button" onClick={onClose} aria-label={t('ui_close')}
                   className="w-11 h-11 -mr-2 flex items-center justify-center text-ink-muted flex-none">
             <X size={19} />
@@ -1480,7 +1521,7 @@ function SmsSheet({ sms, body, onTemplate, onClose, t }) {
               key={tpl.key}
               type="button"
               onClick={() => onTemplate(tpl.key)}
-              className={`flex-1 min-h-[44px] rounded-[10px] font-bold text-[0.6875rem]
+              className={`flex-1 min-h-[44px] rounded-[10px] font-bold text-[0.75rem]
                 ${sms.template === tpl.key
                   ? 'bg-teal text-paper'
                   : 'bg-cream-soft border border-sm-border text-ink-muted'}`}
@@ -1496,10 +1537,10 @@ function SmsSheet({ sms, body, onTemplate, onClose, t }) {
              data-testid="day-sms-body">{body}</p>
         </div>
         <div className="flex justify-between items-center mt-2 mb-3 px-0.5">
-          <span className="font-bold text-[0.65625rem] text-ink-muted">
+          <span className="font-bold text-[0.75rem] text-ink-muted">
             {t('day_sms_from_phone')}
           </span>
-          <span className="text-[0.625rem] text-ink-faint">
+          <span className="text-[0.75rem] text-ink-faint">
             {seg.units} {t('day_chars')} · {seg.segments} SMS
           </span>
         </div>
@@ -1523,7 +1564,7 @@ function SmsSheet({ sms, body, onTemplate, onClose, t }) {
             {t('day_skip_sms')}
           </button>
         </div>
-        <p className="text-[0.625rem] text-ink-faint text-center mt-2.5 leading-relaxed">
+        <p className="text-[0.75rem] text-ink-faint text-center mt-2.5 leading-relaxed">
           {copied
             ? t('day_sms_paste')
             : t('day_sms_note')}

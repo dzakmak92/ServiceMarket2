@@ -46,7 +46,7 @@ export default function AdminFilterBar({
         <FilterIcon size={14} className="text-ink-muted" />
         <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">{t('adm_filters')}</span>
         {hasActive && (
-          <span className="text-[10px] font-bold bg-teal text-paper px-1.5 py-0.5 rounded-full" data-testid="admin-filter-active-count">{activeCount}</span>
+          <span className="text-[12px] lg:text-[10px] font-bold bg-teal text-paper px-1.5 py-0.5 rounded-full" data-testid="admin-filter-active-count">{activeCount}</span>
         )}
         {totalLabel && (
           <span className="ml-auto text-xs text-ink-muted" data-testid="admin-filter-total">{totalLabel}</span>
@@ -90,12 +90,12 @@ export default function AdminFilterBar({
           {/* Filter chips */}
           {filters.map((f) => (
             <div key={f.key} className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">{f.label}</span>
+              <span className="text-[12px] lg:text-[10px] font-bold uppercase tracking-wider text-ink-muted">{f.label}</span>
               {f.type !== 'select' && (f.options || []).map((o) => (
                 <button
                   key={o.value}
                   onClick={() => onChange(f.key, o.value)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider transition-colors
+                  className={`px-2.5 py-1 rounded-full text-[12px] lg:text-[11px] font-bold uppercase tracking-wider transition-colors
                     ${values[f.key] === o.value || (!values[f.key] && o.value === 'all') ? 'bg-teal text-paper' : 'bg-cream-soft text-ink-soft hover:bg-cream-deep'}`}
                   data-testid={`filter-${f.key}-${o.value}`}
                 >
@@ -120,7 +120,7 @@ export default function AdminFilterBar({
           {/* Year filter */}
           {showYear && (
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">{t('adm_year')}</span>
+              <span className="text-[12px] lg:text-[10px] font-bold uppercase tracking-wider text-ink-muted">{t('adm_year')}</span>
               <select
                 value={yearValue || ''}
                 onChange={(e) => onYearChange(e.target.value ? parseInt(e.target.value, 10) : null)}
@@ -136,7 +136,7 @@ export default function AdminFilterBar({
           {/* Month filter (only when year selected) */}
           {showMonth && yearValue && (
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">{t('adm_month')}</span>
+              <span className="text-[12px] lg:text-[10px] font-bold uppercase tracking-wider text-ink-muted">{t('adm_month')}</span>
               <select
                 value={monthValue || ''}
                 onChange={(e) => onMonthChange(e.target.value ? parseInt(e.target.value, 10) : null)}

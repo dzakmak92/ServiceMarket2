@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { refusalFrom } from '../utils/planLogic';
+import layers from '../lib/layers';
 
 // On Vercel the API is same-origin under /api, so the base must be ''. A
 // plain `||` would treat '' as falsy and fall back to localhost, which is
@@ -23,6 +24,14 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+/* A file goes out as multipart. With the JSON default above, axios turned a
+   FormData into JSON and the server answered "file: Field required"; without
+   any type the browser writes the right one, boundary included. */
+api.interceptors.request.use((config) => {
+  if (typeof FormData !== 'undefined' && config.data instanceof FormData) config.headers.delete('Content-Type');
+  return config;
+});
+
 /* Silent session refresh. The access cookie lives 60 minutes; the refresh
    cookie keeps the session going (rotated on every use, ended by the server
    after 30 days or when token_version changes). Without this the app threw
@@ -37,6 +46,14 @@ const NO_REFRESH = ['/api/auth/login', '/api/auth/register', '/api/auth/refresh'
 // 401 reasons a fresh access token can cure. "Session ended" (password
 // changed, logged out everywhere) and a ban cannot, so those skip the call.
 const REFRESHABLE = new Set(['Not authenticated', 'Token expired', 'Invalid token']);
+
+/* The 401s that mean "signed out". Any other reason (a wrong current
+   password, a wrong code from the authenticator app) belongs to the form
+   that asked, and threw the person out of the app. */
+const SESSION_OVER = new Set([...REFRESHABLE, 'Invalid token type', 'User not found', 'Session ended',
+  'Session expired', 'Refresh token expired', 'Invalid refresh token', 'No refresh token',
+  'Ihr Zugang ist nicht mehr aktiv. Bitte wenden Sie sich an Ihren Betrieb.']);
+const sessionOver = (detail) => typeof detail !== 'string' || SESSION_OVER.has(detail);
 
 let refreshPromise = null;
 let lastRefreshAt = Date.now();
@@ -57,18 +74,41 @@ export function refreshSession() {
 
 export function msSinceRefresh() { return Date.now() - lastRefreshAt; }
 
+/* Typed on this page since it opened? Then the page must not go away. The
+   password in the sign-in window does not count. */
+let typedOn = null;
+if (typeof document !== 'undefined') {
+  document.addEventListener('input', (e) => {
+    if (!e.target?.closest?.('[data-testid="session-ended"]')) typedOn = window.location.pathname;
+  }, true);
+}
+export const typedHere = () => typedOn === window.location.pathname;
+
 let redirecting = false;
-function redirectToLogin() {
-  if (redirecting || typeof window === 'undefined') return;
+/** To the sign-in page, and back here afterwards. */
+export function goToLogin() {
   const path = window.location.pathname;
-  if (path === '/auth') return;
+  layers?.release();
+  window.location.assign(`/auth?ended=1&next=${encodeURIComponent(path + window.location.search)}`);
+}
+
+/* The login has ended. Where something was typed or was being saved, the
+   page stays and components/SessionEnded.jsx asks for the password on top of
+   it; it says so with preventDefault(). Everywhere else: the sign-in page. */
+function signInAgain(config) {
+  if (redirecting || typeof window === 'undefined') return;
+  if (window.location.pathname === '/auth') return;
   redirecting = true;
   // The refresh cookie is stale by now; clear both so the sign-in form
   // starts clean instead of bouncing on a dead session.
   api.post('/api/auth/logout', null, { _isRefresh: true }).catch(() => {}).finally(() => {
     setTimeout(() => {
       redirecting = false;
-      window.location.assign(`/auth?next=${encodeURIComponent(path + window.location.search)}`);
+      const saving = String(config?.method || 'get').toLowerCase() !== 'get';
+      const keep = saving || typedOn === window.location.pathname;
+      const ask = new CustomEvent('sm:session-ended', { cancelable: true });
+      if (keep && !window.dispatchEvent(ask)) return;
+      goToLogin();
     }, 50);
   });
 }
@@ -136,7 +176,10 @@ api.interceptors.response.use(
        sent to people who have no account at all. The /auth/me bootstrap is
        left to the AuthContext for the same reason. */
     const isAuthBootstrap = url.includes('/api/auth/me') || skip;
-    if (!isAuthBootstrap && config.skipAuthRedirect !== true) redirectToLogin();
+    if (!isAuthBootstrap && config.skipAuthRedirect !== true && sessionOver(detail)) {
+      error.asksSignIn = true;   // utils/showError: no message on top of that
+      signInAgain(config);
+    }
     return Promise.reject(error);
   }
 );
@@ -156,6 +199,7 @@ const tr = (key, vars = {}) => {
 
 const SERVER_MESSAGES = {
   'This link is no longer valid.': 'pa_err_link_invalid',
+  'Dieser Link ist abgelaufen oder wurde bereits verwendet.': 'pa_err_link_invalid',
   'Dieser Link ist nicht mehr gültig.': 'pa_err_link_invalid',
   'Invitation revoked or invalid': 'pa_err_link_invalid',
   /* services/staff_access.py: an employee's access. */
@@ -201,6 +245,37 @@ const SERVER_MESSAGES = {
   'Ein Nachtrag braucht einen Betrag über 0 €. Bitte tragen Sie den Nettobetrag ein (z. B. 450,50).': 'job_co_zero',
 };
 
+/* A server's default reason phrase is not a message for a person. FastAPI
+   answers a missing route with `detail: "Not Found"`, and several screens
+   printed that verbatim — a pro clicking "Claim your badge" was shown the
+   words "Not Found" and nothing else. */
+const GENERIC = new Set([
+  'Not Found', 'Internal Server Error', 'Method Not Allowed', 'Bad Request',
+  'Unprocessable Entity', 'Unauthorized', 'Service Unavailable', 'Bad Gateway', 'Gateway Timeout',
+]);
+
+const known = (d) => SERVER_MESSAGES[d] || (/^[A-Z][a-z -]* not found$/.test(d) ? 'pa_err_not_found' : null)
+  || (GENERIC.has(d) ? 'pa_err_unavailable' : null);
+
+/* Some sixty places print `response.data.detail` themselves. They get the
+   sentence in the person's language here, so that none shows "Internal
+   Server Error" or "Quote not found". Last in the chain: the code above
+   compares the server's own words. */
+api.interceptors.response.use(undefined, (error) => {
+  const data = error?.response?.data;
+  const key = typeof data?.detail === 'string' ? known(data.detail.trim()) : null;
+  if (key) { data.server_detail = data.detail; data.detail = tr(key); }
+  // axios has English sentences of its own; two screens print `e.message`.
+  if (error?.isAxiosError && !axios.isCancel(error)) {
+    error.message = tr(isOffline(error) ? 'pa_err_network' : 'pa_err_unavailable');
+  }
+  return Promise.reject(error);
+});
+
+/** No answer at all: no connection, or the server cannot be reached. */
+export const isOffline = (e) => !e?.response && (e?.code === 'ERR_NETWORK' || e?.code === 'ECONNABORTED'
+  || e?.message === 'Network Error' || (typeof navigator !== 'undefined' && navigator.onLine === false));
+
 const has = (loc, word) => (loc || []).some((p) => String(p).toLowerCase().includes(word));
 
 function validationMessage(items) {
@@ -223,15 +298,6 @@ function validationMessage(items) {
 }
 
 // Format API error detail (handles string or array)
-/* A server's default reason phrase is not a message for a person. FastAPI
-   answers a missing route with `detail: "Not Found"`, and several screens
-   printed that verbatim — a pro clicking "Claim your badge" was shown the
-   words "Not Found" and nothing else. */
-const GENERIC = new Set([
-  'Not Found', 'Internal Server Error', 'Method Not Allowed', 'Bad Request',
-  'Unprocessable Entity', 'Unauthorized', 'Service Unavailable',
-]);
-
 export function formatError(e) {
   /* A write into a locked bookkeeping period (409 period_locked, W3-BOOKS):
      the server's sentence is German; other languages get their own. */
@@ -243,12 +309,13 @@ export function formatError(e) {
   if (!detail) {
     if (e?.response) return tr('pa_err_generic');
     if (e?.name === 'NotKeptError') return tr('b5wo_not_kept');
-    return e?.message === 'Network Error' ? tr('pa_err_network') : (e?.message || tr('pa_err_generic'));
+    if (isOffline(e)) return tr('pa_err_network');
+    /* axios writes its own messages in English ("timeout of 0ms exceeded"). */
+    return !e?.isAxiosError && e?.message ? e.message : tr('pa_err_generic');
   }
   if (typeof detail === 'string') {
-    const d = detail.trim();
-    if (SERVER_MESSAGES[d]) return tr(SERVER_MESSAGES[d]);
-    return GENERIC.has(d) ? tr('pa_err_unavailable') : detail;
+    const key = known(detail.trim());
+    return key ? tr(key) : detail;
   }
   if (Array.isArray(detail)) return validationMessage(detail);
   /* A structured refusal ({code, message, …}, e.g. job_already_invoiced)
@@ -261,7 +328,21 @@ export function formatError(e) {
    the reason goes through the same translation as formatError, and a
    validation list no longer reaches React as an array of objects. */
 export function errorText(e, fallback) {
-  return e?.response?.data?.detail ? formatError(e) : fallback;
+  return e?.response?.data?.detail || isOffline(e) ? formatError(e) : fallback;
+}
+
+/** A refused save (422) by field: { email: 'Bitte …' }, in the person's
+    language. Empty when the server named no field. */
+export function fieldErrors(e) {
+  const list = e?.response?.data?.detail;
+  const out = {};
+  if (Array.isArray(list)) {
+    for (const d of list) {
+      const name = [...(d?.loc || [])].reverse().find((x) => typeof x === 'string' && x !== 'body');
+      if (name && !out[name]) out[name] = validationMessage([d]);
+    }
+  }
+  return out;
 }
 
 export default api;
