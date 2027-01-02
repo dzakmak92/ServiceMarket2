@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, Loader2, Save } from 'lucide-react';
 import api from '../../api/client';
+import { fmtPct } from '../../utils/money';
 import NumberField from '../NumberField';
 
 /* The presets of services/quote_model.PLAN_PRESETS, with the same shares.
@@ -40,7 +41,7 @@ const fromQuote = (q) => ({
   funding_condition: q.funding_condition || 'aufschiebend',
 });
 
-const LABEL = 'block text-[10px] font-extrabold uppercase tracking-[.1em] text-ink-muted mb-1';
+const LABEL = 'block text-[12px] font-bold uppercase tracking-[.04em] text-ink-muted mb-1';
 
 /**
  * The quote document beyond its lines (Wave E P02): title and texts,
@@ -49,15 +50,18 @@ const LABEL = 'block text-[10px] font-extrabold uppercase tracking-[.1em] text-i
  * PATCH /api/quotes/{id}; drafts only, a sent quote shows what the customer
  * holds. The § 650m BGB warnings and the clause text come from the server.
  */
-export default function QuoteDocumentPanel({ quote, t, onSaved, onError }) {
+export default function QuoteDocumentPanel({ quote, t, onSaved, onError, onDirty }) {
   const draft = quote.status === 'draft';
   const [open, setOpen] = useState(false);
   const [f, setF] = useState(() => fromQuote(quote));
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
-  useEffect(() => { setF(fromQuote(quote)); setDirty(false); }, [quote]);
+  const typed = useRef(false);
+  const mark = (v) => { typed.current = v; setDirty(v); onDirty?.(v); };
+  // The lines or the date were saved beside it: a text still being written here stays.
+  useEffect(() => { if (!typed.current) setF(fromQuote(quote)); }, [quote]);
 
-  const set = (k, v) => { setF((cur) => ({ ...cur, [k]: v })); setDirty(true); };
+  const set = (k, v) => { setF((cur) => ({ ...cur, [k]: v })); mark(true); };
   const warnings = quote.plan_warnings || [];
 
   const save = async () => {
@@ -80,8 +84,8 @@ export default function QuoteDocumentPanel({ quote, t, onSaved, onError }) {
         funding_condition: f.subject_to_funding ? f.funding_condition : null,
       };
       const { data } = await api.patch(`/api/quotes/${quote.id}`, body);
+      mark(false);
       onSaved(data);
-      setDirty(false);
     } catch (e) { onError(e); } finally { setSaving(false); }
   };
 
@@ -91,7 +95,7 @@ export default function QuoteDocumentPanel({ quote, t, onSaved, onError }) {
   return (
     <div className="mt-3 border-t border-sm-border pt-3" data-testid="quote-document">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-              className="w-full flex items-center justify-between text-[13px] font-bold text-ink"
+              className="w-full min-h-[44px] lg:min-h-0 flex items-center justify-between text-[13px] font-bold text-ink"
               data-testid="quote-document-toggle">
         <span>{t('quote_doc_panel')}</span>
         {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
@@ -149,19 +153,19 @@ export default function QuoteDocumentPanel({ quote, t, onSaved, onError }) {
 
           <div role="radiogroup" aria-label={t('quote_mode')}>
             <span className={LABEL}>{t('quote_mode')}</span>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-x-1.5 gap-y-2 py-1.5 lg:py-0">
               {['einheitspreis', 'pauschal', 'regie'].map((m) => (
                 <button key={m} type="button" role="radio" aria-checked={f.pricing_mode === m}
                         onClick={() => set('pricing_mode', m)}
                         data-testid={`quote-mode-${m}`}
-                        className={`rounded-full border px-2.5 py-1 text-[12px] font-bold
+                        className={`tap-44 rounded-full border px-2.5 py-1 text-[12px] font-bold
                                     ${f.pricing_mode === m ? 'border-navy bg-navy/[.08] text-ink'
                                                            : 'border-sm-border text-ink-muted'}`}>
                   {t(`quote_mode_${m}`)}
                 </button>
               ))}
             </div>
-            <p className="text-[11.5px] text-ink-soft mt-1">{t(`quote_mode_${f.pricing_mode}_hint`)}</p>
+            <p className="text-[12px] text-ink-soft mt-1">{t(`quote_mode_${f.pricing_mode}_hint`)}</p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -193,19 +197,19 @@ export default function QuoteDocumentPanel({ quote, t, onSaved, onError }) {
           {f.payment_plan && f.payment_plan.length > 0 && (
             <ul className="text-[12px] text-ink-soft" data-testid="quote-plan-rows">
               {f.payment_plan.map((p, i) => (
-                <li key={i}>{p.label} · {p.pct} % · {t(`quote_plan_due_${p.due}`)}</li>
+                <li key={i}>{p.label} · {fmtPct(p.pct)} · {t(`quote_plan_due_${p.due}`)}</li>
               ))}
             </ul>
           )}
 
-          <label className="flex items-start gap-2 text-[13px] cursor-pointer">
-            <input type="checkbox" className="h-4 w-4 accent-teal mt-0.5"
+          <label className="flex items-start gap-2 min-h-[44px] lg:min-h-0 text-[13px] cursor-pointer">
+            <input type="checkbox" className="h-5 w-5 lg:h-4 lg:w-4 shrink-0 accent-teal mt-0.5"
                    checked={f.consumer_building_contract}
                    onChange={(e) => set('consumer_building_contract', e.target.checked)}
                    data-testid="quote-consumer-contract" />
             <span>
               <span className="text-ink">{t('quote_consumer_contract')}</span>
-              <span className="block text-[11.5px] text-ink-muted">{t('quote_consumer_contract_hint')}</span>
+              <span className="block text-[12px] text-ink-muted">{t('quote_consumer_contract_hint')}</span>
             </span>
           </label>
 
@@ -216,23 +220,23 @@ export default function QuoteDocumentPanel({ quote, t, onSaved, onError }) {
                 <AlertTriangle size={13} className="mt-0.5 shrink-0" />{t('quote_funding_suggested')}
               </p>
             )}
-            <label className="flex items-start gap-2 text-[13px] cursor-pointer">
-              <input type="checkbox" className="h-4 w-4 accent-teal mt-0.5"
+            <label className="flex items-start gap-2 min-h-[44px] lg:min-h-0 text-[13px] cursor-pointer">
+              <input type="checkbox" className="h-5 w-5 lg:h-4 lg:w-4 shrink-0 accent-teal mt-0.5"
                      checked={f.subject_to_funding}
                      onChange={(e) => set('subject_to_funding', e.target.checked)}
                      data-testid="quote-funding" />
               <span>
                 <span className="text-ink">{t('quote_funding')}</span>
-                <span className="block text-[11.5px] text-ink-muted">{t('quote_funding_hint')}</span>
+                <span className="block text-[12px] text-ink-muted">{t('quote_funding_hint')}</span>
               </span>
             </label>
             {f.subject_to_funding && (
-              <div role="radiogroup" aria-label={t('quote_funding')} className="flex gap-1.5 mt-1.5 ml-6">
+              <div role="radiogroup" aria-label={t('quote_funding')} className="flex flex-wrap gap-1.5 mt-1.5 ml-6 py-1.5 lg:py-0">
                 {['aufschiebend', 'aufloesend'].map((c) => (
                   <button key={c} type="button" role="radio" aria-checked={f.funding_condition === c}
                           onClick={() => set('funding_condition', c)}
                           data-testid={`quote-funding-${c}`}
-                          className={`rounded-full border px-2.5 py-1 text-[12px] font-bold
+                          className={`tap-44 rounded-full border px-2.5 py-1 text-[12px] font-bold
                                       ${f.funding_condition === c ? 'border-navy bg-navy/[.08] text-ink'
                                                                   : 'border-sm-border text-ink-muted'}`}>
                     {t(`quote_funding_${c}`)}
@@ -241,7 +245,7 @@ export default function QuoteDocumentPanel({ quote, t, onSaved, onError }) {
               </div>
             )}
             {quote.funding_clause && !dirty && (
-              <p className="text-[11.5px] text-ink-soft mt-1.5 ml-6" data-testid="quote-funding-clause">
+              <p className="text-[12px] text-ink-soft mt-1.5 ml-6" data-testid="quote-funding-clause">
                 {quote.funding_clause}
               </p>
             )}
@@ -250,7 +254,7 @@ export default function QuoteDocumentPanel({ quote, t, onSaved, onError }) {
           {draft && (
             <button type="button" onClick={save} disabled={!dirty || saving}
                     data-testid="quote-document-save"
-                    className="min-h-[38px] px-3 rounded-[10px] bg-teal text-paper text-[13px]
+                    className="tap-44 min-h-[38px] px-3 rounded-[10px] bg-teal text-paper text-[13px]
                                font-semibold inline-flex items-center gap-1.5 disabled:opacity-50">
               {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
               {t('quote_doc_save')}

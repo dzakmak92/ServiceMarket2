@@ -4,12 +4,13 @@ import {
   ChevronLeft, FileDown, Save, Loader2, Pencil, Plus, AlertCircle, CalendarPlus, Check, Ban,
   Repeat, Calculator, Copy, Briefcase, BookOpen,
 } from 'lucide-react';
-import { fmtEur, fmtNum, fmtDate, moneyLocale } from '../../../utils/money';
+import { fmtEur, fmtNum, fmtDate, fmtPct, fmtQty, moneyLocale } from '../../../utils/money';
+import { coName } from '../../../utils/changeOrder';
 import { oz } from '../../../utils/quoteTitles';
 import { Box, StepRail, Tag, Btn, LINE, SUNK } from '../arbeit/ui';
 import { customerOf } from '../arbeit/JobAkte';
 import {
-  verdictOf, headTagParts, tagOf, quoteSteps, stripCells, vatPct, counts, rawNet, lineNet,
+  verdictOf, headTagParts, tagOf, quoteSteps, stripCells, vatPct, counts, rawNet, lineNet, TIER_KEY,
 } from './angeboteLogic';
 import { RStrip, Konto, Legend, railSteps, QuoteNext, telOf } from './AkteParts';
 import LineFields from './LineFields';
@@ -38,6 +39,7 @@ const initials = (name) => (name || '').split(/\s+/).filter((w) => /^[A-Za-zÄÖ
 export default function EditorDesk({
   t, quote, lines, sections, job, profile, editing, setEditing, setLine, addLine, addAlternative,
   removeLine, editable, pending, dirty, previewNet, busy, error, contractOffer, on, terms, docPanel, fromCatalog,
+  locked = '', missing = -1,
 }) {
   const now = useMemo(() => new Date(), []);
   const cells = useMemo(() => stripCells(quote, job), [quote, job]);
@@ -78,7 +80,10 @@ export default function EditorDesk({
         </Link>
         <div className="flex items-end justify-between gap-5 mb-3.5">
           <div className="min-w-0 grid gap-1">
-            <span><Tag tone={tagOf(quote, now).tone} testid="rsq-ed-tag">{head}</Tag></span>
+            <span className="flex gap-1.5">
+              <Tag tone={tagOf(quote, now).tone} testid="rsq-ed-tag">{head}</Tag>
+              {quote.has_tiers && TIER_KEY[quote.tier] && <Tag testid="quote-editor-tier">{t(TIER_KEY[quote.tier])}</Tag>}
+            </span>
             <h1 className="font-headings font-bold text-[28px] leading-[34px] text-ink mt-1" data-testid="rsq-ed-title">
               {quote.title || quote.job_title || t('quote')}
             </h1>
@@ -96,7 +101,7 @@ export default function EditorDesk({
                 {quote.status === 'draft' ? t('save') : t('quote_save_revision')}
               </Btn>
             )}
-            <Btn type="button" onClick={on.openPdf} disabled={!!busy} data-testid="quote-editor-pdf">
+            <Btn type="button" onClick={on.openPdf} disabled={!!busy || !!locked} title={locked || undefined} data-testid="quote-editor-pdf">
               {busy === 'pdf' ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <FileDown size={17} aria-hidden="true" />}
               {t('quote_pdf')}
             </Btn>
@@ -129,7 +134,7 @@ export default function EditorDesk({
               {!editable && !pending && (
                 <p className="mb-3 text-[13px] text-ink-muted flex items-start gap-1.5" data-testid="quote-frozen-note">
                   <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                  {quote.status === 'accepted' ? t('quote_accepted_note') : t('quote_frozen_note')}
+                  {t(won ? 'quote_accepted_note' : verdictOf(quote) === 'lost' ? 'qf_frozen_lost' : 'qf_frozen_old')}
                 </p>
               )}
 
@@ -199,7 +204,7 @@ export default function EditorDesk({
                       )}
                       {sec.rows.map(([l, i], row) => {
                         pos += 1;
-                        const open = editing === i;
+                        const open = editable && editing === i;
                         return (
                           <div key={l.id || i} role="row" data-testid="quote-editor-line"
                                style={{ borderBottom: `1px solid ${LINE}`, background: open ? '#f4f8f9' : undefined }}>
@@ -209,8 +214,8 @@ export default function EditorDesk({
                                 <span className="block text-[13.5px] leading-[19px]">{(l.description || '').trim() || t('description')}</span>
                                 {(Number(l.waste_factor) > 0 || Number(l.discount_pct) > 0) && (
                                   <small className="block text-[11.5px] text-ink-muted">
-                                    {[Number(l.waste_factor) > 0 && `+${fmtNum(Number(l.waste_factor) * 100, 0)} % ${t('waste_short')}`,
-                                      Number(l.discount_pct) > 0 && `−${fmtNum(l.discount_pct, 0)} %`].filter(Boolean).join(' · ')}
+                                    {[Number(l.waste_factor) > 0 && `+${fmtPct(Number(l.waste_factor) * 100)} ${t('waste_short')}`,
+                                      Number(l.discount_pct) > 0 && `−${fmtPct(l.discount_pct)}`].filter(Boolean).join(' · ')}
                                   </small>
                                 )}
                                 {l.alt_group && (
@@ -229,7 +234,7 @@ export default function EditorDesk({
                                   </small>
                                 )}
                               </span>
-                              <span className="text-right tabular-nums whitespace-nowrap">{fmtNum(l.qty, 2)} {l.unit}</span>
+                              <span className="text-right tabular-nums whitespace-nowrap">{fmtQty(l.qty, l.unit, t)}</span>
                               <span className="text-right tabular-nums whitespace-nowrap">{money2(l.unit_price)}</span>
                               <span className={`text-right tabular-nums whitespace-nowrap ${counts(l) ? '' : 'text-ink-muted'}`}>
                                 {counts(l) ? money2(lineNet(l)) : `+ ${money2(rawNet(l))}`}
@@ -249,7 +254,7 @@ export default function EditorDesk({
                             {open && (
                               <div className="pl-[52px] pr-1.5">
                                 <LineFields l={l} i={i} t={t} setLine={setLine} addAlternative={addAlternative}
-                                            removeLine={removeLine} canRemove={lines.length > 1}
+                                            removeLine={removeLine} canRemove={lines.length > 1} missing={missing === i}
                                             regie={quote.pricing_mode === 'regie'} />
                               </div>
                             )}
@@ -279,7 +284,7 @@ export default function EditorDesk({
                 <div className="ml-auto w-[300px] max-w-full mt-3 text-[13.5px]" data-testid="rsq-totals">
                   {disc > 0 && (
                     <div className="flex justify-between px-2 py-1.5 text-ink-muted">
-                      <span>{t('quote_doc_discount').replace('{pct}', String(disc.toFixed(0)))}</span>
+                      <span>{t('quote_doc_discount').replace('{pct}', fmtQty(disc))}</span>
                       <span className="tabular-nums text-amber-text font-semibold" data-testid="quote-editor-discount">
                         −{fmtEur(net / (1 - disc / 100) - net)}
                       </span>
@@ -327,7 +332,7 @@ export default function EditorDesk({
           </div>
 
           <aside className="grid grid-cols-2 xl:grid-cols-1 gap-3.5 min-w-0 items-start">
-            <QuoteNext q={quote} t={t} now={now} busy={!!busy} locked={dirty ? t('rsq_save_first') : ''} testid="rsq-next" on={{
+            <QuoteNext q={quote} t={t} now={now} busy={!!busy} locked={locked} testid="rsq-next" on={{
               send: on.send,
               remind: quote.share_token ? on.send : null,
               call: telOf(quote.customer_phone),
@@ -345,9 +350,10 @@ export default function EditorDesk({
               <StepRail steps={verlauf} testid="rsq-verlauf-steps" />
             </Box>
             <Box title={t('rsq_more')} testid="rsq-actions">
+              {locked && <p className="mb-2.5 text-[13px] font-semibold text-amber-text" data-testid="quote-editor-locked">{locked}</p>}
               <div className="grid gap-2.5 justify-items-start">
                 {[...OPEN, 'accepted'].includes(quote.status) && (
-                  <button type="button" className={`${chip} text-teal`} disabled={!!busy} onClick={on.convert}
+                  <button type="button" className={`${chip} text-teal`} disabled={!!busy || !!locked} onClick={on.convert}
                           data-testid="quote-editor-convert">
                     {quote.status === 'accepted' ? <CalendarPlus size={15} /> : <Check size={15} />}
                     {quote.status === 'accepted' ? t('conv_cta_plain') : t('conv_cta_accept')}
@@ -359,22 +365,22 @@ export default function EditorDesk({
                   </button>
                 )}
                 {quote.status === 'draft' && (
-                  <button type="button" className={`${chip} text-ink`} disabled={!!busy || dirty} onClick={on.append}
-                          title={dirty ? t('quote_append_save_first') : undefined} data-testid="quote-editor-append">
+                  <button type="button" className={`${chip} text-ink`} disabled={!!busy || !!locked} onClick={on.append}
+                          title={locked ? t('quote_append_save_first') : undefined} data-testid="quote-editor-append">
                     <Calculator size={15} />{t('quote_append')}
                   </button>
                 )}
-                <button type="button" className={`${chip} text-ink`} disabled={!!busy} onClick={on.duplicate}
+                <button type="button" className={`${chip} text-ink`} disabled={!!busy || !!locked} onClick={on.duplicate}
                         data-testid="quote-editor-duplicate">
                   <Copy size={15} />{t('quote_duplicate')}
                 </button>
                 {OPEN.includes(quote.status) && (
                   <>
-                    <button type="button" className={`${chip} text-ink`} disabled={!!busy} onClick={() => on.act('accept')}
+                    <button type="button" className={`${chip} text-ink`} disabled={!!busy || !!locked} onClick={() => on.act('accept')}
                             data-testid="quote-editor-accept">
                       <Check size={15} />{t('mark_accepted')}
                     </button>
-                    <button type="button" className={`${chip} text-ink`} disabled={!!busy} onClick={() => on.act('reject', { reason: '' })}
+                    <button type="button" className={`${chip} text-ink`} disabled={!!busy || !!locked} onClick={() => on.act('reject')}
                             data-testid="quote-editor-reject">
                       <Ban size={15} />{t('mark_rejected')}
                     </button>
@@ -390,7 +396,7 @@ export default function EditorDesk({
                   <ul className="grid gap-1.5 mb-2.5">
                     {cos.map((c) => (
                       <li key={c.id} className="flex justify-between gap-3 text-[13px]">
-                        <span className="min-w-0 truncate">{[c.co_number, c.title].filter(Boolean).join(' · ')}</span>
+                        <span className="min-w-0 truncate">{[coName(c.co_number, t), c.title].filter(Boolean).join(' · ')}</span>
                         <span className="tabular-nums whitespace-nowrap text-ink-muted">{fmtEur(c.net_amount)}</span>
                       </li>
                     ))}

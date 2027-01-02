@@ -19,6 +19,7 @@ import json
 import logging
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
+from decimal import Decimal
 from typing import Any, AsyncIterator, Optional
 
 import asyncpg
@@ -245,6 +246,10 @@ async def get(pro_id: str, quote_id: str) -> Optional[dict]:
                j.title as job_title, j.share_token,
                c.phone as customer_phone, c.email::text as customer_email,
                c.country as customer_country,
+               -- Every quote has a tier; only an offer written in more than
+               -- one is told apart by it.
+               exists(select 1 from quotes g where g.group_id = q.group_id
+                   and g.pro_id = q.pro_id and g.tier <> q.tier) as has_tiers,
                -- The unsent next version, if one is being written. The
                -- editor opens on whatever was clicked, and a pro looking at
                -- the version the customer holds needs to know the change
@@ -272,6 +277,39 @@ async def get(pro_id: str, quote_id: str) -> Optional[dict]:
         q["funding_clause"] = quote_model.funding_clause(q, country or "AT")
         q["funding_suggested"] = quote_model.funding_suggested(q, q["lines"], country or "AT")
     return q
+
+
+def vat_note(quote: dict, country: Optional[str]) -> str:
+    """Why a quote without VAT has none, in the words its PDF prints. The
+    customer's page read "inkl. MwSt." over an amount that carries no tax."""
+    if Decimal(str(quote.get("vat_total") or 0)) != 0:
+        return ""
+    used = {l.get("tax_treatment") for l in quote.get("lines") or []}
+    for treatment in ("kleinunternehmer", "reverse_charge_13b", "intra_eu"):
+        if treatment in used:
+            return tax_rules.legal_note(treatment, country or "AT") or ""
+    return ""
+
+
+async def _declined_by_customer(job_id) -> list[dict]:
+    """Offers the customer turned down on this page, for the closed card that
+    stays there. Not one the business marked lost itself: that is its own
+    note, and neither its reason nor the fact is the customer's business.
+    Kept apart from `quotes`, which are the ones a decision can still hit."""
+    try:
+        return await pg.fetch(
+            "select q.id, q.title, q.tier::text as tier, q.quote_number, "
+            "q.net_total, q.vat_total, q.gross_total, d.decided_at, d.typed_name "
+            "from quotes q join lateral ("
+            "  select decided_at, typed_name from customer_decisions d "
+            "   where d.job_id = q.job_id and d.subject = 'quote' "
+            "     and d.subject_id::text = q.id::text and d.decision = 'rejected' "
+            "   order by decided_at desc limit 1) d on true "
+            "where q.job_id = $1 and q.status = 'rejected' "
+            "order by d.decided_at desc", job_id)
+    except Exception:  # noqa: BLE001 — migration 045 not applied; the page still loads
+        logger.warning("customer_decisions unavailable (migration 045 applied?)")
+        return []
 
 
 async def get_by_share_token(token: str) -> Optional[dict]:
@@ -341,6 +379,7 @@ async def get_by_share_token(token: str) -> Optional[dict]:
             "select * from quote_lines where quote_id = $1 order by position", q["id"])
         _decode(q)
         q["funding_clause"] = quote_model.funding_clause(q, country or "AT")
+        q["vat_note"] = vat_note(q, country)
         # Sent before the job had its accepted quote: it can no longer be
         # accepted, and the page says why instead of greying the buttons.
         if has_contract and q["status"] != "accepted":
@@ -421,6 +460,7 @@ async def get_by_share_token(token: str) -> Optional[dict]:
         # price is the error with legal weight, the reverse is only verbose.
         "customer_type": customer_type or "private",
         "quotes": quotes,
+        "declined_quotes": [dict(q) for q in await _declined_by_customer(job["id"])],
         "pro": dict(pro) if pro else {},
         "progress": {"tasks_total": total, "tasks_done": done,
                      "pct": round(done / total * 100) if total else 0},

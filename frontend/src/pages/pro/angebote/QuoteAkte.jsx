@@ -2,11 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FolderOpen, FileDown, Share2, Trash2, Loader2 } from 'lucide-react';
 import api from '../../../api/client';
-import { fmtEur, fmtNum } from '../../../utils/money';
+import LoadError from '../../../components/LoadError';
+import { fmtEur, fmtNum, fmtQty } from '../../../utils/money';
 import { Box, KV, StepRail, Tag, Btn, LINE } from '../arbeit/ui';
 import { customerOf } from '../arbeit/JobAkte';
 import {
-  verdictOf, headTagParts, tagOf, quoteSteps, vatPct, counts, rawNet, lineNet,
+  verdictOf, headTagParts, tagOf, quoteSteps, vatPct, counts, rawNet, lineNet, TIER_KEY,
 } from './angeboteLogic';
 import { Legend, railSteps, QuoteNext, telOf } from './AkteParts';
 
@@ -25,15 +26,18 @@ const VERDICTS = [
  */
 export default function QuoteAkte({ q, t, on, busy, shared, reloadKey, now }) {
   const [detail, setDetail] = useState(null);
+  const [failed, setFailed] = useState(null);
+  const [again, setAgain] = useState(0);
   const [job, setJob] = useState(null);
   useEffect(() => {
     let live = true;
-    api.get(`/api/quotes/${q.id}`).then(({ data }) => { if (live) setDetail(data); }).catch(() => { if (live) setDetail(null); });
+    api.get(`/api/quotes/${q.id}`).then(({ data }) => { if (live) { setDetail(data); setFailed(null); } })
+      .catch((e) => { if (live) { setDetail(null); setFailed(e); } });
     if (q.job_id) {
       api.get(`/api/jobs/${q.job_id}`).then(({ data }) => { if (live) setJob(data); }).catch(() => { if (live) setJob(null); });
     } else setJob(null);
     return () => { live = false; };
-  }, [q.id, q.job_id, reloadKey]);
+  }, [q.id, q.job_id, reloadKey, again]);
 
   const v = verdictOf(q);
   const steps = useMemo(() => railSteps(quoteSteps(q, job, now), t, now), [q, job, t, now]);
@@ -51,7 +55,10 @@ export default function QuoteAkte({ q, t, on, busy, shared, reloadKey, now }) {
     <div className="grid gap-4 p-5 xl:p-6" data-testid="rsq-akte" data-id={q.id}>
       <header className="flex flex-col xl:flex-row items-start gap-3 xl:gap-4">
         <div className="min-w-0 flex-1 grid gap-1.5">
-          <span><Tag tone={tagOf(q, now).tone} testid="rsq-akte-tag">{head}</Tag></span>
+          <span className="flex gap-1.5">
+            <Tag tone={tagOf(q, now).tone} testid="rsq-akte-tag">{head}</Tag>
+            {q.tier_name && <Tag testid="rsq-akte-tier">{t(TIER_KEY[q.tier])}</Tag>}
+          </span>
           <h2 className="font-headings font-bold text-[24px] leading-[30px] text-ink" data-testid="rsq-akte-title">
             {q.title || q.job_title || t('quote')}
           </h2>
@@ -119,7 +126,7 @@ export default function QuoteAkte({ q, t, on, busy, shared, reloadKey, now }) {
           <Box title={t('rsq_amount')} testid="rsq-akte-amount">
             <KV k={t('net')} v={fmtEur(q.net_total)} />
             {Number(q.discount_pct || 0) > 0 && (
-              <KV muted k={t('rsq_k_discount', { p: fmtNum(q.discount_pct, 0) })} v={t('rsq_k_included')} />
+              <KV muted k={t('rsq_k_discount', { p: fmtQty(q.discount_pct) })} v={t('rsq_k_included')} />
             )}
             <KV muted k={p == null ? t('rsq_k_vat') : t('rsq_k_vat_p', { p: fmtNum(p, p % 1 ? 1 : 0) })} v={fmtEur(q.vat_total)} />
             <KV sum k={t('rsq_gross')} v={fmtEur(q.gross_total)} testid="rsq-akte-gross" />
@@ -137,7 +144,9 @@ export default function QuoteAkte({ q, t, on, busy, shared, reloadKey, now }) {
           }} />
           <Box title={<>{t('rsq_lines')}<span className="inline-flex items-center h-5 px-1.5 rounded-md text-[12px] font-semibold bg-[#f7ead2] text-ink-muted">{lines.length}</span></>}
                testid="rsq-akte-lines">
-            {!detail ? (
+            {failed && !detail ? (
+              <LoadError compact error={failed} onRetry={() => setAgain((n) => n + 1)} />
+            ) : !detail ? (
               <div className="flex justify-center py-4"><Loader2 size={18} className="text-teal animate-spin" /></div>
             ) : lines.length === 0 ? (
               <p className="text-[13px] text-ink-muted">{t('rsq_no_lines')}</p>
@@ -149,7 +158,7 @@ export default function QuoteAkte({ q, t, on, busy, shared, reloadKey, now }) {
                     <span className="min-w-0">
                       <span className="block text-[14px] leading-5 text-ink">{l.description}</span>
                       <small className="block text-[12px] text-ink-muted">
-                        {fmtNum(l.qty, 2)} {l.unit} × {fmtEur(l.unit_price)}
+                        {fmtQty(l.qty, l.unit, t)} × {fmtEur(l.unit_price)}
                       </small>
                     </span>
                     <span className={`text-[14px] tabular-nums whitespace-nowrap ${counts(l) ? 'text-ink' : 'text-ink-muted'}`}>

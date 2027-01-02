@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import useEscapeKey from '../../../hooks/useEscapeKey';
+import useSheetModal from '../../../hooks/useSheetModal';
+import useBusy from '../../../hooks/useBusy';
 import { LOST_REASONS, lostBody } from './angeboteLogic';
 
 /**
@@ -15,27 +16,23 @@ import { LOST_REASONS, lostBody } from './angeboteLogic';
 export default function LostDialog({ q, t, onClose, onSave }) {
   const [reason, setReason] = useState('');
   const [text, setText] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useBusy();
   const [err, setErr] = useState(null);
   const first = useRef(null);
-  useEscapeKey(true, onClose);
-  useEffect(() => { first.current?.focus(); }, []);
+  const { panel, dialogProps, close } = useSheetModal(true, onClose, { typed: true, initialFocus: first });
 
-  const save = async () => {
-    if (busy) return;
-    setBusy(true);
+  const save = () => once(async () => {
     setErr(null);
     const res = await onSave(lostBody(reason, text));
-    setBusy(false);
     if (res === true) onClose();
     else setErr(res && (res.key || res.text) ? res : { key: 'generic_error' });
-  };
+  });
 
   return (
     <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgba(26,58,82,.28)] p-4"
-         onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby="quote-lost-h" data-testid="quote-lost-dialog"
-           className="w-full max-w-[420px] rounded-[14px] bg-paper border border-sm-border shadow-xl p-4">
+         onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div ref={panel} {...dialogProps} aria-labelledby="quote-lost-h" data-testid="quote-lost-dialog"
+           className="w-full max-w-[420px] max-h-[calc(100dvh-32px)] overflow-y-auto overscroll-contain rounded-[14px] bg-paper border border-sm-border shadow-xl p-4">
         <div className="flex items-start gap-2 mb-3">
           <div className="min-w-0 flex-1">
             <h2 id="quote-lost-h" className="font-headings font-bold text-[17px] leading-snug text-ink">{t('w2c_lost_title')}</h2>
@@ -43,14 +40,14 @@ export default function LostDialog({ q, t, onClose, onSave }) {
               <p className="text-[12.5px] text-ink-muted mt-0.5">{[q.quote_number, q.title].filter(Boolean).join(' · ')}</p>
             )}
           </div>
-          <button type="button" onClick={onClose} aria-label={t('ui_close')}
-                  className="w-8 h-8 grid place-items-center rounded-lg hover:bg-cream-soft text-ink-muted"><X size={16} /></button>
+          <button type="button" onClick={close} aria-label={t('ui_close')}
+                  className="tap-44 w-8 h-8 grid place-items-center rounded-lg hover:bg-cream-soft text-ink-muted"><X size={16} /></button>
         </div>
-        <fieldset className="grid gap-1.5">
+        <fieldset className="grid gap-0 lg:gap-1.5">
           <legend className="text-[13px] font-semibold text-ink mb-1.5">{t('w2c_lost_reason')}</legend>
           {LOST_REASONS.map((r, i) => (
-            <label key={r} className="flex items-center gap-2 text-[14px] text-ink cursor-pointer">
-              <input type="radio" name="quote-lost-reason" value={r} checked={reason === r}
+            <label key={r} className="flex items-center gap-2.5 min-h-[44px] lg:min-h-0 text-[14px] text-ink cursor-pointer">
+              <input type="radio" className="h-5 w-5 lg:h-4 lg:w-4 accent-teal" name="quote-lost-reason" value={r} checked={reason === r}
                      ref={i === 0 ? first : undefined}
                      onChange={() => setReason(r)} data-testid={`quote-lost-${r}`} />
               {t(`w2c_lost_r_${r}`)}
@@ -68,7 +65,7 @@ export default function LostDialog({ q, t, onClose, onSave }) {
              data-testid="quote-lost-error">{err.key ? t(err.key) : err.text}</p>
         )}
         <div className="flex justify-end gap-2 mt-4">
-          <button type="button" className="btn-secondary h-10 px-4 text-[14px]" onClick={onClose}>{t('cancel')}</button>
+          <button type="button" className="btn-secondary h-10 px-4 text-[14px]" onClick={close}>{t('cancel')}</button>
           <button type="button" className="btn-primary h-10 px-4 text-[14px]" disabled={busy}
                   onClick={save} data-testid="quote-lost-save">{t('w2c_lost_save')}</button>
         </div>

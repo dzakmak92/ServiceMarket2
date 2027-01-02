@@ -8,6 +8,7 @@ import {
 } from './angeboteLogic';
 import { FigRow, dayText } from './AkteParts';
 import QuoteAkte from './QuoteAkte';
+import LoadError from '../../../components/LoadError';
 
 /**
  * Angebote on a desk (design 07, ≥ 1024 px): four figures, the list on the
@@ -17,18 +18,16 @@ import QuoteAkte from './QuoteAkte';
  * address (?q=…), so a reload or a shared link opens the same quote.
  */
 export default function AngeboteDesk({
-  t, lang, quotes, loading, error, drafts, draftList, tab, setTab, selected, select,
+  t, lang, quotes, loading, error, failed, retry, search, setSearch, drafts, draftList, tab, setTab, selected, select,
   moved, onMovedShow, onMovedUndo, on, busyId, shared, reloadKey, weekStrip,
 }) {
   const now = useMemo(() => new Date(), []);
   const [chip, setChipState] = useState(() => chipOf(tab === 'drafts' ? 'open' : tab));
-  const [search, setSearch] = useState('');
   const showDrafts = tab === 'drafts';
-  const setChip = (c) => { setChipState(c); setTab(c === 'all' ? 'open' : c); };
+  const setChip = (c) => { setChipState(c); setTab(c); };
   /* The page sets the tab too ("Anzeigen" on the moved note): follow it. */
   useEffect(() => {
-    if (tab !== 'drafts' && tab !== chip && !(chip === 'all' && tab === 'open')) setChipState(chipOf(tab));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (tab !== 'drafts') setChipState(chipOf(tab));
   }, [tab]);
 
   const groups = useMemo(() => groupQuotes(quotes, chip, search, now), [quotes, chip, search, now]);
@@ -63,7 +62,7 @@ export default function AngeboteDesk({
       <div className="p-3.5 grid gap-2.5">
         <label className="flex items-center gap-2 h-10 px-3 rounded-[10px] bg-paper" style={{ border: '1px solid #9c8866' }}>
           <Search size={16} className="text-ink-muted shrink-0" aria-hidden="true" />
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('rsq_search')}
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('rsq_search')}
                  aria-label={t('rsq_search')}
                  className="flex-1 min-w-0 bg-transparent outline-none text-[14px]" data-testid="rsq-search" />
         </label>
@@ -76,7 +75,7 @@ export default function AngeboteDesk({
         {/* Calculations started but never turned into a quote: a row, not
             a fifth chip — they are not quotes yet. */}
         {drafts.length > 0 && (
-          <button type="button" onClick={() => setTab(showDrafts ? chip === 'all' ? 'open' : chip : 'drafts')}
+          <button type="button" onClick={() => setTab(showDrafts ? chip : 'drafts')}
                   aria-expanded={showDrafts} data-testid="quote-tab-drafts"
                   className="flex items-center gap-2.5 h-10 px-3 rounded-[10px] text-left text-[13px] font-semibold"
                   style={{ background: showDrafts ? '#fbebcb' : '#fdf8ef', border: `1px solid ${LINE}` }}>
@@ -151,13 +150,14 @@ export default function AngeboteDesk({
             <Plus size={17} aria-hidden="true" />{t('new_quote')}
           </Btn>
         </div>
-        <div className="mb-3.5"><FigRow items={figs} testid="rsq-figs" /></div>
+        {!failed && <div className="mb-3.5"><FigRow items={loading ? figs.map((f) => ({ ...f, value: '–', sub: '', tone: undefined })) : figs} testid="rsq-figs" /></div>}
         {error && (
           <div className="mb-3.5 flex items-start gap-2 rounded-xl bg-paper px-4 py-3 text-[13.5px] text-red-text" role="alert"
                style={{ border: '1px solid #efc3c9' }} data-testid="quote-error">
             <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" /><span>{error}</span>
           </div>
         )}
+        {failed ? <LoadError error={failed} onRetry={retry} title={t('quotes_err_load')} /> : (
         <div className="grid grid-cols-[minmax(340px,400px)_minmax(0,1fr)] bg-paper rounded-xl overflow-hidden items-stretch min-h-[560px]"
              style={{ border: `1px solid ${LINE}` }}>
           <div className="min-w-0 flex" style={{ borderRight: `1px solid ${LINE}` }}>
@@ -175,6 +175,7 @@ export default function AngeboteDesk({
             )}
           </div>
         </div>
+        )}
       </div>
     </div>
   );
@@ -216,7 +217,7 @@ function Row({ q, t, now, sel, busy, onPick }) {
         {busy ? <Loader2 size={15} className="animate-spin text-teal inline" /> : fmtEur(q.gross_total)}
       </span>
       <small className="text-[13px] text-ink-muted truncate">
-        {[q.customer_name, q.quote_number || q.job_number].filter(Boolean).join(' · ')}
+        {[q.tier_name, q.customer_name, q.quote_number || q.job_number].filter(Boolean).join(' · ')}
       </small>
       <small className={`text-[12.5px] text-right whitespace-nowrap ${when.hot ? 'text-amber-text font-semibold' : 'text-ink-muted'}`}>
         {when.key ? t(when.key, when.vars) : dayText(when.date, t, now)}
