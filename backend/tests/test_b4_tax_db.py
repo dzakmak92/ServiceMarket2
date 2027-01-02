@@ -9,7 +9,9 @@ end to end against a scratch database:
    Storno, Abschlag and Schlussrechnung counted once; drafts and payments do
    not count; the year before is separate.
 3. Turnover, Germany: payments received, by payment date.
-4. The flag is never changed, one business never sees another's sum, and an
+4. Sums the tax screens show: the whole year's expenses, not one page of
+   them, and the accountant's real invoice count per quarter, Stornos apart.
+5. The flag is never changed, one business never sees another's sum, and an
    erased account keeps no Geschäftsführer in its profile.
 
 Without DATABASE_URL it skips. Prints ALL OK, exits 1 on any failure.
@@ -238,7 +240,33 @@ with TestClient(entry.app) as c:
     c.cookies.clear()
     check(c.get("/api/tax/kleinunternehmer").status_code == 401, "signed out: 401")
 
-    print("── 4. erasure ──")
+    print("── 4. sums for the screens and the accountant ──")
+    login(c, A)
+    now = issue(c, A, 100, payment_terms_days=0)
+    check(now["payment_terms_days"] == 0 and str(now["due_date"])[:10] == TODAY.isoformat(),
+          "0 days to pay: due on the day of issue, not after 14")
+    for gross, ded in ((120, True), (60.60, True), (24, False)):
+        r = c.post("/api/tax/expenses", json={
+            "expense_date": TODAY.isoformat(), "category": "Material", "gross_amount": gross,
+            "vat_rate": 20, "vat_deductible": ded})
+        check(r.status_code == 201, f"expense {gross} ({r.status_code})")
+    d = c.get(f"/api/tax/expenses?year={YEAR}&limit=1").json()
+    check(len(d["expenses"]) == 1 and d["total"] == 3 and d["sum_gross"] == 204.6
+          and d["sum_input_vat"] == 30.1, "one row on the page, the sums of all three")
+    e = c.get(f"/api/tax/eur?year={YEAR}").json()
+    check(e["expenses_gross"] == 204.6 and e["expenses_net"] == 170.5, "EÜR: net and gross")
+    token = c.post(f"/api/tax/accountant-share?year={YEAR}").json()["accountant_token"]
+    c.cookies.clear()
+    v = c.get(f"/api/tax/public/accountant/{token}").json()["ust_va"]
+    want = c.portal.call(pg.fetchval, "select count(*) from invoices where pro_id = $1 and "
+                         "status <> 'draft' and type <> 'storno' "
+                         "and extract(year from issue_date) = $2", A["pro_id"], YEAR)
+    check(want > 1 and sum(q["invoice_count"] for q in v.values()) == want,
+          f"invoices counted as invoices ({want})")
+    check(all(round(q["output_net"] + q["output_vat"], 2) == q["output_gross"]
+              for q in v.values()), "gross is net plus VAT")
+
+    print("── 5. erasure ──")
     c.portal.call(pg.execute, "update users set deletion_scheduled_for = now() - interval '1 day' "
                   "where email = $1", A["email"])
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import api from '../../api/client';
+import LoadError from '../LoadError';
 import { fmtEur, fmtEur0 } from '../../utils/money';
 import { kleinView } from '../../utils/kleinLimit';
 
@@ -9,18 +10,19 @@ import { kleinView } from '../../utils/kleinLimit';
  *  is near or passed (Übersicht). */
 export default function KleinLimitCard({ year, t, onlyWarnings = false }) {
   const [data, setData] = useState(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
-    setData(null); setFailed(false);
+    setData(null); setFailed(null);
     api.get(`/api/tax/kleinunternehmer?year=${year}`)
       .then((r) => { if (live) setData(r.data); })
-      .catch(() => { if (live) setFailed(true); });
+      .catch((e) => { if (live) setFailed(e); });
     return () => { live = false; };
-  }, [year]);
+  }, [year, attempt]);
 
   if (failed && !onlyWarnings) {
-    return <div className="card-lg text-sm text-red-text" role="alert">{t('b4t_error')}</div>;
+    return <LoadError error={failed} title={t('b4t_error')} onRetry={() => setAttempt((a) => a + 1)} />;
   }
   const v = kleinView(data);
   if (!v || (onlyWarnings && !v.warn)) return null;

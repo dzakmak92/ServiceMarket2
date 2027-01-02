@@ -22,6 +22,7 @@ import { moneyLocale } from '../utils/money';
  * @param value   number | null
  * @param onChange (number | null) => void — null means the field is empty or
  *                 unreadable, which the caller must distinguish from 0.
+ * @param money   show "14.501,60" instead of "14501,6" (euro amounts)
  * @param min/max  clamped on blur, and announced to assistive tech.
  */
 /* Shown in the reader's convention, accepted in either. The display was
@@ -32,23 +33,28 @@ import { moneyLocale } from '../utils/money';
 
    Outside the component so it is stable across renders and can sit in an
    effect's dependency list without re-running it on every keystroke. */
-function show(v) {
+function show(v, money) {
   if (v == null) return '';
+  if (money && Number.isFinite(Number(v))) {
+    // de-AT groups a plain number with a space; amounts read 14.501,60.
+    const loc = moneyLocale() === 'de-AT' ? 'de-DE' : moneyLocale();
+    return Number(v).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
   return moneyLocale().startsWith('en') ? String(v) : String(v).replace('.', ',');
 }
 
 export default function NumberField({
-  value, onChange, min, max, className = '', onBlur, ...rest
+  value, onChange, min, max, className = '', onBlur, money = false, ...rest
 }) {
-  const [text, setText] = useState(() => show(value));
+  const [text, setText] = useState(() => show(value, money));
   const [focused, setFocused] = useState(false);
 
   /* Follow the value when it changes from outside — a recalculation, a
      template being applied — but never while the pro is mid-word. */
   useEffect(() => {
     if (focused) return;
-    setText(show(value));
-  }, [value, focused]);
+    setText(show(value, money));
+  }, [value, focused, money]);
 
   const commit = (raw) => {
     const n = parseDecimal(raw);
@@ -73,7 +79,7 @@ export default function NumberField({
         const out = commit(e.target.value);
         /* Show what was understood. If "1.234,50" was read as 1234.5, the
            field says so rather than leaving the pro to wonder. */
-        setText(show(out));
+        setText(show(out, money));
         onBlur?.(e);
       }}
       aria-valuemin={min}

@@ -1,6 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { formatError } from '../../api/client';
+import LoadError from '../../components/LoadError';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
+import useBusy from '../../hooks/useBusy';
+import { showError, focusFirstError } from '../../utils/showError';
+import { lineGap, termsOf } from './rechnungen/rechnungenLogic';
 import NumberField from '../../components/NumberField';
 import CashRegisterNotice from '../../components/pro/CashRegisterNotice';
 import { isValidIban, lookupBankFromIban } from '../../utils/ibanBicLookup';
@@ -165,6 +170,8 @@ export default function ProInvoiceEditorPage() {
   const [lines, setLines] = useState([]);
   const [invoice, setInvoice] = useState(null);   // the draft, once there is one
   const [dirty, setDirty] = useState(false);      // draft lines edited since the last save
+  const [headDirty, setHeadDirty] = useState(false);  // dates, terms or note not saved yet
+  const [checked, setChecked] = useState(false);  // a save was refused: mark what is missing
   const [terms, setTerms] = useState(14);
   const [note, setNote] = useState('');
   const [docDisc, setDocDisc] = useState(0);      // the accepted quote's document discount
@@ -190,6 +197,15 @@ export default function ProInvoiceEditorPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState(null);
+  const [, once] = useBusy();
+  const leave = useUnsavedGuard(dirty || headDirty);
+  /* The card at the top is off the screen when the thumb is at the issue
+     button, so every error is also said where it is seen. */
+  const fail = (e, fallback) => setError(showError(e, fallback));
+  /** A change to the header fields; saved when the field is left. */
+  const headEdits = useRef(0);
+  const head = (set) => (e) => { headEdits.current += 1; set(e.target.value); setHeadDirty(true); };
   /* The summary shown between "Ausstellen" and the real issue. */
   const [confirming, setConfirming] = useState(false);
   /* The pro chose to bill a job again that already has its invoice. */
@@ -204,11 +220,14 @@ export default function ProInvoiceEditorPage() {
 
   const type = invoice?.type || wantedType || 'standard';
 
-  const adopt = (inv) => {
+  /** The server's answer as the new state. `keepHead`: only the lines were
+   *  saved, so dates still in the fields are not put back to the old ones. */
+  const adopt = (inv, keepHead = false) => {
     setInvoice(inv);
     setLines((inv.lines || []).map(editable));
     setDirty(false);
-    if (inv.status === 'draft') {
+    setChecked(false);
+    if (inv.status === 'draft' && !keepHead) {
       setServiceStart(inv.service_date_start || '');
       setServiceEnd(inv.service_date_end || '');
       if (inv.note != null) setNote(inv.note || '');
@@ -241,14 +260,13 @@ export default function ProInvoiceEditorPage() {
     loadReadiness(inv.id);
   };
 
-  useEffect(() => {
-    (async () => {
+  const loadAll = async () => {
+      setLoading(true); setLoadError(null); setError('');
       if (!jobId) {
-        try { await loadJobless(); } catch (e) {
-          setError(e?.response?.data?.detail || t('proinv_load_failed'));
-        } finally { setLoading(false); }
+        try { await loadJobless(); } catch (e) { setLoadError(e); } finally { setLoading(false); }
         return;
       }
+      let known = false;
       try {
         const [{ data: j }, { data: list }, { data: p }] = await Promise.all([
           api.get(`/api/jobs/${jobId}`),
@@ -257,6 +275,7 @@ export default function ProInvoiceEditorPage() {
         ]);
         const jj = j?.job || j;
         const cust = parseCustomer(jj.customer);
+        known = true;
         setJob(jj);
         setPro(p);
         setCustomer(cust);
@@ -279,7 +298,7 @@ export default function ProInvoiceEditorPage() {
         if (draft) {
           const { data: full } = await api.get(`/api/invoices/${draft.id}`);
           adopt(full);
-          setTerms(full.payment_terms_days || 14);
+          setTerms(full.payment_terms_days ?? 14);
           loadReadiness(full.id);
           return;
         }
@@ -306,9 +325,16 @@ export default function ProInvoiceEditorPage() {
         }
         setLines(rows);
       } catch (e) {
-        setError(e?.response?.data?.detail || t('proinv_load_failed'));
+        /* Only an answer about this job ("nichts zu verrechnen") leaves the
+           form open. Without one the empty form would read as a job with no
+           positions, and a second draft could be made beside the first. */
+        const st = e?.response?.status;
+        if (known && st >= 400 && st < 500) setError(formatError(e));
+        else setLoadError(e);
       } finally { setLoading(false); }
-    })();
+  };
+  useEffect(() => {
+    loadAll();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobId, invoiceId]);
 
@@ -373,7 +399,7 @@ export default function ProInvoiceEditorPage() {
   const addLine = () => {
     setLines((arr) => [...arr, {
       key: `n${arr.length}${Date.now()}`, description: '', qty: 1,
-      unit: 'Stk', unit_price: 0, kind: 'labor',
+      unit: 'Stk', unit_price: null, kind: 'labor',
     }]);
     setDirty(true);
   };
@@ -420,7 +446,7 @@ export default function ProInvoiceEditorPage() {
       }));
       setDirty(true);
     } catch (e) {
-      setError(formatError(e));
+      fail(e);
     } finally { setSavingBau(false); }
   };
 
@@ -431,13 +457,14 @@ export default function ProInvoiceEditorPage() {
      back to full price), re-taxed the 10% material positions at 20%, and
      dropped every `source_quote_line_id`, which is the audit link back to
      the offer the customer signed. */
+  const gaps = lines.map(lineGap);
   const payload = () => lines
-    .filter((l) => l.description.trim())
+    .filter((_, i) => gaps[i] !== 'blank')
     .map((l, i) => {
       const out = {
         position: i + 1,
         description: l.description.trim(),
-        qty: Number(l.qty) || 1,
+        qty: Number(l.qty),
         unit: l.unit || 'Stk',
         unit_price: Number(l.unit_price) || 0,
         kind: l.kind,
@@ -452,6 +479,16 @@ export default function ProInvoiceEditorPage() {
       return out;
     });
 
+  /** A line with a price and no text is in the total on screen; leaving it
+   *  out of the payload took that money off the invoice without a word. */
+  const linesOk = () => {
+    setChecked(true);
+    if (!gaps.some((g) => g && g !== 'blank')) return true;
+    setError(showError(t('myinv_err_lines')));
+    focusFirstError();
+    return false;
+  };
+
   const loadReadiness = async (id) => {
     try {
       const { data } = await api.get(`/api/invoices/${id}/readiness`);
@@ -464,29 +501,37 @@ export default function ProInvoiceEditorPage() {
   /** The draft's header: dates, terms, note. Saved with the draft and again
       whenever a date changes, so what the PDF prints is what is on screen. */
   const saveHeader = async (id) => {
+    const edits = headEdits.current;
     const { data } = await api.patch(`/api/invoices/${id}`, {
       service_date_start: serviceStart || null,
       service_date_end: serviceEnd || null,
-      payment_terms_days: parseInt(terms, 10) || 14,
+      payment_terms_days: termsOf(terms),
       note: note.trim() || null,
     });
+    // A field changed while this was on its way is not saved yet.
+    if (headEdits.current === edits) setHeadDirty(false);
     return data;
   };
 
   const saveDates = async () => {
-    if (!invoice || invoice.status !== 'draft' || periodInvalid) return;
+    if (!invoice || invoice.status !== 'draft' || periodInvalid || !headDirty) return;
+    // At once: the same tap that leaves the field may leave the page, and
+    // the question would be about something already on its way.
+    setHeadDirty(false);
     try {
       setInvoice(await saveHeader(invoice.id));
       await loadReadiness(invoice.id);
     } catch (e) {
-      setError(formatError(e));
+      setHeadDirty(true);
+      fail(e);
     }
   };
 
   /** Create the draft, inheriting from the accepted quote where there is one.
    *  A job with no quote gets an empty draft from the server, and the lines
    *  typed here are put on it. */
-  const createDraft = async () => {
+  const createDraft = () => once(async () => {
+    if (!linesOk()) return;
     setBusy('draft'); setError('');
     try {
       const { data } = await api.post(
@@ -527,14 +572,14 @@ export default function ProInvoiceEditorPage() {
       try {
         inv = { ...inv, ...(await saveHeader(inv.id)) };
       } catch (e) {
-        setError(formatError(e));
+        fail(e);
       }
       adopt(inv);
       await loadReadiness(inv.id);
     } catch (e) {
-      setError(formatError(e) || t('proinv_draft_failed'));
+      fail(e, t('proinv_draft_failed'));
     } finally { setBusy(''); }
-  };
+  });
 
   useEffect(() => {
     if (!jobId || type !== 'abschlag') return undefined;
@@ -547,7 +592,7 @@ export default function ProInvoiceEditorPage() {
 
   /** An Abschlag is drawn up by the server from the contract, split across
    *  its VAT rates — the browser only says how much. */
-  const createAbschlag = async (step = null) => {
+  const createAbschlag = (step = null) => once(async () => {
     if (step == null && (!abValue || abValue <= 0)) return;
     setBusy('draft'); setError('');
     try {
@@ -557,31 +602,35 @@ export default function ProInvoiceEditorPage() {
       adopt(data);
       await loadReadiness(data.id);
     } catch (e) {
-      setError(formatError(e) || t('proinv_draft_failed'));
+      fail(e, t('proinv_draft_failed'));
     } finally { setBusy(''); }
-  };
+  });
 
   const saveLines = async () => {
     const { data } = await api.put(`/api/invoices/${invoice.id}/lines`, { lines: payload() });
-    adopt(data);
+    adopt(data, true);
     return data;
   };
 
-  const save = async () => {
+  const save = () => once(async () => {
+    if (!linesOk()) return;
     setBusy('save'); setError('');
     try {
-      const d = await saveLines();
+      let d = invoice;
+      if (dirty) d = await saveLines();
+      if (!periodInvalid) setInvoice(await saveHeader(invoice.id));
       toast.success(t('proinv_saved'));
       loadReadiness(d.id);
     } catch (e) {
-      setError(formatError(e) || t('proinv_draft_failed'));
+      fail(e, t('proinv_draft_failed'));
     } finally { setBusy(''); }
-  };
+  });
 
   /** Step one of issuing: save what is on screen, then show what would be
    *  issued. The figures in the summary are the server's, from the saved
    *  lines, so they are the ones the PDF will carry. */
-  const askIssue = async () => {
+  const askIssue = () => once(async () => {
+    if (!linesOk()) return;
     setBusy('issue'); setError('');
     try {
       if (dirty) await saveLines();
@@ -589,10 +638,14 @@ export default function ProInvoiceEditorPage() {
       const { data } = await api.get(`/api/invoices/${invoice.id}/readiness`);
       setReadiness(data);
       if (data.ready) setConfirming(true);
+      else {
+        setTimeout(() => document.getElementById('proinv-missing')
+          ?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
+      }
     } catch (e) {
-      setError(formatError(e) || t('proinv_issue_failed'));
+      fail(e, t('proinv_issue_failed'));
     } finally { setBusy(''); }
-  };
+  });
 
   /** An invoice as PDF: the draft as the customer would get it, or one
    *  already issued on this job (served as archived). */
@@ -605,7 +658,7 @@ export default function ProInvoiceEditorPage() {
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (e) {
       if (win) win.close();
-      setError(formatError(e));
+      fail(e);
     }
   };
 
@@ -636,18 +689,19 @@ export default function ProInvoiceEditorPage() {
   /** Freeze it. The number is allocated here and the lines become immutable.
    *  Unsaved edits are saved first — issuing what was on screen, not what
    *  was last stored. */
-  const issue = async () => {
+  const issue = () => once(async () => {
     setBusy('issue'); setError('');
     try {
       if (dirty) await saveLines();
       const { data } = await api.post(`/api/invoices/${invoice.id}/issue`, {
-        payment_terms_days: parseInt(terms, 10) || 14,
+        payment_terms_days: termsOf(terms),
         service_date_start: serviceStart || null,
         service_date_end: serviceEnd || null,
         /* Only after the summary said which invoice this one would sit
            beside, and the pro pressed the button that says so. */
         ...(dup ? { confirm_additional: true } : {}),
       });
+      leave();
       navigate(`/my-invoices?new=${data.id}`);
     } catch (e) {
       const d = e?.response?.data?.detail;
@@ -657,24 +711,27 @@ export default function ProInvoiceEditorPage() {
         setBusy('');
         return;
       }
-      setError(formatError(e) || t('proinv_issue_failed'));
-      setConfirming(false);
-      // A 422 names what is missing; refresh the list beside the button too.
-      loadReadiness(invoice.id);
+      fail(e, t('proinv_issue_failed'));
+      /* No connection or a server fault: the summary stays, "Verbindlich
+         ausstellen" can be tapped again. A refusal names what is missing, so
+         the list beside the button is refreshed and shown instead. */
+      const st = e?.response?.status;
+      if (st >= 400 && st < 500) { setConfirming(false); loadReadiness(invoice.id); }
     } finally { setBusy(''); }
-  };
+  });
 
-  const remove = async () => {
+  const remove = () => once(async () => {
     if (!window.confirm(t('proinv_delete_confirm'))) return;
     setBusy('delete'); setError('');
     try {
       await api.delete(`/api/invoices/${invoice.id}`);
       toast.success(t('proinv_deleted'));
+      leave();
       if (jobId) navigate(-1); else navigate('/my-invoices');
     } catch (e) {
-      setError(formatError(e));
+      fail(e);
     } finally { setBusy(''); }
-  };
+  });
 
   if (loading) return (
     <div className="min-h-screen bg-cream flex items-center justify-center">
@@ -682,16 +739,11 @@ export default function ProInvoiceEditorPage() {
     </div>
   );
 
-  /* A jobless draft that could not be loaded has nothing to fall back on:
-     there is no job to draw a new one up from. */
-  if (!jobId && !invoice) return (
+  if (loadError || (!jobId && !invoice)) return (
     <div className="min-h-screen bg-cream pb-24 rsr-ed">
       <div className="px-4 md:px-6 xl:px-8 py-5 lg:py-6 max-w-3xl mx-auto">
-        <Link to="/my-invoices" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal mb-3"><ChevronLeft size={16} /> {t('side_invoices')}</Link>
-        <div className="card-lg flex items-start gap-3 border-red-warn/40" data-testid="proinv-error-card">
-          <AlertCircle size={18} className="text-red-warn mt-0.5 flex-shrink-0" />
-          <p className="text-sm text-ink">{error || t('proinv_load_failed')}</p>
-        </div>
+        <Link to="/my-invoices" className="tap-44 inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal mb-3"><ChevronLeft size={16} /> {t('side_invoices')}</Link>
+        <LoadError error={loadError} title={jobId ? t('proinv_load_failed') : t('rsr_akte_failed')} onRetry={loadAll} />
       </div>
     </div>
   );
@@ -712,6 +764,13 @@ export default function ProInvoiceEditorPage() {
     : '';
   const settingsLink = `/settings?tab=invoice_details${here ? `&return=${encodeURIComponent(here)}` : ''}`;
 
+  /* What stands in the way, beside the issue button. With the dates the wrong
+     way round the server has none yet and would say "fehlt: Leistungsdatum"
+     about a field that is filled in. */
+  const missing = [
+    ...(periodInvalid ? [{ code: 'period' }] : []),
+    ...(readiness?.missing || []).filter((m) => !(periodInvalid && m.code === 'service_date')),
+  ];
   const abschlagForm = type === 'abschlag' && !invoice;
   const title = type === 'abschlag' ? t('proinv_title_abschlag')
     : type === 'schluss' ? t('proinv_title_schluss')
@@ -726,11 +785,11 @@ export default function ProInvoiceEditorPage() {
     <div className="min-h-screen bg-cream pb-24 rsr-ed">
       <div className="px-4 md:px-6 xl:px-8 py-5 lg:py-6 max-w-3xl mx-auto">
         <nav className="flex items-center gap-1.5 text-[13px] leading-[18px] mb-1.5" data-testid="proinv-crumb">
-          <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 font-semibold text-teal hover:underline">
+          <button onClick={() => navigate(-1)} className="tap-44 inline-flex items-center gap-1 font-semibold text-teal hover:underline">
             <ChevronLeft size={16} /> {t('btn_back')}
           </button>
           <span className="text-ink-muted" aria-hidden="true">·</span>
-          <Link to="/my-invoices" className="font-semibold text-teal hover:underline">{t('side_invoices')}</Link>
+          <Link to="/my-invoices" className="tap-44 font-semibold text-teal hover:underline">{t('side_invoices')}</Link>
         </nav>
         <div className="mb-5">
           <h1 className="font-headings font-bold text-[26px] lg:text-[28px] leading-[34px] text-ink" data-testid="proinv-title">
@@ -780,11 +839,11 @@ export default function ProInvoiceEditorPage() {
     <div className="min-h-screen bg-cream pb-24 rsr-ed">
       <div className="px-4 md:px-6 xl:px-8 py-5 lg:py-6 max-w-3xl mx-auto">
         <nav className="flex items-center gap-1.5 text-[13px] leading-[18px] mb-1.5" data-testid="proinv-crumb">
-          <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 font-semibold text-teal hover:underline">
+          <button onClick={() => navigate(-1)} className="tap-44 inline-flex items-center gap-1 font-semibold text-teal hover:underline">
             <ChevronLeft size={16} /> {t('btn_back')}
           </button>
           <span className="text-ink-muted" aria-hidden="true">·</span>
-          <Link to="/my-invoices" className="font-semibold text-teal hover:underline">{t('side_invoices')}</Link>
+          <Link to="/my-invoices" className="tap-44 font-semibold text-teal hover:underline">{t('side_invoices')}</Link>
         </nav>
         <div className="mb-5">
           {invoice?.status === 'draft' && (
@@ -822,7 +881,7 @@ export default function ProInvoiceEditorPage() {
         {/* ── Recipient: who the invoice is addressed to ─────────────── */}
         {customer && (
           <div className="card-lg mb-4" data-testid="proinv-customer">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted mb-1">
+            <p className="text-xs uppercase tracking-wider font-bold text-ink-muted mb-1">
               {t('inv_recipient')}
             </p>
             <p className="text-sm text-ink font-semibold">{customer.company_name || customer.name}</p>
@@ -832,7 +891,7 @@ export default function ProInvoiceEditorPage() {
               {customer.vat_id ? ` · ${customer.vat_id}` : ''}
             </p>
             {pro?.is_kleinunternehmer && (
-              <p className="text-[11px] text-ink-muted mt-2">{t('inv_vat_kleinunternehmer')}</p>
+              <p className="text-xs text-ink-muted mt-2">{t('inv_vat_kleinunternehmer')}</p>
             )}
             {!invoice && rcPossible(pro, customer) && (
               <label className="flex items-start gap-2 mt-3 text-sm text-ink cursor-pointer">
@@ -842,7 +901,7 @@ export default function ProInvoiceEditorPage() {
                        data-testid="proinv-bauleister" />
                 <span>
                   {t('inv_bauleister_label')}
-                  <span className="block text-[11px] text-ink-muted">
+                  <span className="block text-xs text-ink-muted">
                     {t(country === 'DE' ? 'inv_bauleister_help_de' : 'inv_bauleister_help_at')}
                   </span>
                 </span>
@@ -864,7 +923,7 @@ export default function ProInvoiceEditorPage() {
             )}
             {plan.some((p) => !p.final) && (
               <div className="mb-3" data-testid="proinv-abschlag-plan">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-muted mb-1">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-muted mb-1">
                   {t('proinv_plan_title')}
                 </p>
                 <ul className="space-y-1.5">
@@ -872,12 +931,12 @@ export default function ProInvoiceEditorPage() {
                     <li key={p.step} className="flex items-center justify-between gap-2 text-sm">
                       <span className="min-w-0">
                         {p.label} · {fmtNum(p.pct, Number.isInteger(Number(p.pct)) ? 0 : 2)} % · {fmtEur(p.gross)}
-                        <span className="block text-[11px] text-ink-muted">{p.due_label}</span>
+                        <span className="block text-xs text-ink-muted">{p.due_label}</span>
                       </span>
                       {p.final ? (
-                        <span className="text-[11px] text-ink-muted shrink-0">{t('proinv_plan_final')}</span>
+                        <span className="text-xs text-ink-muted shrink-0">{t('proinv_plan_final')}</span>
                       ) : p.billed ? (
-                        <span className="text-[11px] text-green-text shrink-0">{t('proinv_plan_billed')}</span>
+                        <span className="text-xs text-green-text shrink-0">{t('proinv_plan_billed')}</span>
                       ) : (
                         <button type="button" className="btn-secondary text-xs shrink-0"
                                 disabled={busy === 'draft'}
@@ -896,13 +955,13 @@ export default function ProInvoiceEditorPage() {
                 <button key={m} type="button" role="radio" aria-checked={mode === m}
                         onClick={() => { setAbMode(m); setAbValue(null); }}
                         data-testid={`proinv-abschlag-mode-${m}`}
-                        className={`px-3 py-1.5 rounded-[10px] border text-sm font-semibold
+                        className={`px-3 min-h-[44px] lg:min-h-0 py-1.5 rounded-[10px] border text-sm font-semibold
                                     ${mode === m ? 'bg-teal text-paper border-teal' : 'border-sm-border text-ink'}`}>
                   {t(m === 'percent' ? 'proinv_abschlag_percent' : 'proinv_abschlag_amount')}
                 </button>
               ))}
             </div>
-            <label className="text-[11px] text-ink-muted block">
+            <label className="text-xs text-ink-muted block">
               {t(mode === 'percent' ? 'proinv_abschlag_percent' : 'proinv_abschlag_amount')}
               <NumberField min={0} max={mode === 'percent' ? 100 : undefined}
                            className="input w-full sm:w-48 mt-0.5" value={abValue}
@@ -921,7 +980,7 @@ export default function ProInvoiceEditorPage() {
         {!abschlagForm && (
         <div className="card-lg mb-4">
           <div className="flex items-center justify-between mb-3">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted">
+            <p className="text-xs uppercase tracking-wider font-bold text-ink-muted">
               {t('proinv_lines')}
             </p>
             <button onClick={addLine} className="btn-ghost text-xs"
@@ -946,36 +1005,42 @@ export default function ProInvoiceEditorPage() {
                     onChange={(e) => setLine(i, 'description', e.target.value)}
                     placeholder={t('description')}
                     aria-label={t('description')}
+                    aria-invalid={(checked && gaps[i] === 'desc') || undefined}
                     data-testid={`proinv-desc-${i}`}
                   />
                   <button onClick={() => removeLine(i)}
-                          className="p-2 text-ink-muted hover:text-red-warn"
+                          className="w-11 h-11 -mr-2 shrink-0 inline-flex items-center justify-center text-ink-muted hover:text-red-warn"
                           aria-label={t('remove')} title={t('remove')}>
                     <Trash2 size={16} />
                   </button>
                 </div>
+                {checked && gaps[i] && gaps[i] !== 'blank' && (
+                  <p className="text-xs text-red-text" role="alert" data-testid={`proinv-gap-${i}`}>{t(`myinv_err_${gaps[i]}`)}</p>
+                )}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <label className="text-[11px] text-ink-muted">
+                  <label className="text-xs text-ink-muted">
                     {t('qty')}
                     <NumberField min={0} className="input w-full mt-0.5"
                                  value={l.qty} data-testid={`proinv-qty-${i}`}
-                                 onChange={(v) => setLine(i, 'qty', v ?? '')} />
+                                 aria-invalid={(checked && gaps[i] === 'qty') || undefined}
+                                 onChange={(v) => setLine(i, 'qty', v)} />
                   </label>
-                  <label className="text-[11px] text-ink-muted">
+                  <label className="text-xs text-ink-muted">
                     {t('unit')}
                     <input className="input w-full mt-0.5" value={l.unit}
                            onChange={(e) => setLine(i, 'unit', e.target.value)} />
                   </label>
-                  <label className="text-[11px] text-ink-muted">
+                  <label className="text-xs text-ink-muted">
                     {t('unit_price')}
-                    <NumberField min={0} className="input w-full mt-0.5"
+                    <NumberField money min={0} className="input w-full mt-0.5" placeholder="0,00"
                                  value={l.unit_price} data-testid={`proinv-price-${i}`}
-                                 onChange={(v) => setLine(i, 'unit_price', v ?? '')} />
+                                 aria-invalid={(checked && gaps[i] === 'price') || undefined}
+                                 onChange={(v) => setLine(i, 'unit_price', v)} />
                   </label>
                   {/* Inherited lines can carry a discount from the accepted
                       quote. Without a field it was invisible and the totals
                       looked like an arithmetic mistake. */}
-                  <label className="text-[11px] text-ink-muted">
+                  <label className="text-xs text-ink-muted">
                     {t('line_discount_short')}
                     <NumberField min={0} max={100} className="input w-full mt-0.5"
                                  value={l.discount_pct}
@@ -986,7 +1051,7 @@ export default function ProInvoiceEditorPage() {
                       printed invoice. It defaulted to labour everywhere,
                       which overstates what a German customer may deduct —
                       so it is an explicit choice here. */}
-                  <label className="text-[11px] text-ink-muted">
+                  <label className="text-xs text-ink-muted">
                     {t('proinv_kind')}
                     <select className="input w-full mt-0.5" value={l.kind}
                             onChange={(e) => setLine(i, 'kind', e.target.value)}>
@@ -997,7 +1062,7 @@ export default function ProInvoiceEditorPage() {
                       charge for a Bauleistung. A Kleinunternehmer has no
                       choice to make; the server zero-rates every line. */}
                   {!pro?.is_kleinunternehmer && (
-                    <label className="text-[11px] text-ink-muted">
+                    <label className="text-xs text-ink-muted">
                       {t('inv_vat_label')}
                       <select className="input w-full mt-0.5" value={treatmentOf(l)}
                               onChange={(e) => setTreatment(i, e.target.value)}
@@ -1050,7 +1115,7 @@ export default function ProInvoiceEditorPage() {
           {prior.length > 0 && totals.gross !== null && (
             <div className="mt-3 pt-3 border-t border-sm-border space-y-1 text-sm"
                  data-testid="proinv-deductions">
-              <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted">
+              <p className="text-xs uppercase tracking-wider font-bold text-ink-muted">
                 {t('proinv_deduct_title')}
               </p>
               {prior.map((p) => (
@@ -1068,14 +1133,14 @@ export default function ProInvoiceEditorPage() {
             </div>
           )}
           {(totals.gross === null) && (
-            <p className="text-[11px] text-ink-muted mt-2">{t('proinv_vat_note')}</p>
+            <p className="text-xs text-ink-muted mt-2">{t('proinv_vat_note')}</p>
           )}
           {/* The sentences the invoice will carry for its treatments, so the
               reverse-charge citation can be checked before issuing. */}
           {invoice && (invoice.legal_notes || []).length > 0 && (
             <div className="mt-3 space-y-1" data-testid="proinv-legal-notes">
               {invoice.legal_notes.map((n) => (
-                <p key={n} className="text-[11px] italic text-ink-muted">{n}</p>
+                <p key={n} className="text-xs italic text-ink-muted">{n}</p>
               ))}
             </div>
           )}
@@ -1085,25 +1150,26 @@ export default function ProInvoiceEditorPage() {
         {/* ── Leistungsdatum / Leistungszeitraum ───────────────────── */}
         {(!invoice || invoice.status === 'draft') && (
           <div className="card-lg mb-4" data-testid="proinv-service-dates">
-            <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted mb-2 flex items-center gap-1">
+            <p className="text-xs uppercase tracking-wider font-bold text-ink-muted mb-2 flex items-center gap-1">
               <CalendarDays size={12} /> {t('inv_service_date')}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="text-[11px] text-ink-muted">
+              <label className="text-xs text-ink-muted">
                 {t('inv_service_from')}
                 <input type="date" className="input w-full mt-0.5" value={serviceStart}
-                       onChange={(e) => setServiceStart(e.target.value)} onBlur={saveDates}
+                       onChange={head(setServiceStart)} onBlur={saveDates}
                        data-testid="proinv-service-start" />
               </label>
-              <label className="text-[11px] text-ink-muted">
+              <label className="text-xs text-ink-muted">
                 {t('inv_service_to')}
                 <input type="date" className="input w-full mt-0.5" value={serviceEnd}
                        min={serviceStart || undefined}
-                       onChange={(e) => setServiceEnd(e.target.value)} onBlur={saveDates}
+                       aria-invalid={periodInvalid || undefined}
+                       onChange={head(setServiceEnd)} onBlur={saveDates}
                        data-testid="proinv-service-end" />
               </label>
             </div>
-            <p className="text-[11px] text-ink-muted mt-2">{t('inv_service_help')}</p>
+            <p className="text-xs text-ink-muted mt-2">{t('inv_service_help')}</p>
             {periodInvalid && (
               <p className="text-xs text-red-warn mt-1" role="alert">{t('inv_service_period_invalid')}</p>
             )}
@@ -1117,18 +1183,18 @@ export default function ProInvoiceEditorPage() {
             {!abschlagForm && (
               <div className="card-lg mb-4">
                 <label htmlFor="proinv-terms"
-                       className="block text-[10px] uppercase tracking-wider font-bold text-ink-muted mb-1">
+                       className="block text-xs uppercase tracking-wider font-bold text-ink-muted mb-1">
                   {t('proinv_terms_days')}
                 </label>
-                <input id="proinv-terms" type="number" min="0" max="180"
+                <input id="proinv-terms" type="number" inputMode="numeric" min="0" max="180"
                        className="input w-full sm:w-40" value={terms}
-                       onChange={(e) => setTerms(e.target.value)} />
+                       onChange={head(setTerms)} />
                 <label htmlFor="proinv-note"
-                       className="block text-[10px] uppercase tracking-wider font-bold text-ink-muted mb-1 mt-3">
+                       className="block text-xs uppercase tracking-wider font-bold text-ink-muted mb-1 mt-3">
                   {t('notes')}
                 </label>
                 <textarea id="proinv-note" rows={2} className="input w-full"
-                          value={note} onChange={(e) => setNote(e.target.value)} />
+                          value={note} onChange={head(setNote)} />
               </div>
             )}
             {abschlagForm ? (
@@ -1169,18 +1235,18 @@ export default function ProInvoiceEditorPage() {
             </div>
             <div className="card-lg mb-4">
               <label htmlFor="proinv-terms"
-                     className="block text-[10px] uppercase tracking-wider font-bold text-ink-muted mb-1">
+                     className="block text-xs uppercase tracking-wider font-bold text-ink-muted mb-1">
                 {t('proinv_terms_days')}
               </label>
-              <input id="proinv-terms" type="number" min="0" max="180"
+              <input id="proinv-terms" type="number" inputMode="numeric" min="0" max="180"
                      className="input w-full sm:w-40" value={terms}
-                     onChange={(e) => setTerms(e.target.value)} onBlur={saveDates} />
+                     onChange={head(setTerms)} onBlur={saveDates} />
               <label htmlFor="proinv-note"
-                     className="block text-[10px] uppercase tracking-wider font-bold text-ink-muted mb-1 mt-3">
+                     className="block text-xs uppercase tracking-wider font-bold text-ink-muted mb-1 mt-3">
                 {t('notes')}
               </label>
               <textarea id="proinv-note" rows={2} className="input w-full"
-                        value={note} onChange={(e) => setNote(e.target.value)} onBlur={saveDates} />
+                        value={note} onChange={head(setNote)} onBlur={saveDates} />
             </div>
             {/* What the server would refuse over, said before the click.
                 Issuing used to succeed with no UID, no recipient and no
@@ -1193,18 +1259,19 @@ export default function ProInvoiceEditorPage() {
                 </p>
               </div>
             )}
-            {readiness && readiness.missing.length > 0 && (
-              <div className="card-lg mb-4 border-red-warn/40" data-testid="proinv-missing">
+            {missing.length > 0 && (
+              <div id="proinv-missing" className="card-lg mb-4 border-red-warn/40" data-testid="proinv-missing">
                 <p className="text-sm font-semibold text-ink">{t('inv_missing_title')}</p>
                 <ul className="mt-2 space-y-1 text-sm text-ink list-disc pl-5">
-                  {readiness.missing.map((m) => {
+                  {missing.map((m) => {
+                    if (m.code === 'period') return <li key={m.code} data-testid="proinv-missing-period">{t('inv_service_period_invalid')}</li>;
                     const key = `inv_missing_${m.code}`;
                     const label = t(key) === key ? (lang === 'de' ? m.de : m.en) : t(key);
                     return (
                       <li key={m.code} data-testid={`proinv-missing-${m.code}`}>
                         {label}
                         {boss && SUPPLIER_CODES.includes(m.code) && (
-                          <> · <Link to={settingsLink} className="underline text-teal"
+                          <> · <Link to={settingsLink} className="tap-44 underline text-teal"
                                      data-testid={`proinv-fix-${m.code}`}>
                             {/* An Austrian Kleinunternehmer has no UID: the
                                 fix is the switch beside the UID field. */}
@@ -1212,7 +1279,7 @@ export default function ProInvoiceEditorPage() {
                           </Link></>
                         )}
                         {CUSTOMER_CODES.includes(m.code) && customerId && (
-                          <> · <Link to={`/customers/${customerId}`} className="underline text-teal">{t('inv_fix_customer')}</Link></>
+                          <> · <Link to={`/customers/${customerId}`} className="tap-44 underline text-teal">{t('inv_fix_customer')}</Link></>
                         )}
                       </li>
                     );
@@ -1231,16 +1298,17 @@ export default function ProInvoiceEditorPage() {
                 <p className="text-xs text-ink-muted mt-1">{t('proinv_bank_missing_help')}</p>
                 {!boss && <p className="text-xs text-ink mt-2" data-testid="proinv-bank-ask-owner">{t('b5st_bank_owner')}</p>}
                 {boss && <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
-                  <label className="text-[11px] text-ink-muted">
+                  <label className="text-xs text-ink-muted">
                     {t('proinv_bank_holder')}
                     <input className="input w-full mt-0.5" value={bankForm.holder}
                            placeholder={pro?.business_name || ''}
                            onChange={(e) => setBankForm((f) => ({ ...f, holder: e.target.value }))}
                            data-testid="proinv-bank-holder" />
                   </label>
-                  <label className="text-[11px] text-ink-muted">
+                  <label className="text-xs text-ink-muted">
                     {t('proinv_bank_iban')}
                     <input className="input w-full mt-0.5 font-mono" value={bankForm.iban}
+                           autoCapitalize="characters" autoCorrect="off" autoComplete="off" spellCheck={false}
                            placeholder={country === 'DE' ? 'DE89 3704 0044 0532 0130 00' : 'AT61 1904 3002 3457 3201'}
                            onChange={(e) => setBankForm((f) => ({ ...f, iban: e.target.value.toUpperCase() }))}
                            data-testid="proinv-bank-iban" />
@@ -1253,7 +1321,7 @@ export default function ProInvoiceEditorPage() {
                     {bankBusy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                     {t('proinv_bank_save')}
                   </button>
-                  <Link to={settingsLink} className="text-xs underline text-teal">{t('proinv_bank_settings')}</Link>
+                  <Link to={settingsLink} className="tap-44 text-xs underline text-teal">{t('proinv_bank_settings')}</Link>
                 </div>}
                 <label className="flex items-start gap-2 mt-3 text-xs text-ink cursor-pointer">
                   <input type="checkbox" className="mt-0.5" checked={noBankOk}
@@ -1264,7 +1332,7 @@ export default function ProInvoiceEditorPage() {
               </div>
             )}
             <div className="flex gap-2 mb-2">
-              <button onClick={save} disabled={!!busy || !dirty}
+              <button onClick={save} disabled={!!busy || !(dirty || headDirty)}
                       className="btn-secondary flex-1" data-testid="proinv-save">
                 {busy === 'save' ? <Loader2 size={16} className="animate-spin" />
                   : <><Save size={16} /> {t('proinv_save_changes')}</>}
@@ -1304,7 +1372,7 @@ export default function ProInvoiceEditorPage() {
                       [t('proinv_confirm_vat'), fmtEur(cents(totals.gross - totals.net)), 'vat'],
                       [t('proinv_gross_total'), fmtEur(totals.gross), 'gross', true],
                     ] : []),
-                    [t('proinv_terms_days'), String(parseInt(terms, 10) || 0), 'terms'],
+                    [t('proinv_terms_days'), String(termsOf(terms)), 'terms'],
                   ].map(([k, v, id, strong]) => (
                     <div key={id} className="flex items-baseline justify-between gap-3">
                       <dt className={`min-w-0 ${strong ? 'text-ink font-semibold' : 'text-ink-muted'}`}>{k}</dt>
@@ -1339,7 +1407,7 @@ export default function ProInvoiceEditorPage() {
                 </div>
               </div>
             )}
-            <p className="text-[11px] text-ink-muted text-center mt-2 inline-flex items-center gap-1 w-full justify-center">
+            <p className="text-xs text-ink-muted text-center mt-2 inline-flex items-center gap-1 w-full justify-center">
               <CheckCircle2 size={11} /> {t('proinv_issue_help')}
             </p>
           </>

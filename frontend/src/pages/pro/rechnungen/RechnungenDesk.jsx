@@ -2,6 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import {
   Search, Download, Plus, FileSpreadsheet, CheckCircle2, Loader2, ArrowDown, ArrowUp,
 } from 'lucide-react';
+import LoadError from '../../../components/LoadError';
 import AdminPagination from '../../../components/admin/AdminPagination';
 import { apiBase } from '../../../api/client';
 import useIsBoss from '../../../hooks/useIsBoss';
@@ -41,7 +42,7 @@ export const nInv = (t, n) => t(n === 1 ? 'rsr_one_invoice' : 'myinv_count', { n
 export default function RechnungenDesk(p) {
   const boss = useIsBoss();
   const {
-    t, rows, loading, total, page, perPage, setPage, setPerPage,
+    t, rows, loading, error, failed, total, page, perPage, setPage, setPerPage,
     statusFilter, setStatusFilter, sourceFilter, setSourceFilter, search, setSearch,
     year, setYear, month, setMonth, MONTHS, sortBy, sortOrder, sortOn,
     stats, counts, overdueList, drafts, busy, exporting, justCreated,
@@ -58,21 +59,23 @@ export default function RechnungenDesk(p) {
 
   /* The panel always shows a row of the list on screen: the chosen one if
      it is still there, else the first. */
-  const sel = rows.find((r) => r.id === selId) || null;
+  const sel = (!failed && rows.find((r) => r.id === selId)) || null;
   useEffect(() => {
     if (!loading && rows.length && !rows.some((r) => r.id === selId)) setSelId(rows[0].id);
   }, [loading, rows, selId, setSelId]);
 
+  /* A figure that is not known is a dash, never € 0,00. */
+  const eur = (v) => (v == null ? '–' : fmtEur(v));
   const strip = [
-    { key: 'open', label: t('rsr_v_open'), value: fmtEur(stats.pending_brutto), sub: nInv(t, stats.pending_count || 0) },
-    { key: 'overdue', label: t('rsr_v_overdue'), value: fmtEur(ov.sum), tone: ov.count ? 'bad' : '',
-      sub: ov.count ? `${nInv(t, ov.count)} · ${t('rsr_days', { n: ov.maxDays })}` : t('rsr_v_none') },
-    { key: 'issued', label: t('rsr_v_issued', { y: yr }), value: fmtEur(stats.issued_brutto),
-      sub: `${nInv(t, stats.issued_count || 0)} · ${monthName(new Date(), 'short')} ${fmtEur(stats.this_month_brutto)}` },
-    { key: 'paid', label: t('rsr_v_paid', { y: yr }), value: fmtEur(stats.paid_brutto), tone: 'ok',
-      sub: t('rsr_v_paid_sub', { n: stats.paid_count || 0 }) },
-    { key: 'drafts', label: t('rsr_v_drafts'), value: fmtEur(dr.sum),
-      sub: t(dr.count === 1 ? 'rsr_v_draft_one' : 'rsr_v_drafts_sub', { n: dr.count }) },
+    { key: 'open', label: t('rsr_v_open'), value: eur(stats?.pending_brutto), sub: stats ? nInv(t, stats.pending_count || 0) : '–' },
+    { key: 'overdue', label: t('rsr_v_overdue'), value: eur(overdueList && ov.sum), tone: ov.count ? 'bad' : '',
+      sub: !overdueList ? '–' : ov.count ? `${nInv(t, ov.count)} · ${t('rsr_days', { n: ov.maxDays })}` : t('rsr_v_none') },
+    { key: 'issued', label: t('rsr_v_issued', { y: yr }), value: eur(stats?.issued_brutto),
+      sub: !stats ? '–' : `${nInv(t, stats.issued_count || 0)} · ${monthName(new Date(), 'short')} ${fmtEur(stats.this_month_brutto)}` },
+    { key: 'paid', label: t('rsr_v_paid', { y: yr }), value: eur(stats?.paid_brutto), tone: 'ok',
+      sub: !stats ? '–' : t('rsr_v_paid_sub', { n: stats.paid_count || 0 }) },
+    { key: 'drafts', label: t('rsr_v_drafts'), value: eur(drafts && dr.sum),
+      sub: !drafts ? '–' : t(dr.count === 1 ? 'rsr_v_draft_one' : 'rsr_v_drafts_sub', { n: dr.count }) },
   ];
 
   const tabOpts = MAIN_TABS.map((k) => ({ key: k, label: t(`rsr_tab_${k}`), count: counts?.[k] }));
@@ -128,6 +131,7 @@ export default function RechnungenDesk(p) {
           </div>
         )}
 
+        {error && !failed && <LoadError compact error={error} onRetry={act.reload} className="mb-2" />}
         <ValueStrip items={strip} testid="myinv-stats-grid" />
 
         {/* ── table + panel ─────────────────────────────────────── */}
@@ -201,6 +205,10 @@ export default function RechnungenDesk(p) {
                   <tr><td colSpan={cols.length} className="py-14 text-center" style={{ borderTop: `1px solid ${STRONG}` }}>
                     <Loader2 size={22} className="text-teal animate-spin inline" />
                   </td></tr>
+                ) : failed ? (
+                  <tr><td colSpan={cols.length} style={{ borderTop: `1px solid ${STRONG}` }}>
+                    <LoadError error={error} onRetry={act.reload} className="!border-0 !shadow-none" />
+                  </td></tr>
                 ) : rows.length === 0 ? (
                   <tr><td colSpan={cols.length} className="px-4 py-10 text-center" style={{ borderTop: `1px solid ${STRONG}` }} data-testid="myinv-empty">
                     <p className="text-[14px] font-semibold text-ink">{t('myinv_empty_title')}</p>
@@ -212,7 +220,7 @@ export default function RechnungenDesk(p) {
                        onPick={() => pick(r)} onOpen={() => openRow(r)} />
                 ))}
               </tbody>
-              {!loading && rows.length > 0 && (
+              {!loading && !failed && rows.length > 0 && (
                 <tfoot>
                   <tr className="text-[13.5px] font-semibold text-ink" style={{ background: SUNK }} data-testid="rsr-sums">
                     <td colSpan={full ? 5 : 3} className="pl-3.5 pr-2 h-[46px] truncate">
@@ -240,7 +248,7 @@ export default function RechnungenDesk(p) {
                              ovRow={ovById[sel.id] || null} stamp={stamp} pro={pro} />
               ) : (
                 <div className="bg-paper rounded-2xl p-8 text-center text-[13.5px] text-ink-muted" style={{ border: `1px solid ${LINE}` }}>
-                  {loading ? <Loader2 size={20} className="text-teal animate-spin inline" /> : t('rsr_pick')}
+                  {loading ? <Loader2 size={20} className="text-teal animate-spin inline" /> : failed ? '–' : t('rsr_pick')}
                 </div>
               )}
             </aside>

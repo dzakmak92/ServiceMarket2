@@ -349,7 +349,7 @@
     }
     .admin-table tbody td[data-label]::before, .stack-table tbody td[data-label]::before {
       content: attr(data-label);
-      @apply block text-[10px] uppercase tracking-[0.06em] font-bold text-ink-muted mb-0.5;
+      @apply block text-xs uppercase tracking-[0.06em] font-bold text-ink-muted mb-0.5;
     }
     /* action / button cells: keep buttons inline and full-width */
     .admin-table tbody td .flex, .stack-table tbody td .flex { @apply justify-start flex-wrap; }

@@ -693,7 +693,9 @@ async def issue(pro_id: str, invoice_id: str, *,
             return json.dumps({k: str(v) if v is not None else None
                                for k, v in dict(rec).items()}) if rec else None
 
-        terms = payment_terms_days or inv["payment_terms_days"] or 14
+        # 0 days is "sofort fällig", not a missing value.
+        terms = next((v for v in (payment_terms_days, inv["payment_terms_days"])
+                      if v is not None), 14)
         # The business's own calendar day. The database clock is UTC, so an
         # invoice issued in the first hour of 1 January was dated 31 December
         # and numbered in the old year's series (the number trigger takes its

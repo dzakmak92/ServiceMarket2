@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, FileDown, FileSpreadsheet, Info, Loader2, Settings } from 'lucide-react';
-import api, { formatError } from '../../api/client';
+import api from '../../api/client';
+import LoadError from '../LoadError';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
+import { showError } from '../../utils/showError';
 import { downloadFile } from '../../utils/downloadFile';
 import { KINDS, downloadPath, missing, onlyDigits, toForm } from '../../utils/fibuAt';
 
@@ -17,7 +20,7 @@ function Field({ label, hint, value, onChange, testId, placeholder, max }) {
       <input className="sm-input w-full mt-0.5 text-sm" inputMode="numeric" value={value || ''}
              placeholder={placeholder || ''} data-testid={testId}
              onChange={(e) => onChange(onlyDigits(e.target.value, max))} />
-      {hint && <span className="block text-[11px] text-ink-muted mt-0.5">{hint}</span>}
+      {hint && <span className="block text-xs text-ink-muted mt-0.5">{hint}</span>}
     </label>
   );
 }
@@ -25,7 +28,7 @@ function Field({ label, hint, value, onChange, testId, placeholder, max }) {
 export default function FibuAtCard({ year, t }) {
   const [data, setData] = useState(null);
   const [form, setForm] = useState(null);
-  const [loadError, setLoadError] = useState('');
+  const [loadError, setLoadError] = useState(null);
   const [error, setError] = useState('');
   const [quarter, setQuarter] = useState('');
   const [busy, setBusy] = useState('');
@@ -33,16 +36,19 @@ export default function FibuAtCard({ year, t }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [renumber, setRenumber] = useState(false);
+  const [touched, setTouched] = useState(false);
+  useUnsavedGuard(touched);
 
   const load = useCallback(async () => {
-    setLoadError('');
+    setLoadError(null);
     try {
       const { data: d } = await api.get('/api/tax/fibu-settings', { params: { year } });
       setData(d);
       setForm(toForm(d.settings));
+      setTouched(false);
       return true;
     } catch (e) {
-      setLoadError(formatError(e));
+      setLoadError(e);
       return false;
     }
   }, [year]);
@@ -69,15 +75,15 @@ export default function FibuAtCard({ year, t }) {
       setRenumber(false);
       if (await load()) setSaved(true);
     } catch (e) {
-      setError(formatError(e));
+      setError(showError(e));
     } finally {
       setSaving(false);
     }
   };
 
-  const set = (k, v) => { setSaved(false); setForm((f) => ({ ...f, [k]: v })); };
+  const set = (k, v) => { setSaved(false); setTouched(true); setForm((f) => ({ ...f, [k]: v })); };
   const setIn = (map, k, v) => {
-    setSaved(false);
+    setSaved(false); setTouched(true);
     setForm((f) => ({ ...f, [map]: { ...f[map], [k]: v } }));
   };
 
@@ -86,7 +92,7 @@ export default function FibuAtCard({ year, t }) {
       <FileSpreadsheet size={14} className="text-teal" />
       <p className="text-sm font-headings font-bold text-ink">{t('b5bm_title')}</p>
       {data?.saved && (
-        <span className="ml-auto text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full bg-teal/10 text-teal uppercase"
+        <span className="ml-auto text-xs font-bold tracking-wide px-2 py-0.5 rounded-full bg-teal/10 text-teal uppercase"
               data-testid="fibu-system-badge">{data.settings.system}</span>
       )}
     </div>
@@ -97,10 +103,7 @@ export default function FibuAtCard({ year, t }) {
       <div className="card-lg border-l-4 border-teal" data-testid="fibu-card">
         {title}
         {loadError ? (
-          <div className="text-xs text-red-700" role="alert" data-testid="fibu-load-error">
-            <p className="flex items-start gap-1"><AlertCircle size={12} className="mt-0.5 shrink-0" /> <span>{loadError}</span></p>
-            <button type="button" onClick={load} className="btn-ghost text-xs mt-2">{t('b5bm_retry')}</button>
-          </div>
+          <LoadError compact error={loadError} onRetry={load} />
         ) : (
           <p className="text-xs text-ink-muted flex items-center gap-1" data-testid="fibu-loading">
             <Loader2 size={12} className="animate-spin" /> {t('b5bm_loading')}
@@ -129,12 +132,12 @@ export default function FibuAtCard({ year, t }) {
             <span className="text-xs text-ink-muted">{t('b5bm_period')}:</span>
             {['', 'Q1', 'Q2', 'Q3', 'Q4'].map((q) => (
               <button key={q || 'year'} type="button" onClick={() => setQuarter(q)} aria-pressed={quarter === q}
-                      className={`px-3 py-1 rounded-[8px] text-xs font-semibold transition-colors ${quarter === q ? 'bg-teal text-paper' : 'bg-cream-soft text-ink-soft hover:bg-cream'}`}
+                      className={`px-3 min-h-[44px] md:min-h-0 py-1 rounded-[8px] text-xs font-semibold transition-colors ${quarter === q ? 'bg-teal text-paper' : 'bg-cream-soft text-ink-soft hover:bg-cream'}`}
                       data-testid={q ? `fibu-period-${q}` : 'fibu-period-full'}
               >{q || t('b5bm_year', { year })}</button>
             ))}
           </div>
-          <p className="text-[11px] text-ink-muted mb-1.5">{t('b5bm_order')}</p>
+          <p className="text-xs text-ink-muted mb-1.5">{t('b5bm_order')}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {KINDS.map((k, i) => (
               <button key={k} type="button" onClick={() => download(k)} disabled={!!busy}
@@ -157,7 +160,7 @@ export default function FibuAtCard({ year, t }) {
       </button>
 
       {error && (
-        <p className="mt-3 text-xs text-red-700 flex items-start gap-1" role="alert" data-testid="fibu-error">
+        <p className="mt-3 text-xs text-red-text flex items-start gap-1" role="alert" data-testid="fibu-error">
           <AlertCircle size={12} className="mt-0.5 shrink-0" /> <span className="min-w-0 break-words">{error}</span>
         </p>
       )}
@@ -184,13 +187,13 @@ export default function FibuAtCard({ year, t }) {
               </label>
             )}
           </div>
-          <p className="text-[11px] text-ink-muted" data-testid="fibu-format-note">
+          <p className="text-xs text-ink-muted" data-testid="fibu-format-note">
             {t(isRzl ? 'b5bm_note_rzl' : form.layout === 'ntcs' ? 'b5bm_note_ntcs' : 'b5bm_note_pr08')}
           </p>
 
           <div>
             <p className="text-xs font-semibold text-ink mb-1">{t('b5bm_accounts')}</p>
-            <p className="text-[11px] text-ink-muted mb-2">{t('b5bm_accounts_help')}</p>
+            <p className="text-xs text-ink-muted mb-2">{t('b5bm_accounts_help')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <Field label={t('b5bm_customer_start')} hint={t('b5bm_customer_start_hint')} value={form.customer_start}
                      onChange={(v) => set('customer_start', v)} testId="fibu-customer-start" />
@@ -201,17 +204,17 @@ export default function FibuAtCard({ year, t }) {
             </div>
           </div>
 
-          {nothing && <p className="text-[11px] text-ink-muted" data-testid="fibu-nothing">{t('b5bm_nothing', { year })}</p>}
+          {nothing && <p className="text-xs text-ink-muted" data-testid="fibu-nothing">{t('b5bm_nothing', { year })}</p>}
 
           {data.treatments.length > 0 && (
             <div>
               <p className="text-xs font-semibold text-ink mb-1">{t('b5bm_revenue_title')}</p>
-              <p className="text-[11px] text-ink-muted mb-2">{t(isRzl ? 'b5bm_codes_help_rzl' : 'b5bm_codes_help_bmd')}</p>
+              <p className="text-xs text-ink-muted mb-2">{t(isRzl ? 'b5bm_codes_help_rzl' : 'b5bm_codes_help_bmd')}</p>
               <div className="space-y-3">
                 {data.treatments.map((x) => (
                   <fieldset key={x.key} className="border-t border-cream pt-2">
                     <legend className="text-xs text-ink pr-2">{x.label}</legend>
-                    <div className={`grid gap-2 ${isRzl ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                    <div className={`grid gap-2 ${isRzl ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'}`}>
                       <Field label={t('b5bm_revenue')} value={form.revenue[x.key]} testId={`fibu-rev-${x.key}`}
                              onChange={(v) => setIn('revenue', x.key, v)} />
                       {isRzl ? (
@@ -238,7 +241,7 @@ export default function FibuAtCard({ year, t }) {
           {data.categories.length > 0 && (
             <div>
               <p className="text-xs font-semibold text-ink mb-1">{t('b5bm_expense_title')}</p>
-              <p className="text-[11px] text-ink-muted mb-2">{t('b5bm_expense_help')}</p>
+              <p className="text-xs text-ink-muted mb-2">{t('b5bm_expense_help')}</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {data.categories.map((c) => (
                   <Field key={c} label={c} value={form.expense[c]} testId={`fibu-exp-${c}`}
@@ -265,13 +268,13 @@ export default function FibuAtCard({ year, t }) {
           {data.customer_accounts > 0 && (
             <label className="flex items-start gap-2 text-xs text-ink-soft">
               <input type="checkbox" className="mt-0.5" checked={renumber} data-testid="fibu-renumber"
-                     onChange={(e) => { setSaved(false); setRenumber(e.target.checked); }} />
+                     onChange={(e) => { setSaved(false); setTouched(true); setRenumber(e.target.checked); }} />
               <span>{t('b5bm_renumber', { n: data.customer_accounts })}</span>
             </label>
           )}
 
           {gaps.length > 0 && (
-            <div className="text-[11px] text-ink-soft" data-testid="fibu-gaps">
+            <div className="text-xs text-ink-soft" data-testid="fibu-gaps">
               <p className="font-semibold">{t('b5bm_missing')}</p>
               <ul className="list-disc pl-4">
                 {gaps.map((g) => <li key={g.key + (g.name || '')}>{t(g.key)}{g.name ? `: ${g.name}` : ''}</li>)}
@@ -289,7 +292,7 @@ export default function FibuAtCard({ year, t }) {
         </div>
       )}
 
-      <p className="text-[10px] text-ink-muted mt-3 leading-relaxed">{t('b5bm_note')}</p>
+      <p className="text-xs text-ink-muted mt-3 leading-relaxed">{t('b5bm_note')}</p>
     </div>
   );
 }

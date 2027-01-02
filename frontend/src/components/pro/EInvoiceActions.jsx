@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { FileCode, Loader2, ShieldCheck } from 'lucide-react';
-import { toast } from 'sonner';
 import api from '../../api/client';
+import useBusy from '../../hooks/useBusy';
+import { showError } from '../../utils/showError';
 import { downloadFile } from '../../utils/downloadFile';
 
 /* E-invoice downloads and the archive fingerprint for one issued invoice.
@@ -18,6 +19,7 @@ const FORMATS = {
 
 export default function EInvoiceActions({ invoice, t, stacked = false }) {
   const [busy, setBusy] = useState('');
+  const [, once] = useBusy();
   const [archive, setArchive] = useState(null);
 
   useEffect(() => {
@@ -35,13 +37,13 @@ export default function EInvoiceActions({ invoice, t, stacked = false }) {
   const order = (invoice.invoice_country || 'AT').toUpperCase() === 'AT'
     ? ['ebinterface', 'xrechnung', 'cii'] : ['xrechnung', 'cii', 'ebinterface'];
 
-  const get = async (fmt) => {
+  const get = (fmt) => once(async () => {
     setBusy(fmt);
     const err = await downloadFile(`/api/invoices/${invoice.id}/einvoice/${fmt}.xml`,
       `${invoice.invoice_number}_${fmt}.xml`);
     setBusy('');
-    if (err) toast.error(err);
-  };
+    if (err) showError(err);
+  });
 
   return (
     <div className={stacked ? 'px-[18px] pb-4 text-xs' : 'px-5 py-2 border-b border-sm-border text-xs'} data-testid="einvoice-actions">
@@ -62,9 +64,9 @@ export default function EInvoiceActions({ invoice, t, stacked = false }) {
           </button>
         ))}
       </div>
-      <p className="text-[10px] text-ink-muted mt-1">{t('einv_xml_note')}</p>
+      <p className="text-xs text-ink-muted mt-1">{t('einv_xml_note')}</p>
       {archive?.sha256 && (
-        <p className="text-[10px] text-ink-muted mt-0.5 inline-flex items-center gap-1" data-testid="einvoice-archive"
+        <p className="text-xs text-ink-muted mt-0.5 inline-flex items-center gap-1" data-testid="einvoice-archive"
            title={archive.sha256}>
           <ShieldCheck size={11} /> {t('einv_archived').replace('{hash}', `${archive.sha256.slice(0, 16)}…`)}
         </p>

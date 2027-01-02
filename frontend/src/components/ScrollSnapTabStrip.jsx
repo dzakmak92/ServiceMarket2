@@ -117,7 +117,7 @@ export default function ScrollSnapTabStrip({
           >
             {t.label}
             {t.count != null && (
-              <span className={`ml-1.5 text-[10px] ${activeKey === t.key ? 'opacity-90' : 'opacity-60'}`}>
+              <span className={`ml-1.5 text-xs ${activeKey === t.key ? 'opacity-90' : 'opacity-80'}`}>
                 {t.count}
               </span>
             )}

@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { FileDown, FileSpreadsheet, Loader2, AlertCircle, Settings } from 'lucide-react';
-import api, { formatError } from '../../api/client';
+import api from '../../api/client';
+import LoadError from '../LoadError';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
+import { showError } from '../../utils/showError';
 import { downloadFile } from '../../utils/downloadFile';
 
 /* The DATEV card on the tax reports tab.
@@ -19,8 +22,12 @@ export default function DatevExportCard({ year, t }) {
   const [classes, setClasses] = useState([]);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [loadError, setLoadError] = useState(null);
+  const [touched, setTouched] = useState(false);
+  useUnsavedGuard(touched);
 
   const load = useCallback(async () => {
+    setLoadError(null);
     try {
       const { data } = await api.get('/api/tax/datev-settings', { params: { year } });
       const s = data.settings || {};
@@ -32,8 +39,9 @@ export default function DatevExportCard({ year, t }) {
         accounts: { ...(s.accounts || {}) },
       });
       setClasses(data.classes || []);
+      setTouched(false);
     } catch (e) {
-      setError(formatError(e));
+      setLoadError(e);
     }
   }, [year]);
 
@@ -69,15 +77,15 @@ export default function DatevExportCard({ year, t }) {
       setSaved(true);
       await load();
     } catch (e) {
-      setError(formatError(e));
+      setError(showError(e));
     } finally {
       setSaving(false);
     }
   };
 
-  const set = (k, v) => { setSaved(false); setForm((f) => ({ ...f, [k]: v })); };
+  const set = (k, v) => { setSaved(false); setTouched(true); setForm((f) => ({ ...f, [k]: v })); };
   const setAcct = (k, v) => {
-    setSaved(false);
+    setSaved(false); setTouched(true);
     setForm((f) => ({ ...f, accounts: { ...f.accounts, [k]: v.replace(/[^0-9]/g, '') } }));
   };
   const hasAt = classes.some((c) => c.key.startsWith('AT:'));
@@ -87,7 +95,7 @@ export default function DatevExportCard({ year, t }) {
       <div className="flex items-center gap-2 mb-1">
         <FileSpreadsheet size={14} className="text-teal" />
         <p className="text-sm font-headings font-bold text-ink">{t('tax_datev_title')}</p>
-        <span className="ml-auto text-[10px] font-bold tracking-wide px-2 py-0.5 rounded-full bg-teal/10 text-teal uppercase">EXTF 700</span>
+        <span className="ml-auto text-xs font-bold tracking-wide px-2 py-0.5 rounded-full bg-teal/10 text-teal uppercase">EXTF 700</span>
       </div>
       <p className="text-xs text-ink-muted mb-3">{t('einv_datev_help')}</p>
 
@@ -98,7 +106,7 @@ export default function DatevExportCard({ year, t }) {
             key={q || 'year'}
             type="button"
             onClick={() => setQuarter(q)}
-            className={`px-3 py-1 rounded-[8px] text-xs font-semibold transition-colors ${quarter === q ? 'bg-teal text-paper' : 'bg-cream-soft text-ink-soft hover:bg-cream'}`}
+            className={`px-3 min-h-[44px] md:min-h-0 py-1 rounded-[8px] text-xs font-semibold transition-colors ${quarter === q ? 'bg-teal text-paper' : 'bg-cream-soft text-ink-soft hover:bg-cream'}`}
             data-testid={q ? `datev-period-${q}` : 'datev-period-full'}
           >{q || t('tax_datev_full_year').replace('{y}', year)}</button>
         ))}
@@ -126,11 +134,12 @@ export default function DatevExportCard({ year, t }) {
       </div>
 
       {error && (
-        <p className="mt-3 text-xs text-red-700 flex items-start gap-1" role="alert" data-testid="datev-error">
+        <p className="mt-3 text-xs text-red-text flex items-start gap-1" role="alert" data-testid="datev-error">
           <AlertCircle size={12} className="mt-0.5 shrink-0" /> <span>{error}</span>
         </p>
       )}
 
+      {open && !form && loadError && <LoadError compact error={loadError} onRetry={load} className="mt-3" />}
       {open && form && (
         <div className="mt-3 space-y-3 border-t border-cream pt-3" data-testid="datev-settings">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -161,12 +170,12 @@ export default function DatevExportCard({ year, t }) {
                      data-testid="datev-mandant" />
             </label>
           </div>
-          <p className="text-[11px] text-ink-muted">{t('einv_datev_empty_hint')}</p>
+          <p className="text-xs text-ink-muted">{t('einv_datev_empty_hint')}</p>
 
           <div>
             <p className="text-xs font-semibold text-ink mb-1">{t('einv_datev_accounts')}</p>
-            {hasAt && <p className="text-[11px] text-ink-muted mb-2">{t('einv_datev_accounts_help')}</p>}
-            {classes.length === 0 && <p className="text-[11px] text-ink-muted">{t('einv_datev_no_classes')}</p>}
+            {hasAt && <p className="text-xs text-ink-muted mb-2">{t('einv_datev_accounts_help')}</p>}
+            {classes.length === 0 && <p className="text-xs text-ink-muted">{t('einv_datev_no_classes')}</p>}
             <div className="space-y-1.5">
               {classes.map((c) => (
                 <label key={c.key} className="flex items-center gap-2 text-xs text-ink-soft">
@@ -197,7 +206,7 @@ export default function DatevExportCard({ year, t }) {
         </div>
       )}
 
-      <p className="text-[10px] text-ink-muted mt-3 leading-relaxed">{t('einv_datev_note')}</p>
+      <p className="text-xs text-ink-muted mt-3 leading-relaxed">{t('einv_datev_note')}</p>
     </div>
   );
 }

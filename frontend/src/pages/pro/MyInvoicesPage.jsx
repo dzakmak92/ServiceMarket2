@@ -1,8 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import LoadError from '../../components/LoadError';
 import SkeletonList from '../../components/motion/SkeletonList';
-import api, { formatError, apiBase } from '../../api/client';
+import api, { apiBase } from '../../api/client';
 import { toast } from 'sonner';
+import { showError } from '../../utils/showError';
 import { useLang } from '../../contexts/LangContext';
 import useIsBoss from '../../hooks/useIsBoss';
 import PlanUsage from '../../components/plan/PlanUsage';
@@ -11,18 +13,20 @@ import AdminPagination from '../../components/admin/AdminPagination';
 import { fmtEur, fmtDateLong as fmtDate, moneyLocale } from '../../utils/money';
 import { useWide } from './arbeit/ui';
 import { draftHref } from './rechnungen/DetailPanel';
-import RechnungenDesk from './rechnungen/RechnungenDesk';
+import RechnungenDesk, { TYPE_LABEL, nInv } from './rechnungen/RechnungenDesk';
 import RechnungAkte from './rechnungen/RechnungAkte';
 import {
   ExternalInvoiceModal, PreviewModal, ShareModal, PaymentsModal, RefundModal, StornoModal,
+  MarkPaidModal,
 } from './rechnungen/dialogs';
 import {
-  PHONE_TABS, MAIN_TABS, listFilter, exportFilter, normalizeRow,
+  PHONE_TABS, MAIN_TABS, listFilter, exportFilter, normalizeRow, readList, writeList,
+  overdueSummary, draftSummary,
 } from './rechnungen/rechnungenLogic';
 import {
   Receipt, Loader2, Download, Share2, CheckCircle2, FileText, Eye,
   TrendingUp, Banknote, Hourglass, Search,
-  Plus, Ban, Trash2, CreditCard, ArrowUpDown, Globe, FolderOpen,
+  Plus, Ban, Trash2, CreditCard, ArrowUpDown, Globe, FolderOpen, AlertTriangle, PencilLine, FileSpreadsheet,
 } from 'lucide-react';
 import OwnerLink from '../../components/OwnerLink';
 
@@ -40,6 +44,8 @@ const monthNames = () => Array.from({ length: 12 }, (_, i) =>
 // week past its due date still read as due in two weeks. Count from the
 // due date instead, and say overdue when it is.
 function dueLabel(inv, t) {
+  // Nothing is owed on a credit note or a cancelled invoice.
+  if (inv.is_storno || inv.cancelled_by_storno_id || inv.status === 'cancelled') return '';
   if (inv.payment_status === 'paid') return t('myinv_paid');
   if (!inv.due_date) return t('myinv_due_in').replace('{n}', inv.payment_due_days);
   const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -56,38 +62,70 @@ export default function MyInvoicesPage() {
   const MONTHS = useMemo(monthNames, [lang]);
   const location = useLocation();
   const navigate = useNavigate();
+  const navType = useNavigationType();
+  const first = useRef(null);
+  if (!first.current) first.current = readList(location.search);
   const [rows, setRows] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(20);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [stamp, setStamp] = useState(0);  // one more with every list that arrived
   const [busy, setBusy] = useState(null);
   const [preview, setPreview] = useState(null);
   const [share, setShare] = useState(null);
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState(first.current.status);
   const [sourceFilter, setSourceFilter] = useState('all');
   const [showExternal, setShowExternal] = useState(false);
-  /* Seeded from ?q= so "View invoice" elsewhere in the app can land here
-     showing the one invoice it meant. */
-  const [search, setSearch] = useState(
-    () => new URLSearchParams(window.location.search).get('q') || '');
-  const [year, setYear] = useState(null);
-  const [month, setMonth] = useState(null);
-  const [sortBy, setSortBy] = useState('invoice_date');
-  const [sortOrder, setSortOrder] = useState('desc');
-  const [stats, setStats] = useState({
-    issued_brutto: 0, paid_brutto: 0, pending_brutto: 0, this_month_brutto: 0,
-    issued_count: 0, paid_count: 0, pending_count: 0,
-  });
+  /* All of these live in the address too, so reload, back and a link show
+     the same list ("Rechnung ansehen" elsewhere lands here with ?q=). */
+  const [search, setSearch] = useState(first.current.q);
+  const [query, setQuery] = useState(first.current.q);  // the search once typing pauses
+  const [year, setYear] = useState(first.current.year);
+  const [month, setMonth] = useState(first.current.month);
+  const [sortBy, setSortBy] = useState(first.current.sort);
+  const [sortOrder, setSortOrder] = useState(first.current.order);
+  const [stats, setStats] = useState(null);  // null: not known (yet)
+  const [extraError, setExtraError] = useState(null);
 
+  useEffect(() => {
+    if (query === search) return undefined;
+    const id = setTimeout(() => { setQuery(search); setPage(1); }, 300);
+    return () => clearTimeout(id);
+  }, [search, query]);
+
+  const inList = !new URLSearchParams(location.search).get('rg');
+  useEffect(() => {
+    if (!inList) return;
+    const next = writeList(location.search,
+      { status: statusFilter, sort: sortBy, order: sortOrder, year, month, q: query });
+    if (next !== writeList(location.search, readList(location.search))) {
+      navigate({ pathname: location.pathname, search: next }, { replace: true, state: location.state });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter, sortBy, sortOrder, year, month, query]);
+  /* Somebody else changed the address: back, a link, the bottom bar. The
+     page's own writing above is a REPLACE. */
+  useEffect(() => {
+    if (!inList || navType === 'REPLACE') return;
+    const l = readList(location.search);
+    setStatusFilter(l.status); setSortBy(l.sort); setSortOrder(l.order);
+    setYear(l.year); setMonth(l.month); setSearch(l.q); setQuery(l.q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
+
+  const run = useRef(0);
   const load = async () => {
+    run.current += 1;
+    const mine = run.current;
     setLoading(true);
     try {
       // The tab strip mixes three different columns — document status,
       // payment state and document type — so each tab is sent as the filter
       // it actually is (rechnungenLogic.listFilter).
       const params = new URLSearchParams(listFilter(statusFilter));
-      if (search) params.set('q', search);
+      if (query) params.set('q', query);
       if (year) params.set('year', year);
       if (month) params.set('month', month);
       params.set('sort_by', sortBy);
@@ -95,51 +133,53 @@ export default function MyInvoicesPage() {
       params.set('page', page);
       params.set('per_page', perPage);
       const { data } = await api.get(`/api/invoices?${params.toString()}`);
+      if (run.current !== mine) return;  // a newer request is on its way
+      setLoadError(null);
       // Normalised once here rather than at thirty call sites: the
       // Postgres names (gross_total, issue_date, payment_state …) as the
       // screen reads them (rechnungenLogic.normalizeRow).
       setRows((data.invoices || []).map(normalizeRow));
       setTotal(data.total ?? (data.invoices || []).length);
-    } finally { setLoading(false); }
+      setStamp((n) => n + 1);
+      if (!(data.invoices || []).length && data.total > 0 && page > 1) setPage(1);
+    } catch (e) {
+      if (run.current === mine) setLoadError(e);
+    } finally { if (run.current === mine) setLoading(false); }
   };
   useEffect(() => {
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter, sourceFilter, search, year, month, page, perPage, sortBy, sortOrder]);
+  }, [statusFilter, query, year, month, page, perPage, sortBy, sortOrder]);
 
-  // Fetch aggregated KPI stats once + whenever the year filter changes
-  /* Keyed on `rows`, not `rows.length`. Marking an invoice paid reloads the
-     same page with the same number of rows, so the length never changed and
-     the four tiles above kept showing the pre-payment figures until a filter
-     was touched. `load` builds a fresh array every time, so this fires. */
-  useEffect(() => {
-    const params = year ? `?year=${year}` : '';
-    api.get(`/api/invoices/stats${params}`)
-      .then((r) => setStats(r.data))
-      .catch(() => {});
-  }, [year, rows]);
-
-  /* The desktop's extra figures: who is overdue (GET /api/invoices/overdue,
+  /* The figures around the list: the totals, who is overdue (GET /api/invoices/overdue,
      also the dunning state of each row), what the drafts come to, and the
      count behind each tab (the same list query with per_page=1, read for
-     its total). Read again with every list reload, like the stats. */
+     its total). Read again with every list that arrived, so a payment shows
+     in the tiles at once. null is "not known" and is drawn as a dash: a
+     failed request must not read as € 0,00. */
   const wide = useWide();
-  const [overdueList, setOverdueList] = useState([]);
-  const [drafts, setDrafts] = useState([]);
+  const [overdueList, setOverdueList] = useState(null);
+  const [drafts, setDrafts] = useState(null);
   const [counts, setCounts] = useState({});
   const [pro, setPro] = useState(null);
   useEffect(() => {
-    if (!wide) return undefined;
+    if (!stamp) return undefined;
     let live = true;
-    api.get('/api/invoices/overdue').then((r) => { if (live) setOverdueList(r.data?.invoices || []); }).catch(() => {});
-    api.get('/api/invoices', { params: { status: 'draft', per_page: 200 } })
-      .then((r) => { if (live) setDrafts(r.data?.invoices || []); }).catch(() => {});
-    const base = { ...(search ? { q: search } : {}), ...(year ? { year } : {}), ...(month ? { month } : {}), per_page: 1 };
+    setExtraError(null);
+    const read = (url, params, set) => api.get(url, { params })
+      .then((r) => { if (live) set(r.data); })
+      .catch((e) => { if (live) { set(null); setExtraError(e); } });
+    read('/api/invoices/stats', year ? { year } : {}, setStats);
+    read('/api/invoices/overdue', {}, (d) => setOverdueList(d && (d.invoices || [])));
+    read('/api/invoices', { status: 'draft', per_page: 200 }, (d) => setDrafts(d && (d.invoices || [])));
+    const base = { ...(query ? { q: query } : {}), ...(year ? { year } : {}), ...(month ? { month } : {}), per_page: 1 };
     Promise.all(MAIN_TABS.map((k) => api.get('/api/invoices', { params: { ...base, ...listFilter(k) } })
       .then((r) => [k, r.data?.total ?? 0]).catch(() => [k, undefined])))
       .then((pairs) => { if (live) setCounts(Object.fromEntries(pairs)); });
     return () => { live = false; };
-  }, [wide, rows, search, year, month]);
+    // The filters are those of the list that just arrived.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stamp]);
   useEffect(() => {
     if (!wide || pro) return;
     api.get('/api/profile/pro').then((r) => setPro(r.data)).catch(() => {});
@@ -180,12 +220,7 @@ export default function MyInvoicesPage() {
       a.href = url; a.download = `${inv.invoice_number}.pdf`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
-    } finally { setBusy(null); }
-  };
-  const markPaid = async (inv) => {
-    setBusy(inv.id);
-    try { await api.post(`/api/invoices/${inv.id}/mark-paid`); await load(); }
-    catch (e) { toast.error(formatError(e)); }
+    } catch (e) { showError(e); }
     finally { setBusy(null); }
   };
 
@@ -201,7 +236,7 @@ export default function MyInvoicesPage() {
       await api.delete(`/api/invoices/${inv.id}`);
       toast.success(t('proinv_deleted'));
       await load();
-    } catch (e) { toast.error(formatError(e)); }
+    } catch (e) { showError(e); }
     finally { setBusy(null); }
   };
 
@@ -233,14 +268,13 @@ export default function MyInvoicesPage() {
       /* responseType 'blob' means the error body is a Blob too, so the usual
          `detail` read comes back undefined. 404 here means the filter matched
          no issued invoice, which is a sentence, not an error. */
-      toast.error(e?.response?.status === 404
-        ? t('myinv_export_empty')
-        : formatError(e));
+      showError(e?.response?.status === 404 ? t('myinv_export_empty') : e);
     } finally { setExporting(false); }
   };
 
   // ── Payments + Storno state ──────────────────────────────
   const [payDialog, setPayDialog] = useState(null);    // invoice obj
+  const [paidDialog, setPaidDialog] = useState(null);  // invoice obj
   const [stornoDialog, setStornoDialog] = useState(null); // invoice obj
   const [refundDialog, setRefundDialog] = useState(null); // cancelled invoice obj
 
@@ -263,7 +297,7 @@ export default function MyInvoicesPage() {
     preview: openPreview,
     download: downloadPdf,
     share: (inv) => setShare(inv),
-    markPaid,
+    markPaid: (inv) => setPaidDialog(inv),
     addPayment: (inv) => setPayDialog(inv),
     storno: (inv) => setStornoDialog(inv),
     refund: (inv) => setRefundDialog(inv),
@@ -290,16 +324,20 @@ export default function MyInvoicesPage() {
         <PaymentsModal
           invoice={payDialog}
           onClose={() => setPayDialog(null)}
-          reload={async () => { await load(); }}
+          reload={load}
           t={t}
         />
+      )}
+
+      {paidDialog && (
+        <MarkPaidModal invoice={paidDialog} onClose={() => setPaidDialog(null)} reload={load} t={t} />
       )}
 
       {refundDialog && (
         <RefundModal
           invoice={refundDialog}
           onClose={() => setRefundDialog(null)}
-          reload={async () => { await load(); }}
+          reload={load}
           t={t}
         />
       )}
@@ -308,7 +346,7 @@ export default function MyInvoicesPage() {
         <StornoModal
           invoice={stornoDialog}
           onClose={() => setStornoDialog(null)}
-          reload={async () => { await load(); }}
+          reload={load}
           t={t}
         />
       )}
@@ -340,7 +378,7 @@ export default function MyInvoicesPage() {
     return (
       <>
         <RechnungenDesk
-          t={t} rows={filtered} loading={loading} total={total}
+          t={t} rows={filtered} loading={loading} error={loadError || extraError} failed={!!loadError} total={total}
           page={page} perPage={perPage} setPage={setPage} setPerPage={setPerPage}
           statusFilter={statusFilter} setStatusFilter={setStatusFilter}
           sourceFilter={sourceFilter} setSourceFilter={setSourceFilter}
@@ -356,7 +394,14 @@ export default function MyInvoicesPage() {
     );
   }
 
-  /* Phone and tablet: the card list as it always was. */
+  const ov = overdueSummary(overdueList);
+  const dr = draftSummary(drafts);
+  const eur = (v) => (v == null ? '–' : fmtEur(v));
+  const short = (n) => (n == null ? '–' : `${n} ${t('myinv_invoices_short')}`);
+  const pick = (k) => { setStatusFilter(k); setPage(1); };
+  const TAB_LABEL = { all: 'myinv_filter_all', unpaid: 'myinv_status_unpaid' };
+
+  /* Phone and tablet: the card list. */
   return (
     <div className="min-h-screen bg-cream pb-24 md:pb-12">
       <div className="page-container py-8 max-w-5xl">
@@ -373,7 +418,7 @@ export default function MyInvoicesPage() {
             <PlanUsage section="rechnungen" />
             <button
               onClick={() => setShowExternal(true)}
-              className="btn-primary text-sm px-4 py-2 rounded-full flex items-center gap-2"
+              className="btn-primary text-sm px-4 py-2 min-h-[44px] rounded-full flex items-center gap-2"
               data-testid="myinv-new-external-btn"
             >
               <Plus size={16} /> {t('myinv_new_external')}
@@ -388,11 +433,18 @@ export default function MyInvoicesPage() {
         )}
 
         {/* ── Overview stats ────────────────────────────── */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6" data-testid="myinv-stats-grid">
-          <StatCard icon={TrendingUp} colour="text-teal" label={t('myinv_stat_issued_ytd')} value={fmtEur(stats.issued_brutto)} sub={`${stats.issued_count} ${t('myinv_invoices_short')}`} />
-          <StatCard icon={Banknote}   colour="text-green-text" label={t('myinv_stat_paid_ytd')} value={fmtEur(stats.paid_brutto)} sub={`${stats.paid_count} ${t('myinv_invoices_short')}`} />
-          <StatCard icon={Hourglass}  colour="text-amber" label={t('myinv_stat_pending')} value={fmtEur(stats.pending_brutto)} sub={`${stats.pending_count} ${t('myinv_invoices_short')}`} />
-          <StatCard icon={Receipt}    colour="text-ink"   label={t('myinv_stat_this_month')} value={fmtEur(stats.this_month_brutto)} sub={t('myinv_stat_this_month_sub')} />
+        {extraError && !loadError && <LoadError compact error={extraError} onRetry={load} className="mb-2" />}
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-6" data-testid="myinv-stats-grid">
+          <StatCard icon={TrendingUp} colour="text-teal" label={t('myinv_stat_issued_ytd')} value={eur(stats?.issued_brutto)} sub={short(stats?.issued_count)} />
+          <StatCard icon={Banknote}   colour="text-green-text" label={t('myinv_stat_paid_ytd')} value={eur(stats?.paid_brutto)} sub={short(stats?.paid_count)} />
+          <StatCard icon={Hourglass}  colour="text-amber" label={t('myinv_stat_pending')} value={eur(stats?.pending_brutto)} sub={short(stats?.pending_count)} />
+          <StatCard icon={Receipt}    colour="text-ink"   label={t('myinv_stat_this_month')} value={eur(stats?.this_month_brutto)} sub={t('myinv_stat_this_month_sub')} />
+          <StatCard icon={AlertTriangle} colour={ov.count ? 'text-red-warn' : 'text-ink-muted'} label={t('rsr_v_overdue')} value={eur(overdueList && ov.sum)}
+                    bad={ov.count > 0} onClick={() => pick('overdue')} testid="myinv-tile-overdue"
+                    sub={!overdueList ? '–' : ov.count ? `${nInv(t, ov.count)} · ${t('rsr_days', { n: ov.maxDays })}` : t('rsr_v_none')} />
+          <StatCard icon={PencilLine} colour="text-ink-muted" label={t('rsr_v_drafts')} value={eur(drafts && dr.sum)}
+                    onClick={() => pick('draft')} testid="myinv-tile-draft"
+                    sub={drafts ? t(dr.count === 1 ? 'rsr_v_draft_one' : 'rsr_v_drafts_sub', { n: dr.count }) : '–'} />
         </div>
 
         {/* ── Filter + search row ────────────────────────
@@ -400,16 +452,11 @@ export default function MyInvoicesPage() {
         <div className="flex flex-col md:flex-row items-stretch md:items-center gap-2 mb-4">
           <div className="min-w-0 md:flex-1">
             <ScrollSnapTabStrip
-              tabs={[
-                { key: 'all', label: t('myinv_filter_all') },
-                { key: 'issued', label: t('myinv_status_issued') },
-                { key: 'partial', label: t('myinv_status_partial') },
-                { key: 'paid', label: t('myinv_status_paid') },
-                { key: 'storno', label: t('myinv_status_storno') },
-                { key: 'cancelled', label: t('myinv_status_cancelled') },
-              ]}
+              tabs={PHONE_TABS.map((k) => ({
+                key: k, label: t(TAB_LABEL[k] || `myinv_status_${k}`), count: counts[k],
+              }))}
               activeKey={statusFilter}
-              onChange={setStatusFilter}
+              onChange={pick}
               testidPrefix="myinv-filter"
               variant="pills"
             />
@@ -420,6 +467,7 @@ export default function MyInvoicesPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('myinv_search_ph')}
+              aria-label={t('myinv_search_ph')}
               className="sm-input pl-9 text-sm w-full"
               data-testid="myinv-search"
             />
@@ -428,7 +476,7 @@ export default function MyInvoicesPage() {
 
         {/* ── Source filter: ServiceMarket vs external (off-platform) ── */}
         <div className="flex items-center gap-2 mb-4 flex-wrap" data-testid="myinv-source-filter">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">{t('myinv_source_label')}:</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">{t('myinv_source_label')}:</span>
           {[
             { key: 'all', label: t('myinv_source_all') },
             { key: 'servicemarket', label: t('myinv_source_sm') },
@@ -437,7 +485,7 @@ export default function MyInvoicesPage() {
             <button
               key={s.key}
               onClick={() => { setSourceFilter(s.key); setPage(1); }}
-              className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${sourceFilter === s.key ? 'bg-teal text-paper border-teal' : 'border-sm-border text-ink-soft hover:bg-cream-soft'}`}
+              className={`tap-44 text-xs px-3 py-1.5 rounded-full border transition-colors ${sourceFilter === s.key ? 'bg-teal text-paper border-teal' : 'border-sm-border text-ink-soft hover:bg-cream-soft'}`}
               data-testid={`myinv-source-${s.key}`}
             >
               {s.label}
@@ -447,11 +495,12 @@ export default function MyInvoicesPage() {
 
         {/* Year + Month filter row */}
         <div className="flex items-center flex-wrap gap-2 mb-4" data-testid="myinv-period-filter">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">{t('period')}</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">{t('period')}</span>
           <select
             value={year || ''}
             onChange={(e) => { setYear(e.target.value ? parseInt(e.target.value, 10) : null); setMonth(null); setPage(1); }}
-            className="sm-input text-xs h-8 py-0 max-w-[120px]"
+            className="sm-input text-xs h-11 md:h-8 py-0 max-w-[120px]"
+            aria-label={t('period')}
             data-testid="myinv-filter-year"
           >
             <option value="">{t('all_years')}</option>
@@ -463,7 +512,8 @@ export default function MyInvoicesPage() {
             <select
               value={month || ''}
               onChange={(e) => { setMonth(e.target.value ? parseInt(e.target.value, 10) : null); setPage(1); }}
-              className="sm-input text-xs h-8 py-0 max-w-[140px]"
+              className="sm-input text-xs h-11 md:h-8 py-0 max-w-[160px]"
+              aria-label={t('inv_all_months')}
               data-testid="myinv-filter-month"
             >
               <option value="">{t('inv_all_months')}</option>
@@ -480,37 +530,45 @@ export default function MyInvoicesPage() {
           >
             <Download size={12} /> {t('myinv_export_all_pdf') || 'Export all as PDF'}
           </button>}
+          {boss && <a href={`${apiBase}/api/tax/exports/revenue.csv?year=${year || new Date().getFullYear()}`}
+                      className="btn-ghost text-xs" title={t('rsr_revenue_csv_hint')} data-testid="rsr-revenue-csv">
+            <FileSpreadsheet size={12} /> {t('rsr_revenue_csv', { y: year || new Date().getFullYear() })}
+          </a>}
           <span className="ml-auto text-xs text-ink-muted" data-testid="myinv-total-count">{t('myinv_count', { n: total })}</span>
         </div>
 
         {/* Sort row */}
         <div className="flex items-center gap-2 mb-4 flex-wrap">
           <ArrowUpDown size={13} className="text-ink-muted flex-shrink-0" />
-          <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">{t('sort')}</span>
+          <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">{t('sort')}</span>
           <select
             value={sortBy}
             onChange={(e) => { setSortBy(e.target.value); setPage(1); }}
-            className="sm-input text-xs h-8 py-0"
+            className="sm-input text-xs h-11 md:h-8 py-0 !w-auto"
+            aria-label={t('sort')}
             data-testid="myinv-sort-by"
           >
             <option value="invoice_date">{t('sort_date')}</option>
             <option value="total_brutto">{t('sort_amount')}</option>
             <option value="invoice_number">{t('sort_number')}</option>
+            <option value="customer">{t('rsr_col_customer')}</option>
+            <option value="due_date">{t('myinv_due_sort')}</option>
           </select>
           <button
             onClick={() => { setSortOrder((o) => o === 'desc' ? 'asc' : 'desc'); setPage(1); }}
-            className="sm-input text-xs h-8 px-3 flex items-center gap-1"
+            className="sm-input text-xs h-11 md:h-8 px-3 !w-auto flex items-center gap-1"
             data-testid="myinv-sort-order"
-            title={sortOrder === 'desc' ? 'Newest / Highest first' : 'Oldest / Lowest first'}
           >
             {sortOrder === 'desc' ? `↓ ${t('sort_desc')}` : `↑ ${t('sort_asc')}`}
           </button>
         </div>
 
         {/* ── List ─────────────────────────────────────── */}
-        <SwipeableTabPanel tabKeys={PHONE_TABS} activeKey={statusFilter} onChange={setStatusFilter}>
+        <SwipeableTabPanel tabKeys={PHONE_TABS} activeKey={statusFilter} onChange={pick}>
           {loading ? (
             <SkeletonList rows={4} />
+          ) : loadError ? (
+            <LoadError error={loadError} onRetry={load} />
           ) : filtered.length === 0 ? (
             <div className="card-lg text-center py-10" data-testid="myinv-empty">
               <FileText size={36} className="mx-auto text-ink-muted mb-2" />
@@ -528,7 +586,7 @@ export default function MyInvoicesPage() {
                   onPreview={() => openPreview(inv)}
                   onDownload={() => downloadPdf(inv)}
                   onShare={() => setShare(inv)}
-                  onMarkPaid={() => markPaid(inv)}
+                  onMarkPaid={() => setPaidDialog(inv)}
                   onAddPayment={() => setPayDialog(inv)}
                   onStorno={() => setStornoDialog(inv)}
                   onRefund={() => setRefundDialog(inv)}
@@ -548,7 +606,7 @@ export default function MyInvoicesPage() {
           )}
         </SwipeableTabPanel>
 
-        <OwnerLink to="/billing" className="block text-center text-xs text-ink-muted hover:text-teal mt-6 underline">
+        <OwnerLink to="/billing" className="tap-44 block text-center text-xs text-ink-muted hover:text-teal mt-6 underline">
           {t('myinv_manage_toolkit')}
         </OwnerLink>
       </div>
@@ -561,16 +619,17 @@ export default function MyInvoicesPage() {
 
 
 
-function StatCard({ icon: Icon, colour, label, value, sub }) {
+function StatCard({ icon: Icon, colour, label, value, sub, onClick, bad, testid }) {
+  const Box = onClick ? 'button' : 'div';
   return (
-    <div className="card-lg p-4" data-testid={`myinv-stat-${label}`}>
+    <Box type={onClick ? 'button' : undefined} onClick={onClick} className="card-lg !p-4 text-left min-w-0" data-testid={testid || `myinv-stat-${label}`}>
       <div className="flex items-center gap-2 mb-1">
         <Icon size={14} className={colour} />
-        <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted">{label}</p>
+        <p className="text-xs uppercase tracking-wide font-bold text-ink-muted min-w-0 break-words">{label}</p>
       </div>
-      <p className="text-xl font-headings font-bold text-ink">{value}</p>
-      <p className="text-[11px] text-ink-muted">{sub}</p>
-    </div>
+      <p className={`text-xl font-headings font-bold ${bad ? 'text-red-text' : 'text-ink'}`}>{value}</p>
+      <p className="text-xs text-ink-muted">{sub}</p>
+    </Box>
   );
 }
 
@@ -601,6 +660,12 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
      the repayment is booked, so it is shown here with the step that does it. */
   const creditHeld = isCancelled && paid > 0.005;
   /* Legacy rows only: a payment booked on the credit note itself. */
+  /* Which kind of invoice and which job; on a final invoice the sum above is
+     the whole job, and what is still to pay is less by the earlier parts. */
+  const kindLine = [!isStorno && TYPE_LABEL[inv.type] ? t(TYPE_LABEL[inv.type]) : null, inv.job_number, inv.job_title]
+    .filter(Boolean).join(' · ');
+  const isRest = !isDraft && !isStorno && !isCancelled && Number(inv.prior_payments_gross || 0) > 0.005;
+  const due = isDraft ? '' : dueLabel(inv, t);
   const stornoPaid = isStorno && Math.abs(paid) > 0.005;
 
   const status = isDraft ? 'draft'
@@ -608,7 +673,7 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
   const pillCls = {
     paid: 'status-done',
     issued: 'status-pending',
-    partial: 'bg-amber/15 text-amber-deep border border-amber/40',
+    partial: 'bg-amber/15 text-amber-text border border-amber/40',
     overdue: 'bg-red-warn/10 text-red-text border border-red-warn/30',
     storno: 'bg-red-warn/10 text-red-text border border-red-warn/30',
     cancelled: 'bg-ink-muted/15 text-ink-muted border border-ink-muted/30 line-through',
@@ -626,29 +691,30 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
             <p className={`font-mono text-sm ${isCancelled ? 'line-through text-ink-muted' : 'text-ink'}`}>
               {inv.invoice_number || t('myinv_no_number_yet')}
             </p>
-            <span className={`status-pill ${pillCls}`}>
+            <span className={`status-pill text-xs ${pillCls}`}>
               {t(`myinv_status_${status}`) || status}
             </span>
             {isExternal && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#6366f1]/12 text-[#4f46e5] border border-[#6366f1]/30" data-testid={`myinv-external-badge-${inv.id}`}>
+              <span className="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-[#6366f1]/12 text-[#4f46e5] border border-[#6366f1]/30" data-testid={`myinv-external-badge-${inv.id}`}>
                 <Globe size={10} /> {t('myinv_external_badge')}
               </span>
             )}
             {isStorno && (
-              <span className="text-[10px] text-ink-muted">↺ {inv.storno_of_invoice_number}</span>
+              <span className="text-xs text-ink-muted">↺ {inv.storno_of_invoice_number}</span>
             )}
             {isCancelled && (
-              <span className="text-[10px] text-ink-muted">→ {inv.cancelled_by_storno_number}</span>
+              <span className="text-xs text-ink-muted">→ {inv.cancelled_by_storno_number}</span>
             )}
           </div>
           <p className="text-sm text-ink-soft">{inv.customer_snapshot?.name || '—'}</p>
+          {kindLine && <p className="text-xs text-ink-muted break-words" data-testid={`myinv-kind-${inv.id}`}>{kindLine}</p>}
           <p className="text-xs text-ink-muted">
             {isDraft ? t('myinv_draft_hint')
-              : <>{fmtDate(inv.invoice_date)} · {dueLabel(inv, t)}</>}
+              : <>{fmtDate(inv.invoice_date)}{due && ` · ${due}`}</>}
           </p>
           {/* The reminders sent, recorded by the dunning screen. */}
           {!isDraft && inv.last_reminder_level && (
-            <p className="text-[11px] text-ink-muted" data-testid={`myinv-reminder-${inv.id}`}>
+            <p className="text-xs text-ink-muted" data-testid={`myinv-reminder-${inv.id}`}>
               {t('overdue_last_sent', {
                 level: t(`overdue_stage_${inv.last_reminder_level}`),
                 date: fmtDate(inv.last_reminder_on),
@@ -658,8 +724,13 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
         </div>
         <div className="text-right">
           <p className={`text-xl font-headings font-bold ${isStorno ? 'text-red-warn' : 'text-ink'}`}>{fmtEur(brutto)}</p>
+          {isRest && (
+            <p className="text-xs text-ink mt-0.5" data-testid={`myinv-rest-${inv.id}`}>
+              {t('myinv_rest')} <b>{fmtEur(outstanding)}</b>
+            </p>
+          )}
           {isPartial && (
-            <p className="text-[11px] text-ink-muted mt-0.5">
+            <p className="text-xs text-ink-muted mt-0.5">
               {t('myinv_paid_of').replace('{p}', fmtEur(paid)).replace('{t}', fmtEur(brutto))}
             </p>
           )}
@@ -672,7 +743,7 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
           <div className="h-1.5 bg-cream-deep rounded-full overflow-hidden">
             <div className="h-full bg-amber transition-all" style={{ width: `${paidPct}%` }} />
           </div>
-          <p className="text-[10px] text-ink-muted mt-1">{t('myinv_outstanding')}: <span className="font-bold text-red-warn">{fmtEur(outstanding)}</span></p>
+          <p className="text-xs text-ink-muted mt-1">{t('myinv_outstanding')}: <span className="font-bold text-red-warn">{fmtEur(outstanding)}</span></p>
         </div>
       )}
 
@@ -681,7 +752,7 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
              data-testid={`myinv-credit-${inv.id}`}>
           <p className="text-xs text-ink flex-1 min-w-[12rem]">{t('myinv_credit_open', { v: fmtEur(paid) })}</p>
           <button type="button" onClick={onRefund} disabled={busy}
-                  className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md text-xs font-bold border border-amber/40 bg-paper text-amber-deep hover:bg-amber/15"
+                  className="inline-flex items-center gap-1 px-3 h-11 rounded-md text-xs font-bold border border-amber/40 bg-paper text-amber-text hover:bg-amber/15"
                   data-testid={`myinv-refund-${inv.id}`}>
             <Banknote size={12} /> {t('myinv_refund_add')}
           </button>
@@ -692,16 +763,16 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
              data-testid={`myinv-storno-paid-${inv.id}`}>
           <p className="text-xs text-ink flex-1 min-w-[12rem]">{t('myinv_storno_payment_check', { v: fmtEur(paid) })}</p>
           <button type="button" onClick={onAddPayment} disabled={busy}
-                  className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md text-xs font-bold border border-amber/40 bg-paper text-amber-deep hover:bg-amber/15">
+                  className="inline-flex items-center gap-1 px-3 h-11 rounded-md text-xs font-bold border border-amber/40 bg-paper text-amber-text hover:bg-amber/15">
             <CreditCard size={12} /> {t('myinv_payments_view')}
           </button>
         </div>
       )}
 
       {/* Action row — compact icon-only primary actions + dropdown for destructive */}
-      <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-sm-border" data-testid={`myinv-actions-${inv.id}`}>
+      <div className="flex items-center justify-between flex-wrap gap-x-2 gap-y-2 mt-3 pt-2 border-t border-sm-border" data-testid={`myinv-actions-${inv.id}`}>
         {/* LEFT: read-only icons (Preview, Download, Share) */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center flex-wrap gap-x-1 gap-y-2">
           {/* Opens this draft, not a new one. The link went to the job's
               editor, which drew up a fresh draft every time it was pressed. */}
           {isDraft && inv.job_id && (
@@ -718,7 +789,7 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
           )}
           {isDraft && (
             <button type="button" onClick={onDeleteDraft} disabled={busy}
-                    className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md text-xs font-semibold text-red-text hover:bg-red-warn/10"
+                    className="inline-flex items-center gap-1 px-3 h-11 rounded-md text-xs font-semibold text-red-text hover:bg-red-warn/10"
                     data-testid={`myinv-delete-${inv.id}`}>
               <Trash2 size={12} /> {t('myinv_delete_draft')}
             </button>
@@ -727,53 +798,57 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
           <button
             onClick={onPreview}
             disabled={busy}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-md text-ink-soft hover:bg-cream-deep hover:text-ink transition-colors disabled:opacity-50"
+            className="inline-flex items-center justify-center shrink-0 w-11 h-11 rounded-md text-ink-soft hover:bg-cream-deep hover:text-ink transition-colors disabled:opacity-50"
             title={t('myinv_btn_preview')}
+            aria-label={t('myinv_btn_preview')}
             data-testid={`myinv-preview-${inv.id}`}
           >
-            {busy ? <Loader2 size={14} className="animate-spin" /> : <Eye size={14} />}
+            {busy ? <Loader2 size={17} className="animate-spin" /> : <Eye size={17} />}
           </button>
           <button
             onClick={onDownload}
             disabled={busy}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-md text-ink-soft hover:bg-cream-deep hover:text-ink transition-colors disabled:opacity-50"
+            className="inline-flex items-center justify-center shrink-0 w-11 h-11 rounded-md text-ink-soft hover:bg-cream-deep hover:text-ink transition-colors disabled:opacity-50"
             title={t('myinv_btn_download')}
+            aria-label={t('myinv_btn_download')}
             data-testid={`myinv-download-${inv.id}`}
           >
-            <Download size={14} />
+            <Download size={17} />
           </button>
           <button
             onClick={onShare}
             disabled={busy}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-md text-ink-soft hover:bg-cream-deep hover:text-ink transition-colors disabled:opacity-50"
+            className="inline-flex items-center justify-center shrink-0 w-11 h-11 rounded-md text-ink-soft hover:bg-cream-deep hover:text-ink transition-colors disabled:opacity-50"
             title={t('myinv_btn_share')}
+            aria-label={t('myinv_btn_share')}
             data-testid={`myinv-share-${inv.id}`}
           >
-            <Share2 size={14} />
+            <Share2 size={17} />
           </button>
           {/* The Rechnung-Akte: history, reminders and the document. */}
           <button
             onClick={onOpen}
-            className="inline-flex items-center justify-center w-8 h-8 rounded-md text-ink-soft hover:bg-cream-deep hover:text-ink transition-colors"
+            className="inline-flex items-center justify-center shrink-0 w-11 h-11 rounded-md text-ink-soft hover:bg-cream-deep hover:text-ink transition-colors"
             title={t('rsr_open')}
             aria-label={t('rsr_open')}
             data-testid={`myinv-open-${inv.id}`}
           >
-            <FolderOpen size={14} />
+            <FolderOpen size={17} />
           </button>
           </>)}
         </div>
 
         {/* RIGHT: payment-state actions */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 ml-auto">
           {!isDraft && !isStorno && !isCancelled && !isFullyPaid && (
             <>
               <button
                 onClick={onAddPayment}
                 disabled={busy}
-                className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md text-xs font-bold border border-amber/40 bg-amber/5 text-amber-deep hover:bg-amber/15 transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 min-w-[44px] justify-center h-11 rounded-md text-xs font-bold border border-amber/40 bg-amber/5 text-amber-text hover:bg-amber/15 transition-colors"
                 data-testid={`myinv-online-payment-${inv.id}`}
                 title={t('myinv_payment_add')}
+                aria-label={t('myinv_payment_add')}
               >
                 {/* "Online-Zahlung" was the label, on the one button that
                     opens the dialog for recording a payment received. */}
@@ -783,7 +858,7 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
               <button
                 onClick={onMarkPaid}
                 disabled={busy}
-                className="inline-flex items-center gap-1 px-2.5 h-8 rounded-md text-xs font-bold border border-green-pos/40 bg-green-pos/5 text-green-text hover:bg-green-pos/15 transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 h-11 rounded-md text-xs font-bold border border-green-pos/40 bg-green-pos/5 text-green-text hover:bg-green-pos/15 transition-colors"
                 data-testid={`myinv-paid-${inv.id}`}
               >
                 <CheckCircle2 size={12} /> {t('myinv_btn_paid')}
@@ -791,7 +866,7 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
             </>
           )}
           {!isDraft && isFullyPaid && (
-            <span className="inline-flex items-center gap-1 px-2.5 h-8 text-xs font-bold text-green-text">
+            <span className="inline-flex items-center gap-1 px-2.5 h-11 text-xs font-bold text-green-text">
               <CheckCircle2 size={12} /> {t('myinv_status_paid')}
             </span>
           )}
@@ -799,11 +874,12 @@ function InvoiceCard({ inv, busy, t, onPreview, onDownload, onShare, onMarkPaid,
             <button
               onClick={onStorno}
               disabled={busy}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-md text-red-text hover:bg-red-warn/10 transition-colors"
+              className="inline-flex items-center justify-center shrink-0 w-11 h-11 rounded-md text-red-text hover:bg-red-warn/10 transition-colors"
               title={t('myinv_btn_storno')}
+              aria-label={t('myinv_btn_storno')}
               data-testid={`myinv-storno-${inv.id}`}
             >
-              <Ban size={14} />
+              <Ban size={17} />
             </button>
           )}
         </div>

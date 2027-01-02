@@ -5,6 +5,7 @@ import {
   FileText, Trash2, Banknote, Loader2,
 } from 'lucide-react';
 import api from '../../../api/client';
+import LoadError from '../../../components/LoadError';
 import { fmtEur } from '../../../utils/money';
 import { Tag, LINE, SUNK } from '../arbeit/ui';
 import { Steps, Sect, IconBtn, SBtn, STRONG } from './ui';
@@ -54,16 +55,19 @@ export const draftHref = (inv) => (inv.job_id
 export default function DetailPanel({ inv, t, act, busy, ovRow, stamp }) {
   const [det, setDet] = useState(null);
   const [rem, setRem] = useState([]);
+  const [failed, setFailed] = useState(null);
+  const [again, setAgain] = useState(0);
 
   useEffect(() => {
     let live = true;
     Promise.all([
-      api.get(`/api/invoices/${inv.id}`).then((r) => r.data).catch(() => null),
+      api.get(`/api/invoices/${inv.id}`).then((r) => r.data),
       inv.status === 'draft' ? Promise.resolve([])
-        : api.get(`/api/invoices/${inv.id}/reminders`).then((r) => r.data?.reminders || []).catch(() => []),
-    ]).then(([d, r]) => { if (live) { setDet(d); setRem(r); } });
+        : api.get(`/api/invoices/${inv.id}/reminders`).then((r) => r.data?.reminders || []),
+    ]).then(([d, r]) => { if (live) { setDet(d); setRem(r); setFailed(null); } })
+      .catch((e) => { if (live) setFailed(e); });
     return () => { live = false; };
-  }, [inv.id, stamp, inv.status]);
+  }, [inv.id, stamp, inv.status, again]);
 
   const s = rowState(inv);
   const move = nextMove(inv, { overdueRow: ovRow });
@@ -72,6 +76,8 @@ export default function DetailPanel({ inv, t, act, busy, ovRow, stamp }) {
   const netto = Number(inv.netto_total || 0);
   const vat = isDraft ? Math.round((brutto - netto) * 100) / 100 : Number(inv.vat_total || 0);
   const prior = Number(inv.prior_payments_gross || 0);
+  // "Noch keine Zahlung" only once the payments were really read.
+  const unread = !det && !isDraft;
   const payments = det?.payments || [];
   const paid = Number(inv.paid_total || 0);
   const pct = brutto > 0 ? Math.min(100, Math.round((paid / brutto) * 100)) : 0;
@@ -91,7 +97,7 @@ export default function DetailPanel({ inv, t, act, busy, ovRow, stamp }) {
             ? <span className="inline-flex items-center h-[22px] px-2 rounded-md text-[12px] font-semibold text-ink-muted" style={{ boxShadow: `inset 0 0 0 1px ${STRONG}` }}>{tagText}</span>
             : <Tag tone={s.tone}>{s.key === 'overdue' && <AlertTriangle size={13} className="inline mr-1 -mt-0.5" aria-hidden="true" />}{tagText}</Tag>}
           <span className="text-[13px] text-ink-muted whitespace-nowrap">
-            {isDraft ? t('myinv_no_number_yet') : inv.due_date ? t('rsr_due_on', { d: ddmm(inv.due_date) }) : ''}
+            {isDraft ? t('myinv_no_number_yet') : inv.due_date && s.key !== 'storno' && s.key !== 'cancelled' ? t('rsr_due_on', { d: ddmm(inv.due_date) }) : ''}
           </span>
         </div>
         <h2 className="font-headings font-bold text-[21px] leading-[26px] tracking-[-0.01em] text-ink mt-2 tabular-nums" data-testid="rsr-detail-number">
@@ -151,7 +157,9 @@ export default function DetailPanel({ inv, t, act, busy, ovRow, stamp }) {
               <button type="button" onClick={() => act.addPayment(inv)} className="text-[13px] font-semibold text-teal hover:underline"
                       data-testid={`myinv-online-payment-${inv.id}`}>+ {t('rsr_payment_short')}</button>
             ) : null}>
-        {payments.length > 0 ? (
+        {failed ? <LoadError compact error={failed} onRetry={() => setAgain((n) => n + 1)} /> : unread ? (
+          <p className="text-[13px] text-ink-muted">…</p>
+        ) : payments.length > 0 ? (
           <>
             <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-[5px] text-[13.5px] leading-[19px]">
               {payments.map((p) => (
