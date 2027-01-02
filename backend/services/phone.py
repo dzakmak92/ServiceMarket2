@@ -65,3 +65,28 @@ def e164_digits(raw: Optional[str], country: Optional[str] = "AT") -> Optional[s
     if digits.startswith(code) and len(digits) >= len(code) + 8:
         return digits
     return code + digits
+
+
+_CODES = "|".join(sorted(CALLING_CODE.values(), key=len, reverse=True))
+
+
+def search_pattern(q: Optional[str]) -> Optional[str]:
+    """A POSIX pattern for the digits of a stored number, or None when `q` is
+    not a phone number. "0732 500137", "+43 732 500137" and "0043 732…" all
+    find a number stored in any of these spellings; digits without a 0 in
+    front ("500137") may stand anywhere in it.
+    """
+    s = re.sub(r"\(\s*0\s*\)", "", (q or "").strip())
+    if not re.fullmatch(r"\+?[\d\s()/.\-]+", s):
+        return None
+    digits = re.sub(r"\D", "", s)
+    if len(digits) < 3:
+        return None
+    if s.startswith("+") or digits.startswith("00"):
+        rest = digits.removeprefix("00")
+        rest = re.sub(f"^({_CODES})", "", rest).lstrip("0") or rest
+    elif digits.startswith("0"):
+        rest = digits.lstrip("0")
+    else:
+        return digits if len(digits) >= 5 else None
+    return f"^(00)?({_CODES})?0?{rest}" if rest else None

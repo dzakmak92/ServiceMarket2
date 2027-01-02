@@ -1,17 +1,18 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Search, Plus, Phone, MessageCircle, Mail, MapPin, FolderOpen, Calculator, Users, AlertCircle, Loader2, RefreshCw,
+  Search, Plus, Phone, MessageCircle, Mail, MapPin, FolderOpen, Calculator, Users, AlertCircle, Loader2,
 } from 'lucide-react';
 import { Tag, KV, Btn, LINE, SUNK } from '../arbeit/ui';
 import { fmtEur, fmtEurBare, moneyLocale } from '../../../utils/money';
 import { VStrip, Seg, OutlineTag } from './ui';
 import {
-  AZ, nameOf, firstLetter, taxOf, figOf, nextStep, sums, yearOf, buildFile,
+  AZ, nameOf, firstLetter, taxOf, figOf, sums, yearOf, buildFile,
 } from './kundenLogic';
-import { RecentRail, shortDate } from './FileView';
+import { RecentRail, nextText } from './FileView';
 import { addressLine, mapsHref } from './contact';
 import { toLetter } from './PhoneList';
+import LoadError from '../../../components/LoadError';
 import useCustomerFile from './useCustomerFile';
 
 /* Amount cells: "7.712,00" with the sign once in the toolbar ("Beträge in €"). */
@@ -21,36 +22,6 @@ import useCustomerFile from './useCustomerFile';
 const cents = (v) => new Intl.NumberFormat(moneyLocale(), { style: 'currency', currency: 'EUR' })
   .formatToParts(Number(v) || 0).filter((x) => x.type !== 'currency').map((x) => x.value).join('').trim();
 const money = (v) => (Number(v) ? cents(v) : '–');
-
-/** The words of a row's next step: `{ tone, label, sub }`. */
-export function nextText(fig, t) {
-  const s = nextStep(fig);
-  if (!s) return null;
-  const it = s.item || {};
-  let sub = '';
-  switch (s.kind) {
-    case 'overdue':
-    case 'invoice':
-      sub = it.due_date ? t('rsc_sub_due', { n: it.number || '', d: shortDate(it.due_date) }) : it.number || '';
-      break;
-    case 'plan':
-      sub = [it.title, it.scheduled_start ? t('rsc_sub_from', { d: shortDate(it.scheduled_start) }) : null]
-        .filter(Boolean).join(' · ');
-      break;
-    case 'quote':
-      sub = [it.number, it.at ? t('rsc_sub_sent', { d: shortDate(it.at) }) : null].filter(Boolean).join(' · ');
-      break;
-    case 'quote_draft':
-      sub = [it.number, it.title].filter(Boolean).join(' · ') || t('rsc_sub_send_quote');
-      break;
-    case 'recurring':
-      sub = t('rsc_sub_contracts', { n: fig.recurring_n });
-      break;
-    default:
-      sub = [it.number, it.title].filter(Boolean).join(' · ');
-  }
-  return { tone: s.tone, label: t(`rsc_next_${s.kind}`), sub };
-}
 
 function NextCell({ fig, t }) {
   const n = nextText(fig, t);
@@ -70,7 +41,7 @@ function NextCell({ fig, t }) {
  */
 export default function KundenDesk({
   t, year, rows, figs, head, counts, tab, setTab, q, setQ, plz, setPlz, plzOpts, letters,
-  selected, setSelected, loading, failed, onRetry, onNew, onEstimate, notice, error, total, actions,
+  selected, setSelected, loading, failed, blind, figsFailed, onRetry, onRetryFigs, onNew, onEstimate, notice, error, total, actions,
 }) {
   const foot = useMemo(() => sums(rows, figs), [rows, figs]);
   const sel = rows.find((c) => c.id === selected) || null;
@@ -157,14 +128,18 @@ export default function KundenDesk({
             </span>
           </div>
 
+          {figsFailed && !failed && (
+            <div className="px-3.5" style={{ borderBottom: `1px solid ${LINE}` }}>
+              <LoadError compact error={figsFailed} title={t('kd_figs_failed')} onRetry={onRetryFigs} />
+            </div>
+          )}
           {failed && !loading ? (
-            <div className="px-4 py-10 text-center" data-testid="kunden-failed">
-              <p className="text-[13.5px] text-ink-muted">{t('rsc_load_failed')}</p>
-              <Btn type="button" onClick={onRetry} className="mt-3"><RefreshCw size={15} />{t('rsc_retry')}</Btn>
+            <div className="px-4 py-10" data-testid="kunden-failed">
+              <LoadError error={failed} title={t('rsc_load_failed')} onRetry={onRetry} className="!border-0" />
             </div>
           ) : loading ? (
             <div className="flex justify-center py-14"><Loader2 size={22} className="text-teal animate-spin" /></div>
-          ) : rows.length === 0 ? (
+          ) : blind ? null : rows.length === 0 ? (
             <div className="px-4 py-12 text-center" data-testid="customer-empty">
               <Users size={28} className="mx-auto mb-2 text-ink-muted opacity-60" aria-hidden="true" />
               <p className="font-headings font-bold text-ink">
@@ -317,7 +292,7 @@ function Preview({ c, fig, year, t, onEstimate }) {
         </div>
         {file.loading ? <Loader2 size={18} className="text-teal animate-spin" />
           : events.length ? <RecentRail events={events} t={t} />
-            : <p className="text-[13px] text-ink-muted">{t('rsc_file_empty')}</p>}
+            : file.error ? <LoadError compact error={file.error} title={t('kd_file_failed')} onRetry={file.reload} /> : <p className="text-[13px] text-ink-muted">{t('rsc_file_empty')}</p>}
       </div>
 
       <div className="pt-3" style={{ borderTop: `1px solid ${LINE}` }}>

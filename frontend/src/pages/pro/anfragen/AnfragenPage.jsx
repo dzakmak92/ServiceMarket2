@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, Inbox, Loader2, Plus, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Inbox, Loader2, Plus } from 'lucide-react';
 import api from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
 import { Chips, GroupHead, Tag, Btn, LINE, useWide } from '../arbeit/ui';
+import LoadError from '../../../components/LoadError';
 import AnfrageAkte from './AnfrageAkte';
 import PlanUsage from '../../../components/plan/PlanUsage';
 import {
@@ -42,7 +43,7 @@ export default function AnfragenPage() {
   const [total, setTotal] = useState(0);
   const [counts, setCounts] = useState({ new: 0, open: 0, declined: 0, spam: 0 });
   const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null);           // the error of the last load
   const [more, setMore] = useState('idle');          // idle | loading | failed
   const onHand = useRef(0);
   /* Which tab the rows on hand belong to: right after a tab change the old
@@ -62,10 +63,10 @@ export default function AnfragenPage() {
       setTotal(data?.total ?? rows.length);
       setCounts(data?.counts || { new: 0, open: 0, declined: 0, spam: 0 });
       setListFor(filter);
-      setFailed(false);
+      setFailed(null);
       setMore('idle');
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      setFailed(e);
     } finally {
       setLoading(false);
     }
@@ -138,7 +139,7 @@ export default function AnfragenPage() {
       <div className="min-h-screen bg-cream pb-28 md:pb-12">
         <div className="px-4 md:px-6 py-4 max-w-3xl mx-auto">
           <Link to={`/anfragen${qs}`} data-testid="anf-back"
-                className="inline-flex items-center gap-1.5 h-10 -ml-1 px-1 text-[14px] font-semibold text-teal">
+                className="inline-flex items-center gap-1.5 h-11 -ml-1 px-1 text-[14px] font-semibold text-teal">
             <ArrowLeft size={17} aria-hidden="true" />{t('anf_back')}
           </Link>
           <div className="bg-paper rounded-xl mt-1" style={{ border: `1px solid ${LINE}` }}>
@@ -162,13 +163,8 @@ export default function AnfragenPage() {
         ]} />
       </div>
       {failed && !loading ? (
-        <div className="px-4 py-8 text-center" data-testid="anf-failed">
-          <p className="text-[13.5px] text-ink-muted">{t('anf_load_failed')}</p>
-          <button type="button" onClick={() => { setLoading(true); load(); }}
-                  className="inline-flex items-center gap-1.5 mt-3 h-9 px-3.5 rounded-[10px] text-[13px] font-semibold text-teal bg-paper"
-                  style={{ border: '1px solid #9c8866' }}>
-            <RefreshCw size={14} aria-hidden="true" />{t('anf_retry')}
-          </button>
+        <div className="px-4 py-8" data-testid="anf-failed">
+          <LoadError error={failed} title={t('anf_load_failed')} onRetry={() => { setLoading(true); load(); }} className="!border-0" />
         </div>
       ) : loading || listFor !== filter ? (
         <div className="flex justify-center py-12"><Loader2 size={22} className="text-teal animate-spin" /></div>
@@ -186,7 +182,7 @@ export default function AnfragenPage() {
         <div className="px-4 py-3 grid justify-items-center gap-1.5" style={{ borderTop: `1px solid ${LINE}` }}
              data-testid="anf-more-box">
           <button type="button" onClick={loadMore} disabled={more === 'loading'} data-testid="anf-more"
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] text-[13px] font-semibold text-teal bg-paper disabled:opacity-60"
+                  className="tap-44 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] text-[13px] font-semibold text-teal bg-paper disabled:opacity-60"
                   style={{ border: '1px solid #9c8866' }}>
             {more === 'loading'
               ? <Loader2 size={14} className="animate-spin" aria-hidden="true" />
@@ -303,7 +299,7 @@ function Empty({ filter, t }) {
     <div className="px-5 py-10 text-center" data-testid={`anf-empty-${filter}`}>
       <p className="text-[13.5px] text-ink-muted">{t(filter === 'spam' ? 'w2c_empty_spam' : `anf_empty_${filter}`)}</p>
       {filter !== 'declined' && filter !== 'spam' && (
-        <Link to="/leads/new" className="inline-flex mt-3 h-9 px-3.5 items-center gap-1.5 rounded-[10px] text-[13px] font-semibold text-teal bg-paper"
+        <Link to="/leads/new" className="tap-44 inline-flex mt-3 h-9 px-3.5 items-center gap-1.5 rounded-[10px] text-[13px] font-semibold text-teal bg-paper"
               style={{ border: '1px solid #9c8866' }}>
           <Plus size={15} aria-hidden="true" />{t('capture_lead')}
         </Link>

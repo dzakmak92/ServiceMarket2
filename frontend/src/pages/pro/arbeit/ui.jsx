@@ -45,21 +45,22 @@ export function Tag({ tone = 'muted', children, className = '', testid }) {
   );
 }
 
-/** The figures at the top left: four cells, two by two, one hairline grid. */
-export function FigGrid({ items, testid }) {
+/** The figures at the top left: four cells, two by two, one hairline
+    grid. `stacked`: the grey words under the amount, where the cell is narrow. */
+export function FigGrid({ items, testid, stacked = false }) {
   return (
     <div className="grid grid-cols-2 grid-rows-2 bg-paper rounded-xl overflow-hidden min-h-[112px]"
          style={{ border: `1px solid ${LINE}` }} data-testid={testid}>
       {items.map((f, i) => (
         <div key={f.key} data-testid={`${testid}-${f.key}`}
-             className="flex flex-col justify-center gap-px px-[18px] py-2 min-w-0"
+             className={`flex flex-col gap-px py-2 min-w-0 ${stacked ? 'px-3' : 'justify-center px-[18px]'}`}
              style={{ borderLeft: i % 2 ? `1px solid ${LINE}` : undefined,
                       borderTop: i > 1 ? `1px solid ${LINE}` : undefined }}>
-          <span className="text-[12px] font-semibold text-ink-muted truncate">{f.label}</span>
-          <span className="flex items-baseline gap-2 min-w-0 whitespace-nowrap">
+          <span className={`text-[12px] font-semibold text-ink-muted ${stacked ? 'break-words' : 'truncate'}`}>{f.label}</span>
+          <span className={stacked ? 'block min-w-0' : 'flex items-baseline gap-2 min-w-0 whitespace-nowrap'}>
             <b className={`font-headings font-semibold text-[19px] leading-6 tabular-nums shrink-0 ${
-              f.tone === 'warn' ? 'text-[#8a5a10]' : f.tone === 'ok' ? 'text-[#3b6f32]' : 'text-ink'}`}>{f.value}</b>
-            {f.sub && <span className="text-[12px] text-ink-muted truncate min-w-0">{f.sub}</span>}
+              f.tone === 'bad' ? 'text-[#ab3c4a]' : f.tone === 'warn' ? 'text-[#8a5a10]' : f.tone === 'ok' ? 'text-[#3b6f32]' : 'text-ink'}`}>{f.value}</b>
+            {f.sub && <span className={`text-[12px] min-w-0 ${stacked ? 'block leading-4' : 'truncate'} ${stacked && f.tone === 'bad' ? 'text-[#ab3c4a] font-semibold' : 'text-ink-muted'}`}>{f.sub}</span>}
           </span>
         </div>
       ))}
@@ -157,7 +158,7 @@ export function Chips({ options, value, onChange, testid }) {
       {options.map((o) => (
         <button key={o.key} type="button" role="tab" aria-selected={value === o.key}
                 onClick={() => onChange(o.key)} data-testid={`${testid}-${o.key}`}
-                className={`h-8 px-1 rounded-lg text-[13px] font-semibold flex items-center justify-center gap-1.5 min-w-0 whitespace-nowrap transition-colors duration-ui ${
+                className={`tap-44 h-8 px-1 rounded-lg text-[13px] font-semibold flex items-center justify-center gap-1.5 min-w-0 whitespace-nowrap transition-colors duration-ui ${
                   value === o.key ? 'bg-paper text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}>
           {o.label}
           {o.count != null && <span className="text-[12px] font-medium text-ink-muted tabular-nums">{o.count}</span>}
@@ -170,7 +171,7 @@ export function Chips({ options, value, onChange, testid }) {
 /** Group header inside a list: LÄUFT ······ 2 */
 export function GroupHead({ label, right }) {
   return (
-    <div className="flex items-center justify-between px-4 h-8 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-ink-muted"
+    <div className="flex items-center justify-between px-4 h-8 text-[12px] font-semibold uppercase tracking-[0.05em] text-ink-muted"
          style={{ background: '#fdf8ef', borderTop: `1px solid ${LINE}`, borderBottom: `1px solid ${LINE}` }}>
       <span>{label}</span>
       {right != null && <span className="normal-case tracking-normal font-medium">{right}</span>}
@@ -193,7 +194,7 @@ export function NextStep({ kicker, title, body, children, testid }) {
 export function Btn({ as: As = 'button', primary, className = '', children, ...rest }) {
   return (
     <As {...rest}
-        className={`inline-flex items-center gap-2 h-10 px-4 rounded-[10px] text-[14px] font-semibold whitespace-nowrap transition-colors duration-ui ${
+        className={`tap-44 inline-flex items-center gap-2 h-10 px-4 rounded-[10px] text-[14px] font-semibold whitespace-nowrap transition-colors duration-ui ${
           primary ? 'bg-teal text-paper hover:bg-teal-deep' : 'bg-paper text-ink hover:bg-[#fcf6ea]'} ${className}`}
         style={primary ? undefined : { border: '1px solid #9c8866' }}>
       {children}

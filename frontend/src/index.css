@@ -474,6 +474,12 @@
   .overflow-x-auto:has(> :is(.tap-44, .chip, .chip-active, .admin-chip)) { overflow-y: hidden; }
 }
 
+/* "Rückgängig" in a message is there for six seconds: a full touch area. */
+@media (max-width: 1023px) {
+  [data-sonner-toast] [data-button] { position: relative; min-height: 32px; font-size: 13px; }
+  [data-sonner-toast] [data-button]::after { content: ''; position: absolute; inset: -6px; }
+}
+
 /* A window over the page ends where the keyboard begins (--kb, lib/viewport.js)
    and is never taller than what is left: with the keyboard open or the phone
    held sideways its content scrolls instead of leaving the screen. */

@@ -1,19 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ChevronLeft, Phone, Mail, MapPin, Plus, Pencil, Building2, User, Repeat, Loader2, AlertCircle,
-  Receipt, ClipboardList, FileText, CalendarDays, MessageCircle,
+  ChevronLeft, Phone, Mail, MapPin, Plus, Pencil, Building2, User, Repeat, Loader2,
+  MessageCircle,
 } from 'lucide-react';
 import { Tag, Btn, LINE } from '../arbeit/ui';
 import { fmtEur } from '../../../utils/money';
 import { VStrip, Seg, OutlineTag, IconTag } from './ui';
-import { FileTimeline, shortDate } from './FileView';
+import { FileTimeline, Points, useFileView } from './FileView';
+import LoadError from '../../../components/LoadError';
 import {
-  nameOf, initials, taxOf, yearOf, buildFile, openPoints, yearBars, BLANK, FILE_TABS, inFileTab,
+  nameOf, initials, taxOf, yearOf, yearBars, FILE_TABS,
 } from './kundenLogic';
 import { addressLine, mapsHref } from './contact';
-
-const POINT_ICON = { overdue: Receipt, invoice: Receipt, quote: FileText, visit: CalendarDays };
 
 /**
  * One customer on the desk (design screen 19, "Kundenakte"): who they are
@@ -21,36 +20,16 @@ const POINT_ICON = { overdue: Receipt, invoice: Receipt, quote: FileText, visit:
  * newest first, and on the right what is still open, the contact, money by
  * year and the internal note. Editing the record opens the form in a dialog.
  */
-export default function KundeAkteDesk({ customer: c, file, t, onEdit, onEstimate, error }) {
+export default function KundeAkteDesk({ customer: c, file, t, onEdit, onEstimate }) {
   const [tab, setTab] = useState('all');
   const act = file.act;
-  const fig = act?.figures || BLANK;
-  const year = act?.year || new Date().getFullYear();
-  const lists = useMemo(() => ({
-    jobs: file.jobs, invoices: file.invoices, quotes: act?.quotes || [],
-    payments: act?.payments || [], contracts: act?.contracts || [],
-  }), [file.jobs, file.invoices, act]);
-  const events = useMemo(() => buildFile(lists), [lists]);
-  const points = useMemo(() => openPoints(lists), [lists]);
+  const { fig, year, events, points, counts, strip } = useFileView(file, t);
   const bars = useMemo(() => yearBars(act?.paid_by_year || [], year), [act, year]);
-  const counts = useMemo(() => Object.fromEntries(FILE_TABS.map((k) => [k, events.filter((e) => inFileTab(k, e)).length])), [events]);
   const activeContract = (act?.contracts || []).some((k) => k.active);
   const tax = taxOf(c);
   const business = c.type === 'business';
   const maps = mapsHref(c);
   const maxBar = Math.max(1, ...bars.map((b) => b.paid));
-  const nextDue = fig.invoice?.due_date;
-  const run = file.jobs.find((j) => j.status === 'in_progress' && j.mode !== 'recurring');
-
-  const strip = [
-    { key: 'paid', label: t('rsc_k_paid', { y: year }), value: fig.paid_year ? fmtEur(fig.paid_year) : '–', sub: t('rsc_gross') },
-    { key: 'open', label: t('rsc_col_open'), value: fig.open ? fmtEur(fig.open) : '–', tone: fig.overdue > 0 ? 'bad' : undefined,
-      sub: fig.open ? [fig.overdue > 0 ? t('rsc_overdue') : null, nextDue ? t('rsc_due', { d: shortDate(nextDue) }) : null].filter(Boolean).join(' · ') : '' },
-    { key: 'run', label: t('rsc_col_running'), value: fig.running ? fmtEur(fig.running) : '–',
-      sub: [t('rsc_gross'), run?.job_number].filter(Boolean).join(' · ') },
-    { key: 'pay', label: t('rsc_pays_in'), value: fig.pay_days != null ? t('rsc_days', { n: fig.pay_days }) : '–',
-      sub: fig.pay_n ? t('rsc_pay_n', { n: fig.pay_n }) : t('rsc_no_paid') },
-  ];
 
   return (
     <div className="px-6 xl:px-8 py-5 max-w-[1500px] mx-auto" data-testid="kakte">
@@ -97,13 +76,6 @@ export default function KundeAkteDesk({ customer: c, file, t, onEdit, onEstimate
 
       <VStrip items={strip} testid="kakte-strip" />
 
-      {error && (
-        <div className="mb-3 flex items-start gap-2 rounded-xl bg-paper px-4 py-2.5 text-[13.5px] text-red-warn"
-             style={{ border: `1px solid ${LINE}` }} data-testid="customer-detail-error">
-          <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
-        </div>
-      )}
-
       <div className="grid grid-cols-[minmax(0,1fr)_340px] gap-5 items-start">
         <section className="bg-paper rounded-2xl overflow-hidden min-w-0" style={{ border: `1px solid ${LINE}` }}>
           <div className="flex items-center gap-2.5 px-3.5 py-2.5 flex-wrap" style={{ borderBottom: `1px solid ${LINE}` }}>
@@ -118,34 +90,18 @@ export default function KundeAkteDesk({ customer: c, file, t, onEdit, onEstimate
           <div className="px-[18px] pb-3.5">
             {file.loading ? (
               <div className="flex justify-center py-12"><Loader2 size={22} className="text-teal animate-spin" /></div>
-            ) : file.failed ? (
-              <p className="py-8 text-center text-[13.5px] text-ink-muted" data-testid="kakte-failed">
-                {t('rsc_load_failed')}{' '}
-                <button type="button" onClick={file.reload} className="underline text-teal">{t('rsc_retry')}</button>
-              </p>
-            ) : <FileTimeline events={events} tab={tab} t={t} />}
+            ) : (
+              <>
+                {file.error && <LoadError compact error={file.error} title={t('kd_file_failed')} onRetry={file.reload} />}
+                {!file.failed && <FileTimeline events={events} tab={tab} t={t} />}
+              </>
+            )}
           </div>
         </section>
 
         <aside className="grid gap-4 sticky top-[80px] min-w-0">
           <Box title={t('rsc_points')} right={points.length || null} testid="kakte-points">
-            {points.length ? points.map((p, i) => {
-              const I = POINT_ICON[p.kind] || ClipboardList;
-              return (
-                <div key={p.id} className="flex gap-2.5 items-start py-2 text-[13.5px] leading-[18px]"
-                     style={{ borderTop: i ? `1px solid ${LINE}` : undefined, paddingTop: i ? undefined : 0 }}
-                     data-testid="kakte-point">
-                  <I size={16} className={`mt-0.5 shrink-0 ${p.kind === 'overdue' ? 'text-[#ab3c4a]' : 'text-ink-muted'}`} aria-hidden="true" />
-                  <div className="min-w-0 flex-1">
-                    <b className="block font-semibold text-ink">{pointTitle(p, t)}</b>
-                    <span className="block text-[12.5px] text-ink-muted">{pointMeta(p, t)}</span>
-                  </div>
-                  <Btn as={Link} to={p.href} className="!h-[30px] !px-2.5 !text-[12.5px] shrink-0">
-                    {t(p.kind === 'visit' ? 'rsc_pt_calendar' : p.kind.startsWith('job_') ? 'rsc_pt_akte' : 'rsc_pt_view')}
-                  </Btn>
-                </div>
-              );
-            }) : <p className="text-[13px] text-ink-muted">{file.loading ? '…' : t('rsc_points_none')}</p>}
+            <Points points={points} loading={file.loading} t={t} />
           </Box>
 
           <Box title={t('rsc_contact')} testid="kakte-contact">
@@ -219,25 +175,4 @@ function ContactLine({ I, href, text, t, blank }) {
       <I size={16} className="text-ink-muted shrink-0" aria-hidden="true" /><span className="truncate">{text}</span>
     </a>
   );
-}
-
-function pointTitle(p, t) {
-  switch (p.kind) {
-    case 'overdue':
-    case 'invoice': return t('rsc_pt_owed', { n: p.number || '', a: fmtEur(p.amount) });
-    case 'quote': return t('rsc_pt_quote', { n: p.number || p.title || '' });
-    case 'visit': return p.title;
-    default: return p.title || p.number;
-  }
-}
-
-function pointMeta(p, t) {
-  switch (p.kind) {
-    case 'overdue': return t('rsc_pt_overdue', { d: shortDate(p.due) });
-    case 'invoice': return p.due ? t('rsc_due', { d: shortDate(p.due) }) : '';
-    case 'quote': return [p.at ? t('rsc_sub_sent', { d: shortDate(p.at) }) : null,
-      p.views ? t('rsc_ev_views', { n: p.views }) : null].filter(Boolean).join(' · ');
-    case 'visit': return t('rsc_pt_next_visit', { d: shortDate(p.at) });
-    default: return [p.number, t(`rsc_pt_${p.kind}`), p.start ? shortDate(p.start) : null].filter(Boolean).join(' · ');
-  }
 }

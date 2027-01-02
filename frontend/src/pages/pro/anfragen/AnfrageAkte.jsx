@@ -2,10 +2,13 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
-  Ban, Calculator, FolderOpen, Loader2, Mail, MapPin, Phone, RotateCcw, UserRound, Users, X, XCircle,
+  Ban, Calculator, FolderOpen, Loader2, Mail, MapPin, Phone, RotateCcw, UserRound, Users, XCircle,
 } from 'lucide-react';
-import api, { formatError } from '../../../api/client';
-import useEscapeKey from '../../../hooks/useEscapeKey';
+import api from '../../../api/client';
+import LoadError from '../../../components/LoadError';
+import useBusy from '../../../hooks/useBusy';
+import { showError } from '../../../utils/showError';
+import { Dialog } from '../kunden/ui';
 import { moneyLocale } from '../../../utils/money';
 import { statusLabel } from '../../../utils/jobStatus';
 import { Box, KV, Tag, Btn, LINE } from '../arbeit/ui';
@@ -38,7 +41,7 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
   const [a, setA] = useState(null);
   const [failed, setFailed] = useState(null);
   const [dialog, setDialog] = useState(null);       // 'decline' | 'merge'
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useBusy();
   const seenSent = useRef(false);
 
   const load = useCallback(async () => {
@@ -48,7 +51,7 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
       setFailed(null);
       return data;
     } catch (e) {
-      setFailed(e?.response?.status === 404 ? 'missing' : 'error');
+      setFailed(e);
       return null;
     }
   }, [jobId]);
@@ -73,12 +76,15 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [counts, jobId]);
 
-  if (failed) {
+  /* A failed reload after a move keeps the Akte that is on screen. */
+  if (failed && failed?.response?.status !== 404 && !a) {
+    return <LoadError error={failed} title={t('anf_akte_failed')} onRetry={load} className="!border-0" />;
+  }
+  if (failed?.response?.status === 404) {
     return (
       <div className="p-6 grid gap-3 justify-items-start" data-testid="anf-akte-failed">
-        <p className="text-[13.5px] text-ink-muted">{t(failed === 'missing' ? 'anf_missing' : 'anf_akte_failed')}</p>
+        <p className="text-[13.5px] text-ink-muted">{t('anf_missing')}</p>
         <div className="flex gap-2 flex-wrap">
-          {failed === 'error' && <Btn type="button" onClick={load}>{t('anf_retry')}</Btn>}
           {backTo && <Btn as={Link} to={backTo}>{t('anf_back')}</Btn>}
         </div>
       </div>
@@ -123,9 +129,7 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
   /* Wieder öffnen, Als Spam markieren, Kein Spam: one POST each. A 402
      (Kein Spam at the trial's limit) is shown by the paywall the client
      opens; the toast only says it did not happen. */
-  const move = async (url, doneKey, change) => {
-    if (busy) return false;
-    setBusy(true);
+  const move = (url, doneKey, change) => once(async () => {
     try {
       await api.post(url);
       await load();
@@ -133,12 +137,10 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
       if (doneKey) toast.success(t(doneKey));
       return true;
     } catch (e) {
-      if (e?.response?.status !== 402) toast.error(formatError(e));
+      if (e?.response?.status !== 402) showError(e);
       return false;
-    } finally {
-      setBusy(false);
     }
-  };
+  });
   const reopen = () => move(`/api/jobs/${a.id}/reopen`, 'w2c_reopened_done', 'reopened');
   const markSpam = async () => {
     const id = a.id;
@@ -153,7 +155,7 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
             if (id === jobId) await load();
             onChanged?.('unspam');
           } catch (e) {
-            if (e?.response?.status !== 402) toast.error(formatError(e));
+            if (e?.response?.status !== 402) showError(e);
           }
         },
       },
@@ -193,7 +195,7 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
           </p>
         </div>
         {(isLead || !(declined || spam)) && (
-          <div className="flex flex-wrap gap-2" data-testid="anf-actions">
+          <div className="flex flex-wrap gap-2 [&>*]:max-lg:h-11" data-testid="anf-actions">
             {isLead && (
               <Btn as={Link} to={calcTo} primary data-testid="anf-calc">
                 <Calculator size={17} aria-hidden="true" />{t('anf_calc')}
@@ -265,19 +267,19 @@ export default function AnfrageAkte({ jobId, t, onSeen, onChanged, backTo, marks
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
         <Box title={<><UserRound size={16} aria-hidden="true" />{t('anf_contact')}</>} testid="anf-contact"
-             right={a.customer?.id ? <Link to={`/customers/${a.customer.id}`} className="text-teal font-semibold">{t('anf_customer_card')}</Link> : null}>
+             right={a.customer?.id ? <Link to={`/customers/${a.customer.id}`} className="tap-44 text-teal font-semibold">{t('anf_customer_card')}</Link> : null}>
           <p className="text-[15px] font-semibold text-ink" data-testid="anf-contact-name">{c.name || a.customer?.name || '—'}</p>
           <ul className="grid gap-1.5 mt-2 text-[14px]">
             {c.phone && (
               <li className="flex items-center gap-2 min-w-0">
                 <Phone size={15} className="text-ink-muted shrink-0" aria-hidden="true" />
-                {tel ? <a href={tel} className="text-teal font-semibold truncate" data-testid="anf-tel">{c.phone}</a> : <span>{c.phone}</span>}
+                {tel ? <a href={tel} className="text-teal font-semibold truncate min-h-[44px] flex-1 flex items-center" data-testid="anf-tel">{c.phone}</a> : <span>{c.phone}</span>}
               </li>
             )}
             {c.email && (
               <li className="flex items-center gap-2 min-w-0">
                 <Mail size={15} className="text-ink-muted shrink-0" aria-hidden="true" />
-                {mail ? <a href={mail} className="text-teal font-semibold truncate" data-testid="anf-mail">{c.email}</a> : <span className="truncate">{c.email}</span>}
+                {mail ? <a href={mail} className="text-teal font-semibold truncate min-h-[44px] flex-1 leading-[44px]" data-testid="anf-mail">{c.email}</a> : <span className="truncate">{c.email}</span>}
               </li>
             )}
             {addr && (
@@ -405,34 +407,12 @@ function Answer({ x }) {
 
 /* ── dialogs ──────────────────────────────────────────────────────── */
 
-function Dialog({ title, sub, onClose, children, testid, t }) {
-  useEscapeKey(true, onClose);
-  return (
-    <div className="fixed inset-0 z-[90] grid place-items-center bg-[rgba(26,58,82,.28)] p-4"
-         onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-modal="true" aria-labelledby={`${testid}-h`} data-testid={testid}
-           className="w-full max-w-[420px] rounded-[14px] bg-paper border border-sm-border shadow-xl p-4">
-        <div className="flex items-start gap-2 mb-3">
-          <div className="min-w-0 flex-1">
-            <h2 id={`${testid}-h`} className="font-headings font-bold text-[17px] leading-snug text-ink">{title}</h2>
-            {sub && <p className="text-[12.5px] text-ink-muted mt-0.5">{sub}</p>}
-          </div>
-          <button type="button" onClick={onClose} aria-label={t('ui_close')}
-                  className="w-8 h-8 grid place-items-center rounded-lg hover:bg-cream-soft text-ink-muted"><X size={16} /></button>
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
-
 function DeclineDialog({ a, t, onClose, onDone, onUndone }) {
   const [reason, setReason] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useBusy();
   const ref = useRef(null);
   useEffect(() => { ref.current?.focus(); }, []);
-  const save = async () => {
-    setBusy(true);
+  const save = () => once(async () => {
     try {
       await api.post(`/api/jobs/${a.id}/decline`, { reason: reason.trim() || null });
       /* Undo for a few seconds: the same as "Wieder öffnen". */
@@ -445,20 +425,20 @@ function DeclineDialog({ a, t, onClose, onDone, onUndone }) {
               await api.post(`/api/jobs/${a.id}/reopen`);
               await onUndone?.();
             } catch (err) {
-              toast.error(formatError(err));
+              showError(err);
             }
           },
         },
       });
       onDone();
     } catch (e) {
-      toast.error(formatError(e));
-      setBusy(false);
+      showError(e);
     }
-  };
+  });
   return (
     <Dialog title={t('anf_decline_title')} sub={[a.contact?.name || a.customer?.name, a.leistung?.label || a.title].filter(Boolean).join(' · ')}
-            onClose={onClose} testid="anf-decline-dialog" t={t}>
+            onClose={onClose} testid="anf-decline-dialog" t={t} typed>
+      {(close) => (<>
       <label className="grid gap-1 text-[12.5px] font-semibold text-ink-muted">
         {t('anf_decline_reason')}
         <textarea ref={ref} rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)}
@@ -466,27 +446,26 @@ function DeclineDialog({ a, t, onClose, onDone, onUndone }) {
       </label>
       <p className="text-[12px] text-ink-muted mt-2">{t('anf_decline_note')}</p>
       <div className="flex justify-end gap-2 mt-4">
-        <button type="button" className="btn-ghost text-sm min-h-[40px] px-3" onClick={onClose}>{t('ui_cancel')}</button>
+        <button type="button" className="btn-ghost text-sm min-h-[40px] px-3" onClick={close}>{t('ui_cancel')}</button>
         <button type="button" className="btn-primary text-sm min-h-[40px] px-4" disabled={busy}
                 onClick={save} data-testid="anf-decline-save">{t('anf_decline')}</button>
       </div>
+      </>)}
     </Dialog>
   );
 }
 
 function MergeDialog({ a, merge, t, onClose, onDone }) {
-  const [busy, setBusy] = useState(false);
-  const save = async () => {
-    setBusy(true);
+  const [busy, once] = useBusy();
+  const save = () => once(async () => {
     try {
       const { data } = await api.post(`/api/jobs/${a.id}/merge-customer`, { customer_id: merge.customer_id });
       toast.success(t(data?.deleted_customer_id ? 'anf_merge_done_deleted' : 'anf_merge_done', { name: merge.name }));
       onDone();
     } catch (e) {
-      toast.error(formatError(e));
-      setBusy(false);
+      showError(e);
     }
-  };
+  });
   return (
     <Dialog title={t('anf_merge_q', { name: merge.name })} onClose={onClose} testid="anf-merge-dialog" t={t}>
       <p className="text-[13.5px] text-ink">{t('anf_merge_explain', { name: merge.name, typed: a.contact?.name || a.customer?.name || '' })}</p>

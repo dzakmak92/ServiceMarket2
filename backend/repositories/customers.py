@@ -113,7 +113,7 @@ async def soft_delete(pro_id: str, customer_id: str) -> bool:
 
 async def search(pro_id: str, *, q: str = "", limit: int = 50, offset: int = 0,
                  customer_type: Optional[str] = None) -> dict:
-    """Trigram search over name, plus exact-ish matching on email/phone/city.
+    """Trigram search over name, plus exact-ish matching on email/phone/city/postcode.
 
     Tradespeople search by half-remembered fragments ("that Gruber job in
     Floridsdorf"), so partial matching matters more than precision here.
@@ -124,9 +124,15 @@ async def search(pro_id: str, *, q: str = "", limit: int = 50, offset: int = 0,
     if q:
         args.append(f"%{q.strip()}%")
         i = len(args)
+        digits = ""
+        pattern = phone_mod.search_pattern(q)
+        if pattern:
+            args.append(pattern)
+            digits = f" or regexp_replace(coalesce(phone, ''), '\\D', '', 'g') ~ ${len(args)}"
         where.append(
             f"(name ilike ${i} or company_name ilike ${i} "
-            f"or email ilike ${i} or phone ilike ${i} or city ilike ${i})"
+            f"or email ilike ${i} or phone ilike ${i} or city ilike ${i} "
+            f"or postal_code ilike ${i}{digits})"
         )
     if customer_type:
         args.append(customer_type)
@@ -234,6 +240,11 @@ async def get_or_create(pro_id: str, data: dict) -> tuple[dict, bool, Optional[d
         strict = "email" in c["match"] or {"phone", "name"} <= set(c["match"])
         if strict and not _conflicts(c, data):
             c = {k: v for k, v in c.items() if k != "match"}
+            # The street typed now and missing on the record would otherwise
+            # be lost, and the invoice stops over it at the end of the job.
+            blank = {k: data[k] for k in _IDENTITY if data.get(k) and not c.get(k)}
+            if blank:
+                c = await update(pro_id, str(c["id"]), blank) or c
             return c, False, None
     near = None
     if candidates:

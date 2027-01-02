@@ -1,14 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
+import { AlertCircle, Loader2 } from 'lucide-react';
 import CustomerTaxFields from '../../../components/pro/CustomerTaxFields';
+import { plzMode } from './contact';
 
 /**
  * The new-customer form, with the duplicate question the server asks
  * (409 with candidates). The same form on the phone (inline, as before)
  * and on the desk (in a dialog); state and saving stay in CustomersPage.
  */
-export default function CustomerForm({ form, set, onSubmit, onForce, saving, dupes, proCountry, t, lang, bare }) {
+export default function CustomerForm({ form, set, onSubmit, onForce, saving, error, dupes, proCountry, t, lang, bare }) {
   return (
     <form onSubmit={onSubmit} className={`${bare ? '' : 'card-lg mb-4 '}space-y-3`} data-testid="customer-form">
       <div className="flex gap-2">
@@ -36,7 +37,7 @@ export default function CustomerForm({ form, set, onSubmit, onForce, saving, dup
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <input className="input" type="email" placeholder={t('email') || 'E-Mail'}
                value={form.email} onChange={(e) => set('email', e.target.value)} />
-        <input className="input" placeholder={t('phone') || 'Telefon'}
+        <input className="input" type="tel" inputMode="tel" placeholder={t('phone') || 'Telefon'}
                value={form.phone} onChange={(e) => set('phone', e.target.value)} />
       </div>
 
@@ -44,7 +45,7 @@ export default function CustomerForm({ form, set, onSubmit, onForce, saving, dup
              value={form.address} onChange={(e) => set('address', e.target.value)} />
 
       <div className="grid grid-cols-3 gap-3">
-        <input className="input" placeholder={t('postal_code') || 'PLZ'}
+        <input className="input" inputMode={plzMode(form.country || proCountry)} placeholder={t('postal_code') || 'PLZ'}
                value={form.postal_code} onChange={(e) => set('postal_code', e.target.value)} />
         <input className="input col-span-2" placeholder={t('city') || 'Ort'}
                value={form.city} onChange={(e) => set('city', e.target.value)} />
@@ -76,6 +77,12 @@ export default function CustomerForm({ form, set, onSubmit, onForce, saving, dup
                   onClick={onForce} data-testid="customer-dupe-force">
             {t('cp_dupe_force')}
           </button>
+        </div>
+      )}
+
+      {error && (
+        <div role="alert" className="flex items-start gap-2 text-[13px] text-red-warn" data-testid="customer-error">
+          <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
         </div>
       )}
 

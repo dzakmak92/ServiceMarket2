@@ -249,8 +249,13 @@ async def inquiry(job_id: str, user: dict = Depends(get_current_user)):
     r = await _lead_row(pro_id, job_id)
     p = payload_json(r.get("lead_payload"))
     full = await pg.fetchrow(
-        "select description, site_address, site_postal_code, site_city from jobs "
-        "where id = $1 and pro_id = $2", job_id, pro_id)
+        # Without a site of its own the work is where the customer lives.
+        "select j.description, coalesce(j.site_address, c.address) as site_address, "
+        "coalesce(j.site_postal_code, c.postal_code) as site_postal_code, "
+        "coalesce(j.site_city, c.city) as site_city "
+        "from jobs j left join customers c on c.id = j.customer_id and c.pro_id = j.pro_id "
+        "and coalesce(j.site_address, j.site_postal_code, j.site_city) is null "
+        "where j.id = $1 and j.pro_id = $2", job_id, pro_id)
     est = p.get("estimate") or {}
     estimate_row = await pg.fetchrow(
         "select id::text as id, job_key, answers from job_estimates "
@@ -263,7 +268,10 @@ async def inquiry(job_id: str, user: dict = Depends(get_current_user)):
         "email": r.get("customer_email"), "phone": r.get("customer_phone"),
         "street": full.get("site_address"), "zip": full.get("site_postal_code"),
         "city": full.get("site_city") or r.get("customer_city")}
-    answers = p.get("answers_readable") or []
+    # Enquiries stored before years were written without a separator ("1.975").
+    answers = [{**a, "value_label": str(int(a["value"]))}
+               if str(a.get("key") or "").startswith("baujahr") and isinstance(a.get("value"), (int, float))
+               else a for a in p.get("answers_readable") or []]
     return {
         **_row(r),
         "origin": ({"kind": p["kind"], "calculator_id": p.get("calculator_id"),

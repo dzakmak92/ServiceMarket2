@@ -34,7 +34,7 @@ export default function CustomerTaxFields({ form, set, t, lang, labelled = false
   const problem = showVat ? vatIdProblem(form.vat_id, country) : null;
   const wrap = (label, el) => (labelled ? (
     <label className="block">
-      <span className="block text-[11px] font-bold text-ink-muted mb-1">{label}</span>
+      <span className="block text-xs text-ink-muted mb-1">{label}</span>
       {el}
     </label>
   ) : el);

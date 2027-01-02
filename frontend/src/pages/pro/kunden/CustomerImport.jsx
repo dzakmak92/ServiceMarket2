@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, FileUp, Loader2 } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
+import { showError } from '../../../utils/showError';
 import { Btn, LINE } from '../arbeit/ui';
 import { Dialog } from './ui';
 import {
@@ -29,6 +30,7 @@ export default function CustomerImport({ t, onClose, onDone }) {
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const seq = useRef(0);
+  const writing = useRef(false);
 
   const form = useCallback((map, dup, actions) => {
     const fd = new FormData();
@@ -93,6 +95,8 @@ export default function CustomerImport({ t, onClose, onDone }) {
   };
 
   const doImport = async () => {
+    if (writing.current) return;          // a second tap must not import twice
+    writing.current = true;
     setBusy(true);
     setError('');
     try {
@@ -101,8 +105,9 @@ export default function CustomerImport({ t, onClose, onDone }) {
       setResult(data);
       if (onDone) onDone(data);
     } catch (e) {
-      setError(formatError(e));
+      setError(showError(e));
     } finally {
+      writing.current = false;
       setBusy(false);
     }
   };
@@ -112,7 +117,8 @@ export default function CustomerImport({ t, onClose, onDone }) {
   const sep = preview ? t(`w3d_imp_sep_${preview.separator}`) : '';
 
   return (
-    <Dialog title={t('w3d_imp_title')} sub={t('w3d_imp_sub')} onClose={onClose} testid="customer-import" t={t} wide>
+    <Dialog title={t('w3d_imp_title')} sub={t('w3d_imp_sub')} onClose={onClose} testid="customer-import" t={t} wide dirty={!!file && !result}>
+      {(close) => (<>
       {result ? (
         <div className="grid gap-3" data-testid="customer-import-done">
           <p className="flex items-start gap-2 text-[14px] text-ink">
@@ -152,7 +158,7 @@ export default function CustomerImport({ t, onClose, onDone }) {
                           <span className="block truncate mb-1" title={h}>{h || t('w3d_imp_no_header')}</span>
                           <select value={mapping[i] || ''} onChange={(e) => changeColumn(i, e.target.value)}
                                   aria-label={t('w3d_imp_map_label', { h: h || i + 1 })}
-                                  className="sm-select h-8 text-[12.5px] w-full" data-testid={`customer-import-map-${i}`}>
+                                  className="sm-select h-11 text-[12.5px] w-full" data-testid={`customer-import-map-${i}`}>
                             <option value="">{t('w3d_imp_ignore')}</option>
                             {FIELD_ORDER.map((f) => <option key={f} value={f}>{t(`w3d_imp_f_${f}`)}</option>)}
                           </select>
@@ -178,7 +184,7 @@ export default function CustomerImport({ t, onClose, onDone }) {
               <fieldset className="grid gap-1.5" data-testid="customer-import-dup">
                 <legend className="text-[12.5px] font-semibold text-ink-muted mb-1">{t('w3d_imp_dup_title')}</legend>
                 {['skip', 'merge'].map((v) => (
-                  <label key={v} className="flex items-start gap-2 text-[13px] text-ink">
+                  <label key={v} className="flex items-start gap-2 max-lg:py-2 text-[13px] text-ink">
                     <input type="radio" name="w3d-dup" value={v} checked={onDup === v} onChange={() => changeDup(v)}
                            className="mt-0.5" data-testid={`customer-import-dup-${v}`} />
                     <span>{t(`w3d_imp_dup_${v}`)}</span>
@@ -203,13 +209,14 @@ export default function CustomerImport({ t, onClose, onDone }) {
                 <div className="grid gap-1.5 max-h-[260px] overflow-y-auto pr-1" data-testid="customer-import-rows">
                   {rows.map((r) => (
                     <div key={r.row} className="rounded-lg px-3 py-2 text-[12.5px] grid gap-0.5" style={{ border: `1px solid ${LINE}` }}>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-ink truncate">
+                      <div className="grid gap-1.5">
+                        <span className="font-semibold text-ink break-words">
                           {t('w3d_imp_row', { n: r.row })} · {r.record?.name || '–'}
                         </span>
                         {r.action !== 'invalid' && (
                           <select value={choices[r.row] || r.action} onChange={(e) => changeRow(r.row, e.target.value)}
-                                  className="sm-select h-7 text-[12px]" data-testid={`customer-import-row-${r.row}`}>
+                                  aria-label={t('w3d_imp_dup_title')}
+                                  className="sm-select h-11 text-[13px]" data-testid={`customer-import-row-${r.row}`}>
                             {r.match && <option value="merge">{t('w3d_imp_act_merge')}</option>}
                             <option value="skip">{t('w3d_imp_act_skip')}</option>
                             <option value="create">{t('w3d_imp_act_create')}</option>
@@ -249,7 +256,7 @@ export default function CustomerImport({ t, onClose, onDone }) {
           )}
 
           <div className="flex items-center justify-end gap-2 flex-wrap">
-            <Btn type="button" onClick={onClose}>{t('cancel') || 'Abbrechen'}</Btn>
+            <Btn type="button" onClick={close}>{t('cancel') || 'Abbrechen'}</Btn>
             <Btn type="button" primary onClick={doImport} data-testid="customer-import-go"
                  disabled={busy || !preview || !hasName(mapping) || willWrite(s) === 0}
                  className="disabled:opacity-50">
@@ -259,6 +266,7 @@ export default function CustomerImport({ t, onClose, onDone }) {
           </div>
         </div>
       )}
+      </>)}
     </Dialog>
   );
 }
