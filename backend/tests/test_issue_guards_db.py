@@ -186,6 +186,50 @@ with TestClient(entry.app) as c:
     r = c.post(f"/api/invoices/{extra['id']}/issue", json=SERVICE)
     check(r.status_code == 200, f"and bills it without a confirmation ({r.status_code} {detail(r) if r.status_code != 200 else ''})")
 
+    step("an Abschlag is a share of the contract with its approved Nachtrag")
+    job = c.post("/api/jobs", json={"customer_id": cust["id"], "title": "Vorzimmer", "mode": "project"}).json()
+    q = c.post("/api/quotes", json={"job_id": job["id"], "lines": [
+        {"kind": "labor", "description": "Ausmalen", "qty": 1, "unit": "flat", "unit_price": 1000}]}).json()
+    c.post(f"/api/quotes/{q['id']}/accept")
+    co = c.post(f"/api/jobs/{job['id']}/change-orders", json={
+        "title": "Decke", "items": [{"description": "Decke streichen", "qty": 1, "unit_net": 80.0}],
+        "vat_rate": 20, "kind": "material"}).json()
+    c.post(f"/api/jobs/{job['id']}/change-orders/{co['id']}/send")
+    r = c.post(f"/api/jobs/{job['id']}/abschlag-invoice", json={"percent": 30}).json()
+    gross = round(sum(float(x["net_amount"]) + float(x["vat_amount"]) for x in r["lines"]), 2)
+    check(gross == 360.0, f"a Nachtrag only sent does not count ({gross})")
+    c.delete(f"/api/invoices/{r['id']}")
+    c.post(f"/api/portal/{share_token(c, job['id'])}/change-orders/{co['id']}/approve", json={"name": "Kundin"})
+    j = c.get(f"/api/jobs/{job['id']}").json()
+    check(float((j.get("job") or j)["order_value"]) == 1296.0, "the job is worth 1.296,00 with it")
+    r = c.post(f"/api/jobs/{job['id']}/abschlag-invoice", json={"percent": 30}).json()
+    gross = round(sum(float(x["net_amount"]) + float(x["vat_amount"]) for x in r["lines"]), 2)
+    check(gross == 388.8, f"30 % of 1.296,00 once approved ({gross})")
+    check({x["kind"]: float(x["net_amount"]) for x in r["lines"]} == {"labor": 300.0, "material": 24.0}
+          and "inkl. Nachtrag" in r["lines"][0]["description"],
+          f"split by kind and worded so ({r['lines'][0]['description']})")
+    ab = c.post(f"/api/invoices/{r['id']}/issue", json=SERVICE).json()
+    r = c.post(f"/api/jobs/{job['id']}/abschlag-invoice", json={"amount_gross": 907.5})
+    check(r.status_code == 400 and "1.296,00" in detail(r), f"more than what is left is refused ({detail(r)})")
+    r = c.post(f"/api/jobs/{job['id']}/abschlag-invoice", json={"amount_gross": 907.2})
+    check(r.status_code == 201, f"all of what is left is not ({r.status_code})")
+    c.delete(f"/api/invoices/{r.json()['id']}")
+    fin = c.post(f"/api/jobs/{job['id']}/draft-invoice").json()
+    fin = c.post(f"/api/invoices/{fin['id']}/issue", json=SERVICE).json()
+    check(float(fin["gross_total"]) == 1296.0 and float(fin["outstanding"]) == 907.2,
+          f"the Schlussrechnung deducts it ({fin['gross_total']}, {fin['outstanding']} left)")
+
+    step("Offen: what is still owed, without credit notes")
+    st = c.post(f"/api/invoices/{ab['id']}/storno", json={"reason": "Test"})
+    c.post(f"/api/invoices/{fin['id']}/storno", json={"reason": "Test"})
+    c.post(f"/api/invoices/{first['id']}/payments", json={"amount": 10})
+    rows = c.get("/api/invoices", params={"payment_state": "open", "per_page": 200}).json()
+    stats = c.get("/api/invoices/stats").json()
+    check(not any(i["type"] == "storno" or i.get("cancelled_at") for i in rows["invoices"]),
+          "no credit note and nothing cancelled is listed")
+    check(rows["total"] == stats["pending_count"] > 0, f"as many as the tile says ({rows['total']}, {stats['pending_count']})")
+    check("partial" in {i["payment_state"] for i in rows["invoices"]}, "a part-paid one is still open")
+
     # ── inv-01 ───────────────────────────────────────────────────────────
     step("inv-01: an invoice without bank details is warned about and still payable")
     cust = new_pro(c, "ohnebank", uid="ATU12345678")

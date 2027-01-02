@@ -24,10 +24,13 @@ export const PHONE_TABS = [...MAIN_TABS, ...MORE_TABS];
  * The tabs mix three columns — document status, payment state and document
  * type — so each is sent as the filter it actually is. Every tab that is not
  * a status or a type is a payment_state (unpaid, partial, overdue, paid).
+ * "Offen" is everything still owed, part-paid and overdue included: the same
+ * invoices the tile "Offen" adds up, without credit notes.
  */
 export function listFilter(tab) {
   if (tab === 'issued' || tab === 'cancelled' || tab === 'draft') return { status: tab };
   if (tab === 'storno') return { type: 'storno' };
+  if (tab === 'unpaid') return { payment_state: 'open' };
   if (tab && tab !== 'all') return { payment_state: tab };
   return {};
 }
@@ -36,6 +39,7 @@ export function listFilter(tab) {
  *  the payment state `payment_status` and has no type filter. */
 export function exportFilter(tab) {
   if (tab === 'issued' || tab === 'cancelled' || tab === 'draft') return { status: tab };
+  if (tab === 'unpaid') return { payment_status: 'open' };
   if (tab && tab !== 'all' && tab !== 'storno') return { payment_status: tab };
   return {};
 }

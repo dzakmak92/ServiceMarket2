@@ -66,7 +66,7 @@ export default function MyInvoicesPage() {
   const first = useRef(null);
   if (!first.current) first.current = readList(location.search);
   const [rows, setRows] = useState([]);
-  const [total, setTotal] = useState(0);
+  const [total, setTotal] = useState(null);  // null: not known (yet)
   const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(20);
   const [loading, setLoading] = useState(true);
@@ -534,7 +534,7 @@ export default function MyInvoicesPage() {
                       className="btn-ghost text-xs" title={t('rsr_revenue_csv_hint')} data-testid="rsr-revenue-csv">
             <FileSpreadsheet size={12} /> {t('rsr_revenue_csv', { y: year || new Date().getFullYear() })}
           </a>}
-          <span className="ml-auto text-xs text-ink-muted" data-testid="myinv-total-count">{t('myinv_count', { n: total })}</span>
+          <span className="ml-auto text-xs text-ink-muted" data-testid="myinv-total-count">{t('myinv_count', { n: loadError || total == null ? '–' : total })}</span>
         </div>
 
         {/* Sort row */}

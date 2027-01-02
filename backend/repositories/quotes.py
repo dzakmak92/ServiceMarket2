@@ -1657,6 +1657,10 @@ async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
     overstate the tax, and the Schlussrechnung would then deduct the wrong
     amount per rate.
 
+    Approved Nachträge belong to the contract sum, as on the job page, and the
+    Schlussrechnung bills them. An instalment of the Zahlungsplan is a share of
+    the quote alone: that is what the customer was told it comes to.
+
     Without an accepted quote (a phone job) there is nothing to split, so only
     an amount is accepted and it is billed at the business's standard rate.
     """
@@ -1719,6 +1723,26 @@ async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
                    Decimal(str(tax_rules.line_rate(l["tax_treatment"], l["vat_rate"], home))))
             g = groups.setdefault(key, {"net": Decimal(0)})
             g["net"] += money(Decimal(str(l["net_amount"])) * keep)
+    quote_groups = {k: dict(g) for k, g in groups.items() if g["net"] > 0}
+    changes = 0
+    if quote_groups:
+        ctx = await invoices_repo._tax_context(
+            pro_id, str(job["customer_id"]) if job["customer_id"] else None)
+        # A quote wholly under reverse charge: its Nachträge are the same work.
+        only_rc = {k[1] for k in quote_groups} == {"reverse_charge_13b"}
+        cos = set()
+        for l in await to_invoice_lines(pro_id, job_id):
+            if not l.get("source_change_order_id"):
+                continue
+            cos.add(l["source_change_order_id"])
+            treatment = tax_rules.resolve_treatment(
+                ctx, requested="reverse_charge_13b" if only_rc else l.get("tax_treatment"))
+            key = (l["kind"], treatment,
+                   Decimal(str(tax_rules.line_rate(treatment, None, ctx.supplier_country))))
+            net = money(Decimal(str(l["qty"])) * Decimal(str(l["unit_price"]))
+                        * (1 - Decimal(str(l.get("discount_pct") or 0)) / 100))
+            groups.setdefault(key, {"net": Decimal(0)})["net"] += net
+        changes = len(cos)
     groups = {k: g for k, g in groups.items() if g["net"] > 0}
 
     already = Decimal(str(await pg.fetchval(
@@ -1730,21 +1754,29 @@ async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
         "and status <> 'draft' and cancelled_at is null", job_id) or 0) + 1
 
     if groups:
-        contract_gross = sum((money(g["net"]) + money(g["net"] * k[2] / 100)
-                              for k, g in groups.items()), Decimal(0))
+        def gross_of(gs):
+            return sum((money(g["net"]) + money(g["net"] * k[2] / 100)
+                        for k, g in gs.items()), Decimal(0))
+
+        contract_gross = gross_of(groups)
+        if plan_step is not None:
+            groups, changes = quote_groups, 0
+        base_gross = gross_of(groups)
         if percent is not None:
             share = Decimal(str(percent)) / Decimal(100)
         else:
-            share = Decimal(str(amount_gross)) / contract_gross
+            share = Decimal(str(amount_gross)) / base_gross
         if share <= 0:
             raise ValueError("Der Abschlag muss größer als 0 sein.")
-        wanted = money(contract_gross * share)
+        wanted = money(base_gross * share)
         if already + wanted > contract_gross + cent:
             raise ValueError(
                 f"Der Abschlag übersteigt die offene Auftragssumme. Bereits "
                 f"abgerechnet: {_de(already)} € von {_de(contract_gross)} € brutto.")
         pct_txt = _de_num(share * 100)
         ref = f" lt. Angebot {quote['quote_number']}" if quote["quote_number"] else ""
+        if changes:
+            ref += " inkl. Nachtrag" if changes == 1 else " inkl. Nachträgen"
         multi = len(groups) > 1
         lines = []
         for i, ((kind, treatment, rate), g) in enumerate(sorted(

@@ -71,6 +71,10 @@ export default function PMProjectsPage() {
   const [params] = useSearchParams();
   if (wide && params.get('mode') === 'simple') return <Navigate to="/auftraege" replace />;
   if (wide) return <ProjekteDesktop t={t} />;
+  /* The desktop's address of "Phasen bearbeiten": here phases are edited on
+     the project's board. */
+  const p = params.get('p');
+  if (p && params.get('phasen') === '1') return <Navigate to={`/projects/${encodeURIComponent(p)}?tab=kanban`} replace />;
   return <PMProjectsMobile />;
 }
 

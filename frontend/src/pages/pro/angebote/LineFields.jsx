@@ -133,10 +133,10 @@ export default function LineFields({ l, i, t, setLine, addAlternative, removeLin
 
 /** The unit in words ("pauschal", not the stored "flat"); what is typed is
     kept as typed until the field is left. */
-function UnitField({ value, t, onChange }) {
+export function UnitField({ value, t, onChange, className = 'input text-sm w-full bg-teal/[.06] border-teal/25', ...rest }) {
   const [typed, setTyped] = useState(null);
   return (
-    <input className="input text-sm w-full bg-teal/[.06] border-teal/25"
+    <input {...rest} className={className}
            value={typed ?? fmtUnit(value, t)}
            onChange={(e) => { setTyped(e.target.value); onChange(e.target.value); }}
            onBlur={() => setTyped(null)} />
