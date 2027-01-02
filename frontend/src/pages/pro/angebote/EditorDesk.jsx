@@ -10,7 +10,7 @@ import { oz } from '../../../utils/quoteTitles';
 import { Box, StepRail, Tag, Btn, LINE, SUNK } from '../arbeit/ui';
 import { customerOf } from '../arbeit/JobAkte';
 import {
-  verdictOf, headTagParts, tagOf, quoteSteps, stripCells, vatPct, counts, rawNet, lineNet, discountEur, TIER_KEY,
+  verdictOf, headTagParts, tagOf, quoteSteps, stripCells, vatPct, counts, rawNet, lineNet, discountEur, bottomDiscounts, TIER_KEY,
 } from './angeboteLogic';
 import { RStrip, Konto, Legend, railSteps, QuoteNext, telOf } from './AkteParts';
 import LineFields from './LineFields';
@@ -52,6 +52,7 @@ export default function EditorDesk({
   const won = verdictOf(quote) === 'won';
   const net = dirty ? previewNet : Number(quote.net_total);
   const disc = Number(quote.discount_pct || 0);
+  const cut = useMemo(() => bottomDiscounts(lines), [lines]);
   const p = vatPct(quote);
   const jobHref = quote.job_id ? `/auftraege?job=${quote.job_id}` : null;
   const cos = job?.change_orders || [];
@@ -198,7 +199,7 @@ export default function EditorDesk({
                                 data-testid={sec.trade ? `quote-editor-titel-${sec.trade}` : undefined}>{sec.label}</span>
                           <span className="text-[12.5px] font-semibold tabular-nums"
                                 data-testid={`quote-editor-subtotal-${sec.trade || sec.kind}`}>
-                            {fmtEur(sec.rows.reduce((s, [l]) => s + lineNet(l), 0))}
+                            {fmtEur(sec.rows.reduce((s, [l]) => s + (cut.of(l) ?? lineNet(l)), 0))}
                           </span>
                         </div>
                       )}
@@ -212,10 +213,10 @@ export default function EditorDesk({
                               <span className="tabular-nums text-ink-muted pt-px">{sec.n ? oz(sec.n, row + 1) : pos}</span>
                               <span className="min-w-0">
                                 <span className="block text-[13.5px] leading-[19px]">{(l.description || '').trim() || t('description')}</span>
-                                {(Number(l.waste_factor) > 0 || Number(l.discount_pct) > 0) && (
+                                {(Number(l.waste_factor) > 0 || (Number(l.discount_pct) > 0 && cut.of(l) == null)) && (
                                   <small className="block text-[11.5px] text-ink-muted">
                                     {[Number(l.waste_factor) > 0 && `+${fmtPct(Number(l.waste_factor) * 100)} ${t('waste_short')}`,
-                                      Number(l.discount_pct) > 0 && (discountEur(l, lines) != null
+                                      Number(l.discount_pct) > 0 && cut.of(l) == null && (discountEur(l, lines) != null
                                         ? `−${fmtEur(discountEur(l, lines))} ${t('est_discount')}` : `−${fmtPct(l.discount_pct)}`)].filter(Boolean).join(' · ')}
                                   </small>
                                 )}
@@ -238,7 +239,7 @@ export default function EditorDesk({
                               <span className="text-right tabular-nums whitespace-nowrap">{fmtQty(l.qty, l.unit, t)}</span>
                               <span className="text-right tabular-nums whitespace-nowrap">{money2(l.unit_price)}</span>
                               <span className={`text-right tabular-nums whitespace-nowrap ${counts(l) ? '' : 'text-ink-muted'}`}>
-                                {counts(l) ? money2(lineNet(l)) : `+ ${money2(rawNet(l))}`}
+                                {counts(l) ? money2(cut.of(l) ?? lineNet(l)) : `+ ${money2(rawNet(l))}`}
                               </span>
                               <span className="flex justify-end">
                                 {editable && (
@@ -283,6 +284,20 @@ export default function EditorDesk({
                 </div>
 
                 <div className="ml-auto w-[300px] max-w-full mt-3 text-[13.5px]" data-testid="rsq-totals">
+                  {cut.off > 0 && (
+                    <>
+                      <div className="flex justify-between px-2 py-1.5 text-ink-muted">
+                        <span>{t('disc_subtotal')}</span>
+                        <span className="tabular-nums" data-testid="quote-editor-before">
+                          {fmtEur(net / (disc < 100 ? 1 - disc / 100 : 1) + cut.off)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between px-2 py-1.5 text-ink-muted">
+                        <span>{cut.pct ? t('quote_doc_discount').replace('{pct}', fmtQty(cut.pct)) : t('disc_line')}</span>
+                        <span className="tabular-nums text-amber-text font-semibold" data-testid="quote-editor-cut">−{fmtEur(cut.off)}</span>
+                      </div>
+                    </>
+                  )}
                   {disc > 0 && (
                     <div className="flex justify-between px-2 py-1.5 text-ink-muted">
                       <span>{t('quote_doc_discount').replace('{pct}', fmtQty(disc))}</span>

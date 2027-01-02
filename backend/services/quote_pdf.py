@@ -73,23 +73,32 @@ def totals_rows(quote: dict, lines: list) -> list[list[Any]]:
     the customer selects them. So are alternatives not chosen and
     Bedarfspositionen (Wave E P02, quote_model.counts).
 
+    The discounts of the lines that print at their full price are one row
+    here (quote_model.bottom_discounts).
+
     A Pauschal quote calls its net "Pauschalpreis netto"; a Regie quote's
     total is an estimate and says so.
     """
     disc_pct = _d(quote.get("discount_pct"))
     net = _d(quote.get("net_total"))
+    cut = quote_model.bottom_discounts(lines)
     mode = quote_model.mode_of(quote)
     rows: list[list[Any]] = []
-    if disc_pct and disc_pct < Decimal("100"):
+    doc = bool(disc_pct and disc_pct < Decimal("100"))
+    if doc or cut["off"]:
         subtotal = sum(
             (_d(l.get("net_amount")) for l in lines if quote_model.counts(l)),
             Decimal("0"))
-        if not subtotal:
+        if not subtotal and doc:
             subtotal = (net / (Decimal("1") - disc_pct / Decimal("100"))
                         ).quantize(Decimal("0.01"))
-        rows.append(["Zwischensumme", _eur(subtotal)])
-        rows.append([f"Rabatt {_pct(disc_pct)} %",
-                     "-" + _eur(subtotal - net)])
+        rows.append(["Zwischensumme", _eur(subtotal + cut["off"])])
+        if cut["off"]:
+            rows.append([f"Rabatt {_pct(cut['pct'])} %" if cut["pct"] else "Rabatt",
+                         _eur(-cut["off"])])
+        if doc:
+            rows.append([f"Rabatt {_pct(disc_pct)} %",
+                         "-" + _eur(subtotal - net)])
     rows.append(["Pauschalpreis netto" if mode == "pauschal" else "Nettobetrag", _eur(net)])
     if _d(quote.get("vat_total")):
         rows.append(["USt.", _eur(quote.get("vat_total"))])
@@ -400,9 +409,15 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
     el.append(Spacer(1, 6 * mm))
 
     # ── positions, grouped by kind ───────────────────────────────────────
+    # A line whose discount is the one "Rabatt" row below prints, and is
+    # added up, at its full price.
+    full = quote_model.bottom_discounts(lines)["full"]
+
     def amount_of(ln) -> tuple[Decimal, Decimal]:
         qty = _d(ln.get("qty"))
         eff = qty * (Decimal("1") + _d(ln.get("waste_factor")))
+        if id(ln) in full:
+            return eff, full[id(ln)]
         amt = _d(ln.get("net_amount"))
         if not amt:
             amt = eff * _d(ln.get("unit_price"))
@@ -450,7 +465,7 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
             extra.append(f"inkl. {waste * 100:.0f} % Verschnitt")
         # The Gesamt column is after the line discount; without this note the
         # customer saw qty x price and a smaller total with no reason given.
-        if _d(ln.get("discount_pct")):
+        if _d(ln.get("discount_pct")) and id(ln) not in full:
             eur = quote_model.discount_eur(ln, lines)
             # A Pauschal quote shows no amounts per position.
             if eur is None:
@@ -615,7 +630,8 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
     # Pauschal: what the one price is made of, for § 35a and because the
     # customer asks (calc_tool-14). The positions above carry no prices.
     if mode == "pauschal":
-        split = quote_model.kind_split(main)
+        split = quote_model.kind_split(
+            [{**l, "net_amount": amount_of(l)[1]} for l in main])
         parts = [f"{KIND_LABELS.get(k, k)} {_eur(split[k])}" for k in order if split.get(k)]
         if parts:
             el.append(Spacer(1, 2 * mm))

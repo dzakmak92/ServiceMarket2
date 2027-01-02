@@ -218,6 +218,33 @@ export const discountEur = (l, lines = []) => {
   const cents = (v) => Math.round(v * 100 + 1e-6);
   return (cents(rawNet({ ...l, discount_pct: 0 })) - cents(rawNet(l))) / 100;
 };
+/** Which line discounts are shown as one "Rabatt" row under the lines instead
+ *  of a note on each: an amount given in EUR, a percentage two or more lines
+ *  share, or any discount when every line in the price has one. `of(l)` is
+ *  the line's amount before its discount, or null when the line keeps its
+ *  note; `off` is what they take off together; `pct` the percentage when it
+ *  is one. Same rule as quote_model.bottom_discounts, so the screen shows
+ *  what the PDF prints. `inPrice` picks the lines that are added up. */
+export const bottomDiscounts = (lines = [], inPrice = counts) => {
+  const cents = (v) => Math.round(Math.abs(v) * 100 + 1e-6) * Math.sign(v);
+  const pctOf = (l) => Number(l.discount_pct || 0);
+  const main = lines.filter(inPrice);
+  const every = main.length > 0 && main.every((l) => pctOf(l) > 0);
+  const full = new Map();
+  let off = 0;
+  let euros = false;
+  main.forEach((l) => {
+    if (!(pctOf(l) > 0)) return;
+    const eur = discountEur(l, lines);
+    if (eur == null && !every && main.filter((x) => pctOf(x) === pctOf(l)).length < 2) return;
+    euros = euros || eur != null;
+    const gross = cents(rawNet({ ...l, discount_pct: 0 }));
+    full.set(l, gross / 100);
+    off += gross - cents(rawNet(l));
+  });
+  const same = every && !euros && main.every((l) => pctOf(l) === pctOf(main[0]));
+  return { of: (l) => (full.has(l) ? full.get(l) : null), off: off / 100, pct: same ? pctOf(main[0]) : null };
+};
 /** What one line contributes. */
 export const lineNet = (l) => (counts(l) ? rawNet(l) : 0);
 

@@ -79,12 +79,13 @@ def _esc(v: Any) -> str:
 
 
 def _position(line: dict, lines: list = ()) -> str:
-    """Description, plus the line discount when there is one: the Netto
-    column prints the discounted amount, and without this note 10 × 60,00 €
-    sat beside 510,00 € with nothing on the page explaining the difference."""
+    """Description, plus the line discount when it is not in the "Rabatt" row
+    under the table (quote_model.bottom_discounts): the Netto column
+    then prints the discounted amount, and without this note 10 × 60,00 € sat
+    beside 510,00 € with nothing on the page explaining the difference."""
     text = line.get("description", "") or ""
     disc = _d(line.get("discount_pct"))
-    if disc:
+    if disc and id(line) not in quote_model.bottom_discounts(lines)["full"]:
         eur = quote_model.discount_eur(line, lines)
         text += f"\nabzgl. {_pct(disc)} % Rabatt" if eur is None else f"\nabzgl. {_eur(eur)} Rabatt"
     return text
@@ -132,13 +133,19 @@ def totals_rows(invoice: dict, lines: list) -> list[list[str]]:
         b["vat"] += _r(_d(l.get("vat_amount")) * keep)
 
     net = _d(invoice.get("net_total"))
+    cut = quote_model.bottom_discounts(lines)
+    doc = bool(disc and disc < Decimal(100))
     rows: list[list[str]] = []
-    if disc and disc < Decimal(100):
+    if doc or cut["off"]:
         # The positions print the amounts before the discount; without these
         # two rows nothing explains the gap down to the net.
-        rows.append(["Zwischensumme", _eur(subtotal)])
+        rows.append(["Zwischensumme", _eur(subtotal + cut["off"])])
         # Signed: negative on an invoice, positive on its Storno.
-        rows.append([f"Rabatt {_pct(disc)} %", _eur(net - subtotal)])
+        if cut["off"]:
+            rows.append([f"Rabatt {_pct(cut['pct'])} %" if cut["pct"] else "Rabatt",
+                         _eur(-cut["off"])])
+        if doc:
+            rows.append([f"Rabatt {_pct(disc)} %", _eur(net - subtotal)])
     rows.append(["Nettobetrag", _eur(net)])
     for rate in sorted(by_rate):
         b = by_rate[rate]
@@ -338,6 +345,7 @@ def render_invoice_pdf(invoice: dict, logo: Optional[bytes] = None) -> bytes:
 
     # ── Positions ──────────────────────────────────────────────────────
     cell = ParagraphStyle("cell", parent=body, fontSize=8.5, leading=10.5)
+    full = quote_model.bottom_discounts(lines)["full"]
     rows = [["Pos.", "Bezeichnung", "Menge", "Einheit", "Einzelpreis", "USt", "Netto"]]
     for i, l in enumerate(lines, 1):
         rows.append([
@@ -345,7 +353,7 @@ def render_invoice_pdf(invoice: dict, logo: Optional[bytes] = None) -> bytes:
             _qty(l.get("qty")), label_de(l.get("unit")),
             _eur(l.get("unit_price")),
             f"{_pct(l.get('vat_rate'))} %",
-            _eur(l.get("net_amount")),
+            _eur(full.get(id(l), l.get("net_amount"))),
         ])
     tbl = Table(rows, colWidths=[11*mm, 66*mm, 16*mm, 15*mm, 24*mm, 13*mm, 25*mm], repeatRows=1)
     tbl.setStyle(TableStyle([

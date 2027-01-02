@@ -1454,8 +1454,11 @@ async def change_order_from_estimate(body: ChangeOrderEstimateIn,
         by_kind[ln["kind"]] = by_kind.get(ln["kind"], 0.0) + estimate_merge.line_net(ln)
     # The portal shows the description, and the decision hash covers it: the
     # customer approves the positions, not only a total.
+    # Its Nachlass is one line at the end, as on the quote.
+    bottom = quote_model.bottom_discounts(lines)
+
     def cut_text(ln: dict) -> str:
-        if not ln.get("discount_pct"):
+        if not ln.get("discount_pct") or id(ln) in bottom["full"]:
             return ""
         eur = quote_model.discount_eur(ln, lines)
         return (f" abzüglich {de_num(ln['discount_pct'])} %" if eur is None
@@ -1465,6 +1468,9 @@ async def change_order_from_estimate(body: ChangeOrderEstimateIn,
         f"{de_num(ln['qty'])} {ln['unit']} {ln['description']} à € {de_num(ln['unit_price'], 2)}"
         + cut_text(ln)
         for ln in lines)
+    if bottom["off"]:
+        share = f" {de_num(bottom['pct'])} %" if bottom["pct"] else ""
+        breakdown += f"\nRabatt{share}: −€ {de_num(bottom['off'], 2)}"
     try:
         co = await pm_repo.create_priced_change_order(pro_id, body.job_id, {
             "title": title,

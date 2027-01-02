@@ -6,7 +6,7 @@ import { useLang } from '../contexts/LangContext';
 import useBusy from '../hooks/useBusy';
 import LoadError from '../components/LoadError';
 import { coName, coNo } from '../utils/changeOrder';
-import { discountEur } from './pro/angebote/angeboteLogic';
+import { discountEur, bottomDiscounts } from './pro/angebote/angeboteLogic';
 import { fmtEur, fmtPct, fmtQty, fmtUnit, fmtDateLong as fmtDate } from '../utils/money';
 import { groupTitles, oz } from '../utils/quoteTitles';
 import {
@@ -70,7 +70,7 @@ function quoteTotals(q, picked, altPick = {}) {
   });
   const net = r2(n * d);
   const vat = r2(v * d);
-  return { net, vat, gross: r2(net + vat) };
+  return { net, vat, gross: r2(net + vat), sum: r2(n) };
 }
 
 export default function PMPublicStatusPage() {
@@ -641,16 +641,20 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
   const [rejecting, setRejecting] = useState(false);
   /* "1,75 h × € 62,00 · −7,5 %": with what was added or taken off, or the
      amount beside it does not follow from the line. */
+  const cut = bottomDiscounts(fixed, () => true);
   const calc = (l) => {
     const off = discountEur(l, q.lines || []);
     return [`${fmtQty(l.qty, l.unit, t, 3)} × ${fmtEur(l.unit_price)}`,
       Number(l.waste_factor) > 0 && `+${fmtPct(Number(l.waste_factor) * 100)} ${t('waste_factor')}`,
-      Number(l.discount_pct) > 0 && (off != null ? `−${fmtEur(off)} ${t('est_discount')}` : `−${fmtPct(l.discount_pct)}`),
+      Number(l.discount_pct) > 0 && cut.of(l) == null && (off != null ? `−${fmtEur(off)} ${t('est_discount')}` : `−${fmtPct(l.discount_pct)}`),
     ].filter(Boolean).join(' · ');
   };
   const shownOptional = open ? optional : optional.filter((l) => l.is_selected);
   const totals = open && (optional.length || altGroups.length) ? quoteTotals(q, picked, altPick)
     : { gross: Number(q.gross_total || 0), net: Number(q.net_total || 0) };
+  /* The discounts as one amount, as the PDF prints them. */
+  const sum = quoteTotals(q, picked, altPick);
+  const docOff = Number(q.discount_pct || 0) > 0 ? r2(sum.sum - sum.net) : 0;
   const noVat = Number(totals.gross) === Number(totals.net);
   const toggle = (id) => setPicked((cur) => {
     const next = new Set(cur);
@@ -688,7 +692,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
         </span>
       )}
       <span className={`whitespace-nowrap ${opt && open && !picked.has(String(l.id)) ? 'text-ink-muted' : 'text-ink'}`}>
-        {opt && open ? '+ ' : ''}{fmtEur(l.net_amount)}
+        {opt && open ? '+ ' : ''}{fmtEur(cut.of(l) ?? l.net_amount)}
       </span>
     </li>
   );
@@ -758,7 +762,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
                         text-ink-muted tracking-wider">
             <span>{g.n} · {titleName(g.trade)}</span>
             <span className="tabular-nums normal-case tracking-normal text-[12px] text-ink">
-              {fmtEur(g.items.reduce((n, l) => n + Number(l.net_amount || 0), 0))}
+              {fmtEur(g.items.reduce((n, l) => n + Number(cut.of(l) ?? l.net_amount ?? 0), 0))}
             </span>
           </p>
           <ul className="divide-y divide-sm-border border-y border-sm-border mt-1">
@@ -832,6 +836,20 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
             </p>
           )}
         </div>
+      )}
+
+      {(cut.off > 0 || docOff > 0) && (
+        <dl className="text-sm mb-3 grid gap-1" data-testid={`portal-sum-${q.id}`}>
+          {[[t('disc_subtotal'), fmtEur(r2(sum.sum + cut.off))],
+            cut.off > 0 && [cut.pct ? t('quote_doc_discount').replace('{pct}', fmtPct(cut.pct).replace(/\s*%$/, '')) : t('disc_line'), `−${fmtEur(cut.off)}`],
+            docOff > 0 && [t('quote_doc_discount').replace('{pct}', fmtPct(q.discount_pct).replace(/\s*%$/, '')), `−${fmtEur(docOff)}`],
+            [t('rsq_sum_net'), fmtEur(sum.net)],
+          ].filter(Boolean).map(([k, v], i, a) => (
+            <div key={k + v} className={`flex justify-between gap-3 ${i === a.length - 1 ? 'font-semibold text-ink' : 'text-ink-soft'}`}>
+              <dt>{k}</dt><dd className="tabular-nums whitespace-nowrap">{v}</dd>
+            </div>
+          ))}
+        </dl>
       )}
 
       {/* The assumptions travel with the price. They are the difference

@@ -17,7 +17,7 @@ import SendQuoteSheet from '../../components/pro/SendQuoteSheet';
 import DocumentMailPanel from '../../components/pro/DocumentMailPanel';
 import { Tag, useWide } from './arbeit/ui';
 import {
-  counts, rawNet, lineNet, discountEur, lostError, lostSub, headTagParts, tagOf, verdictOf, unnamedLine, TIER_KEY,
+  counts, rawNet, lineNet, discountEur, bottomDiscounts, lostError, lostSub, headTagParts, tagOf, verdictOf, unnamedLine, TIER_KEY,
 } from './angebote/angeboteLogic';
 import { say, telOf } from './angebote/AkteParts';
 import { listHref } from './angebote/listPlace';
@@ -252,6 +252,7 @@ export default function QuoteEditorPage() {
   // Preview only, and net only. VAT depends on the customer — Kleinunternehmer,
   // §13b reverse charge, cross-border — and the client has no business
   // guessing at that, so the server's figures are shown once it has recomputed.
+  const cut = useMemo(() => bottomDiscounts(lines), [lines]);
   const previewNet = useMemo(
     () => {
       const net = lines.reduce((sum, l) => sum + lineNet(l), 0);
@@ -469,7 +470,7 @@ export default function QuoteEditorPage() {
                     onSend={(q) => { if (q.status === 'draft') act('send'); }} />
   );
   const docPanel = (
-    <QuoteDocumentPanel key={quote.id} quote={quote} t={t} onSaved={setQuote} onError={onDocError} onDirty={setDocDirty} />
+    <QuoteDocumentPanel key={quote.id} quote={quote} lineDiscount={cut.off} t={t} onSaved={setQuote} onError={onDocError} onDirty={setDocDirty} />
   );
 
   if (wide) {
@@ -625,7 +626,7 @@ export default function QuoteEditorPage() {
                     davon ist Material" is a question with an answer now. */}
                 <span className="text-[13px] font-bold text-ink tabular-nums"
                       data-testid={`quote-editor-subtotal-${sec.trade || sec.kind}`}>
-                  {fmtEur(sec.rows.reduce((s, [l]) => s + lineNet(l), 0))}
+                  {fmtEur(sec.rows.reduce((s, [l]) => s + (cut.of(l) ?? lineNet(l)), 0))}
                 </span>
               </div>
 
@@ -653,7 +654,7 @@ export default function QuoteEditorPage() {
                             {fmtQty(l.qty, l.unit, t)} × {fmtEur(l.unit_price)}
                             {Number(l.waste_factor) > 0
                               && ` · +${fmtPct(Number(l.waste_factor) * 100)} ${t('waste_short')}`}
-                            {Number(l.discount_pct) > 0
+                            {Number(l.discount_pct) > 0 && cut.of(l) == null
                               && (discountEur(l, lines) != null
                                 ? ` · −${fmtEur(discountEur(l, lines))} ${t('est_discount')}`
                                 : ` · −${fmtPct(l.discount_pct)}`)}
@@ -688,7 +689,7 @@ export default function QuoteEditorPage() {
                             a line that costs nothing. */}
                         <div className={`text-[14px] font-bold tabular-nums shrink-0 pt-0.5
                                          ${!counts(l) ? 'text-ink-muted' : 'text-ink'}`}>
-                          {!counts(l) ? `+ ${fmtEur(rawNet(l))}` : fmtEur(lineNet(l))}
+                          {!counts(l) ? `+ ${fmtEur(rawNet(l))}` : fmtEur(cut.of(l) ?? lineNet(l))}
                         </div>
                         {editable && (
                           <button type="button"
@@ -750,6 +751,16 @@ export default function QuoteEditorPage() {
               button above). Any other such line means calculating the position, which is where the
               lines come from in the first place. */}
         </div>
+
+        {/* The calculator's Nachlass, one amount as on the PDF. */}
+        {cut.off > 0 && (
+          <div className="card mt-4 flex items-center justify-between text-sm">
+            <span className="text-ink-muted">
+              {cut.pct ? t('quote_doc_discount').replace('{pct}', fmtQty(cut.pct)) : t('disc_line')}
+            </span>
+            <span className="font-bold text-amber-text" data-testid="quote-editor-cut">−{fmtEur(cut.off)}</span>
+          </div>
+        )}
 
         {/* A document discount was invisible on this screen: it is set when
             the quote is created and there is no field for it anywhere, so a
