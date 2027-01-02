@@ -1271,7 +1271,7 @@ export default function ProInvoiceEditorPage() {
                       <li key={m.code} data-testid={`proinv-missing-${m.code}`}>
                         {label}
                         {boss && SUPPLIER_CODES.includes(m.code) && (
-                          <> · <Link to={settingsLink} className="tap-44 underline text-teal"
+                          <> · <Link to={settingsLink} className="max-lg:inline-flex max-lg:items-center max-lg:min-h-[44px] underline text-teal"
                                      data-testid={`proinv-fix-${m.code}`}>
                             {/* An Austrian Kleinunternehmer has no UID: the
                                 fix is the switch beside the UID field. */}
@@ -1279,7 +1279,7 @@ export default function ProInvoiceEditorPage() {
                           </Link></>
                         )}
                         {CUSTOMER_CODES.includes(m.code) && customerId && (
-                          <> · <Link to={`/customers/${customerId}`} state={{ fixFor: window.location.pathname }} className="tap-44 underline text-teal">{t('inv_fix_customer')}</Link></>
+                          <> · <Link to={`/customers/${customerId}`} state={{ fixFor: window.location.pathname }} className="max-lg:inline-flex max-lg:items-center max-lg:min-h-[44px] underline text-teal">{t('inv_fix_customer')}</Link></>
                         )}
                       </li>
                     );

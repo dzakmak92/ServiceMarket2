@@ -5,6 +5,7 @@ import api from '../../api/client';
 import LoadError from '../../components/LoadError';
 import useBusy from '../../hooks/useBusy';
 import { showError } from '../../utils/showError';
+import { planText } from '../../utils/planTexts';
 import { useLang } from '../../contexts/LangContext';
 import { usePlan } from '../../contexts/PlanContext';
 import { TermList } from '../../components/billing/PeriodList';
@@ -102,8 +103,9 @@ export function AboCard({ abo, t }) {
   );
 }
 
-function PlanCard({ item, current, requested, busy, onRequest, smallBusiness, t }) {
+function PlanCard({ item, current, requested, busy, onRequest, smallBusiness, t, lang }) {
   const price = eur(item.price);
+  const tx = (x) => planText(x, lang);
   return (
     <article className={`card-lg flex flex-col ${current ? 'ring-2 ring-teal' : ''}`} data-testid={`plan-card-${item.key}`}>
       <div className="flex items-start justify-between gap-2">
@@ -120,17 +122,17 @@ function PlanCard({ item, current, requested, busy, onRequest, smallBusiness, t 
       {price && (
         <p className="mt-2" data-testid={`plan-price-${item.key}`}>
           <span className="font-headings font-bold text-2xl text-ink">{price}</span>
-          <span className="text-sm text-ink-soft"> {[!smallBusiness && t('w1t_net'), item.unit].filter(Boolean).join(' · ')}</span>
+          <span className="text-sm text-ink-soft"> {[!smallBusiness && t('w1t_net'), tx(item.unit)].filter(Boolean).join(' · ')}</span>
           <span className="block text-xs text-ink-muted">{t(smallBusiness ? 'b4a_no_vat' : 'w1t_plus_vat')}</span>
         </p>
       )}
-      {item.term && <p className="text-sm text-ink-soft mt-1">{item.term}</p>}
+      {item.term && <p className="text-sm text-ink-soft mt-1">{tx(item.term)}</p>}
       {item.includes?.length > 0 && (
         <ul className="mt-4 space-y-1.5 text-sm text-ink">
           {item.includes.map((x) => (
             <li key={x} className="flex items-start gap-2">
               <Check size={15} className="text-green-pos shrink-0 mt-0.5" aria-label={t('w1t_included')} />
-              <span>{x}</span>
+              <span>{tx(x)}</span>
             </li>
           ))}
         </ul>
@@ -140,7 +142,7 @@ function PlanCard({ item, current, requested, busy, onRequest, smallBusiness, t 
           {item.excludes.map((x) => (
             <li key={x} className="flex items-start gap-2">
               <X size={15} className="shrink-0 mt-0.5" aria-label={t('w1t_not_included')} />
-              <span>{x}</span>
+              <span>{tx(x)}</span>
             </li>
           ))}
         </ul>
@@ -163,7 +165,7 @@ function PlanCard({ item, current, requested, busy, onRequest, smallBusiness, t 
 }
 
 export default function PlanPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { plan, loading: planLoading, error: planError, refresh } = usePlan();
   const [items, setItems] = useState(null);
   const [small, setSmall] = useState(false);
@@ -234,7 +236,7 @@ export default function PlanPage() {
         ) : items && items.length > 0 ? (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {items.map((item) => (
-              <PlanCard key={item.key} item={item} t={t} smallBusiness={small}
+              <PlanCard key={item.key} item={item} t={t} lang={lang} smallBusiness={small}
                         current={currentKey === item.key}
                         requested={open?.plan === item.key}
                         busy={busy === item.key}
