@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useLang } from '../../contexts/LangContext';
 
 /**
  * The template groups as a dial, with the promise in the hole.
@@ -147,12 +148,12 @@ function fit(text, mid) {
      that word at 7.5 px and nothing larger. Stopping at 8 px / three lines
      truncated it to "Painting and…", and a wedge you cannot read the name of
      is worse than a wedge whose name is small. */
-  for (const px of [10, 9.5, 9, 8.5, 8, 7.5]) {
+  for (const px of [12, 11.5, 11, 10.5, 10, 9.5, 9, 8.5, 8, 7.5]) {
     const lead = px + 2;
     for (let n = 1; n <= 4; n += 1) {
       /* Half-height of the whole block: the wrapped lines plus the count line
          under them, which is part of what has to clear the band. */
-      const h = ((n - 1) * lead + px + 11) / 2 + 1;
+      const h = ((n - 1) * lead + px + 13) / 2 + 1;
       const w = maxHalfWidth(mid, h);
       if (w <= 0) continue;
       const lines = wrap(text, px, w * 2);
@@ -183,8 +184,10 @@ function fit(text, mid) {
  * centre of both boxes, which is what lets the two be positioned the same way.
  */
 export default function GroupDial({ groups, value, onChange, label, promise, seconds,
-                                    opaque = false, crop = false }) {
+                                    opaque = false, crop = false, marks = null }) {
   const n = groups.length;
+  const { t } = useLang();
+  const chosenLabel = (k) => (k === 1 ? t('est_one_position') : t('est_n_positions', { n: k }));
 
   const wedges = useMemo(() => {
     const span = (Math.PI * 2) / n;
@@ -207,6 +210,8 @@ export default function GroupDial({ groups, value, onChange, label, promise, sec
       {opaque && <circle cx={CX} cy={CY} r={RO + 5} fill="#fff" />}
       {wedges.map((g) => {
         const on = g.key === value;
+        const marked = marks?.[g.key] || 0;
+        const [bx, by] = pol(RO - 4, (g.s0 + g.s1) / 2);
         const ink = on ? '#fff' : MUT;
         const { px, lines } = g.text;
         /* The block is centred on the anchor: half a line up for each line
@@ -215,7 +220,7 @@ export default function GroupDial({ groups, value, onChange, label, promise, sec
         const top = g.py - ((lines.length - 1) * lead) / 2 - 3;
         return (
           <g key={g.key} role="button" tabIndex={0}
-             aria-pressed={on} aria-label={`${g.label}, ${g.count}`}
+             aria-pressed={on} aria-label={[g.label, g.count, marked && chosenLabel(marked)].filter(Boolean).join(', ')}
              data-testid={`group-dial-${g.key}`}
              /* `focus-visible:outline-none` alone was not enough: a tap on a
                 phone leaves the wedge focused and the browser draws its own
@@ -244,11 +249,19 @@ export default function GroupDial({ groups, value, onChange, label, promise, sec
               </text>
             ))}
             <text x={g.px.toFixed(1)}
-                  y={(top + (lines.length - 1) * lead + 11).toFixed(1)}
-                  textAnchor="middle" fontSize="9"
+                  y={(top + (lines.length - 1) * lead + 13).toFixed(1)}
+                  textAnchor="middle" fontSize="11"
                   fill={on ? 'rgba(255,255,255,.85)' : MUT}>
               {g.count}
             </text>
+            {/* How many positions of the calculation are in this group. */}
+            {marked > 0 && (
+              <g data-testid={`group-dial-mark-${g.key}`}>
+                <circle cx={bx.toFixed(1)} cy={by.toFixed(1)} r="10" fill="#2d6a7f" stroke="#fff" strokeWidth="2" />
+                <text x={bx.toFixed(1)} y={(by + 4).toFixed(1)} textAnchor="middle" fontSize="12"
+                      fontWeight="800" fill="#fff">{marked}</text>
+              </g>
+            )}
           </g>
         );
       })}
@@ -262,8 +275,8 @@ export default function GroupDial({ groups, value, onChange, label, promise, sec
               stroke={RING} strokeWidth="3" strokeLinecap="round" />
         <path d={arcPath(54, -Math.PI / 2, -Math.PI / 2 + Math.PI * 1.32)} fill="none"
               stroke={GO} strokeWidth="3" strokeLinecap="round" />
-        <text x={CX} y={CY - 8} textAnchor="middle" fontSize="10.5" fontWeight="700"
-              letterSpacing=".6" fill={MUT}>
+        <text x={CX} y={CY - 8} textAnchor="middle" fontSize="11.5" fontWeight="700"
+              letterSpacing=".3" fill={MUT}>
           {promise}
         </text>
         <text x={CX} y={CY + 16} textAnchor="middle" fontSize="20" fontWeight="800" fill={NAVY}>

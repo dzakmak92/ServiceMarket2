@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { toast } from 'sonner';
 import NumberField from '../../../components/NumberField';
 import { Link } from 'react-router-dom';
 import api, { formatError, errorText } from '../../../api/client';
@@ -105,7 +106,7 @@ function ChangeOrdersSection({ projectId, cos, reload, setErr, t }) {
   };
 
   const del = async (id) => { setErr(''); try { await api.delete(`/api/jobs/${projectId}/change-orders/${id}`); await reload(); } catch (e) { setErr(formatError(e)); } };
-  const send = async (id) => { setErr(''); try { await api.post(`/api/jobs/${projectId}/change-orders/${id}/send`); await reload(); } catch (e) { setErr(formatError(e)); } };
+  const send = async (id) => { setErr(''); try { await api.post(`/api/jobs/${projectId}/change-orders/${id}/send`); toast.success(t('cd_co_sent')); await reload(); } catch (e) { setErr(formatError(e)); } };
 
   return (
     <div className="card-lg" data-testid="pm-changeorders">

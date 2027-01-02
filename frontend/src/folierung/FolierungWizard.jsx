@@ -240,8 +240,8 @@ const FolierungWizard = forwardRef(function FolierungWizard({ audience = 'custom
                   <div className="h-16 w-full" style={sample ? { backgroundImage: `url(${sample})`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: d.swatch }} />
                   <div className="p-2.5">
                     <div className="font-headings font-bold text-ink text-sm leading-tight">{d.label}</div>
-                    <div className="text-[11px] text-ink-muted leading-snug mt-0.5">{d.hint}</div>
-                    {isPro && <div className="text-[11px] text-ink-muted mt-1">VK {eur(settings.decors?.[d.key]?.vk ?? d.vk)}/m²</div>}
+                    <div className="text-[12px] lg:text-[11px] text-ink-muted leading-snug mt-0.5">{d.hint}</div>
+                    {isPro && <div className="text-[12px] lg:text-[11px] text-ink-muted mt-1">VK {eur(settings.decors?.[d.key]?.vk ?? d.vk)}/m²</div>}
                   </div>
                 </button>
               );
@@ -440,10 +440,10 @@ function CountBlock({ surface, drawing, elements, input, setCount, active, setAc
               style={pro && v > 0 && sh ? { borderLeftColor: color, borderLeftWidth: 4 } : undefined}
               className={`min-w-0 rounded-2xl border bg-paper px-3 py-2.5 transition-[border-color,box-shadow] duration-ui ${on ? 'border-amber ring-2 ring-amber/30' : 'border-sm-border'}`}>
               <div className="grid grid-cols-[auto_1fr_auto] items-center gap-3">
-                <span className={`w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center ${on ? 'bg-amber-deep text-paper' : 'bg-ink text-paper'}`}>{e.step}</span>
+                <span className={`w-6 h-6 rounded-full text-[12px] lg:text-[11px] font-bold flex items-center justify-center ${on ? 'bg-amber-deep text-paper' : 'bg-ink text-paper'}`}>{e.step}</span>
                 <div className="min-w-0">
                   <div className="font-semibold text-ink text-sm leading-tight">{e.label}</div>
-                  <div className="text-[11px] text-ink-muted leading-snug">{e.rule}</div>
+                  <div className="text-[12px] lg:text-[11px] text-ink-muted leading-snug">{e.rule}</div>
                 </div>
                 <Stepper value={v} onChange={(n) => setCount(e.key, n)} step={e.stepSize || 1} unit={e.unit === 'stk' ? '' : e.unit === 'm2' ? 'm²' : 'm'} testId={`fol-count-${e.key}`} />
               </div>
@@ -452,7 +452,7 @@ function CountBlock({ surface, drawing, elements, input, setCount, active, setAc
                   <div className="h-2 rounded-full bg-cream-deep overflow-hidden">
                     <div className="h-full rounded-full transition-[width] duration-sig ease-out" style={{ width: `${Math.max(2, sh.frac * 100)}%`, background: color }} />
                   </div>
-                  <span className="text-[11.5px] font-bold text-ink tabular-nums whitespace-nowrap">{Math.round(sh.frac * 100)} % <span className="font-medium text-ink-muted">· {fmtNum(sh.lfm, 1)} lfm</span></span>
+                  <span className="text-[12px] lg:text-[11.5px] font-bold text-ink tabular-nums whitespace-nowrap">{Math.round(sh.frac * 100)} % <span className="font-medium text-ink-muted">· {fmtNum(sh.lfm, 1)} lfm</span></span>
                 </div>
               )}
               {pro && v > 0 && <DimTable e={e} surfaceKey={e.surfaceKey || surface.key} qty={v} input={input} patch={patch} settings={settings} />}
@@ -492,17 +492,17 @@ function DimTable({ e, surfaceKey, qty, input, patch, settings }) {
       {[...new Set([...THICKNESSES, spec.t])].sort((a, b) => a - b).map((t) => <option key={t} value={t}>{t} mm</option>)}
     </select>
   );
-  const th = 'text-[9.5px] tracking-[.08em] uppercase text-ink-muted font-extrabold text-left px-1 py-1.5 border-b border-sm-border';
+  const th = 'text-[12px] lg:text-[9.5px] tracking-[.08em] uppercase text-ink-muted font-extrabold text-left px-1 py-1.5 border-b border-sm-border';
   const td = 'px-1 py-1.5 border-b border-sm-border align-middle';
   const glyphCell = 'hidden sm:table-cell';
-  const chip = (txt) => <span className="inline-block rounded-lg border border-navy-edge bg-navy-wedge px-1.5 py-0.5 text-[11px] font-extrabold text-navy tabular-nums whitespace-nowrap">{txt}</span>;
+  const chip = (txt) => <span className="inline-block rounded-lg border border-navy-edge bg-navy-wedge px-1.5 py-0.5 text-[12px] lg:text-[11px] font-extrabold text-navy tabular-nums whitespace-nowrap">{txt}</span>;
 
   if (d?.strip && !o?.w) {
-    return <p className="mt-2 text-[11px] text-ink-muted">Volle Bahnbreite, Länge aus der Fläche. Kein Umschlag.</p>;
+    return <p className="mt-2 text-[12px] lg:text-[11px] text-ink-muted">Volle Bahnbreite, Länge aus der Fläche. Kein Umschlag.</p>;
   }
   if (d?.parts && !(o?.w && o?.h)) {
     return (
-      <div className="mt-2 flex items-center justify-between gap-2 flex-wrap text-[11px] text-ink-muted" onClick={(ev) => ev.stopPropagation()} role="presentation">
+      <div className="mt-2 flex items-center justify-between gap-2 flex-wrap text-[12px] lg:text-[11px] text-ink-muted" onClick={(ev) => ev.stopPropagation()} role="presentation">
         <span>Leistensatz je Stück: {d.parts.map((p) => `${p.n} × ${p.w} × ${p.h}`).join(', ')} mm</span>{thk}
       </div>
     );
@@ -572,7 +572,7 @@ function DimTable({ e, surfaceKey, qty, input, patch, settings }) {
           const big = groups.reduce((bi, g, i) => ((Number(g.n) || 0) > (Number(groups[bi].n) || 0) ? i : bi), 0);
           setGroups([...groups.map((g, i) => (i === big ? { ...g, n: Math.max(0, (Number(g.n) || 0) - 1) } : g)), fresh]);
         }}
-        className="mt-1.5 rounded-full border border-sm-border bg-paper px-2.5 py-1 text-[11.5px] font-bold text-teal hover:bg-cream-soft" data-testid={`fol-add-size-${e.key}`}>+ Größe</button>
+        className="mt-1.5 rounded-full border border-sm-border bg-paper px-2.5 py-1 text-[12px] lg:text-[11.5px] font-bold text-teal hover:bg-cream-soft" data-testid={`fol-add-size-${e.key}`}>+ Größe</button>
     </div>
   );
 }
@@ -591,13 +591,13 @@ function CutSummary({ result, settings, elements, colorOf, input, patch }) {
     <div className="mt-6 rounded-2xl bg-teal-deep text-paper p-4 grid gap-3" data-testid="fol-cut-summary">
       <div className="grid grid-cols-3 gap-2 text-center">
         {[[`${fmtNum(n.totalMm / 1000, 1)} lfm`, `von ${settings.nesting?.rollWidthMm || 1220} mm`], [`${n.pieceCount}`, 'Teile'], [`${Math.round(n.wastePct * 100)} %`, 'Verschnitt']].map(([a, b]) => (
-          <div key={b}><div className="font-headings font-bold text-lg tabular-nums leading-tight">{a}</div><div className="text-[10.5px] opacity-80">{b}</div></div>
+          <div key={b}><div className="font-headings font-bold text-lg tabular-nums leading-tight">{a}</div><div className="text-[12px] lg:text-[10.5px] opacity-80">{b}</div></div>
         ))}
       </div>
       <div className="flex h-2 rounded-full overflow-hidden gap-[2px] bg-paper/15">
         {rows.map((e) => <i key={e.key} className="block h-full transition-[flex-grow] duration-sig ease-out" style={{ flexGrow: share[e.key].frac, background: colorOf[e.key] || '#cfdee3' }} />)}
       </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] opacity-90">
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] lg:text-[11px] opacity-90">
         {rows.map((e) => <span key={e.key} className="inline-flex items-center gap-1"><i className="inline-block w-2 h-2 rounded-sm" style={{ background: colorOf[e.key] || '#cfdee3' }} />{e.label} {Math.round(share[e.key].frac * 100)} %</span>)}
       </div>
       <div className="border-t border-paper/15 pt-2">
@@ -615,7 +615,7 @@ function CutSummary({ result, settings, elements, colorOf, input, patch }) {
                 <select value={c.t ?? tDef} onChange={(ev) => setCustom(i, 't', Number(ev.target.value))} className={pill} aria-label="Stärke">
                   {THICKNESSES.map((t) => <option key={t} value={t}>{t} mm</option>)}
                 </select>
-                <label className="inline-flex items-center gap-1 text-[11px] text-ink-muted"><input type="checkbox" checked={!!c.vertical} onChange={(ev) => setCustom(i, 'vertical', ev.target.checked)} className="accent-amber" /> senkrecht</label>
+                <label className="inline-flex items-center gap-1 text-[12px] lg:text-[11px] text-ink-muted"><input type="checkbox" checked={!!c.vertical} onChange={(ev) => setCustom(i, 'vertical', ev.target.checked)} className="accent-amber" /> senkrecht</label>
                 <button type="button" onClick={() => patch({ customPieces: custom.filter((_, j) => j !== i) })} className="p-1 text-ink-muted hover:text-red-text" aria-label="Entfernen"><Trash2 size={14} /></button>
               </div>
             ))}
@@ -774,7 +774,7 @@ function SizeSelect({ value, options, labels, onChange, label }) {
     return (
       <span className="inline-flex items-center gap-1">
         <MmField value={v} placeholder={label} onChange={onChange} label={label} />
-        {options.length > 0 && <button type="button" onClick={() => setCustom(false)} className="text-[10px] text-teal underline">Liste</button>}
+        {options.length > 0 && <button type="button" onClick={() => setCustom(false)} className="text-[12px] lg:text-[10px] text-teal underline">Liste</button>}
       </span>
     );
   }
@@ -795,7 +795,7 @@ function MmField({ value, onChange, placeholder, label, narrow }) {
       <input value={value ?? ''} inputMode="numeric" placeholder={placeholder} aria-label={label}
         onChange={(e) => { const v = e.target.value.replace(/[^\d]/g, ''); onChange(v === '' ? '' : Number(v)); }}
         className={`${narrow ? 'w-10' : 'w-14'} text-sm text-right bg-transparent px-1.5 py-1.5 text-ink outline-none tabular-nums`} />
-      {!narrow && <span className="pr-1.5 text-[10px] text-ink-muted">mm</span>}
+      {!narrow && <span className="pr-1.5 text-[12px] lg:text-[10px] text-ink-muted">mm</span>}
     </span>
   );
 }
@@ -819,7 +819,7 @@ function NestingCard({ nesting, settings }) {
         {[[`${fmtNum(lfm, 1)} lfm`, `Rolle ${W} mm`], [`${nesting.rollCount}`, `Rolle${nesting.rollCount === 1 ? '' : 'n'} à ${settings.nesting?.rollLengthM || 50} m`], [`${Math.round(waste)} %`, 'Verschnitt, gelegt']].map(([a, b]) => (
           <div key={b} className="rounded-xl bg-paper border border-sm-border px-3 py-2.5 text-center">
             <div className="font-headings font-bold text-ink text-lg tabular-nums leading-tight">{a}</div>
-            <div className="text-[11px] text-ink-muted">{b}</div>
+            <div className="text-[12px] lg:text-[11px] text-ink-muted">{b}</div>
           </div>
         ))}
       </div>
@@ -838,7 +838,7 @@ function NestingCard({ nesting, settings }) {
                 const items = roll.strips.flatMap((st) => st.items).filter((it) => it.y < y1 && it.y + it.h > y0);
                 return (
                   <div key={si}>
-                    <div className="text-[10px] text-ink-muted mb-0.5">{fmtNum(y0 / 1000, 1)} – {fmtNum(y1 / 1000, 1)} m</div>
+                    <div className="text-[12px] lg:text-[10px] text-ink-muted mb-0.5">{fmtNum(y0 / 1000, 1)} – {fmtNum(y1 / 1000, 1)} m</div>
                     <svg viewBox={`0 0 ${SEG} ${W}`} className="w-full h-auto" role="img" aria-label={`Rolle ${ri + 1}, Meter ${y0 / 1000} bis ${y1 / 1000}`}>
                       <defs><clipPath id={`clip-${ri}-${si}`}><rect x="0" y="0" width={SEG} height={W} /></clipPath></defs>
                       <rect x="0" y="0" width={SEG} height={W} className="fill-cream stroke-sm-border" strokeWidth="6" />
@@ -911,7 +911,7 @@ function StepTitle({ title, sub }) {
 }
 
 function Kicker({ children, className = '' }) {
-  return <div className={`text-[11px] tracking-[0.18em] uppercase text-amber-text font-bold mb-2 ${className}`}>{children}</div>;
+  return <div className={`text-[12px] lg:text-[11px] tracking-[0.18em] uppercase text-amber-text font-bold mb-2 ${className}`}>{children}</div>;
 }
 
 function Choice({ on, onClick, children, row, small, testId }) {

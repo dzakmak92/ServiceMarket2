@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { toast } from 'sonner';
 import { Link } from 'react-router-dom';
 import { Calculator, Loader2, Plus, Send } from 'lucide-react';
 import api, { formatError } from '../../../api/client';
@@ -111,6 +112,7 @@ export default function NotesStep({ jobId, t, onCount }) {
     setBusy(true); setErr('');
     try {
       await api.post(`/api/jobs/${jobId}/change-orders/${id}/send`);
+      toast.success(t('cd_co_sent'));
       await load();
     } catch (e) {
       setErr(formatError(e));

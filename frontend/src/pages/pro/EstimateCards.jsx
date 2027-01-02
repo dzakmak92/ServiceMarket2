@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, ChevronDown, Loader2, MapPin, Info, Repeat2, CopyPlus, Ruler, MessageSquareText,
-         ShoppingCart, Trash2 } from 'lucide-react';
+         ShoppingCart, Trash2, X } from 'lucide-react';
+import useSheetModal from '../../hooks/useSheetModal';
 import AufmassSheet from './AufmassSheet';
 import KalkCatalog from './kalk/KalkCatalog';
 import KalkPrice from './kalk/KalkPrice';
@@ -135,29 +136,29 @@ function EkEditor({ ln, value, markup, onEk, t, tid }) {
     return (
       <button type="button" onClick={() => setOpen(true)}
               data-testid={`estimate-ek-open-${tid}-${ln.rate_key}`}
-              className="rounded-full border border-rule bg-paper px-1.5 py-[1px]
-                         text-[9px] font-extrabold text-navy">
+              className="tap-44 rounded-full border border-rule bg-paper px-2.5 py-1 lg:px-1.5 lg:py-[1px]
+                         text-[12px] lg:text-[9px] font-extrabold text-navy">
         {t('est_ek')}
       </button>
     );
   }
   const field = 'inline-flex items-center rounded-[8px] border border-teal/30 bg-teal/[.05] pl-1.5 pr-1';
   return (
-    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[9.5px] text-ink-muted"
+    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[12px] lg:text-[9.5px] text-ink-muted"
          data-testid={`estimate-ek-${tid}-${ln.rate_key}`}>
       <span className={field}>
         <input type="text" inputMode="decimal" value={ekStr} placeholder={t('est_ek')}
                onChange={(e) => set({ ek: e.target.value })}
                aria-label={`${ln.description} — ${t('est_ek_label')}`}
                data-testid={`estimate-ek-input-${tid}-${ln.rate_key}`}
-               className="w-[52px] bg-transparent py-1 text-right text-[12px] font-bold
+               className="w-[64px] min-h-[42px] lg:w-[52px] lg:min-h-0 bg-transparent py-1 text-right text-[12px] font-bold
                           text-ink outline-none" />
-        <u className="not-italic no-underline pl-1 text-[9.5px] font-bold">€</u>
+        <u className="not-italic no-underline pl-1 text-[12px] lg:text-[9.5px] font-bold">€</u>
       </span>
       <button type="button" onClick={() => setPicking(true)} title={t('b5da_from_catalog')}
               aria-label={`${ln.description} — ${t('b5da_from_catalog')}`}
               data-testid={`estimate-ek-catalog-${tid}-${ln.rate_key}`}
-              className="rounded-[8px] border border-rule bg-paper px-1.5 py-1 text-navy">
+              className="rounded-[8px] border border-rule bg-paper h-11 w-11 lg:h-auto lg:w-auto grid place-items-center lg:px-1.5 lg:py-1 text-navy">
         <BookOpen size={13} aria-hidden="true" />
       </button>
       {picking && (
@@ -173,15 +174,15 @@ function EkEditor({ ln, value, markup, onEk, t, tid }) {
                onChange={(e) => set({ pct: e.target.value })}
                aria-label={`${ln.description} — ${t('est_ek_markup')}`}
                data-testid={`estimate-ek-pct-${tid}-${ln.rate_key}`}
-               className="w-[34px] bg-transparent py-1 text-right text-[12px] font-bold
+               className="w-[46px] min-h-[42px] lg:w-[34px] lg:min-h-0 bg-transparent py-1 text-right text-[12px] font-bold
                           text-ink outline-none" />
-        <u className="not-italic no-underline pl-1 text-[9.5px] font-bold">%</u>
+        <u className="not-italic no-underline pl-1 text-[12px] lg:text-[9.5px] font-bold">%</u>
       </span>
       {fremd != null && (
         <button type="button" onClick={() => set({ pct: String(fremd) })}
                 aria-pressed={String(pctStr) === String(fremd)}
-                className="rounded-full border border-rule bg-paper px-1.5 py-[1px]
-                           text-[9px] font-extrabold text-navy">
+                className="tap-44 rounded-full border border-rule bg-paper px-2.5 py-1 lg:px-1.5 lg:py-[1px]
+                           text-[12px] lg:text-[9px] font-extrabold text-navy">
           {t('est_ek_fremd')} {fremd} %
         </button>
       )}
@@ -317,7 +318,7 @@ function Note({ note, tone = 'normal' }) {
   if (!note) return null;
   const severe = note.severity === 'critical' || note.severity === 'high';
   return (
-    <div className={`flex gap-2 rounded-[9px] border px-2.5 py-2 text-[11px] leading-relaxed
+    <div className={`flex gap-2 rounded-[9px] border px-2.5 py-2 text-[12px] lg:text-[11px] leading-relaxed
                      ${severe ? 'border-red-warn/40 bg-red-warn/[.06] text-ink'
                               : 'border-amber/25 bg-amber/[.07] text-ink-soft'}
                      ${tone === 'flat' ? 'border-0 bg-transparent px-0 py-1' : ''}`}>
@@ -367,7 +368,7 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
   const kept = lines.filter((ln) => !out.has(ln.rate_key));
   return (
     <div className="mt-3">
-      <p className="text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1.5">
+      <p className="text-[12px] lg:text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1.5">
         {t('est_breakdown')}
       </p>
       <div className="rounded-[11px] border border-rule overflow-hidden">
@@ -395,7 +396,7 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
               <button type="button" onClick={() => onInclude(ln.rate_key, !on)}
                       aria-pressed={on} aria-label={ln.description}
                       data-testid={`estimate-line-on-${tid}-${ln.rate_key}`}
-                      className={`mt-[3px] grid h-[19px] w-[19px] shrink-0 place-items-center
+                      className={`tap-44 mt-[3px] grid h-[19px] w-[19px] shrink-0 place-items-center
                                   rounded-[6px] border-[1.6px] focus-visible:outline-none
                                   focus-visible:ring-4 focus-visible:ring-teal/30
                                   ${on ? 'border-teal bg-teal'
@@ -409,10 +410,10 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
               </button>
               <div className={`min-w-0 flex-1 ${on ? '' : 'opacity-55'}`}>
               <p className="flex items-center gap-1.5">
-                <span className="flex-1 min-w-0 text-[11.5px] font-bold text-ink leading-snug">
+                <span className="flex-1 min-w-0 text-[12px] lg:text-[11.5px] font-bold text-ink leading-snug">
                   {ln.description}
                 </span>
-                <span className={`shrink-0 rounded-full px-1.5 py-[1px] text-[8.5px] font-extrabold
+                <span className={`shrink-0 rounded-full px-1.5 py-[1px] text-[12px] lg:text-[8.5px] font-extrabold
                                   ${ln.kind === 'material' ? 'bg-teal/15 text-teal'
                                     : ln.kind === 'other' ? 'bg-amber/20 text-amber-text'
                                                           : 'bg-navy/10 text-navy'}`}>
@@ -427,14 +428,14 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
               {fixed ? (
                 <p className="mt-1.5 flex items-center gap-1.5"
                    data-testid={`estimate-min-callout-${tid}`}>
-                  <span className="text-[10px] leading-snug text-ink-muted">
+                  <span className="text-[12px] lg:text-[10px] leading-snug text-ink-muted">
                     {t('est_min_callout_hint')}
                   </span>
                   <em className="ml-auto not-italic text-[13px] font-extrabold text-navy
                                  tabular-nums">{fmtEur(sum)}</em>
                 </p>
               ) : (
-              <p className="mt-1.5 flex items-center gap-1.5">
+              <p className="mt-1.5 flex flex-wrap items-center gap-1.5">
                 {/* Editable, and filled so it reads as a field rather than as
                     a printed figure. */}
                 <span className={`inline-flex items-center rounded-[8px] border pl-1.5 pr-1
@@ -445,14 +446,14 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                     onChange={(e) => onQty(ln.rate_key, e.target.value)}
                     data-testid={`estimate-line-qty-${tid}-${ln.rate_key}`}
                     aria-label={`${ln.description} — ${t('est_qty')}`}
-                    className="w-[52px] bg-transparent py-1 text-right text-[12px]
+                    className="w-[64px] min-h-[42px] lg:w-[52px] lg:min-h-0 bg-transparent py-1 text-right text-[12px]
                                font-bold text-ink outline-none"
                   />
-                  <u className="not-italic no-underline pl-1 text-[9.5px] font-bold text-ink-muted">
+                  <u className="not-italic no-underline pl-1 text-[12px] lg:text-[9.5px] font-bold text-ink-muted">
                     {unit(ln.unit)}
                   </u>
                 </span>
-                <b className="text-[11px] font-bold text-ink-muted">×</b>
+                <b className="text-[12px] lg:text-[11px] font-bold text-ink-muted">×</b>
                 {/* The unit price, and it is a field like everything else.
                     Editing it writes this business's rate for this rate key —
                     `maler.stundensatz` really is the hourly rate, and changing
@@ -470,10 +471,10 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                     onChange={(e) => onRate(ln, e.target.value)}
                     data-testid={`estimate-line-rate-${tid}-${ln.rate_key}`}
                     aria-label={`${ln.description} — ${t('est_unit_price')}`}
-                    className="w-[54px] bg-transparent py-1 text-right text-[12px]
+                    className="w-[70px] min-h-[42px] lg:w-[54px] lg:min-h-0 bg-transparent py-1 text-right text-[12px]
                                font-bold text-ink outline-none"
                   />
-                  <u className="not-italic no-underline pl-1 text-[9.5px] font-bold text-ink-muted">
+                  <u className="not-italic no-underline pl-1 text-[12px] lg:text-[9.5px] font-bold text-ink-muted">
                     €
                   </u>
                 </span>
@@ -487,12 +488,12 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                   what the material cost the business (calc_tool-04). */}
               {!fixed && on && onCrew && est.crew_ratio && ln.kind === 'labor'
                 && ln.line_role !== ROLE.notdienstFee && ln.line_role !== ROLE.fee && (
-                <p className="mt-1 flex items-center gap-2 text-[9.5px] text-ink-muted">
+                <p className="mt-1 flex items-center gap-2 text-[12px] lg:text-[9.5px] text-ink-muted">
                   <button type="button" aria-pressed={crew?.[ln.rate_key] === 'helfer'}
                           onClick={() => onCrew(ln.rate_key,
                             crew?.[ln.rate_key] === 'helfer' ? undefined : 'helfer')}
                           data-testid={`estimate-crew-${tid}-${ln.rate_key}`}
-                          className={`rounded-full border px-1.5 py-[1px] text-[9px] font-extrabold
+                          className={`tap-44 rounded-full border px-2.5 py-1 lg:px-1.5 lg:py-[1px] text-[12px] lg:text-[9px] font-extrabold
                                       ${crew?.[ln.rate_key] === 'helfer'
                                         ? 'border-teal bg-teal/[.10] text-ink'
                                         : 'border-rule bg-paper text-navy'}`}>
@@ -516,7 +517,7 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                 const mb = marketBand(ln, est.market?.[ln.rate_key]);
                 if (!mb) return null;
                 return (
-                  <p className="mt-1 text-[9.5px] leading-snug text-ink-muted"
+                  <p className="mt-1 text-[12px] lg:text-[9.5px] leading-snug text-ink-muted"
                      data-testid={`estimate-line-market-${tid}-${ln.rate_key}`}>
                     {t('est_market', { n: mb.n, lo: fmtEur(mb.lo), hi: fmtEur(mb.hi) })}
                     {' · '}
@@ -525,21 +526,21 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                 );
               })()}
               {(moved.has(ln.rate_key) || own !== undefined) && (
-                <p className="mt-1 flex items-center gap-2 text-[9.5px] font-bold text-amber-text">
+                <p className="mt-1 flex items-center gap-2 text-[12px] lg:text-[9.5px] font-bold text-amber-text">
                   {/* Just "your figure" — not "the catalogue said N". The
                       estimator applies the override and echoes the corrected
                       quantity back on `qty`, so the model's original is not in
                       the response to quote. Reset is what recovers it. */}
                   {t('est_line_yours')}
                   <button type="button" onClick={() => onQty(ln.rate_key, undefined)}
-                          className="rounded-full border border-rule bg-paper px-1.5 py-[1px]
-                                     text-[9px] font-extrabold text-navy">
+                          className="tap-44 rounded-full border border-rule bg-paper px-2.5 py-1 lg:px-1.5 lg:py-[1px]
+                                     text-[12px] lg:text-[9px] font-extrabold text-navy">
                     {t('est_line_reset')}
                   </button>
                 </p>
               )}
               {(est.repriced || []).includes(ln.rate_key) && (
-                <p className="mt-1 flex items-center gap-2 text-[9.5px] font-bold text-teal">
+                <p className="mt-1 flex items-center gap-2 text-[12px] lg:text-[9.5px] font-bold text-teal">
                   {t('est_rate_yours')}
                   <button type="button" onClick={() => {
                             /* An EK priced it (Wave E P03): reset clears that too. */
@@ -547,8 +548,8 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                             onRate(ln, undefined);
                           }}
                           data-testid={`estimate-rate-reset-${tid}-${ln.rate_key}`}
-                          className="rounded-full border border-rule bg-paper px-1.5 py-[1px]
-                                     text-[9px] font-extrabold text-navy">
+                          className="tap-44 rounded-full border border-rule bg-paper px-2.5 py-1 lg:px-1.5 lg:py-[1px]
+                                     text-[12px] lg:text-[9px] font-extrabold text-navy">
                     {t('est_line_reset')}
                   </button>
                 </p>
@@ -561,7 +562,7 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
                       font-extrabold text-ink">
           <span>{t('est_positions')}</span>
           {kept.length < lines.length && (
-            <span className="text-[10px] font-bold text-ink-muted">
+            <span className="text-[12px] lg:text-[10px] font-bold text-ink-muted">
               {t('est_positions_of', { n: kept.length, total: lines.length })}
             </span>
           )}
@@ -585,10 +586,10 @@ function OptionalOffers({ est, on, onToggle, t, tid }) {
   if (!offers.length) return null;
   return (
     <div className="mt-3" data-testid={`estimate-optional-${tid}`}>
-      <p className="text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
+      <p className="text-[12px] lg:text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
         {t('est_optional_title')}
       </p>
-      <p className="text-[10px] leading-snug text-ink-muted mb-1.5">{t('est_optional_hint')}</p>
+      <p className="text-[12px] lg:text-[10px] leading-snug text-ink-muted mb-1.5">{t('est_optional_hint')}</p>
       <div className="rounded-[11px] border border-dashed border-rule overflow-hidden">
         {offers.map((ln) => (
           <label key={ln.rate_key}
@@ -598,9 +599,9 @@ function OptionalOffers({ est, on, onToggle, t, tid }) {
                    onChange={(e) => onToggle(ln.rate_key, e.target.checked)}
                    data-testid={`estimate-optional-on-${tid}-${ln.rate_key}`}
                    className="h-4 w-4 accent-teal shrink-0" />
-            <span className="flex-1 min-w-0 text-[11.5px] font-bold text-ink leading-snug">
+            <span className="flex-1 min-w-0 text-[12px] lg:text-[11.5px] font-bold text-ink leading-snug">
               {ln.description}
-              <span className="block text-[9.5px] font-semibold text-ink-muted">
+              <span className="block text-[12px] lg:text-[9.5px] font-semibold text-ink-muted">
                 {t('est_optional_not_in_price')}
               </span>
             </span>
@@ -634,11 +635,11 @@ function Extras({ est, cross = [], onAddCross, t, tid }) {
       {subs.length > 0 && (
         <div className="rounded-[11px] border border-teal/25 bg-teal/[.05] px-2.5 py-2"
              data-testid={`estimate-subsidies-${tid}`}>
-          <p className="text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
+          <p className="text-[12px] lg:text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
             {t('est_subsidy_title')}
           </p>
           {subs.map((s) => (
-            <div key={s.key} className="text-[11px] leading-snug text-ink mb-1 last:mb-0"
+            <div key={s.key} className="text-[12px] lg:text-[11px] leading-snug text-ink mb-1 last:mb-0"
                  data-testid={`estimate-subsidy-${tid}-${s.key}`}>
               <span className="font-bold">{s.label || s.label_de}</span>
               {s.range_eur ? (
@@ -651,7 +652,7 @@ function Extras({ est, cross = [], onAddCross, t, tid }) {
               ) : (
                 <span className="block text-ink-soft">{t('est_subsidy_no_amount')}</span>
               )}
-              <span className="block text-[10px] text-ink-muted">
+              <span className="block text-[12px] lg:text-[10px] text-ink-muted">
                 {s.apply_before_start ? t('est_subsidy_before') : null}
                 {s.register_first ? t('est_subsidy_register_first') : null}
                 {s.alternative_to?.length ? t('est_subsidy_alternative') : null}
@@ -659,12 +660,12 @@ function Extras({ est, cross = [], onAddCross, t, tid }) {
               </span>
             </div>
           ))}
-          <p className="text-[9.5px] text-ink-muted mt-1">{t('est_subsidy_hint')}</p>
+          <p className="text-[12px] lg:text-[9.5px] text-ink-muted mt-1">{t('est_subsidy_hint')}</p>
         </div>
       )}
       {cross.length > 0 && (
         <div data-testid={`estimate-cross-sell-${tid}`}>
-          <p className="text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
+          <p className="text-[12px] lg:text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
             {t('est_cross_sell_title')}
           </p>
           <div className="rounded-[11px] border border-rule overflow-hidden">
@@ -673,17 +674,17 @@ function Extras({ est, cross = [], onAddCross, t, tid }) {
                 <div key={c.job_key}
                      className="flex items-center gap-2 px-2.5 py-2 border-b border-rule/60
                                 last:border-b-0 bg-paper">
-                  <span className="flex-1 min-w-0 text-[11.5px] font-bold text-ink leading-snug">
+                  <span className="flex-1 min-w-0 text-[12px] lg:text-[11.5px] font-bold text-ink leading-snug">
                     {c.label || c.label_de}
-                    <span className="block text-[9.5px] font-semibold text-ink-muted">
+                    <span className="block text-[12px] lg:text-[9.5px] font-semibold text-ink-muted">
                       {c.reason || c.reason_de}
                     </span>
                   </span>
                   {onAddCross && (
                     <button type="button" onClick={() => onAddCross(c)}
                             data-testid={`estimate-cross-add-${tid}-${c.job_key}`}
-                            className="shrink-0 rounded-[8px] border border-teal/40 px-2 py-1
-                                       text-[10.5px] font-extrabold text-teal">
+                            className="tap-44 shrink-0 rounded-[8px] border border-teal/40 px-2.5 py-1.5 lg:px-2 lg:py-1
+                                       text-[12px] lg:text-[10.5px] font-extrabold text-teal">
                       {t('est_cross_sell_add')}
                     </button>
                   )}
@@ -720,7 +721,7 @@ function Waste({ est, t }) {
                    : (est.disposal || [0, 0])[1];
   return (
     <div className="mt-3 rounded-[11px] border border-amber/30 bg-amber/[.07] px-2.5 py-2">
-      <p className="text-[9px] font-extrabold uppercase tracking-[.06em] text-amber-text">
+      <p className="text-[12px] lg:text-[9px] font-extrabold uppercase tracking-[.06em] text-amber-text">
         {t('est_waste')}
       </p>
       <p className="mt-1 flex items-baseline gap-2 text-[12px] font-bold text-ink">
@@ -730,7 +731,7 @@ function Waste({ est, t }) {
           {fmtEur(eur)}
         </b>
       </p>
-      <p className="mt-1 text-[10px] leading-relaxed text-ink-soft">
+      <p className="mt-1 text-[12px] lg:text-[10px] leading-relaxed text-ink-soft">
         {est.container ? t('est_waste_container', { c: est.container })
           : t('est_waste_no_container')}
       </p>
@@ -764,7 +765,7 @@ function BandCheck({ est, job, net, t }) {
   return (
     <div className="mb-3 rounded-[11px] border border-navy/15 bg-navy/[.04] px-2.5 py-2"
          data-testid="estimate-band">
-      <p className="text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted">
+      <p className="text-[12px] lg:text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted">
         {t('est_check')}
       </p>
       <p className="mt-1 flex items-baseline gap-2">
@@ -773,7 +774,7 @@ function BandCheck({ est, job, net, t }) {
           {fmtEur(value)}{per}
         </b>
         <span data-testid="estimate-band-verdict" data-verdict={verdict}
-              className={`ml-auto rounded-full px-1.5 py-[1px] text-[9px] font-extrabold
+              className={`ml-auto rounded-full px-1.5 py-[1px] text-[12px] lg:text-[9px] font-extrabold
                           ${verdict === 'in' ? 'bg-green-pos/15 text-green-text'
                                              : 'bg-amber/20 text-amber-text'}`}>
           {verdict === 'in' ? t('est_check_in') : verdict === 'over' ? t('est_check_over')
@@ -785,7 +786,7 @@ function BandCheck({ est, job, net, t }) {
         <span className="absolute -top-[3px] h-[13px] w-[2px] rounded-full bg-navy"
               style={{ left: `${at}%` }} />
       </div>
-      <p className="mt-1 text-[10px] text-ink-soft">
+      <p className="mt-1 text-[12px] lg:text-[10px] text-ink-soft">
         {t('est_check_band', { lo: fmtEur(band[0]), hi: fmtEur(band[1]),
           u: perPiece ? `/ ${unit(job.unit)}` : '' })}
       </p>
@@ -805,7 +806,7 @@ function Sources({ job, t, tid }) {
   return (
     <details className="group mb-3 rounded-[11px] border border-rule px-2.5 py-1.5"
              data-testid={`estimate-sources-${tid}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-1 text-[10px]
+      <summary className="flex cursor-pointer list-none items-center gap-1 text-[12px] lg:text-[10px]
                           font-extrabold uppercase tracking-[.06em] text-ink-muted
                           focus-visible:outline-none focus-visible:ring-4
                           focus-visible:ring-teal/30 rounded">
@@ -815,7 +816,7 @@ function Sources({ job, t, tid }) {
       </summary>
       <ul className="mt-1.5 space-y-1.5">
         {rows.map((r) => (
-          <li key={`${r.url}|${r.figure}`} className="text-[11px] leading-snug text-ink">
+          <li key={`${r.url}|${r.figure}`} className="text-[12px] lg:text-[11px] leading-snug text-ink">
             <a href={r.url} target="_blank" rel="noopener noreferrer"
                className="font-bold text-navy underline decoration-navy/30
                           underline-offset-2 break-all">
@@ -874,7 +875,7 @@ function PriceNotes({ est, topUp, t, tid }) {
     <div className="mb-3 space-y-1" data-testid={`estimate-price-notes-${tid}`}>
       {items.map(([k, text]) => (
         <p key={k} data-testid={`estimate-price-note-${k}-${tid}`}
-           className={`rounded-[9px] border px-2.5 py-1.5 text-[11px] font-bold leading-snug
+           className={`rounded-[9px] border px-2.5 py-1.5 text-[12px] lg:text-[11px] font-bold leading-snug
                        ${k === 'clamped' ? 'border-amber/40 bg-amber/[.09] text-amber-text'
                                          : 'border-navy/15 bg-navy/[.04] text-ink'}`}>
           {text}
@@ -898,7 +899,7 @@ function PriceState({ status, online, hasEst, shown, onRetry, t, tid, formMissin
   const err = status === 'error';
   return (
     <div data-testid={`estimate-price-state-${tid}`} data-status={status} role="status"
-         className={`mb-3 flex items-center gap-2 rounded-[10px] border px-2.5 py-2 text-[11.5px]
+         className={`mb-3 flex items-center gap-2 rounded-[10px] border px-2.5 py-2 text-[12px] lg:text-[11.5px]
                      font-bold leading-snug ${err ? 'border-red-warn/40 bg-red-warn/[.06] text-ink'
                                                  : 'border-navy/15 bg-navy/[.04] text-ink-soft'}`}>
       {!err && <Loader2 size={13} className="shrink-0 animate-spin text-teal" aria-hidden="true" />}
@@ -907,7 +908,7 @@ function PriceState({ status, online, hasEst, shown, onRetry, t, tid, formMissin
                             : (online ? t('est_price_stale') : t('est_price_offline')))
              : t('est_price_pending')}
         {err && !formMissing && shown && !online && (
-          <span className="block text-[10px] font-semibold text-ink-muted">
+          <span className="block text-[12px] lg:text-[10px] font-semibold text-ink-muted">
             {t('est_price_stale_hint')}
           </span>
         )}
@@ -915,7 +916,7 @@ function PriceState({ status, online, hasEst, shown, onRetry, t, tid, formMissin
       {err && (
         <button type="button" onClick={onRetry} data-testid={`estimate-price-retry-${tid}`}
                 className="shrink-0 rounded-full border border-navy/30 bg-paper px-2.5 py-1
-                           text-[10.5px] font-extrabold text-navy">
+                           text-[12px] lg:text-[10.5px] font-extrabold text-navy">
           {t('est_price_retry')}
         </button>
       )}
@@ -977,24 +978,24 @@ function PositionExtras({ state, job, tid, t, inst, n, onLabel, onNote, onClone,
   return (
     <div className="mt-3" data-testid={`estimate-extras-${tid}`}>
       <label className="block">
-        <span className="block text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
+        <span className="block text-[12px] lg:text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
           {t('est_inst_label')}
         </span>
         <input type="text" value={state.label || ''} maxLength={LABEL_MAX}
                placeholder={t('est_inst_label_ph')}
                onChange={(e) => onLabel(inst, e.target.value)}
                data-testid={`estimate-label-${tid}`}
-               className="w-full rounded-[9px] border border-rule bg-paper px-2.5 py-1.5 text-[12.5px]
+               className="w-full min-h-[44px] lg:min-h-0 rounded-[9px] border border-rule bg-paper px-2.5 py-1.5 text-[12.5px]
                           text-ink outline-none focus:border-navy/40" />
       </label>
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] font-bold">
+      <div className="mt-1 lg:mt-2 flex flex-wrap items-center gap-x-4 lg:gap-x-3 lg:gap-y-1.5 text-[13px] lg:text-[11px] font-bold">
         <button type="button" onClick={() => onClone(inst)} data-testid={`estimate-clone-${tid}`}
-                className="flex items-center gap-1 text-teal">
+                className="flex items-center gap-1 min-h-[44px] lg:min-h-0 text-teal">
           <CopyPlus size={13} aria-hidden="true" /> {t('est_inst_add')}
         </button>
         {!showNote && (
           <button type="button" onClick={() => setShowNote(true)} data-testid={`estimate-note-open-${tid}`}
-                  className="flex items-center gap-1 text-navy">
+                  className="flex items-center gap-1 min-h-[44px] lg:min-h-0 text-navy">
             <MessageSquareText size={13} aria-hidden="true" /> {t('est_note')}
           </button>
         )}
@@ -1003,20 +1004,20 @@ function PositionExtras({ state, job, tid, t, inst, n, onLabel, onNote, onClone,
                   onClick={() => onAufmass(inst, { basis: defaultBasis(job, qq?.label_de),
                                                    rows: [{ id: 'r1', name: state.label || '', l: '',
                                                             b: '', h: '', openings: [] }] })}
-                  className="flex items-center gap-1 text-navy">
+                  className="flex items-center gap-1 min-h-[44px] lg:min-h-0 text-navy">
             <Ruler size={13} aria-hidden="true" /> {t('est_auf_open')}
           </button>
         )}
         {n > 1 && (
           <button type="button" onClick={() => onRemove(inst)} data-testid={`estimate-remove-${tid}`}
-                  className="ml-auto flex items-center gap-1 text-red-warn">
+                  className="ml-auto flex items-center gap-1 min-h-[44px] lg:min-h-0 text-red-warn">
             <Trash2 size={12} aria-hidden="true" /> {t('est_inst_remove')}
           </button>
         )}
       </div>
       {showNote && (
         <label className="mt-2 block">
-          <span className="block text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
+          <span className="block text-[12px] lg:text-[9px] font-extrabold uppercase tracking-[.06em] text-ink-muted mb-1">
             {t('est_note')}
           </span>
           <textarea value={state.note || ''} maxLength={500} rows={2}
@@ -1033,17 +1034,17 @@ function PositionExtras({ state, job, tid, t, inst, n, onLabel, onNote, onClone,
                         onChange={(a) => onAufmass(inst, a)}
                         onSplit={(i) => onAufmassSplit(inst, i)} />
           {differs && (
-            <p className="mt-1 text-[10.5px] font-bold text-amber-text" data-testid={`estimate-aufmass-differs-${tid}`}>
+            <p className="mt-1 text-[12px] lg:text-[10.5px] font-bold text-amber-text" data-testid={`estimate-aufmass-differs-${tid}`}>
               {t('est_auf_differs', { v: deNum(tot.qty) })}
               <button type="button" onClick={() => onAufmass(inst, { ...state.aufmass }, true)}
-                      className="ml-2 rounded-full border border-navy/30 bg-paper px-2 py-[1px] text-navy">
+                      className="tap-44 ml-2 rounded-full border border-navy/30 bg-paper px-2.5 py-1 lg:px-2 lg:py-[1px] text-navy">
                 {t('est_auf_apply')}
               </button>
             </p>
           )}
           <button type="button" onClick={() => onAufmass(inst, null)}
                   data-testid={`estimate-aufmass-close-${tid}`}
-                  className="mt-1 text-[10.5px] font-bold text-ink-muted">
+                  className="mt-1 min-h-[44px] lg:min-h-0 text-[12px] lg:text-[10.5px] font-bold text-ink-muted">
             {t('est_auf_drop')}
           </button>
         </>
@@ -1157,7 +1158,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
     <div data-testid={`estimate-card-${tid}`}
          style={desk ? { borderBottom: `1px solid ${LINE}` } : undefined}
          className={desk ? `transition-colors ${open ? 'bg-paper' : ''}`
-           : `rounded-[14px] border overflow-hidden transition-colors
+           : `scroll-mt-20 rounded-[14px] border overflow-hidden transition-colors
                      ${open ? 'border-navy shadow-[0_2px_10px_rgba(30,84,144,.10)] bg-paper'
                             : checked ? (z?.picked || 'border-transparent bg-teal/[.07]')
                                       : (z?.rest || 'border-transparent bg-row')}`}>
@@ -1195,18 +1196,18 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
             </span>
             <span className="flex items-center gap-1 min-w-0 text-[12px] leading-4 text-ink-muted">
               {tradeTag && (
-                <span className="shrink-0 rounded bg-teal/10 px-1 text-[10.5px] font-semibold text-teal-deep"
+                <span className="shrink-0 rounded bg-teal/10 px-1 text-[12px] lg:text-[10.5px] font-semibold text-teal-deep"
                       data-testid={`estimate-trade-tag-${tid}`}>{tradeTag}</span>
               )}
               {checked && state?.ai && !state.ai.ok && (
                 <span data-testid={`estimate-ai-${tid}`}
-                      className="shrink-0 rounded bg-amber/20 px-1 text-[10.5px] font-semibold text-amber-text">
+                      className="shrink-0 rounded bg-amber/20 px-1 text-[12px] lg:text-[10.5px] font-semibold text-amber-text">
                   {t('b5ai_mark')}
                 </span>
               )}
               {needsCheck(job) && (
                 <span data-testid={`estimate-richtwert-${tid}`}
-                      className="shrink-0 rounded bg-amber/20 px-1 text-[10.5px] font-semibold text-amber-text">
+                      className="shrink-0 rounded bg-amber/20 px-1 text-[12px] lg:text-[10.5px] font-semibold text-amber-text">
                   {t('est_richtwert')}
                 </span>
               )}
@@ -1227,7 +1228,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                   {checked ? fmtEur(net) : `(${fmtEur(net)})`}
                 </span>
                 {(status === 'error' || status === 'pending') && (
-                  <span className={`block text-[11px] ${status === 'error' ? 'font-semibold text-red-warn' : 'text-ink-muted'}`}>
+                  <span className={`block text-[12px] lg:text-[11px] ${status === 'error' ? 'font-semibold text-red-warn' : 'text-ink-muted'}`}>
                     {status === 'error' ? t('est_price_stale') : t('est_price_pending')}
                   </span>
                 )}
@@ -1250,11 +1251,11 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
           </button>
         </div>
       ) : (
-      <div className="flex items-center gap-2.5 px-3 py-2.5">
+      <div className="flex items-center gap-3 px-3 py-2.5">
         <button type="button" onClick={() => onToggle(inst, section)}
                 aria-pressed={checked} aria-label={lbl(job)}
                 data-testid={`estimate-check-${tid}`}
-                className={`h-5 w-5 shrink-0 rounded-[6px] border-[1.6px] flex items-center
+                className={`tap-44 h-5 w-5 shrink-0 rounded-[6px] border-[1.6px] flex items-center
                             justify-center focus-visible:outline-none focus-visible:ring-4
                             focus-visible:ring-teal/30
                             ${checked ? 'border-teal bg-teal'
@@ -1282,10 +1283,10 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
           </span>
           {tradeTag && (
             <span className="mt-[2px] mr-1 inline-flex items-center rounded-full bg-navy/10 px-1.5
-                             py-[1px] text-[9px] font-extrabold text-navy"
+                             py-[1px] text-[12px] lg:text-[9px] font-extrabold text-navy"
                   data-testid={`estimate-trade-tag-${tid}`}>{tradeTag}</span>
           )}
-          <span className="block text-[10px] text-ink-muted mt-[2px] leading-snug">
+          <span className="block text-[12px] lg:text-[10px] text-ink-muted mt-[2px] leading-snug">
             {checked && summary ? summary
               : bandText(job, unit(job.unit))}
             {job.site_visit_required && (
@@ -1302,20 +1303,20 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
           {checked && state?.ai && !state.ai.ok && (
             <span data-testid={`estimate-ai-${tid}`}
                   className="mt-1 mr-1 inline-flex items-center rounded-full bg-amber/20
-                             px-1.5 py-[1px] text-[9px] font-extrabold text-amber-text">
+                             px-1.5 py-[1px] text-[12px] lg:text-[9px] font-extrabold text-amber-text">
               {t('b5ai_mark')}
             </span>
           )}
           {needsCheck(job) && (
             <span data-testid={`estimate-richtwert-${tid}`}
                   className="mt-1 mr-1 inline-flex items-center rounded-full bg-amber/20
-                             px-1.5 py-[1px] text-[9px] font-extrabold text-amber-text">
+                             px-1.5 py-[1px] text-[12px] lg:text-[9px] font-extrabold text-amber-text">
               {t('est_richtwert')}
             </span>
           )}
           {alsoIn && (
             <span className="mt-1 inline-flex items-center gap-1 rounded-full
-                             bg-ink/[.05] px-1.5 py-[1px] text-[9px] font-semibold
+                             bg-ink/[.05] px-1.5 py-[1px] text-[12px] lg:text-[9px] font-semibold
                              text-ink-muted">
               <Repeat2 size={9} aria-hidden="true" />
               {t('est_also_in', { s: alsoIn })}
@@ -1329,15 +1330,15 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
             <span className={`block font-extrabold text-[13px] ${stale ? 'text-ink-faint' : 'text-ink'}`}>
               {fmtEur(net)}
             </span>
-            <span className={`block text-[9px] ${status === 'error' ? 'font-bold text-red-warn'
+            <span className={`block text-[12px] lg:text-[9px] ${status === 'error' ? 'font-bold text-red-warn'
                                                                      : 'text-ink-muted'}`}>
               {status === 'error' ? t('est_price_stale')
                 : status === 'pending' ? t('est_price_pending')
-                  : `${est.qty} ${unit(job.unit)}`}
+                  : `${fmtField(est.qty).replace(/,00$/, '')} ${unit(job.unit)}`}
             </span>
           </span>
         ) : (
-          <span className={`whitespace-nowrap text-[10px] font-bold
+          <span className={`whitespace-nowrap text-[12px] lg:text-[10px] font-bold
                             ${status === 'error' ? 'text-red-warn' : 'text-amber-text'}`}>
             {status === 'noqty' ? t('est_needs_qty')
               : status === 'error' ? t('est_price_stale') : t('est_price_pending')}
@@ -1352,7 +1353,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
         <button type="button" onClick={() => onOpen(inst, section)}
                 aria-expanded={!!open} aria-label={`${lbl(job)} — ${t('est_details')}`}
                 data-testid={`estimate-expand-${tid}`}
-                className="-my-2 -mr-1 shrink-0 px-1 py-2 rounded focus-visible:outline-none
+                className="tap-44 -my-2 -mr-1 shrink-0 px-1 py-2 rounded focus-visible:outline-none
                            focus-visible:ring-4 focus-visible:ring-teal/30">
           <ChevronDown size={14} aria-hidden="true"
                        className={`text-ink-faint transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -1400,7 +1401,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
           )}
           <div className="flex items-end gap-2">
             <label className="flex-1">
-              <span className="block text-[9px] font-extrabold uppercase tracking-[.06em]
+              <span className="block text-[12px] lg:text-[9px] font-extrabold uppercase tracking-[.06em]
                                text-ink-muted mb-1">
                 {qq ? lbl(qq) : t('est_qty')}
               </span>
@@ -1421,7 +1422,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                    into. What you can change and what the app worked out are
                    two different things and they should not look alike. */
                 aria-invalid={!!problems.qty}
-                className={`w-full rounded-[9px] border px-2.5 py-2 text-right text-[13px] font-bold
+                className={`w-full rounded-[9px] border px-2.5 py-2 min-h-[44px] lg:min-h-0 text-right text-[13px] font-bold
                            text-ink ${problems.qty ? BAD : 'border-navy/25 bg-navy/[.05]'}`}
               />
             </label>
@@ -1438,7 +1439,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                 out to 603,84 €. The plate now divides the same total the card
                 quotes, so the three numbers on screen agree. */}
             <div className="flex-1">
-              <span className="block text-[9px] font-extrabold uppercase tracking-[.06em]
+              <span className="block text-[12px] lg:text-[9px] font-extrabold uppercase tracking-[.06em]
                                text-ink-muted mb-1">€ / {unit(job.unit)}</span>
               {/* A field now, not a plate.
                   It was derived and locked on the grounds that it is the
@@ -1475,7 +1476,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                 onChange={(e) => { puSelect.current = false; setPuEdit(e.target.value); }}
                 placeholder="—"
                 data-testid={`estimate-per-unit-${tid}`}
-                className="w-full rounded-[9px] border border-navy/25 bg-navy/[.05] px-2.5 py-2
+                className="w-full rounded-[9px] border border-navy/25 bg-navy/[.05] px-2.5 py-2 min-h-[44px] lg:min-h-0
                            text-right text-[13px] font-bold text-ink outline-none"
               />
             </div>
@@ -1491,7 +1492,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                           onRemove={onRemove} />
 
           {est?.rates_applied > 0 && (
-            <p className="mt-1.5 text-[10px] font-bold text-teal">
+            <p className="mt-1.5 text-[12px] lg:text-[10px] font-bold text-teal">
               {t('est_own_rate')} · {est.rates_applied}/{est.lines.length}
             </p>
           )}
@@ -1528,17 +1529,17 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
               const extra = lever ? optionSurcharges(est, q.key) : null;
               return (
                 <div key={q.key}>
-                  <span className="flex items-center gap-1.5 text-[9px] font-extrabold uppercase
+                  <span className="flex items-center gap-1.5 text-[12px] lg:text-[9px] font-extrabold uppercase
                                    tracking-[.06em] text-ink-muted mb-1">
                     <span className="min-w-0 truncate">{lbl(q)}</span>
                     {lever && (
                       <span className="shrink-0 rounded-full bg-navy/10 px-1.5 py-[1px]
-                                       text-[8px] font-extrabold tracking-normal normal-case
+                                       text-[12px] lg:text-[8px] font-extrabold tracking-normal normal-case
                                        text-navy">{t('est_effect_price')}</span>
                     )}
                     {free && (
                       <span className="shrink-0 rounded-full bg-ink/[.06] px-1.5 py-[1px]
-                                       text-[8px] font-extrabold tracking-normal normal-case
+                                       text-[12px] lg:text-[8px] font-extrabold tracking-normal normal-case
                                        text-ink-muted">{t('est_effect_note')}</span>
                     )}
                   </span>
@@ -1577,7 +1578,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                             {l}
                             {extra && extra.has(String(v)) && (
                               <span data-testid={`estimate-opt-delta-${tid}-${q.key}-${v}`}
-                                    className={`mt-0.5 block text-[10.5px] font-extrabold
+                                    className={`mt-0.5 block text-[12px] lg:text-[10.5px] font-extrabold
                                                 tabular-nums ${extra.get(String(v)) >= 0.5
                                                   ? 'text-amber-text' : 'text-ink-muted'}`}>
                                 {extra.get(String(v)) >= 0.5
@@ -1610,7 +1611,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                                            : 'border-navy/25 bg-navy/[.05] font-semibold'}`} />
                       {q.unit && (
                         <span className="pointer-events-none absolute right-3 top-1/2
-                                         -translate-y-1/2 text-[11px] text-ink-muted">
+                                         -translate-y-1/2 text-[12px] lg:text-[11px] text-ink-muted">
                           {unit(q.unit)}
                         </span>
                       )}
@@ -1661,7 +1662,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
           {hidden > 0 && (
             <button type="button" onClick={() => onOpen(inst, section, 'notes')}
                     data-testid={`estimate-more-notes-${tid}`}
-                    className="mt-2 flex items-center gap-1 text-[11px] font-bold text-teal">
+                    className="mt-2 flex items-center gap-1 min-h-[44px] lg:min-h-0 text-[12px] lg:text-[11px] font-bold text-teal">
               <Info size={12} /> {hidden === 1 ? t('est_one_more_note')
                 : t('est_more_notes', { n: hidden })}
             </button>
@@ -1701,7 +1702,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
             <div data-testid={`estimate-discount-block-${tid}`}
                  className={`mt-3 rounded-xl border px-3 py-2.5 ${given > 0
                    ? 'border-amber/40 bg-amber/[.09]' : 'border-rule bg-row'}`}>
-              <p className={`flex items-baseline text-[9.5px] font-extrabold uppercase
+              <p className={`flex items-baseline text-[12px] lg:text-[9.5px] font-extrabold uppercase
                              tracking-[.07em] ${given > 0 ? 'text-amber-text' : 'text-ink-muted'}`}>
                 <span>{t('est_discount')}</span>
                 {both && (
@@ -1718,7 +1719,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                     {/* Both boxes are the same element at the same width, first
                         in the row, so they start and end on the same two
                         verticals whatever is beside them. */}
-                    <span className={`inline-flex w-[78px] items-center rounded-[8px] border
+                    <span className={`inline-flex w-[104px] lg:w-[78px] items-center rounded-[8px] border
                                       bg-paper pl-2 pr-1.5 ${problems[field] ? 'border-red-warn'
                                         : given > 0 ? 'border-amber/50' : 'border-rule'}`}>
                       <input
@@ -1728,10 +1729,10 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                         onChange={(e) => onDiscount(inst, field, e.target.value)}
                         data-testid={`estimate-${field === 'discount' ? 'discount' : 'discount-eur'}-${tid}`}
                         aria-label={`${t('est_discount')} ${sym}`}
-                        className="w-full bg-transparent py-[5px] text-right text-[12px]
+                        className="w-full min-h-[42px] lg:min-h-0 bg-transparent py-[5px] text-right text-[12px]
                                    font-bold text-ink outline-none"
                       />
-                      <u className="not-italic no-underline pl-1.5 w-[11px] text-[10px]
+                      <u className="not-italic no-underline pl-1.5 w-[11px] text-[12px] lg:text-[10px]
                                     font-bold text-ink-muted">{sym}</u>
                     </span>
                     {value > 0 && (
@@ -1774,7 +1775,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                 </p>
               )}
               {vatRate > 0 && (
-                <p className="flex items-baseline text-[11px] font-bold text-ink-muted mt-0.5">
+                <p className="flex items-baseline text-[12px] lg:text-[11px] font-bold text-ink-muted mt-0.5">
                   <span>{t('est_vat', { pct: fmtPct(vatRate) })}</span>
                   <b className="ml-auto tabular-nums">{fmtEur(price.vat)}</b>
                 </p>
@@ -1786,7 +1787,7 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
                   {fmtEur(price.gross)}
                 </b>
               </p>
-              <p className="mt-1 text-[9.5px] text-ink-muted">
+              <p className="mt-1 text-[12px] lg:text-[9.5px] text-ink-muted">
                 {vat?.treatment === 'kleinunternehmer' ? t('est_vat_klein')
                   : vat?.final === false ? t('est_vat_provisional') : t('est_net_estimated')}
               </p>
@@ -1799,11 +1800,87 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
   );
 }
 
+/** The price bar over the tab bar. It folds to the total and the button while
+ *  a field is typed in or the screen is low (it hid the field), and says its
+ *  height, so the last row of the page is never under it. */
+function useTotalBar() {
+  const [el, setEl] = useState(null);
+  const [height, setHeight] = useState(132);
+  const [typing, setTyping] = useState(false);
+  const [low, setLow] = useState(() => window.innerHeight < 500);
+  const [own, setOwn] = useState(null);              // folded or open by hand
+  useEffect(() => {
+    if (!el || !window.ResizeObserver) return undefined;
+    const ro = new ResizeObserver(() => setHeight(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [el]);
+  useEffect(() => {
+    let timer = 0;
+    const isField = (x) => !!x?.matches?.('input:not([type=checkbox]):not([type=radio]),textarea,select') && !el?.contains(x);
+    /* Opened again a moment later, so a tap on the bar does not miss. */
+    const read = () => {
+      clearTimeout(timer);
+      if (isField(document.activeElement)) setTyping(true);
+      else timer = setTimeout(() => setTyping(isField(document.activeElement)), 250);
+    };
+    const size = () => setLow(window.innerHeight < 500);
+    document.addEventListener('focusin', read);
+    document.addEventListener('focusout', read);
+    window.addEventListener('resize', size);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('focusin', read);
+      document.removeEventListener('focusout', read);
+      window.removeEventListener('resize', size);
+    };
+  }, [el]);
+  const compact = typing || (own ?? low);
+  const toggle = () => {
+    /* A keyboard closed with the back key leaves the cursor in the field. */
+    if (typing) { document.activeElement?.blur?.(); setTyping(false); }
+    setOwn(!compact);
+  };
+  return { ref: setEl, height, compact, toggle };
+}
+
+function PickedSheet({ t, rows, onClose, onGo }) {
+  const { panel, dialogProps, close } = useSheetModal(true, onClose, { label: t('rsk_positions') });
+  return (
+    <div className="fixed inset-0 z-[60] bg-ink/40 flex items-end md:items-center justify-center animate-scrim-in"
+         {...dialogProps} onClick={close} data-testid="estimate-picked-sheet">
+      <div ref={panel} onClick={(e) => e.stopPropagation()}
+           className="w-full max-w-lg bg-cream rounded-t-[22px] md:rounded-[22px] p-4 pb-[calc(16px+env(safe-area-inset-bottom))] max-h-[80vh] overflow-y-auto">
+        <div className="flex items-center justify-between gap-3">
+          <p className="font-headings font-bold text-[17px] text-ink">{t('rsk_positions')}</p>
+          <button type="button" onClick={close} aria-label={t('ui_close')}
+                  className="w-11 h-11 -mr-2 shrink-0 grid place-items-center text-ink-muted"><X size={18} /></button>
+        </div>
+        <ul className="mt-2 rounded-2xl border border-sm-border bg-paper divide-y divide-sm-border">
+          {rows.map((r) => (
+            <li key={r.id}>
+              <button type="button" onClick={() => onGo(r.id)} data-testid={`estimate-picked-${r.id}`}
+                      className="w-full min-h-[52px] flex items-center gap-3 px-3 py-2.5 text-left">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-semibold text-ink break-words">{r.label}</span>
+                  <span className="block text-[12.5px] text-ink-muted">{r.qty || t('est_needs_qty')}</span>
+                </span>
+                {r.net != null && <span className="shrink-0 text-[14px] font-bold tabular-nums text-ink">{fmtEur(r.net)}</span>}
+                <ChevronDown size={16} aria-hidden="true" className="shrink-0 -rotate-90 text-ink-muted" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
 export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                                         onSelection, only = null, vat, hourly = null,
                                         market = null,
                                         initialPicked = null, initialMeta = null,
-                                        onPickedChange, priceNotice = null, reprice = 0,
+                                        onPickedChange, priceNotice = null, reprice = 0, onShowGroup = null,
                                        match = null, quoteLabel = null, levers = true, sameSite = false,
                                        allJobs = null, trade = '',
                                        tradeLabels = null, addRequest = null,
@@ -2344,6 +2421,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
      is the document's total. Each position's Nachlass applies to what the
      merge left of it; the trade top-ups carry none. */
   const [matPositions, setMatPositions] = useState(null);
+  const [pickedOpen, setPickedOpen] = useState(false);
+  const bar = useTotalBar();
   /* Only offered when the positions span two trades or more; one trade
      already shares its setup and minimum. */
   const multiTrade = new Set(chosen.map(([, p]) => tradeOf(p.est))).size > 1;
@@ -2663,6 +2742,12 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
     : [];
   const nTrades = tradesOf(ticked.map(([k]) => k), byKey).length;
 
+  /* A class without its own word reads as its trade, never as a key. */
+  const clsLabel = (k) => {
+    const s = t(`est_rate_class_${k}`);
+    return s && s !== `est_rate_class_${k}` ? s : (tradeLabels?.[k] || t('est_own_hourly'));
+  };
+
   const ownRateEl = (
     <>
       {/* Mein Stundensatz. One field for the page, above the templates, so
@@ -2673,9 +2758,9 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
            className="mb-3 flex items-center gap-2.5 rounded-[12px] border border-navy/15
                       bg-navy/[.04] px-3 py-2">
         <label htmlFor="est-own-rate" className="min-w-0 flex-1">
-          <span className="block text-[9.5px] font-extrabold uppercase tracking-[.06em]
+          <span className="block text-[12px] lg:text-[9.5px] font-extrabold uppercase tracking-[.06em]
                            text-ink-muted">{t('est_own_hourly')}</span>
-          <span className="block text-[10.5px] leading-snug text-ink-soft">
+          <span className="block text-[12px] lg:text-[10.5px] leading-snug text-ink-soft">
             {hourlyRate ? (ownRate === settingsRate ? t('est_own_hourly_settings')
                                                     : t('est_own_hourly_this'))
               : t('est_own_hourly_catalogue')}
@@ -2683,8 +2768,8 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           {marketLines.map((m) => (
             <span key={m.cls} data-testid={`estimate-market-rate-${m.cls}`}
                   title={m.sourceUrl || undefined}
-                  className="block text-[10px] leading-snug text-ink-muted">
-              {marketLines.length > 1 && `${t(`est_rate_class_${m.cls}`)} · `}
+                  className="block text-[12px] lg:text-[10px] leading-snug text-ink-muted">
+              {marketLines.length > 1 && `${clsLabel(m.cls)} · `}
               {t('est_market_rate', { region: marketWhere, lo: m.lo, hi: m.hi })}
               {m.asOf && `, ${t('est_market_asof', { asof: asOfLabel(m.asOf) })}`}
               {' · '}
@@ -2692,21 +2777,22 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
             </span>
           ))}
         </label>
-        <span className="inline-flex shrink-0 items-center rounded-[9px] border border-navy/25
-                         bg-paper pl-2 pr-1.5">
+        <span className={`inline-flex shrink-0 items-center rounded-[9px] border bg-paper pl-2 pr-1.5
+                          ${rateBad ? 'border-red-warn' : 'border-navy/25'}`}>
           <input id="est-own-rate" type="text" inputMode="decimal"
                  value={ownRate} placeholder="—"
                  onChange={(e) => changeRate(e.target.value)}
                  data-testid="estimate-own-rate-input"
-                 className="w-[58px] bg-transparent py-1.5 text-right text-[13px] font-bold
+                 aria-invalid={!!rateBad}
+                 className="w-[64px] min-h-[42px] lg:w-[58px] lg:min-h-0 bg-transparent py-1.5 text-right text-[13px] font-bold
                             text-ink outline-none" />
-          <u className="not-italic no-underline pl-1 text-[10px] font-bold text-ink-muted">€/h</u>
+          <u className="not-italic no-underline pl-1 text-[12px] lg:text-[10px] font-bold text-ink-muted">€/h</u>
         </span>
         {settingsRate && ownRate !== settingsRate && (
           <button type="button" onClick={() => changeRate(settingsRate)}
                   data-testid="estimate-own-rate-reset"
-                  className="shrink-0 rounded-full border border-rule bg-paper px-2 py-1
-                             text-[10px] font-extrabold text-navy">
+                  className="tap-44 shrink-0 rounded-full border border-rule bg-paper px-2.5 py-1.5 lg:px-2 lg:py-1
+                             text-[12px] lg:text-[10px] font-extrabold text-navy">
             {t('est_line_reset')}
           </button>
         )}
@@ -2808,7 +2894,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
             <span className="ml-auto text-[12.5px] text-ink-muted truncate">{t('rsk_positions_hint')}</span>
           </div>
           {deskIds.length > 0 && (
-            <div className="grid grid-cols-[20px_22px_minmax(0,1fr)_50px_30px_58px_80px_18px] gap-x-2 pl-3 pr-2 py-1.5 text-[11.5px] font-semibold text-ink-muted bg-[#fdf8ef]"
+            <div className="grid grid-cols-[20px_22px_minmax(0,1fr)_50px_30px_58px_80px_18px] gap-x-2 pl-3 pr-2 py-1.5 text-[12px] lg:text-[11.5px] font-semibold text-ink-muted bg-[#fdf8ef]"
                  style={{ borderBottom: `1px solid ${LINE}` }} aria-hidden="true">
               <span /><span>{t('rsk_col_pos')}</span><span>{t('rsk_col_item')}</span>
               <span className="text-right">{t('rsk_col_qty')}</span><span>{t('rsk_col_unit')}</span>
@@ -2855,9 +2941,33 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
 
   if (desk) return renderDesk();
 
+  /* Every chosen position, whatever group it is filed under; one tap opens
+     it where it can be changed. */
+  const goTo = (id) => {
+    setPickedOpen(false);
+    const key = jobOfInst(id);
+    const sec = groups.find((g) => g.rows.some((j) => j.key === key));
+    if (sec && !match) onShowGroup?.(sec.key);
+    if (!picked[id].open) open(id, sec?.key || '_other');
+    setTimeout(() => {
+      document.querySelector(`[data-testid="estimate-card-${instNo(id) > 1 ? `${key}-${instNo(id)}` : key}"]`)
+        ?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }, 350);
+  };
+
   return (
     <>
       {materialSheet}
+      {pickedOpen && ticked.length > 0 && (
+        <PickedSheet t={t} onClose={() => setPickedOpen(false)} onGo={goTo}
+                     rows={ticked.map(([id, p]) => {
+                       const job = byKey.get(jobOfInst(id));
+                       const qq = qtyQuestion(p.form || []);
+                       return { id, label: [job ? lbl(job) : jobOfInst(id), p.label].filter(Boolean).join(' · '),
+                                qty: qq && hasQty(p) ? `${p.answers?.[qq.key] ?? ''} ${unit(job?.unit || '')}` : '',
+                                net: priced.get(id)?.net };
+                     })} />
+      )}
       {aiPanel}
       {ownRateEl}
 
@@ -2886,7 +2996,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                className={z ? `mt-8 first:mt-4 rounded-[18px] border px-3 pt-3 pb-3.5 ${z.panel}`
                             : 'mb-1'}>
             {z && (
-              <h2 className={`text-[11px] font-extrabold uppercase tracking-[.16em] ${z.head}`}>
+              <h2 className={`text-[12px] lg:text-[11px] font-extrabold uppercase tracking-[.16em] ${z.head}`}>
                 {band.label}
                 <span className="ml-1.5 font-medium normal-case tracking-normal text-ink-muted">
                   {t('est_n_templates', { n })}
@@ -2901,7 +3011,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
               return (
               <div key={sec.key}>
                 {sec.key !== '_all' && sec.key !== '_match' && (
-                  <H className={`text-[9.5px] font-extrabold uppercase tracking-[.11em]
+                  <H className={`text-[12px] lg:text-[9.5px] font-extrabold uppercase tracking-[.11em]
                                  ${z ? `${z.head} mt-4 first:mt-3` : 'text-ink-muted mt-4'} mb-2 px-0.5`}>
                     {sec.label}
                     <span className="font-medium tracking-normal"> · {sec.rows.length}</span>
@@ -2926,7 +3036,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
 
       {otherRows.length > 0 && (
         <div className="mt-6" data-testid="estimate-other-trades">
-          <h2 className="text-[9.5px] font-extrabold uppercase tracking-[.11em] text-ink-muted mb-2 px-0.5">
+          <h2 className="text-[12px] lg:text-[9.5px] font-extrabold uppercase tracking-[.11em] text-ink-muted mb-2 px-0.5">
             {t('est_other_trades')}
           </h2>
           <div className="space-y-1.5">
@@ -2944,26 +3054,26 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           still on its way (or failed offline) has no amount yet, and the bar
           says so rather than vanishing until it arrives. */}
       {(chosen.length > 0 || pending.length > 0 || stale) && (
-        <div className={`${[mergeNotes.length > 0, tax35a?.credit > 0].filter(Boolean).length === 2
-          ? 'h-[164px]' : mergeNotes.length || tax35a?.credit > 0 ? 'h-[148px]' : 'h-[132px]'} md:hidden`}
-             aria-hidden="true" />
+        <div className="md:hidden" style={{ height: bar.height }} aria-hidden="true" />
       )}
       {(chosen.length > 0 || pending.length > 0 || stale) && (
-        <div data-testid="estimate-total-bar"
+        <div data-testid="estimate-total-bar" ref={bar.ref} data-compact={bar.compact ? '1' : undefined}
              className="fixed left-0 right-0 bottom-[var(--tabbar-h,0px)] z-30
                         md:sticky md:bottom-0 md:-mx-4 md:mt-4 md:z-20
+                        max-h-[calc(100dvh-var(--tabbar-h,0px)-72px)] overflow-y-auto
                         border-t border-sm-border bg-paper px-4 pt-2 pb-2.5
                         shadow-[0_-3px_14px_rgba(26,58,82,.07)]">
+          {!bar.compact && (<>
           <div role="radiogroup" aria-label={t('est_kva_label')}
                data-testid="estimate-kva"
-               className="mb-2 flex items-center gap-2 text-[10.5px]">
+               className="mb-2 flex flex-wrap items-center gap-1.5 text-[12px]">
             <span className="font-bold text-ink-muted">{t('est_kva_label')}</span>
             {[[false, 'est_kva_nonbinding'], [true, 'est_kva_binding']].map(([v, k]) => (
               <button key={k} type="button" role="radio" aria-checked={bindingNow === v}
                       disabled={v && visitNeeded}
                       onClick={() => setBinding(v)}
                       data-testid={`estimate-kva-${v ? 'binding' : 'nonbinding'}`}
-                      className={`rounded-full border px-2.5 py-1 font-bold
+                      className={`tap-44 min-h-[36px] rounded-full border px-2.5 py-1 font-bold
                                   focus-visible:outline-none focus-visible:ring-4
                                   focus-visible:ring-teal/30
                                   disabled:opacity-50
@@ -2973,7 +3083,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
               </button>
             ))}
             {visitNeeded && (
-              <span className="min-w-0 truncate text-ink-muted" data-testid="estimate-kva-visit">
+              <span className="min-w-0 text-ink-muted" data-testid="estimate-kva-visit">
                 {t('est_kva_visit')}
               </span>
             )}
@@ -2982,7 +3092,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                       onClick={() => setOneVisit((v) => !v)}
                       title={t('est_one_visit_hint')}
                       data-testid="estimate-one-visit"
-                      className={`ml-auto shrink-0 rounded-full border px-2.5 py-1 font-bold
+                      className={`tap-44 min-h-[36px] ml-auto shrink-0 rounded-full border px-3 py-1 font-bold
                                   focus-visible:outline-none focus-visible:ring-4
                                   focus-visible:ring-teal/30
                                   ${oneVisitOn ? 'border-teal bg-teal/[.10] text-ink'
@@ -2998,141 +3108,60 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           {levers && (
           <div role="radiogroup" aria-label={t('est_work_time')}
                data-testid="estimate-work-time"
-               className="mb-2 flex flex-wrap items-center gap-1.5 text-[10.5px]">
-            <span className="font-bold text-ink-muted">{t('est_work_time')}</span>
+               className="-mx-4 px-4 pb-1.5 mb-1 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] text-[12px]">
+            <span className="shrink-0 font-bold text-ink-muted">{t('est_work_time')}</span>
             {[null, ...WORK_TIME_SLOTS].map((slot) => {
               const on = (workTime?.slot || null) === slot;
               return (
-                <button key={slot || 'normal'} type="button" role="radio" aria-checked={on}
+                <React.Fragment key={slot || 'normal'}>
+                <button type="button" role="radio" aria-checked={on}
                         onClick={() => setWorkTime(slot ? {
                           slot,
                           pct: workTime?.slot === slot ? workTime.pct
                             : String(workTimeSuggestion(chosen[0]?.[1]?.est, slot) ?? ''),
                         } : null)}
                         data-testid={`estimate-work-time-${slot || 'normal'}`}
-                        className={`rounded-full border px-2 py-1 font-bold
+                        className={`tap-44 shrink-0 min-h-[36px] rounded-full border px-2.5 py-1 font-bold
                                     focus-visible:outline-none focus-visible:ring-4
                                     focus-visible:ring-teal/30
                                     ${on ? 'border-navy bg-navy/[.08] text-ink'
                                          : 'border-sm-border bg-paper text-ink-muted'}`}>
                   {t(`est_wt_${slot || 'normal'}`)}
                 </button>
-              );
-            })}
-            {workTime && (
-              <span className="inline-flex items-center rounded-[8px] border border-navy/25
-                               bg-navy/[.05] pl-1.5 pr-1" title={t('est_wt_hint')}>
+            {on && workTime && (
+              <span className={`shrink-0 inline-flex items-center rounded-[8px] border pl-1.5 pr-1
+                                ${wtBad ? BAD : 'border-navy/25 bg-navy/[.05]'}`} title={t('est_wt_hint')}>
                 <input type="text" inputMode="decimal" value={workTime.pct}
                        onChange={(e) => setWorkTime({ ...workTime, pct: e.target.value })}
                        aria-label={t('est_wt_pct')}
                        data-testid="estimate-work-time-pct"
-                       className="w-[34px] bg-transparent py-0.5 text-right text-[12px] font-bold
+                       aria-invalid={!!wtBad}
+                       className="w-[48px] min-h-[34px] bg-transparent py-0.5 text-right text-[12px] font-bold
                                   text-ink outline-none" />
-                <u className="not-italic no-underline pl-1 text-[9.5px] font-bold text-ink-muted">
+                <u className="not-italic no-underline pl-1 text-[12px] lg:text-[9.5px] font-bold text-ink-muted">
                   %
                 </u>
               </span>
             )}
+                </React.Fragment>
+              );
+            })}
           </div>
           )}
+          {(canList || (chosen.length > 0 && vatRate > 0)) && (
+          <div className="mb-2 flex items-center gap-2">
           {canList && (
             <button type="button" onClick={openMaterials} data-testid="estimate-materials"
-                    className="mb-1.5 w-full min-h-[40px] rounded-[10px] border border-sm-border bg-cream-soft
+                    className="flex-1 min-w-0 min-h-[44px] rounded-[10px] border border-sm-border bg-cream-soft
                                flex items-center justify-center gap-2 text-[13px] font-semibold text-teal">
               <ShoppingCart size={15} aria-hidden="true" />{t('mat_open')}
             </button>
           )}
-          <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[9.5px] text-ink-muted">
-              {chosen.length > 0 && (
-                <>
-                  {/* "3 Gewerke · 7 Positionen" (calc_tool-02). */}
-                  {nTrades > 1 && (
-                    <span data-testid="estimate-bar-trades">{t('est_n_trades', { n: nTrades })} · </span>
-                  )}
-                  {chosen.length === 1 ? t('est_one_position')
-                    : t('est_n_positions', { n: chosen.length })}
-                  {' · '}
-                  {withVat && vatRate > 0 ? t('est_incl_vat', { pct: fmtPct(vatRate) })
-                    : t('est_net_estimated')}
-                </>
-              )}
-              {pending.length > 0 && (
-                <span className="font-bold text-amber-text">
-                  {chosen.length > 0 ? ' · ' : ''}
-                  {t('est_missing_qty', { n: pending.length })}
-                </span>
-              )}
-              {unconfirmed.length > 0 && (
-                <span className="font-bold text-amber-text" data-testid="estimate-bar-ai">
-                  {chosen.length > 0 || pending.length > 0 ? ' · ' : ''}{t('b5ai_bar', { n: unconfirmed.length })}
-                </span>
-              )}
-            </p>
-            {/* No amount while nothing is priced. A 0,00 € under two ticked
-                positions reads as a total, and it is not one. */}
-            {chosen.length > 0 && (
-              <p className="flex items-baseline gap-2">
-                {given > 0 && (
-                  <span className="font-headings text-[17px] font-extrabold tabular-nums
-                                   text-ink-faint line-through decoration-1">
-                    {fmtEur(grossShown)}
-                  </span>
-                )}
-                <span className={`font-headings text-[17px] font-extrabold tabular-nums
-                                  ${stale ? 'text-ink-faint' : 'text-ink'}`}
-                      data-testid="estimate-total" data-status={stale ? (failed ? 'error' : 'pending') : 'fresh'}>
-                  {fmtEur(totalShown)}
-                </span>
-              </p>
-            )}
-            {/* The total is only the price while every ticked position's
-                figure is (ph-01, acc-01). */}
-            {stale && (
-              <p className={`flex items-center gap-1.5 text-[10px] font-bold
-                             ${failed ? 'text-red-warn' : 'text-ink-muted'}`}
-                 data-testid="estimate-bar-state" role="status">
-                {!failed && <Loader2 size={11} className="animate-spin" aria-hidden="true" />}
-                {failed ? (online ? t('est_price_stale') : t('est_price_offline'))
-                        : t('est_price_pending')}
-                {failed && (
-                  <button type="button" onClick={retryAll} data-testid="estimate-bar-retry"
-                          className="rounded-full border border-navy/30 bg-paper px-2 py-[2px]
-                                     text-[10px] font-extrabold text-navy">
-                    {t('est_price_retry')}
-                  </button>
-                )}
-              </p>
-            )}
-            {priceNotice && (
-              <p className="text-[10px] font-bold text-amber-text" data-testid="estimate-price-changed"
-                 role="alert">
-                {priceNotice}
-              </p>
-            )}
-            {given > 0 && (
-              <p className="text-[9.5px] font-bold text-amber-text">
-                {t('est_discount_given', { v: fmtEur(given) })}
-              </p>
-            )}
-            {tax35a && tax35a.credit > 0 && (
-              <p className="text-[9.5px] font-bold text-ink-muted" data-testid="estimate-35a">
-                {t('est_35a_line', { v: fmtEur(tax35a.credit) })}
-              </p>
-            )}
-            {mergeNotes.length > 0 && (
-              <p className="text-[9.5px] font-bold text-teal" data-testid="estimate-merge-notes">
-                {mergeNotes.join(' · ')}
-              </p>
-            )}
-          </div>
-
           {chosen.length > 0 && vatRate > 0 && (
             <button type="button" onClick={toggleVat} aria-pressed={withVat}
                     data-testid="estimate-with-vat"
-                    className="shrink-0 flex items-center gap-1.5 rounded-[9px] border
-                               border-sm-border bg-cream-soft px-2 py-1.5">
+                    className="tap-44 ml-auto shrink-0 flex items-center gap-1.5 rounded-[10px] border
+                               border-sm-border bg-cream-soft px-3 min-h-[44px]">
               <span className={`grid h-[15px] w-[15px] place-items-center rounded-[4px]
                                 border-[1.5px] ${withVat ? 'border-teal bg-teal'
                                                          : 'border-ink-faint/50 bg-paper'}`}>
@@ -3143,17 +3172,123 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
                   </svg>
                 )}
               </span>
-              <span className="text-[10.5px] font-bold text-ink whitespace-nowrap">
+              <span className="text-[12px] font-bold text-ink whitespace-nowrap">
                 {t('est_vat_short', { pct: fmtPct(vatRate) })}
               </span>
             </button>
           )}
+          </div>
+          )}
+          </>)}
+            <p className="text-[12px] leading-4 text-ink-muted">
+              {chosen.length > 0 && (
+                <>
+                  {/* "3 Gewerke · 7 Positionen" (calc_tool-02). */}
+                  {nTrades > 1 && (
+                    <span data-testid="estimate-bar-trades">{t('est_n_trades', { n: nTrades })} · </span>
+                  )}
+                  <button type="button" onClick={() => setPickedOpen(true)} data-testid="estimate-bar-positions"
+                          className="tap-44 font-bold text-teal underline underline-offset-2">
+                    {chosen.length === 1 ? t('est_one_position')
+                      : t('est_n_positions', { n: chosen.length })}
+                  </button>
+                  {' · '}
+                  {withVat && vatRate > 0 ? t('est_incl_vat', { pct: fmtPct(vatRate) })
+                    : t('est_net_estimated')}
+                </>
+              )}
+              {pending.length > 0 && (
+                <span className="font-bold text-amber-text">
+                  {chosen.length > 0 ? ' · ' : ''}
+                  {chosen.length > 0 ? t('est_missing_qty', { n: pending.length }) : (
+                    <button type="button" onClick={() => setPickedOpen(true)} data-testid="estimate-bar-positions"
+                            className="tap-44 font-bold underline underline-offset-2">
+                      {t('est_missing_qty', { n: pending.length })}
+                    </button>
+                  )}
+                </span>
+              )}
+              {unconfirmed.length > 0 && (
+                <span className="font-bold text-amber-text" data-testid="estimate-bar-ai">
+                  {chosen.length > 0 || pending.length > 0 ? ' · ' : ''}{t('b5ai_bar', { n: unconfirmed.length })}
+                </span>
+              )}
+            </p>
+            {/* The total is only the price while every ticked position's
+                figure is (ph-01, acc-01). */}
+            {stale && (
+              <p className={`flex flex-wrap items-center gap-1.5 text-[12px] font-bold
+                             ${failed ? 'text-red-warn' : 'text-ink-muted'}`}
+                 data-testid="estimate-bar-state" role="status">
+                {!failed && <Loader2 size={11} className="animate-spin" aria-hidden="true" />}
+                {failed ? (online ? t('est_price_stale') : t('est_price_offline'))
+                        : t('est_price_pending')}
+                {failed && (
+                  <button type="button" onClick={retryAll} data-testid="estimate-bar-retry"
+                          className="tap-44 rounded-full border border-navy/30 bg-paper px-2.5 py-1
+                                     text-[12px] lg:text-[10px] font-extrabold text-navy">
+                    {t('est_price_retry')}
+                  </button>
+                )}
+              </p>
+            )}
+            {blocked && (
+              <p className="text-[12px] leading-4 font-bold text-red-warn" data-testid="estimate-blocked" role="status">{blocked}</p>
+            )}
+            {!bar.compact && (<>
+            {priceNotice && (
+              <p className="text-[12px] lg:text-[10px] font-bold text-amber-text" data-testid="estimate-price-changed"
+                 role="alert">
+                {priceNotice}
+              </p>
+            )}
+            {given > 0 && (
+              <p className="text-[12px] lg:text-[9.5px] font-bold text-amber-text">
+                {t('est_discount_given', { v: fmtEur(given) })}
+              </p>
+            )}
+            {tax35a && tax35a.credit > 0 && (
+              <p className="text-[12px] lg:text-[9.5px] font-bold text-ink-muted" data-testid="estimate-35a">
+                {t('est_35a_line', { v: fmtEur(tax35a.credit) })}
+              </p>
+            )}
+            {mergeNotes.length > 0 && (
+              <p className="text-[12px] lg:text-[9.5px] font-bold text-teal" data-testid="estimate-merge-notes">
+                {mergeNotes.join(' · ')}
+              </p>
+            )}
+            </>)}
+          <div className="mt-1 flex items-center justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            {/* No amount while nothing is priced. A 0,00 € under two ticked
+                positions reads as a total, and it is not one. */}
+            {chosen.length > 0 && (
+              <p className="flex flex-wrap items-baseline gap-x-2 leading-[22px]">
+                {given > 0 && (
+                  <span className="font-headings text-[13px] font-bold tabular-nums
+                                   text-ink-muted line-through decoration-1">
+                    {fmtEur(grossShown)}
+                  </span>
+                )}
+                <span className={`font-headings text-[17px] font-extrabold tabular-nums whitespace-nowrap
+                                  ${stale ? 'text-ink-faint' : 'text-ink'}`}
+                      data-testid="estimate-total" data-status={stale ? (failed ? 'error' : 'pending') : 'fresh'}>
+                  {fmtEur(totalShown)}
+                </span>
+              </p>
+            )}
+          </div>
+            <button type="button" onClick={bar.toggle} aria-expanded={!bar.compact} data-testid="estimate-bar-fold"
+                    aria-label={t(bar.compact ? 'est_bar_more' : 'est_bar_less')}
+                    className="tap-44 shrink-0 h-9 w-9 grid place-items-center rounded-[9px] border border-sm-border text-ink-muted">
+              <ChevronDown size={16} aria-hidden="true" className={bar.compact ? 'rotate-180' : ''} />
+            </button>
 
           <button type="button" disabled={quoting || !request.ready}
                   title={unconfirmed.length ? t('b5ai_confirm_first') : stale ? t('est_quote_wait') : undefined}
                   onClick={sendQuote}
                   data-testid="estimate-multi-quote"
-                  className="btn-amber !px-4 !py-2.5 !text-[13px]
+                  className="btn-amber shrink-0 !px-3.5 !py-2.5 !text-[13px] min-h-[44px]
                              disabled:opacity-50 disabled:cursor-not-allowed">
             {quoting ? <Loader2 size={14} className="animate-spin" /> : (quoteLabel || t('est_create_quote'))}
           </button>

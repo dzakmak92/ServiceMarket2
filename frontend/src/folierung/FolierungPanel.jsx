@@ -3,7 +3,11 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Trash2, History, Layers, RotateCcw } from 'lucide-react';
 import api from '../api/client';
 import { useLang } from '../contexts/LangContext';
-import { fmtEur0, fmtDate } from '../utils/money';
+import { fmtEur, fmtEur0, fmtDate } from '../utils/money';
+import { showError } from '../utils/showError';
+import useBusy from '../hooks/useBusy';
+import useSheetModal from '../hooks/useSheetModal';
+import LoadError from '../components/LoadError';
 import FolierungOnePage, { ONE_PAGE_STEPS } from './FolierungOnePage';
 import GroupDial from '../components/pro/GroupDial';
 import SuccessCheck from '../components/motion/SuccessCheck';
@@ -15,6 +19,30 @@ import { createFolierungQuote } from './quote';
 import { getDraft, saveDraft, removeDraft, newDraftId } from '../utils/calcDrafts';
 import { notifyDraftSaved } from '../utils/draftToast';
 import { surfaceByKey, DECORS, SURFACES } from './catalog';
+
+function CreatedDialog({ t, done, klein, onOpen, onClose }) {
+  const { panel, dialogProps } = useSheetModal(true, onClose, { label: t('est_created_title') });
+  const net = fmtEur(done.q.net_total ?? done.net);
+  const gross = fmtEur(done.q.gross_total ?? done.gross);
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center px-6 bg-ink/40 animate-scrim-in"
+         {...dialogProps} data-testid="fol-created">
+      <div ref={panel} className="w-full max-w-sm rounded-2xl bg-paper p-4 shadow-xl text-center animate-dialog-in">
+        <SuccessCheck />
+        <p className="font-headings font-bold text-ink text-[17px]">{t('est_created_title')}</p>
+        <p className="text-[14px] text-ink-muted mt-1.5 tabular-nums">
+          {[done.q.quote_number, klein ? t('est_created_net', { v: net }) : t('est_created_gross', { n: net, g: gross })].filter(Boolean).join(' · ')}
+        </p>
+        <div className="flex gap-2 mt-4">
+          <button type="button" onClick={onOpen} data-testid="fol-created-open"
+                  className="flex-1 min-h-[46px] rounded-xl bg-teal text-paper font-bold text-[14px]">{t('cd_open_quote')}</button>
+          <button type="button" onClick={onClose}
+                  className="flex-1 min-h-[46px] rounded-xl border border-sm-border bg-paper text-ink font-bold text-[14px]">{t('rsk_new_title')}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* Die acht Flächen als Ring, wie die Gruppen der anderen Gewerke. Die Zahl
    unter dem Namen ist die Anzahl zählbarer Elemente. */
@@ -51,7 +79,9 @@ const FolierungPanel = forwardRef(function FolierungPanel({ renderDial } = {}, r
   const [initial, setInitial] = useState(() => draft?.payload?.input || null);
   const [restored, setRestored] = useState(!!draft);
   const [wizardKey, setWizardKey] = useState(0);
-  const [creating, setCreating] = useState(false);
+  const [creating, once] = useBusy();
+  const [vatError, setVatError] = useState(null);
+  const [vatRun, setVatRun] = useState(0);
   const [error, setError] = useState('');
   const draftId = useRef(draft?.id || newDraftId());
   const state = useRef({ input: null, result: null, dirty: !!draft });
@@ -65,11 +95,12 @@ const FolierungPanel = forwardRef(function FolierungPanel({ renderDial } = {}, r
     api.get('/api/profile/pro').then(({ data }) => {
       if (!live) return;
       const vat = vatFromProfile(data);
+      setVatError(null);
       rememberVat(vat);
       setSettings((s) => ({ ...s, vat, businessName: s.businessName || data?.business_name || '' }));
-    }).catch(() => {});
+    }).catch((e) => { if (live) setVatError(e); });
     return () => { live = false; };
-  }, []);
+  }, [vatRun]);
 
   const onChange = useCallback(({ input, result, step, dirty }) => {
     const d = dirty || state.current.restoredDirty;
@@ -96,22 +127,18 @@ const FolierungPanel = forwardRef(function FolierungPanel({ renderDial } = {}, r
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
-  const createQuote = async ({ input, result }) => {
-    setCreating(true); setError('');
+  const createQuote = ({ input, result }) => once(async () => {
+    setError('');
     try {
       const quote = await createFolierungQuote(input, result, settings, { jobId: jobId.current });
       removeDraft(draftId.current);
       state.current.dirty = false;
       return quote;
     } catch (e) {
-      setError(e?.response?.data?.detail
-        ? (typeof e.response.data.detail === 'string' ? e.response.data.detail : 'Das Angebot konnte nicht angelegt werden.')
-        : 'Das Angebot konnte nicht angelegt werden. Prüf die Verbindung und versuch es noch einmal.');
+      setError(showError(e, t('cd_create_failed')));
       return null;
-    } finally {
-      setCreating(false);
     }
-  };
+  });
 
   /* Kein Dialog mehr: der Entwurf ist schon gesichert, die Seite navigiert selbst. */
   useImperativeHandle(ref, () => ({ requestLeave: () => false }));
@@ -143,9 +170,10 @@ const FolierungPanel = forwardRef(function FolierungPanel({ renderDial } = {}, r
       {restored && draft && wizardKey === 0 && (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-amber/40 bg-amber/5 px-4 py-2.5 mb-4 text-sm" data-testid="fol-draft-restored">
           <span className="text-ink">Entwurf vom {fmtDate(draft.updatedAt)} geöffnet. Änderungen werden automatisch gesichert.</span>
-          <button type="button" onClick={restart} className="inline-flex items-center gap-1 font-semibold text-teal hover:underline shrink-0"><RotateCcw size={14} /> Neu beginnen</button>
+          <button type="button" onClick={restart} className="tap-44 inline-flex items-center gap-1 font-semibold text-teal hover:underline shrink-0"><RotateCcw size={14} /> Neu beginnen</button>
         </div>
       )}
+      {vatError && <LoadError compact className="mb-3" error={vatError} title={t('cd_vat_failed')} onRetry={() => setVatRun((n) => n + 1)} />}
       {error && <div className="rounded-xl border border-red-warn/40 bg-red-warn/5 px-4 py-2.5 mb-4 text-sm text-red-text">{error}</div>}
 
       <FolierungOnePage ref={wizardRef} key={wizardKey} settings={settings} initial={initial} onChange={onChange} creating={creating}
@@ -170,7 +198,7 @@ const FolierungPanel = forwardRef(function FolierungPanel({ renderDial } = {}, r
                     <div className="font-semibold text-ink text-sm">{s.label} · {d?.label}{c.fronts ? ` · ${c.fronts} Fronten` : ''}</div>
                     <div className="text-xs text-ink-muted">{fmtDate(c.at)} · VK netto {fmtEur0(c.vk)} · EK {fmtEur0(c.ek)} · {Math.round(c.hours * 10) / 10} h</div>
                   </button>
-                  <button type="button" onClick={() => setCalcs(deleteCalc(c.id))} className="p-2 text-ink-muted hover:text-red-text" aria-label="Löschen"><Trash2 size={16} /></button>
+                  <button type="button" onClick={() => setCalcs(deleteCalc(c.id))} className="w-11 h-11 -mr-2 shrink-0 grid place-items-center text-ink-muted hover:text-red-text" aria-label={t('rsk_delete')}><Trash2 size={16} /></button>
                 </div>
               );
             })}
@@ -179,22 +207,8 @@ const FolierungPanel = forwardRef(function FolierungPanel({ renderDial } = {}, r
       )}
 
       {done && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center px-6 bg-ink/40 animate-scrim-in"
-             role="dialog" aria-modal="true" data-testid="fol-created">
-          <div className="w-full max-w-sm rounded-2xl bg-paper p-4 shadow-xl text-center animate-dialog-in">
-            <SuccessCheck />
-            <p className="font-headings font-bold text-ink text-[17px]">{t('est_created_title')}</p>
-            <p className="text-[14px] text-ink-muted mt-1.5 tabular-nums">
-              {[done.q.quote_number, `${fmtEur0(done.net)} netto`, settings.vat?.klein ? null : `${fmtEur0(done.gross)} brutto`].filter(Boolean).join(' · ')}
-            </p>
-            <div className="flex gap-2 mt-4">
-              <button type="button" onClick={() => navigate(`/quotes/${done.q.id}`)} data-testid="fol-created-open"
-                      className="flex-1 min-h-[46px] rounded-xl bg-teal text-paper font-bold text-[14px]">Angebot öffnen</button>
-              <button type="button" onClick={() => { setDone(null); restart(); }}
-                      className="flex-1 min-h-[46px] rounded-xl border border-sm-border bg-paper text-ink font-bold text-[14px]">Neue Kalkulation</button>
-            </div>
-          </div>
-        </div>
+        <CreatedDialog t={t} done={done} klein={!!settings.vat?.klein} onOpen={() => navigate(`/quotes/${done.q.id}`)}
+                       onClose={() => { setDone(null); restart(); }} />
       )}
     </div>
   );

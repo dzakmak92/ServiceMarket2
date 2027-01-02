@@ -68,7 +68,7 @@ const Chevron = ({ back }) => (
 
 export default function DialSwipe({
   order, value, onChange, dials, group, onGroup, label, promise, seconds, swipeLabel,
-  prevLabel, nextLabel,
+  prevLabel, nextLabel, marks,
 }) {
   const n = order.length;
   const index = Math.max(0, order.indexOf(value));
@@ -265,7 +265,7 @@ export default function DialSwipe({
             {wedges ? (
               <GroupDial groups={wedges}
                          value={front ? group : wedges[0].key}
-                         onChange={front ? onGroup : undefined}
+                         onChange={front ? onGroup : undefined} marks={front ? marks : undefined}
                          label={label} promise={promise} seconds={seconds}
                          opaque={front} crop={!front} />
             ) : null}
@@ -285,7 +285,7 @@ export default function DialSwipe({
                 aria-label={back ? prevLabel : nextLabel}
                 data-testid={back ? 'dial-prev' : 'dial-next'}
                 className={`absolute top-1/2 -translate-y-1/2 z-10 grid place-items-center
-                            w-9 h-9 rounded-full bg-paper/90 backdrop-blur-[2px]
+                            w-11 h-11 rounded-full bg-paper/90 backdrop-blur-[2px]
                             border border-line text-navy shadow-sm
                             transition hover:bg-paper active:scale-95
                             focus-visible:outline-none focus-visible:ring-4

@@ -58,8 +58,8 @@ function AiQuoteDialog({ st, setSt, jobId, customer, params, onClose }) {
   const fileRef = useRef(null);
   /* Closing while the answer is on its way would lose it: the request is
      counted and the draft made, so the window stays until it is in. */
-  const close = () => { if (busy !== 'draft') onClose(); };
-  const { panel, dialogProps } = useSheetModal(true, close, { label: t('b5ai_title') });
+  const done = () => { if (busy !== 'draft') onClose(); };
+  const { panel, dialogProps, close } = useSheetModal(true, done, { label: t('b5ai_title'), typed: true });
 
   const urls = useRef([]);
   useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
