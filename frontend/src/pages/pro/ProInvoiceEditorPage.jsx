@@ -1279,7 +1279,7 @@ export default function ProInvoiceEditorPage() {
                           </Link></>
                         )}
                         {CUSTOMER_CODES.includes(m.code) && customerId && (
-                          <> · <Link to={`/customers/${customerId}`} className="tap-44 underline text-teal">{t('inv_fix_customer')}</Link></>
+                          <> · <Link to={`/customers/${customerId}`} state={{ fixFor: window.location.pathname }} className="tap-44 underline text-teal">{t('inv_fix_customer')}</Link></>
                         )}
                       </li>
                     );

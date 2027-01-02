@@ -1,8 +1,9 @@
 import React from 'react';
-import { Loader2, Save, Trash2 } from 'lucide-react';
+import { AlertCircle, Loader2, Save, Trash2 } from 'lucide-react';
 import CustomerTaxFields from '../../../components/pro/CustomerTaxFields';
 import { normaliseVatId } from '../../../utils/euVat';
 import { fmtDate } from '../../../utils/money';
+import { plzMode } from './contact';
 
 const Field = ({ label, children }) => (
   <label className="block">
@@ -20,7 +21,7 @@ const Field = ({ label, children }) => (
  * placeholder reads as a label; an edit form arrives full, the placeholder
  * never renders, and the card becomes a column of unexplained values.
  */
-export function CustomerEditForm({ form, set, customer, vies, checking, onCheck, onSave, saving, t, lang, bare }) {
+export function CustomerEditForm({ form, set, customer, vies, checking, onCheck, onSave, saving, error, t, lang, bare }) {
   return (
     <form onSubmit={onSave} className={`${bare ? '' : 'card-lg mb-4 '}space-y-3`} data-testid="customer-edit-form">
       <div className="flex gap-2">
@@ -51,7 +52,7 @@ export function CustomerEditForm({ form, set, customer, vies, checking, onCheck,
                  onChange={(e) => set('email', e.target.value)} />
         </Field>
         <Field label={t('phone')}>
-          <input className="input w-full" value={form.phone}
+          <input className="input w-full" type="tel" inputMode="tel" value={form.phone}
                  onChange={(e) => set('phone', e.target.value)} />
         </Field>
       </div>
@@ -63,7 +64,7 @@ export function CustomerEditForm({ form, set, customer, vies, checking, onCheck,
 
       <div className="grid grid-cols-3 gap-3">
         <Field label={t('postal_code')}>
-          <input className="input w-full" value={form.postal_code}
+          <input className="input w-full" inputMode={plzMode(form.country)} value={form.postal_code}
                  onChange={(e) => set('postal_code', e.target.value)} />
         </Field>
         <div className="col-span-2">
@@ -88,6 +89,12 @@ export function CustomerEditForm({ form, set, customer, vies, checking, onCheck,
         <textarea className="input w-full" rows={2} value={form.notes}
                   onChange={(e) => set('notes', e.target.value)} />
       </Field>
+
+      {error && (
+        <div role="alert" className="flex items-start gap-2 text-[13px] text-red-warn" data-testid="customer-detail-error">
+          <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
+        </div>
+      )}
 
       <button type="submit" className="btn-primary w-full" disabled={saving || !form.name.trim()}
               data-testid="customer-edit-save">
