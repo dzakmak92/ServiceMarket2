@@ -92,7 +92,8 @@ const FolierungPanel = forwardRef(function FolierungPanel({ renderDial } = {}, r
      ist etwas gerechnet, sagen wir, wo es liegt. */
   useEffect(() => () => {
     const { dirty, result } = state.current;
-    if (dirty && result?.lines?.length && getDraft(draftId.current)) notifyDraftSaved(draftId.current, navigate);
+    if (dirty && result?.lines?.length && getDraft(draftId.current)) notifyDraftSaved(draftId.current, navigate, t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigate]);
 
   const createQuote = async ({ input, result }) => {

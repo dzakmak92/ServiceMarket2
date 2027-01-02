@@ -177,6 +177,118 @@ export function printedCents(ln) {
 }
 const printed = (lines) => lines.reduce((n, ln) => n + printedCents(ln), 0) / 100;
 
+/* ── Nachlass, in the cents the document stores ──────────────────────────
+   `quote_lines.net_amount` is rounded per line after the line's own
+   `discount_pct` (two decimals), and the VAT per line after that. Working
+   the discount out on the total put the card a cent beside the quote. These
+   mirror estimate_merge.discounted_cents / nachlass_steps. */
+
+/** Per cent as typed (number) in hundredths, 0 to 10000. */
+const hundredths = (pct) => Math.min(Math.max(Math.round((Number(pct) || 0) * 100), 0), 10000);
+
+/** A line's net in cents after `d` hundredths of a percent, half up. */
+export function discountedCents(ln, d) {
+  const q = BigInt(Math.round(Number(ln.qty) * 1000));
+  const w = BigInt(Math.round((1 + (Number(ln.waste_factor) || 0)) * 10000));
+  const c = BigInt(Math.round(Number(ln.unit_price) * 100));
+  const p = q * w * c * BigInt(10000 - d);
+  const abs = p < 0 ? -p : p;
+  const n = Number((abs + BigInt(5e10)) / BigInt(1e11));
+  return p < 0 ? -n : n;
+}
+
+/** Hundredths of a percent per line: `pct` off every line, then `eur` off
+ *  what is left. One rate for all lines, a few moved by hundredths until an
+ *  amount in EUR comes out to the cent. */
+export function nachlassSteps(lines, pct = 0, eur = 0) {
+  const d = hundredths(pct);
+  const off = Math.round((Number(eur) || 0) * 100);
+  if (off <= 0 || !lines.length) return lines.map(() => d);
+  const gross = lines.map((ln) => discountedCents(ln, 0));
+  const whole = gross.reduce((n, c) => n + c, 0);
+  const target = lines.reduce((n, ln) => n + discountedCents(ln, d), 0) - off;
+  if (whole <= 0 || target <= 0) return lines.map(() => 10000);
+  const first = Math.min(Math.max(
+    Math.floor((2 * (whole - target) * 10000 + whole) / (2 * whole)), 0), 10000);
+  const steps = lines.map(() => first);
+  const net = lines.map((ln) => discountedCents(ln, first));
+  const order = lines.map((_, i) => i).sort((a, b) => gross[b] - gross[a] || a - b);
+  order.some((i) => {
+    const diff = target - net.reduce((n, c) => n + c, 0);
+    if (diff === 0) return true;
+    const move = gross[i] > 0 ? Math.floor((Math.abs(diff) * 10000) / gross[i]) : 0;
+    if (!move) return false;
+    steps[i] = Math.min(Math.max(steps[i] + (diff > 0 ? -move : move), 0), 10000);
+    net[i] = discountedCents(lines[i], steps[i]);
+    return false;
+  });
+  const diff = target - net.reduce((n, c) => n + c, 0);
+  if (!diff) return steps;
+  // Large lines move by several cents a step: two of them together.
+  const moves = lines.map((ln, i) => {
+    const out = [];
+    for (let k = -12; k <= 12; k += 1) {
+      if (steps[i] + k >= 0 && steps[i] + k <= 10000) out.push([k, discountedCents(ln, steps[i] + k) - net[i]]);
+    }
+    return out;
+  });
+  let best = null;
+  for (let i = 0; i < lines.length; i += 1) {
+    for (let j = i + 1; j < lines.length; j += 1) {
+      moves[i].forEach(([a, da]) => moves[j].forEach(([b, db]) => {
+        const cost = Math.abs(a) + Math.abs(b);
+        if (da + db === diff && (!best || cost < best.cost)) best = { cost, i, a, j, b };
+      }));
+    }
+  }
+  if (best) { steps[best.i] += best.a; steps[best.j] += best.b; }
+  return steps;
+}
+
+/** VAT of one stored line, in cents: rounded per line, as the quote does. */
+export const vatCents = (cents, rate) => Math.floor(
+  (cents * Math.round((Number(rate) || 0) * 100) + 5000) / 10000);
+
+/**
+ * One position as the document will carry it: before and after its Nachlass,
+ * net and gross, all sums of whole cents per line. `plain` lines (the
+ * Mindesteinsatz top-up) take no Nachlass.
+ */
+export function priceLines(lines, { pct = 0, eur = 0, rate = 0, plain = [] } = {}) {
+  const steps = nachlassSteps(lines, pct, eur);
+  let before = 0; let net = 0; let vatBefore = 0; let vat = 0;
+  lines.forEach((ln, i) => {
+    const b = discountedCents(ln, 0);
+    const n = discountedCents(ln, steps[i]);
+    before += b; net += n;
+    vatBefore += vatCents(b, rate); vat += vatCents(n, rate);
+  });
+  plain.forEach((ln) => {
+    const b = discountedCents(ln, 0);
+    before += b; net += b;
+    vatBefore += vatCents(b, rate); vat += vatCents(b, rate);
+  });
+  return { steps, before: before / 100, net: net / 100, vat: vat / 100,
+           gross: (net + vat) / 100, grossBefore: (before + vatBefore) / 100,
+           given: (before - net) / 100 };
+}
+
+/* ── What was typed and cannot be used ───────────────────────────────── */
+
+/** The most a position can count (quote_routes: a line's quantity). */
+export const MAX_QTY = 1_000_000;
+/** And the most a calculation can come to. */
+export const MAX_TOTAL = 99_999_999;
+
+/** Why a typed figure does not count: 'num' (not a number), 'neg', 'max', or
+ *  null. Empty is fine. `n` is the parsed figure (this file has no parser). */
+export function fieldProblem(text, n, max = null) {
+  if (text === undefined || text === null || String(text).trim() === '') return null;
+  if (n === null || n === undefined || !Number.isFinite(n)) return 'num';
+  if (n < 0) return 'neg';
+  return max !== null && n > max ? 'max' : null;
+}
+
 /** The pooled market band for a line (cov-11, migration 086), on the line's
  *  own footing: the index pools base prices (the estimator's condition,
  *  access and Notdienst uplift divided out), so it is multiplied back by this
@@ -225,7 +337,6 @@ export function positionLines(est, excluded, minLabel = 'Mindesteinsatz') {
   const all = est?.lines || [];
   const plain = all.filter((ln) => ln.line_role !== ROLE.minCallout);
   const work = plain.filter((ln) => !out.has(ln.rate_key));
-  const workNet = sum(work);
   const floor = Number(est?.min_callout_net) || 0;
   const key = minKey(est);
   const had = all.find((ln) => ln.line_role === ROLE.minCallout);
@@ -242,8 +353,8 @@ export function positionLines(est, excluded, minLabel = 'Mindesteinsatz') {
   return {
     display: shownMin ? [...plain, shownMin] : plain,
     lines: minLine ? [...work, minLine] : work,
-    net: top > 0 ? r2(shown + top) : r2(workNet),
-    workNet: r2(workNet),
+    net: top > 0 ? r2(shown + top) : shown,
+    workNet: shown,
     topUp: top,
   };
 }
@@ -315,7 +426,20 @@ function shareSkips(keep, found) {
   return lineNet(keep) - before;
 }
 
-export function mergeQuote(parts, { oneVisit = false, workTime = null } = {}) {
+/* A Nachtrag on a site the crew is already on (`estimate_merge.
+   same_site_lines`): no setup, no Mindesteinsatz, no Notdienst-Anfahrt, and
+   the Ausführungszeit only on the labour that is left. */
+const SAME_SITE_DROP = [ROLE.setup, ROLE.minCallout, ROLE.notdienstFee];
+
+export function mergeQuote(parts, { oneVisit = false, workTime = null, sameSite = false } = {}) {
+  if (sameSite) {
+    const full = mergeQuote(parts, { oneVisit, workTime });
+    const less = mergeQuote((parts || []).map((p) => ({ ...p, est: { ...p.est,
+      min_callout_net: null,
+      lines: (p.est?.lines || []).filter((ln) => !SAME_SITE_DROP.includes(ln.line_role)) } })),
+    { oneVisit, workTime });
+    return { ...less, sameSiteCut: r2(full.total - less.total) };
+  }
   const groupOf = (est) => (oneVisit ? ONE_VISIT : tradeOf(est));
   const pos = (parts || []).map((p) => {
     const out = new Set(p.excluded || []);
@@ -658,12 +782,11 @@ export function credit35a(parts) {
   (parts || []).forEach((p) => {
     const cls = p.cls || 'handwerker';
     if (!(cls in CAPS_35A)) return;
-    const keep = 1 - (Number(p.pct) || 0) / 100;
-    const gross = 1 + (Number(p.rate) || 0) / 100;
-    (p.lines || []).forEach((ln) => {
+    (p.lines || []).forEach((ln, i) => {
       // Workshop labour is not work in the household (BFH VI R 4/18).
       if (KINDS_35A.has(ln.kind) && !ln.offsite) {
-        byClass[cls] = (byClass[cls] || 0) + (printedCents(ln) / 100) * keep * gross;
+        const net = discountedCents(ln, p.steps ? p.steps[i] : hundredths(p.pct));
+        byClass[cls] = (byClass[cls] || 0) + (net + vatCents(net, p.rate)) / 100;
       }
     });
   });

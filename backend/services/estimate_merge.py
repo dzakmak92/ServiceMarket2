@@ -328,6 +328,91 @@ def same_site_lines(parts: list[dict], **kw) -> tuple[list[dict], float]:
     return lines, round(E.printed_net(full) - E.printed_net(lines), 2)
 
 
+# Nachlass per position ───────────────────────────────────────────────────
+# `quote_lines.discount_pct` has two decimals and is the only place a line
+# keeps its Nachlass. An amount in EUR is spread over the position's lines as
+# percentages that come to exactly that amount; the calculator does the same
+# (estimateCardLogic.applyNachlass), so its total is the document's.
+
+def _hundredths(pct) -> int:
+    return min(max(int(round(float(pct or 0) * 100)), 0), 10000)
+
+
+def discounted_cents(ln: dict, d: int) -> int:
+    """A line's net in cents after `d` hundredths of a percent, half up: what
+    the generated `net_amount` column stores."""
+    q = int(round(float(ln["qty"]) * 1000))
+    w = int(round((1 + float(ln.get("waste_factor") or 0)) * 10000))
+    c = int(round(float(ln["unit_price"]) * 100))
+    p = q * w * c * (10000 - d)
+    half = 5 * 10 ** 10
+    return (1 if p >= 0 else -1) * ((abs(p) + half) // (2 * half))
+
+
+def nachlass_steps(lines: list[dict], pct=0, eur=0) -> list[int]:
+    """Hundredths of a percent per line: `pct` off every line, then `eur` off
+    what is left. All lines get the same rate; a few are moved by hundredths
+    until the cents are right."""
+    d = _hundredths(pct)
+    off = int(round(float(eur or 0) * 100))
+    steps = [d] * len(lines)
+    if off <= 0 or not lines:
+        return steps
+    gross = [discounted_cents(ln, 0) for ln in lines]
+    whole = sum(gross)
+    target = sum(discounted_cents(ln, d) for ln in lines) - off
+    if whole <= 0 or target <= 0:
+        return [10000] * len(lines)
+    steps = [min(max((2 * (whole - target) * 10000 + whole) // (2 * whole), 0), 10000)] * len(lines)
+    net = [discounted_cents(ln, steps[0]) for ln in lines]
+    for i in sorted(range(len(lines)), key=lambda i: -gross[i]):
+        diff = target - sum(net)
+        if diff == 0:
+            break
+        if gross[i] <= 0:
+            continue
+        move = (abs(diff) * 10000) // gross[i]
+        if not move:
+            continue
+        steps[i] = min(max(steps[i] - (move if diff > 0 else -move), 0), 10000)
+        net[i] = discounted_cents(lines[i], steps[i])
+    diff = target - sum(net)
+    if diff:
+        # Large lines move by several cents a step: two of them together.
+        moves = [[(k, discounted_cents(ln, steps[i] + k) - net[i]) for k in range(-12, 13)
+                  if 0 <= steps[i] + k <= 10000] for i, ln in enumerate(lines)]
+        best = None
+        for i in range(len(lines)):
+            for j in range(i + 1, len(lines)):
+                for a, da in moves[i]:
+                    for b, db in moves[j]:
+                        if da + db == diff and (best is None or abs(a) + abs(b) < best[0]):
+                            best = (abs(a) + abs(b), i, a, j, b)
+        if best:
+            _, i, a, j, b = best
+            steps[i] += a
+            steps[j] += b
+    return steps
+
+
+def apply_nachlass(lines: list[dict], discounts: list[tuple]) -> None:
+    """Writes each position's Nachlass on its lines. `lines` are the merged
+    document lines; `_pos` says which position wrote one. The Mindesteinsatz
+    and the Ausführungszeit belong to no position and carry none."""
+    for i, (pct, eur) in enumerate(discounts):
+        own = [ln for ln in lines if ln.get("_pos") == i]
+        for ln, d in zip(own, nachlass_steps(own, pct, eur)):
+            if d:
+                ln["discount_pct"] = d / 100
+    for ln in lines:
+        ln.pop("_pos", None)
+
+
+def net_after(lines: list[dict]) -> float:
+    """What the lines come to after their Nachlass, to the cent."""
+    return sum(discounted_cents(ln, _hundredths(ln.get("discount_pct"))) for ln in lines) / 100
+
+
 def line_rate_trade(ln: dict) -> str:
     """The rate trade a stored line belongs to: from its catalogue job
     (migration 085 stamps job_key), else from a trade-wide rate key
