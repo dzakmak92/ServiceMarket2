@@ -107,7 +107,7 @@ export default function TradeRow({ trades, value, onChange, label, unit,
             is the safety net rather than the layout: if a face wider than the
             measured one ever pushes a name past its card, it wraps instead of
             bursting out of it. */}
-        <b className="text-[11px] font-extrabold leading-[1.15] text-center break-words">
+        <b className="text-[12px] lg:text-[11px] font-extrabold leading-[1.15] text-center break-words">
           {tr.label}
         </b>
       </button>

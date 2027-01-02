@@ -143,7 +143,7 @@ function Row({ r, t, pick, on, onToggle }) {
       </span>
       <span className="shrink-0 text-right">
         {r.cost_net != null && <span className="block text-[13px] tabular-nums text-ink-muted">{fmtEur(r.cost_net)}</span>}
-        {r.estimated && <Tag tone="warn" className="!h-[19px] !text-[11.5px]">{t('mat_estimated')}</Tag>}
+        {r.estimated && <Tag tone="warn" className="!h-[19px] !text-[12px] lg:text-[11.5px]">{t('mat_estimated')}</Tag>}
       </span>
     </>
   );

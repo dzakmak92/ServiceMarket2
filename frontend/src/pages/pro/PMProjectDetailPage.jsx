@@ -65,7 +65,7 @@ export default function PMProjectDetailPage() {
   const [exportOpen, setExportOpen] = useState(false);
   /* Only for a `simple` job: the project tools are hidden until asked for,
      and stay open for the rest of the visit once they are. */
-  const [tools, setTools] = useState(false);
+  const [tools, setTools] = useState(!['overview', 'photos'].includes(tab));
 
   const shown = useRef(null);
   const load = async () => {

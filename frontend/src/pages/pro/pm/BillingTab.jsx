@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { toast } from 'sonner';
 import NumberField from '../../../components/NumberField';
 import { Link } from 'react-router-dom';
 import api, { errorText } from '../../../api/client';
@@ -122,7 +123,7 @@ function ChangeOrdersSection({ projectId, cos, reload, t }) {
     try { await api.delete(`/api/jobs/${projectId}/change-orders/${co.id}`); await reload(); } catch (e) { showError(e); }
   });
   const send = (id) => once(async () => {
-    try { await api.post(`/api/jobs/${projectId}/change-orders/${id}/send`); await reload(); } catch (e) { showError(e); }
+    try { await api.post(`/api/jobs/${projectId}/change-orders/${id}/send`); toast.success(t('cd_co_sent')); await reload(); } catch (e) { showError(e); }
   });
 
   return (

@@ -22,13 +22,13 @@ const fmt = (n, d = 2) => new Intl.NumberFormat('de-AT', {
 function Field({ value, onChange, label, testid, wide = false, placeholder = '' }) {
   return (
     <label className={wide ? 'min-w-0 flex-1' : 'w-[54px] shrink-0'}>
-      <span className="block text-[8.5px] font-extrabold uppercase tracking-[.05em] text-ink-muted">
+      <span className="block text-[12px] lg:text-[8.5px] font-extrabold uppercase tracking-[.05em] text-ink-muted">
         {label}
       </span>
       <input type="text" inputMode={wide ? 'text' : 'decimal'} value={value ?? ''}
              placeholder={placeholder} maxLength={wide ? 60 : 8}
              onChange={(e) => onChange(e.target.value)} data-testid={testid}
-             className={`w-full rounded-[7px] border border-navy/25 bg-paper px-1.5 py-1
+             className={`w-full min-h-[44px] lg:min-h-0 rounded-[7px] border border-navy/25 bg-paper px-1.5 py-1
                          text-[12px] font-bold text-ink outline-none
                          ${wide ? 'text-left' : 'text-right'}`} />
     </label>
@@ -49,18 +49,18 @@ export default function AufmassSheet({ value, trade, onChange, onSplit, t, tid }
   return (
     <div className="mt-3 rounded-[11px] border border-navy/20 bg-navy/[.03] px-2.5 py-2.5"
          data-testid={`estimate-aufmass-${tid}`}>
-      <p className="flex items-center gap-1.5 text-[9.5px] font-extrabold uppercase tracking-[.07em]
+      <p className="flex items-center gap-1.5 text-[12px] lg:text-[9.5px] font-extrabold uppercase tracking-[.07em]
                     text-navy">
         <Ruler size={12} aria-hidden="true" /> {t('est_auf_title')}
       </p>
 
       <div role="radiogroup" aria-label={t('est_auf_basis')}
-           className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+           className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-3 lg:gap-y-1.5 text-[12px] lg:text-[11px]">
         <span className="font-bold text-ink-muted">{t('est_auf_basis')}</span>
         {AUFMASS_BASES.map((b) => (
           <button key={b} type="button" role="radio" aria-checked={a.basis === b}
                   onClick={() => set({ basis: b })} data-testid={`estimate-aufmass-basis-${tid}-${b}`}
-                  className={`rounded-full border px-2.5 py-1 font-bold
+                  className={`tap-44 min-h-[32px] lg:min-h-0 rounded-full border px-2.5 py-1 font-bold
                               ${a.basis === b ? 'border-navy bg-navy/[.08] text-ink'
                                               : 'border-sm-border bg-paper text-ink-muted'}`}>
             {t(`est_auf_${b}`)}
@@ -74,7 +74,7 @@ export default function AufmassSheet({ value, trade, onChange, onSplit, t, tid }
           return (
             <div key={r.id || i} className="rounded-[9px] border border-rule bg-paper px-2 py-2"
                  data-testid={`estimate-aufmass-row-${tid}-${i}`}>
-              <div className="flex items-end gap-1.5">
+              <div className="flex flex-wrap lg:flex-nowrap items-end gap-1.5">
                 <Field wide value={r.name} label={t('est_auf_room')}
                        placeholder={t('est_auf_room_ph', { n: i + 1 })}
                        onChange={(v) => setRow(i, { name: v })} testid={`estimate-aufmass-name-${tid}-${i}`} />
@@ -86,7 +86,7 @@ export default function AufmassSheet({ value, trade, onChange, onSplit, t, tid }
                        testid={`estimate-aufmass-h-${tid}-${i}`} />
                 <button type="button" onClick={() => set({ rows: a.rows.filter((_, j) => j !== i) })}
                         aria-label={t('est_auf_remove_room')} title={t('est_auf_remove_room')}
-                        className="mb-0.5 h-7 w-7 shrink-0 rounded text-ink-muted hover:text-red-warn">
+                        className="h-11 w-11 -mr-1.5 lg:mr-0 lg:mb-0.5 lg:h-7 lg:w-7 shrink-0 rounded text-ink-muted hover:text-red-warn">
                   <X size={14} className="mx-auto" aria-hidden="true" />
                 </button>
               </div>
@@ -95,18 +95,18 @@ export default function AufmassSheet({ value, trade, onChange, onSplit, t, tid }
                   <Field value={r.area} label={t('est_auf_area')} onChange={(v) => setRow(i, { area: v })}
                          testid={`estimate-aufmass-area-${tid}-${i}`} />
                   {rr.square && (
-                    <span className="pb-1 text-[10px] text-ink-muted">{t('est_auf_square')}</span>
+                    <span className="pb-1 text-[12px] lg:text-[10px] text-ink-muted">{t('est_auf_square')}</span>
                   )}
                 </div>
               )}
               {(r.openings || []).map((o, k) => (
-                <div key={k} className="mt-1.5 flex items-end gap-1.5">
+                <div key={k} className="mt-1.5 flex flex-wrap lg:flex-nowrap items-end gap-1.5">
                   <label className="min-w-0 flex-1">
-                    <span className="block text-[8.5px] font-extrabold uppercase tracking-[.05em] text-ink-muted">
+                    <span className="block text-[12px] lg:text-[8.5px] font-extrabold uppercase tracking-[.05em] text-ink-muted">
                       {t('est_auf_opening')}
                     </span>
                     <select value={o.kind || 'fenster'} onChange={(e) => setOpening(i, k, { kind: e.target.value })}
-                            className="w-full rounded-[7px] border border-navy/25 bg-paper px-1 py-1 text-[12px]">
+                            className="w-full min-h-[44px] lg:min-h-0 rounded-[7px] border border-navy/25 bg-paper px-1 py-1 text-[12px]">
                       {['tuer', 'fenster', 'sonstige'].map((kd) => (
                         <option key={kd} value={kd}>{t(`est_auf_${kd}`)}</option>
                       ))}
@@ -120,17 +120,17 @@ export default function AufmassSheet({ value, trade, onChange, onSplit, t, tid }
                          placeholder="1" testid={`estimate-aufmass-on-${tid}-${i}-${k}`} />
                   <button type="button" aria-label={t('est_auf_remove_room')}
                           onClick={() => setRow(i, { openings: r.openings.filter((_, j) => j !== k) })}
-                          className="mb-0.5 h-7 w-7 shrink-0 rounded text-ink-muted hover:text-red-warn">
+                          className="h-11 w-11 -mr-1.5 lg:mr-0 lg:mb-0.5 lg:h-7 lg:w-7 shrink-0 rounded text-ink-muted hover:text-red-warn">
                     <X size={12} className="mx-auto" aria-hidden="true" />
                   </button>
                 </div>
               ))}
-              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[10.5px]">
+              <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[12px] lg:text-[10.5px]">
                 {(r.openings || []).length < 30 && (
                   <button type="button" data-testid={`estimate-aufmass-add-opening-${tid}-${i}`}
                           onClick={() => setRow(i, { openings: [...(r.openings || []),
                             { kind: 'fenster', b: '', h: '', n: '' }] })}
-                          className="flex items-center gap-1 font-bold text-teal">
+                          className="flex items-center gap-1 min-h-[44px] lg:min-h-0 font-bold text-teal">
                     <Plus size={11} aria-hidden="true" /> {t('est_auf_opening')}
                   </button>
                 )}
@@ -141,7 +141,7 @@ export default function AufmassSheet({ value, trade, onChange, onSplit, t, tid }
                 {onSplit && a.rows.length > 1 && (
                   <button type="button" onClick={() => onSplit(i)}
                           data-testid={`estimate-aufmass-split-${tid}-${i}`}
-                          className="flex items-center gap-1 font-bold text-navy">
+                          className="flex items-center gap-1 min-h-[44px] lg:min-h-0 font-bold text-navy">
                     <SplitSquareHorizontal size={11} aria-hidden="true" /> {t('est_auf_split')}
                   </button>
                 )}
@@ -155,29 +155,29 @@ export default function AufmassSheet({ value, trade, onChange, onSplit, t, tid }
         <button type="button" data-testid={`estimate-aufmass-add-${tid}`}
                 onClick={() => set({ rows: [...(a.rows || []),
                   { id: `r${Date.now().toString(36)}`, name: '', l: '', b: '', h: '', openings: [] }] })}
-                className="mt-2 flex items-center gap-1 text-[11px] font-bold text-teal">
+                className="mt-1 lg:mt-2 flex items-center gap-1 min-h-[44px] lg:min-h-0 text-[12px] lg:text-[11px] font-bold text-teal">
           <Plus size={12} aria-hidden="true" /> {t('est_auf_add_room')}
         </button>
       )}
 
       {a.basis === 'wand' && (
-        <div className="mt-2 flex items-center gap-1.5 text-[10.5px]">
+        <div className="mt-2 flex items-center gap-1.5 text-[12px] lg:text-[10.5px]">
           <span className="font-bold text-ink-muted">{t('est_auf_threshold')}</span>
           <input type="text" inputMode="decimal" value={a.threshold ?? ''} placeholder={deNum(thrDefault)}
                  onChange={(e) => set({ threshold: e.target.value })} maxLength={6}
                  data-testid={`estimate-aufmass-threshold-${tid}`}
-                 className="w-[52px] rounded-[7px] border border-navy/25 bg-paper px-1.5 py-0.5
-                            text-right text-[11.5px] font-bold" />
+                 className="w-[64px] min-h-[44px] lg:w-[52px] lg:min-h-0 rounded-[7px] border border-navy/25 bg-paper px-1.5 py-0.5
+                            text-right text-[12px] lg:text-[11.5px] font-bold" />
           <span className="text-ink-muted">m²</span>
-          <span className="min-w-0 text-[9.5px] text-ink-muted">· {t(rule)}</span>
+          <span className="min-w-0 text-[12px] lg:text-[9.5px] text-ink-muted">· {t(rule)}</span>
         </div>
       )}
 
       {res.rows.length > 0 && (
-        <p className="mt-2 text-[11px] font-extrabold text-ink tabular-nums"
+        <p className="mt-2 text-[12px] lg:text-[11px] font-extrabold text-ink tabular-nums"
            data-testid={`estimate-aufmass-sum-${tid}`}>
           {t('est_auf_sum', { v: fmt(res.qty, res.unit === 'lfm' ? 1 : 2), u: UNIT[res.unit] })}
-          <span className="block text-[10px] font-bold text-ink-muted">
+          <span className="block text-[12px] lg:text-[10px] font-bold text-ink-muted">
             {t('est_auf_edge', { v: fmt(res.edge, 1) })}
           </span>
         </p>

@@ -180,7 +180,7 @@ const FolierungOnePage = forwardRef(function FolierungOnePage({
                         className="min-w-0 flex-1 text-left focus-visible:outline-none
                                    focus-visible:ring-4 focus-visible:ring-teal/30 rounded">
                   <span className="block font-bold text-ink text-[13px] leading-tight">{c.title}</span>
-                  <span className="block text-[10px] text-ink-muted mt-[2px] leading-snug truncate" data-testid={`fol-card-sum-${i}`}>
+                  <span className="block text-[12px] lg:text-[10px] text-ink-muted mt-[2px] leading-snug truncate" data-testid={`fol-card-sum-${i}`}>
                     {summaries[i]}
                     {!c.prices && !touched[i] && <span className="ml-1 font-bold text-amber-text">Vorschlag</span>}
                   </span>
@@ -211,7 +211,7 @@ const FolierungOnePage = forwardRef(function FolierungOnePage({
                       shadow-[0_-3px_14px_rgba(26,58,82,.07)]">
         <button type="button" onClick={() => setSheet(true)} className="min-w-0 text-left" data-testid="fol-price-open"
                 aria-label="Preis und Kalkulation öffnen">
-          <p className="text-[9.5px] text-ink-muted">Montage vor Ort · {result.vat && !result.vat.klein ? vatLabel(result.vat) : 'ohne USt.'}</p>
+          <p className="text-[12px] lg:text-[9.5px] text-ink-muted">Montage vor Ort · {result.vat && !result.vat.klein ? vatLabel(result.vat) : 'ohne USt.'}</p>
           <p className="flex items-center gap-1.5">
             <span className="font-headings text-[17px] font-extrabold text-ink tabular-nums" data-testid="fol-price">
               {montage.value > 0 ? <AnimatedEur value={roundTo(montage.grossLo, 10)} format={(v) => `ab ${eur(roundTo(v, 10))}`} /> : '–'}
@@ -314,7 +314,7 @@ function PartsCard({ surface, input, elements, setCount, edit, patch, settings }
             <button type="button" role="switch" aria-checked={on} onClick={() => edit(0, (s) => withAddon(s, a.key, !on))}
                     className="flex items-center justify-between gap-3 text-left min-h-[40px]">
               <span className="min-w-0"><b className="block text-[14px] text-ink">{a.label}</b>
-                <small className="block text-[11.5px] text-ink-muted">{sub}</small></span>
+                <small className="block text-[12px] lg:text-[11.5px] text-ink-muted">{sub}</small></span>
               <Toggle on={on} />
             </button>
             {on && <Tiles items={els} big={new Set(els.slice(0, 2).map((e) => e.key))} onWhite {...tileProps} />}
@@ -340,7 +340,7 @@ function PartsCard({ surface, input, elements, setCount, edit, patch, settings }
           <div className="rounded-[14px] shadow-[inset_0_0_0_1px_#dfe6ec] px-2.5 py-2" data-testid="fol-dims">
             <div className="flex items-center justify-between mb-1">
               <b className="text-[13px] text-ink">Maße · {e.label}</b>
-              <button type="button" onClick={() => setDims(null)} aria-label="Maße schließen" className="w-8 h-8 grid place-items-center text-ink-muted"><X size={16} /></button>
+              <button type="button" onClick={() => setDims(null)} aria-label="Maße schließen" className="tap-44 w-8 h-8 grid place-items-center text-ink-muted"><X size={16} /></button>
             </div>
             <DimTable e={e} surfaceKey={e.surfaceKey || surface.key} qty={v(e)} input={input} patch={(p) => patch(0, p)} settings={settings} />
           </div>
@@ -378,10 +378,10 @@ function Tile({ e, value, big, onChange, dims, onWhite }) {
                      ${onWhite ? 'bg-paper' : big ? 'bg-[#f6f9fc]' : ''} shadow-[inset_0_0_0_1px_#dfe6ec]`}
          data-testid={`fol-el-${e.key}`}>
       <span className="col-span-2 flex items-center justify-between gap-1 min-w-0">
-        <span className="text-[11.5px] text-ink-muted leading-tight line-clamp-2 [overflow-wrap:anywhere]">{e.label}</span>
+        <span className="text-[12px] lg:text-[11.5px] text-ink-muted leading-tight line-clamp-2 [overflow-wrap:anywhere]">{e.label}</span>
         {dims && (
           <button type="button" onClick={dims.toggle} aria-pressed={dims.on} data-testid={`fol-dims-${e.key}`}
-                  className={`shrink-0 inline-flex items-center gap-0.5 text-[10.5px] font-bold rounded-md px-1 ${dims.on ? 'text-paper bg-navy' : 'text-navy'}`}>
+                  className={`shrink-0 inline-flex items-center gap-0.5 text-[12px] lg:text-[10.5px] font-bold rounded-md px-1 ${dims.on ? 'text-paper bg-navy' : 'text-navy'}`}>
             <Ruler size={11} aria-hidden="true" />Maße
           </button>
         )}
@@ -395,7 +395,7 @@ function Tile({ e, value, big, onChange, dims, onWhite }) {
                className={`w-full min-w-0 bg-transparent outline-none font-headings font-extrabold text-ink tabular-nums
                            ${big ? 'text-[22px]' : 'text-[18px]'} leading-tight`}
                style={{ width: `${Math.max(1, (text ?? String(value)).length) + 0.4}ch` }} />
-        {unit && <em className="not-italic text-[11px] font-semibold text-ink-faint ml-0.5">{unit}</em>}
+        {unit && <em className="not-italic text-[12px] lg:text-[11px] font-semibold text-ink-faint ml-0.5">{unit}</em>}
       </label>
       <span className="flex gap-1">
         <MiniStep label={`${e.label} weniger`} onClick={() => onChange(Math.max(0, Math.round((value - step) * 100) / 100))}><Minus size={14} /></MiniStep>
@@ -408,7 +408,7 @@ function Tile({ e, value, big, onChange, dims, onWhite }) {
 function MiniStep({ label, onClick, children }) {
   return (
     <button type="button" aria-label={label} onClick={onClick}
-            className="w-[34px] h-[34px] rounded-[10px] bg-[#eef2f6] text-ink grid place-items-center active:scale-95 transition-transform duration-press">
+            className="tap-44 w-[34px] h-[34px] rounded-[10px] bg-[#eef2f6] text-ink grid place-items-center active:scale-95 transition-transform duration-press">
       {children}
     </button>
   );
@@ -461,7 +461,7 @@ function StateCard({ surface, input, patch, settings }) {
           return <Chip key={k} on={k === input.substrate} onClick={() => patch(1, { substrate: k })} testid={`fol-sub-${k}`}>{s.label}</Chip>;
         })}
       </div>
-      <p className="m-0 text-[11.5px] text-ink-faint">{PRIMER_LABEL[substrateByKey(input.substrate)?.primer] || ''}</p>
+      <p className="m-0 text-[12px] lg:text-[11.5px] text-ink-faint">{PRIMER_LABEL[substrateByKey(input.substrate)?.primer] || ''}</p>
       <Label>Dekor</Label>
       <div className="grid grid-cols-7 gap-1.5">
         {DECORS.map((d) => {
@@ -470,7 +470,7 @@ function StateCard({ surface, input, patch, settings }) {
           return (
             <button key={d.key} type="button" onClick={() => patch(1, { decor: d.key })} aria-pressed={on} data-testid={`fol-decor-${d.key}`}
                     title={`${d.label} · VK ${eur(settings.decors?.[d.key]?.vk ?? d.vk)}/m²`}
-                    className={`grid justify-items-center gap-1 text-[10px] leading-tight min-w-0 ${on ? 'text-navy font-bold' : 'text-ink-muted'}`}>
+                    className={`grid justify-items-center gap-1 text-[12px] lg:text-[10px] leading-tight min-w-0 ${on ? 'text-navy font-bold' : 'text-ink-muted'}`}>
               <i className={`block w-full aspect-square rounded-[9px] ${on ? 'shadow-[0_0_0_2px_#fff,0_0_0_4px_#1e5490]' : 'shadow-[inset_0_0_0_1px_rgba(0,0,0,.08)]'}`}
                  style={sample ? { backgroundImage: `url(${sample})`, backgroundSize: 'cover' } : { background: d.swatch }} />
               <span className="truncate max-w-full">{d.label.split(/[ &]/)[0]}</span>
@@ -495,7 +495,7 @@ function ExtrasCard({ input, patch, settings }) {
             const n = v || 0;
             return (
               <div key={x.key} className="flex items-center justify-between gap-3 min-h-[52px] border-b border-[#f1f4f6]" data-testid={`fol-extra-${x.key}`}>
-                <span className="min-w-0"><span className="block text-[13.5px] text-ink">{x.label}</span><small className="block text-[11px] text-ink-faint">{tag}</small></span>
+                <span className="min-w-0"><span className="block text-[13.5px] text-ink">{x.label}</span><small className="block text-[12px] lg:text-[11px] text-ink-faint">{tag}</small></span>
                 <span className="flex items-center gap-1">
                   <MiniStep label={`${x.label} weniger`} onClick={() => patch(2, { extras: { ...input.extras, [x.key]: Math.max(0, n - 1) } })}><Minus size={14} /></MiniStep>
                   <b className="w-6 text-center tabular-nums">{n}</b>
@@ -508,7 +508,7 @@ function ExtrasCard({ input, patch, settings }) {
             <button key={x.key} type="button" role="switch" aria-checked={!!v} data-testid={`fol-extra-${x.key}`}
                     onClick={() => patch(2, { extras: { ...input.extras, [x.key]: !v } })}
                     className="flex items-center justify-between gap-3 min-h-[52px] border-b border-[#f1f4f6] text-left">
-              <span className="min-w-0"><span className="block text-[13.5px] text-ink">{x.label}</span><small className="block text-[11px] text-ink-faint">{tag}</small></span>
+              <span className="min-w-0"><span className="block text-[13.5px] text-ink">{x.label}</span><small className="block text-[12px] lg:text-[11px] text-ink-faint">{tag}</small></span>
               <Toggle on={!!v} />
             </button>
           );
@@ -525,7 +525,7 @@ function ExtrasCard({ input, patch, settings }) {
       <button type="button" role="switch" aria-checked={!!input.weekend} onClick={() => patch(2, { weekend: !input.weekend })}
               className="flex items-center justify-between gap-3 min-h-[48px] text-left" data-testid="fol-weekend">
         <span><span className="block text-[13.5px] text-ink">Wochenende oder nachts</span>
-          <small className="block text-[11px] text-ink-faint">Ladenlokal, Praxis, Hotel</small></span>
+          <small className="block text-[12px] lg:text-[11px] text-ink-faint">Ladenlokal, Praxis, Hotel</small></span>
         <Toggle on={!!input.weekend} />
       </button>
     </>
@@ -548,8 +548,8 @@ function PriceSheet({ result, input, settings, elements, colorOf, patch, onClose
         <div className="flex items-baseline justify-between gap-3">
           <b className="font-headings text-[17px] text-ink">Preis</b>
           <span className="flex items-center gap-2">
-            <span className="text-[11.5px] text-ink-muted">Richtwert, {vatLabel(result.vat)}</span>
-            <button type="button" onClick={onClose} aria-label="Schließen" className="w-9 h-9 grid place-items-center rounded-xl text-ink-muted" data-testid="fol-price-close"><X size={18} /></button>
+            <span className="text-[12px] lg:text-[11.5px] text-ink-muted">Richtwert, {vatLabel(result.vat)}</span>
+            <button type="button" onClick={onClose} aria-label="Schließen" className="tap-44 w-9 h-9 grid place-items-center rounded-xl text-ink-muted" data-testid="fol-price-close"><X size={18} /></button>
           </span>
         </div>
         <div className={`grid gap-1.5 ${ways.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
@@ -558,9 +558,9 @@ function PriceSheet({ result, input, settings, elements, colorOf, patch, onClose
             return (
               <div key={k} className={`rounded-xl px-2.5 py-2 grid min-w-0 ${i === 0 ? 'bg-[#f0f5fb] shadow-[inset_0_0_0_2px_#1e5490]' : 'bg-paper shadow-[inset_0_0_0_1px_#dfe6ec]'}`}
                    data-testid={`fol-way-${k}`}>
-                <small className="text-[11px] text-ink-muted truncate">{label}</small>
+                <small className="text-[12px] lg:text-[11px] text-ink-muted truncate">{label}</small>
                 <b className="font-headings text-[17px] text-ink tabular-nums leading-tight">{w.value > 0 ? `ab ${eur(roundTo(w.grossLo, 10))}` : '–'}</b>
-                <em className="not-italic text-[10.5px] text-ink-faint truncate">{sub}</em>
+                <em className="not-italic text-[12px] lg:text-[10.5px] text-ink-faint truncate">{sub}</em>
               </div>
             );
           })}
