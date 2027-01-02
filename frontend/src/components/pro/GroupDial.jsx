@@ -95,14 +95,19 @@ const widthOf = (s, px) => s.length * px * 0.56;
  * the block straddles an axis, and a closed form for that is longer than this
  * comment and no more correct.
  */
-function maxHalfWidth(mid, h) {
-  const a = Math.abs(TEXT_R * Math.cos(mid));
-  const b = Math.abs(TEXT_R * Math.sin(mid));
+function maxHalfWidth(mid, h, span) {
+  const a = TEXT_R * Math.cos(mid);
+  const b = TEXT_R * Math.sin(mid);
   const fits = (w) => {
     for (const sx of [-1, 1]) {
       for (const sy of [-1, 1]) {
-        const r = Math.hypot(a + sx * w, b + sy * h);
+        const x = a + sx * w;
+        const y = b + sy * h;
+        const r = Math.hypot(x, y);
         if (r > RO - PAD || r < RI + PAD) return false;
+        /* And clear of both sides: the next wedge is painted over them. */
+        const off = Math.abs(Math.atan2(y * Math.cos(mid) - x * Math.sin(mid), x * Math.cos(mid) + y * Math.sin(mid)));
+        if (span < Math.PI && r * Math.sin(span / 2 - off) < PAD / 2) return false;
       }
     }
     return true;
@@ -116,6 +121,9 @@ function maxHalfWidth(mid, h) {
   }
   return lo;
 }
+
+/** From the last line of the name to the count under it. */
+const gapOf = (px) => (px < 9 ? 11 : 13);
 
 /** Greedy wrap at a width, returning null when a single word cannot fit. */
 function wrap(text, px, max) {
@@ -141,29 +149,35 @@ function wrap(text, px, max) {
  * the first combination whose block fits wins. A one-word group therefore
  * keeps its 10 px and only a phrase pays for being a phrase.
  */
-function fit(text, mid) {
+export function fit(text, mid, span) {
   /* Down to 7.5 and out to four lines because one real heading needs both:
      English "Painting and insulating the façade" has "insulating" in it, and
      a diagonal wedge gives a four-line block about 42 px of width, which is
      that word at 7.5 px and nothing larger. Stopping at 8 px / three lines
      truncated it to "Painting and…", and a wedge you cannot read the name of
      is worse than a wedge whose name is small. */
-  for (const px of [12, 11.5, 11, 10.5, 10, 9.5, 9, 8.5, 8, 7.5]) {
-    const lead = px + 2;
-    for (let n = 1; n <= 4; n += 1) {
-      /* Half-height of the whole block: the wrapped lines plus the count line
-         under them, which is part of what has to clear the band. */
-      const h = ((n - 1) * lead + px + 13) / 2 + 1;
-      const w = maxHalfWidth(mid, h);
-      if (w <= 0) continue;
-      const lines = wrap(text, px, w * 2);
-      if (lines && lines.length === n) return { px, lines };
+  /* First inside the wedge; on a wheel of ten or twelve groups a long word
+     has no room there and may cross the side line, as the labels are painted
+     after all wedges. */
+  for (const room of [span, Math.PI * 2]) {
+    for (const px of [12, 11.5, 11, 10.5, 10, 9.5, 9, 8.5, 8, 7.5]) {
+      if (room !== span && px > 9) continue;
+      const lead = px + 2;
+      for (let n = 1; n <= 4; n += 1) {
+        /* Half-height of the whole block: the wrapped lines plus the count
+           line under them, which is part of what has to clear the band. */
+        const h = ((n - 1) * lead + px + gapOf(px)) / 2 + 1;
+        const w = maxHalfWidth(mid, h, room);
+        if (w <= 0) continue;
+        const lines = wrap(text, px, w * 2);
+        if (lines && lines.length === n) return { px, lines };
+      }
     }
   }
   /* Nothing fits — one word longer than the wedge allows at any size. Cut it
      rather than let it cross the band, and keep the cut visible. */
   const px = 8;
-  const w = maxHalfWidth(mid, (px + 11) / 2 + 1);
+  const w = maxHalfWidth(mid, (px + 11) / 2 + 1, Math.PI * 2);
   const per = Math.max(3, Math.floor((w * 2) / (px * 0.56)) - 1);
   return { px, lines: [`${String(text).slice(0, per)}…`] };
 }
@@ -200,7 +214,7 @@ export default function GroupDial({ groups, value, onChange, label, promise, sec
       const s1 = s0 + span;
       const mid = (s0 + s1) / 2;
       const [px, py] = pol(TEXT_R, mid);
-      return { ...g, s0, s1, px, py, text: fit(g.label, mid) };
+      return { ...g, s0, s1, px, py, text: fit(g.label, mid, span) };
     });
   }, [groups, n]);
 
@@ -211,13 +225,6 @@ export default function GroupDial({ groups, value, onChange, label, promise, sec
       {wedges.map((g) => {
         const on = g.key === value;
         const marked = marks?.[g.key] || 0;
-        const [bx, by] = pol(RO - 4, (g.s0 + g.s1) / 2);
-        const ink = on ? '#fff' : MUT;
-        const { px, lines } = g.text;
-        /* The block is centred on the anchor: half a line up for each line
-           beyond the first, then the count under it. */
-        const lead = px + 2;
-        const top = g.py - ((lines.length - 1) * lead) / 2 - 3;
         return (
           <g key={g.key} role="button" tabIndex={0}
              aria-pressed={on} aria-label={[g.label, g.count, marked && chosenLabel(marked)].filter(Boolean).join(', ')}
@@ -242,6 +249,22 @@ export default function GroupDial({ groups, value, onChange, label, promise, sec
             <path d={wedgePath(RI, RO, g.s0 + 0.02, g.s1 - 0.02)}
                   fill="none" stroke="#2d6a7f" strokeWidth="2.5"
                   className="opacity-0 group-focus-visible:opacity-100 pointer-events-none" />
+          </g>
+        );
+      })}
+      {/* After every wedge, so that none paints over its neighbour's name. */}
+      {wedges.map((g) => {
+        const on = g.key === value;
+        const marked = marks?.[g.key] || 0;
+        const [bx, by] = pol(RO - 2, g.s1 - 0.14);
+        const ink = on ? '#fff' : MUT;
+        const { px, lines } = g.text;
+        /* The block is centred on the anchor: half a line up for each line
+           beyond the first, then the count under it. */
+        const lead = px + 2;
+        const top = g.py - ((lines.length - 1) * lead) / 2 - 3;
+        return (
+          <g key={g.key} className="pointer-events-none" aria-hidden="true">
             {lines.map((ln, li) => (
               <text key={li} x={g.px.toFixed(1)} y={(top + li * lead).toFixed(1)}
                     textAnchor="middle" fontSize={px} fontWeight="800" fill={ink}>
@@ -249,7 +272,7 @@ export default function GroupDial({ groups, value, onChange, label, promise, sec
               </text>
             ))}
             <text x={g.px.toFixed(1)}
-                  y={(top + (lines.length - 1) * lead + 13).toFixed(1)}
+                  y={(top + (lines.length - 1) * lead + gapOf(px)).toFixed(1)}
                   textAnchor="middle" fontSize="11"
                   fill={on ? 'rgba(255,255,255,.85)' : MUT}>
               {g.count}

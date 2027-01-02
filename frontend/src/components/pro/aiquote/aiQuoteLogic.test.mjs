@@ -45,10 +45,13 @@ test('what is missing before it can be sent', () => {
 });
 test('every way to a quote is locked while a proposal is open', () => {
   const cards = read('../../../pages/pro/EstimateCards.jsx');
-  assert.match(cards, /disabled=\{quoting \|\|[^}]*unconfirmed\.length > 0\}/);
+  /* One lock for both buttons and for the saved list: `request.ready`. */
+  assert.match(cards, /ready: [^\n]*!unconfirmed\.length/);
+  assert.match(cards, /disabled=\{quoting \|\| !request\.ready\}/);
+  assert.match(cards, /ready: request\.ready/);
   assert.match(cards, /\.\.\.aiFlag\(p\)/);
   assert.match(cards, /ai: v\.ai/, 'the mark survives a reload');
-  assert.match(read('../../../pages/pro/kalk/KalkPrice.jsx'), /disabled=\{[^}]*b\.aiOpen > 0\}/);
+  assert.match(read('../../../pages/pro/kalk/KalkPrice.jsx'), /disabled=\{[^}]*!b\.ready[^}]*\}/);
   assert.match(read('../CalcDraftList.jsx'), /aiOpen\(d\.payload\?\.picked\)\.length/);
 });
 test('all words in all four languages, as one block at the end', () => {

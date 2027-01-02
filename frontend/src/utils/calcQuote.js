@@ -17,7 +17,7 @@ export async function sendCalculation(request, target, lang) {
   const priced = { positions, lang, expected_lines_net: opts.expected ?? null, expected_net: opts.expectedNet ?? null };
   if (into) {
     const { data } = await api.post(`/api/estimate/quote/${into}/append`, priced);
-    return { kind: 'into', quote: data.quote };
+    return { kind: 'into', quote: data.quote, added: data.added_net };
   }
   const levers = { one_visit: !!opts.oneVisit, work_time: opts.workTime || null };
   if (nachtrag) {
@@ -31,6 +31,11 @@ export async function sendCalculation(request, target, lang) {
   });
   return { kind: 'quote', quote: data?.quotes?.[0] || null };
 }
+
+/** What to say once positions are on a draft quote or a Nachtrag is there. What
+ *  was added can be less than the bar showed: the quote's setup is shared. */
+export const doneText = (out, t) => (out.kind === 'into'
+  ? `${t('est_into_done')} + ${fmtEur(out.added)} ${t('cd_net')}` : t('est_nachtrag_done'));
 
 /** A 409 because the price moved: both figures, else null. */
 export function priceChanged(e, t) {

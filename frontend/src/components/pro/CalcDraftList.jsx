@@ -8,7 +8,7 @@ import CustomerPicker from './CustomerPicker';
 import { fmtEur, fmtDate } from '../../utils/money';
 import { listDrafts, removeDraft, restoreDraft, DRAFTS_EVENT, connectDraftServer,
          syncDrafts } from '../../utils/calcDrafts';
-import { draftAddress, sendCalculation, sendError } from '../../utils/calcQuote';
+import { doneText, draftAddress, sendCalculation, sendError } from '../../utils/calcQuote';
 import { calculate } from '../../folierung/pricing';
 import { loadSettings } from '../../folierung/store';
 import { createFolierungQuote } from '../../folierung/quote';
@@ -117,7 +117,7 @@ export default function CalcDraftList({ drafts, lang, onQuoted }) {
         const go = out.kind === 'nachtrag' ? `/projects/${d.jobId}?tab=billing` : q?.id ? `/quotes/${q.id}` : null;
         toast.success(out.kind === 'quote'
           ? t('cd_created', { n: q?.quote_number || '', v: fmtEur(q?.net_total) })
-          : t(out.kind === 'into' ? 'est_into_done' : 'est_nachtrag_done'),
+          : doneText(out, t),
         go ? { action: { label: t('cd_view'), onClick: () => navigate(go) } } : undefined);
         onQuoted?.();
       } catch (e) {

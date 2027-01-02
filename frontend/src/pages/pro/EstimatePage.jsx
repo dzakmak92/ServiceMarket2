@@ -22,7 +22,7 @@ import { toast } from 'sonner';
 import { notifyDraftSaved } from '../../utils/draftToast';
 import { SURFACES as FOL_SURFACES } from '../../folierung/catalog';
 import { fmtEur, fmtNum as fmtNumRaw } from '../../utils/money';
-import { sendCalculation, priceChanged, sendError } from '../../utils/calcQuote';
+import { doneText, sendCalculation, priceChanged, sendError } from '../../utils/calcQuote';
 import { showError } from '../../utils/showError';
 import useBusy from '../../hooks/useBusy';
 import LoadError from '../../components/LoadError';
@@ -899,7 +899,7 @@ function EstimateWorkspace({ wide }) {
           { jobId: targetJob, into: intoQuote, nachtrag, customerId: forId }, lang);
         if (out.kind === 'into' || out.kind === 'nachtrag') {
           sent(positions);
-          toast.success(t(out.kind === 'into' ? 'est_into_done' : 'est_nachtrag_done'));
+          toast.success(doneText(out, t));
           navigate(out.kind === 'into' ? `/quotes/${intoQuote}` : `/projects/${targetJob}?tab=billing`);
           return;
         }
