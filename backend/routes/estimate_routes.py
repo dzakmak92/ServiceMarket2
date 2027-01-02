@@ -1366,7 +1366,7 @@ async def append_to_quote(quote_id: str, body: AppendIn,
     check_total(body, probe)
 
     existing = [tax_rules.carried_line(dict(ln)) for ln in q["lines"]]
-    before = estimator.printed_net([ln for ln in existing if quote_model.counts(ln)])
+    before = estimate_merge.net_after([ln for ln in existing if quote_model.counts(ln)])
     lines, merged = estimate_merge.append_lines(
         existing, parts, counts=quote_model.counts, **_merge_kw(body.lang))
     estimate_merge.apply_nachlass(lines, _nachlass(body))
@@ -1398,7 +1398,7 @@ async def append_to_quote(quote_id: str, body: AppendIn,
         except Exception as exc:  # noqa: BLE001 — the quote is the deliverable
             logger.error("estimate snapshot not stored for quote %s (%s): %s",
                          quote_id, r["job"]["key"], exc)
-    after = estimator.printed_net([ln for ln in lines if quote_model.counts(ln)])
+    after = estimate_merge.net_after([ln for ln in lines if quote_model.counts(ln)])
     return {"quote": out, "added_net": round(after - before, 2),
             "lines_net": estimator.printed_net(probe),
             "merged": {k: merged[k] for k in ("setup_cut", "dropped", "min_callout")}}

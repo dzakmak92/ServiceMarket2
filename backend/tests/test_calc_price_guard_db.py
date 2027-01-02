@@ -141,6 +141,16 @@ with TestClient(entry.app) as c:
         "positions": [{"job_key": JOB, "answers": {QKEY: "40"}}], "customer_id": cid})
     check(r.status_code == 201, "an older client that sends no figure still gets its quote")
 
+    step("positions added to a draft: the amount named is what the quote grew by")
+    d = r.json()["quotes"][0]
+    for cut in ({}, {"discount_pct": 10}, {"discount_eur": 20}):
+        r = c.post(f"/api/estimate/quote/{d['id']}/append", json={
+            "positions": [{"job_key": JOB, "answers": {QKEY: "12"}, **cut}]})
+        was, d = float(d["net_total"]), r.json()["quote"]
+        grew = round(float(d["net_total"]) - was, 2)
+        check(abs(r.json()["added_net"] - grew) < 0.005,
+              f"{cut or 'no Nachlass'}: {r.json()['added_net']} = {grew}")
+
     step("dsk-06: Optional takes a line out of the total, end to end")
     full = c.get(f"/api/quotes/{q['id']}").json()
     lines = full["lines"]
