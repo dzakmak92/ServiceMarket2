@@ -54,7 +54,7 @@ const ddmm = (d) => `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth
 export default function ThreeWeekView({
   weekStart, isNow, onShift, onToday, onPickDate, onOpenDay, t, lang = 'de-AT',
 }) {
-  const { appointments: raw, loading, failed, reload } = useAppointments(weekStart, DAYS, { span: true });
+  const { appointments: raw, loading, failed, reload } = useAppointments(weekStart, DAYS, { whole: true });
   const [jobs, setJobs] = useState([]);
   const [kinds, setKinds] = useState(() => new Set(KINDS));
   const [pop, setPop] = useState(null);          // { a, x, y }

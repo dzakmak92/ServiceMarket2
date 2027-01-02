@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import api, { formatError } from '../api/client';
@@ -14,6 +14,9 @@ import { refusalFrom } from '../utils/planLogic';
  * button that does nothing is worse than no button, because the pro believes
  * the job has started.
  *
+ * `appt.ask` (the small buttons in a list): asks before a job is finished.
+ * With tasks still open it asks everywhere.
+ *
  * @param t          the translator
  * @param onChanged  (appt, nextStatus) after the server has agreed. Null as
  *                   the status means "the server refused — your copy of this
@@ -21,8 +24,9 @@ import { refusalFrom } from '../utils/planLogic';
  */
 export default function useJobAction({ t, onChanged }) {
   const navigate = useNavigate();
+  const lock = useRef(false);
 
-  return useCallback(async (appt, action) => {
+  const act = useCallback(async (appt, action) => {
     if (!appt) return;
     /* Invoicing is a different screen, not a status flip: the pro has lines
        to check and a total to agree before anything is issued. */
@@ -36,6 +40,13 @@ export default function useJobAction({ t, onChanged }) {
        billed. Here that means the pro lands on the calendar with a message
        rather than on an invoice that does not exist. */
     if (action === 'complete') {
+      const open = await api.get(`/api/jobs/${appt.id}/tasks`)
+        .then((r) => (r.data?.tasks || []).filter((x) => x.column_key !== 'done').length).catch(() => 0);
+      const q = [
+        open ? t(open === 1 ? 'job_finish_open_one' : 'job_finish_open', { n: open }) : null,
+        t('job_finish_q', { title: appt.title || t('nav_jobs_one') }),
+      ].filter(Boolean).join(' ');
+      if ((open || appt.ask) && !window.confirm(q)) return;
       try {
         const { data } = await api.post(`/api/jobs/${appt.id}/complete`);
         onChanged?.(appt, data?.job?.status || 'completed');
@@ -73,4 +84,11 @@ export default function useJobAction({ t, onChanged }) {
       onChanged?.(appt, null);
     }
   }, [navigate, onChanged, t]);
+
+  /* One tap, one change, also on a slow connection. */
+  return useCallback(async (appt, action) => {
+    if (lock.current) return;
+    lock.current = true;
+    try { await act(appt, action); } finally { lock.current = false; }
+  }, [act]);
 }

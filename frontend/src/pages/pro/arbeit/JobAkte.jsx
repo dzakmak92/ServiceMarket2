@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FolderOpen, Play, Check, Receipt, Loader2, CalendarDays, Camera, FileText, ExternalLink,
@@ -14,6 +14,9 @@ import JobHours from '../../../components/staff/JobHours';
 import { statusLabel } from '../../../utils/jobStatus';
 import { stepStates } from '../../../utils/jobSteps';
 import { fmtEur, fmtNum, moneyLocale } from '../../../utils/money';
+import { jobWorth } from '../../../utils/jobWorth';
+import LoadError from '../../../components/LoadError';
+import { showError } from '../../../utils/showError';
 import { shortRange, spanOf } from './arbeitLogic';
 import {
   Box, KV, StepRail, Tag, NextStep, Btn, Chips, LINE,
@@ -45,14 +48,15 @@ const num = (v) => Number(v || 0);
 export default function JobAkte({ jobId, t, onChanged }) {
   const [job, setJob] = useState(null);
   const [ov, setOv] = useState(null);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null);
+  const shown = useRef(null);
   const [tab, setTab] = useState('overview');
   const [busy, setBusy] = useState(false);
   /* The gallery's own count, once its tab was opened. */
   const [photoN, setPhotoN] = useState(null);
 
   const load = useCallback(async () => {
-    setFailed(false);
+    setFailed(null);
     try {
       const [a, b] = await Promise.all([
         api.get(`/api/jobs/${jobId}`),
@@ -60,8 +64,9 @@ export default function JobAkte({ jobId, t, onChanged }) {
       ]);
       setJob(a.data);
       setOv(b?.data || null);
-    } catch {
-      setFailed(true);
+      shown.current = jobId;
+    } catch (e) {
+      if (shown.current === jobId) showError(e); else setFailed(e);
     }
   }, [jobId]);
 
@@ -70,11 +75,11 @@ export default function JobAkte({ jobId, t, onChanged }) {
   const act = useJobAction({ t, onChanged: () => { load(); onChanged?.(); } });
   const run = async (action) => {
     setBusy(true);
-    try { await act({ id: jobId, status: job.status }, action); } finally { setBusy(false); }
+    try { await act({ id: jobId, status: job.status, title: job.title }, action); } finally { setBusy(false); }
   };
 
   if (failed) {
-    return <p className="p-6 text-[13px] text-ink-muted" data-testid="akte-failed">{t('ar_akte_failed')}</p>;
+    return <div className="p-6" data-testid="akte-failed"><LoadError title={t('ar_akte_failed')} error={failed} onRetry={load} /></div>;
   }
   if (!job) {
     return (
@@ -172,7 +177,7 @@ function Overview({ job, ov, span, t, primary, busy, run, reload }) {
     { key: 'ask', state: 'done', title: t('ar_step_ask'), sub: job.source ? t(`source_${job.source}`) : null, date: d10(job.created_at) },
     { key: 'order', state: states[0], title: t('ar_step_order'),
       sub: quote ? `${quote.quote_number || t('quote')} · ${fmtEur(quote.net_total)} ${t('ov_net')}`
-        : job.contract_amount ? `${fmtEur(job.contract_amount)} ${t('ov_gross')}` : t('job_step_quote_none'),
+        : jobWorth(job) ? `${fmtEur(jobWorth(job))} ${t('ov_gross')}` : t('job_step_quote_none'),
       date: d10(quote?.decided_at) },
     { key: 'sched', state: states[1], title: t('ar_step_sched'),
       sub: span ? `${span.start.toLocaleTimeString(moneyLocale(), { hour: '2-digit', minute: '2-digit' })} – ${span.end.toLocaleTimeString(moneyLocale(), { hour: '2-digit', minute: '2-digit' })}` : t('ov_waits_date'),
@@ -232,8 +237,12 @@ function Worth({ job, ov, t }) {
   const cos = job.change_orders || [];
   const approved = cos.filter((c) => ['approved', 'invoiced'].includes(c.status));
   const pending = cos.filter((c) => ['sent', 'draft'].includes(c.status));
-  const net = num(quote?.net_total) + approved.reduce((s, c) => s + num(c.net_amount), 0);
-  if (!quote && !num(job.contract_amount) && !cos.length) {
+  const agreed = num(job.contract_amount);
+  /* Without a quote the agreed amount is gross, and net extras cannot be
+     added to it: then the whole box is gross, with the server's sum. */
+  const net = !!quote || (approved.length > 0 && !agreed);
+  const netSum = num(quote?.net_total) + approved.reduce((s, c) => s + num(c.net_amount), 0);
+  if (!quote && !agreed && !cos.length) {
     return (
       <Box title={t('ar_worth')} testid="akte-worth">
         <p className="text-[13px] text-ink-muted">{t('ar_worth_none')}</p>
@@ -241,16 +250,18 @@ function Worth({ job, ov, t }) {
     );
   }
   return (
-    <Box title={<>{t('ar_worth')} <Tag tone="muted">{quote || approved.length ? t('ov_net') : t('ov_gross')}</Tag></>}
+    <Box title={<>{t('ar_worth')} <Tag tone="muted">{net ? t('ov_net') : t('ov_gross')}</Tag></>}
          testid="akte-worth">
       {quote && <KV k={`${t('quote')} ${quote.quote_number || ''}`} v={fmtEur(quote.net_total)} />}
-      {approved.map((c) => <KV key={c.id} k={`${t('job_co_new')} ${c.co_number || ''} · ${c.title}`} v={`+ ${fmtEur(c.net_amount)}`} />)}
+      {!net && approved.length > 0 && <KV k={t('ar_agreed_gross')} v={fmtEur(agreed)} />}
+      {!net && approved.length > 0 && <KV k={t('job_changes_gross')} v={`+ ${fmtEur(job.changes_gross)}`} />}
+      {net && approved.map((c) => <KV key={c.id} k={`${t('job_co_new')} ${c.co_number || ''} · ${c.title}`} v={`+ ${fmtEur(c.net_amount)}`} />)}
       {pending.map((c) => <KV key={c.id} muted k={`${t('job_co_new')} ${c.co_number || ''} · ${t(`job_co_${c.status}`)}`} v={`(${fmtEur(c.net_amount)})`} />)}
-      {quote || approved.length
-        ? <KV sum k={t('ar_total_net')} v={fmtEur(net)} testid="akte-worth-total" />
-        : <KV sum k={t('ar_agreed_gross')} v={fmtEur(job.contract_amount)} testid="akte-worth-total" />}
-      {num(job.contract_amount) > 0 && (!!quote || approved.length > 0) && (
-        <p className="text-[12px] text-ink-muted mt-1">{t('ar_contract_gross', { v: fmtEur(job.contract_amount) })}</p>
+      {net
+        ? <KV sum k={t('ar_total_net')} v={fmtEur(netSum)} testid="akte-worth-total" />
+        : <KV sum k={approved.length ? `${t('ar_worth')} · ${t('ov_gross')}` : t('ar_agreed_gross')} v={fmtEur(jobWorth(job))} testid="akte-worth-total" />}
+      {agreed > 0 && net && (
+        <p className="text-[12px] text-ink-muted mt-1">{t('ar_contract_gross', { v: fmtEur(jobWorth(job)) })}</p>
       )}
     </Box>
   );

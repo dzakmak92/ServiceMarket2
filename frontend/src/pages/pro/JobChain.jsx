@@ -11,7 +11,13 @@ import CustomerPicker from '../../components/pro/CustomerPicker';
 import { useLang } from '../../contexts/LangContext';
 import StepCard, { Knot, Isle, Segment } from '../../components/pro/StepCard';
 import useJobAction from '../../hooks/useJobAction';
-import { fmtEur, fmtDate, fmtDateTime, moneyLocale } from '../../utils/money';
+import { fmtEur, fmtDate, fmtDateTime, fmtQty, fmtTime } from '../../utils/money';
+import { jobWorth } from '../../utils/jobWorth';
+import { blocksOf, daysOf, isMultiDay } from '../../utils/board';
+import useClashes from '../../hooks/useClashes';
+import useBusy from '../../hooks/useBusy';
+import ClashNote from '../../components/pro/ClashNote';
+import LoadError from '../../components/LoadError';
 import { statusLabel } from '../../utils/jobStatus';
 import { billsJob, invoiceWordKey } from '../../utils/invoiceState';
 import ScheduleStep from './pm/ScheduleStep';
@@ -51,6 +57,12 @@ function instantOf(day, time) {
   return new Date(y, m - 1, d, hh, mm, 0, 0);
 }
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/* What the shut step says: the day, or "4.–6. Jän." for a job over several. */
+const whenShort = (job) => {
+  const s = new Date(job.scheduled_start);
+  const e = job.scheduled_end ? new Date(job.scheduled_end) : null;
+  return fmtWhen(s, e && isMultiDay({ start: s, end: e }) ? e : null);
+};
 const timeKey = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
 export default function JobChain({ jobId, job: shell, reload, t }) {
@@ -58,7 +70,8 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(null);
-  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(null);
+  const [busy, once] = useBusy();
   /* Each project step reports its own headline figure up, so the shut card
      can say "4 / 9" or "3 of 5 bought" without every step being mounted. */
   const [counts, setCounts] = useState({});
@@ -89,7 +102,8 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
     try {
       const { data: d } = await api.get(`/api/jobs/${jobId}/overview`);
       setData(d);
-    } finally { setLoading(false); }
+      setFailed(null);
+    } catch (e) { setFailed(e); } finally { setLoading(false); }
   }, [jobId]);
 
   useEffect(() => { load(); }, [load]);
@@ -127,6 +141,8 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
     );
   }
 
+  if (failed && !data) return <LoadError error={failed} onRetry={() => { setLoading(true); load(); }} />;
+
   /* `stepStates` answers for the five-step chain. The project chain has six,
      and its middle three are not job statuses at all — they are lists that
      fill up. Their state comes from how full they are, which is the only
@@ -153,11 +169,7 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
     return states[4];
   };
 
-  const primary = async (action) => {
-    setBusy(true);
-    try { await act({ id: jobId, status: job.status }, action); }
-    finally { setBusy(false); }
-  };
+  const primary = (action) => once(() => act({ id: jobId, status: job.status }, action));
 
   const STEPS = [
     {
@@ -175,7 +187,7 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
     {
       key: 'sched', title: t('job_step_sched'),
       value: job.scheduled_start
-        ? fmtWhen(new Date(job.scheduled_start), null)
+        ? whenShort(job)
         : t('job_step_open'),
       /* A project is placed against the day it lands in — the calendar shows
          what is already booked, which is the thing three blank fields could
@@ -188,7 +200,7 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
     },
     {
       key: 'work', title: t('job_step_work'),
-      value: states[2] === 'run' ? t('job_running') : `${(pl.labour_hours || 0).toFixed(1)} h`,
+      value: states[2] === 'run' ? t('job_running') : fmtQty(pl.labour_hours || 0, 'h', t),
       body: (
         <WorkBody job={job} pl={pl} data={data} t={t} state={states[2]} busy={busy}
                   can={allowed.includes('in_progress')} status={job.status}
@@ -208,7 +220,7 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
       key: 'bill', title: t('job_step_bill'),
       /* Invoiced revenue is net (pm.py revenue_eur); the contract sum is gross. */
       value: invoices.length ? `${fmtEur(pl.revenue_eur || 0)} ${t('ov_net')}`
-        : `${fmtEur(job.contract_amount || 0)} ${t('ov_gross')}`,
+        : `${fmtEur(jobWorth(job))} ${t('ov_gross')}`,
       body: <BillBody job={job} invoices={invoices} t={t} jobId={jobId} navigate={navigate} />,
     },
   ];
@@ -239,7 +251,7 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
     {
       key: 'notes', title: t('job_step_notes'),
       value: shown.notes?.hours
-        ? t('job_notes_h', { h: Number(shown.notes.hours).toFixed(1).replace('.', ',') })
+        ? t('job_notes_h', { h: fmtQty(shown.notes.hours) })
         : t('job_step_open'),
       body: <NotesStep jobId={jobId} t={t} onCount={countNotes} />,
     },
@@ -247,7 +259,7 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
       key: 'bill', title: t('job_step_bill'),
       /* Invoiced revenue is net (pm.py revenue_eur); the contract sum is gross. */
       value: invoices.length ? `${fmtEur(pl.revenue_eur || 0)} ${t('ov_net')}`
-        : `${fmtEur(job.contract_amount || 0)} ${t('ov_gross')}`,
+        : `${fmtEur(jobWorth(job))} ${t('ov_gross')}`,
       body: (
         /* It loads its own Nachträge and material totals rather than taking
            them from the overview: the overview carries sums, and this step
@@ -321,7 +333,7 @@ export default function JobChain({ jobId, job: shell, reload, t }) {
       </div>
 
       {/* Not steps, so not on the spine. The line ends visibly above them. */}
-      <p className="text-[10px] font-extrabold uppercase tracking-[0.06em] text-ink-muted
+      <p className="text-[12px] font-extrabold uppercase tracking-[0.06em] text-ink-muted
                     mt-4 mb-1.5 ml-0.5">{t('job_grp_about')}</p>
       <div className="rounded-[14px] border border-sm-border bg-paper px-3.5 py-3 mb-2" data-testid="job-about-people">
         <p className="text-[13.5px] font-bold text-ink mb-1">{t('b5st_staff')}</p>
@@ -449,66 +461,86 @@ function ScheduleBody({ job, t, onSaved }) {
   const end = job.scheduled_end ? new Date(job.scheduled_end) : null;
   const [day, setDay] = useState(dayKey(start || new Date()));
   const [time, setTime] = useState(start ? timeKey(start) : '08:00');
-  const [minutes, setMinutes] = useState(
-    start && end ? Math.max(15, Math.round((end - start) / 60000)) : 120);
-  const [busy, setBusy] = useState(false);
+  /* A job over several days: the hours are those of one day, and the last
+     day moves along when the first one does. */
+  const several = !!(start && end && end - start >= 86400000 && isMultiDay({ start, end }));
+  const [minutes, setMinutes] = useState(() => {
+    if (!start || !end) return 120;
+    const e = several ? blocksOf({ start, end })[0].end : end;
+    return Math.max(15, Math.round((e - start) / 60000));
+  });
+  const [extra, setExtra] = useState(several ? daysOf(start, end) - 1 : 0);
+  const [busy, once] = useBusy();
+  const from = instantOf(day, time);
+  const until = from && new Date(from.getFullYear(), from.getMonth(), from.getDate() + extra,
+    from.getHours(), from.getMinutes() + minutes);
+  const clashes = useClashes(from, until, job.id);
+  const setLast = (v) => {
+    const l = instantOf(v, time);
+    if (l && from) setExtra(Math.max(0, daysOf(from, l) - 1));
+  };
+  const chips = [...new Set([...DURATIONS, minutes])].sort((a, b) => a - b);
   /* Booking the work on a job nobody has ordered yet: the date alone does
      not say whether this is the job or a site visit, so the pro says it.
      Ticked, the job moves on to "Terminiert" and can be started. */
   const unordered = job.status === 'lead' || job.status === 'quoted';
   const [ordered, setOrdered] = useState(true);
 
-  const save = async () => {
-    const s = instantOf(day, time);
-    if (!s) { toast.error(t('conv_bad_time')); return; }
-    setBusy(true);
+  const save = () => once(async () => {
+    if (!from) { toast.error(t('conv_bad_time')); return; }
     try {
       await api.patch(`/api/jobs/${job.id}/schedule`, {
-        scheduled_start: s.toISOString(),
-        scheduled_end: new Date(s.getTime() + minutes * 60000).toISOString(),
+        scheduled_start: from.toISOString(),
+        scheduled_end: until.toISOString(),
         order_confirmed: unordered && ordered,
       });
       toast.success(t('job_sched_saved'));
       await onSaved?.();
     } catch (err) { toast.error(formatError(err)); }
-    finally { setBusy(false); }
-  };
+  });
 
   return (
     <>
       {start && (
         <Isle testid="job-sched-now">
-          <Money label={t('job_f_when')} value={fmtWhen(start, end)} />
+          <Money label={t('job_f_when')} value={fmtWhen(start, end, t)} />
           <Money label={t('job_sched_in')} value={relDay(start, t)} />
         </Isle>
       )}
       <div className="flex gap-2">
         <label className="flex-1 min-w-0">
-          <span className="block text-[11px] font-extrabold uppercase tracking-wider
+          <span className="block text-[12px] font-extrabold uppercase tracking-wider
                            text-ink-muted mb-1">{t('conv_day')}</span>
           <input type="date" value={day} onChange={(e) => setDay(e.target.value)}
                  className="input" data-testid="job-sched-day" />
         </label>
         <label className="w-[120px] shrink-0">
-          <span className="block text-[11px] font-extrabold uppercase tracking-wider
+          <span className="block text-[12px] font-extrabold uppercase tracking-wider
                            text-ink-muted mb-1">{t('conv_time')}</span>
           <input type="time" step={900} value={time} onChange={(e) => setTime(e.target.value)}
                  className="input" data-testid="job-sched-time" />
         </label>
       </div>
-      <span className="block text-[11px] font-extrabold uppercase tracking-wider
-                       text-ink-muted mt-2.5 mb-1.5">{t('conv_duration')}</span>
+      <label className="block mt-2.5">
+        <span className="block text-[12px] font-extrabold uppercase tracking-wider
+                         text-ink-muted mb-1">{t('job_sched_last')}</span>
+        <input type="date" min={day} value={until ? dayKey(new Date(from.getFullYear(), from.getMonth(), from.getDate() + extra)) : day}
+               onChange={(e) => setLast(e.target.value)} className="input" data-testid="job-sched-last" />
+      </label>
+      <span className="block text-[12px] font-extrabold uppercase tracking-wider
+                       text-ink-muted mt-2.5 mb-1.5">{t(extra ? 'job_sched_perday' : 'conv_duration')}</span>
       <div className="flex flex-wrap gap-1.5 mb-2.5">
-        {DURATIONS.map((m) => (
+        {chips.map((m) => (
           <button key={m} type="button" onClick={() => setMinutes(m)} aria-pressed={minutes === m}
                   data-testid={`job-sched-dur-${m}`}
                   className={`min-h-[44px] px-3 rounded-xl border text-[13.5px] font-bold
                               ${minutes === m ? 'border-teal bg-teal text-paper'
                                               : 'border-sm-border bg-paper text-ink'}`}>
-            {m < 60 ? `${m} min` : `${m / 60} h`}
+            {m < 60 ? `${m} min` : fmtQty(m / 60, 'h', t)}
           </button>
         ))}
       </div>
+      <ClashNote list={clashes} t={t} dates={extra > 0} className="mb-2.5" />
       {unordered && (
         <label className="flex items-start gap-2 mb-2.5 text-[13px] text-ink"
                data-testid="job-sched-ordered">
@@ -547,8 +579,8 @@ function WorkBody({ job, pl, data, t, state, busy, can, status, onStart, onTimer
       {running && (
         <Isle testid="job-work-timer">
           <Money label={t('job_running_since')}
-                 value={new Date(job.started_at).toLocaleTimeString(moneyLocale(),
-                   { hour: '2-digit', minute: '2-digit' })} />
+                 value={new Date(job.started_at).toDateString() === new Date().toDateString()
+                   ? fmtTime(job.started_at) : fmtDateTime(job.started_at)} />
           <Money label={t('job_elapsed')} value={hhmmss} strong />
         </Isle>
       )}
@@ -556,7 +588,7 @@ function WorkBody({ job, pl, data, t, state, busy, can, status, onStart, onTimer
           the stopwatch whose hours go into the job's labour cost. */}
       {running && <JobTimer jobId={job.id} t={t} onChange={onTimer} />}
       <Isle testid="job-work-recorded">
-        <Money label={t('job_hours')} value={`${(pl.labour_hours || 0).toFixed(1)} h`} />
+        <Money label={t('job_hours')} value={fmtQty(pl.labour_hours || 0, 'h', t)} />
         <Money label={t('job_material')} value={fmtEur(data?.materials?.actual || 0)} />
         <Money label={t('job_costs_so_far')}
                value={fmtEur((pl.labour_cost_eur || 0) + (pl.materials_actual_eur || 0))} strong />
@@ -638,7 +670,17 @@ function BillBody({ job, invoices, t, jobId, navigate }) {
     <>
       <Isle testid="job-bill-basis">
         {invoices.length === 0
-          ? <Money label={`${t('job_bill_basis')} (${t('ov_gross')})`} value={fmtEur(job.contract_amount || 0)} strong />
+          ? (
+            <>
+              {Number(job.changes_gross) > 0 && (
+                <>
+                  <Money label={`${t('job_quote_agreed')} (${t('ov_gross')})`} value={fmtEur(job.contract_amount || 0)} />
+                  <Money label={`${t('job_changes_gross')} (${t('ov_gross')})`} value={fmtEur(job.changes_gross)} />
+                </>
+              )}
+              <Money label={`${t('job_bill_basis')} (${t('ov_gross')})`} value={fmtEur(jobWorth(job))} strong />
+            </>
+          )
           : invoices.map((inv) => (
             <Money key={inv.id} label={`${inv.invoice_number || t('myinv_no_number_yet')} · ${t(invoiceWordKey(inv))} (${t('ov_gross')})`}
                    value={fmtEur(inv.gross_total)} />

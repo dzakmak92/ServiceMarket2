@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { jobWorth } from '../../utils/jobWorth';
 import { fmtEur } from '../../utils/money';
 
 /**
@@ -80,7 +81,7 @@ export default function JobCard({
           <span className="flex items-baseline gap-2">
             <span className="text-[11.5px] text-ink-soft truncate min-w-0">{meta}</span>
             <span className="ml-auto shrink-0 text-[12px] font-extrabold tabular-nums text-ink">
-              {job.contract_amount ? fmtEur(job.contract_amount) : '—'}
+              {jobWorth(job) ? fmtEur(jobWorth(job)) : '—'}
             </span>
           </span>
           {states && <StepDots states={states} accent={accent}

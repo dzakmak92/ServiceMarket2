@@ -1,6 +1,7 @@
-import React from 'react';
-import { Loader2, X } from 'lucide-react';
+import React, { useRef } from 'react';
+import { AlertCircle, Loader2, X } from 'lucide-react';
 import NumberField from '../../../components/NumberField';
+import { focusFirstError } from '../../../utils/showError';
 import { fmtEur } from '../../../utils/money';
 import { LINE } from '../arbeit/ui';
 import {
@@ -10,8 +11,8 @@ import {
 // Visit lengths offered in the form; the calendar snaps to quarter hours.
 export const DURATIONS = [30, 45, 60, 90, 120, 180, 240];
 
-const label = 'grid gap-1 text-[12.5px] font-semibold text-ink-muted';
-const input = 'sm-input w-full text-[14px] h-10';
+const label = 'grid gap-1 min-w-0 text-[12.5px] font-semibold text-ink-muted';
+const input = 'sm-input w-full min-w-0 text-[14px] h-10';
 
 /**
  * New or changed Wartungsvertrag. The fields, their rules and the testids
@@ -19,8 +20,14 @@ const input = 'sm-input w-full text-[14px] h-10';
  * customer is fixed (the API does not move a contract to another customer).
  */
 export default function ContractForm({
-  t, mode = 'new', form, set, customers, suggestion, saving, onSubmit, onCancel, weekdays, contract = null,
+  t, mode = 'new', form, set, customers, suggestion, saving, onSubmit, onCancel, weekdays, contract = null, error = '',
 }) {
+  const root = useRef(null);
+  const endWrong = !!form.ends_on && !!form.starts_on && form.ends_on < form.starts_on;
+  const submit = (e) => {
+    if (endWrong) { e.preventDefault(); focusFirstError(root); return; }
+    onSubmit(e);
+  };
   const edit = mode === 'edit';
   const today = new Date();
   const period = isPeriod(form.billing);
@@ -29,7 +36,7 @@ export default function ContractForm({
   const changed = billingChanged(form, edit ? contract : null);
   const from = form.billing_from || billingFromDefault(form, edit ? contract : null, today);
   return (
-    <form onSubmit={onSubmit} className="bg-paper rounded-xl p-4 sm:p-5 grid gap-3.5 min-w-0"
+    <form ref={root} onSubmit={submit} className="bg-paper rounded-xl p-4 sm:p-5 grid gap-3.5 min-w-0"
           style={{ border: `1px solid ${LINE}` }} data-testid="contract-form">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -39,7 +46,7 @@ export default function ContractForm({
           <p className="text-[13px] text-ink-muted">{edit ? t('rsw_edit_intro') : t('rsw_new_intro')}</p>
         </div>
         <button type="button" onClick={onCancel} aria-label={t('cancel')} data-testid="contract-form-close"
-                className="w-9 h-9 grid place-items-center rounded-lg text-ink-muted hover:bg-[#fcf6ea] shrink-0">
+                className="w-11 h-11 -mt-1.5 -mr-1.5 grid place-items-center rounded-lg text-ink-muted hover:bg-[#fcf6ea] shrink-0">
           <X size={18} aria-hidden="true" />
         </button>
       </div>
@@ -206,9 +213,13 @@ export default function ContractForm({
         <label className={label}>
           {t('ends_on') || 'Ende (optional)'}
           <input className={input} type="date" value={form.ends_on} data-testid="contract-ends"
+                 aria-invalid={endWrong || undefined} aria-describedby={endWrong ? 'contract-end-wrong' : undefined}
                  onChange={(e) => set('ends_on', e.target.value)} />
         </label>
       </div>
+      {endWrong && (
+        <p id="contract-end-wrong" role="alert" className="text-[12.5px] text-red-text" data-testid="contract-end-wrong">{t('rsw_end_before_start')}</p>
+      )}
       {/* Reminders (migration 114). A new contract starts with the
           defaults: 14 days, no e-mail to the customer. */}
       {edit && contract && 'remind_days' in contract && !NO_SCHEDULE.has(form.cadence) && (
@@ -251,12 +262,17 @@ export default function ContractForm({
         <p className="text-[12.5px] text-ink-muted">{t('recurring_auto_hint')}</p>
       )}
 
+      {error && (
+        <p role="alert" className="flex items-start gap-2 text-[13.5px] text-red-text" data-testid="contract-form-error">
+          <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />{error}
+        </p>
+      )}
       <div className="flex flex-wrap justify-end gap-2 pt-3" style={{ borderTop: `1px solid ${LINE}` }}>
-        <button type="button" onClick={onCancel} className="h-10 px-4 rounded-[10px] text-[14px] font-semibold text-ink bg-paper"
+        <button type="button" onClick={onCancel} className="min-h-[44px] lg:min-h-0 h-10 px-4 rounded-[10px] text-[14px] font-semibold text-ink bg-paper"
                 style={{ border: '1px solid #9c8866' }}>
           {t('cancel') || 'Abbrechen'}
         </button>
-        <button type="submit" className="h-10 px-4 rounded-[10px] text-[14px] font-semibold bg-teal text-paper hover:bg-teal-deep disabled:opacity-60 inline-flex items-center gap-2"
+        <button type="submit" className="min-h-[44px] lg:min-h-0 h-10 px-4 rounded-[10px] text-[14px] font-semibold bg-teal text-paper hover:bg-teal-deep disabled:opacity-60 inline-flex items-center gap-2"
                 disabled={saving || !form.customer_id || !form.title.trim()
                   || (period && !unpriced && form.price_per_month === '')}
                 data-testid="contract-save">

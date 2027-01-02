@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FolderOpen, Receipt, CalendarPlus, Loader2, Pencil, Pause, Play } from 'lucide-react';
+import { dayKey } from '../../../utils/schedule';
 import { Box, KV, StepRail, Tag, NextStep, Btn, LINE } from '../arbeit/ui';
 import ContractPdfButton from './ContractPdfButton';
 import PeriodBilling from './PeriodBilling';
@@ -162,7 +163,7 @@ export function Next({ c, s, t, today, locale, busy, onGenerate, onActive }) {
                 title={t('rsw_visit_n', { n: v.n })} testid="contract-next"
                 body={t('rsw_next_visit_b', { m: c.visit_minutes || 60 })}>
         <Link to={`/projects/${v.id}`} className={`${btn} bg-cream text-teal-deep`}>{t('rsw_open_visit', { n: v.n })}</Link>
-        <Link to={`/schedule?date=${v.visit_date}`} className={`${btn} text-cream`} data-testid="contract-move">{t('rsw_move')}</Link>
+        <Link to={`/schedule?date=${dayKey(v.day)}`} className={`${btn} text-cream`} data-testid="contract-move">{t('rsw_move')}</Link>
       </NextStep>
     );
   }

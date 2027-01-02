@@ -124,15 +124,70 @@ export function runsIn(a, days) {
     before: i === 0 && worked[0] < days[0].key }));
 }
 
-/** Hours of one appointment on one of its days. A single-day appointment is
- *  its own length; a Baustelle counts its daily window (07:00–16:00 → 9 h),
- *  or a full 8 h when start and end times say nothing useful. */
+/**
+ * An appointment as one block per day it is worked, each with that day's
+ * hours. 4 Jan 08:00 to 6 Jan 16:00 is three blocks 08:00–16:00, not one of
+ * 56 hours on the 4th: the day, week and month views place, count and check
+ * these blocks. An end that is not later in the day than the start says
+ * nothing about the hours; then a full 8 h count. Work over one midnight is
+ * cut there. Blocks of a longer job carry `multi`, the real `jobStart` and
+ * `jobEnd`, and which worked day this is (`dayNo` of `dayTotal`).
+ */
+export function blocksOf(a) {
+  const s = toMs(a.start); const e = Math.max(s, toMs(a.end ?? a.start));
+  if (!isMultiDay(a)) return [a];
+  const job = { multi: true, jobStart: new Date(s), jobEnd: new Date(e) };
+  if (e - s < DAY_MS) {
+    const cut = midnight(e);
+    return [{ ...a, ...job, start: new Date(s), end: cut, dayNo: 1, dayTotal: 2 },
+      { ...a, ...job, start: cut, end: new Date(e), dayNo: 2, dayTotal: 2 }];
+  }
+  const from = new Date(s); const to = new Date(e);
+  const days = workDays(a);
+  return days.map((k, i) => {
+    const [y, m, d] = k.split('-').map(Number);
+    const start = new Date(y, m - 1, d, from.getHours(), from.getMinutes());
+    let end = new Date(y, m - 1, d, to.getHours(), to.getMinutes());
+    if (end <= start) end = new Date(Math.min(+start + 8 * 3600000, +new Date(y, m - 1, d + 1)));
+    return { ...a, ...job, start, end, dayNo: i + 1, dayTotal: days.length };
+  });
+}
+
+/** The blocks of a list that lie on the `n` days from `from`. */
+export function blocksIn(list, from, n = 1) {
+  const last = midnight(from); last.setDate(last.getDate() + n - 1);
+  const a = keyOf(from); const b = keyOf(last);
+  return list.flatMap(blocksOf).filter((x) => keyOf(x.start) >= a && keyOf(x.start) <= b)
+    .sort((x, y) => toMs(x.start) - toMs(y.start));
+}
+
+/** Blocks of one day that share time stand side by side: which lane of how
+ *  many. Blocks that only meet through others share the same lane count. */
+export function lanesOf(list) {
+  const sorted = [...list].sort((x, y) => toMs(x.start) - toMs(y.start));
+  const out = new Map();
+  let group = []; let until = -Infinity;
+  const close = () => {
+    const n = Math.max(0, ...group.map((g) => g.lane + 1));
+    group.forEach((g) => out.set(g.id, { lane: g.lane, lanes: n }));
+    group = [];
+  };
+  sorted.forEach((x) => {
+    const s = toMs(x.start); const e = toMs(x.end);
+    if (s >= until) { close(); until = -Infinity; }
+    let lane = 0;
+    while (group.some((g) => g.lane === lane && g.end > s)) lane += 1;
+    group.push({ id: x.id, lane, end: e });
+    until = Math.max(until, e);
+  });
+  close();
+  return out;
+}
+
+/** Hours of one appointment on one of its days: its blocks of that day. */
 export function hoursOn(a, key) {
-  if (!isMultiDay(a)) return keyOf(a.start) === key ? Math.max(0, toMs(a.end) - toMs(a.start)) / 3600000 : 0;
-  if (!workDays(a).includes(key)) return 0;
-  const s = new Date(toMs(a.start)); const e = new Date(toMs(a.end));
-  const h = (e.getHours() + e.getMinutes() / 60) - (s.getHours() + s.getMinutes() / 60);
-  return h > 0 ? h : 8;
+  return blocksOf(a).filter((b) => keyOf(b.start) === key)
+    .reduce((h, b) => h + Math.max(0, toMs(b.end) - toMs(b.start)) / 3600000, 0);
 }
 
 /**
@@ -183,3 +238,18 @@ export function dayRange(keys = []) {
   if (a === b) return f(a);
   return a.slice(0, 7) === b.slice(0, 7) ? `${f(a, false)}–${f(b)}` : `${f(a)}–${f(b)}`;
 }
+
+/** First to last day as people write it: "4.–6. Jän.", "13. Dez. – 28. Jän.",
+ *  and just "4. Jän." for one day. */
+export function dateRange(start, end, locale = 'de-AT') {
+  const a = midnight(start); const b = lastDay({ start, end });
+  const f = (d) => d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  if (+a === +b) return f(a);
+  if (a.getMonth() !== b.getMonth() || a.getFullYear() !== b.getFullYear()) return `${f(a)} – ${f(b)}`;
+  /* "4.–6. Jän.": only where the day comes first and the month after it. */
+  return f(b).startsWith(String(b.getDate()))
+    ? `${a.getDate()}${f(b).startsWith(`${b.getDate()}.`) ? '.' : ''}–${f(b)}` : `${f(a)} – ${f(b)}`;
+}
+
+/** Calendar days from the first to the last, both counted. */
+export const daysOf = (start, end) => dayDiff(start, lastDay({ start, end })) + 1;

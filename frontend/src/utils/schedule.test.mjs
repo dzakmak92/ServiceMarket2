@@ -6,7 +6,7 @@
  */
 import {
   QUARTER, MIN, TRAVEL_GAP, snapQuarter, overlaps, travelShortfall,
-  resizeAndSettle, previewResize, previewInsert, freeRuns, bookableRuns, MIN_SLOT, durationLabel,
+  clashesWith, resizeAndSettle, previewResize, previewInsert, freeRuns, bookableRuns, MIN_SLOT, durationLabel,
   dayKey, halvesOf, splitAtNoon,
 } from './schedule.js';
 
@@ -265,6 +265,18 @@ eq(halvesOf([]).am, 0, 'an empty day is an empty morning');
 // Noon is local, so this has to hold in every zone the tests run in.
 ok(splitAtNoon(nAppt(11, 13)).am === 60 && splitAtNoon(nAppt(11, 13)).pm === 60,
    'noon is local noon, whatever zone the test runs in');
+
+/* One day of a longer job is not pushed: its hours are the same every day. */
+{
+  const day = (h, m = 0) => new Date(2027, 0, 5, h, m);
+  const long = { id: 'long', start: day(8), end: day(16), multi: true };
+  const short = { id: 'short', start: day(7), end: day(8) };
+  const r = resizeAndSettle([short, long], 'short', +day(10));
+  eq(r.moved.length, 0, 'the longer job stays where it is');
+  eq(clashesWith([short, long], { id: 'short', start: day(7), end: day(10) }, r.moved).map((a) => a.id).join(), 'long',
+     'and is reported as an overlap');
+  eq(clashesWith([long], { id: 'x', start: day(16), end: day(17) }).length, 0, 'touching is not overlapping');
+}
 
 console.log(`\n${fail ? `${fail} FAILURE(S)` : 'ALL PASS'}  (${pass} checks)`);
 process.exit(fail ? 1 : 0);

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import api, { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
@@ -6,8 +6,12 @@ import PlanUsage from '../../components/plan/PlanUsage';
 import { dateLocale, dayKey } from '../../utils/schedule';
 import { fmtEur } from '../../utils/money';
 import {
-  Loader2, Plus, Repeat, AlertCircle, Search, RefreshCw, X,
+  Loader2, Plus, Repeat, Search, X,
 } from 'lucide-react';
+import LoadError from '../../components/LoadError';
+import useBusy from '../../hooks/useBusy';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
+import { showError } from '../../utils/showError';
 import { Chips, GroupHead, Tag, Btn, LINE, useWide } from './arbeit/ui';
 import {
   EVERY_N, NEEDS_WEEKDAY, NO_SCHEDULE, summarize, chipOf, groupContracts, chipCounts, figures,
@@ -84,10 +88,13 @@ export default function RecurringPage() {
   const [visits, setVisits] = useState({});          // contract id → all its visits
   const [invoices, setInvoices] = useState([]);      // invoices of the contracts' customers
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [failed, setFailed] = useState(null);      // the list could not be loaded
+  const [error, setError] = useState('');          // why the form was not saved
+  const had = useRef(false);
   const [formMode, setFormMode] = useState(null);    // null | 'new' | 'edit'
   const [form, setForm] = useState(EMPTY);
-  const [saving, setSaving] = useState(false);
+  const opened = useRef(EMPTY);                    // the form as it was opened
+  const [saving, once] = useBusy();
   const [busyId, setBusyId] = useState(null);
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
@@ -106,29 +113,33 @@ export default function RecurringPage() {
      rows, the figures and the Akte read. One request per contract and per
      customer; a business has a handful of contracts. */
   const loadExtras = useCallback(async (list) => {
+    /* No right to see it is an answer; anything else is a failure, and a
+       failure must not read as "no visits" or "nothing to bill". */
+    const none = (e) => { if ([402, 403, 404].includes(e?.response?.status)) return []; throw e; };
     const [vs, inv] = await Promise.all([
       Promise.all(list.map((c) => api.get(`/api/recurring/${c.id}/visits`)
-        .then((r) => [c.id, r.data?.visits || []]).catch(() => [c.id, []]))),
+        .then((r) => r.data?.visits || []).catch(none).then((l) => [c.id, l]))),
       Promise.all([...new Set(list.map((c) => c.customer_id))].map((cid) => api.get('/api/invoices', { params: { customer_id: cid, limit: 200 } })
-        .then((r) => r.data?.invoices || []).catch(() => []))),
+        .then((r) => r.data?.invoices || []).catch(none))),
     ]);
     setVisits(Object.fromEntries(vs));
     setInvoices(inv.flat());
   }, []);
 
   const load = useCallback(async () => {
-    setError('');
     try {
       const [{ data: c }, { data: cu }] = await Promise.all([
         api.get('/api/recurring'),
-        api.get('/api/customers', { params: { limit: 200 } }).catch(() => ({ data: { customers: [] } })),
+        api.get('/api/customers', { params: { limit: 200 } }),
       ]);
       const list = c.contracts || [];
       setCustomers(cu.customers || []);
       await loadExtras(list);
       setContracts(list);
+      had.current = true;
+      setFailed(null);
     } catch (e) {
-      setError(formatError(e));
+      if (had.current) showError(e); else setFailed(e);
     } finally {
       setLoading(false);
     }
@@ -145,7 +156,7 @@ export default function RecurringPage() {
         const s = (data.suggestions || [])[0];
         if (!s) { setNotice(t('recurring_no_suggestion')); return; }
         setSuggestion(s);
-        setForm({
+        opened.current = {
           ...EMPTY,
           customer_id: s.customer_id || '',
           title: s.title || '',
@@ -157,10 +168,11 @@ export default function RecurringPage() {
           billing: 'per_visit',
           starts_on: s.starts_on || EMPTY.starts_on,
           ends_on: s.ends_on || '',
-        });
+        };
+        setForm(opened.current);
         setFormMode('new');
       })
-      .catch((e) => { if (live) setError(formatError(e)); });
+      .catch((e) => { if (live) showError(e); });
     return () => { live = false; };
   }, [fromQuote, t]);
 
@@ -174,16 +186,25 @@ export default function RecurringPage() {
     }, { replace });
   }, [setParams]);
 
-  const openNew = () => { setForm(EMPTY); setSuggestion(null); setFormMode('new'); setNotice(''); };
-  const closeForm = () => { setFormMode(null); setSuggestion(null); if (fromQuote) setParam({ from_quote: null }, true); };
+  const dirty = !!formMode && Object.keys(form).some((k) => String(form[k] ?? '') !== String(opened.current[k] ?? ''));
+  const leave = useUnsavedGuard(dirty);
+  const mayDrop = () => !dirty || window.confirm(t('sh_discard'));
+  const openForm = (mode, f) => { opened.current = f; setForm(f); setSuggestion(null); setFormMode(mode); setNotice(''); setError(''); };
+  const openNew = () => openForm('new', EMPTY);
+  const closeForm = () => {
+    if (!mayDrop()) return;
+    setError('');
+     setFormMode(null); setSuggestion(null); if (fromQuote) setParam({ from_quote: null }, true); };
 
   const editing = formMode === 'edit' ? contracts.find((c) => c.id === selected) : null;
-  const startEdit = (c) => { setForm(formOf(c)); setSuggestion(null); setFormMode('edit'); setNotice(''); };
+  const startEdit = (c) => openForm('edit', formOf(c));
 
-  const submit = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
     if (!form.customer_id || !form.title.trim()) return;
-    setSaving(true);
+    once(save);
+  };
+  const save = async () => {
     setError('');
     let created = null;
     try {
@@ -228,6 +249,8 @@ export default function RecurringPage() {
         if (data?.schedule?.created) setNotice(t('visits_created', { n: data.schedule.created }));
         created = data?.id || null;
       }
+      leave();
+      opened.current = EMPTY;
       setForm(EMPTY);
       setSuggestion(null);
       setFormMode(null);
@@ -237,15 +260,14 @@ export default function RecurringPage() {
       if (created) setParam({ c: created, f: null }, true);
     } catch (e2) {
       setError(formatError(e2));
-    } finally {
-      setSaving(false);
+      showError(e2);
     }
   };
 
-  const generate = async (id) => {
+  const [, step] = useBusy();
+  const generate = (id) => step(async () => {
     setBusyId(id);
     setNotice('');
-    setError('');
     try {
       const { data } = await api.post(`/api/recurring/${id}/generate`, null, { params: { days: 90 } });
       // created and skipped are reported separately so a repeat press reads
@@ -255,28 +277,27 @@ export default function RecurringPage() {
         : t('visits_already_current'));
       await load();
     } catch (e) {
-      setError(formatError(e));
+      showError(e);
     } finally {
       setBusyId(null);
     }
-  };
+  });
 
   /* Pause and resume: the API removes untouched future visits when a
      contract is paused and lays them out again when it resumes. */
-  const setActive = async (id, active) => {
+  const setActive = (id, active) => step(async () => {
     setBusyId(id);
     setNotice('');
-    setError('');
     try {
       await api.patch(`/api/recurring/${id}`, { active });
       setNotice(t(active ? 'rsw_resumed' : 'rsw_paused'));
       await load();
     } catch (e) {
-      setError(formatError(e));
+      showError(e);
     } finally {
       setBusyId(null);
     }
-  };
+  });
 
   const sums = useMemo(() => Object.fromEntries(contracts.map((c) => [c.id, summarize(c, visits[c.id], invoices, today)])),
     [contracts, visits, invoices, today]);
@@ -331,12 +352,7 @@ export default function RecurringPage() {
         <div className="mb-3 flex items-start gap-2 rounded-xl bg-paper px-4 py-3 text-[13.5px] text-ink"
              style={{ border: `1px solid ${LINE}` }} data-testid="contract-notice">
           <span className="flex-1">{notice}</span>
-          <button type="button" onClick={() => setNotice('')} aria-label={t('close')} className="text-ink-muted"><X size={16} /></button>
-        </div>
-      )}
-      {error && (
-        <div className="mb-3 flex items-start gap-2 rounded-xl bg-[#f8e1e4] px-4 py-3 text-[13.5px] text-red-warn" data-testid="contract-error">
-          <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
+          <button type="button" onClick={() => setNotice('')} aria-label={t('close')} className="tap-44 text-ink-muted"><X size={16} /></button>
         </div>
       )}
     </>
@@ -345,7 +361,7 @@ export default function RecurringPage() {
   const formEl = formMode && (
     <ContractForm t={t} mode={formMode} form={form} set={set} customers={customers} suggestion={suggestion}
                   saving={saving} onSubmit={submit} onCancel={closeForm} weekdays={WEEKDAYS}
-                  contract={editing} />
+                  contract={editing} error={error} />
   );
 
   const shell = (children) => (
@@ -388,14 +404,9 @@ export default function RecurringPage() {
           { key: 'all', label: t('ar_chip_all'), count: counts.all },
         ]} />
       </div>
-      {error && !contracts.length ? (
-        <div className="px-4 py-8 text-center" data-testid="contract-failed">
-          <p className="text-[13.5px] text-ink-muted">{t('ar_load_failed')}</p>
-          <button type="button" onClick={() => { setLoading(true); load(); }}
-                  className="inline-flex items-center gap-1.5 mt-3 h-9 px-3.5 rounded-[10px] text-[13px] font-semibold text-teal bg-paper"
-                  style={{ border: '1px solid #9c8866' }}>
-            <RefreshCw size={14} aria-hidden="true" />{t('anf_retry')}
-          </button>
+      {failed ? (
+        <div className="px-3.5 pb-3.5" data-testid="contract-failed">
+          <LoadError error={failed} onRetry={() => { setLoading(true); load(); }} />
         </div>
       ) : contracts.length === 0 ? (
         <div className="px-5 py-10 text-center" data-testid="contract-empty">
@@ -413,7 +424,11 @@ export default function RecurringPage() {
           {g.rows.map((c) => (
             <Row key={c.id} c={c} s={sums[c.id]} t={t} today={today} locale={locale} weekdays={WEEKDAYS}
                  sel={wide && selected === c.id && !formMode} to={wide ? hrefOf(c.id) : aktHref(c.id)}
-                 onClick={() => { if (formMode) setFormMode(null); }} />
+                 onClick={(e) => {
+                   if (!formMode) return;
+                   if (!mayDrop()) { e.preventDefault(); return; }
+                   setFormMode(null);
+                 }} />
           ))}
         </div>
       ))}
@@ -444,6 +459,10 @@ export default function RecurringPage() {
         wide ? <div className="mb-3.5"><FigRow items={figItems} testid="contract-figs" /></div> : (
           <p className="mb-3 text-[13px] text-ink-muted" data-testid="contract-count">
             {t('rsw_phone_count', { n: figs.active, v: fmtEur(figs.toBillNet) })}
+            <br />
+            {`${t('rsw_fig_month', { m: monthName })}: ${figs.month.n}`}
+            <br />
+            {`${t('rsw_fig_worth')}: ${fmtEur(figs.worth)} ${t('rsw_fig_worth_sub', { n: figs.worthVisits })}`}
           </p>
         )
       )}

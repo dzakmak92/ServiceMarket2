@@ -1,9 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Plus, X, Trash2, Loader2, ArrowUp, ArrowDown } from 'lucide-react';
+import { CalendarDays, Check, Plus, X, Trash2, Loader2, ArrowUp, ArrowDown } from 'lucide-react';
 import api, { formatError } from '../../../../api/client';
+import { toast } from 'sonner';
 import useEscapeKey from '../../../../hooks/useEscapeKey';
+import useSheetModal from '../../../../hooks/useSheetModal';
+import useBusy from '../../../../hooks/useBusy';
 import { LINE, SUNK } from '../ui';
-import { dayKeyOf, shortRange, spanOf } from '../arbeitLogic';
+import { dayKeyOf, parseDay, shortRange, spanOf } from '../arbeitLogic';
 import {
   planRows, planWindow, barIn, workDays, splitTeam, joinTeam, teamOf, initials, moveOrder,
 } from './phasenLogic';
@@ -142,7 +145,7 @@ export default function PhasenPlan({ job, tasks, names, t, onReload }) {
 
 /* ── the card over the plan: one phase, all its fields ────────────── */
 
-function PhaseCard({ jobId, row, isNew, total, tasks, names, t, top, onClose, onSaved }) {
+function PhaseCard({ jobId, row, isNew, total, tasks, names, t, top, onClose, onSaved, sheet = false }) {
   const task = row?.task || {};
   const [title, setTitle] = useState(task.title || '');
   const [due, setDue] = useState(task.due_date ? String(task.due_date).slice(0, 10) : '');
@@ -150,12 +153,16 @@ function PhaseCard({ jobId, row, isNew, total, tasks, names, t, top, onClose, on
   const [extra, setExtra] = useState('');
   const [state, setState] = useState(task.column_key || 'todo');
   const [note, setNote] = useState(task.description || '');
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useBusy();
   const [sure, setSure] = useState(false);
   const [err, setErr] = useState('');
   const first = useRef(null);
-  useEscapeKey(true, onClose);
-  useEffect(() => { first.current?.focus(); }, []);
+  const head = isNew ? t('rsw_ph_add') : (task.title || t('pm_task_edit'));
+  const modal = useSheetModal(sheet, onClose, { label: head, typed: true });
+  const closeCard = useEscapeKey(!sheet, onClose, { typed: true });
+  const close = sheet ? modal.close : closeCard;
+  /* Not on the phone: the keyboard would cover half the sheet at once. */
+  useEffect(() => { if (!sheet) first.current?.focus(); }, [sheet]);
 
   const pool = useMemo(() => {
     const seen = new Set(team.map((n) => n.toLowerCase()));
@@ -188,10 +195,9 @@ function PhaseCard({ jobId, row, isNew, total, tasks, names, t, top, onClose, on
   const down = !isNew && moveOrder(tasks, task.id, 1);
   const hadDate = !!task.due_date;
 
-  const save = async (e) => {
-    e?.preventDefault();
+  const save = (e) => { e?.preventDefault(); return once(async () => {
     if (!title.trim()) return;
-    setBusy(true); setErr('');
+    setErr('');
     try {
       const body = { title: title.trim(), column_key: state, assignee: joinTeam(team), description: note.trim() };
       if (due) body.due_date = due;
@@ -201,45 +207,49 @@ function PhaseCard({ jobId, row, isNew, total, tasks, names, t, top, onClose, on
         if (!body.description) delete body.description;
         await api.post(`/api/jobs/${jobId}/tasks`, body);
       } else {
-        await api.patch(`/api/jobs/${jobId}/tasks/${task.id}`, body);
+        const { data } = await api.patch(`/api/jobs/${jobId}/tasks/${task.id}`, body);
+        tellMoved(data, t);
       }
       await onSaved();
-    } catch (x) { setErr(formatError(x)); setBusy(false); }
-  };
-  const remove = async () => {
+    } catch (x) { setErr(formatError(x)); }
+  }); };
+  const remove = () => once(async () => {
     if (!sure) { setSure(true); return; }
-    setBusy(true); setErr('');
+    setErr('');
     try {
       await api.delete(`/api/jobs/${jobId}/tasks/${task.id}`);
       await onSaved();
-    } catch (x) { setErr(formatError(x)); setBusy(false); }
-  };
-  const move = async (dir) => {
+    } catch (x) { setErr(formatError(x)); }
+  });
+  const move = (dir) => once(async () => {
     const ops = moveOrder(tasks, task.id, dir);
     if (!ops) return;
-    setBusy(true); setErr('');
+    setErr('');
     try {
       for (const o of ops) await api.patch(`/api/jobs/${jobId}/tasks/${o.id}`, { sort_order: o.sort_order });
       await onSaved(task.id);
-      setBusy(false);
-    } catch (x) { setErr(formatError(x)); setBusy(false); }
-  };
+    } catch (x) { setErr(formatError(x)); }
+  });
 
   const lab = 'block text-[12.5px] font-semibold text-ink-muted mb-1';
-  const inp = 'w-full h-9 px-3 rounded-[10px] text-[14px] bg-paper text-ink outline-none focus:shadow-[0_0_0_2px_#d9e7eb]';
+  const inp = `w-full ${sheet ? 'h-11' : 'h-9'} px-3 rounded-[10px] text-[14px] bg-paper text-ink outline-none focus:shadow-[0_0_0_2px_#d9e7eb]`;
+  const btnH = sheet ? 'h-11' : 'h-9';
   const box = { border: '1px solid #9c8866' };
   const stateWord = t(`rsw_ph_${task.column_key || 'todo'}_l`);
-  return (
-    <form onSubmit={save} role="dialog" aria-label={isNew ? t('rsw_ph_add') : task.title}
-          className="absolute z-20 w-[352px] max-w-[calc(100%-8px)] bg-paper rounded-[14px] p-4 grid gap-3"
-          style={{ top, left: `min(${LABEL + 40}px, calc(100% - 360px))`, border: `1px solid ${LINE}`, boxShadow: '0 18px 40px -16px rgba(26,58,82,.45)' }}
-          data-testid="ph-card">
+  const card = (
+    <form onSubmit={save} ref={sheet ? modal.panel : undefined} {...(sheet ? {} : { role: 'dialog', 'aria-label': head })}
+          className={sheet
+            ? 'w-full max-w-[480px] max-h-[92dvh] overflow-y-auto bg-paper rounded-t-[18px] sm:rounded-[18px] p-4 pb-[calc(16px+env(safe-area-inset-bottom))] grid gap-3'
+            : 'absolute z-20 w-[352px] max-w-[calc(100%-8px)] bg-paper rounded-[14px] p-4 grid gap-3'}
+          style={sheet ? undefined
+            : { top, left: `min(${LABEL + 40}px, calc(100% - 360px))`, border: `1px solid ${LINE}`, boxShadow: '0 18px 40px -16px rgba(26,58,82,.45)' }}
+          data-testid="ph-card" data-sheet={sheet || undefined}>
       <div className="flex items-start justify-between gap-2">
         <span className="text-[12.5px] font-medium text-ink-muted">
           {isNew ? t('rsw_ph_new_head', { n: total + 1 }) : t('rsw_ph_head', { n: row.n, m: total, s: stateWord })}
         </span>
-        <button type="button" onClick={onClose} aria-label={t('close')} data-testid="ph-close"
-                className="-mt-1 -mr-1 w-8 h-8 grid place-items-center rounded-lg text-ink-muted hover:bg-[#fcf6ea]">
+        <button type="button" onClick={close} aria-label={t('close')} data-testid="ph-close"
+                className="tap-44 -mt-1 -mr-1 w-8 h-8 grid place-items-center rounded-lg text-ink-muted hover:bg-[#fcf6ea]">
           <X size={18} aria-hidden="true" />
         </button>
       </div>
@@ -256,7 +266,7 @@ function PhaseCard({ jobId, row, isNew, total, tasks, names, t, top, onClose, on
           <input type="date" value={due} required={hadDate} onChange={(e) => setDue(e.target.value)}
                  className={inp} style={box} data-testid="ph-due" />
         </label>
-        <span className="h-9 px-3 rounded-[10px] grid place-items-center text-[13px] text-ink tabular-nums" style={{ background: SUNK }}
+        <span className={`${btnH} px-3 rounded-[10px] grid place-items-center text-[13px] text-ink tabular-nums`} style={{ background: SUNK }}
               title={t('rsw_ph_days_title')} data-testid="ph-days">
           {days != null ? t('rsw_ph_days', { n: days }) : '—'}
         </span>
@@ -275,7 +285,7 @@ function PhaseCard({ jobId, row, isNew, total, tasks, names, t, top, onClose, on
             const on = team.some((x) => x.toLowerCase() === n.toLowerCase());
             return (
               <button key={n} type="button" onClick={() => toggle(n)} aria-pressed={on} data-testid="ph-team-chip"
-                      className={`inline-flex items-center gap-1.5 h-8 pl-1 pr-2.5 rounded-full text-[13px] font-semibold ${on ? 'bg-[#d9e7eb] text-teal-deep' : 'bg-paper text-ink'}`}
+                      className={`tap-44 inline-flex items-center gap-1.5 h-8 pl-1 pr-2.5 rounded-full text-[13px] font-semibold ${on ? 'bg-[#d9e7eb] text-teal-deep' : 'bg-paper text-ink'}`}
                       style={{ border: `1px solid ${on ? '#2d6a7f' : '#c9b48e'}` }}>
                 <i className="not-italic w-6 h-6 rounded-full grid place-items-center text-[10px] font-bold" style={{ background: on ? '#fff' : SUNK }}>{initials(n)}</i>
                 {n}
@@ -286,7 +296,7 @@ function PhaseCard({ jobId, row, isNew, total, tasks, names, t, top, onClose, on
             <input value={extra} onChange={(e) => setExtra(e.target.value)} placeholder={t('rsw_ph_add_name')}
                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addName(); } }}
                    className="w-24 bg-transparent outline-none text-[13px]" data-testid="ph-team-new" />
-            <button type="button" onClick={addName} aria-label={t('rsw_ph_add_name')} className="w-6 h-6 grid place-items-center text-teal">
+            <button type="button" onClick={addName} aria-label={t('rsw_ph_add_name')} className="tap-44 w-6 h-6 grid place-items-center text-teal">
               <Plus size={14} aria-hidden="true" />
             </button>
           </span>
@@ -298,7 +308,7 @@ function PhaseCard({ jobId, row, isNew, total, tasks, names, t, top, onClose, on
         <div className="grid grid-cols-3 rounded-[10px] p-[3px] gap-[3px]" style={{ background: SUNK }} role="radiogroup">
           {STATES.map(([k, l]) => (
             <button key={k} type="button" role="radio" aria-checked={state === k} onClick={() => setState(k)} data-testid={`ph-state-${k}`}
-                    className={`h-8 rounded-lg text-[13px] font-semibold ${state === k ? 'bg-paper text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}>
+                    className={`${sheet ? 'h-11' : 'h-8'} rounded-lg text-[13px] font-semibold ${state === k ? 'bg-paper text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}>
               {t(l)}
             </button>
           ))}
@@ -334,21 +344,57 @@ function PhaseCard({ jobId, row, isNew, total, tasks, names, t, top, onClose, on
       <div className="flex items-center justify-between gap-2 pt-3" style={{ borderTop: `1px solid ${LINE}` }}>
         {!isNew ? (
           <button type="button" onClick={remove} disabled={busy} data-testid="ph-delete"
-                  className="inline-flex items-center gap-1.5 h-9 px-2 rounded-lg text-[13.5px] font-semibold text-red-warn hover:bg-[#f8e1e4]">
+                  className={`inline-flex items-center gap-1.5 ${btnH} px-2 rounded-lg text-[13.5px] font-semibold text-red-warn hover:bg-[#f8e1e4]`}>
             <Trash2 size={15} aria-hidden="true" />{sure ? t('rsw_ph_delete_sure') : t('ui_delete')}
           </button>
         ) : <span />}
         <span className="flex gap-2">
-          <button type="button" onClick={onClose} className="h-9 px-3.5 rounded-[10px] text-[13.5px] font-semibold text-ink bg-paper" style={box}>
+          <button type="button" onClick={close} className={`${btnH} px-3.5 rounded-[10px] text-[13.5px] font-semibold text-ink bg-paper`} style={box}>
             {t('cancel')}
           </button>
           <button type="submit" disabled={busy || !title.trim()} data-testid="ph-save"
-                  className="h-9 px-3.5 rounded-[10px] text-[13.5px] font-semibold bg-teal text-paper hover:bg-teal-deep disabled:opacity-60 inline-flex items-center gap-1.5">
+                  className={`${btnH} px-3.5 rounded-[10px] text-[13.5px] font-semibold bg-teal text-paper hover:bg-teal-deep disabled:opacity-60 inline-flex items-center gap-1.5`}>
             {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}{t('ui_save')}
           </button>
         </span>
       </div>
     </form>
+  );
+  if (!sheet) return card;
+  return (
+    <div className="fixed inset-0 z-[70] bg-ink/40 flex items-end sm:items-center justify-center" {...modal.dialogProps}
+         onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }} data-testid="task-sheet">
+      {card}
+    </div>
+  );
+}
+
+/** Says when a new date took the tasks that wait on this one along. */
+export function tellMoved(row, t) {
+  if (row?.moved) toast.info(t(row.moved === 1 ? 'pm_deps_moved_one' : 'pm_deps_moved', { n: row.moved }));
+}
+
+/** The phase card as a sheet, for the task lists of the project page. */
+export function TaskSheet({ jobId, taskId, tasks, t, onClose, onReload }) {
+  const rows = useMemo(() => planRows(tasks, null), [tasks]);
+  const names = useMemo(() => teamOf(tasks).map((m) => m.name).slice(0, 12), [tasks]);
+  const row = rows.find((r) => r.task.id === taskId);
+  if (!row) return null;
+  return (
+    <PhaseCard key={taskId} sheet jobId={jobId} row={row} total={rows.length} tasks={tasks} names={names} t={t}
+               onClose={onClose} onSaved={async (keep) => { await onReload(); if (!keep) onClose(); }} />
+  );
+}
+
+/** When a task is due and who does it, as one small line; empty without both. */
+export function TaskWhen({ task, className = '' }) {
+  const due = parseDay(task.due_date);
+  const text = [due && shortRange(due), task.assignee].filter(Boolean).join(' · ');
+  if (!text) return null;
+  return (
+    <span className={`flex items-center gap-1 text-[12px] text-ink-muted tabular-nums ${className}`} data-testid={`task-when-${task.id}`}>
+      <CalendarDays size={12} aria-hidden="true" className="shrink-0" /><span className="truncate">{text}</span>
+    </span>
   );
 }
 

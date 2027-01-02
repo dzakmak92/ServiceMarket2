@@ -6,6 +6,7 @@ import { useLang } from '../../contexts/LangContext';
 import PlanUsage from '../../components/plan/PlanUsage';
 import { fmtEur, moneyLocale } from '../../utils/money';
 import { jobPipeline } from '../../utils/moneyFigures';
+import LoadError from '../../components/LoadError';
 import { statusLabel } from '../../utils/jobStatus';
 import {
   workWeek, onDay, bucketOf, shortRange, spanOf, matches, sameDay, dayKeyOf, ON_SITE,
@@ -42,8 +43,14 @@ export default function AuftraegePage() {
   const [jobs, setJobs] = useState([]);
   const [quotes, setQuotes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [failed, setFailed] = useState(false);
-  const [chip, setChip] = useState('now');
+  const [failed, setFailed] = useState(null);
+  /* In the address, so that back from a job finds the same list. */
+  const chip = GROUPS[params.get('f')] ? params.get('f') : 'now';
+  const setChip = (k) => setParams((p) => {
+    const n = new URLSearchParams(p);
+    if (k === 'now') n.delete('f'); else n.set('f', k);
+    return n;
+  }, { replace: true });
   const [search, setSearch] = useState('');
   const [weekOff, setWeekOff] = useState(0);
   const [day, setDay] = useState(null);
@@ -57,9 +64,9 @@ export default function AuftraegePage() {
       ]);
       setJobs((j.data?.jobs || []).filter((x) => x.mode !== 'recurring'));
       setQuotes(q?.data?.quotes || []);
-      setFailed(false);
-    } catch {
-      setFailed(true);
+      setFailed(null);
+    } catch (e) {
+      setFailed(e);
     } finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -154,8 +161,8 @@ export default function AuftraegePage() {
       </div>
       {loading ? (
         <div className="flex justify-center py-12"><Loader2 size={22} className="text-teal animate-spin" /></div>
-      ) : failed ? (
-        <p className="px-4 py-8 text-[13px] text-ink-muted" data-testid="ar-failed">{t('ar_load_failed')}</p>
+      ) : failed && !jobs.length ? (
+        <div className="px-3.5 pb-3.5" data-testid="ar-failed"><LoadError error={failed} onRetry={load} /></div>
       ) : groups.length === 0 ? (
         <Empty chip={chip} t={t} search={search} />
       ) : groups.map((g) => (
@@ -190,7 +197,7 @@ export default function AuftraegePage() {
             </Btn>
           </div>
         </div>
-        {top}
+        {!(failed && !jobs.length) && top}
         {wide ? (
           <div className="grid grid-cols-[minmax(340px,400px)_minmax(0,1fr)] gap-0 bg-paper rounded-xl overflow-hidden items-stretch"
                style={{ border: `1px solid ${LINE}` }}>
