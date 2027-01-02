@@ -15,7 +15,8 @@ The figures follow the definitions the rest of the app already uses:
   gross, which is what "Umsatz = bezahlt" means in the design;
 - "laufend" is the worth of agreed jobs not yet invoiced (accepted, scheduled,
   in progress, completed), counted as `moneyFigures.jobPipeline` counts a
-  won job: the contract amount, else the accepted quote's gross. Recurring
+  won job: the contract amount, else the accepted quote's gross, plus the
+  approved Nachträge. Recurring
   visits are left out, as on Aufträge.
 """
 from __future__ import annotations
@@ -25,6 +26,7 @@ from typing import Any, Optional
 
 from db import pg
 from repositories.invoices import RECEIVABLE_SQL
+from repositories.jobs import CHANGES_GROSS
 
 RUNNING = ("accepted", "scheduled", "in_progress", "completed")
 OPEN_QUOTE = ("sent", "viewed", "negotiating")
@@ -34,9 +36,10 @@ _JOB_RANK = ("case j.status when 'in_progress' then 0 when 'completed' then 1 "
              "when 'scheduled' then 2 when 'accepted' then 3 when 'quoted' then 4 "
              "when 'lead' then 5 else 9 end")
 
-_WORTH = ("coalesce(nullif(j.contract_amount, 0), "
+_WORTH = ("(coalesce(nullif(j.contract_amount, 0), "
           "(select q.gross_total from quotes q where q.job_id = j.id and q.pro_id = j.pro_id "
-          "and q.status = 'accepted' order by q.decided_at desc nulls last limit 1), 0)")
+          "and q.status = 'accepted' order by q.decided_at desc nulls last limit 1), 0) "
+          f"+ {CHANGES_GROSS})")
 
 
 def _blank() -> dict:

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from datetime import date, datetime, timezone
 from typing import Optional
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 from auth import get_current_user
 from db import pg
@@ -24,6 +25,13 @@ class TaskIn(BaseModel):
     sort_order: Optional[int] = None
     assignee: Optional[str] = None
     due_date: Optional[date] = None
+    # The task this one waits on; "" and null both mean none.
+    depends_on: Optional[UUID] = None
+
+    @field_validator("depends_on", mode="before")
+    @classmethod
+    def _none(cls, v):
+        return None if v == "" else v
 
 
 class TaskPatch(TaskIn):
@@ -36,7 +44,7 @@ class MaterialIn(BaseModel):
     brand: Optional[str] = None
     barcode: Optional[str] = None
     qty: float = 1
-    unit: str = "pcs"
+    unit: str = "Stk"
     planned_cost: float = 0
     actual_cost: Optional[float] = None
     supplier: Optional[str] = None
@@ -189,6 +197,8 @@ async def add_task(job_id: str, body: TaskIn, user: dict = Depends(get_current_u
     try:
         return await repo.create_task(await require_pro_id(user), job_id,
                                       body.model_dump(exclude_none=True))
+    except repo.BadDependency as e:
+        raise HTTPException(400, str(e))
     except LookupError as e:
         raise _nf(e)
 
@@ -197,11 +207,13 @@ async def add_task(job_id: str, body: TaskIn, user: dict = Depends(get_current_u
 async def patch_task(job_id: str, task_id: str, body: TaskPatch,
                      user: dict = Depends(get_current_user)):
     try:
-        # due_date sent as null removes the date; other nulls change nothing.
-        clear = tuple(f for f in ("due_date",)
+        # due_date and depends_on sent as null are removed; other nulls change nothing.
+        clear = tuple(f for f in ("due_date", "depends_on")
                       if f in body.model_fields_set and getattr(body, f) is None)
         row = await repo.update_task(await require_pro_id(user), job_id, task_id,
                                      body.model_dump(exclude_none=True), clear=clear)
+    except repo.BadDependency as e:
+        raise HTTPException(400, str(e))
     except LookupError as e:
         raise _nf(e)
     if not row:
