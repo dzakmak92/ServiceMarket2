@@ -131,7 +131,7 @@ export default function ThreeWeekView({
   }, [jobs]);
 
   const closePop = useCallback(() => setPop(null), []);
-  useEscapeKey(!!pop, closePop);
+  useEscapeKey(!!pop, closePop, { lock: false });
   useEffect(() => {
     if (!pop) return undefined;
     const fn = (e) => {

@@ -44,7 +44,7 @@ export default function MobileNav() {
     set();
     const ro = new ResizeObserver(set);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); document.documentElement.style.removeProperty('--tabbar-h'); };
   });
   /* Escape closes the sheet — it only closed on a backdrop tap. */
   useEscapeKey(moreOpen, () => setMoreOpen(false));

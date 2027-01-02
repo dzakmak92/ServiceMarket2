@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
+import useEscapeKey from '../../../hooks/useEscapeKey';
 import {
   Loader2, FileText, Calculator, FolderKanban, Sparkles, Users, TrendingUp, RotateCcw, X, Rocket,
 } from 'lucide-react';
@@ -154,6 +155,7 @@ function OcrPanel() {
 }
 
 function RefundModal({ pro, toolkit, onClose, onDone }) {
+  useEscapeKey(true, onClose);
   const { t } = useLang();
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);

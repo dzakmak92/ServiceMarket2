@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
 import api from '../../../api/client';
+import useSheetModal from '../../../hooks/useSheetModal';
 import { API, errText } from './lib';
 import './kampagnen.css';
 
@@ -49,21 +50,18 @@ export function CampNav({ on, blocked }) {
     items={[['kampagnen', 'Kampagnen'], ['vorlagen', 'Vorlagen'], ['sperr', 'Sperrliste', blocked ?? null]]} />;
 }
 
-/* A small dialog in the campaign style. Escape and the backdrop close it. */
+/* A small dialog in the campaign style. Back, Escape and the backdrop close
+   it, and ask first once something was typed. */
 export function Modal({ title, sub, onClose, children, foot, wide = false, testid }) {
-  const box = useRef(null);
+  const { panel: box, close } = useSheetModal(true, onClose, { typed: true });
   useEffect(() => {
-    const k = (e) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', k);
-    const f = box.current?.querySelector('input, textarea, select, button.primary');
-    f?.focus();
-    return () => window.removeEventListener('keydown', k);
-  }, [onClose]);
+    box.current?.querySelector('input, textarea, select, button.primary')?.focus();
+  }, [box]);
   return (
-    <div className="okamp okm" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="okamp okm" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <div className={`okm-box${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={box} data-testid={testid}>
         <div className="okm-h"><div><h3>{title}</h3>{sub && <p className="meta">{sub}</p>}</div>
-          <button type="button" className="iconbtn" onClick={onClose} aria-label="Schließen"><X className="i s16" /></button></div>
+          <button type="button" className="iconbtn" onClick={close} aria-label="Schließen"><X className="i s16" /></button></div>
         <div className="okm-b">{children}</div>
         {foot && <div className="okm-f">{foot}</div>}
       </div>

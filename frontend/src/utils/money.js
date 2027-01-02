@@ -46,6 +46,38 @@ export const fmtEur0 = (v) =>
 export const fmtNum = (v, digits = 0) =>
   new Intl.NumberFormat(LOCALE, { maximumFractionDigits: digits }).format(Number(v || 0));
 
+const UNITS = { m2: 'm²', m3: 'm³', qm: 'm²', pcs: 'sh_unit_pcs', pc: 'sh_unit_pcs', piece: 'sh_unit_pcs',
+  flat: 'sh_unit_flat', hour: 'sh_unit_hour', hours: 'sh_unit_hour', day: 'sh_unit_day', days: 'sh_unit_day' };
+
+/** The stored unit as a person reads it: m2 → m², pcs → Stk. Without `t`
+    only the signs are changed; an own unit ("lfm") passes through. */
+export function fmtUnit(unit, t) {
+  const u = String(unit || '').trim();
+  const to = UNITS[u.toLowerCase()];
+  if (!to) return u;
+  if (!to.startsWith('sh_')) return to;
+  return t ? t(to) : u;
+}
+
+/** A quantity with its unit: 1234.5, 'm2' → "1.234,5 m²". An empty value is
+    a dash, not 0. */
+export const fmtQty = (v, unit, t, digits = 2) => {
+  if (v == null || v === '' || !Number.isFinite(Number(v))) return '—';
+  const opts = { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: digits };
+  // Out of the currency formatter, like fmtEurBare: de-AT groups a plain
+  // number with a space and an amount with a full stop.
+  const n = new Intl.NumberFormat(LOCALE, opts).formatToParts(Number(v))
+    .filter((p) => p.type !== 'currency').map((p) => p.value).join('').trim();
+  return unit ? `${n} ${fmtUnit(unit, t)}` : n;
+};
+
+/** 7.5 → "7,5 %", never rounded to 8. */
+export const fmtPct = (v, digits = 2) => `${fmtQty(v ?? 0, '', null, digits)} %`;
+
+/** A time of day without seconds: "13:30". */
+export const fmtTime = (v) => (v
+  ? new Date(v).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }) : '—');
+
 /**
  * An amount with the currency sign taken off — for a row of narrow money
  * fields that say "€" once in the heading above them.
@@ -75,4 +107,6 @@ export const fmtDateLong = (v) => (v
   : '—');
 
 /** Date and time, for audit trails and activity feeds. */
-export const fmtDateTime = (v) => (v ? new Date(v).toLocaleString(LOCALE) : '—');
+export const fmtDateTime = (v) => (v ? new Date(v).toLocaleString(LOCALE, {
+  day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
+}) : '—');

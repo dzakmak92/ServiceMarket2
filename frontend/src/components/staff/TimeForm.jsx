@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { formatError } from '../../api/client';
+import useEscapeKey from '../../hooks/useEscapeKey';
 import { clockOf, dayOf, hoursLabel, intervalOf } from '../../utils/staff';
 
 /**
@@ -9,6 +10,8 @@ import { clockOf, dayOf, hoursLabel, intervalOf } from '../../utils/staff';
  * before anything is saved. `onSave(body)` does the request.
  */
 export default function TimeForm({ entry, t, onSave, onClose, idPrefix = 'time' }) {
+  /* In the page, not over it: back closes the form, the page stays usable. */
+  useEscapeKey(true, onClose, { typed: true, lock: false });
   const [f, setF] = useState(() => {
     if (!entry) return { day: dayOf(new Date()), from: '', to: '', note: '' };
     const a = new Date(entry.started_at);

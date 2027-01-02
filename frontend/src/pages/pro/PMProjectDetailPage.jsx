@@ -8,6 +8,7 @@ import StoredImage from '../../components/StoredImage';
 import { signedUrl } from '../../api/files';
 import { sendOrQueue, newId } from '../../offline/queue';
 import { useLang } from '../../contexts/LangContext';
+import useEscapeKey from '../../hooks/useEscapeKey';
 import {
   ArrowLeft, Loader2, Plus, Trash2, KanbanSquare, Boxes, BookOpen, Share2,
   Copy, RefreshCw, ExternalLink, Save, LayoutDashboard, CalendarDays, UserPlus, X, Eye, Receipt,
@@ -419,6 +420,7 @@ function MaterialsTab({ projectId, t }) {
   const [lookingUp, setLookingUp] = useState(false);
   const [uploadingId, setUploadingId] = useState(null);
   const [lightbox, setLightbox] = useState(null);
+  useEscapeKey(!!lightbox, () => setLightbox(null));
 
   const load = async () => {
     setLoading(true);

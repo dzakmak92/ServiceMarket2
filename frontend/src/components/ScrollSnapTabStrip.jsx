@@ -65,8 +65,8 @@ export default function ScrollSnapTabStrip({
   };
 
   const baseTab = variant === 'pills'
-    ? 'px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider transition-colors flex-shrink-0 scroll-snap-align-start'
-    : 'px-3 py-2 text-sm font-bold border-b-2 transition-colors flex-shrink-0 scroll-snap-align-start whitespace-nowrap';
+    ? 'px-4 py-1.5 max-md:min-h-[44px] rounded-full text-xs font-bold uppercase tracking-wider transition-colors flex-shrink-0 scroll-snap-align-start'
+    : 'px-3 py-2 max-md:min-h-[44px] text-sm font-bold border-b-2 transition-colors flex-shrink-0 scroll-snap-align-start whitespace-nowrap';
 
   const activeStyles = variant === 'pills'
     ? 'bg-teal text-paper'
@@ -81,7 +81,7 @@ export default function ScrollSnapTabStrip({
       {showArrows.left && (
         <button
           onClick={() => nudge(-1)}
-          className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-paper border border-sm-border shadow-md flex items-center justify-center hover:bg-cream-deep transition-colors md:hidden"
+          className="tap-44 absolute left-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-paper border border-sm-border shadow-md flex items-center justify-center hover:bg-cream-deep transition-colors md:hidden"
           aria-label={t('ui_scroll_left')}
           data-testid={`${testidPrefix}-scroll-left`}
         >
@@ -92,7 +92,7 @@ export default function ScrollSnapTabStrip({
       {showArrows.right && (
         <button
           onClick={() => nudge(1)}
-          className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-paper border border-sm-border shadow-md flex items-center justify-center hover:bg-cream-deep transition-colors md:hidden"
+          className="tap-44 absolute right-0 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-paper border border-sm-border shadow-md flex items-center justify-center hover:bg-cream-deep transition-colors md:hidden"
           aria-label={t('ui_scroll_right')}
           data-testid={`${testidPrefix}-scroll-right`}
         >

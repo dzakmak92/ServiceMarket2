@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Radar, ArrowLeft, RefreshCw, Plus, Search, KanbanSquare, CalendarClock, Download, ShieldCheck, Lock, MousePointerClick } from 'lucide-react';
 import api, { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import useEscapeKey from '../../hooks/useEscapeKey';
 import { Chips, useWide } from '../pro/arbeit/ui';
 import { EMPTY_FILTERS, toParams, useDebounced, fmt, pct, STATUS, isoDay } from './lib';
 import { pickedNames } from './prospectorLogic';
@@ -210,6 +211,7 @@ export default function ProspectorPage() {
   const pickOnMap = useCallback((id) => { if (wide) setSelected(id); }, [wide]);
   const openDetails = useCallback((id) => { setSelected(id); setFlash(Date.now()); }, []);
   const closeDetails = useCallback(() => setSelected(null), []);
+  useEscapeKey(!!selected && (!wide || tab !== 'find'), closeDetails);
   const locate = useCallback((p) => {
     setTab('find');
     setFlyTo({ key: `${p.id}-${Date.now()}`, lat: p.lat, lng: p.lng, zoom: 16 });

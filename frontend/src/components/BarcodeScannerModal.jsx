@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
+import useEscapeKey from '../hooks/useEscapeKey';
 import { X, ScanBarcode, Loader2, Keyboard } from 'lucide-react';
 
 const REGION_ID = 'pm-barcode-reader';
@@ -57,6 +58,7 @@ export default function BarcodeScannerModal({ onDetected, onClose, t }) {
   };
 
   const close = () => { stop().finally(onClose); };
+  useEscapeKey(true, close);
   const submitManual = () => {
     const code = manual.replace(/\D/g, '');
     if (code.length >= 6) { handledRef.current = true; stop().finally(() => onDetected(code)); }

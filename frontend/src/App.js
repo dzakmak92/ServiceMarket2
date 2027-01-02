@@ -24,6 +24,7 @@ import ProHomePage from "./pages/pro/ProHomePage";
 import { PlanProvider } from "./contexts/PlanContext";
 import TrialBanner from "./components/plan/TrialBanner";
 import PaywallDialog from "./components/plan/PaywallDialog";
+import SessionEnded from "./components/SessionEnded";
 import EmailVerifyBanner from "./components/EmailVerifyBanner";
 
 import { nextFrom } from "./utils/authNext";
@@ -659,6 +660,17 @@ function AccountLanguage() {
   return null;
 }
 
+/* On a phone above the bottom bar (and the keyboard): at the top a message
+   lay on the bell and the account button, and far from the thumb. */
+function Messages() {
+  const desktop = useIsDesktop();
+  return (
+    <Toaster position={desktop ? "top-right" : "bottom-center"} richColors closeButton
+             offset={desktop ? undefined : { bottom: "calc(max(var(--tabbar-h, 0px), var(--kb, 0px)) + 12px)" }}
+             mobileOffset={{ bottom: "calc(max(var(--tabbar-h, 0px), var(--kb, 0px)) + 12px)", left: 12, right: 12 }} />
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -670,8 +682,9 @@ export default function App() {
               <AppShell />
               {/* A 402 from the plan gate opens this (api/client.js). */}
               <PaywallDialog />
+              <SessionEnded />
             </PlanProvider>
-            <Toaster position="top-right" richColors closeButton />
+            <Messages />
           </CookieConsentProvider>
         </AuthProvider>
       </LangProvider>

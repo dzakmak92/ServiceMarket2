@@ -203,6 +203,12 @@ export default function AuthPage() {
             </button>
           </p>
 
+          {mode === 'login' && location.search.includes('ended=1') && (
+            <p role="status" className="mb-5 rounded-[14px] border border-sm-border bg-cream-soft px-4 py-3 text-sm text-ink" data-testid="session-ended-note">
+              {t('sh_ended_note')}
+            </p>
+          )}
+
           {!showForm && (
             <div className="rounded-[14px] border border-sm-border bg-cream-soft p-4 space-y-2" data-testid="invite-only-note">
               <p className="font-semibold text-ink">{t('w1s_invite_only_title')}</p>

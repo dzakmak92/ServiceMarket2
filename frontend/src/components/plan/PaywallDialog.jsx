@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Lock, X, ArrowRight } from 'lucide-react';
 import { useLang } from '../../contexts/LangContext';
 import { usePlan } from '../../contexts/PlanContext';
 import useIsBoss from '../../hooks/useIsBoss';
+import useSheetModal from '../../hooks/useSheetModal';
 import { joinNames, paywallKey, planNamesFor, requiredTitleKey, shouldShowPaywall } from '../../utils/planLogic';
 
 /* The dialog for a 402 from the plan gate (api/client.js fires
@@ -33,13 +34,10 @@ export default function PaywallDialog() {
     setRefusal(null);
   }, [refusal]);
 
-  useEffect(() => {
-    if (!refusal) return undefined;
-    closeRef.current?.focus();
-    const esc = (e) => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', esc);
-    return () => document.removeEventListener('keydown', esc);
-  }, [refusal, close]);
+  const { panel } = useSheetModal(!!refusal, close, { initialFocus: closeRef });
+  /* It speaks about the page it came up on. */
+  const { pathname } = useLocation();
+  useEffect(() => { setRefusal(null); }, [pathname]);
 
   if (!refusal) return null;
 
@@ -63,7 +61,7 @@ export default function PaywallDialog() {
   return (
     <div className="fixed inset-0 z-[80] bg-black/40 flex items-end sm:items-center justify-center p-4"
          onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }} data-testid="paywall-dialog">
-      <div role="dialog" aria-modal="true" aria-labelledby="paywall-title"
+      <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="paywall-title"
            className="w-full max-w-md rounded-2xl bg-paper shadow-xl border border-sm-border p-5">
         <div className="flex items-start gap-3">
           <span className="w-10 h-10 rounded-xl bg-[#fbeee0] text-[#7a4a10] grid place-items-center shrink-0" aria-hidden="true">
@@ -74,7 +72,7 @@ export default function PaywallDialog() {
             <p className="text-[14px] leading-5 text-ink-soft mt-1.5" data-testid="paywall-text">{text}</p>
             {!boss && <p className="text-[14px] leading-5 text-ink-soft mt-1.5">{t('b5st_plan_owner')}</p>}
           </div>
-          <button type="button" ref={closeRef} onClick={close} className="p-1 rounded-lg text-ink-muted hover:text-ink"
+          <button type="button" ref={closeRef} onClick={close} className="tap-44 p-1 rounded-lg text-ink-muted hover:text-ink"
                   aria-label={t('btn_close')} data-testid="paywall-close">
             <X size={18} />
           </button>

@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
+import useSheetModal from '../../hooks/useSheetModal';
 import { moneyLocale } from '../../utils/money';
 import { Link } from 'react-router-dom';
 import {
@@ -39,38 +40,8 @@ const STATUS_KEY = {
 };
 
 export default function JobSheet({ appt, onClose, onPrimary, t }) {
-  const panel = useRef(null);
   const closeBtn = useRef(null);
-
-  /* It looked like a modal and behaved like a decorated div: Escape did
-     nothing, focus stayed on the calendar button behind the overlay, and Tab
-     walked seventeen controls underneath before reaching anything inside. */
-  useEffect(() => {
-    if (!appt) return undefined;
-    closeBtn.current?.focus();
-    const onKey = (e) => {
-      if (e.key === 'Escape') { e.stopPropagation(); onClose?.(); return; }
-      if (e.key !== 'Tab' || !panel.current) return;
-      const items = [...panel.current.querySelectorAll(
-        'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])')]
-        .filter((el) => el.offsetParent !== null);
-      if (!items.length) return;
-      const first = items[0], last = items[items.length - 1];
-      /* Wrap at both ends, so the sheet is a room rather than a doorway. */
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    };
-    document.addEventListener('keydown', onKey, true);
-    /* The page behind a bottom sheet must not scroll: on a phone a gesture
-       that starts on the backdrop otherwise drags the calendar around
-       underneath the sheet. */
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey, true);
-      document.body.style.overflow = prev;
-    };
-  }, [appt, onClose]);
+  const { panel } = useSheetModal(!!appt, onClose, { initialFocus: closeBtn });
 
   if (!appt) return null;
   const phone = telHref(appt.customer_phone);

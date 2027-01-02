@@ -443,3 +443,43 @@
 .prospect-popup .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 8px 28px rgba(26, 58, 82, 0.18); }
 .prospect-popup .leaflet-popup-content { margin: 12px 14px; }
 .prospect-popup a.leaflet-popup-close-button { width: 28px; height: 28px; font-size: 20px; color: #4d6477; }
+
+/* ── Phones (below the sidebar width) ─────────────────── */
+
+/* An iPhone zooms into any field whose text is smaller than 16 px and stays
+   zoomed. One rule for every field of the app, whatever its class says; a
+   field that is meant to be larger keeps its size. */
+@media (max-width: 1023px) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([class*="text-lg"]):not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]):not([class*="text-[17"]):not([class*="text-[18"]):not([class*="text-[2"]),
+  select:not([class*="text-lg"]):not([class*="text-xl"]),
+  textarea { font-size: 16px !important; }
+}
+
+/* `tap-44`: a small icon button keeps its look and gets a touch area of at
+   least 44 × 44 px around its middle. Needs free space: two of them closer
+   than that share the gap, the later one on top. :where, so that a button
+   placed with `absolute` or `sticky` stays where it is. */
+@media (max-width: 1023px) {
+  :where(.tap-44) { position: relative; }
+  .tap-44::after {
+    content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 100%; height: 100%; min-width: 44px; min-height: 44px;
+  }
+  /* The pills and buttons of the shared classes are a finger high. */
+  :where(.btn-primary, .btn-amber, .btn-ghost, .btn-secondary, .btn-danger, .chip, .chip-active, .admin-btn) { min-height: 44px; }
+  :where(.chip, .chip-active) { display: inline-flex; align-items: center; justify-content: center; }
+}
+
+/* A window over the page ends where the keyboard begins (--kb, lib/viewport.js)
+   and is never taller than what is left: with the keyboard open or the phone
+   held sideways its content scrolls instead of leaving the screen. */
+.fixed.inset-0.flex, .fixed.inset-0.grid { bottom: var(--kb, 0px); }
+.kb-open .fixed.inset-0.flex > *, .kb-open .fixed.inset-0.grid > *, .kb-open [data-sheet] {
+  max-height: calc(100vh - var(--kb, 0px) - 16px) !important; overflow-y: auto;
+}
+@media (max-height: 500px) {
+  .fixed.inset-0.flex > *, .fixed.inset-0.grid > *, [data-sheet] {
+    max-height: calc(100vh - 16px) !important; max-height: calc(100dvh - var(--kb, 0px) - 16px) !important; overflow-y: auto;
+  }
+}
+[data-sheet] { max-height: calc(100vh - 16px); overflow-y: auto; }

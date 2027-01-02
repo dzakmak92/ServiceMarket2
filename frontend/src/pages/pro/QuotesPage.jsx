@@ -4,6 +4,7 @@ import CalcDraftList, { useCalcDrafts } from '../../components/pro/CalcDraftList
 import SkeletonList from '../../components/motion/SkeletonList';
 import api, { errorText } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import useEscapeKey from '../../hooks/useEscapeKey';
 import PlanUsage from '../../components/plan/PlanUsage';
 import { fmtEur } from '../../utils/money';
 import ConvertSheet from '../../components/pro/ConvertSheet';
@@ -285,6 +286,7 @@ export default function QuotesPage() {
   // Which quote is being confirmed for deletion. The ••• menus keep their own
   // open state inside CompactRow.
   const [deleting, setDeleting] = useState(null);
+  useEscapeKey(!!deleting, () => setDeleting(null));
   // Which quote just changed tabs, so the list can say so. Cleared on a timer
   // and by any further interaction.
   const [moved, setMoved] = useState(null);

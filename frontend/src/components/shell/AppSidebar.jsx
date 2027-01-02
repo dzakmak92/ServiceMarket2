@@ -74,7 +74,7 @@ export default function AppSidebar() {
   }, [location.pathname, loadCounts]);
 
   useEffect(() => { setMoreOpen(false); }, [location.pathname]);
-  useEscapeKey(moreOpen, () => setMoreOpen(false));
+  useEscapeKey(moreOpen, () => setMoreOpen(false), { lock: false });
   useEffect(() => {
     if (!moreOpen) return undefined;
     const close = (e) => { if (footRef.current && !footRef.current.contains(e.target)) setMoreOpen(false); };

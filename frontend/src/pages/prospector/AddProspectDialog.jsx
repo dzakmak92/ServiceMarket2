@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { X } from 'lucide-react';
 import api, { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import useEscapeKey from '../../hooks/useEscapeKey';
 
 /* Adding a business by hand. The country is a required, visible choice:
    it used to be copied silently from the current filter, and the country
@@ -13,6 +14,7 @@ const EMPTY = { name: '', category_key: '', country: '', street: '', postal_code
 const inputCls = 'rsp-in mt-1 block !h-10 !text-[13.5px]';
 
 export default function AddProspectDialog({ meta, defaultCategory, onClose, onCreated }) {
+  const ask = useEscapeKey(true, onClose, { typed: true });
   const { t } = useLang();
   const [f, setF] = useState({ ...EMPTY, category_key: defaultCategory || '' });
   const [busy, setBusy] = useState(false);
@@ -31,12 +33,12 @@ export default function AddProspectDialog({ meta, defaultCategory, onClose, onCr
   };
 
   return (
-    <div className="fixed inset-0 z-[1200] bg-ink/30 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[1200] bg-ink/30 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={ask}>
       <form onSubmit={save} onClick={(e) => e.stopPropagation()} data-testid="add-prospect-dialog"
         className="bg-paper w-full sm:max-w-[520px] max-h-[92vh] overflow-y-auto rounded-t-[16px] sm:rounded-[16px] shadow-2xl p-5 space-y-3 border border-[#e6d6b8]">
         <div className="flex items-center justify-between">
           <h2 className="font-headings font-bold text-ink text-[20px] leading-6">{t('pr_add_title')}</h2>
-          <button type="button" onClick={onClose} className="w-9 h-9 rounded-full hover:bg-cream-deep flex items-center justify-center text-ink-soft" aria-label="Close"><X size={18} /></button>
+          <button type="button" onClick={ask} className="w-9 h-9 rounded-full hover:bg-cream-deep flex items-center justify-center text-ink-soft" aria-label="Close"><X size={18} /></button>
         </div>
         <label className="block text-[12px] text-ink-soft">{t('pr_add_name')} *
           <input value={f.name} onChange={set('name')} required minLength={2} maxLength={300} className={inputCls} data-testid="add-name" autoFocus />
@@ -80,7 +82,7 @@ export default function AddProspectDialog({ meta, defaultCategory, onClose, onCr
         </label>
         <p className="text-[11.5px] text-ink-muted">{t('pr_add_hint')}</p>
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" onClick={onClose} className="rsp-btn">{t('pr_cancel')}</button>
+          <button type="button" onClick={ask} className="rsp-btn">{t('pr_cancel')}</button>
           <button type="submit" disabled={!ready || busy} data-testid="add-save"
             className="rsp-btn primary">{t('pr_add_save')}</button>
         </div>

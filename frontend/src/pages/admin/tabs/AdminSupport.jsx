@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import NumberField from '../../../components/NumberField';
 import { useLang } from '../../../contexts/LangContext';
+import useEscapeKey from '../../../hooks/useEscapeKey';
 import api from '../../../api/client';
 import AdminFilterBar from '../../../components/admin/AdminFilterBar';
 import AdminPagination from '../../../components/admin/AdminPagination';
@@ -246,6 +247,7 @@ function JobDetailsPanel({ jobId, flash, onJobCancelled }) {
 }
 
 function DetailDrawer({ item, onClose, onUpdate, flash }) {
+  useEscapeKey(true, onClose);
   const { t } = useLang();
   const [status, setStatus] = useState(item.status);
   const [response, setResponse] = useState(item.admin_response || '');

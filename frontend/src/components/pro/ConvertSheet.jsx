@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import api, { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import useEscapeKey from '../../hooks/useEscapeKey';
 import { fmtEur } from '../../utils/money';
 import { Loader2, X, Calendar, MapPin, Layers, Hammer } from 'lucide-react';
 
@@ -45,6 +46,7 @@ const DURATIONS = [60, 90, 120, 180, 240, 480];
 
 export default function ConvertSheet({ quote, onClose, onDone }) {
   const { t } = useLang();
+  useEscapeKey(true, onClose);
   const [mode, setMode] = useState('simple');
   const [book, setBook] = useState(true);
   const today = useMemo(() => {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api, { apiBase } from '../../../api/client';
 import { useLang } from '../../../contexts/LangContext';
+import useEscapeKey from '../../../hooks/useEscapeKey';
 import {
   Eye, CheckCircle2, XCircle, Loader2, ExternalLink, FileText,
   Mail, Phone, MapPin, AlertCircle,
@@ -69,6 +70,7 @@ export default function AdminVerifications({ flash, embedded, onCount }) {
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [openId, setOpenId] = useState(null);
+  useEscapeKey(!!openId, () => setOpenId(null));
   const [busy, setBusy] = useState(null);
 
   const fetchData = async () => {

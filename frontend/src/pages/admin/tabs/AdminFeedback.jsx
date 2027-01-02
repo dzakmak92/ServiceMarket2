@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLang } from '../../../contexts/LangContext';
+import useEscapeKey from '../../../hooks/useEscapeKey';
 import api, { formatError } from '../../../api/client';
 import AdminPagination from '../../../components/admin/AdminPagination';
 import { ACard, AdmHead, AdmToolbar, Loading } from '../ui';
@@ -25,6 +26,7 @@ function StatusPill({ status }) {
 }
 
 function DetailDrawer({ item, onClose, onUpdate }) {
+  useEscapeKey(true, onClose);
   const { t } = useLang();
   const [status, setStatus] = useState(item.status);
   const [response, setResponse] = useState(item.admin_response || '');
