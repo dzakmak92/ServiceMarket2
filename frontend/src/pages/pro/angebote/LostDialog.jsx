@@ -41,7 +41,7 @@ export default function LostDialog({ q, t, onClose, onSave }) {
             )}
           </div>
           <button type="button" onClick={close} aria-label={t('ui_close')}
-                  className="tap-44 w-8 h-8 grid place-items-center rounded-lg hover:bg-cream-soft text-ink-muted"><X size={16} /></button>
+                  className="w-11 h-11 -mt-2 -mr-2 lg:w-8 lg:h-8 lg:m-0 shrink-0 grid place-items-center rounded-lg hover:bg-cream-soft text-ink-muted"><X size={16} /></button>
         </div>
         <fieldset className="grid gap-0 lg:gap-1.5">
           <legend className="text-[13px] font-semibold text-ink mb-1.5">{t('w2c_lost_reason')}</legend>
@@ -65,8 +65,8 @@ export default function LostDialog({ q, t, onClose, onSave }) {
              data-testid="quote-lost-error">{err.key ? t(err.key) : err.text}</p>
         )}
         <div className="flex justify-end gap-2 mt-4">
-          <button type="button" className="btn-secondary h-10 px-4 text-[14px]" onClick={close}>{t('cancel')}</button>
-          <button type="button" className="btn-primary h-10 px-4 text-[14px]" disabled={busy}
+          <button type="button" className="btn-secondary h-11 lg:h-10 px-4 text-[14px]" onClick={close}>{t('cancel')}</button>
+          <button type="button" className="btn-primary h-11 lg:h-10 px-4 text-[14px]" disabled={busy}
                   onClick={save} data-testid="quote-lost-save">{t('w2c_lost_save')}</button>
         </div>
       </div>

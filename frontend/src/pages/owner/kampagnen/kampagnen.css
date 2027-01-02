@@ -862,7 +862,7 @@
   .okamp .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   /* A link inside a line of text: the line keeps its height. */
   .okamp .btn.quiet.sm[style*="22px"] { min-height: 0; position: relative; }
-  .okamp .btn.quiet.sm[style*="22px"]::after { content: ''; position: absolute; inset: -11px 0; }
+  .okamp .btn.quiet.sm[style*="22px"]::after { content: ''; position: absolute; inset: -13px 0 -11px; }
   .okamp .rsw { height: 46px; } .okamp .rsw button { width: 44px; height: 44px; }
   .okamp .ed .tb { gap: 8px; }
   .okamp .ed .tb code.var, .okamp code.var[role="button"] { height: 36px; padding: 0 10px; position: relative; }

@@ -87,6 +87,7 @@ export default function PMPublicStatusPage() {
   const [fail, setFail] = useState({ key: '', msg: '' });
   const [, once] = useBusy();
   const [notice, setNotice] = useState('');
+  const [rejectingCo, setRejectingCo] = useState(null);
   const noticeRef = useRef(null);
   const [docs, setDocs] = useState([]);
   const failFor = (key) => (fail.key === key ? fail.msg : '');
@@ -397,7 +398,22 @@ export default function PMPublicStatusPage() {
                   </div>
                   <CoPrice c={c} t={t} business={business} />
                 </div>
-                {!jobClosed && <div className="flex gap-2 mt-3">
+                {!jobClosed && rejectingCo === c.id && <div className="mt-3">
+                  <RejectPanel id={c.id} t={t} busy={busy === `c${c.id}`} prefix="portal-co-reject"
+                    title={t('portal_co_reject_title').replace('{n}', coNo(c.co_number) || '')
+                      .replace('{a}', fmtEur(business ? c.net_amount : (c.gross_amount ?? c.net_amount)))}
+                    reasonLabel={t('portal_co_reject_reason')} confirmLabel={t('portal_co_reject_confirm')}
+                    onCancel={() => setRejectingCo(null)}
+                    onConfirm={async (reason) => {
+                      if (!hasName(`c${c.id}`)) return;
+                      const ok = await act(
+                        () => api.post(`/api/portal/${shareToken}/change-orders/${c.id}/reject`,
+                                       { name: signer, reason }),
+                        `c${c.id}`);
+                      if (ok) { setRejectingCo(null); setNotice(t('portal_co_rejected')); }
+                    }} />
+                </div>}
+                {!jobClosed && rejectingCo !== c.id && <div className="flex gap-2 mt-3">
                   <button
                     className="btn-primary text-sm flex-1"
                     disabled={busy === `c${c.id}`}
@@ -414,10 +430,7 @@ export default function PMPublicStatusPage() {
                   <button
                     className="btn-ghost text-sm"
                     disabled={busy === `c${c.id}`}
-                    onClick={() => hasName(`c${c.id}`) && act(
-                      () => api.post(`/api/portal/${shareToken}/change-orders/${c.id}/reject`,
-                                     { name: signer }),
-                      `c${c.id}`)}
+                    onClick={() => hasName(`c${c.id}`) && setRejectingCo(c.id)}
                     data-testid={`portal-co-reject-${c.id}`}
                   >
                     <X size={14} /> {t('portal_decline')}
@@ -573,6 +586,30 @@ function ErrorNote({ msg }) {
   );
 }
 
+/* A decline is a decision too: one tap on "Ablehnen" used to end an offer or a
+   change order with no way back and no way to say why. Now a second step, with
+   room for a reason the business is sent with the notice. */
+function RejectPanel({ id, t, busy, title, reasonLabel, confirmLabel, prefix = 'portal-reject', onCancel, onConfirm }) {
+  const [reason, setReason] = useState('');
+  return (
+    <div className="rounded-[10px] border border-sm-border bg-paper p-3" role="group" aria-labelledby={`${prefix}-h-${id}`}
+         data-testid={`${prefix}-panel-${id}`}>
+      <p id={`${prefix}-h-${id}`} className="text-sm font-semibold text-ink mb-2">{title}</p>
+      <label htmlFor={`${prefix}-r-${id}`} className="block text-xs text-ink-soft mb-1">{reasonLabel}</label>
+      <textarea id={`${prefix}-r-${id}`} className="input w-full" rows={2} maxLength={500}
+                value={reason} onChange={(e) => setReason(e.target.value)}
+                data-testid={`${prefix}-reason-${id}`} />
+      <div className="flex gap-2 mt-2">
+        <button className="btn-ghost !px-3 sm:flex-1" disabled={busy} onClick={onCancel}>{t('cp_portal_cancel')}</button>
+        <button className="btn-secondary !px-3 flex-1" disabled={busy} onClick={() => onConfirm(reason.trim())}
+                data-testid={`${prefix}-confirm-${id}`}>
+          {busy ? <Loader2 size={14} className="animate-spin" /> : <><X size={14} className="shrink-0" /> {confirmLabel}</>}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 
 /** One quote with its positions, so the customer sees what they are agreeing
     to rather than a single number at the bottom of a page. */
@@ -601,7 +638,6 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
   const [picked, setPicked] = useState(
     () => new Set(optional.filter((l) => l.is_selected).map((l) => String(l.id))));
   const [rejecting, setRejecting] = useState(false);
-  const [reason, setReason] = useState('');
   const shownOptional = open ? optional : optional.filter((l) => l.is_selected);
   const totals = open && (optional.length || altGroups.length) ? quoteTotals(q, picked, altPick)
     : { gross: Number(q.gross_total || 0), net: Number(q.net_total || 0) };
@@ -846,29 +882,10 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
           <AlertCircle size={14} className="mt-0.5 flex-shrink-0" /> {t('cp_portal_blocked')}
         </p>
       ) : rejecting ? (
-        /* A decline is a decision too: one tap on "Ablehnen" used to end the
-           offer with no way to say why. Now a second step, with room for a
-           reason the business is sent with the notice. */
-        <div className="rounded-[10px] border border-sm-border p-3" data-testid={`portal-reject-panel-${q.id}`}>
-          <p className="text-sm font-semibold text-ink mb-2">{t('cp_portal_reject_title')}</p>
-          <label htmlFor={`reject-${q.id}`} className="block text-xs text-ink-soft mb-1">
-            {t('cp_portal_reject_reason')}
-          </label>
-          <textarea id={`reject-${q.id}`} className="input w-full" rows={2} maxLength={500}
-                    value={reason} onChange={(e) => setReason(e.target.value)}
-                    data-testid={`portal-reject-reason-${q.id}`} />
-          <div className="flex gap-2 mt-2">
-            <button className="btn-ghost flex-1" disabled={busy}
-                    onClick={() => { setRejecting(false); setReason(''); }}>
-              {t('cp_portal_cancel')}
-            </button>
-            <button className="btn-secondary flex-1" disabled={busy}
-                    onClick={async () => { if (await onReject(reason.trim())) setRejecting(false); }}
-                    data-testid={`portal-reject-confirm-${q.id}`}>
-              {busy ? <Loader2 size={14} className="animate-spin" /> : <><X size={14} /> {t('cp_portal_reject_confirm')}</>}
-            </button>
-          </div>
-        </div>
+        <RejectPanel id={q.id} t={t} busy={busy} title={t('cp_portal_reject_title')}
+                     reasonLabel={t('cp_portal_reject_reason')} confirmLabel={t('cp_portal_reject_confirm')}
+                     onCancel={() => setRejecting(false)}
+                     onConfirm={async (reason) => { if (await onReject(reason)) setRejecting(false); }} />
       ) : (
         <div className="flex gap-2">
           <button
@@ -1005,7 +1022,7 @@ function PortalInvoice({ i, t, shareToken }) {
             href={`${apiBase}/api/portal/${shareToken}/invoices/${i.id}/pdf`}
             target="_blank"
             rel="noopener noreferrer"
-            className="tap-44 inline-flex items-center gap-1 min-h-[28px] text-[13px] text-teal underline"
+            className="inline-flex items-center gap-1 min-h-[44px] -my-2 lg:min-h-[28px] lg:my-0 text-[13px] text-teal underline"
             data-testid={`portal-invoice-pdf-${i.invoice_number}`}
           >
             <FileDown size={12} /> {t('portal_inv_pdf')}
