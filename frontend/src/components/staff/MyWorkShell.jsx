@@ -7,6 +7,7 @@ import { formatError, goToLogin } from '../../api/client';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLang } from '../../contexts/LangContext';
 import useIsDesktop from '../../hooks/useIsDesktop';
+import useDockHeight from '../../hooks/useDockHeight';
 import useSheetModal from '../../hooks/useSheetModal';
 import { keepApp } from '../../offline/keepApp';
 import { jobsToPick } from '../../offline/myWorkLogic';
@@ -141,6 +142,7 @@ const TABS = [
    has the app's own menu there (MobileNav, --tabbar-h). On a desk the clock
    floats at the bottom of the column and the sidebar has the pages. */
 function BottomBar({ plan, actions, user, t }) {
+  const dock = useDockHeight();
   const { pathname } = useLocation();
   const desktop = useIsDesktop();
   const worker = areaOf(user) === WORKER;
@@ -151,7 +153,7 @@ function BottomBar({ plan, actions, user, t }) {
   if (!showClock && !tabs) return null;
   const place = desktop ? 'sticky bottom-4 page-container max-w-2xl' : 'fixed inset-x-0 z-40';
   return (
-    <div className={place} data-testid="my-bottom"
+    <div ref={dock} className={place} data-testid="my-bottom"
          style={desktop ? undefined : { bottom: worker ? 0 : 'var(--tabbar-h, 0px)' }}>
       {showClock && <ClockBar plan={plan.data} jobId={jobId} actions={actions} desktop={desktop} t={t} />}
       {tabs && (

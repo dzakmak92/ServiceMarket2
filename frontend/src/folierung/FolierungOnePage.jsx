@@ -4,6 +4,7 @@ import PricesEditor from './PricesEditor';
 import { Check, ChevronDown, ChevronUp, Loader2, Minus, Plus, Save, FileText, Copy, AlertTriangle, X, Ruler, SlidersHorizontal } from 'lucide-react';
 import AnimatedEur from '../components/motion/AnimatedEur';
 import useSheetModal from '../hooks/useSheetModal';
+import useDockHeight from '../hooks/useDockHeight';
 import { copyToClipboard } from '../utils/sms';
 import { parseDecimal } from '../utils/number';
 import {
@@ -57,6 +58,7 @@ const FolierungOnePage = forwardRef(function FolierungOnePage({
   const [copied, setCopied] = useState(false);
   const cardRefs = useRef([]);
 
+  const dock = useDockHeight();
   const surface = surfaceByKey(input.surface);
   const elements = useMemo(() => activeElements(surface, input.addons, input.extraSurfaces || []), [surface, input.addons, input.extraSurfaces]);
   const result = useMemo(() => calculate(input, settings), [input, settings]);
@@ -203,7 +205,7 @@ const FolierungOnePage = forwardRef(function FolierungOnePage({
           (EstimateCards › estimate-total-bar). Auf dem Handy über der unteren
           Navigation angedockt, der Abstandhalter hält die letzte Karte frei. */}
       {anyChecked && <div className="h-[64px] md:hidden" aria-hidden="true" />}
-      {anyChecked && <div data-testid="fol-pricebar"
+      {anyChecked && <div ref={dock} data-testid="fol-pricebar"
            className="fixed left-0 right-0 bottom-[var(--tabbar-h,0px)] z-30
                       md:sticky md:bottom-0 md:-mx-4 md:mt-4 md:z-20
                       flex items-center justify-between gap-3

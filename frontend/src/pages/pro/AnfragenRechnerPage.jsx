@@ -12,6 +12,7 @@ import { joinNames, planNamesFor } from '../../utils/planLogic';
 import { savedOf, draftOf, sameDraft, jobKeysPatch } from './rechnerDraft.js';
 import LoadError from '../../components/LoadError';
 import useBusy from '../../hooks/useBusy';
+import useDockHeight from '../../hooks/useDockHeight';
 import useUnsavedGuard from '../../hooks/useUnsavedGuard';
 import { showError } from '../../utils/showError';
 import { clearanceItems, clearanceBlocksSwitchOn, licenceKey, dateDe } from '../../utils/speedToLead';
@@ -136,6 +137,7 @@ function WidgetPreview({ publicKey, lang, nonce }) {
 }
 
 export default function AnfragenRechnerPage() {
+  const dock = useDockHeight();
   const { t, lang } = useLang();
   const { plan } = usePlan();
   const [data, setData] = useState(null);
@@ -846,7 +848,7 @@ export default function AnfragenRechnerPage() {
         </div>
         {/* Save bar for the draft fields (Leistungen, text, colour, privacy URL, visitor contact). */}
         {dirty && (
-          <div className="fixed left-0 right-0 bottom-[var(--tabbar-h,0px)] z-30 border-t border-sm-border bg-paper/95 backdrop-blur
+          <div ref={dock} className="fixed left-0 right-0 bottom-[var(--tabbar-h,0px)] z-30 border-t border-sm-border bg-paper/95 backdrop-blur
                           shadow-[0_-3px_14px_rgba(26,58,82,.07)]
                           md:sticky md:bottom-3 md:mt-5 md:rounded-[16px] md:border"
                data-testid="ar-savebar">

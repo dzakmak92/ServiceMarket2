@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, ChevronDown, Loader2, MapPin, Info, Repeat2, CopyPlus, Ruler, MessageSquareText,
          ShoppingCart, Trash2, X } from 'lucide-react';
 import useSheetModal from '../../hooks/useSheetModal';
+import useDockHeight from '../../hooks/useDockHeight';
 import AufmassSheet from './AufmassSheet';
 import KalkCatalog from './kalk/KalkCatalog';
 import KalkPrice from './kalk/KalkPrice';
@@ -1805,20 +1806,17 @@ function Card({ job, state, onToggle, onOpen, onAnswer, onLineQty, onLineRate,
  *  height, so the last row of the page is never under it. */
 function useTotalBar() {
   const [el, setEl] = useState(null);
+  const dock = useDockHeight();
+  useEffect(() => { dock(el); }, [dock, el]);
   const [height, setHeight] = useState(132);
   const [typing, setTyping] = useState(false);
   const [low, setLow] = useState(() => window.innerHeight < 500);
   const [own, setOwn] = useState(null);              // folded or open by hand
   useEffect(() => {
     if (!el || !window.ResizeObserver) return undefined;
-    /* --dock-h: messages (App.js) stay above the bar, not on its button. */
-    const root = document.documentElement.style;
-    const ro = new ResizeObserver(() => {
-      setHeight(el.offsetHeight);
-      root.setProperty('--dock-h', `${el.offsetHeight}px`);
-    });
+    const ro = new ResizeObserver(() => setHeight(el.offsetHeight));
     ro.observe(el);
-    return () => { ro.disconnect(); root.removeProperty('--dock-h'); };
+    return () => ro.disconnect();
   }, [el]);
   useEffect(() => {
     let timer = 0;
