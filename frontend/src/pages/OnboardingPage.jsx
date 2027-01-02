@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
-import api, { formatError } from '../api/client';
+import api, { fieldErrors, formatError } from '../api/client';
 import { COUNTRIES, isKnownCity, searchCities } from '../data/cities';
 import TradeMark from '../components/TradeMark';
 import { uploadFile, uploadErrorMessage } from '../utils/upload';
 import { PRO_TRADES as TRADES } from '../utils/trade';
 import { isValidIban, normalizeIban } from '../utils/ibanBicLookup';
-import { isVatIdShapeOk } from '../utils/vatId';
+import { readDraft, stepProblems, writeDraft } from '../utils/onboardingCheck';
+import { focusFirstError } from '../utils/showError';
+import useBusy from '../hooks/useBusy';
 import {
   ChevronRight, ChevronLeft, CheckCircle2, Upload, FileText, Loader2,
   AlertCircle, MapPin, CloudSun, Award, Search, Plus, Check, ShieldCheck, Landmark,
@@ -36,9 +38,13 @@ const LANGUAGES = [
   { code: 'es', label: 'Español', note: 'España' },
 ];
 
-/* Fields of the business step (step 3) the server may refuse with a 422. */
-const BUSINESS_FIELDS = new Set(['vat_id', 'tax_number', 'bank_iban', 'is_kleinunternehmer',
-  'company_name', 'address', 'postal_code', 'city', 'contact_person', 'phone', 'website']);
+/* Fields of the business step (step 3), which the server may refuse with a
+   422, and the label of each. */
+const BUSINESS_LABEL = {
+  company_name: 'field_company_name', address: 'field_address', postal_code: 'field_postal_code',
+  city: 'field_city', contact_person: 'field_contact_person', phone: 'w2h_phone', website: 'w2h_website',
+  is_kleinunternehmer: 'w1s_tax_title', vat_id: 'w1s_vat_id', tax_number: 'w1s_tax_number', bank_iban: 'w1s_iban',
+};
 
 /* Invite pre-fill (migration 102): a business that signs up through the
    admin's invite finds what the admin already knows about it filled in:
@@ -48,49 +54,64 @@ const BUSINESS_FIELDS = new Set(['vat_id', 'tax_number', 'bank_iban', 'is_kleinu
    counts as handled when it was confirmed, or when its value no longer
    matches what was filled in. */
 const norm = (v) => String(v ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
-const WHERE_PREFILL = ['country', 'city'];
-const BUSINESS_PREFILL = ['company_name', 'address', 'postal_code', 'phone', 'website'];
 
 export default function OnboardingPage() {
-  const { completeOnboarding, refreshUser } = useAuth();
+  const { user, completeOnboarding, refreshUser } = useAuth();
   const { t, lang, changeLang } = useLang();
   const navigate = useNavigate();
 
-  const [step, setStep] = useState(0);   // 0=lang 1=where 2=trades 3=business 4=docs
+  const location = useLocation();
+  const [params] = useSearchParams();
+
+  /* What was typed in this tab before a reload. */
+  const [kept] = useState(() => readDraft(user?.id) || {});
+  /* 0=lang 1=where 2=trades 3=business 4=docs. In the address, one history
+     entry per step: the phone's back button goes one step back. */
+  const asked = params.get('step');
+  const step = Math.min(STEPS.length, Math.max(1, Number(asked ?? kept.step + 1) || 1)) - 1;
+  const goStep = (n) => navigate(`?step=${n + 1}`, { state: { from: step } });
+  const back = () => (location.state?.from === step - 1 ? navigate(-1) : navigate(`?step=${step}`, { replace: true }));
+  useEffect(() => { window.scrollTo(0, 0); }, [step]);
   /* At least one, and no default: a preselected trade is a guess the pro then
      has to notice and undo, and the whole point of the step is that they say
      it themselves. */
-  const [trades, setTrades] = useState([]);
-  const [country, setCountry] = useState('AT');
-  const [submitting, setSubmitting] = useState(false);
+  const [trades, setTrades] = useState(kept.trades || []);
+  const [country, setCountry] = useState(kept.country || 'AT');
+  const [submitting, once] = useBusy();
+  /* Steps on which Weiter was pressed: their open fields are marked. */
+  const [tried, setTried] = useState({});
+  const [refused, setRefused] = useState({});   // field -> the server's sentence
+  const [left, setLeft] = useState({});         // fields the cursor has left
   const [error, setError] = useState('');
 
   const [form, setForm] = useState({
     address: '', postal_code: '', city: '', contact_person: '', company_name: '', phone: '', website: '',
     licence_file_id: '', insurance_file_id: '', meister_file_id: '',
-    licence_filename: '', insurance_filename: '', meister_filename: '',
+    licence_filename: '', insurance_filename: '', meister_filename: '', ...kept.form,
   });
   const [uploading, setUploading] = useState({ licence: false, insurance: false, meister: false });
   /* The tax status (migration 097): Kleinunternehmer yes or no must be
      answered; no default, because a preselected "no" is exactly how a
      Kleinunternehmer ended up invoicing with VAT. UID, Steuernummer and IBAN
      are optional here and can be added in Settings. */
-  const [klein, setKlein] = useState(null);
-  const [tax, setTax] = useState({ vat_id: '', tax_number: '', bank_iban: '' });
-  const setTaxField = (k) => (e) => setTax((x) => ({ ...x, [k]: e.target.value }));
+  const [klein, setKlein] = useState(kept.klein ?? null);
+  const [tax, setTax] = useState({ vat_id: '', tax_number: '', bank_iban: '', ...kept.tax });
+  const forget = (k) => setRefused((r) => (k in r ? { ...r, [k]: undefined } : r));
+  const setTaxField = (k) => (e) => { forget(k); setTax((x) => ({ ...x, [k]: k === 'vat_id' ? e.target.value.toUpperCase() : e.target.value })); };
 
   /* Where the business is. `coords` is set only if the pro accepts the
      browser prompt; the town they pick is what everything falls back to. */
-  const [coords, setCoords] = useState(null);
+  const [coords, setCoords] = useState(kept.coords || null);
   const [locating, setLocating] = useState(false);
   const [locError, setLocError] = useState('');
   const [cityQuery, setCityQuery] = useState('');
 
-  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k, v) => { forget(k); setForm((f) => ({ ...f, [k]: v })); };
 
   /* The invite's pre-fill, if this account was opened through one. */
   const [pre, setPre] = useState(null);          // { prefill, categories } or null
-  const [okd, setOkd] = useState({});            // field -> confirmed
+  const [okd, setOkd] = useState(kept.okd || {});   // field -> confirmed
+  const filled = React.useRef(!!kept.filled);    // the invite was filled in already
   /* A failed load is said, with a retry: it must not look like "no invite",
      because the server still keeps an invite trade waiting for the admin. */
   const [preFailed, setPreFailed] = useState(false);
@@ -103,6 +124,9 @@ export default function OnboardingPage() {
       if (!live || !h || h.confirmed) return;
       const pf = h.prefill || {};
       setPre({ prefill: pf, categories: (h.categories || []).filter((c) => TRADES.some((x) => x.cat === c)) });
+      // After a reload the kept entries count, not the invite's again.
+      if (filled.current) return;
+      filled.current = true;
       if (pf.country && COUNTRIES.some((c) => c.code === pf.country)) setCountry(pf.country);
       setForm((f) => ({
         ...f,
@@ -114,6 +138,10 @@ export default function OnboardingPage() {
     }).catch(() => { if (live) setPreFailed(true); });
     return () => { live = false; };
   }, [preTry]);
+  const done = React.useRef(false);
+  useEffect(() => {
+    if (!done.current) writeDraft(user?.id, { step, form, trades, country, klein, tax, coords, okd, filled: filled.current });
+  }, [user?.id, step, form, trades, country, klein, tax, coords, okd]);
   const preVal = (k) => pre?.prefill?.[k];
   const curVal = (k) => (k === 'country' ? country : form[k]);
   const handled = (k) => !preVal(k) || okd[k] || norm(curVal(k)) !== norm(preVal(k));
@@ -132,17 +160,33 @@ export default function OnboardingPage() {
   const totalSteps = STEPS.length;
   const lastStep = STEPS.length - 1;
 
-  const whereValid = () => !!country && !!form.city.trim() && WHERE_PREFILL.every(handled);
-  /* Both are checked here with the server's own rules, so a mistyped UID
-     or IBAN is marked on this step and not refused only on Finish, two
-     screens later (review finding). */
-  const ibanOk = () => !normalizeIban(tax.bank_iban) || isValidIban(tax.bank_iban);
-  const vatOk = () => isVatIdShapeOk(tax.vat_id);
-  const businessValid = () => ['company_name', 'address', 'postal_code', 'city',
-    'contact_person'].every((k) => form[k].trim()) && klein !== null && ibanOk() && vatOk()
-    && BUSINESS_PREFILL.every(handled) && websiteOk();
-  /* The same rule as the server: no spaces, at least one dot. */
-  const websiteOk = () => !form.website.trim() || (!/\s/.test(form.website.trim()) && form.website.includes('.'));
+  /* The server's own rules, checked here, so a mistyped UID or IBAN is
+     marked on its step and not refused only on Finish (review finding). */
+  /* What to say on the step Finish sends the pro back to. */
+  const arrive = React.useRef(null);
+  useEffect(() => {
+    const say = arrive.current;
+    arrive.current = null;
+    if (say) say(); else setError('');
+  }, [step, form, tax, klein]);
+  const problems = (i) => stepProblems(i, { form, country, trades, klein, tax, handled });
+  const open = problems(step);
+  const wrong = (k) => {
+    if (refused[k]) return refused[k];
+    return open[k] && (tried[step] || (left[k] && ['postal_code', 'vat_id', 'bank_iban', 'website'].includes(k) && open[k][0] !== 'sf_err_fill'))
+      ? t(...open[k]) : null;
+  };
+  /* Weiter can always be pressed: what is missing is marked and named. */
+  const check = (i) => {
+    const p = problems(i);
+    const names = Object.keys(p);
+    if (!names.length) return true;
+    setTried((x) => ({ ...x, [i]: true }));
+    setError(i === 3 ? t('sf_missing', { fields: names.map((k) => t(BUSINESS_LABEL[k])).join(', ') }) : t(...p[names[0]]));
+    focusFirstError();
+    return false;
+  };
+  const next = () => { if (check(step)) goStep(step + 1); };
   /* Documents do NOT gate entry.
      Finish used to require a licence file, with no skip and no alternative
      path — and ProtectedRoute sends every other route back here. So a pro
@@ -152,17 +196,6 @@ export default function OnboardingPage() {
      start working straight away". The badges are what the documents buy, and
      the profile is reviewed afterwards either way. They can be added in
      settings whenever the pro has them to hand. */
-  const docsValid = () => !!form.licence_file_id;
-  /* At least one trade. The step exists to make the estimator show the right
-     catalogue; letting it through empty would leave the pro on a screen with
-     nothing on it and no idea why. */
-  const tradesValid = () => trades.length > 0;
-
-  const allValid = () => whereValid() && tradesValid() && businessValid();
-
-  const stepValid = (i) => (i === 1 ? whereValid()
-    : i === 2 ? tradesValid()
-      : i === 3 ? businessValid() : true);
 
   // ──────────────────────────────────────────────
   // File upload (Gewerbeschein, Versicherung, Meisterbrief)
@@ -212,9 +245,9 @@ export default function OnboardingPage() {
     );
   };
 
-  const submit = async () => {
-    if (!allValid()) { setError(t('onboarding_incomplete')); return; }
-    setSubmitting(true);
+  const submit = () => once(async () => {
+    const bad = [1, 2, 3].find((i) => Object.keys(problems(i)).length);
+    if (bad) { arrive.current = () => check(bad); goStep(bad); return; }
     setError('');
     try {
       await completeOnboarding({
@@ -238,21 +271,31 @@ export default function OnboardingPage() {
         tax_number: tax.tax_number.trim() || undefined,
         bank_iban: normalizeIban(tax.bank_iban) || undefined,
       });
+      done.current = true;
+      writeDraft(user?.id, null);
       await refreshUser();
       navigate('/dashboard', { replace: true });
     } catch (e) {
-      setError(formatError(e) || t('error_generic'));
-      /* A refused tax field belongs to the business step: go back there,
-         where the field is, instead of leaving the pro on the documents. */
-      const detail = e?.response?.data?.detail;
-      if (e?.response?.status === 422 && Array.isArray(detail) && detail.some((d) =>
-        Array.isArray(d?.loc) && d.loc.some((l) => BUSINESS_FIELDS.has(l)))) {
-        setStep(3);
-      }
-    } finally {
-      setSubmitting(false);
+      /* A refused field belongs to the business step: go back there, where
+         the field is, instead of leaving the pro on the documents. */
+      const named = Object.fromEntries(Object.entries(fieldErrors(e)).filter(([k]) => BUSINESS_LABEL[k]));
+      const text = Object.keys(named).map((k) => `${t(BUSINESS_LABEL[k])}: ${named[k]}`).join(' ') || formatError(e) || t('error_generic');
+      if (!Object.keys(named).length) { setError(text); return; }
+      setRefused(named);
+      arrive.current = () => { setError(text); focusFirstError(); };
+      goStep(3);
     }
-  };
+  });
+
+  const de = country === 'DE';
+  /* A field of the business step: its id, and whether it is wrong. */
+  const fld = (k) => ({
+    id: `ob-${k}`, 'aria-invalid': !!wrong(k), 'aria-describedby': wrong(k) ? `ob-${k}-err` : undefined,
+    onBlur: () => setLeft((l) => ({ ...l, [k]: true })),
+  });
+  const err = (k) => (wrong(k) ? (
+    <p id={`ob-${k}-err`} className="text-[12.5px] mt-1 text-red-warn" data-testid={`onboarding-err-${k}`}>{wrong(k)}</p>
+  ) : null);
 
   const matches = searchCities(country, cityQuery);
   const canAddOwn = cityQuery.trim().length >= 2 && !isKnownCity(country, cityQuery);
@@ -300,7 +343,7 @@ export default function OnboardingPage() {
                       <span className="font-bold text-[14px] text-ink">{l.label}</span>
                       {lang === l.code && <Check size={14} className="text-teal" />}
                     </span>
-                    <span className="block text-[11px] text-ink-muted mt-0.5">{l.note}</span>
+                    <span className="block text-[12px] text-ink-muted mt-0.5">{l.note}</span>
                   </button>
                 ))}
               </div>
@@ -320,7 +363,7 @@ export default function OnboardingPage() {
                     <button
                       key={c.code}
                       type="button"
-                      onClick={() => { setCountry(c.code); set('city', ''); setCityQuery(''); }}
+                      onClick={() => { if (c.code === country) return; setCountry(c.code); set('city', ''); setCityQuery(''); }}
                       className={`min-h-[56px] rounded-[14px] border-[1.5px] px-3 flex items-center gap-2.5
                         ${country === c.code ? 'border-teal bg-teal/[0.07]' : 'border-sm-border bg-paper'}`}
                       data-testid={`onboarding-country-${c.code}`}
@@ -329,7 +372,7 @@ export default function OnboardingPage() {
                       <span className="text-[22px] leading-none">{c.flag}</span>
                       <span className="flex-1 text-left">
                         <span className="block font-bold text-[14px] text-ink">{c.name}</span>
-                        <span className="block text-[11.5px] font-semibold text-ink-muted">
+                        <span className="block text-[12px] font-semibold text-ink-muted">
                           {t('onboarding_country_vat', { pct: c.vat })}
                         </span>
                       </span>
@@ -344,7 +387,7 @@ export default function OnboardingPage() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-ink mb-1.5">
+                <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-city-search">
                   {t('onboarding_city')} *
                 </label>
                 {form.city && prefillNote('city')}
@@ -354,7 +397,7 @@ export default function OnboardingPage() {
                                   bg-teal/[0.07] px-3 min-h-[48px]" data-testid="onboarding-city-chosen">
                     <MapPin size={16} className="text-teal flex-none" />
                     <span className="font-bold text-[14px] text-ink flex-1">{form.city}</span>
-                    <button type="button" className="text-[12px] font-bold text-teal underline"
+                    <button type="button" className="tap-44 text-[13px] font-bold text-teal underline"
                             onClick={() => { set('city', ''); setCityQuery(''); }}
                             data-testid="onboarding-city-change">
                       {t('btn_change')}
@@ -365,6 +408,7 @@ export default function OnboardingPage() {
                     <div className="relative">
                       <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
                       <input
+                        id="ob-city-search" autoComplete="off" aria-invalid={!!wrong('city')}
                         value={cityQuery}
                         onChange={(e) => setCityQuery(e.target.value)}
                         placeholder={t('onboarding_city_search')}
@@ -435,7 +479,7 @@ export default function OnboardingPage() {
               {coords && (
                 <p className="text-[12px] text-ink-muted text-center" data-testid="onboarding-loc-coords">
                   {coords.lat.toFixed(3)}, {coords.lng.toFixed(3)}{' · '}
-                  <button type="button" className="text-teal font-bold underline"
+                  <button type="button" className="tap-44 text-teal font-bold underline"
                           onClick={() => { setCoords(null); setLocError(''); }}
                           data-testid="onboarding-loc-clear">
                     {t('onboarding_loc_clear')}
@@ -447,7 +491,7 @@ export default function OnboardingPage() {
                   {locError}
                 </p>
               )}
-              <p className="text-[11.5px] text-ink-muted leading-relaxed">
+              <p className="text-[12px] text-ink-muted leading-relaxed">
                 {t('onboarding_loc_optional_note')}
               </p>
             </>
@@ -491,11 +535,11 @@ export default function OnboardingPage() {
                         <b className="block text-[13px] font-extrabold text-ink truncate">
                           {t(`trade_${tr.key}`)}
                         </b>
-                        <em className="block not-italic text-[10.5px] text-ink-muted">
+                        <em className="block not-italic text-[12px] text-ink-muted">
                           {tr.n ? t('est_templates_n', { n: tr.n }) : t('pa_trade_manual')}
                         </em>
                         {fromInvite(tr.cat) && (
-                          <em className="block not-italic text-[10.5px] font-bold text-[#8a5a10]"
+                          <em className="block not-italic text-[12px] font-bold text-[#8a5a10]"
                               data-testid={`onboarding-trade-pending-${tr.key}`}>{t('w2h_trade_pending')}</em>
                         )}
                       </span>
@@ -510,9 +554,9 @@ export default function OnboardingPage() {
               </div>
 
               {pre?.categories?.length > 0 && (
-                <p className="text-[11.5px] text-ink-soft" data-testid="onboarding-trades-invite">{t('w2h_trades_hint')}</p>
+                <p className="text-[12px] text-ink-soft" data-testid="onboarding-trades-invite">{t('w2h_trades_hint')}</p>
               )}
-              <p className="text-[11.5px] text-ink-muted" data-testid="onboarding-trades-count">
+              <p className="text-[12px] text-ink-muted" data-testid="onboarding-trades-count">
                 {t('onboarding_trades_count', {
                   n: trades.length,
                   v: TRADES.filter((x) => trades.includes(x.cat))
@@ -531,102 +575,102 @@ export default function OnboardingPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-ink mb-1.5">{t('field_company_name')} *</label>
-                  <input value={form.company_name} onChange={(e) => set('company_name', e.target.value)}
+                  <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-company_name">{t('field_company_name')} *</label>
+                  <input {...fld('company_name')} autoComplete="organization" value={form.company_name} onChange={(e) => set('company_name', e.target.value)}
                          placeholder="Weber Installations GmbH" className="sm-input"
                          data-testid="onboarding-company-name" />
+                  {err('company_name')}
                   {prefillNote('company_name')}
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-ink mb-1.5">{t('field_address')} *</label>
-                  <input value={form.address} onChange={(e) => set('address', e.target.value)}
-                         placeholder="Mariahilfer Straße 12" className="sm-input"
+                  <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-address">{t('field_address')} *</label>
+                  <input {...fld('address')} autoComplete="address-line1" value={form.address} onChange={(e) => set('address', e.target.value)}
+                         placeholder={de ? 'Hauptstraße 12' : 'Mariahilfer Straße 12'} className="sm-input"
                          data-testid="onboarding-address" />
+                  {err('address')}
                   {prefillNote('address')}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-ink mb-1.5">{t('field_postal_code')} *</label>
-                  <input value={form.postal_code} onChange={(e) => set('postal_code', e.target.value)}
-                         placeholder="1070" className="sm-input" data-testid="onboarding-postal" />
+                  <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-postal_code">{t('field_postal_code')} *</label>
+                  <input {...fld('postal_code')} autoComplete="postal-code" inputMode="numeric" value={form.postal_code} onChange={(e) => set('postal_code', e.target.value)}
+                         placeholder={de ? '80331' : '1070'} className="sm-input" data-testid="onboarding-postal" />
+                  {err('postal_code')}
                   {prefillNote('postal_code')}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-ink mb-1.5">{t('field_city')} *</label>
-                  <input value={form.city} onChange={(e) => set('city', e.target.value)}
-                         placeholder="Wien" className="sm-input" data-testid="onboarding-city" />
+                  <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-city">{t('field_city')} *</label>
+                  <input {...fld('city')} autoComplete="address-level2" value={form.city} onChange={(e) => set('city', e.target.value)}
+                         placeholder={de ? 'München' : 'Wien'} className="sm-input" data-testid="onboarding-city" />
+                  {err('city')}
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-sm font-medium text-ink mb-1.5">{t('field_contact_person')} *</label>
-                  <input value={form.contact_person} onChange={(e) => set('contact_person', e.target.value)}
+                  <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-contact_person">{t('field_contact_person')} *</label>
+                  <input {...fld('contact_person')} autoComplete="name" value={form.contact_person} onChange={(e) => set('contact_person', e.target.value)}
                          placeholder="Markus Weber" className="sm-input"
                          data-testid="onboarding-contact-person" />
+                  {err('contact_person')}
                 </div>
                 {pre && (
                   <>
                     <div>
                       <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-phone">{t('w2h_phone')}</label>
-                      <input id="ob-phone" value={form.phone} onChange={(e) => set('phone', e.target.value)}
+                      <input {...fld('phone')} type="tel" autoComplete="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)}
                              className="sm-input" inputMode="tel" maxLength={40} data-testid="onboarding-phone" />
+                      {err('phone')}
                       {prefillNote('phone')}
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-web">{t('w2h_website')}</label>
-                      <input id="ob-web" value={form.website} onChange={(e) => set('website', e.target.value)}
+                      <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-website">{t('w2h_website')}</label>
+                      <input {...fld('website')} autoComplete="url" value={form.website} onChange={(e) => set('website', e.target.value)}
                              className="sm-input" inputMode="url" maxLength={500} data-testid="onboarding-website" />
-                      {!websiteOk() && <p className="text-[11.5px] text-[#a33] mt-1">{t('w2h_website_bad')}</p>}
+                      {err('website')}
                       {prefillNote('website')}
                     </div>
                   </>
                 )}
               </div>
-              {pre && <p className="text-[11.5px] text-ink-soft" data-testid="onboarding-prefill-hint">{t('w2h_prefill_hint')}</p>}
+              {pre && <p className="text-[12px] text-ink-soft" data-testid="onboarding-prefill-hint">{t('w2h_prefill_hint')}</p>}
 
               {/* ── tax status ── */}
               <fieldset className="rounded-[12px] border border-sm-border p-3 space-y-3" data-testid="onboarding-tax">
                 <legend className="px-1 text-sm font-semibold text-ink">{t('w1s_tax_title')} *</legend>
                 <p className="text-[13px] text-ink-soft leading-relaxed">{t('w1s_tax_question')}</p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label={t('w1s_tax_title')}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" role="radiogroup" aria-label={t('w1s_tax_title')}
+                     data-error={wrong('is_kleinunternehmer') ? 'true' : undefined}>
                   {[[true, 'w1s_tax_yes'], [false, 'w1s_tax_no']].map(([v, k]) => (
                     <label key={k}
                            className={`flex items-center gap-2 rounded-[10px] border px-3 py-2.5 cursor-pointer text-sm ${
                              klein === v ? 'border-teal bg-teal/[0.06] text-ink font-semibold' : 'border-sm-border text-ink-soft'}`}>
-                      <input type="radio" name="onboarding-klein" checked={klein === v} onChange={() => setKlein(v)}
+                      <input type="radio" name="onboarding-klein" checked={klein === v} onChange={() => { forget('is_kleinunternehmer'); setKlein(v); }}
                              className="accent-teal" data-testid={`onboarding-klein-${v ? 'yes' : 'no'}`} />
                       {t(k)}
                     </label>
                   ))}
                 </div>
+                {err('is_kleinunternehmer')}
                 <p className="text-[12px] text-ink-muted leading-relaxed">{t('w1s_tax_note')}</p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-vat">{t('w1s_vat_id')}</label>
-                    <input id="ob-vat" value={tax.vat_id}
-                           onChange={(e) => setTax((x) => ({ ...x, vat_id: e.target.value.toUpperCase() }))}
+                    <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-vat_id">{t('w1s_vat_id')}</label>
+                    <input {...fld('vat_id')} value={tax.vat_id} onChange={setTaxField('vat_id')} autoComplete="off"
                            placeholder={country === 'DE' ? 'DE123456789' : 'ATU12345678'}
-                           aria-invalid={!vatOk()}
                            className="sm-input font-mono text-sm" data-testid="onboarding-vat-id" />
-                    {!vatOk() && (
-                      <p className="text-[11.5px] mt-1 text-red-warn" data-testid="onboarding-vat-id-hint">
-                        {t('w1s_vat_id_invalid')}
-                      </p>
-                    )}
+                    {err('vat_id')}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-taxno">{t('w1s_tax_number')}</label>
-                    <input id="ob-taxno" value={tax.tax_number} onChange={setTaxField('tax_number')}
+                    <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-tax_number">{t('w1s_tax_number')}</label>
+                    <input {...fld('tax_number')} autoComplete="off" value={tax.tax_number} onChange={setTaxField('tax_number')}
                            placeholder={country === 'DE' ? '12/345/67890' : '12 345/6789'}
                            className="sm-input font-mono text-sm" data-testid="onboarding-tax-number" />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-iban">{t('w1s_iban')}</label>
-                    <input id="ob-iban" value={tax.bank_iban} onChange={setTaxField('bank_iban')}
-                           placeholder="AT61 1904 3002 3457 3201" autoComplete="off"
-                           aria-invalid={!ibanOk()}
+                    <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="ob-bank_iban">{t('w1s_iban')}</label>
+                    <input {...fld('bank_iban')} value={tax.bank_iban} onChange={setTaxField('bank_iban')}
+                           placeholder={de ? 'DE89 3704 0044 0532 0130 00' : 'AT61 1904 3002 3457 3201'} autoComplete="off"
                            className="sm-input font-mono text-sm" data-testid="onboarding-iban" />
-                    <p className={`text-[11.5px] mt-1 ${ibanOk() ? 'text-ink-muted' : 'text-red-warn'}`}
-                       data-testid="onboarding-iban-hint">
-                      {ibanOk() ? t('w1s_iban_hint') : t('w1s_iban_invalid')}
-                    </p>
+                    {err('bank_iban') || (
+                      <p className="text-[12px] mt-1 text-ink-muted" data-testid="onboarding-iban-hint">{t('w1s_iban_hint')}</p>
+                    )}
                   </div>
                 </div>
               </fieldset>
@@ -725,19 +769,19 @@ export default function OnboardingPage() {
           )}
 
           {error && (
-            <div className="flex items-center gap-2 text-red-warn bg-red-50 rounded-[14px] p-3 text-sm"
+            <div className="flex items-start gap-2 text-red-warn bg-red-50 rounded-[14px] p-3 text-sm" role="alert"
                  data-testid="onboarding-error">
-              <AlertCircle size={16} /> {error}
+              <AlertCircle size={16} className="shrink-0 mt-0.5" /> <span className="min-w-0">{error}</span>
             </div>
           )}
 
-          {(step === 1 ? WHERE_PREFILL : step === 3 ? BUSINESS_PREFILL : []).some((k) => !handled(k)) && (
+          {Object.values(open).some(([k]) => k === 'w2h_prefill_open') && (
             <p className="text-[12px] font-semibold text-[#8a5a10]" data-testid="onboarding-prefill-open">{t('w2h_prefill_open')}</p>
           )}
 
           <div className="flex items-center justify-between pt-2 border-t border-sm-border">
             <button
-              onClick={() => setStep((x) => Math.max(0, x - 1))}
+              type="button" onClick={back}
               disabled={step === 0}
               className="btn-ghost disabled:opacity-30 disabled:cursor-not-allowed"
               data-testid="onboarding-back"
@@ -747,16 +791,7 @@ export default function OnboardingPage() {
 
             {step < lastStep ? (
               <button
-                onClick={() => {
-                  if (!stepValid(step)) {
-                    const open = (step === 1 ? WHERE_PREFILL : step === 3 ? BUSINESS_PREFILL : []).some((k) => !handled(k));
-                    return setError(open ? t('w2h_prefill_open') : step === 1 ? t('onboarding_pick_city')
-                      : step === 2 ? t('onboarding_pick_trade')
-                        : t('onboarding_fill_required'));
-                  }
-                  setError(''); setStep((x) => x + 1);
-                }}
-                disabled={!stepValid(step)}
+                type="button" onClick={next}
                 className="btn-primary"
                 data-testid="onboarding-next"
               >
@@ -765,7 +800,7 @@ export default function OnboardingPage() {
             ) : (
               <button
                 onClick={submit}
-                disabled={!allValid() || submitting}
+                disabled={submitting || Object.values(uploading).some(Boolean)}
                 className="btn-primary"
                 data-testid="onboarding-finish"
               >
@@ -783,10 +818,10 @@ export default function OnboardingPage() {
 /* Under a field the invite pre-filled: confirm it as it is, or change it. */
 function PrefillNote({ t, k, edited, ok, onOk }) {
   if (edited) {
-    return <p className="text-[11.5px] text-ink-muted mt-1" data-testid={`prefill-${k}-edited`}>{t('w2h_prefill_edited')}</p>;
+    return <p className="text-[12px] text-ink-muted mt-1" data-testid={`prefill-${k}-edited`}>{t('w2h_prefill_edited')}</p>;
   }
   return (
-    <label className={`flex items-center gap-1.5 mt-1 text-[11.5px] font-semibold
+    <label className={`flex items-center gap-1.5 mt-1 min-h-[44px] text-[13px] font-semibold
                        ${ok ? 'text-teal' : 'text-[#8a5a10]'}`} data-testid={`prefill-${k}`}>
       <input type="checkbox" checked={ok} onChange={(e) => onOk(e.target.checked)}
              data-testid={`prefill-${k}-ok`} />
@@ -805,15 +840,15 @@ function DocUploader({ kind, label, help, fileId, filename, uploading, onUpload,
       <label className="flex items-center gap-1.5 text-sm font-medium text-ink mb-1.5">
         <Icon size={14} className="text-teal" /> {label}
       </label>
-      <p className="text-[11px] text-ink-muted mb-2 leading-relaxed">{help}</p>
+      <p className="text-[12px] text-ink-muted mb-2 leading-relaxed">{help}</p>
       {fileId ? (
         <div className="flex items-center gap-2 p-3 bg-teal/5 border border-teal/30 rounded-[12px]">
           <Icon size={18} className="text-teal" />
-          <span className="text-sm text-ink flex-1 truncate">{filename || 'Uploaded'}</span>
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-teal uppercase tracking-wide">
+          <span className="text-sm text-ink flex-1 truncate">{filename || t('onboarding_doc_uploaded')}</span>
+          <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-teal uppercase tracking-wide">
             <CheckCircle2 size={11} /> {t('onboarding_doc_uploaded')}
           </span>
-          <button onClick={onRemove} className="text-xs text-red-warn hover:opacity-70" data-testid={`onboarding-doc-${kind}-remove`}>
+          <button onClick={onRemove} type="button" className="tap-44 text-[13px] text-red-warn hover:opacity-70" data-testid={`onboarding-doc-${kind}-remove`}>
             {t('btn_remove')}
           </button>
         </div>

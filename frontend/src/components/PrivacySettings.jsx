@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLang } from '../contexts/LangContext';
 import api, { errorText } from '../api/client';
+import { showError } from '../utils/showError';
+import LoadError from './LoadError';
 import { fmtDate, fmtDateTime } from '../utils/money';
 import { useAuth } from '../contexts/AuthContext';
 import { useCookieConsent } from '../contexts/CookieConsentContext';
@@ -24,7 +26,8 @@ function retainLabel(t, r) {
   return label === key ? r.de : label;
 }
 
-export default function PrivacySettings() {
+/* `toDelete`: a ref set by "Konto löschen"; the page then opens at the delete box. */
+export default function PrivacySettings({ toDelete }) {
   const { t } = useLang();
   const { user, refreshUser, logout } = useAuth();
   const { openPreferences, consent } = useCookieConsent();
@@ -45,17 +48,26 @@ export default function PrivacySettings() {
   // What deletion would actually do, computed from this account's own data.
   const [plan, setPlan] = useState(null);
 
-  useEffect(() => {
-    let live = true;
-    api.get('/api/me/deletion')
+  const [planFailed, setPlanFailed] = useState(null);
+
+  const loadPlan = useCallback(() => {
+    setPlanFailed(null);
+    return api.get('/api/me/deletion')
       .then(({ data }) => {
-        if (!live) return;
         setPlan(data.plan);
         if (data.scheduled) setDeleteScheduled(data.scheduled.scheduled_for);
       })
-      .catch(() => {});
-    return () => { live = false; };
+      .catch(setPlanFailed);
   }, []);
+  const box = useRef(null);
+  useEffect(() => {
+    const jump = !!toDelete?.current;
+    if (toDelete) toDelete.current = false;
+    // After the plan: it makes the box longer.
+    loadPlan().then(() => {
+      if (jump) setTimeout(() => box.current?.scrollIntoView({ block: 'start' }), 60);
+    });
+  }, [loadPlan, toDelete]);
 
   // Keep marketing toggle in sync with the user prop
   useEffect(() => setMarketing(!!user?.notif_email_marketing), [user]);
@@ -67,6 +79,8 @@ export default function PrivacySettings() {
       setPrefsSaved(true);
       setTimeout(() => setPrefsSaved(false), 2000);
       refreshUser();
+    } catch (e) {
+      showError(e, t('generic_error'));
     } finally {
       setSavingPrefs(false);
     }
@@ -85,6 +99,9 @@ export default function PrivacySettings() {
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
+    } catch (e) {
+      // A refused download arrives as a blob: no sentence in it to show.
+      showError(e?.response ? t('generic_error') : e);
     } finally {
       setExporting(false);
     }
@@ -93,7 +110,7 @@ export default function PrivacySettings() {
   const requestDelete = async () => {
     setDeleteError('');
     if (confirmText !== 'DELETE') {
-      setDeleteError('Please type DELETE in capitals to confirm.');
+      setDeleteError(t('sf_type_delete'));
       return;
     }
     setDeleting(true);
@@ -116,6 +133,8 @@ export default function PrivacySettings() {
       await api.post('/api/me/cancel-deletion');
       setDeleteScheduled(null);
       refreshUser();
+    } catch (e) {
+      showError(e, t('generic_error'));
     } finally {
       setCancellingDelete(false);
     }
@@ -139,7 +158,7 @@ export default function PrivacySettings() {
           <Mail size={16} className="text-teal flex-shrink-0 mt-0.5" />
           <div>
             <h3 className="font-semibold text-ink text-sm">{t('pv_marketing')}</h3>
-            <p className="text-[11px] text-ink-muted mt-0.5">
+            <p className="text-[12.5px] leading-[17px] text-ink-muted mt-0.5">
               {t('pv_marketing_help')}
             </p>
           </div>
@@ -176,7 +195,7 @@ export default function PrivacySettings() {
           <Cookie size={16} className="text-teal flex-shrink-0 mt-0.5" />
           <div>
             <h3 className="font-semibold text-ink text-sm">{t('pv_cookies')}</h3>
-            <p className="text-[11px] text-ink-muted mt-0.5">
+            <p className="text-[12.5px] leading-[17px] text-ink-muted mt-0.5">
               {t('pv_cookies_current', {
                 a: consent?.cookies_analytics ? t('pv_on') : t('pv_off'),
                 m: consent?.cookies_marketing ? t('pv_on') : t('pv_off'),
@@ -199,7 +218,7 @@ export default function PrivacySettings() {
           <Download size={16} className="text-teal flex-shrink-0 mt-0.5" />
           <div>
             <h3 className="font-semibold text-ink text-sm">{t('pv_download')}</h3>
-            <p className="text-[11px] text-ink-muted mt-0.5">
+            <p className="text-[12.5px] leading-[17px] text-ink-muted mt-0.5">
               {t('pv_download_desc')}
             </p>
           </div>
@@ -216,12 +235,12 @@ export default function PrivacySettings() {
       </section>
 
       {/* 4. Delete account */}
-      <section className="card-md border-red-warn/30" data-testid="privacy-delete-card">
+      <section ref={box} className="card-md border-red-warn/30 scroll-mt-32" data-testid="privacy-delete-card">
         <div className="flex items-start gap-3 mb-3">
           <Trash2 size={16} className="text-red-warn flex-shrink-0 mt-0.5" />
           <div>
             <h3 className="font-semibold text-ink text-sm">{t('pv_delete')}</h3>
-            <p className="text-[11px] text-ink-muted mt-0.5">
+            <p className="text-[12.5px] leading-[17px] text-ink-muted mt-0.5">
               {t('pv_delete_desc', { days: plan?.grace_days ?? 7 })}
             </p>
           </div>
@@ -231,11 +250,12 @@ export default function PrivacySettings() {
             on whether invoices were ever issued and when — telling everyone
             "invoices are kept for seven years" is wrong for a pro who has
             never issued one, and vague for one who has. */}
+        {planFailed && <LoadError compact error={planFailed} onRetry={loadPlan} />}
         {plan && !deleteScheduled && (
           <div className="rounded-[12px] bg-cream-soft border border-sm-border p-3 mb-3 space-y-2"
                data-testid="privacy-delete-plan">
             <p className="text-xs font-medium text-ink">{t('pv_will_delete')}</p>
-            <ul className="text-[11px] text-ink-muted list-disc pl-4 space-y-0.5">
+            <ul className="text-[12.5px] leading-[17px] text-ink-muted list-disc pl-4 space-y-0.5">
               {/* The server sends stable keys alongside the German prose, so
                   this erasure notice reads in the pro's own language. The
                   prose is the fallback if an older API is answering. */}
@@ -246,7 +266,7 @@ export default function PrivacySettings() {
             {plan.retained.length > 0 && (
               <>
                 <p className="text-xs font-medium text-ink pt-1">{t('pv_will_keep')}</p>
-                <ul className="text-[11px] text-ink-muted list-disc pl-4 space-y-0.5">
+                <ul className="text-[12.5px] leading-[17px] text-ink-muted list-disc pl-4 space-y-0.5">
                   {plan.retained.map((r) => (
                     <li key={r.what}>
                       {retainLabel(t, r)} — {r.count}{' '}
@@ -258,11 +278,11 @@ export default function PrivacySettings() {
               </>
             )}
             {plan.kept_fields_key && (
-              <p className="text-[11px] text-ink-muted pt-1" data-testid="privacy-kept-fields">
+              <p className="text-[12.5px] leading-[17px] text-ink-muted pt-1" data-testid="privacy-kept-fields">
                 {t(plan.kept_fields_key)}
               </p>
             )}
-            <p className="text-[11px] text-ink-muted pt-1">
+            <p className="text-[12.5px] leading-[17px] text-ink-muted pt-1">
               {plan.retained_note_key ? t(plan.retained_note_key) : plan.retained_note}
             </p>
           </div>
@@ -313,7 +333,7 @@ export default function PrivacySettings() {
             <button
               onClick={requestDelete}
               disabled={deleting || confirmText !== 'DELETE'}
-              className="inline-flex items-center gap-1.5 rounded-full bg-red-warn text-paper hover:bg-red-warn/90 font-medium px-4 py-2 text-xs disabled:opacity-40"
+              className="tap-44 inline-flex items-center gap-1.5 rounded-full bg-red-warn text-paper hover:bg-red-warn/90 font-medium px-4 py-2 text-xs disabled:opacity-40"
               data-testid="privacy-delete-btn"
             >
               {deleting ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}

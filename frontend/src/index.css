@@ -187,6 +187,7 @@
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2
            disabled:cursor-not-allowed disabled:opacity-50;
   }
+  .sm-input[aria-invalid='true'] { border-color: #c0392b; }
   .sm-select {
     @apply flex h-12 w-full rounded-[14px] border border-sm-border bg-paper px-4 py-2 text-sm text-ink
            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal

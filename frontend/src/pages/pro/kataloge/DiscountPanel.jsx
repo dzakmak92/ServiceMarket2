@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { AlertCircle, Check, Loader2 } from 'lucide-react';
-import api, { formatError } from '../../../api/client';
+import { Check, Loader2 } from 'lucide-react';
+import api from '../../../api/client';
+import LoadError from '../../../components/LoadError';
+import useUnsavedGuard from '../../../hooks/useUnsavedGuard';
+import { showError } from '../../../utils/showError';
 import NumberField from '../../../components/NumberField';
 import SkeletonList from '../../../components/motion/SkeletonList';
 import { fmtNum } from '../../../utils/money';
@@ -19,10 +22,11 @@ export default function DiscountPanel({ c, t }) {
   const [shown, setShown] = useState(STEP);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [failed, setFailed] = useState(null);
 
   const load = useCallback(async () => {
-    setRows(null); setError('');
-    try { setRows((await api.get(`/api/catalogs/${c.id}/discounts`)).data.discounts); } catch (e) { setError(formatError(e)); setRows([]); }
+    setRows(null); setFailed(null);
+    try { setRows((await api.get(`/api/catalogs/${c.id}/discounts`)).data.discounts); } catch (e) { setFailed(e); setRows([]); }
   }, [c.id]);
   useEffect(() => { load(); }, [load]);
 
@@ -31,26 +35,25 @@ export default function DiscountPanel({ c, t }) {
     return (rows || []).filter((r) => !s || r.code.toLowerCase().includes(s) || (r.label || '').toLowerCase().includes(s));
   }, [rows, q]);
   const changed = Object.entries(edits).filter(([code, v]) => v !== (rows || []).find((r) => r.code === code)?.own_pct);
+  useUnsavedGuard(changed.length > 0);
 
   const save = async () => {
     setBusy(true); setError('');
     try {
       const { data } = await api.put(`/api/catalogs/${c.id}/discounts`, { items: changed.map(([code, own_pct]) => ({ code, own_pct })) });
       setRows(data.discounts); setEdits({}); toast.success(t('b5da_saved'));
-    } catch (e) { setError(formatError(e)); } finally { setBusy(false); }
+    } catch (e) { setError(showError(e)); } finally { setBusy(false); }
   };
 
   return (
     <div className="mt-4 pt-4 grid grid-cols-[minmax(0,1fr)] gap-3" style={{ borderTop: '1px solid #e6d6b8' }} data-testid="cat-discount-panel">
       <p className="text-[13px] leading-[18px] text-ink-muted">{t('b5da_discounts_hint')}</p>
       {error && (
-        <p role="alert" className="flex items-start gap-2 text-[13px] text-red-warn">
-          <AlertCircle size={15} className="mt-0.5 shrink-0" />{error}
-          {!rows?.length && <button type="button" className="underline font-semibold" onClick={load}>{t('ui_retry')}</button>}
-        </p>
+        <p role="alert" className="text-[13px] text-red-warn">{error}</p>
       )}
+      {failed && <LoadError compact error={failed} onRetry={load} />}
       {!rows && <SkeletonList rows={3} />}
-      {rows && !rows.length && !error && <p className="text-[13px] text-ink-muted" data-testid="cat-discounts-empty">{t('b5da_discounts_empty')}</p>}
+      {rows && !rows.length && !failed && <p className="text-[13px] text-ink-muted" data-testid="cat-discounts-empty">{t('b5da_discounts_empty')}</p>}
       {rows?.length > 8 && (
         <input className="input" value={q} placeholder={t('b5da_discounts_find')} aria-label={t('b5da_discounts_find')}
                onChange={(e) => { setQ(e.target.value); setShown(STEP); }} data-testid="cat-discounts-find" />

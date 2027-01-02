@@ -164,8 +164,7 @@ async def _insert_lines(con, quote_id: str, lines: list[dict],
                 line.pop(k, None)
         treatment = tax_rules.resolve_treatment(ctx, requested=line.get("tax_treatment"))
         line["tax_treatment"] = treatment
-        if treatment in tax_rules.ZERO_RATED or "vat_rate" not in line:
-            line["vat_rate"] = tax_rules.vat_rate(treatment, ctx.supplier_country)
+        line["vat_rate"] = tax_rules.line_rate(treatment, line.get("vat_rate"), ctx.supplier_country)
         line["quote_id"] = quote_id
         cols = list(line)
         await con.execute(
@@ -535,6 +534,24 @@ async def readdress_for_job(pro_id: str, job_id: str, customer_id: str) -> None:
         elif q["customer_id"] is None:
             await pg.execute(
                 "update quotes set customer_id = $2 where id = $1", q["id"], customer_id)
+
+
+async def retax_drafts(pro_id: str) -> int:
+    """After a change of the business's tax country: quotes not sent yet take
+    its VAT. Sent ones stay as the customer holds them, and draft invoices
+    follow when they are opened or issued (invoices._follow_profile)."""
+    rows = await pg.fetch(
+        "select id, customer_id from quotes where pro_id = $1 and status = 'draft'", pro_id)
+    for q in rows:
+        ctx = await _tax_context(pro_id, str(q["customer_id"]) if q["customer_id"] else None)
+        async with pg.transaction() as con:
+            lines = await con.fetch(
+                "select * from quote_lines where quote_id = $1 order by position", q["id"])
+            carried = [tax_rules.resolve_carried(ctx, tax_rules.carried_line(dict(l)))
+                       for l in lines]
+            await con.execute("delete from quote_lines where quote_id = $1", q["id"])
+            await _insert_lines(con, str(q["id"]), carried, ctx)
+    return len(rows)
 
 
 # What a draft's header may be changed to. Lines have their own PUT.
@@ -1633,11 +1650,13 @@ async def draft_abschlag_from_job(pro_id: str, job_id: str, *,
     groups: dict[tuple, dict[str, Decimal]] = {}
     if quote:
         keep = Decimal(1) - Decimal(str(quote["discount_pct"] or 0)) / Decimal(100)
+        home = await pg.fetchval("select invoice_country from pro_profiles where id = $1", pro_id)
         for l in await pg.fetch(
                 "select kind::text as kind, tax_treatment::text as tax_treatment, "
                 "vat_rate, net_amount from quote_lines where quote_id = $1 "
                 "and quote_line_counts(is_optional, is_selected, alt_group, contingent)", quote["id"]):
-            key = (l["kind"], l["tax_treatment"], Decimal(str(l["vat_rate"])))
+            key = (l["kind"], l["tax_treatment"],
+                   Decimal(str(tax_rules.line_rate(l["tax_treatment"], l["vat_rate"], home))))
             g = groups.setdefault(key, {"net": Decimal(0)})
             g["net"] += money(Decimal(str(l["net_amount"])) * keep)
     groups = {k: g for k, g in groups.items() if g["net"] > 0}

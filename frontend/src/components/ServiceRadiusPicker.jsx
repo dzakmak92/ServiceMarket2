@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { MapContainer, TileLayer, Circle, Marker, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -50,28 +50,24 @@ export default function ServiceRadiusPicker({ proForm, setProForm, user, t }) {
   const [center, setCenter] = useState(initialCenter);
   const [radius, setRadius] = useState(proForm.service_radius_km || 0);
 
-  // Push back to form whenever center/radius changes
-  useEffect(() => {
+  /* Into the form only when the pro changed something: the centre guessed
+     from the town must not count as a change of its own. */
+  const change = (at, km) => {
+    setCenter(at);
+    setRadius(km);
     setProForm((f) => ({
-      ...f,
-      service_center_lat: center[0],
-      service_center_lng: center[1],
-      service_radius_km: radius,
+      ...f, service_center_lat: at[0], service_center_lng: at[1], service_radius_km: km,
     }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [center, radius]);
-
-  const onPick = (lat, lng) => setCenter([lat, lng]);
-
-  const clear = () => {
-    setRadius(0);
-    setProForm((f) => ({ ...f, service_radius_km: 0 }));
   };
+  const onPick = (lat, lng) => change([lat, lng], radius);
+  const clear = () => change(center, 0);
+  /* With a finger the page scrolls over the map; two fingers move it. */
+  const [touch] = useState(() => !!window.matchMedia?.('(pointer: coarse)').matches);
 
   return (
     <div className="space-y-3">
       <div className="rounded-[12px] overflow-hidden border border-sm-border" style={{ height: 280 }} data-testid="geo-fence-map">
-        <MapContainer center={center} zoom={11} style={{ height: '100%', width: '100%' }}>
+        <MapContainer center={center} zoom={11} dragging={!touch} style={{ height: '100%', width: '100%' }}>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -87,16 +83,17 @@ export default function ServiceRadiusPicker({ proForm, setProForm, user, t }) {
           )}
         </MapContainer>
       </div>
-      <p className="text-[11px] text-ink-muted">{t('settings_geo_fence_click_help')}</p>
+      <p className="text-[12.5px] text-ink-muted">{t('settings_geo_fence_click_help')}{touch && ` ${t('sf_map_fingers')}`}</p>
       <div className="flex items-center gap-3 flex-wrap">
-        <label className="text-sm font-medium text-ink">{t('settings_geo_radius')}</label>
+        <label className="text-sm font-medium text-ink" htmlFor="geo-radius">{t('settings_geo_radius')}</label>
         <input
+          id="geo-radius"
           type="range"
           min="0"
           max="100"
           step="1"
           value={radius}
-          onChange={(e) => setRadius(parseInt(e.target.value, 10))}
+          onChange={(e) => change(center, parseInt(e.target.value, 10))}
           className="flex-1 min-w-[160px]"
           data-testid="geo-radius-slider"
         />

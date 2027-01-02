@@ -1,5 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import api, { formatError } from '../api/client';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import api from '../api/client';
+import LoadError from '../components/LoadError';
+import useBusy from '../hooks/useBusy';
+import useUnsavedGuard from '../hooks/useUnsavedGuard';
+import { focusFirstError, showError } from '../utils/showError';
+import { fmtDate, fmtDateTime } from '../utils/money';
 import { useAuth } from '../contexts/AuthContext';
 import { useLang } from '../contexts/LangContext';
 import { useNavigate } from 'react-router-dom';
@@ -24,7 +29,7 @@ const STATUS_META = {
 function StatusPill({ status }) {
   const { t } = useLang();
   const m = STATUS_META[status] || STATUS_META.open;
-  return <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${m.color}`}>{t(m.label)}</span>;
+  return <span className={`text-[12px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${m.color}`}>{t(m.label)}</span>;
 }
 
 export default function FeedbackPage() {
@@ -36,8 +41,16 @@ export default function FeedbackPage() {
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [rating, setRating] = useState(0);
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState(null);
+  const [busy, once] = useBusy();
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
+  const [tried, setTried] = useState(false);
+  const [failed, setFailed] = useState(null);
+  const form = useRef(null);
+  useUnsavedGuard(!!(subject.trim() || message.trim()));
+  // Trimmed, as the API checks them: three spaces are not a subject.
+  const badSubject = subject.trim().length < 3;
+  const badMessage = message.trim().length < 5;
   const [submissions, setSubmissions] = useState([]);
   const [loadingMine, setLoadingMine] = useState(false);
   const [expandedId, setExpandedId] = useState(null);
@@ -48,24 +61,30 @@ export default function FeedbackPage() {
 
   const loadMine = useCallback(() => {
     setLoadingMine(true);
+    setFailed(null);
     api.get('/api/feedback/mine')
       .then((r) => setSubmissions(r.data.items || []))
-      .catch(() => setNotice(t('adm_err_load')))
+      .catch(setFailed)
       .finally(() => setLoadingMine(false));
-  }, [t]);
+  }, []);
 
   useEffect(() => {
     if (tab === 'mine') loadMine();
   }, [tab, loadMine]);
 
-  const submit = async (e) => {
+  const submit = (e) => {
     e?.preventDefault();
-    // Trimmed, as the API checks them: three spaces are not a subject.
-    if (subject.trim().length < 3 || message.trim().length < 5) {
-      setNotice(t('ops_fb_too_short'));
+    setNotice('');
+    setTried(true);
+    if (badSubject || badMessage) {
+      setError(t('ops_fb_too_short'));
+      focusFirstError(form);
       return;
     }
-    setBusy(true);
+    once(send);
+  };
+  const send = async () => {
+    setError('');
     try {
       await api.post('/api/feedback', {
         kind, subject, message,
@@ -75,14 +94,11 @@ export default function FeedbackPage() {
       setSubject('');
       setMessage('');
       setRating(0);
-      setTimeout(() => setTab('mine'), 800);
+      setTried(false);
+      setTab('mine');
+      window.scrollTo(0, 0);
     } catch (err) {
-      // formatError, not detail: a 422's detail is a list of objects, and
-      // rendering that list crashed the page.
-      setNotice(err?.response ? formatError(err) : t('err_submit_failed'));
-    } finally {
-      setBusy(false);
-      setTimeout(() => setNotice(null), 4000);
+      setError(showError(err, err?.response && t('err_submit_failed')));
     }
   };
 
@@ -105,23 +121,23 @@ export default function FeedbackPage() {
             { key: 'mine', label: t('ops_fb_tab_mine') },
           ]}
           activeKey={tab}
-          onChange={setTab}
+          onChange={(k) => { setTab(k); setNotice(''); }}
           testidPrefix="feedback-tab"
           variant="underline"
           className="mb-5"
         />
 
         {notice && (
-          <div className="mb-4 px-4 py-2.5 bg-teal/10 text-teal text-sm rounded-lg" data-testid="feedback-notice">{notice}</div>
+          <div className="mb-4 px-4 py-2.5 bg-green-pos/15 text-green-text text-sm font-semibold rounded-lg" role="status" data-testid="feedback-notice">{notice}</div>
         )}
 
         <SwipeableTabPanel tabKeys={['submit', 'mine']} activeKey={tab} onChange={setTab}>
 
         {tab === 'submit' ? (
-          <form onSubmit={submit} className="bg-paper border border-sm-border rounded-2xl p-6 space-y-5" data-testid="feedback-submit-form">
+          <form ref={form} noValidate onSubmit={submit} className="bg-paper border border-sm-border rounded-2xl p-6 space-y-5" data-testid="feedback-submit-form">
             {/* Kind selector */}
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-2">{t('fb_about')}</p>
+              <p className="text-[12px] font-bold uppercase tracking-wider text-ink-muted mb-2">{t('fb_about')}</p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {KINDS.map(({ v, label, icon: Icon, accent }) => (
                   <button
@@ -147,14 +163,15 @@ export default function FeedbackPage() {
             {/* Rating (only for general feedback) */}
             {kind === 'feedback' && (
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-ink-muted mb-1">{t('fb_rating')} <span className="text-ink-muted">{t('fb_optional')}</span></p>
+                <p className="text-[12px] font-bold uppercase tracking-wider text-ink-muted mb-1">{t('fb_rating')} <span className="text-ink-muted">{t('fb_optional')}</span></p>
                 <div className="flex gap-1">
                   {[1, 2, 3, 4, 5].map((n) => (
                     <button
                       key={n}
                       type="button"
                       onClick={() => setRating(n === rating ? 0 : n)}
-                      className={`text-2xl transition-all ${n <= rating ? 'text-amber' : 'text-cream-deep hover:text-amber/50'}`}
+                      aria-label={`${n}/5`} aria-pressed={n <= rating}
+                      className={`w-11 h-11 text-2xl transition-all ${n <= rating ? 'text-amber' : 'text-cream-deep hover:text-amber/50'}`}
                       data-testid={`feedback-rate-${n}`}
                     >★</button>
                   ))}
@@ -164,37 +181,45 @@ export default function FeedbackPage() {
 
             {/* Subject */}
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block mb-1">{t('fb_subject')}</label>
+              <label className="text-[12px] font-bold uppercase tracking-wider text-ink-muted block mb-1" htmlFor="fb-subject">{t('fb_subject')}</label>
               <input
+                id="fb-subject" aria-invalid={tried && badSubject}
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder={t('fb_subject_ph')}
                 maxLength={140}
                 required
-                className="w-full px-3 py-2 rounded-lg border border-sm-border focus:outline-none focus:ring-2 focus:ring-teal text-sm"
+                className="w-full px-3 py-2 rounded-lg border border-sm-border focus:outline-none focus:ring-2 focus:ring-teal text-sm aria-[invalid=true]:border-red-warn"
                 data-testid="feedback-subject"
               />
             </div>
 
             {/* Message */}
             <div>
-              <label className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block mb-1">{t('fb_message')}</label>
+              <label className="text-[12px] font-bold uppercase tracking-wider text-ink-muted block mb-1" htmlFor="fb-message">{t('fb_message')}</label>
               <textarea
+                id="fb-message" aria-invalid={tried && badMessage}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 rows={6}
                 placeholder={t('fb_message_ph')}
                 maxLength={4000}
                 required
-                className="w-full px-3 py-2 rounded-lg border border-sm-border focus:outline-none focus:ring-2 focus:ring-teal text-sm"
+                className="w-full px-3 py-2 rounded-lg border border-sm-border focus:outline-none focus:ring-2 focus:ring-teal text-sm aria-[invalid=true]:border-red-warn"
                 data-testid="feedback-message"
               />
               <p className="text-xs text-ink-muted mt-1 text-right">{message.length}/4000</p>
             </div>
 
+            {/* Beside the button that was pressed, and until the next try. */}
+            {error && (
+              <p className="text-sm text-red-warn flex items-start gap-2" role="alert" data-testid="feedback-error">
+                <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" /> {error}
+              </p>
+            )}
             <button
               type="submit"
-              disabled={busy || subject.length < 3 || message.length < 5}
+              disabled={busy}
               className="w-full px-4 py-2.5 rounded-lg bg-teal text-paper font-bold disabled:opacity-50 hover:bg-teal/90 transition-colors"
               data-testid="feedback-submit-btn"
             >
@@ -205,6 +230,8 @@ export default function FeedbackPage() {
           <div className="bg-paper border border-sm-border rounded-2xl p-4" data-testid="feedback-mine-list">
             {loadingMine ? (
               <div className="flex items-center justify-center py-12"><Loader2 size={20} className="text-teal animate-spin" /></div>
+            ) : failed ? (
+              <LoadError error={failed} onRetry={loadMine} />
             ) : submissions.length === 0 ? (
               <div className="text-center py-12 text-ink-muted">
                 <MessageSquare size={32} className="mx-auto mb-2 opacity-50" />
@@ -231,7 +258,7 @@ export default function FeedbackPage() {
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-bold text-ink text-sm">{i.subject}</span>
                           <StatusPill status={i.status} />
-                          <span className="text-[10px] uppercase tracking-wider font-bold text-ink-muted">
+                          <span className="text-[12px] uppercase tracking-wider font-bold text-ink-muted">
                             {t((KINDS.find(k => k.v === i.kind) || KINDS[0]).label)}
                           </span>
                           <span className="ml-auto text-ink-muted">
@@ -239,7 +266,7 @@ export default function FeedbackPage() {
                           </span>
                         </div>
                         <p className="text-xs text-ink-muted mt-0.5">
-                          {new Date(i.created_at).toLocaleDateString()} · {new Date(i.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          {fmtDateTime(i.created_at)}
                           {i.job_title && ` · Job: ${i.job_title}`}
                         </p>
                         {!isExpanded && (
@@ -248,28 +275,28 @@ export default function FeedbackPage() {
                         {isExpanded && (
                           <div className="mt-3 space-y-3" data-testid={`mine-row-expanded-${i.id}`}>
                             <div>
-                              <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted mb-1">{t('fb_your_message')}</p>
+                              <p className="text-[12px] uppercase tracking-wider font-bold text-ink-muted mb-1">{t('fb_your_message')}</p>
                               <p className="text-sm text-ink whitespace-pre-wrap">{i.message}</p>
                             </div>
                             {isSupport && (
                               <div className="grid grid-cols-2 gap-3 text-xs">
                                 <div>
-                                  <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted">{t('fb_category')}</p>
+                                  <p className="text-[12px] uppercase tracking-wider font-bold text-ink-muted">{t('fb_category')}</p>
                                   <p className="text-ink capitalize">{(i.category || '').replace('_', ' ')}</p>
                                 </div>
                                 <div>
-                                  <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted">{t('fb_submitted')}</p>
-                                  <p className="text-ink">{new Date(i.created_at).toLocaleString()}</p>
+                                  <p className="text-[12px] uppercase tracking-wider font-bold text-ink-muted">{t('fb_submitted')}</p>
+                                  <p className="text-ink">{fmtDateTime(i.created_at)}</p>
                                 </div>
                                 {i.resolved_at && (
                                   <div>
-                                    <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted">{t('fb_resolved_at')}</p>
-                                    <p className="text-ink">{new Date(i.resolved_at).toLocaleString()}</p>
+                                    <p className="text-[12px] uppercase tracking-wider font-bold text-ink-muted">{t('fb_resolved_at')}</p>
+                                    <p className="text-ink">{fmtDate(i.resolved_at)}</p>
                                   </div>
                                 )}
                                 {i.job_title && (
                                   <div>
-                                    <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted">{t('fb_related_job')}</p>
+                                    <p className="text-[12px] uppercase tracking-wider font-bold text-ink-muted">{t('fb_related_job')}</p>
                                     <p className="text-ink truncate">{i.job_title}</p>
                                   </div>
                                 )}
@@ -277,13 +304,13 @@ export default function FeedbackPage() {
                             )}
                             {!isSupport && i.rating && (
                               <div>
-                                <p className="text-[10px] uppercase tracking-wider font-bold text-ink-muted">{t('fb_your_rating')}</p>
+                                <p className="text-[12px] uppercase tracking-wider font-bold text-ink-muted">{t('fb_your_rating')}</p>
                                 <p className="text-amber text-base">{'★'.repeat(i.rating)}{'☆'.repeat(5 - i.rating)}</p>
                               </div>
                             )}
                             {i.admin_response && (
                               <div className="bg-teal/5 border-l-2 border-teal pl-3 py-2 text-sm text-ink rounded-r-lg">
-                                <p className="text-[10px] uppercase tracking-wider font-bold text-teal mb-0.5">{t('fb_response')}</p>
+                                <p className="text-[12px] uppercase tracking-wider font-bold text-teal mb-0.5">{t('fb_response')}</p>
                                 {i.admin_response}
                               </div>
                             )}

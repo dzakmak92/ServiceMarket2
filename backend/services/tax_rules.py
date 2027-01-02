@@ -46,6 +46,27 @@ def vat_rate(treatment: str, country: str = DEFAULT_COUNTRY) -> float:
     return table.get(treatment, table["standard"])
 
 
+def line_rate(treatment: str, given: Any, country: str = DEFAULT_COUNTRY) -> Any:
+    """The VAT rate of a new line in `country`.
+
+    `given` is kept, except when it belongs to the other country: after a
+    business changed its country, the lines of a quote accepted before still
+    say 20 %, and a German invoice took that over. Such a rate becomes the
+    one of the same kind here (20 and 19, 10/13 and 7).
+    """
+    if treatment in ZERO_RATED or given is None:
+        return vat_rate(treatment, country)
+    c = (country or DEFAULT_COUNTRY).upper()
+    rate = float(given)
+    if c not in RATES or rate in RATES[c].values():
+        return given
+    for other, table in RATES.items():
+        kind = next((k for k, r in table.items() if r == rate), None)
+        if other != c and kind:
+            return RATES[c][kind]
+    return given
+
+
 def valid_rates(country: str = DEFAULT_COUNTRY) -> set[float]:
     """The VAT rates that exist in a country, 0 included."""
     return set((RATES.get((country or DEFAULT_COUNTRY).upper()) or RATES[DEFAULT_COUNTRY]).values())
