@@ -157,6 +157,10 @@ def _status(c: TestClient, jid: str) -> str:
     return (j.get("job") or j)["status"]
 
 
+def _notices(c: TestClient) -> list:
+    return c.get("/api/notifications").json()["notifications"]
+
+
 def _issue(c: TestClient, inv_id: str, amount: float = 130.0) -> dict:
     c.put(f"/api/invoices/{inv_id}/lines", json={"lines": [
         {"description": "Arbeitszeit", "qty": 1, "unit": "psch",
@@ -214,9 +218,13 @@ def phone_job(c: TestClient) -> None:
               f"a Nachtrag sent on a paid-off job opens it again ({_status(c, jid)})")
         c.headers, saved = {}, dict(c.headers)
         r = c.post(f"/api/portal/{share}/change-orders/{co['id']}/{decision}",
-                   json={"name": "Frau Beispiel"})
+                   json={"name": "Frau Beispiel",
+                         **({"reason": " Zu teuer "} if decision == "reject" else {})})
         c.headers = saved
         check(r.status_code == 200, f"the customer can {decision} it -> {r.status_code}")
+        if decision == "reject":
+            check(any("Begründung: Zu teuer" in (n.get("body") or "") for n in _notices(c)),
+                  "the reason reaches the business with the notice")
         check(_status(c, jid) == after, f"after {decision}: {after} ({_status(c, jid)})")
 
     r = c.post(f"/api/invoices/{inv['id']}/storno", json={"reason": "falscher Betrag"})

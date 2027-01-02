@@ -281,7 +281,11 @@ textarea.rsp-in { height: auto; padding: 8px 9px; line-height: 18px; }
   .rsp-selbar select, .rsp-selbar .q2 { height: 44px; }
   .rsp-selbar { bottom: calc(72px + env(safe-area-inset-bottom)); }
   .rsp-fbar { gap: 8px 6px; }
-  .rsp-pop label { min-height: 44px; }
+  .rsp-pop label, .rsp-tbar label { min-height: 44px; }
+  /* The tick boxes carry !w-4 !h-4 for the desk. */
+  .rsp-chk { width: 24px !important; height: 24px !important; }
+  .rsp-msearch { height: 44px; border-radius: 22px; }
+  .rsp-msearch input { height: 44px; }
   .rsp-pop button { min-height: 44px; min-width: 44px; }
   .rsp-dtabs button { padding: 12px 8px 14px; font-size: 13px; }
   .rsp-link { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0; }

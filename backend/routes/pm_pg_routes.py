@@ -649,6 +649,11 @@ class CoDecisionIn(BaseModel):
     name: str = Field(min_length=2, max_length=200)
 
 
+class CoRejectIn(CoDecisionIn):
+    # Why not, in the customer's words; goes to the business with the notice.
+    reason: str = Field(default="", max_length=500)
+
+
 async def _co_in_job(share_token: str, co_id: str) -> bool:
     """The Nachtrag belongs to this link, and its job still takes decisions."""
     from db import pg
@@ -695,7 +700,7 @@ async def portal_change_orders(share_token: str):
     return {"change_orders": rows}
 
 
-async def _tell_pro_about_co(row: dict, *, approved: bool) -> None:
+async def _tell_pro_about_co(row: dict, *, approved: bool, reason: str = "") -> None:
     """In-app notice and mail to the pro; see services/notify."""
     from db import pg
     from services.notify import NEUTRAL_HINT, eur, notify_pro
@@ -709,9 +714,10 @@ async def _tell_pro_about_co(row: dict, *, approved: bool) -> None:
         title=title,
         body=(f"{row.get('approved_by') or 'Ihr Kunde'} hat den Nachtrag "
               f"„{row.get('title') or ''}“ ({eur(row.get('net_amount'))} netto) für "
-              f"„{job['title'] or ''}“ {verb}."),
+              f"„{job['title'] or ''}“ {verb}."
+              + (f"\nBegründung: {reason}" if reason else "")),
         link_to=f"/projects/{job['id']}", job_id=str(job["id"]),
-        # Unconfirmed address: no name, title or amount (services/notify).
+        # Unconfirmed address: no name, title, amount or reason (services/notify).
         mail_without_pii=(title, f"Ein Nachtrag wurde {verb}. Die Einzelheiten sehen Sie in der App."
                                  + NEUTRAL_HINT))
 
@@ -730,7 +736,7 @@ async def portal_approve_co(share_token: str, co_id: str, body: CoDecisionIn,
 
 
 @portal_router.post("/{share_token}/change-orders/{co_id}/reject")
-async def portal_reject_co(share_token: str, co_id: str, body: CoDecisionIn,
+async def portal_reject_co(share_token: str, co_id: str, body: CoRejectIn,
                            request: Request):
     if not await _co_in_job(share_token, co_id):
         raise HTTPException(404, "This link is no longer valid.")
@@ -738,7 +744,7 @@ async def portal_reject_co(share_token: str, co_id: str, body: CoDecisionIn,
                                          make_evidence=_co_evidence(request, "rejected", body.name))
     if not row:
         raise HTTPException(409, "This change order has already been decided.")
-    await _tell_pro_about_co(dict(row), approved=False)
+    await _tell_pro_about_co(dict(row), approved=False, reason=body.reason)
     return row
 
 
