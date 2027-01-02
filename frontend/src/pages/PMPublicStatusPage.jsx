@@ -6,7 +6,8 @@ import { useLang } from '../contexts/LangContext';
 import useBusy from '../hooks/useBusy';
 import LoadError from '../components/LoadError';
 import { coName, coNo } from '../utils/changeOrder';
-import { fmtEur, fmtQty, fmtUnit, fmtDateLong as fmtDate } from '../utils/money';
+import { discountEur } from './pro/angebote/angeboteLogic';
+import { fmtEur, fmtPct, fmtQty, fmtUnit, fmtDateLong as fmtDate } from '../utils/money';
 import { groupTitles, oz } from '../utils/quoteTitles';
 import {
   Loader2, AlertCircle, CheckCircle2, Clock, BookOpen, ShieldCheck,
@@ -638,6 +639,15 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
   const [picked, setPicked] = useState(
     () => new Set(optional.filter((l) => l.is_selected).map((l) => String(l.id))));
   const [rejecting, setRejecting] = useState(false);
+  /* "1,75 h × € 62,00 · −7,5 %": with what was added or taken off, or the
+     amount beside it does not follow from the line. */
+  const calc = (l) => {
+    const off = discountEur(l, q.lines || []);
+    return [`${fmtQty(l.qty, l.unit, t, 3)} × ${fmtEur(l.unit_price)}`,
+      Number(l.waste_factor) > 0 && `+${fmtPct(Number(l.waste_factor) * 100)} ${t('waste_factor')}`,
+      Number(l.discount_pct) > 0 && (off != null ? `−${fmtEur(off)} ${t('est_discount')}` : `−${fmtPct(l.discount_pct)}`),
+    ].filter(Boolean).join(' · ');
+  };
   const shownOptional = open ? optional : optional.filter((l) => l.is_selected);
   const totals = open && (optional.length || altGroups.length) ? quoteTotals(q, picked, altPick)
     : { gross: Number(q.gross_total || 0), net: Number(q.net_total || 0) };
@@ -664,7 +674,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
           <span className="text-ink min-w-0">
             {l.description}
             <span className="block text-[12px] text-ink-muted">
-              {fmtQty(l.qty, l.unit, t)} × {fmtEur(l.unit_price)}
+              {calc(l)}
             </span>
           </span>
         </label>
@@ -673,7 +683,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
           {num && <span className="text-ink-muted tabular-nums mr-1.5">{num}</span>}
           {l.description}
           <span className="block text-[12px] text-ink-muted">
-            {fmtQty(l.qty, l.unit, t)} × {fmtEur(l.unit_price)}
+            {calc(l)}
           </span>
         </span>
       )}
@@ -777,7 +787,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
                   <span className="text-ink min-w-0">
                     {l.description}
                     <span className="block text-[12px] text-ink-muted">
-                      {fmtQty(l.qty, l.unit, t)} × {fmtEur(l.unit_price)}
+                      {calc(l)}
                     </span>
                   </span>
                 </label>

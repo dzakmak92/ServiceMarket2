@@ -14,6 +14,7 @@ from db import pg
 from repositories import my_work, ownership
 from repositories import pm as repo
 from routes._pro import require_owner_id, require_pro_id, staff_id, user_uuid
+from services.numbers_de import de_num
 
 router = APIRouter(prefix="/jobs", tags=["project"])
 
@@ -533,7 +534,7 @@ async def add_change_order(job_id: str, body: ChangeOrderIn,
         # per Nachtrag would be worse than this.
         if body.items:
             breakdown = "\n".join(
-                f"{i.qty:g} x {i.description} à {i.unit_net:.2f} EUR"
+                f"{de_num(i.qty)} x {i.description} à € {de_num(i.unit_net, 2)}"
                 for i in body.items)
             data["description"] = "\n".join(
                 filter(None, [body.description, breakdown]))

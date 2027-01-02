@@ -789,6 +789,10 @@ async def decide_change_order(co_id: str, *, approve: bool, signed_by: str = "",
             # A rejection can leave a paid-off job with nothing pending: closed.
             from repositories import jobs as jobs_repo
             await jobs_repo.sync_billing_status(con, row["job_id"])
+    if row and approve:
+        # The invoice draft that is already there gets the Nachtrag too.
+        from repositories import quotes as quotes_repo
+        await quotes_repo.catch_up_draft(str(row["job_id"]), str(row["id"]))
     return dict(row) if row else None
 
 
@@ -845,7 +849,9 @@ async def overview(pro_id: str, job_id: str) -> dict:
         -- net to zero — excluding the original subtracted the amount twice.
         -- Outstanding is a receivable, and neither a cancelled invoice nor a
         -- credit note is one.
-        select coalesce(sum(net_total), 0) as invoiced_net,
+        -- A Schlussrechnung states the whole job again and deducts its
+        -- Abschläge, which are in this sum themselves: counted once.
+        select coalesce(sum(net_total - prior_payments_net), 0) as invoiced_net,
                coalesce(sum(paid_total), 0) as paid,
                coalesce(sum(outstanding) filter (
                    where cancelled_at is null and type <> 'storno'), 0) as outstanding

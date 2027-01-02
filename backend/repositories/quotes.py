@@ -1443,7 +1443,57 @@ async def open_draft_id(pro_id: str, job_id: str, invoice_type: str = "standard"
     """The open draft draft_invoice_from_job would hand back, if any."""
     resolved, _ = await _invoice_type_for(job_id, invoice_type)
     row = await _open_draft(pro_id, job_id, resolved)
+    if not row and resolved == "schluss":
+        row = await _open_draft(pro_id, job_id, "standard")
     return str(row["id"]) if row else None
+
+
+async def catch_up_draft(job_id: str, change_order_id: Optional[str] = None) -> None:
+    """Keep the job's open full or final draft true to the job.
+
+    "Fertig melden" draws up a plain draft. When an Abschlag was issued after
+    that, the draft could no longer be issued (issue() asks for a
+    Schlussrechnung) and no button made one; when a Nachtrag was approved
+    after it, the draft did not have it. So:
+
+    · a plain draft becomes the Schlussrechnung once an Abschlag is live, and
+      deducts it;
+    · `change_order_id`, just approved, is added as positions. Only at that
+      moment: a position the pro has taken off the draft stays off.
+    """
+    from repositories import invoices as invoices_repo
+    kind, _ = await _invoice_type_for(job_id, "standard")
+    drafts = await pg.fetch(
+        "select id, pro_id, customer_id, type::text as type from invoices "
+        "where job_id = $1 and status = 'draft' and type in ('standard', 'schluss') "
+        "order by created_at desc", job_id)
+    if not drafts:
+        return
+    draft = next((d for d in drafts if d["type"] == "schluss"), drafts[0])
+    lines: list[dict] = []
+    if change_order_id:
+        co = str(change_order_id)
+        lines = [l for l in await to_invoice_lines(str(draft["pro_id"]), job_id)
+                 if l.get("source_change_order_id") == co]
+    ctx = await invoices_repo._tax_context(
+        str(draft["pro_id"]), str(draft["customer_id"]) if draft["customer_id"] else None)
+    async with pg.transaction() as con:
+        # The draft may have been issued or deleted meanwhile.
+        if not await con.fetchval(
+                "select 1 from invoices where id = $1 and status = 'draft' for update", draft["id"]):
+            return
+        if kind == "schluss" and draft["type"] == "standard":
+            await con.execute("update invoices set type = 'schluss' where id = $1", draft["id"])
+        if lines and not await con.fetchval(
+                "select 1 from invoice_lines l join invoices i on i.id = l.invoice_id "
+                "where i.job_id = $1 and l.source_change_order_id = $2 and i.cancelled_at is null "
+                "and i.type <> 'storno' limit 1", job_id, str(change_order_id)):
+            last = int(await con.fetchval(
+                "select coalesce(max(position), 0) from invoice_lines where invoice_id = $1",
+                draft["id"]) or 0)
+            for i, l in enumerate(lines, start=last + 1):
+                l["position"] = i
+            await invoices_repo._insert_lines(con, str(draft["id"]), lines, ctx)
 
 
 async def open_draft_for_job(pro_id: str, job_id: str, invoice_type: str) -> bool:
@@ -1524,6 +1574,10 @@ async def draft_invoice_from_job(pro_id: str, job_id: str, *,
     invoice_type, settled = await _invoice_type_for(job_id, invoice_type)
 
     existing = await _open_draft(pro_id, job_id, invoice_type)
+    if not existing and invoice_type == "schluss":
+        # Left over from before the first Abschlag (see catch_up_draft).
+        await catch_up_draft(job_id)
+        existing = await _open_draft(pro_id, job_id, invoice_type)
     if existing:
         return await invoices_repo.get(pro_id, str(existing["id"]))
 

@@ -673,7 +673,9 @@ _PORTAL_QUOTE_HIDDEN = ("pro_id", "customer_id", "job_id", "supersedes_id",
                         "legacy_id")
 # `trade` stays: the page prints a multi-trade quote by Titel (E23), and the
 # Gewerk is printed on the PDF anyway. The catalogue job key is a working note.
-_PORTAL_LINE_HIDDEN = ("quote_id", "rate_key", "waste_factor", "uplift", "job_key")
+# `waste_factor` too: the PDF says "inkl. 8 % Verschnitt", and without it
+# quantity x price on the page did not come to the amount beside it.
+_PORTAL_LINE_HIDDEN = ("quote_id", "rate_key", "uplift", "job_key")
 # Wave E P03: the Einkaufspreis is the business's margin, and the crew class
 # its internal costing (migration 090).
 _PORTAL_LINE_HIDDEN += ("ek_net", "crew_class")

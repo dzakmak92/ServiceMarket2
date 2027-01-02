@@ -276,8 +276,10 @@ async def refresh_rollups(customer_id: str) -> None:
           -- time, so a cancelled 300 EUR invoice took 300 EUR off lifetime
           -- value instead of leaving it unchanged. Keeping both lets the
           -- pair net to zero, which is what actually happened.
+          -- A Schlussrechnung counts without the Abschläge it deducts: they
+          -- are invoices of their own in this sum.
           lifetime_value = coalesce((
-            select sum(i.gross_total) from invoices i
+            select sum(i.gross_total - i.prior_payments_gross) from invoices i
              where i.customer_id = c.id
                and i.status <> 'draft'), 0)
         where c.id = $1

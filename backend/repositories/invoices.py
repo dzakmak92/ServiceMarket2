@@ -762,6 +762,10 @@ async def issue(pro_id: str, invoice_id: str, *,
 
     if issued and issued["customer_id"]:
         await customers_repo.refresh_rollups(str(issued["customer_id"]))
+    if issued and issued["type"] == "abschlag" and issued["job_id"]:
+        # The draft "Fertig melden" left behind is now the Schlussrechnung.
+        from repositories import quotes as quotes_repo
+        await quotes_repo.catch_up_draft(str(issued["job_id"]))
     return dict(issued)
 
 

@@ -51,6 +51,7 @@ from services import materials
 from services import price_index
 from services import region as region_mod
 from services import tax_rules
+from services.numbers_de import de_num
 
 logger = logging.getLogger(__name__)
 
@@ -1457,11 +1458,11 @@ async def change_order_from_estimate(body: ChangeOrderEstimateIn,
         if not ln.get("discount_pct"):
             return ""
         eur = quote_model.discount_eur(ln, lines)
-        return (f" abzüglich {float(ln['discount_pct']):g} %" if eur is None
-                else f" abzüglich {eur:.2f} EUR")
+        return (f" abzüglich {de_num(ln['discount_pct'])} %" if eur is None
+                else f" abzüglich € {de_num(eur, 2)}")
 
     breakdown = "\n".join(
-        f"{float(ln['qty']):g} {ln['unit']} {ln['description']} à {float(ln['unit_price']):.2f} EUR"
+        f"{de_num(ln['qty'])} {ln['unit']} {ln['description']} à € {de_num(ln['unit_price'], 2)}"
         + cut_text(ln)
         for ln in lines)
     try:

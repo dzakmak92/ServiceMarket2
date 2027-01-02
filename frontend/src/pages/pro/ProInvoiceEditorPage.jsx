@@ -138,7 +138,8 @@ const cents = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
 const editable = (l, i) => ({
   key: l.id || `p${i}`,
   description: l.description || '',
-  qty: Number(l.qty ?? 1),
+  /* The server keeps three places; 38 × 1,08 came as 41,040000000000006. */
+  qty: Math.round(Number(l.qty ?? 1) * 1000) / 1000,
   unit: l.unit || 'Stk',
   unit_price: Number(l.unit_price ?? 0),
   kind: l.kind || 'labor',
@@ -220,7 +221,13 @@ export default function ProInvoiceEditorPage() {
   const [bankMsg, setBankMsg] = useState('');
   const [noBankOk, setNoBankOk] = useState(false);
 
-  const type = invoice?.type || wantedType || 'standard';
+  /* With an Abschlag issued and no final invoice yet, the invoice for the job
+     is the Schlussrechnung, as the server makes it (_invoice_type_for). */
+  const standing = jobInvoices.filter((i) => i.status !== 'draft' && !i.cancelled_at);
+  const isFinal = standing.some((i) => i.type === 'abschlag')
+    && !standing.some((i) => i.type === 'standard' || i.type === 'schluss');
+  const type = invoice?.type
+    || (isFinal && wantedType !== 'abschlag' ? 'schluss' : wantedType || 'standard');
 
   /** The server's answer as the new state. `keepHead`: only the lines were
    *  saved, so dates still in the fields are not put back to the old ones. */

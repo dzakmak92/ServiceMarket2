@@ -442,6 +442,7 @@ export default function HeuteDesk({ jobs, t, act, todayKey, week, selDay, onPick
                         </span>
                         <span className="flex items-center gap-2">
                           {run ? <Tag tone="now">{t('k3_running')}</Tag>
+                            : ['completed', 'invoiced', 'closed'].includes(j.status) ? <Tag tone="ok">{t(`pm_status_${j.status}`)}</Tag>
                             : <span className="inline-flex items-center rounded-[6px] px-2 h-[22px] text-[12px] font-semibold" style={{ background: ks.bg, color: ks.fg }}>{t(`k3_one_${kind}`)}</span>}
                           {sel && list.length > 1 && <span className="hidden xl:inline text-[12px] text-teal font-semibold">{t('h2_showing')}</span>}
                         </span>
