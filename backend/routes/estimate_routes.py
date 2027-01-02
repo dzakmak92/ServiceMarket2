@@ -1423,6 +1423,7 @@ class ChangeOrderEstimateIn(AppendIn):
 async def change_order_from_estimate(body: ChangeOrderEstimateIn,
                                      user: dict = Depends(get_current_user)):
     from repositories import pm as pm_repo
+    from services import quote_model
     pro_id = await require_pro_id(user)
     results, localised, parts = await _price_positions(pro_id, body)
     kw = {**_merge_kw(body.lang), "one_visit": body.one_visit,
@@ -1452,9 +1453,16 @@ async def change_order_from_estimate(body: ChangeOrderEstimateIn,
         by_kind[ln["kind"]] = by_kind.get(ln["kind"], 0.0) + estimate_merge.line_net(ln)
     # The portal shows the description, and the decision hash covers it: the
     # customer approves the positions, not only a total.
+    def cut_text(ln: dict) -> str:
+        if not ln.get("discount_pct"):
+            return ""
+        eur = quote_model.discount_eur(ln, lines)
+        return (f" abzüglich {float(ln['discount_pct']):g} %" if eur is None
+                else f" abzüglich {eur:.2f} EUR")
+
     breakdown = "\n".join(
         f"{float(ln['qty']):g} {ln['unit']} {ln['description']} à {float(ln['unit_price']):.2f} EUR"
-        + (f" abzüglich {float(ln['discount_pct']):g} %" if ln.get("discount_pct") else "")
+        + cut_text(ln)
         for ln in lines)
     try:
         co = await pm_repo.create_priced_change_order(pro_id, body.job_id, {

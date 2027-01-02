@@ -6,6 +6,7 @@ import { AZ, initials, firstLetter, taxOf, ago, figOf, sums } from './kundenLogi
 import { nextText } from './FileView';
 import { OutlineTag } from './ui';
 import ContactStrip from './ContactStrip';
+import { FROM_LIST } from './ListBack';
 
 /** Jump to the first customer under a letter. */
 export const toLetter = (l) => {
@@ -62,7 +63,7 @@ export default function PhoneList({ shown, figs, year, letters, t, onEstimate })
               <div data-testid="customer-row"
                    className="mb-3 overflow-hidden rounded-[14px] border-[1.5px]
                               border-[#9dbcd8] bg-paper">
-                <Link to={`/customers/${c.id}`} data-testid="customer-open"
+                <Link to={`/customers/${c.id}`} state={FROM_LIST} data-testid="customer-open"
                       className="flex items-start gap-3 px-3 pb-2.5 pt-3">
                   {/* A closed ring, not a gauge. The colour is the tax
                       treatment and nothing else, so it reads as a state

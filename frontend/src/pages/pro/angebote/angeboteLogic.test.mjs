@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {
   verdictOf, chipOf, daysBetween, quietDays, needsFollowUp, tagOf, headTagParts, whenOf,
-  matches, groupQuotes, chipCounts, quoteFigures, vatPct, counts, rawNet, lineNet,
+  matches, groupQuotes, chipCounts, quoteFigures, vatPct, counts, rawNet, lineNet, discountEur,
   quoteSteps, stripCells, nextStepOf, FOLLOW_UP_DAYS, LOST_REASONS, lostBody, lostSub,
   lostError, wastePct, wasteFactor, unnamedLine, tieredGroups, oldestFirst,
 } from './angeboteLogic.js';
@@ -120,6 +120,15 @@ ok('line sums: optional, contingent, alternatives', () => {
   assert.equal(counts({ contingent: true }), false);
   assert.equal(counts({ alt_group: 'x', is_selected: true }), true);
   assert.equal(counts({ alt_group: 'x', is_selected: false }), false);
+});
+
+ok('a Nachlass in EUR reads as EUR, a typed percentage stays one', () => {
+  const a = { qty: 83.4, unit_price: 14.25, discount_pct: 1.62 };
+  const b = { qty: 83.4, unit_price: 22.5, discount_pct: 1.6 };
+  assert.equal(discountEur(a, [a, b]), 19.25);
+  assert.equal(discountEur(b, [a, b]), 30.02);          // beside one, so the same Nachlass
+  assert.equal(discountEur(b, [b]), null);
+  for (const d of [0, 7.5, 12.25, 10]) assert.equal(discountEur({ ...a, discount_pct: d }), null);
 });
 
 ok('steps: a sent quote six days quiet — follow up is now', () => {

@@ -1,5 +1,4 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   ChevronLeft, Phone, Mail, MapPin, Plus, Pencil, Building2, User, Repeat, Loader2,
   MessageCircle,
@@ -8,9 +7,11 @@ import { Tag, Btn, LINE } from '../arbeit/ui';
 import { fmtEur } from '../../../utils/money';
 import { VStrip, Seg, OutlineTag, IconTag } from './ui';
 import { FileTimeline, Points, useFileView } from './FileView';
+import ListBack from './ListBack';
+import { YearBars, MainContact } from './CustomerBits';
 import LoadError from '../../../components/LoadError';
 import {
-  nameOf, initials, taxOf, yearOf, yearBars, FILE_TABS,
+  nameOf, taxOf, yearOf, yearBars, FILE_TABS,
 } from './kundenLogic';
 import { addressLine, mapsHref } from './contact';
 
@@ -29,15 +30,14 @@ export default function KundeAkteDesk({ customer: c, file, t, onEdit, onEstimate
   const tax = taxOf(c);
   const business = c.type === 'business';
   const maps = mapsHref(c);
-  const maxBar = Math.max(1, ...bars.map((b) => b.paid));
 
   return (
     <div className="px-6 xl:px-8 py-5 max-w-[1500px] mx-auto" data-testid="kakte">
-      <Link to="/customers" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal mb-1"
+      <ListBack className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal mb-1"
             data-testid="kakte-back">
         <ChevronLeft size={16} aria-hidden="true" />{t('customers')}
         <span className="text-ink-muted font-medium">· {t('rsc_file')}</span>
-      </Link>
+      </ListBack>
 
       <div className="flex items-end justify-between gap-5 mb-3.5 flex-wrap">
         <div className="min-w-0">
@@ -105,15 +105,7 @@ export default function KundeAkteDesk({ customer: c, file, t, onEdit, onEstimate
           </Box>
 
           <Box title={t('rsc_contact')} testid="kakte-contact">
-            <div className="flex gap-2.5 items-center pb-2">
-              <span className="w-9 h-9 rounded-full grid place-items-center bg-[#d9e7eb] text-teal-deep text-[13px] font-bold shrink-0">
-                {initials(c.contact_person ? { name: c.contact_person } : c)}
-              </span>
-              <div className="min-w-0">
-                <b className="block text-[14px] font-semibold text-ink truncate">{c.contact_person || c.name}</b>
-                <span className="block text-[12.5px] text-ink-muted">{t('rsc_main_contact')}</span>
-              </div>
-            </div>
+            <MainContact c={c} t={t} className="pb-2" />
             <div className="grid text-[13.5px] leading-[18px]" style={{ borderTop: `1px solid ${LINE}` }}>
               <ContactLine I={Phone} href={c.phone ? `tel:${c.phone}` : undefined} text={c.phone} t={t} />
               <ContactLine I={MessageCircle} href={c.phone ? `sms:${c.phone}` : undefined} text={c.phone ? t('contacts_message') : null} t={t} />
@@ -130,17 +122,7 @@ export default function KundeAkteDesk({ customer: c, file, t, onEdit, onEstimate
 
           {bars.some((b) => b.paid > 0) && (
             <Box title={t('rsc_by_year')} right={t('rsc_by_year_sub')} testid="kakte-years">
-              <div className="flex items-end gap-2.5 h-[78px]">
-                {bars.map((b, i) => (
-                  <div key={b.year} className="flex-1 flex flex-col items-center gap-1 text-[11.5px] leading-[14px] text-ink-muted">
-                    <b className="font-semibold text-ink tabular-nums">{b.paid ? Math.round(b.paid).toLocaleString('de-AT') : '–'}</b>
-                    <i className="block w-full rounded-t" style={{
-                      height: Math.max(2, Math.round((b.paid / maxBar) * 44)),
-                      background: i === bars.length - 1 ? '#2d6a7f' : '#c9d9df' }} />
-                    {b.year}
-                  </div>
-                ))}
-              </div>
+              <YearBars bars={bars} />
             </Box>
           )}
 

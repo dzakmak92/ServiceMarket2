@@ -451,7 +451,12 @@ def render_quote_pdf(quote: dict, *, pro: dict, customer: dict,
         # The Gesamt column is after the line discount; without this note the
         # customer saw qty x price and a smaller total with no reason given.
         if _d(ln.get("discount_pct")):
-            extra.append(f"abzgl. {_pct(ln['discount_pct'])} % Rabatt")
+            eur = quote_model.discount_eur(ln, lines)
+            # A Pauschal quote shows no amounts per position.
+            if eur is None:
+                extra.append(f"abzgl. {_pct(ln['discount_pct'])} % Rabatt")
+            elif mode != "pauschal":
+                extra.append(f"abzgl. {_eur(eur)} Rabatt")
         # Regie (Wave E P02): a quantity marked as estimated, and material
         # billed by what is used.
         # Only an hour line is billed by the Stundennachweis

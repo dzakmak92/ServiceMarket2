@@ -36,7 +36,7 @@ rules below are written once and checked without a database.
 """
 from __future__ import annotations
 
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Iterable, Optional
 
 PRICING_MODES = ("einheitspreis", "pauschal", "regie")
@@ -70,6 +70,32 @@ SECURITY_650M = Decimal("5")
 
 def _d(v: Any) -> Decimal:
     return Decimal(str(v or 0))
+
+
+def discount_eur(line: dict, lines: Iterable[dict] = ()) -> Optional[Decimal]:
+    """The amount a line's Nachlass takes off, when it was given in EUR.
+
+    `discount_pct` is the only place a line keeps a Nachlass, so an amount is
+    stored as odd percentages that come to it to the cent
+    (estimate_merge.nachlass_steps); a document says the amount, not "1,62 %".
+    None: no Nachlass, or a percentage somebody typed (steps of 0,05, and no
+    such line beside it)."""
+    d = _d(line.get("discount_pct"))
+    if d <= 0:
+        return None
+
+    def typed(p: Decimal) -> bool:
+        return p * 20 == int(p * 20)
+
+    if typed(d) and not any(
+            not typed(p) and abs(p - d) < Decimal("0.15")
+            for p in (_d(x.get("discount_pct")) for x in lines)):
+        return None
+    full = (_d(line.get("qty")) * (1 + _d(line.get("waste_factor")))
+            * _d(line.get("unit_price")))
+    cent = Decimal("0.01")
+    return abs(full.quantize(cent, ROUND_HALF_UP)
+               - (full * (1 - d / 100)).quantize(cent, ROUND_HALF_UP))
 
 
 def counts(line: dict) -> bool:
