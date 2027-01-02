@@ -346,8 +346,9 @@ class SubDiaryIn(BaseModel):
 
 async def _sub_job(sub_token: str) -> dict:
     job = await pg.fetchrow(
-        "select id, title, category, site_city from jobs "
-        "where sub_token = $1 and deleted_at is null", sub_token)
+        "select j.id, j.title, j.category, j.site_city, p.business_name from jobs j "
+        "left join pro_profiles p on p.id = j.pro_id "
+        "where j.sub_token = $1 and j.deleted_at is null", sub_token)
     if not job:
         # One message for a revoked token and an invented one alike. Telling
         # the difference would confirm which tokens once existed.
@@ -367,6 +368,7 @@ async def sub_view(sub_token: str):
         "title": job["title"],
         "job_category": job["category"],
         "city": job["site_city"],
+        "business_name": job["business_name"] or None,
         "tasks": [{**dict(t), "id": str(t["id"])} for t in tasks],
     }
 

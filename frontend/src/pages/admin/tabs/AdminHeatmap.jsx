@@ -11,7 +11,7 @@ function StatCard({ label, value, accent = 'text-teal', testid }) {
   return (
     <div className="card-lg text-center py-4" data-testid={testid}>
       <p className={`text-2xl font-headings font-bold ${accent}`}>{value}</p>
-      <p className="text-[11px] text-ink-muted mt-0.5">{label}</p>
+      <p className="text-[12px] lg:text-[11px] text-ink-muted mt-0.5">{label}</p>
     </div>
   );
 }
@@ -48,11 +48,11 @@ function ClaimCard({ claim, onReview, busy }) {
           <p className="font-semibold text-sm text-ink truncate flex items-center gap-1.5">
             <Building2 size={14} className="text-teal flex-shrink-0" /> {claim.business_name}
           </p>
-          <p className="text-[11px] text-ink-muted flex items-center gap-1 mt-0.5">
+          <p className="text-[12px] lg:text-[11px] text-ink-muted flex items-center gap-1 mt-0.5">
             <MapPin size={10} />{claim.business_city || '—'}
           </p>
         </div>
-        <span className="text-[10px] text-ink-muted flex items-center gap-1 flex-shrink-0">
+        <span className="text-[12px] lg:text-[10px] text-ink-muted flex items-center gap-1 flex-shrink-0">
           <Clock size={10} />{new Date(claim.created_at).toLocaleDateString()}
         </span>
       </div>
@@ -92,14 +92,14 @@ function LeadCard({ lead, onResolve, busy }) {
           <p className="font-semibold text-sm text-ink truncate flex items-center gap-1.5">
             <Building2 size={14} className="text-teal flex-shrink-0" /> {lead.business_name}
             {!lead.business_claimed && (
-              <span className="text-[9px] font-bold uppercase bg-amber/15 text-amber-deep px-1.5 py-0.5 rounded-full">lead</span>
+              <span className="text-[12px] lg:text-[9px] font-bold uppercase bg-amber/15 text-amber-deep px-1.5 py-0.5 rounded-full">lead</span>
             )}
           </p>
-          <p className="text-[11px] text-ink-muted flex items-center gap-1 mt-0.5">
+          <p className="text-[12px] lg:text-[11px] text-ink-muted flex items-center gap-1 mt-0.5">
             <MapPin size={10} />{lead.business_city || '—'}{lead.business_segment ? ` · ${lead.business_segment}` : ''}
           </p>
         </div>
-        <span className="text-[10px] text-ink-muted flex items-center gap-1 flex-shrink-0">
+        <span className="text-[12px] lg:text-[10px] text-ink-muted flex items-center gap-1 flex-shrink-0">
           <Clock size={10} />{new Date(lead.created_at).toLocaleDateString()}
         </span>
       </div>
@@ -233,13 +233,13 @@ export default function AdminHeatmap({ flash }) {
       <div className="card-lg">
         <BusinessHeatMap markers={markers} height={460} />
         <div className="flex items-center gap-x-5 gap-y-1.5 mt-3 flex-wrap" data-testid="admin-map-legend">
-          <span className="flex items-center gap-1.5 text-[11px] text-ink-muted">
+          <span className="flex items-center gap-1.5 text-[12px] lg:text-[11px] text-ink-muted">
             <span className="w-3 h-3 rounded-full" style={{ backgroundColor: MAP_COLORS.unclaimed }} /> {t('adm_unclaimed')}
           </span>
-          <span className="flex items-center gap-1.5 text-[11px] text-ink-muted">
+          <span className="flex items-center gap-1.5 text-[12px] lg:text-[11px] text-ink-muted">
             <span className="w-3 h-3 rounded-full" style={{ backgroundColor: MAP_COLORS.claimed }} /> Claimed (on platform)
           </span>
-          <span className="text-[11px] text-ink-muted">{t('adm_showing', { n: markers.length.toLocaleString(), total: (stats?.total ?? 0).toLocaleString() })}</span>
+          <span className="text-[12px] lg:text-[11px] text-ink-muted">{t('adm_showing', { n: markers.length.toLocaleString(), total: (stats?.total ?? 0).toLocaleString() })}</span>
         </div>
       </div>
 
@@ -250,7 +250,7 @@ export default function AdminHeatmap({ flash }) {
       <div>
         <h3 className="font-headings font-bold text-ink text-sm mb-3 flex items-center gap-2">
           <Hand size={15} className="text-teal" /> {t('adm_pending_claims')}
-          <span className="ml-1 text-[10px] font-bold bg-amber/15 text-amber-deep px-2 py-0.5 rounded-full">{claims.length}</span>
+          <span className="ml-1 text-[12px] lg:text-[10px] font-bold bg-amber/15 text-amber-deep px-2 py-0.5 rounded-full">{claims.length}</span>
         </h3>
         {claims.length === 0 ? (
           <div className="card-lg text-center py-8 text-sm text-ink-muted flex flex-col items-center gap-2" data-testid="no-pending-claims">

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import api from '../../../api/client';
-import { Field, Modal } from '../kampagnen/parts';
+import { Cancel, Field, Modal } from '../kampagnen/parts';
 import { API, HOLDER, STATUS, STATUS_ORDER, errText } from './lib';
 
 /* Create or edit a site: the business (account) and/or the Prospector
@@ -37,7 +37,7 @@ export default function SiteDialog({ site, onClose, onSaved }) {
     const t = q.trim();
     if (t.length < 2) { setHits(null); return undefined; }
     const h = setTimeout(() => {
-      api.get(`${API}/lookup`, { params: { q: t } }).then(({ data }) => setHits(data)).catch(() => setHits(null));
+      api.get(`${API}/lookup`, { params: { q: t } }).then(({ data }) => setHits(data)).catch((e) => { setHits(null); toast.error(errText(e)); });
     }, 250);
     return () => clearTimeout(h);
   }, [q]);
@@ -85,13 +85,13 @@ export default function SiteDialog({ site, onClose, onSaved }) {
   return (
     <Modal title={site ? 'Website bearbeiten' : 'Neue Website'} wide onClose={onClose} testid="site-dialog"
       sub="Für welchen Betrieb, wo sie läuft und wem Domain und DNS gehören."
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
+      foot={<><Cancel />
         <button type="button" className="btn primary" onClick={save} data-testid="site-save"
           disabled={busy || (!f.pro_id && !f.prospect_id && linksChanged)}>{site ? 'Speichern' : 'Anlegen'}</button></>}>
       <div className="okform">
         <Field label="Betrieb oder Prospector-Betrieb suchen" htmlFor="sd-q"
           hint="Ein Konto (Betrieb) und/oder der Betrieb aus dem Prospector, dem die Website verkauft wurde. Ein Prospector-Betrieb mit Konto bringt sein Konto mit.">
-          <input id="sd-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, E-Mail oder Domain" data-testid="site-lookup" />
+          <input id="sd-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, E-Mail oder Domain" data-testid="site-lookup" />
         </Field>
         {hits && (
           <div className="owebs-hits">
@@ -170,7 +170,7 @@ export function DnsDialog({ site, onClose, onSaved }) {
   return (
     <Modal title="DNS-Stand vor der Änderung" wide onClose={onClose} testid="dns-dialog"
       sub="Vor jeder DNS-Änderung festhalten: MX, SPF, DKIM, DMARC und was sonst eingetragen ist."
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
+      foot={<><Cancel />
         <button type="button" className="btn primary" onClick={save} disabled={busy || !changed || (had && !replace)} data-testid="dns-save">Speichern</button></>}>
       <div className="okform">
         {had && (

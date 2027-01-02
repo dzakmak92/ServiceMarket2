@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Ban, Check, FolderOpen, Pencil, Plus } from 'lucide-react';
 import api from '../../../api/client';
+import LoadError from '../../../components/LoadError';
 import { API, CHANNEL, STATUS, errText, fmtDate, fmtDateTime, nf, pct, pl } from './lib';
-import { CampNav, Empty, Field, Modal, Seg, Tag, VStrip } from './parts';
+import { Cancel, CampNav, Empty, Failed, Field, Modal, Seg, Tag, VStrip, showBelow } from './parts';
 
 /**
  * Kampagnen (design screen 26): every campaign with its figures, the
@@ -20,10 +21,13 @@ export default function KampagnenPage() {
   const [fil, setFil] = useState('alle');
   const [sel, setSel] = useState(null);
   const [creating, setCreating] = useState(false);
+  const [failed, setFailed] = useState(null);
+  const panel = useRef(null);
   const load = useCallback(() => api.get(API).then(({ data: d }) => {
     setData(d);
+    setFailed(null);
     setSel((s) => s || d.campaigns.find((c) => c.status === 'running')?.id || d.campaigns[0]?.id || null);
-  }).catch((e) => toast.error(errText(e))), []);
+  }).catch(setFailed), []);
   useEffect(() => { load(); }, [load]);
 
   const camps = data?.campaigns || [];
@@ -43,14 +47,14 @@ export default function KampagnenPage() {
             <Plus className="i" />Neue Kampagne</button>
         </div>
       </div>
-      <VStrip cls="s5" cells={[
+      {!data ? (failed ? <Failed error={failed} onRetry={load} /> : <p className="meta">Lädt …</p>) : <><VStrip cls="s5" cells={[
         { l: 'Betriebe kontaktiert', v: nf(T?.contacted), n: `${T?.started ?? 0} Kampagnen` },
         { l: 'Vorschau besucht', v: nf(T?.visited), n: T?.visit_rate != null ? `${pct(T.visit_rate)} der Kontakte` : '' },
         { l: 'Termine', v: nf(T?.termin), n: '' },
         { l: 'Kunden gewonnen', v: nf(T?.customer), n: '', c: 'ok' },
         { l: 'Antwortquote', v: pct(T?.answer_rate), n: `${nf(T?.answered)} Antworten` },
       ]} />
-      {data && !camps.length ? (
+      {!camps.length ? (
         <div className="kcard"><Empty title="Noch keine Kampagne"
           action={<button type="button" className="btn primary" onClick={() => setCreating(true)}><Plus className="i" />Neue Kampagne</button>}>
           Wählen Sie im Prospector Betriebe aus und übernehmen Sie sie mit „Zur Kampagne“ – oder legen Sie hier einen Entwurf an.
@@ -75,7 +79,7 @@ export default function KampagnenPage() {
                   const st = STATUS[c.display_status] || STATUS.draft;
                   return (
                     <tr key={c.id} className={c.id === sel ? 'sel' : ''} tabIndex={0} data-testid={`camp-row-${c.code}`}
-                      onClick={() => setSel(c.id)} onDoubleClick={() => nav(`/owner/kampagnen/${c.id}`)}
+                      onClick={() => { setSel(c.id); showBelow(panel); }} onDoubleClick={() => nav(`/owner/kampagnen/${c.id}`)}
                       onKeyDown={(e) => { if (e.key === 'Enter') nav(`/owner/kampagnen/${c.id}`); }}>
                       <td><b>{c.name}</b><span className="sub">{c.area || c.code}</span></td>
                       <td><Tag l={st[0]} c={st[1]} /></td>
@@ -98,22 +102,25 @@ export default function KampagnenPage() {
             </table>
             <p className="cap tnote">Antworten = Rückruf über die Vorschau-Seite, Antwort per Post, Telefon oder E-Mail – je Betrieb einmal gezählt. Besuche = Betriebe, die ihre Vorschau-Seite geöffnet haben.</p>
           </div>
-          <aside className="cpan">{sel && <Panel id={sel} row={camps.find((c) => c.id === sel)} />}</aside>
+          <aside className="cpan" ref={panel}>{sel && <Panel id={sel} row={camps.find((c) => c.id === sel)} />}</aside>
         </div>
-      )}
+      )}</>}
       {creating && <NewCampaign onClose={() => setCreating(false)} />}
     </div>
   );
 }
 
 function Panel({ id, row }) {
+  const [failed, setFailed] = useState(null);
+  const [again, setAgain] = useState(0);
   const [d, setD] = useState(null);
   useEffect(() => {
     let live = true;
     setD(null);
-    api.get(`${API}/${id}`).then(({ data }) => { if (live) setD(data); }).catch(() => {});
+    setFailed(null);
+    api.get(`${API}/${id}`).then(({ data }) => { if (live) setD(data); }).catch((e) => { if (live) setFailed(e); });
     return () => { live = false; };
-  }, [id]);
+  }, [id, again]);
   const c = d?.campaign || row;
   const f = d?.funnel || row?.funnel;
   const next = useMemo(() => (d ? nextItems(d) : []), [d]);
@@ -121,6 +128,7 @@ function Panel({ id, row }) {
   const st = STATUS[c.display_status] || STATUS.draft;
   const chans = d ? [...new Set(d.steps.filter((s) => s.enabled).map((s) => CHANNEL[s.channel].l))].join(' + ') : '';
   const draft = c.status === 'draft';
+  if (failed && !d) return <div className="cp-b"><LoadError compact error={failed} onRetry={() => setAgain((n) => n + 1)} /></div>;
   return (
     <>
       <div className="cp-h">
@@ -207,7 +215,7 @@ function NewCampaign({ onClose }) {
   };
   return (
     <Modal title="Neue Kampagne" sub="Als Entwurf: Empfänger fügen Sie danach aus dem Prospector hinzu." onClose={onClose}
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
+      foot={<><Cancel />
         <button type="button" className="btn primary" onClick={go} disabled={busy || !f.name.trim()} data-testid="create-campaign">Entwurf anlegen</button></>}>
       <div className="okform">
         <Field label="Name" htmlFor="nc-n"><input id="nc-n" value={f.name} maxLength={160} onChange={(e) => setF({ ...f, name: e.target.value })}

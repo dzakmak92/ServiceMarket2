@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, CheckCircle2, Eye, FileText, Layers, Loader2, Search, X } from 'lucide-react';
 import api from '../../../api/client';
+import LoadError from '../../../components/LoadError';
+import useUnsavedGuard from '../../../hooks/useUnsavedGuard';
 import { useLang } from '../../../contexts/LangContext';
 import AdminPagination from '../../../components/admin/AdminPagination';
 import AdminVerifications from './AdminVerifications';
@@ -43,9 +45,10 @@ export default function AdminTrades({ flash, focusDocs }) {
   const [nDocs, setNDocs] = useState(null);
   const waitRef = useRef(null);
 
-  useEffect(() => {
-    api.get('/api/admin/trades').then((r) => setCatalog(r.data)).catch(() => setFailed(true));
+  const loadCatalog = useCallback(() => {
+    api.get('/api/admin/trades').then((r) => { setCatalog(r.data); setFailed(false); }).catch(setFailed);
   }, []);
+  useEffect(loadCatalog, [loadCatalog]);
 
   /* /admin?tab=verifications (the old tab) lands on the waiting list. */
   useEffect(() => {
@@ -61,8 +64,8 @@ export default function AdminTrades({ flash, focusDocs }) {
       setPros(data.users || []);
       setTotal(data.total || 0);
       setFailed(false);
-    } catch {
-      setFailed(true);
+    } catch (e) {
+      setFailed(e);
     } finally { setLoading(false); }
   }, [page, perPage, q]);
 
@@ -119,7 +122,7 @@ export default function AdminTrades({ flash, focusDocs }) {
       <div className="adm-2 even">
         <ACard title={t('rsa_trades_platform')} note={catalog ? t('rsa_n_trades', { n: catalog.trades.length }) : ''}
                testid="admin-trade-catalog">
-          {!catalog ? (failed ? <p className="errbox">{t('rsa_load_error')}</p> : <Loading />) : (
+          {!catalog ? (failed ? <LoadError error={failed} compact onRetry={loadCatalog} /> : <Loading />) : (
             <>
               {/* Twenty trades as rows made a card longer than the page; as
                   tags they read at a glance. Each is switched per business below. */}
@@ -146,7 +149,7 @@ export default function AdminTrades({ flash, focusDocs }) {
           <span className="meta total">{t('rsa_n_businesses', { n: total })}</span>
         </div>
         {failed ? (
-          <p className="errbox">{t('rsa_list_error')}</p>
+          <LoadError error={failed} title={t('rsa_list_error')} compact className="px-4" onRetry={() => { loadCatalog(); load(); }} />
         ) : loading || !catalog ? (
           <Loading />
         ) : pros.length === 0 ? (
@@ -206,6 +209,7 @@ function TradeRequests({ flash, onDecided, fixed, version = 0, onCount }) {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(null);
   const [notes, setNotes] = useState({});
+  useUnsavedGuard(Object.values(notes).some((n) => n.trim()));
   /* As in the design: one request is open for a decision (the first, or the
      one picked with "Prüfen"); the others wait in a line below it. */
   const [activeId, setActiveId] = useState(null);
@@ -216,7 +220,7 @@ function TradeRequests({ flash, onDecided, fixed, version = 0, onCount }) {
       setRows(data.requests || []);
       setFailed(false);
       if (onCount) onCount((data.requests || []).length);
-    } catch { setFailed(true); if (onCount) onCount(0); }
+    } catch (e) { setFailed(e); if (onCount) onCount(0); }
   }, [status, onCount]);
   useEffect(() => { setRows(null); load(); }, [load, version]);
 
@@ -229,6 +233,7 @@ function TradeRequests({ flash, onDecided, fixed, version = 0, onCount }) {
     try {
       await api.post(`/api/admin/trade-requests/${r.id}/decide`, { approve, note: notes[r.id] || null });
       flash?.(approve ? t('rsa_trade_approved') : t('rsa_trade_declined'));
+      setNotes((n) => ({ ...n, [r.id]: '' }));
       onDecided?.();
     } catch {
       flash?.(t('rsa_decide_failed'));
@@ -249,7 +254,7 @@ function TradeRequests({ flash, onDecided, fixed, version = 0, onCount }) {
     : <span className="meta text-[color:var(--d-bad)] px-2">{t('rsa_licence_unavailable')}</span>);
 
   if (fixed) {
-    if (failed) return <p className="errbox">{t('rsa_requests_error')}</p>;
+    if (failed) return <LoadError error={failed} title={t('rsa_requests_error')} compact className="px-4" onRetry={load} />;
     if (rows === null) return <Loading />;
     return (
       <div data-testid="admin-trade-requests">
@@ -312,7 +317,7 @@ function TradeRequests({ flash, onDecided, fixed, version = 0, onCount }) {
                   }))} />
            )}>
       {failed ? (
-        <p className="errbox">{t('rsa_requests_error')}</p>
+        <LoadError error={failed} title={t('rsa_requests_error')} compact className="px-4" onRetry={load} />
       ) : rows === null ? (
         <Loading />
       ) : rows.length === 0 ? (

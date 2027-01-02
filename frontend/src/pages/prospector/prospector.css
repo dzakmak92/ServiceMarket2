@@ -268,3 +268,27 @@ textarea.rsp-in { height: auto; padding: 8px 9px; line-height: 18px; }
   .rsp-t .fitc { display: none; }
   .rsp-t .fiti { display: inline; }
 }
+
+/* Phones: at least 44 px to hit and 12 px to read. Small buttons keep their
+   look and get the area around them; the gaps keep two areas apart. */
+@media (max-width: 1023px) {
+  .rsp-btn, .rsp-btn.sm, .rsp-acts2 .rsp-btn { height: 44px; }
+  .rsp-btn.icon { width: 44px; }
+  .rsp-pf, .rsp-tbar select, .rsp-pager button, .rsp-mini, .rsp-search input { height: 44px; min-width: 44px; position: relative; }
+  .rsp-pf::after, .rsp-pager button::after, .rsp-mini::after { content: ''; position: absolute; inset: -2px; }
+  .rsp-in, .rsp-in.\!h-8, .rsp-in.\!h-10 { height: 44px !important; }
+  textarea.rsp-in { height: auto !important; }
+  .rsp-selbar select, .rsp-selbar .q2 { height: 44px; }
+  .rsp-selbar { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .rsp-fbar { gap: 8px 6px; }
+  .rsp-pop label { min-height: 44px; }
+  .rsp-pop button { min-height: 44px; min-width: 44px; }
+  .rsp-dtabs button { padding: 12px 8px 14px; font-size: 13px; }
+  .rsp-link { display: inline-flex; align-items: center; min-height: 44px; margin: -8px 0; }
+  .rsp-strip .k, .rsp-strip .s { font-size: 12px; }
+  .rsp-ref, .rsp-t .fiti { font-size: 12px; }
+  .rsp-map .leaflet-control-attribution, .rsp-map .leaflet-control-scale-line { font-size: 12px; }
+  .rsp-mzoom button, .rsp-msearch button, .rsp-mtype button { width: auto; min-width: 44px; height: 44px; }
+  .rsp-mtype { height: 44px !important; }
+  .rsp-bubble a.leaflet-popup-close-button { width: 44px; height: 44px; line-height: 44px; top: 0; right: 0; }
+}

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2, X } from 'lucide-react';
 import api from '../../../api/client';
+import LoadError from '../../../components/LoadError';
 import { useLang } from '../../../contexts/LangContext';
 import NumberField from '../../../components/NumberField';
 import PeriodList, { TermList } from '../../../components/billing/PeriodList';
@@ -90,6 +91,7 @@ export default function AboPanel({ business, plans, onClose, onChanged }) {
   const { t, lang } = useLang();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [failed, setFailed] = useState(null);
   const [busy, setBusy] = useState('');
   const [open, setOpen] = useState('');     // '' | new | term | terms | cancel
   const [f, setF] = useState({});
@@ -100,9 +102,9 @@ export default function AboPanel({ business, plans, onClose, onChanged }) {
     try {
       const r = await api.get(url);
       setData(r.data);
-      setError('');
-    } catch (e) { setError(errText(e, t('w1t_load_error'))); }
-  }, [url, t]);
+      setError(''); setFailed(null);
+    } catch (e) { setFailed(e); }
+  }, [url]);
   // The plan desk's own buttons change the Abo too ("Beenden").
   useEffect(() => { load(); }, [load, business.status, business.plan]);
 
@@ -140,7 +142,8 @@ export default function AboPanel({ business, plans, onClose, onChanged }) {
     <ACard title={t('b4a_adm_title', { name: business.business_name || business.email })} testid="abo-panel"
            right={<button type="button" className={BTN} onClick={onClose} aria-label={t('close')} data-testid="abo-close"><X size={14} /></button>}>
       {error && <p className="errbox" role="alert" data-testid="abo-error">{error}</p>}
-      {!data ? (!error && <Loading />) : (
+      {failed && <LoadError error={failed} title={t('w1t_load_error')} compact className="px-4" onRetry={load} />}
+      {!data ? (!failed && <Loading />) : (
         <>
           {!abo && open !== 'new' && <p className="acard-empty" data-testid="abo-none">{t('b4a_adm_none')}</p>}
           {abo && (

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, Loader2, Search } from 'lucide-react';
 import api from '../../../api/client';
+import LoadError from '../../../components/LoadError';
 import { useLang } from '../../../contexts/LangContext';
 import { ACard, AdmHead, ATag, Loading } from '../ui';
 import { SECTION_KEYS, usageSummary } from '../../../utils/planLogic';
@@ -113,12 +114,12 @@ export default function AdminPlans({ flash }) {
   const [requests, setRequests] = useState(null);
   const [q, setQ] = useState('');
   const [aboOf, setAboOf] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
 
   const labels = Object.fromEntries(SECTION_KEYS.map((s) => [s, t(`w1t_sec_${s}`)]));
 
   const load = useCallback(async (query = '') => {
-    setError('');
+    setError(null);
     try {
       const [b, r] = await Promise.all([
         api.get('/api/admin/plans', { params: query ? { q: query } : {} }),
@@ -128,11 +129,11 @@ export default function AdminPlans({ flash }) {
       setPlans(b.data.plans || []);
       setRequests(r.data.requests || []);
     } catch (e) {
-      setError(errText(e, t('w1t_load_error')));
+      setError(e);
       setRows((x) => x || []);
       setRequests((x) => x || []);
     }
-  }, [t]);
+  }, []);
 
   useEffect(() => { load(); }, [load]);
 
@@ -167,7 +168,7 @@ export default function AdminPlans({ flash }) {
   return (
     <div className="contents" data-testid="admin-plans">
       <AdmHead title={t('w1t_adm_title')} sub={t('w1t_adm_sub')} />
-      {error && <p className="errbox" role="alert">{error}</p>}
+      {error && <LoadError error={error} title={t('w1t_load_error')} compact onRetry={() => load(q)} />}
 
       <ACard title={t('w1t_adm_requests')} testid="plan-requests-card">
         {requests === null ? <Loading /> : requests.length === 0 ? (
@@ -201,7 +202,7 @@ export default function AdminPlans({ flash }) {
                <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); load(q.trim()); }}>
                  <input className="admin-input" value={q} onChange={(e) => setQ(e.target.value)}
                         placeholder={t('w1t_adm_search')} aria-label={t('w1t_adm_search')} data-testid="plan-search" />
-                 <button type="submit" className="admin-btn admin-btn-ghost admin-btn-sm" aria-label={t('w1t_adm_search')}>
+                 <button type="submit" className="admin-btn admin-btn-ghost admin-btn-sm min-w-[44px] lg:min-w-0" aria-label={t('w1t_adm_search')}>
                    <Search size={13} />
                  </button>
                </form>

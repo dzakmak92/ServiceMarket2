@@ -50,6 +50,14 @@
 .vacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 8px 0 24px; }
 .vacts button { margin-top: 0; background: var(--bad); }
 .vacts button:hover { background: #8E2F3B; }
+/* "Erneut versuchen" is no objection, so it is not red. */
+.vretry button { background: var(--action); }
+.vretry button:hover { background: var(--action-deep); }
+@media (max-width: 1023px) {
+  .vcard .vcheck { padding: 11px 0; margin-top: 2px; }
+  .vcard .vcheck input { width: 22px; height: 22px; margin-top: 0; }
+  .vcard .vcheck + .vcheck { margin-top: 0; }
+}
 @media (max-width: 900px) {
   .vgrid { grid-template-columns: 1fr; }
   .vside { position: static; }

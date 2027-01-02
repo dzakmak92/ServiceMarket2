@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, CloudOff, Pencil, Plus, Trash2 } from 'lucid
 import { toast } from 'sonner';
 import { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import useBusy from '../../hooks/useBusy';
 import Stale from '../../components/staff/Stale';
 import TimeForm from '../../components/staff/TimeForm';
 import { byDay, jobsToPick } from '../../offline/myWorkLogic';
@@ -75,10 +76,11 @@ function Entry({ l, actions, t, onSaved }) {
   const [mode, setMode] = useState(null);          // 'edit' | 'ask'
   const [err, setErr] = useState('');
   const icon = 'w-[52px] h-[52px] flex-none grid place-items-center text-ink-soft';
-  const remove = async () => {
+  const [busy, once] = useBusy();
+  const remove = () => once(async () => {
     setErr('');
     try { onSaved(await actions.deleteTime(l)); } catch (e) { setErr(formatError(e)); }
-  };
+  });
   return (
     <li className="px-3.5 py-2" data-testid={`my-entry-${l.id}`}>
       <div className="flex items-center gap-1">
@@ -105,7 +107,7 @@ function Entry({ l, actions, t, onSaved }) {
         <div className="pb-1.5">
           <p className="text-[15px] text-ink mb-2">{t('b5st_entry_delete')}</p>
           <div className="flex gap-2">
-            <button type="button" className="btn-primary flex-1 !min-h-[52px] !bg-red-warn" onClick={remove} data-testid={`my-entry-delete-yes-${l.id}`}>{t('btn_delete')}</button>
+            <button type="button" className="btn-primary flex-1 !min-h-[52px] !bg-red-warn" disabled={busy} onClick={remove} data-testid={`my-entry-delete-yes-${l.id}`}>{t('btn_delete')}</button>
             <button type="button" className="btn-ghost flex-1 !min-h-[52px]" onClick={() => setMode(null)}>{t('cancel')}</button>
           </div>
         </div>

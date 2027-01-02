@@ -4,6 +4,8 @@ import { ArrowLeft, Check, CloudOff, Loader2, Navigation, Phone, Play, Plus } fr
 import { toast } from 'sonner';
 import { formatError } from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
+import useBusy from '../../hooks/useBusy';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
 import MyPhotos from '../../components/staff/MyPhotos';
 import Person from '../../components/staff/Person';
 import Stale from '../../components/staff/Stale';
@@ -112,14 +114,15 @@ function Job({ jobId }) {
 /** The clock runs on another job: starting here ends it there. */
 function Switch({ job, running, actions, t }) {
   const [err, setErr] = useState('');
-  const start = async () => {
+  const [busy, once] = useBusy();
+  const start = () => once(async () => {
     setErr('');
     try { await actions.start(job); } catch (e) { setErr(formatError(e)); }
-  };
+  });
   return (
     <Card testid="my-timer-other">
       <p className="text-[15px] text-ink">{t('b5st_other_clock', { title: running.title })}</p>
-      <button type="button" onClick={start} className="btn-secondary w-full mt-2 !min-h-[56px] !text-[16px] !font-bold" data-testid="my-timer-switch">
+      <button type="button" onClick={start} disabled={busy} className="btn-secondary w-full mt-2 !min-h-[56px] !text-[16px] !font-bold" data-testid="my-timer-switch">
         <Play size={18} aria-hidden="true" />{t('b5wo_start_here')}
       </button>
       {err && <p className="text-[14px] text-red-text mt-1.5" role="alert">{err}</p>}
@@ -162,6 +165,7 @@ function Notes({ job, author, actions, t }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  useUnsavedGuard(!!text.trim());
   const add = async (e) => {
     e.preventDefault();
     const note = text.trim();

@@ -141,6 +141,8 @@ def diary_visibility(c: TestClient) -> None:
     check(public["customer_visible"] is True, "a note can be published when written")
 
     sub = c.post(f"/api/jobs/{jid}/sub-invite").json()["sub_token"]
+    r = c.get(f"/api/pm/public/sub/{sub}")
+    check(r.status_code == 200 and "business_name" in r.json(), "the sub's page names the business")
     r = c.post(f"/api/pm/public/sub/{sub}/diary",
                json={"note": "Rohr undicht, Kunde nicht informiert", "author_name": "Elektro Max"})
     check(r.status_code == 201 and r.json()["customer_visible"] is False,

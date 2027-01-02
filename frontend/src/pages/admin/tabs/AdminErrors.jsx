@@ -24,9 +24,9 @@ function ErrorRow({ item, onAction, onDelete, busy }) {
   const { t } = useLang();
   const frames = Array.isArray(item.frames) ? item.frames : [];
   return (
-    <li className="py-3 border-b border-[color:var(--d-line)] last:border-b-0" data-testid={`error-row-${item.id}`}>
+    <li className="py-3 px-3 lg:px-4 border-b border-[color:var(--d-line)] last:border-b-0" data-testid={`error-row-${item.id}`}>
       <div className="flex items-start gap-3 flex-wrap">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 basis-full lg:basis-0 grow">
           <div className="flex items-center gap-2 flex-wrap">
             <b className="font-semibold text-[14px] break-all">{item.exc_type}</b>
             <span className="meta break-all">{item.route}</span>
