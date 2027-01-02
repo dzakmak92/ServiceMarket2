@@ -533,6 +533,8 @@ async def list_for_pro(pro_id: str, *, status: Optional[str] = None,
         select j.*,
                c.name  as customer_name,
                c.phone as customer_phone,
+               c.address as customer_address,
+               c.postal_code as customer_postal_code,
                c.city  as customer_city
           from ({page}) j
           left join customers c on c.id = j.customer_id and c.pro_id = j.pro_id

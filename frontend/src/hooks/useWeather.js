@@ -6,6 +6,9 @@ import { onAccountChange } from '../utils/userScope';
    view both show the card, and switching between them should not ask again —
    the forecast changes hourly, the tab does not. */
 let cache = null;
+let cachedAt = 0;
+const MAX_AGE = 3600000;
+const fresh = () => !!cache && Date.now() - cachedAt < MAX_AGE;
 let inflight = null;
 // The forecast is for the signed-in pro's location: drop it on an account change.
 onAccountChange(() => { cache = null; inflight = null; });
@@ -27,25 +30,31 @@ onAccountChange(() => { cache = null; inflight = null; });
  */
 export default function useWeather(days = 7) {
   const [state, setState] = useState(
-    cache ? { weather: cache, status: 'ok' } : { weather: null, status: 'loading' });
+    fresh() ? { weather: cache, status: 'ok' } : { weather: null, status: 'loading' });
 
   useEffect(() => {
-    if (cache) return undefined;
     let alive = true;
-    if (!inflight) {
-      inflight = api.get('/api/weather', { params: { days } })
-        .then((r) => { cache = r.data; return { weather: cache, status: 'ok' }; })
-        .catch((err) => {
-          const s = err?.response?.status;
-          const detail = String(err?.response?.data?.detail || '');
-          if (s === 404 && /location/i.test(detail)) return { weather: null, status: 'no-location' };
-          if (s === 503) return { weather: null, status: 'unavailable' };
-          return { weather: null, status: 'missing' };
-        })
-        .finally(() => { inflight = null; });
-    }
-    inflight.then((d) => { if (alive && d) setState(d); });
-    return () => { alive = false; };
+    const load = () => {
+      if (fresh()) { setState((s) => (s.weather === cache ? s : { weather: cache, status: 'ok' })); return; }
+      if (!inflight) {
+        inflight = api.get('/api/weather', { params: { days } })
+          .then((r) => { cache = r.data; cachedAt = Date.now(); return { weather: cache, status: 'ok' }; })
+          .catch((err) => {
+            const s = err?.response?.status;
+            const detail = String(err?.response?.data?.detail || '');
+            if (s === 404 && /location/i.test(detail)) return { weather: null, status: 'no-location' };
+            if (s === 503) return { weather: null, status: 'unavailable' };
+            return { weather: null, status: 'missing' };
+          })
+          .finally(() => { inflight = null; });
+      }
+      inflight.then((d) => { if (alive && d) setState(d); });
+    };
+    /* An app resumed the next morning must not show yesterday's weather. */
+    const back = () => { if (document.visibilityState === 'visible') load(); };
+    load();
+    document.addEventListener('visibilitychange', back);
+    return () => { alive = false; document.removeEventListener('visibilitychange', back); };
   }, [days]);
 
   return state;

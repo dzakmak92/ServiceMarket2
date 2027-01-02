@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Play, Square, Loader2 } from 'lucide-react';
 import api, { formatError } from '../../api/client';
+import { TIMER_EVENT } from '../../hooks/useRunningTimer';
 
 /**
  * The stopwatch for one job.
@@ -49,6 +50,7 @@ export default function JobTimer({ jobId, t, onChange }) {
       else await api.post(`/api/jobs/${jobId}/timer/start`);
       await load();
       setNow(Date.now());
+      window.dispatchEvent(new Event(TIMER_EVENT));
       if (onChange) onChange();
     } catch (e) {
       setError(formatError(e));

@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from auth import get_current_user
 from db import pg
+from repositories import invoices as invoices_repo
 from repositories import jobs as jobs_repo
 from repositories import quotes as repo
 from services import plan_guard
@@ -492,7 +493,15 @@ async def complete_job(job_id: str,
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:
-        raise HTTPException(409, str(e))
+        # The second tap on a slow connection: the first one has finished the
+        # job and drawn the draft up. That draft is the answer, not an error.
+        already = await jobs_repo.get(pro_id, job_id)
+        draft = already and already["status"] == "invoiced" and \
+            await repo.open_draft_id(pro_id, job_id, invoice_type)
+        if not draft:
+            raise HTTPException(409, str(e))
+        return {"job": already, "invoice": await invoices_repo.get(pro_id, draft),
+                "invoice_error": None}
     # A visit under monthly or quarterly billing is billed with its period,
     # not on its own; a draft per visit would bill it twice. A contract from
     # before migration 110 has no monthly price yet, and the pro is told.
@@ -513,11 +522,12 @@ async def complete_job(job_id: str,
     # The work is finished whatever the plan says; only a new draft invoice
     # is a new Rechnung. At the trial's limit the job is completed and the
     # refusal comes back in place of the invoice (plan_refusal: the 402 body).
-    new = not await repo.open_draft_for_job(pro_id, job_id, invoice_type)
     try:
-        async with plan_guard.creating(user, pro_id, "rechnungen" if new else None):
-            invoice = await repo.draft_invoice_from_job(pro_id, job_id,
-                                                        invoice_type=invoice_type)
+        async with repo.one_draft_at_a_time(job_id):
+            new = not await repo.open_draft_for_job(pro_id, job_id, invoice_type)
+            async with plan_guard.creating(user, pro_id, "rechnungen" if new else None):
+                invoice = await repo.draft_invoice_from_job(pro_id, job_id,
+                                                            invoice_type=invoice_type)
     except plan_guard.PlanRefused as e:
         body = e.refusal.body()
         return {"job": job, "invoice": None, "invoice_error": body["detail"],
@@ -551,10 +561,11 @@ async def draft_invoice(job_id: str,
     pro_id = await require_pro_id(user)
     # "Weiter bearbeiten" lands here too and gets the open draft back: that
     # creates nothing, so only a new draft is a new Rechnung for the plan.
-    new = not await repo.open_draft_for_job(pro_id, job_id, invoice_type)
     try:
-        async with plan_guard.creating(user, pro_id, "rechnungen" if new else None):
-            return await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
+        async with repo.one_draft_at_a_time(job_id):
+            new = not await repo.open_draft_for_job(pro_id, job_id, invoice_type)
+            async with plan_guard.creating(user, pro_id, "rechnungen" if new else None):
+                return await repo.draft_invoice_from_job(pro_id, job_id, invoice_type=invoice_type)
     except LookupError as e:
         raise HTTPException(404, str(e))
     except ValueError as e:

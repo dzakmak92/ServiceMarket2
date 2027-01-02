@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { isStaff } from '../../utils/staff';
 import { useLang } from '../../contexts/LangContext';
@@ -8,12 +8,19 @@ import { moneyLocale } from '../../utils/money';
 import useJobAction from '../../hooks/useJobAction';
 import SkeletonList from '../../components/motion/SkeletonList';
 import { SKINS } from '../../components/pro/JobOverview';
-import { WeekStrip, DayPanel, DayCard, EmptyDay } from '../../components/pro/HomeDay';
+import { WeekStrip, DayPanel, DayCard, EmptyDay, WaitRow } from '../../components/pro/HomeDay';
+import LoadError from '../../components/LoadError';
+import useLoad from '../../hooks/useLoad';
 import useMinWidth from '../../hooks/useMinWidth';
+import useScrollMemory from '../../hooks/useScrollMemory';
+import useToday from '../../hooks/useToday';
+import useWaits from '../../hooks/useWaits';
+import useWeather from '../../hooks/useWeather';
+import { hhmm, jobsOn, lateBefore, weekOf, withoutDate } from '../../utils/dayPlan';
+import { onAccountChange } from '../../utils/userScope';
 import HeuteDesk from './heute/HeuteDesk';
 import ReadyToInvoiceCard from './heute/ReadyToInvoiceCard';
 import FollowupsCard from '../../components/pro/FollowupsCard';
-import { Inbox, ChevronRight } from 'lucide-react';
 
 /**
  * Startseite, design D1 (H1c base, only the chosen day framed).
@@ -25,94 +32,96 @@ import { Inbox, ChevronRight } from 'lucide-react';
  * work live on Werkzeuge, the second tab of the bottom bar.
  */
 
-const DAY = 86400000;
-const LIVE = ['accepted', 'scheduled', 'in_progress'];
-
-
-function mondayOf(d) {
-  const m = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
-  return m;
-}
+/* The name stays when the profile cannot be loaded: offline it changed from
+   the business to the person. */
+let lastName = '';
+onAccountChange(() => { lastName = ''; });
 
 export default function ProHomePage() {
   const { user } = useAuth();
-  const { t } = useLang();
+  const { t, lang } = useLang();
 
-  const [profile, setProfile] = useState(null);
-  const [jobs, setJobs] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const jobs = useLoad(() => api.get('/api/jobs', { params: { limit: 200 } }).then((r) => r.data?.jobs || []), []);
+  const profile = useLoad(() => api.get('/api/profile/pro').then((r) => r.data), []);
   /* Open enquiries (/api/jobs/leads/counts): the phone's way into Anfragen. */
-  const [leadCounts, setLeadCounts] = useState(null);
-  const todayKey = new Date().toDateString();
-  const todayIdx = (new Date().getDay() + 6) % 7;
-  const [sel, setSel] = useState(todayIdx);
-
-  const load = useCallback(async () => {
-    const [p, j, l] = await Promise.all([
-      api.get('/api/profile/pro').catch(() => null),
-      api.get('/api/jobs', { params: { limit: 200 } }).catch(() => null),
-      api.get('/api/jobs/leads/counts').catch(() => null),
-    ]);
-    setProfile(p?.data || null);
-    setJobs(j?.data?.jobs || []);
-    setLeadCounts(l?.data || null);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => { load(); }, [load]);
-  const act = useJobAction({ t, onChanged: () => load() });
+  const leads = useLoad(() => api.get('/api/jobs/leads/counts').then((r) => r.data), []);
+  const todayKey = useToday(() => { jobs.reload(); profile.reload(); leads.reload(); });
+  const { waits, error: waitsError, reload: reloadWaits } = useWaits(jobs.data, todayKey);
   /* On a desk, Heute is the design's two-column page (heute/HeuteDesk); the
      phone keeps the layout below, unchanged. */
   const desk = useMinWidth(1024);
+  const { weather, status: wx } = useWeather(7);
+  const act = useJobAction({ t, onChanged: jobs.reload });
+  useScrollMemory(!!jobs.data);
+
+  /* When the list on screen was loaded, for the line that says it is old. */
+  const loadedAt = useRef(null);
+  useEffect(() => { if (jobs.data) loadedAt.current = new Date(); }, [jobs.data]);
+
+  /* The chosen day is in the address (?d=), so going back from an
+     appointment returns to it; "Startseite" itself always opens on today. */
+  const [params, setParams] = useSearchParams();
+  const keys = useMemo(() => weekOf(todayKey), [todayKey]);
+  const selKey = keys.some((k) => k.key === params.get('d')) ? params.get('d') : todayKey;
+  const pick = useCallback((key) => setParams((p) => {
+    if (key === todayKey) p.delete('d'); else p.set('d', key);
+    return p;
+  }, { replace: true }), [setParams, todayKey]);
 
   /* The week, Monday first, each day with its appointments in time order. */
+  const list = jobs.data;
   const week = useMemo(() => {
-    const first = mondayOf(new Date(todayKey));
-    const lists = [[], [], [], [], [], [], []];
-    for (const j of jobs) {
-      if (!j.scheduled_start || j.status === 'cancelled') continue;
-      const d = new Date(j.scheduled_start);
-      if (Number.isNaN(+d)) continue;
-      const off = Math.floor((+new Date(d.getFullYear(), d.getMonth(), d.getDate()) - +first) / DAY);
-      if (off >= 0 && off < 7) lists[off].push(j);
-    }
-    lists.forEach((l) => l.sort((a, b) => new Date(a.scheduled_start) - new Date(b.scheduled_start)));
     const loc = moneyLocale();
-    return lists.map((list, i) => {
-      const d = new Date(first); d.setDate(d.getDate() + i);
+    return keys.map(({ d, key }) => {
+      const on = jobsOn(list || [], key, todayKey);
       return {
-        key: d.toDateString(), n: d.getDate(), count: list.length, list,
-        today: i === todayIdx, past: i < todayIdx,
+        key, n: d.getDate(), count: on.length, list: on, today: key === todayKey, past: key < todayKey,
         lbl: d.toLocaleDateString(loc, { weekday: 'short' }).replace('.', ''),
         long: d.toLocaleDateString(loc, { weekday: 'long' }),
       };
     });
-  }, [jobs, todayKey, todayIdx]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- moneyLocale() follows the language
+  }, [list, keys, todayKey, lang]);
+  const late = useMemo(() => lateBefore(list || [], todayKey), [list, todayKey]);
+  const unplanned = useMemo(() => withoutDate(list || []).length, [list]);
 
-  /* A job that is running belongs on today's list even when it was booked
-     for another day: it is the thing the pro is doing now. */
-  const running = useMemo(() => jobs.filter((j) => j.status === 'in_progress'), [jobs]);
-  const late = useMemo(() => jobs.filter((j) => LIVE.includes(j.status) && j.status !== 'in_progress'
-    && j.scheduled_start && +new Date(j.scheduled_start) < Date.now() - 3600000
-    && new Date(j.scheduled_start).toDateString() !== todayKey), [jobs, todayKey]);
-  const unplanned = useMemo(() => jobs.filter((j) => LIVE.includes(j.status) && !j.scheduled_start).length, [jobs]);
-
-  if (loading) {
+  if (!list) {
     return (
       <div className="min-h-screen bg-paper pb-28">
-        <div className="page-container max-w-3xl py-6"><SkeletonList rows={5} /></div>
+        <div className="page-container max-w-3xl py-6">
+          {jobs.error
+            ? <LoadError error={jobs.error} onRetry={jobs.reload} title={t('home_load_failed')} />
+            : <SkeletonList rows={5} />}
+        </div>
       </div>
     );
   }
 
-  if (desk) return <HeuteDesk jobs={jobs} t={t} act={act} />;
+  const stale = jobs.error && !jobs.loading ? (
+    <LoadError compact error={jobs.error} onRetry={jobs.reload}
+               title={t('home_stale', { t: hhmm(loadedAt.current || new Date()) })} />
+  ) : null;
+  const waitsFailed = waitsError
+    ? <LoadError compact error={waitsError} onRetry={reloadWaits} title={t('home_waits_failed')} /> : null;
 
-  const name = profile?.business_name || user?.name || '';
+  if (desk) {
+    return <HeuteDesk jobs={list} t={t} act={act} todayKey={todayKey} week={keys} selDay={selKey} onPickDay={pick}
+                      waits={waits} late={late} unplanned={unplanned} stale={stale} waitsFailed={waitsFailed} />;
+  }
+
+  const business = profile.data?.business_name;
+  if (business) lastName = business;
+  const name = business || (profile.error ? lastName : '') || user?.name || '';
+  const sel = keys.findIndex((k) => k.key === selKey);
   const day = week[sel];
-  const isToday = sel === todayIdx;
-  const extra = isToday ? running.filter((r) => !day.list.some((j) => j.id === r.id)) : [];
-  const cards = [...extra, ...day.list];
+  const isToday = selKey === todayKey;
+  const cards = day.list;
+  const temp = wx === 'ok' && weather?.current?.temp != null
+    ? [weather.place, `${Math.round(weather.current.temp)} °C`].filter(Boolean).join(' ') : '';
+  const overdue = waits.find((w) => w.key === 'overdue');
+  /* The enquiries have their own row, with the unread ones. */
+  const later = waits.filter((w) => w.key !== 'overdue' && w.key !== 'leads');
+  const leadCounts = leads.data;
 
   return (
     <div className="min-h-screen bg-paper pb-28 md:pb-10">
@@ -130,38 +139,35 @@ export default function ProHomePage() {
             <h1 className="font-headings font-bold text-ink text-[21px] leading-tight truncate" data-testid="home-date">
               {new Date().toLocaleDateString(moneyLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}
             </h1>
-            {name && <p className="text-[12.5px] text-ink-muted truncate" data-testid="home-name">{name}</p>}
+            {(name || temp) && (
+              <p className="text-[12.5px] text-ink-muted flex min-w-0">
+                <span className="truncate" data-testid="home-name">{name}</span>
+                {temp && <span className="shrink-0 whitespace-nowrap font-semibold text-sky-deep" data-testid="home-weather">{name ? '\u00a0· ' : ''}{temp}</span>}
+              </p>
+            )}
           </div>
         </header>
 
-        {/* ── enquiries waiting: one row into the inbox ─────────── */}
+        {stale}
+
+        {/* ── enquiries waiting, and money that is overdue ──────── */}
         {leadCounts?.open > 0 && (
-          <Link to={leadCounts.new > 0 ? '/anfragen?filter=new' : '/anfragen'} data-testid="home-anfragen"
-                className="flex items-center gap-3 rounded-[14px] px-3.5 py-3 bg-paper"
-                style={{ border: `1px solid ${leadCounts.new > 0 ? '#f0b44c' : '#e6d6b8'}`,
-                         background: leadCounts.new > 0 ? '#fdf3e1' : undefined }}>
-            <span className="w-9 h-9 rounded-full grid place-items-center bg-amber/15 text-amber-text shrink-0">
-              <Inbox size={18} aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <b className="block text-[14.5px] text-ink">{t('side_requests')}</b>
-              <small className="block text-[12.5px] text-ink-muted">
-                {leadCounts.new > 0
-                  ? t('anf_home_new', { n: leadCounts.new, m: leadCounts.open })
-                  : t('anf_home_open', { m: leadCounts.open })}
-              </small>
-            </span>
-            <ChevronRight size={18} className="text-ink-muted shrink-0" aria-hidden="true" />
-          </Link>
+          <WaitRow icon="leads" testid="home-anfragen" tone={leadCounts.new > 0 ? 'hot' : 'calm'}
+                   to={leadCounts.new > 0 ? '/anfragen?filter=new' : '/anfragen'} title={t('side_requests')}
+                   meta={leadCounts.new > 0 ? t('home_enq_new', { n: leadCounts.new, m: leadCounts.open })
+                     : t('home_enq_open', { m: leadCounts.open })} />
+        )}
+        {overdue && (
+          <WaitRow icon="overdue" testid="home-wait-overdue" tone="bad" to={overdue.to} title={overdue.title} meta={overdue.meta} />
         )}
 
         {/* ── ready to invoice: only what is still missing ──────── */}
         <ReadyToInvoiceCard t={t} />
-        <FollowupsCard t={t} />
+        <FollowupsCard t={t} stamp={list} />
 
         {/* ── the week, the chosen day opening into its schedule ─ */}
         <section className="grid" data-testid="home-weekday">
-          <WeekStrip days={week} sel={sel} onPick={setSel} t={t} />
+          <WeekStrip days={week} sel={sel} onPick={(i) => pick(keys[i].key)} t={t} />
           <DayPanel day={day} jobs={day.list} sel={sel} isToday={isToday} t={t} />
         </section>
 
@@ -184,12 +190,21 @@ export default function ProHomePage() {
           </div>
           {cards.length ? (
             <div className="grid gap-2">
-              {cards.map((j) => <DayCard key={j.id} j={j} t={t} act={act} />)}
+              {cards.map((j) => <DayCard key={j.id} j={j} day={selKey} t={t} act={act} />)}
             </div>
           ) : (
             <EmptyDay isToday={isToday} unplanned={unplanned} t={t} />
           )}
         </section>
+
+        {/* ── what else waits, under the day: the day comes first ── */}
+        {(later.length > 0 || waitsFailed) && (
+          <section className="grid gap-2" data-testid="home-wait">
+            <h2 className="font-headings font-bold text-[16px] text-ink">{t('h2_wait')}</h2>
+            {later.map((w) => <WaitRow key={w.key} icon={w.key} testid={`home-wait-${w.key}`} to={w.to} title={w.title} meta={w.meta} />)}
+            {waitsFailed}
+          </section>
+        )}
       </div>
     </div>
   );

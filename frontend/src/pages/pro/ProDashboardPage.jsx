@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ArrowDownRight, ChevronRight, Lock, Receipt, FileText } from 'lucide-react';
 import { useLang } from '../../contexts/LangContext';
@@ -7,6 +7,9 @@ import { isPremiumTier } from '../../utils/tier';
 import { fmtEur, fmtEur0, moneyLocale } from '../../utils/money';
 import { tradeOf } from '../../utils/trade';
 import TradeMark from '../../components/TradeMark';
+import LoadError from '../../components/LoadError';
+import useLoad from '../../hooks/useLoad';
+import useScrollMemory from '../../hooks/useScrollMemory';
 import SkeletonList from '../../components/motion/SkeletonList';
 import { SKINS } from '../../components/pro/JobOverview';
 import KleinLimitCard from '../../components/tax/KleinLimitCard';
@@ -39,11 +42,20 @@ const STATUS_DOT = {
 
 export default function ProDashboard() {
   const { t } = useLang();
-  const [profile, setProfile] = useState(null);
-  const [quotes, setQuotes] = useState([]);
-  const [inv, setInv] = useState(null);
-  const [cash, setCash] = useState(null);
-  const [loading, setLoading] = useState(true);
+  /* The quotes are the page; the profile and the two money parts may fail on
+     their own and are then named as missing. */
+  const main = useLoad(() => api.get('/api/quotes', { params: { limit: 200 } }).then((r) => r.data?.quotes || []), []);
+  const side = useLoad(async () => {
+    let error = null;
+    const ask = (path) => api.get(path).then((r) => r.data).catch((e) => { error = error || e; return null; });
+    const [profile, inv, cash] = await Promise.all([
+      ask('/api/profile/pro'), ask('/api/invoices/stats'), ask('/api/invoices/cashflow')]);
+    return { profile, inv, cash, error };
+  }, []);
+  const quotes = useMemo(() => main.data || [], [main.data]);
+  const { profile, inv, cash } = side.data || {};
+  const loading = (main.loading && !main.data) || !side.data;
+  useScrollMemory(!loading);
   const [scope, setScopeState] = useState(() => {
     try { return localStorage.getItem('sm_dash_scope') === 'year' ? 'year' : 'month'; } catch { return 'month'; }
   });
@@ -52,21 +64,7 @@ export default function ProDashboard() {
     try { localStorage.setItem('sm_dash_scope', s); } catch { /* private mode */ }
   };
 
-  useEffect(() => {
-    Promise.all([
-      api.get('/api/profile/pro').catch(() => null),
-      api.get('/api/invoices/stats').catch(() => null),
-      api.get('/api/invoices/cashflow').catch(() => null),
-      api.get('/api/quotes', { params: { limit: 200 } }).catch(() => null),
-    ]).then(([p, s, cf, q]) => {
-      setProfile(p?.data || null);
-      setInv(s?.data || null);
-      setCash(cf?.data || null);
-      setQuotes(q?.data?.quotes || []);
-    }).finally(() => setLoading(false));
-  }, []);
-
-  const isPro = isPremiumTier(profile?.plan_tier);
+  const isPro = !profile || isPremiumTier(profile?.plan_tier);
   const skin = SKINS.jobs;
 
   const d = useMemo(() => {
@@ -134,6 +132,16 @@ export default function ProDashboard() {
     );
   }
 
+  if (!main.data) {
+    return (
+      <div className="min-h-screen bg-paper pb-24">
+        <div className="page-container max-w-3xl py-6">
+          <LoadError error={main.error} onRetry={() => { main.reload(); side.reload(); }} title={t('db_load_failed')} />
+        </div>
+      </div>
+    );
+  }
+
   const delta = d.booked - d.bookedPrev;
   /* Three letters, not one: J, J, J and M, M under the bars were guesswork.
      The locale gives "Jän" in Austria and "Jan" in Germany. */
@@ -167,6 +175,8 @@ export default function ProDashboard() {
             ))}
           </div>
         </div>
+
+        {side.data.error && <LoadError compact error={side.data.error} onRetry={side.reload} title={t('db_part_failed')} />}
 
         {/* Only when a Kleinunternehmer is near or over the limit. */}
         {profile?.is_kleinunternehmer && <KleinLimitCard year={new Date().getFullYear()} t={t} onlyWarnings />}

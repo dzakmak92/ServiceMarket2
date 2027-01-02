@@ -5,6 +5,10 @@ import { useLang } from '../contexts/LangContext';
 import { useNotifications } from '../hooks/useNotifications';
 import { useWebPush } from '../hooks/useWebPush';
 import { isPremiumTier } from '../utils/tier';
+import { fmtDateTime } from '../utils/money';
+import useBusy from '../hooks/useBusy';
+import useEscapeKey from '../hooks/useEscapeKey';
+import LoadError from './LoadError';
 
 /* Web push stays off until the API has a /api/push router and VAPID keys.
    Neither exists, so "Enable" asked the browser for permission and then
@@ -34,7 +38,10 @@ export default function NotificationBell({ user, variant = 'header' }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const {
     notifications, unreadCount, permission, requestPermission, markOneRead, markAllRead, clearAll, refresh,
+    total, error, loaded, loadOlder,
   } = useNotifications(user);
+  const [busy, once] = useBusy();
+  useEscapeKey(notifOpen, () => setNotifOpen(false), { lock: false });
   const push = useWebPush(user);
   const notifRef = useRef(null);
 
@@ -67,12 +74,12 @@ export default function NotificationBell({ user, variant = 'header' }) {
             <span className="font-headings font-bold text-ink text-sm">{t('notif_panel_title')}</span>
             <div className="flex items-center gap-3">
               {unreadCount > 0 && (
-                <button onClick={markAllRead} className="tap-44 text-xs text-teal hover:underline" data-testid="notif-mark-all-read">
+                <button onClick={() => once(markAllRead)} disabled={busy} className="tap-44 text-xs text-teal hover:underline" data-testid="notif-mark-all-read">
                   {t('notif_mark_all_read')}
                 </button>
               )}
               {notifications.length > 0 && (
-                <button onClick={clearAll} className="tap-44 text-xs text-red-warn hover:underline" data-testid="notif-clear-all">
+                <button onClick={() => { if (window.confirm(t('notif_clear_confirm', { n: total }))) once(clearAll); }} disabled={busy} className="tap-44 text-xs text-red-warn hover:underline" data-testid="notif-clear-all">
                   {t('notif_clear_all')}
                 </button>
               )}
@@ -144,24 +151,34 @@ export default function NotificationBell({ user, variant = 'header' }) {
               )}
             </div>
           )}
-          <div className="max-h-72 overflow-y-auto">
-            {notifications.length === 0 ? (
+          <div className="max-h-[max(9rem,min(24rem,calc(100dvh-12rem)))] overflow-y-auto overscroll-contain">
+            {error && <div className="px-4"><LoadError compact error={error} onRetry={() => refresh()} title={t('notif_load_failed')} /></div>}
+            {notifications.length === 0 ? loaded && !error && (
               <p className="text-center py-6 text-ink-muted text-sm">{t('notif_none')}</p>
-            ) : notifications.slice(0, 10).map(n => (
-              <div
+            ) : notifications.map(n => (
+              <button
                 key={n.id}
+                type="button"
+                data-testid="notif-row"
                 onClick={() => {
                   if (!n.is_read) markOneRead(n.id);
                   setNotifOpen(false);
                   navigate(n.link_to || '/dashboard');
                 }}
-                className={`px-4 py-3 border-b border-sm-border cursor-pointer hover:bg-cream-soft transition-colors
+                className={`block w-full text-left px-4 py-3 border-b border-sm-border cursor-pointer hover:bg-cream-soft transition-colors
                   ${!n.is_read ? 'bg-teal/5' : ''}`}
               >
                 <p className={`text-sm ${!n.is_read ? 'font-semibold text-ink' : 'text-ink-soft'}`}>{n.title}</p>
                 <p className="text-xs text-ink-muted mt-0.5">{n.body}</p>
-              </div>
+                <time className="block text-xs text-ink-muted mt-0.5 tabular-nums" dateTime={n.created_at}>{fmtDateTime(n.created_at)}</time>
+              </button>
             ))}
+            {total > notifications.length && notifications.length < 500 && (
+              <button type="button" disabled={busy} onClick={() => once(loadOlder)} data-testid="notif-older"
+                      className="w-full min-h-[44px] text-sm font-semibold text-teal hover:bg-cream-soft disabled:opacity-60">
+                {t('notif_older')}
+              </button>
+            )}
           </div>
         </div>
       )}
