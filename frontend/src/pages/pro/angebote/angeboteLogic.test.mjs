@@ -4,7 +4,7 @@ import {
   verdictOf, chipOf, daysBetween, quietDays, needsFollowUp, tagOf, headTagParts, whenOf,
   matches, groupQuotes, chipCounts, quoteFigures, vatPct, counts, rawNet, lineNet,
   quoteSteps, stripCells, nextStepOf, FOLLOW_UP_DAYS, LOST_REASONS, lostBody, lostSub,
-  lostError,
+  lostError, wastePct, wasteFactor, unnamedLine, tieredGroups, oldestFirst,
 } from './angeboteLogic.js';
 
 let n = 0;
@@ -191,6 +191,34 @@ ok('the verloren dialog says why it failed', () => {
   assert.deepEqual(lostError({ status: 409, data: { detail: { code: 'other', message: 'Nein.' } } }), { text: 'Nein.' });
   assert.deepEqual(lostError(undefined), { key: 'generic_error' });
   assert.deepEqual(lostError({ status: 500, data: {} }), { key: 'generic_error' });
+});
+
+ok('waste is typed in percent and kept as a factor', () => {
+  assert.equal(wasteFactor(10), 0.1);
+  assert.equal(wasteFactor(7.5), 0.075);
+  assert.equal(wasteFactor(''), 0);
+  assert.equal(wastePct(0.07), 7);
+  assert.equal(wastePct('0.1250'), 12.5);
+});
+
+ok('a line with a price and no text is found, an empty new one is not', () => {
+  assert.equal(unnamedLine([{ description: 'A', unit_price: 9 }, { description: ' ', unit_price: 50 }]), 1);
+  assert.equal(unnamedLine([{ description: '', unit_price: 0, qty: 1 }]), -1);
+  assert.equal(unnamedLine([]), -1);
+});
+
+ok('only an offer with different tiers names them', () => {
+  const s = tieredGroups([
+    { group_id: 'a', tier: 'basic' }, { group_id: 'a', tier: 'premium' },
+    { group_id: 'b', tier: 'standard' }, { group_id: 'b', tier: 'standard' }, { tier: 'basic' }]);
+  assert.deepEqual([...s], ['a']);
+});
+
+ok('the overview reads oldest first, by the day it went out', () => {
+  const r = oldestFirst([
+    { id: 1, created_at: '2026-12-20' }, { id: 2, created_at: '2026-12-01', sent_at: '2026-12-28' },
+    { id: 3, created_at: '2026-12-10', sent_at: '2026-12-12' }]);
+  assert.deepEqual(r.map((q) => q.id), [3, 1, 2]);
 });
 
 console.log(`\n${n} passed`);

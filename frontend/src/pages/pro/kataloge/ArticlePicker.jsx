@@ -47,7 +47,7 @@ function Detail({ a, mode, unit, startQty, t, onPick, onBack }) {
   const lab = 'grid gap-1 text-[12.5px] font-semibold text-ink-muted';
   return (
     <form className="grid gap-3" data-testid="ap-detail" onSubmit={(e) => { e.preventDefault(); take(); }}>
-      <button type="button" onClick={onBack} className="justify-self-start inline-flex items-center gap-1 min-h-[36px] text-[13px] font-semibold text-teal" data-testid="ap-back">
+      <button type="button" onClick={onBack} className="tap-44 justify-self-start inline-flex items-center gap-1 min-h-[36px] text-[13px] font-semibold text-teal" data-testid="ap-back">
         <ChevronLeft size={16} />{t('b5da_back_list')}
       </button>
       <div className="rounded-2xl border border-sm-border bg-paper p-3.5">
@@ -99,7 +99,7 @@ function Detail({ a, mode, unit, startQty, t, onPick, onBack }) {
 }
 
 export default function ArticlePicker({ t, mode, unit, find = '', startQty = 1, onPick, onClose }) {
-  const { panel, dialogProps } = useSheetModal(true, onClose, { label: t('b5da_pick_title') });
+  const { panel, dialogProps, close } = useSheetModal(true, onClose, { label: t('b5da_pick_title'), typed: true });
   const [q, setQ] = useState(find);
   const [cats, setCats] = useState(null);
   const [items, setItems] = useState([]);
@@ -133,13 +133,13 @@ export default function ArticlePicker({ t, mode, unit, find = '', startQty = 1, 
 
   return (
     <div className="fixed inset-0 z-[95] bg-ink/40 flex items-end md:items-center justify-center"
-         {...dialogProps} onClick={onClose} data-testid="article-picker">
+         {...dialogProps} onClick={close} data-testid="article-picker">
       <div ref={panel} onClick={(e) => e.stopPropagation()}
            className="w-full max-w-lg bg-cream rounded-t-[22px] md:rounded-[22px] p-4 pb-[calc(16px+env(safe-area-inset-bottom))]
                       grid grid-cols-[minmax(0,1fr)] gap-3 max-h-[88vh] overflow-y-auto text-left">
         <div className="flex items-start justify-between gap-3">
           <p className="font-headings font-bold text-[17px] text-ink">{t('b5da_pick_title')}</p>
-          <button type="button" onClick={onClose} aria-label={t('cookie_close')} className="w-9 h-9 rounded-xl grid place-items-center text-ink-muted" data-testid="ap-close"><X size={18} /></button>
+          <button type="button" onClick={close} aria-label={t('cookie_close')} className="tap-44 w-9 h-9 rounded-xl grid place-items-center text-ink-muted" data-testid="ap-close"><X size={18} /></button>
         </div>
         {error && (
           <p role="alert" className="flex items-start gap-2 text-[13px] text-red-warn" data-testid="ap-error">
@@ -162,7 +162,7 @@ export default function ArticlePicker({ t, mode, unit, find = '', startQty = 1, 
           <>
             <div className="flex items-center gap-2 rounded-[10px] border border-rule bg-row pl-3 pr-2 h-[44px]">
               {state === 'loading' ? <Loader2 size={15} className="shrink-0 animate-spin text-ink-muted" /> : <Search size={15} className="shrink-0 text-ink-muted" />}
-              <input ref={field} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('b5da_find_ph')} aria-label={t('b5da_find_ph')}
+              <input ref={field} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('b5da_find_ph')} aria-label={t('b5da_find_ph')}
                      className="min-w-0 flex-1 bg-transparent text-[14px] text-ink outline-none" data-testid="ap-search" />
             </div>
             {state === 'idle' && !error && <p className="text-[13px] text-ink-muted text-center py-3">{t('b5da_find_hint')}</p>}

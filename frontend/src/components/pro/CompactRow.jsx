@@ -22,9 +22,28 @@ export const PILL = {
   red: 'bg-red-warn/[.12] text-red-text',
 };
 
+/** The ••• menu of one card: a tap anywhere else closes it, so a list never
+    shows two open menus. `ref` goes on the card. */
+export function useRowMenu() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    // focusin: the same for someone moving on with the keyboard.
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('focusin', close);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('focusin', close);
+    };
+  }, [open]);
+  return { open, setOpen, ref };
+}
+
 export function MiniGroup({ children, label, testid }) {
   return (
-    <div className="flex rounded-[11px] border border-sm-border bg-paper overflow-hidden"
+    <div className="flex rounded-[11px] border border-sm-border bg-paper"
          role="group" aria-label={label} data-testid={testid}>
       {children}
     </div>
@@ -33,7 +52,8 @@ export function MiniGroup({ children, label, testid }) {
 
 /** One icon in a MiniGroup: a button, an in-app link or an outside link. */
 export function MiniBtn({ icon: Icon, label, onClick, href, to, external, on, tone, disabled, testid }) {
-  const cls = `w-9 h-9 grid place-items-center border-r border-sm-border last:border-r-0
+  const cls = `tap-44 w-9 min-[380px]:w-10 h-9 grid place-items-center border-r border-sm-border last:border-r-0
+               first:rounded-l-[10px] last:rounded-r-[10px]
                transition-colors duration-press
                ${on ? (tone || 'bg-teal/[.12] text-teal') : disabled ? 'text-ink-faint' : 'text-ink-muted hover:text-ink'}`;
   const inner = <Icon size={15} aria-hidden="true" />;
@@ -57,14 +77,7 @@ export default function CompactRow({
   menu = [], menuLabel, skin = 'bg-paper border-sm-border', note, testid, openTestid,
   moreTestid, menuTestid, style, data = {},
 }) {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
-    document.addEventListener('pointerdown', close);
-    return () => document.removeEventListener('pointerdown', close);
-  }, [open]);
+  const { open, setOpen, ref } = useRowMenu();
 
   return (
     <div ref={ref} className={`rounded-2xl border p-2.5 animate-rise ${skin}`} style={style}
@@ -82,7 +95,7 @@ export default function CompactRow({
                           [overflow-wrap:anywhere] group-hover:text-teal">{title}</div>
           <div className={`text-[12.5px] truncate mt-0.5 ${metaClass}`}>{meta}</div>
           {pill && (
-            <span className={`inline-block mt-1 rounded-full px-2 py-px text-[10.5px] font-extrabold
+            <span className={`inline-block mt-1 rounded-full px-2 py-px text-[12px] font-bold
                               ${PILL[pill.tone] || PILL.muted}`} data-testid="row-pill">
               {pill.text}
             </span>
@@ -96,7 +109,7 @@ export default function CompactRow({
             {controls}
             <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
                     aria-label={menuLabel} title={menuLabel} data-testid={moreTestid}
-                    className={`w-9 h-9 rounded-[11px] border border-sm-border grid place-items-center
+                    className={`tap-44 w-9 min-[380px]:w-10 h-9 rounded-[11px] border border-sm-border grid place-items-center
                                 ${open ? 'bg-ink text-paper' : 'bg-paper text-ink'}`}>
               <MoreHorizontal size={16} aria-hidden="true" />
             </button>

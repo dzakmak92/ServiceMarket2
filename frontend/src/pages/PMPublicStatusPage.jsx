@@ -1,9 +1,12 @@
-import React, { useEffect, useMemo, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { PHASE_LABEL } from '../components/photos/photoLogic';
 import { useParams } from 'react-router-dom';
 import api, { apiBase, errorText } from '../api/client';
 import { useLang } from '../contexts/LangContext';
-import { fmtEur, fmtDateLong as fmtDate } from '../utils/money';
+import useBusy from '../hooks/useBusy';
+import LoadError from '../components/LoadError';
+import { coName, coNo } from '../utils/changeOrder';
+import { fmtEur, fmtQty, fmtUnit, fmtDateLong as fmtDate } from '../utils/money';
 import { groupTitles, oz } from '../utils/quoteTitles';
 import {
   Loader2, AlertCircle, CheckCircle2, Clock, BookOpen, ShieldCheck,
@@ -33,6 +36,14 @@ const TIER_LABEL = { basic: 'tier_basic', standard: 'tier_standard', premium: 't
 // Mirrors services/decisions.py.
 const CLOSED_JOB = ['cancelled', 'closed'];
 const ABNAHME_JOB = ['in_progress', 'completed', 'invoiced'];
+/* What the customer calls the job's state. Waiting for an answer is the
+   quote's own section, so it only needs a word here. */
+const STATE = {
+  lead: 'qf_st_offer', quoted: 'qf_st_offer', accepted: 'qf_st_accepted', scheduled: 'qf_st_planned',
+  in_progress: 'qf_st_running', completed: 'qf_st_done', invoiced: 'qf_st_done', closed: 'qf_st_done',
+  cancelled: 'qf_st_cancelled',
+};
+const FINISHED = ['completed', 'invoiced', 'closed'];
 
 const r2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
 
@@ -65,7 +76,7 @@ export default function PMPublicStatusPage() {
   const { shareToken } = useParams();
   const { t, lang } = useLang();
   const [data, setData] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(null);
   const [name, setName] = useState('');
@@ -74,18 +85,22 @@ export default function PMPublicStatusPage() {
      at the very bottom of the page, below the Abnahme section, where a
      customer who pressed "Annehmen" at the top never scrolled to. */
   const [fail, setFail] = useState({ key: '', msg: '' });
+  const [, once] = useBusy();
   const [notice, setNotice] = useState('');
+  const noticeRef = useRef(null);
   const [docs, setDocs] = useState([]);
   const failFor = (key) => (fail.key === key ? fail.msg : '');
 
   const load = useCallback(() => (
     api.get(`/api/portal/${shareToken}`)
-      .then((r) => { setData(r.data); setError(''); })
-      .catch((e) => setError(errorText(e, t('portal_link_invalid'))))
+      .then((r) => { setData(r.data); setError(null); return r.data; })
+      .catch((e) => { setError(e); return null; })
       .finally(() => setLoading(false))
-  ), [shareToken, t]);
+  ), [shareToken]);
 
   useEffect(() => { load(); }, [load]);
+  // The message is at the top, the button that caused it far below.
+  useEffect(() => { if (notice) noticeRef.current?.scrollIntoView({ block: 'center' }); }, [notice]);
 
   // Only what the business marked customer-visible; each link is minted for
   // this share token and expires (routes/upload_routes.portal_documents).
@@ -108,19 +123,26 @@ export default function PMPublicStatusPage() {
     return t('generic_error');
   };
 
-  const act = async (fn, key) => {
-    setBusy(key); setFail({ key: '', msg: '' });
+  const act = (fn, key) => once(async () => {
+    setBusy(key); setFail({ key: '', msg: '' }); setNotice('');
     try { await fn(); await load(); return true; }
     catch (e) {
       /* 409: the offer changed since this page loaded. Fetch the current
          version so the customer sees what they would now be agreeing to,
          then say why the click did nothing. */
-      if (e?.response?.status === 409) await load();
-      setFail({ key, msg: portalError(e) });
+      const now = e?.response?.status === 409 ? await load() : null;
+      /* The card that was pressed may be gone with the old version: then the
+         reason is said for the page, not beside a card nobody sees. */
+      const stillThere = !now
+        || (now.quotes || []).some((q) => key === `q${q.id}` && q.status !== 'accepted')
+        || (now.change_orders || []).some((c) => key === `c${c.id}` && c.status === 'sent')
+        || (key === 'abnahme' && !now.job?.abnahme_at);
+      if (stillThere) setFail({ key, msg: portalError(e) });
+      else setNotice(portalError(e));
       return false;
     }
     finally { setBusy(null); }
-  };
+  });
 
   if (loading) return (
     <div className="min-h-screen bg-cream flex items-center justify-center">
@@ -131,9 +153,15 @@ export default function PMPublicStatusPage() {
   if (!data) return (
     <div className="min-h-screen bg-cream flex items-center justify-center p-4">
       <div className="card-lg max-w-md text-center" data-testid="pm-public-not-found">
-        <AlertCircle size={32} className="text-red-warn mx-auto mb-2" />
-        <h1 className="font-headings font-bold text-ink text-xl">{t('portal_link_invalid_title')}</h1>
-        <p className="text-sm text-ink-muted mt-1">{error}</p>
+        {/* Only a 404 says the link is dead. Anything else is the connection
+            or the server, and the same link works again in a moment. */}
+        {error?.response?.status === 404 ? (
+          <>
+            <AlertCircle size={32} className="text-red-warn mx-auto mb-2" />
+            <h1 className="font-headings font-bold text-ink text-xl">{t('portal_link_invalid_title')}</h1>
+            <p className="text-sm text-ink-soft mt-1">{errorText(error, t('portal_link_invalid'))}</p>
+          </>
+        ) : <LoadError error={error} onRetry={load} className="!p-0 !border-0 !shadow-none !bg-transparent" />}
       </div>
     </div>
   );
@@ -142,6 +170,7 @@ export default function PMPublicStatusPage() {
   const pro = data.pro || {};
   const progress = data.progress || {};
   const quotes = data.quotes || [];
+  const declined = data.declined_quotes || [];
   const cos = data.change_orders || [];
   const invoices = data.invoices || [];
   const diary = data.diary || [];
@@ -154,6 +183,9 @@ export default function PMPublicStatusPage() {
   const pendingCos = cos.filter((c) => c.status === 'sent');
   // The server refuses these anyway; the page should not offer them first.
   const jobClosed = CLOSED_JOB.includes(job.status);
+  const hasTasks = Number(progress.tasks_total || 0) > 0;
+  const finished = FINISHED.includes(job.status) || !!job.completed_at;
+  const closedText = t(job.status === 'cancelled' ? 'qf_p_cancelled' : 'qf_p_done');
   const abnahmeOpen = ABNAHME_JOB.includes(job.status);
   const canDecide = !jobClosed && ((!accepted && openQuotes.length > 0) || pendingCos.length > 0);
   const signer = name.trim();
@@ -188,7 +220,7 @@ export default function PMPublicStatusPage() {
           <p className="text-sm font-headings font-bold text-ink truncate">
             {pro.business_name || 'ServiceMarket'}
           </p>
-          <span className="ml-auto inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider text-ink-muted flex-shrink-0">
+          <span className="ml-auto inline-flex items-center gap-1 text-[12px] uppercase font-bold tracking-wider text-ink-muted flex-shrink-0">
             <ShieldCheck size={11} /> {t('portal_secure')}
           </span>
         </div>
@@ -200,11 +232,18 @@ export default function PMPublicStatusPage() {
             <Eye size={13} className="mt-0.5 shrink-0" /> {t('cp_portal_preview')}
           </p>
         )}
+        {error && <LoadError error={error} onRetry={load} compact className="card" />}
+        {notice && (
+          <p ref={noticeRef} className="card text-[15px] text-ink flex items-start gap-2 border-teal/40" role="status"
+             data-testid="portal-notice">
+            <AlertCircle size={18} className="mt-0.5 shrink-0 text-teal" aria-hidden="true" /> <span>{notice}</span>
+          </p>
+        )}
         <div>
           <p className="text-xs uppercase font-bold text-ink-muted tracking-wider">
             {job.job_number}
           </p>
-          <h1 className="text-3xl font-headings font-bold text-ink mt-1">{job.title}</h1>
+          <h1 className="text-3xl font-headings font-bold text-ink mt-1 break-words">{job.title}</h1>
           {(job.site_address || job.site_city) && (
             <p className="text-sm text-ink-muted mt-1 inline-flex items-center gap-1">
               <MapPin size={12} /> {job.site_address} {job.site_postal_code} {job.site_city}
@@ -215,7 +254,7 @@ export default function PMPublicStatusPage() {
         {/* The pro's own line for the customer, set on the job's share tab. */}
         {job.customer_status_note && (
           <section className="card-lg border-l-4 border-teal" data-testid="portal-status-note">
-            <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-1">
+            <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider mb-1">
               {t('pa_portal_note_title')}
             </p>
             <p className="text-sm text-ink whitespace-pre-wrap">{job.customer_status_note}</p>
@@ -225,22 +264,22 @@ export default function PMPublicStatusPage() {
         {/* Who is doing the work. A customer asked to approve money should not
             have to guess who is asking. */}
         <section className="card-lg" data-testid="portal-pro">
-          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-2">
+          <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider mb-2">
             {t('portal_your_pro')}
           </p>
-          <p className="font-headings font-bold text-ink">{pro.business_name || '—'}</p>
+          <p className="font-headings font-bold text-ink break-words">{pro.business_name || '—'}</p>
           <p className="text-sm text-ink-soft">
             {pro.business_address} {pro.business_postal_code} {pro.business_city}
           </p>
           {pro.vat_id && <p className="text-xs text-ink-muted mt-0.5">UID: {pro.vat_id}</p>}
           <div className="flex flex-wrap items-center gap-2 mt-3">
             {pro.email && (
-              <a href={`mailto:${pro.email}`} className="btn-ghost text-xs">
+              <a href={`mailto:${pro.email}`} className="btn-ghost text-[13px] min-h-[44px] break-all">
                 <Mail size={11} /> {pro.email}
               </a>
             )}
             {pro.phone && (
-              <a href={`tel:${pro.phone}`} className="btn-ghost text-xs">
+              <a href={`tel:${pro.phone}`} className="btn-ghost text-[13px] min-h-[44px] break-all">
                 <Phone size={11} /> {pro.phone}
               </a>
             )}
@@ -248,24 +287,36 @@ export default function PMPublicStatusPage() {
         </section>
 
         <section className="card-lg" data-testid="portal-progress">
-          <div className="flex items-baseline justify-between">
-            <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
-              {t('portal_progress')}
+          {/* A job without steps has no percentage: a finished one stood at
+              "0 %, 0/0 Schritte erledigt". It says its state instead. */}
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">
+              {t(hasTasks ? 'portal_progress' : 'qf_p_state')}
             </p>
-            <p className="text-2xl font-headings font-bold text-ink">{progress.pct || 0}%</p>
+            <p className="text-2xl font-headings font-bold text-ink" data-testid="portal-state">
+              {hasTasks ? `${progress.pct || 0} %` : t(STATE[job.status] || 'qf_st_accepted')}
+            </p>
           </div>
-          <div className="h-2 bg-cream-deep rounded-full overflow-hidden mt-2">
-            <div className="h-full bg-teal transition-all" style={{ width: `${progress.pct || 0}%` }} />
-          </div>
-          <p className="text-xs text-ink-muted mt-2">
-            {progress.tasks_done || 0}/{progress.tasks_total || 0} {t('portal_steps_done')}
-            {job.scheduled_start && ` · ${t('starts_on')} ${fmtDate(job.scheduled_start)}`}
+          {hasTasks && (
+            <div className="h-2 bg-cream-deep rounded-full overflow-hidden mt-2">
+              <div className="h-full bg-teal transition-all" style={{ width: `${progress.pct || 0}%` }} />
+            </div>
+          )}
+          <p className="text-[13px] text-ink-soft mt-2 empty:hidden">
+            {[
+              hasTasks && `${progress.tasks_done || 0}/${progress.tasks_total || 0} ${t('portal_steps_done')}`,
+              hasTasks && finished && t('qf_st_done'),
+              job.status !== 'cancelled' && (finished
+                ? job.completed_at && `${t('qf_p_finished')} ${fmtDate(job.completed_at)}`
+                : job.started_at && job.status === 'in_progress' ? `${t('qf_p_started')} ${fmtDate(job.started_at)}`
+                  : job.scheduled_start && `${t('starts_on')} ${fmtDate(job.scheduled_start)}`),
+            ].filter(Boolean).join(' · ')}
           </p>
         </section>
 
         {jobClosed && (
           <p className="card-lg text-sm text-ink-soft" data-testid="portal-job-closed">
-            {t('portal_job_closed')}
+            {closedText}
           </p>
         )}
 
@@ -284,20 +335,17 @@ export default function PMPublicStatusPage() {
               onChange={(e) => { setName(e.target.value); setFail({ key: '', msg: '' }); }}
               data-testid="portal-abnahme-name"
             />
-            <p className="text-[11px] text-ink-muted mt-1.5">{t('portal_sign_hint')}</p>
+            <p className="text-[12px] text-ink-muted mt-1.5">{t('portal_sign_hint')}</p>
           </section>
         )}
 
-        {(openQuotes.length > 0 || accepted || expiredQuotes.length > 0) && (
+        {(openQuotes.length > 0 || accepted || expiredQuotes.length > 0 || declined.length > 0) && (
           <section className="space-y-3" data-testid="portal-quotes">
-            <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+            <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">
               {t('portal_your_quote')}
             </p>
             {accepted && (
               <QuoteCard q={accepted} t={t} accepted decision={decidedBy('quote', accepted.id)} />
-            )}
-            {notice && (
-              <p className="text-sm text-ink-soft card" role="status" data-testid="portal-notice">{notice}</p>
             )}
             {openQuotes.map((q) => (
               <QuoteCard
@@ -323,25 +371,26 @@ export default function PMPublicStatusPage() {
                     () => api.post(`/api/portal/${shareToken}/quotes/${q.id}/reject`,
                                    { reason, name: signer || undefined }),
                     `q${q.id}`);
-                  if (ok) setNotice(t('cp_portal_rejected'));
+                  if (ok) setNotice(t('qf_p_rejected'));
                   return ok;
                 }}
               />
             ))}
             {expiredQuotes.map((q) => <QuoteCard key={q.id} q={q} t={t} expired />)}
+            {declined.map((q) => <DeclinedCard key={q.id} q={q} t={t} />)}
           </section>
         )}
 
         {pendingCos.length > 0 && (
           <section className="space-y-2" data-testid="portal-change-orders">
-            <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+            <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">
               {t('portal_extras_pending')}
             </p>
             {pendingCos.map((c) => (
               <div key={c.id} className="card-lg border-amber/40 bg-amber/5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-ink">{c.co_number} · {c.title}</p>
+                    <p className="font-semibold text-ink break-words">{[coName(c.co_number, t), c.title].filter(Boolean).join(' · ')}</p>
                     {c.description && (
                       <p className="text-sm text-ink-soft whitespace-pre-wrap mt-1">{c.description}</p>
                     )}
@@ -352,7 +401,7 @@ export default function PMPublicStatusPage() {
                   <button
                     className="btn-primary text-sm flex-1"
                     disabled={busy === `c${c.id}`}
-                    onClick={() => confirmed('portal_confirm_approve', c.co_number,
+                    onClick={() => confirmed('portal_confirm_approve', coNo(c.co_number),
                                              business ? c.net_amount : (c.gross_amount ?? c.net_amount),
                                              `c${c.id}`) && act(
                       () => api.post(`/api/portal/${shareToken}/change-orders/${c.id}/approve`,
@@ -382,24 +431,24 @@ export default function PMPublicStatusPage() {
 
         {decidedCos.length > 0 && (
           <section className="card-lg" data-testid="portal-extras-decided">
-            <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-2">
+            <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider mb-2">
               {t('portal_extras_decided')}
             </p>
             <ul className="space-y-1.5">
               {decidedCos.map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-2 text-sm">
-                  <span className="text-ink-soft truncate">
-                    {c.co_number} · {c.title}
+                <li key={c.id} className="flex items-start justify-between gap-3 text-sm">
+                  <span className="text-ink-soft min-w-0 break-words">
+                    {[coName(c.co_number, t), c.title].filter(Boolean).join(' · ')}
                     {c.approved_by && (
-                      <span className="block text-[11px] text-ink-muted">
+                      <span className="block text-[12px] text-ink-muted">
                         {t('portal_decided_by').replace('{n}', c.approved_by)
                           .replace('{d}', c.decided_at ? fmtDate(c.decided_at) : '')}
                       </span>
                     )}
                   </span>
-                  <span className="flex items-center gap-2 whitespace-nowrap">
+                  <span className="flex flex-wrap justify-end items-center gap-x-2 gap-y-1 whitespace-nowrap shrink-0 max-w-[45%]">
                     <span className="text-ink">{fmtEur(business ? c.net_amount : (c.gross_amount ?? c.net_amount))}</span>
-                    <span className={`text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full ${
+                    <span className={`text-[12px] uppercase font-bold px-1.5 py-0.5 rounded-full ${
                       c.status === 'rejected'
                         ? 'bg-red-warn/15 text-red-text'
                         : 'bg-green-pos/15 text-green-text'}`}>
@@ -416,11 +465,11 @@ export default function PMPublicStatusPage() {
           <section className="card-lg" data-testid="portal-invoices">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
               <Receipt size={14} className="text-teal" />
-              <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+              <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">
                 {t('portal_invoices')}
               </p>
               {outstanding > 0 && (
-                <span className="ml-auto text-xs text-amber-deep font-semibold">
+                <span className="ml-auto text-xs text-amber-text font-semibold">
                   {t('portal_outstanding')}: {fmtEur(outstanding)}
                 </span>
               )}
@@ -439,14 +488,14 @@ export default function PMPublicStatusPage() {
           <section className="card-lg" data-testid="portal-diary">
             <div className="flex items-center gap-2 mb-2">
               <BookOpen size={14} className="text-teal" />
-              <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+              <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">
                 {t('portal_diary')}
               </p>
             </div>
             <ul className="space-y-2.5">
               {diary.map((d, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="text-[11px] text-ink-muted whitespace-nowrap mt-0.5 w-20 flex-shrink-0">
+                  <span className="text-[12px] text-ink-muted whitespace-nowrap mt-0.5 w-20 flex-shrink-0">
                     {fmtDate(d.entry_date)}
                   </span>
                   <span className="text-sm text-ink">{d.text}</span>
@@ -459,7 +508,7 @@ export default function PMPublicStatusPage() {
         <section className="card-lg" data-testid="portal-abnahme">
           <div className="flex items-center gap-2 mb-2">
             <FileSignature size={14} className="text-teal" />
-            <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+            <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">
               {t('portal_abnahme_title')}
             </p>
           </div>
@@ -473,7 +522,7 @@ export default function PMPublicStatusPage() {
             // Only on work that has started: an Abnahme sets the warranty
             // start, and the button used to work on a job nobody had begun.
             <p className="text-sm text-ink-muted" data-testid="portal-abnahme-not-yet">
-              {jobClosed ? t('portal_job_closed') : t('portal_abnahme_not_yet')}
+              {jobClosed ? closedText : t('portal_abnahme_not_yet')}
             </p>
           ) : (
             <>
@@ -506,9 +555,6 @@ export default function PMPublicStatusPage() {
           )}
         </section>
 
-        {error && (
-          <p className="text-sm text-red-warn text-center" data-testid="portal-error">{error}</p>
-        )}
       </main>
     </div>
   );
@@ -556,6 +602,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
   const shownOptional = open ? optional : optional.filter((l) => l.is_selected);
   const totals = open && (optional.length || altGroups.length) ? quoteTotals(q, picked, altPick)
     : { gross: Number(q.gross_total || 0), net: Number(q.net_total || 0) };
+  const noVat = Number(totals.gross) === Number(totals.net);
   const toggle = (id) => setPicked((cur) => {
     const next = new Set(cur);
     if (next.has(id)) next.delete(id); else next.add(id);
@@ -570,15 +617,15 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
   const lineRow = (l, opt, num) => (
     <li key={l.id} className="flex items-start justify-between gap-3 py-2 text-sm">
       {opt && open ? (
-        <label className="flex items-start gap-2 min-w-0 cursor-pointer">
-          <input type="checkbox" className="mt-1 h-4 w-4 accent-teal shrink-0"
+        <label className="flex items-start gap-2.5 min-w-0 min-h-[44px] flex-1 cursor-pointer">
+          <input type="checkbox" className="mt-0.5 h-5 w-5 accent-teal shrink-0"
                  checked={picked.has(String(l.id))} disabled={disabled || busy}
                  onChange={() => toggle(String(l.id))}
                  data-testid={`portal-option-${l.id}`} />
           <span className="text-ink min-w-0">
             {l.description}
-            <span className="block text-[11px] text-ink-muted">
-              {Number(l.qty)} {l.unit} × {fmtEur(l.unit_price)}
+            <span className="block text-[12px] text-ink-muted">
+              {fmtQty(l.qty, l.unit, t)} × {fmtEur(l.unit_price)}
             </span>
           </span>
         </label>
@@ -586,8 +633,8 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
         <span className="text-ink min-w-0">
           {num && <span className="text-ink-muted tabular-nums mr-1.5">{num}</span>}
           {l.description}
-          <span className="block text-[11px] text-ink-muted">
-            {Number(l.qty)} {l.unit} × {fmtEur(l.unit_price)}
+          <span className="block text-[12px] text-ink-muted">
+            {fmtQty(l.qty, l.unit, t)} × {fmtEur(l.unit_price)}
           </span>
         </span>
       )}
@@ -608,7 +655,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
           <p className="font-headings font-bold text-ink break-words">{q.title || t('quote')}</p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-0.5">
             {q.tier && (
-              <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-cream-deep text-ink-soft">
+              <span className="text-[12px] uppercase font-bold px-2 py-0.5 rounded-full bg-cream-deep text-ink-soft">
                 {t(TIER_LABEL[q.tier] || 'tier_standard')}
               </span>
             )}
@@ -619,11 +666,19 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
           <p className="text-2xl font-headings font-bold text-ink" data-testid={`portal-quote-total-${q.id}`}>
             {fmtEur(totals.gross)}
           </p>
-          <p className="text-[10px] text-ink-muted">
-            {t('portal_incl_vat')} · {fmtEur(totals.net)} {t('portal_net')}
-          </p>
+          {/* No tax in it (Kleinunternehmer, reverse charge): one amount and
+              the sentence below, not "inkl. MwSt.". */}
+          {!noVat && (
+            <p className="text-[12px] text-ink-muted">
+              {t('portal_incl_vat')} · {fmtEur(totals.net)} {t('portal_net')}
+            </p>
+          )}
         </div>
       </div>
+
+      {noVat && q.vat_note && (
+        <p className="text-[13px] text-ink-soft mb-3" data-testid={`portal-vat-note-${q.id}`}>{q.vat_note}</p>
+      )}
 
       {/* Verbindlich or not, in the words the PDF prints (the clause comes
           from the server, services/kva_terms.py, in the language of the
@@ -631,12 +686,12 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
           the site-visit sentence it always had. */}
       {q.kva_clause ? (
         <p className={`text-xs rounded-[10px] p-2.5 mb-3 ${q.kva_clause.binding
-             ? 'text-ink-soft bg-navy/[.05]' : 'text-amber-deep bg-amber/10'}`}
+             ? 'text-ink-soft bg-navy/[.05]' : 'text-amber-text bg-amber/10'}`}
            data-testid={q.kva_clause.binding ? 'portal-quote-binding' : 'portal-quote-nonbinding'}>
           <b>{q.kva_clause.label}:</b> {q.kva_clause.text}
         </p>
       ) : q.subject_to_site_visit && (
-        <p className="text-xs text-amber-deep bg-amber/10 rounded-[10px] p-2.5 mb-3" data-testid="portal-quote-nonbinding">
+        <p className="text-xs text-amber-text bg-amber/10 rounded-[10px] p-2.5 mb-3" data-testid="portal-quote-nonbinding">
           {t('cp_portal_nonbinding')}
         </p>
       )}
@@ -650,7 +705,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
       )}
       {titles && titles.map((g) => (
         <div key={g.trade} className="mb-3" data-testid={`portal-titel-${g.trade}`}>
-          <p className="flex items-baseline justify-between gap-3 text-[10px] uppercase font-bold
+          <p className="flex items-baseline justify-between gap-3 text-[12px] uppercase font-bold
                         text-ink-muted tracking-wider">
             <span>{g.n} · {titleName(g.trade)}</span>
             <span className="tabular-nums normal-case tracking-normal text-[12px] text-ink">
@@ -665,25 +720,25 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
 
       {altGroups.map(([g, ls]) => (
         <fieldset key={g} className="mb-3" data-testid={`portal-alt-${g}`}>
-          <legend className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+          <legend className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">
             {t('cp_portal_alt_title')}
           </legend>
-          {open && <p className="text-[11px] text-ink-muted">{t('cp_portal_alt_hint')}</p>}
+          {open && <p className="text-[12px] text-ink-muted">{t('cp_portal_alt_hint')}</p>}
           <ul className="divide-y divide-sm-border border-y border-sm-border mt-1">
             {ls.filter((l) => open || String(l.id) === altPick[g]).map((l) => (
               <li key={l.id} className="flex items-start justify-between gap-3 py-2 text-sm">
-                <label className="flex items-start gap-2 min-w-0 cursor-pointer">
+                <label className="flex items-start gap-2.5 min-w-0 min-h-[44px] flex-1 cursor-pointer">
                   {open && (
                     <input type="radio" name={`alt-${q.id}-${g}`}
-                           className="mt-1 h-4 w-4 accent-teal shrink-0"
+                           className="mt-0.5 h-5 w-5 accent-teal shrink-0"
                            checked={altPick[g] === String(l.id)} disabled={disabled || busy}
                            onChange={() => setAltPick((cur) => ({ ...cur, [g]: String(l.id) }))}
                            data-testid={`portal-alt-option-${l.id}`} />
                   )}
                   <span className="text-ink min-w-0">
                     {l.description}
-                    <span className="block text-[11px] text-ink-muted">
-                      {Number(l.qty)} {l.unit} × {fmtEur(l.unit_price)}
+                    <span className="block text-[12px] text-ink-muted">
+                      {fmtQty(l.qty, l.unit, t)} × {fmtEur(l.unit_price)}
                     </span>
                   </span>
                 </label>
@@ -696,16 +751,16 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
 
       {contingent.length > 0 && (
         <div className="mb-3" data-testid={`portal-contingent-${q.id}`}>
-          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+          <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">
             {t('cp_portal_contingent')}
           </p>
-          <p className="text-[11px] text-ink-muted">{t('cp_portal_contingent_hint')}</p>
+          <p className="text-[12px] text-ink-muted">{t('cp_portal_contingent_hint')}</p>
           <ul className="divide-y divide-sm-border border-y border-sm-border mt-1">
             {contingent.map((l) => (
               <li key={l.id} className="flex items-start justify-between gap-3 py-2 text-sm">
                 <span className="text-ink min-w-0">{l.description}</span>
                 <span className="whitespace-nowrap text-ink-muted">
-                  {fmtEur(l.unit_price)} / {l.unit}
+                  {fmtEur(l.unit_price)} / {fmtUnit(l.unit, t)}
                 </span>
               </li>
             ))}
@@ -715,10 +770,10 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
 
       {shownOptional.length > 0 && (
         <div className="mb-3" data-testid={`portal-optional-${q.id}`}>
-          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+          <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">
             {t('cp_portal_optional')}
           </p>
-          {open && <p className="text-[11px] text-ink-muted">{t('cp_portal_optional_hint')}</p>}
+          {open && <p className="text-[12px] text-ink-muted">{t('cp_portal_optional_hint')}</p>}
           <ul className="divide-y divide-sm-border border-y border-sm-border mt-1">
             {shownOptional.map((l) => lineRow(l, true))}
           </ul>
@@ -736,7 +791,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
           them before saying yes. */}
       {q.assumptions && (
         <div className="bg-cream-soft rounded-[10px] p-3 mb-3">
-          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-1">
+          <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider mb-1">
             {t('assumptions')}
           </p>
           <p className="text-xs text-ink-soft whitespace-pre-wrap">{q.assumptions}</p>
@@ -745,7 +800,7 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
 
       {q.exclusions && (
         <div className="bg-cream-soft rounded-[10px] p-3 mb-3" data-testid={`portal-exclusions-${q.id}`}>
-          <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider mb-1">
+          <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider mb-1">
             {t('quote_exclusions')}
           </p>
           <p className="text-xs text-ink-soft whitespace-pre-wrap">{q.exclusions}</p>
@@ -835,6 +890,30 @@ function QuoteCard({ q, t, accepted, expired, decision, disabled, busy, error, o
 }
 
 
+/** An offer the customer turned down: it used to vanish from the page, which
+    left them unsure whether the "no" had arrived. */
+function DeclinedCard({ q, t }) {
+  return (
+    <div className="card-lg" data-testid={`portal-quote-declined-${q.id}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-headings font-bold text-ink-soft break-words">{q.title || t('quote')}</p>
+          {q.quote_number && <p className="text-[12px] text-ink-muted font-mono">{q.quote_number}</p>}
+        </div>
+        <p className="font-headings font-bold text-ink-soft whitespace-nowrap">{fmtEur(q.gross_total)}</p>
+      </div>
+      <p className="text-sm text-red-text flex items-start gap-1.5 mt-2">
+        <X size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+        <span>
+          {t('quote_status_rejected')}
+          {q.decided_at && <span className="text-ink-muted"> · {fmtDate(q.decided_at)}</span>}
+        </span>
+      </p>
+    </div>
+  );
+}
+
+
 /** Photos and documents the business chose to share. Each link is signed for
     this page and runs out; nothing else in the job's files is listed. */
 function PortalDocuments({ docs, t }) {
@@ -845,7 +924,7 @@ function PortalDocuments({ docs, t }) {
     <section className="card-lg" data-testid="portal-documents">
       <div className="flex items-center gap-2 mb-2">
         <ImageIcon size={14} className="text-teal" />
-        <p className="text-[10px] uppercase font-bold text-ink-muted tracking-wider">
+        <p className="text-[12px] uppercase font-bold text-ink-muted tracking-wider">
           {t('cp_portal_documents')}
         </p>
       </div>
@@ -896,20 +975,20 @@ function PortalInvoice({ i, t, shareToken }) {
     : i.payment_state || 'unpaid';
   const pill = status === 'paid' ? 'bg-green-pos/15 text-green-text'
     : (status === 'cancelled' || status === 'storno') ? 'bg-cream-deep text-ink-muted'
-    : 'bg-amber/15 text-amber-deep';
+    : 'bg-amber/15 text-amber-text';
   const pay = i.payable ? i.payment : null;
   return (
     <li className="py-2.5 text-sm" data-testid={`portal-invoice-${i.invoice_number}`}>
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-xs text-ink-soft truncate">
+        <span className="font-mono text-[13px] text-ink-soft min-w-0">
           {i.invoice_number}
-          <span className="ml-2 font-sans text-ink-muted">{fmtDate(i.issue_date)}</span>
+          <span className="ml-2 font-sans text-ink-muted inline-block">{fmtDate(i.issue_date)}</span>
         </span>
         <span className="flex items-center gap-2 whitespace-nowrap">
           <span className={`font-medium ${i.cancelled ? 'text-ink-muted line-through' : 'text-ink'}`}>
             {fmtEur(i.gross_total)}
           </span>
-          <span className={`text-[9px] uppercase font-bold px-1.5 py-0.5 rounded-full ${pill}`}>
+          <span className={`text-[12px] uppercase font-bold px-1.5 py-0.5 rounded-full ${pill}`}>
             {t(`myinv_status_${status}`)}
           </span>
         </span>
@@ -923,7 +1002,7 @@ function PortalInvoice({ i, t, shareToken }) {
             href={`${apiBase}/api/portal/${shareToken}/invoices/${i.id}/pdf`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-teal underline"
+            className="tap-44 inline-flex items-center gap-1 min-h-[28px] text-[13px] text-teal underline"
             data-testid={`portal-invoice-pdf-${i.invoice_number}`}
           >
             <FileDown size={12} /> {t('portal_inv_pdf')}
@@ -946,7 +1025,7 @@ function PortalInvoice({ i, t, shareToken }) {
           {pay.qr && (
             <figure className="flex-shrink-0 text-center self-center sm:self-start">
               <img src={pay.qr} alt={t('portal_inv_qr_alt')} className="w-24 h-24 bg-paper rounded" />
-              <figcaption className="text-[10px] text-ink-muted mt-1 max-w-[96px] mx-auto">{t('portal_inv_qr_hint')}</figcaption>
+              <figcaption className="text-[12px] text-ink-muted mt-1 max-w-[96px] mx-auto">{t('portal_inv_qr_hint')}</figcaption>
             </figure>
           )}
         </div>
@@ -966,7 +1045,7 @@ function CoPrice({ c, t, business }) {
     <p className="font-headings font-bold text-ink whitespace-nowrap text-right" data-testid={`portal-co-price-${c.id}`}>
       {fmtEur(business ? c.net_amount : gross)}
       {!(noVat && !business) && (
-        <span className="block text-[10px] font-normal text-ink-muted">
+        <span className="block text-[12px] font-normal text-ink-muted">
           {business
             ? t('portal_net')
             : `${t('portal_incl_vat')} · ${fmtEur(c.net_amount)} ${t('portal_net')}`}

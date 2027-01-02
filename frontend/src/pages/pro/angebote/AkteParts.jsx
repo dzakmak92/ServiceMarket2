@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Phone, Send, CalendarPlus, Briefcase, Copy, RotateCcw, Pencil, Loader2 } from 'lucide-react';
-import { fmtEur, fmtDate } from '../../../utils/money';
+import { fmtEur, fmtDate, fmtQty } from '../../../utils/money';
 import { shortRange } from '../arbeit/arbeitLogic';
 import { LINE, TINT, NextStep } from '../arbeit/ui';
 import { daysBetween, quietDays, vatPct, nextStepOf } from './angeboteLogic';
@@ -123,7 +123,7 @@ export function Konto({ q, t, net, preview, testid }) {
   const gross = Number(q.gross_total || 0);
   const rows = [
     { k: t('rsq_k_net'), v: fmtEur(net ?? q.net_total), testid: `${testid}-net` },
-    disc > 0 && { k: t('rsq_k_discount', { p: String(Math.round(disc * 10) / 10).replace('.', ',') }), sub: true, v: t('rsq_k_included') },
+    disc > 0 && { k: t('rsq_k_discount', { p: fmtQty(disc) }), sub: true, v: t('rsq_k_included') },
     { k: p == null ? t('rsq_k_vat') : t('rsq_k_vat_p', { p: String(p).replace('.', ',') }), sub: true,
       v: preview ? t('rsq_k_on_save') : fmtEur(q.vat_total) },
   ].filter(Boolean);

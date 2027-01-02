@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import api, { formatError } from '../../api/client';
+import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
-import useEscapeKey from '../../hooks/useEscapeKey';
-import { fmtEur } from '../../utils/money';
+import useSheetModal from '../../hooks/useSheetModal';
+import useBusy from '../../hooks/useBusy';
+import { showError } from '../../utils/showError';
+import { fmtEur, fmtNum } from '../../utils/money';
 import { Loader2, X, Calendar, MapPin, Layers, Hammer } from 'lucide-react';
 
 /**
@@ -46,7 +48,7 @@ const DURATIONS = [60, 90, 120, 180, 240, 480];
 
 export default function ConvertSheet({ quote, onClose, onDone }) {
   const { t } = useLang();
-  useEscapeKey(true, onClose);
+  const { panel, dialogProps, close } = useSheetModal(true, onClose, { label: t('conv_title'), typed: true });
   const [mode, setMode] = useState('simple');
   const [book, setBook] = useState(true);
   const today = useMemo(() => {
@@ -61,19 +63,18 @@ export default function ConvertSheet({ quote, onClose, onDone }) {
   const [addr, setAddr] = useState('');
   const [plz, setPlz] = useState('');
   const [city, setCity] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useBusy();
 
   // A project is the shape for work too big for one visit, so booking a slot
   // is offered but not assumed; a small job is the opposite.
   const wantsSlot = book;
 
-  const submit = async () => {
-    setBusy(true);
+  const submit = () => once(async () => {
     try {
       const body = { mode };
       if (wantsSlot) {
         const start = instantOf(day, time);
-        if (!start) { toast.error(t('conv_bad_time')); setBusy(false); return; }
+        if (!start) { showError(t('conv_bad_time')); return; }
         const end = new Date(start.getTime() + minutes * 60000);
         body.scheduled_start = start.toISOString();
         body.scheduled_end = end.toISOString();
@@ -86,11 +87,9 @@ export default function ConvertSheet({ quote, onClose, onDone }) {
       toast.success(mode === 'project' ? t('conv_done_project') : t('conv_done_job'));
       onDone?.(data);
     } catch (err) {
-      toast.error(formatError(err));
-    } finally {
-      setBusy(false);
+      showError(err);
     }
-  };
+  });
 
   const Choice = ({ value, icon: Icon, title, body: text }) => (
     <button type="button" onClick={() => setMode(value)} aria-pressed={mode === value}
@@ -111,10 +110,10 @@ export default function ConvertSheet({ quote, onClose, onDone }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center sm:justify-center"
-         role="dialog" aria-modal="true" aria-label={t('conv_title')}
+         {...dialogProps}
          data-testid="convert-sheet">
-      <div className="absolute inset-0 bg-ink/30" onClick={onClose} aria-hidden="true" />
-      <div className="relative w-full sm:max-w-[460px] max-h-[92vh] overflow-y-auto
+      <div className="absolute inset-0 bg-ink/30" onClick={close} aria-hidden="true" />
+      <div ref={panel} className="relative w-full sm:max-w-[460px] max-h-[92vh] overflow-y-auto
                       bg-cream rounded-t-[22px] sm:rounded-[22px] px-4 pt-3 pb-6
                       shadow-[0_-10px_34px_rgba(26,58,82,.24)]">
         <div className="w-11 h-1 rounded-full bg-cream-deep mx-auto mb-3 sm:hidden" aria-hidden="true" />
@@ -130,7 +129,7 @@ export default function ConvertSheet({ quote, onClose, onDone }) {
                 .filter(Boolean).join(' · ')}
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label={t('close') || 'Schließen'}
+          <button type="button" onClick={close} aria-label={t('close') || 'Schließen'}
                   className="shrink-0 w-11 h-11 grid place-items-center rounded-xl
                              border border-sm-border bg-paper text-ink-muted">
             <X size={17} />
@@ -191,7 +190,7 @@ export default function ConvertSheet({ quote, onClose, onDone }) {
                           className={`min-h-[44px] px-3.5 rounded-xl border text-[14px] font-bold
                                       ${minutes === m ? 'border-teal bg-teal text-paper'
                                                       : 'border-sm-border bg-paper text-ink'}`}>
-                    {m < 60 ? `${m} min` : `${m / 60} h`}
+                    {m < 60 ? `${m} min` : `${fmtNum(m / 60, 1)} h`}
                   </button>
                 ))}
               </div>

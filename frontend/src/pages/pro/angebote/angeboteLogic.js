@@ -317,3 +317,34 @@ export function nextStepOf(q, now = new Date()) {
   if (v === 'lost') return 'copy';
   return null;
 }
+
+/* ── the editor ──────────────────────────────────────────────────── */
+
+/** Waste as people say it (10 = 10 %), stored as a factor (0.1). */
+export const wastePct = (factor) => Math.round(Number(factor || 0) * 10000) / 100;
+export const wasteFactor = (pct) => Math.round(Number(pct || 0) * 100) / 10000;
+
+/** The first line that costs something but says nothing, or -1. Saving it
+ *  would drop it, and the price with it. */
+export const unnamedLine = (lines) => (lines || []).findIndex(
+  (l) => !String(l.description || '').trim() && Number(l.unit_price || 0) !== 0);
+
+/* ── tiers and the order of the overview ─────────────────────────── */
+
+export const TIER_KEY = { basic: 'tier_basic', standard: 'tier_standard', premium: 'tier_premium' };
+
+/** The offers written in more than one tier. Every quote has a tier, so the
+ *  word only says something when its group holds different ones. */
+export function tieredGroups(quotes) {
+  const by = new Map();
+  (quotes || []).forEach((q) => {
+    if (!q.group_id || !q.tier) return;
+    if (!by.has(q.group_id)) by.set(q.group_id, new Set());
+    by.get(q.group_id).add(q.tier);
+  });
+  return new Set([...by].filter(([, s]) => s.size > 1).map(([g]) => g));
+}
+
+/** Longest waiting first: since it went out, a draft since it was written. */
+export const oldestFirst = (rows) => [...(rows || [])].sort((a, b) =>
+  String(a.sent_at || a.created_at || '').localeCompare(String(b.sent_at || b.created_at || '')));

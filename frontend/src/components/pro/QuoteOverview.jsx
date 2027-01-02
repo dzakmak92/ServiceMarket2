@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   FileDown, Share2, Send, Briefcase, ExternalLink, ChevronRight, FileText,
@@ -9,7 +9,9 @@ import { offerWorth } from '../../utils/moneyFigures';
 import { daysSince } from '../../utils/jobSteps';
 import { tradeOf } from '../../utils/trade';
 import { StatusPills, TileCard, toneFor, SKINS } from './JobOverview';
-import { RowMenu } from './CompactRow';
+import { RowMenu, useRowMenu } from './CompactRow';
+import { groupQuotes, lostSub, oldestFirst } from '../../pages/pro/angebote/angeboteLogic';
+import { say } from '../../pages/pro/angebote/AkteParts';
 
 /**
  * The Angebote overview, built from the same parts as Aufträge: a blue total
@@ -68,7 +70,9 @@ export default function QuoteOverview({
     const a = { ...p, len, off: acc }; acc += len; return a;
   }).filter((a) => a.len > 0);
 
-  const rows = tab === 'drafts' ? [] : (byTab[tab] || []);
+  // In the order the line above the cards promises (SORT).
+  const rows = tab === 'drafts' ? [] : tab === 'open' ? oldestFirst(byTab.open)
+    : (groupQuotes(quotes, tab)[0]?.rows || []);
   const leadSum = tab === 'open' ? openTotal : offerWorth(rows);
 
   return (
@@ -99,10 +103,10 @@ export default function QuoteOverview({
             return (
               <button key={p.key} type="button" onClick={() => setTab(p.tab)} aria-pressed={on}
                       data-testid={`qv-hero-${p.key}`}
-                      className="rounded-xl px-1.5 min-[400px]:px-2 py-[7px] text-left min-w-0 transition-colors duration-ui"
+                      className="rounded-xl px-1 min-[400px]:px-2 py-[7px] text-left min-w-0 transition-colors duration-ui"
                       style={on ? { background: '#fff', color: skin.accent }
                         : { background: 'rgba(255,255,255,.10)', border: '1px solid rgba(255,255,255,.14)', color: skin.soft }}>
-                <span className="block text-[8.5px] min-[400px]:text-[9.5px] font-bold uppercase tracking-[0.02em] min-[400px]:tracking-[0.02em] truncate">{t(p.label)}</span>
+                <span className="block text-[12px] font-semibold tracking-[-0.02em] truncate">{t(p.label)}</span>
                 <span className="block text-[13.5px] min-[400px]:text-[15px] font-bold tabular-nums truncate" style={{ color: on ? skin.accent : '#fff' }}>
                   {fmtEurBare(amounts[p.key])}
                 </span>
@@ -125,7 +129,7 @@ export default function QuoteOverview({
           </span>
           <span className="flex-1 min-w-0">
             <span className="block text-[13.5px] font-bold text-ink">{t('qv_drafts', { n: drafts.length })}</span>
-            <span className="block text-[11.5px] text-ink-muted truncate">{t('qv_drafts_sub')}</span>
+            <span className="block text-[12px] text-ink-muted truncate">{t('qv_drafts_sub')}</span>
           </span>
           <ChevronRight size={18} className="text-ink-faint shrink-0"
                         style={{ transform: tab === 'drafts' ? 'rotate(90deg)' : 'none' }} aria-hidden="true" />
@@ -150,7 +154,7 @@ export default function QuoteOverview({
                  data-testid="qv-empty">
               <p className="text-[13px] text-ink-soft">{t(`quote_empty_${tab}`)}</p>
               {tab === 'open' && (
-                <Link to="/estimate" className="inline-block mt-3 min-h-[40px] leading-[40px] px-4 rounded-xl border border-sm-border bg-paper text-[13px] font-bold text-teal">
+                <Link to="/estimate" className="inline-block mt-3 min-h-[44px] leading-[44px] px-4 rounded-xl border border-sm-border bg-paper text-[13px] font-bold text-teal">
                   {t('ov_calculate')}
                 </Link>
               )}
@@ -177,7 +181,8 @@ function quoteStates(q) {
 }
 
 function QuoteTile({ q, tab, t, share, openPdf, shared, busy, skin, controls, menu }) {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { open: menuOpen, setOpen: setMenuOpen, ref } = useRowMenu();
+  const why = q.status === 'rejected' ? say(t, lostSub(q)) : '';
   const trade = tradeOf(q.job_category || q.category, q.title || q.job_title);
   const tone = toneFor(tab === 'won' ? 'green' : tab === 'lost' ? 'red' : 'blue', skin);
   const open = `/quotes/${q.id}`;
@@ -186,7 +191,7 @@ function QuoteTile({ q, tab, t, share, openPdf, shared, busy, skin, controls, me
   const big = tab === 'open'
     ? (age != null ? (age === 1 ? t('ov_day_one') : t('ov_days', { n: age })) : '—')
     : decidedOn ? decidedOn.toLocaleDateString(moneyLocale(), { day: 'numeric', month: 'short' }) : '—';
-  const sub = [q.customer_name, q.quote_number].filter(Boolean).join(' · ') || q.job_number || '';
+  const sub = [q.tier_name, q.customer_name, q.quote_number].filter(Boolean).join(' · ') || q.job_number || '';
 
   const icons = [
     { key: 'pdf', icon: FileDown, label: t('quote_pdf'), onClick: () => openPdf(q.id), disabled: busy },
@@ -201,7 +206,7 @@ function QuoteTile({ q, tab, t, share, openPdf, shared, busy, skin, controls, me
   else primary = { key: 'open', icon: ExternalLink, label: t('ov_open'), to: open };
 
   return (
-    <div className="grid gap-1.5">
+    <div ref={ref} className="grid gap-1.5">
       <TileCard tone={tone} to={open} trade={trade} testid={`qv-q-${q.id}`} status={q.status}
                 title={q.title || q.job_title || t('quote')} sub={sub}
                 big={big} small={t(`quote_status_${q.status}`) || q.status}
@@ -215,15 +220,22 @@ function QuoteTile({ q, tab, t, share, openPdf, shared, busy, skin, controls, me
                     {controls}
                     <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen}
                             aria-label={t('quote_row_more')} title={t('quote_row_more')} data-testid="qv-more"
-                            className={`w-9 h-9 rounded-[11px] border border-sm-border grid place-items-center
+                            className={`tap-44 w-9 min-[380px]:w-10 h-9 rounded-[11px] border border-sm-border grid place-items-center
                                         ${menuOpen ? 'bg-ink text-paper' : 'bg-paper text-ink'}`}>
                       <MoreHorizontal size={16} aria-hidden="true" />
                     </button>
                   </span>
                 )}
-                below={menuOpen && menu && (
-                  <RowMenu items={menu} testid="qv-menu" className="mx-[13px] mb-[11px]"
-                           onPick={() => setMenuOpen(false)} />
+                below={(
+                  <>
+                    {why && (
+                      <p className="px-[13px] pb-2.5 text-[13px] text-ink-soft [overflow-wrap:anywhere]" data-testid="quote-why">{why}</p>
+                    )}
+                    {menuOpen && menu && (
+                      <RowMenu items={menu} testid="qv-menu" className="mx-[13px] mb-[11px]"
+                               onPick={() => setMenuOpen(false)} />
+                    )}
+                  </>
                 )} />
       {shared && (
         <p className="text-[12px] text-teal font-semibold px-1" role="status" data-testid="quote-shared">
