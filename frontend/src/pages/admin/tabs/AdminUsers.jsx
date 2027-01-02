@@ -123,14 +123,14 @@ export default function AdminUsers({ flash }) {
                     <tr className="bg-[#fcf8f0]" data-testid={`user-detail-${u.id}`}>
                       <td colSpan="6" className="p-4">
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-                          <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_id')}</p><p className="text-ink font-mono text-xs">{u.id}</p></div>
-                          <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_city')}</p><p className="text-ink">{u.city || '—'}</p></div>
-                          <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_phone')}</p><p className="text-ink">{u.phone || '—'}</p></div>
-                          <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_lang')}</p><p className="text-ink uppercase">{u.lang || '—'}</p></div>
-                          <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_created')}</p><p className="text-ink text-xs">{u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}</p></div>
-                          <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_last_login')}</p><p className="text-ink text-xs">{u.last_login_at ? new Date(u.last_login_at).toLocaleString() : '—'}</p></div>
-                          <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_onboard')}</p><p className="text-ink">{u.onboarding_complete ? '✓' : '—'}</p></div>
-                          <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_email_v')}</p><p className="text-ink">{u.is_email_verified ? '✓' : '—'}</p></div>
+                          <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_id')}</p><p className="text-ink font-mono text-xs">{u.id}</p></div>
+                          <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_city')}</p><p className="text-ink">{u.city || '—'}</p></div>
+                          <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_phone')}</p><p className="text-ink">{u.phone || '—'}</p></div>
+                          <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_lang')}</p><p className="text-ink uppercase">{u.lang || '—'}</p></div>
+                          <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_created')}</p><p className="text-ink text-xs">{u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}</p></div>
+                          <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_last_login')}</p><p className="text-ink text-xs">{u.last_login_at ? new Date(u.last_login_at).toLocaleString() : '—'}</p></div>
+                          <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_onboard')}</p><p className="text-ink">{u.onboarding_complete ? '✓' : '—'}</p></div>
+                          <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('admin_user_email_v')}</p><p className="text-ink">{u.is_email_verified ? '✓' : '—'}</p></div>
                         </div>
                         <UserOrigin userId={u.id} t={t} />
                       </td>
@@ -188,7 +188,7 @@ export function UserOrigin({ userId, t }) {
     if (!linked) return null;
     return (
       <div className="mt-4 border-t border-sm-border pt-3 text-sm" data-testid={`user-origin-linked-${userId}`}>
-        <p className="text-[11px] uppercase text-ink-muted font-bold mb-1">{t('w2h_origin_title')}</p>
+        <p className="text-[12px] lg:text-[11px] uppercase text-ink-muted font-bold mb-1">{t('w2h_origin_title')}</p>
         <p className="text-ink text-xs">{t('w2h_origin_hand_linked', { name: linked.name || linked.ref_code || '—', date: fmtD(linked.linked_at) })}</p>
       </div>
     );
@@ -199,19 +199,19 @@ export function UserOrigin({ userId, t }) {
   const label = (k) => (h.trade_labels || {})[k] || (tr?.labels || {})[k] || k;
   return (
     <div className="mt-4 border-t border-sm-border pt-3 text-sm" data-testid={`user-origin-${userId}`}>
-      <p className="text-[11px] uppercase text-ink-muted font-bold mb-2">{t('w2h_origin_title')}</p>
+      <p className="text-[12px] lg:text-[11px] uppercase text-ink-muted font-bold mb-2">{t('w2h_origin_title')}</p>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_campaign')}</p>
+        <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_campaign')}</p>
           <p className="text-ink">{h.campaign ? `${h.campaign.code} · ${h.campaign.name}` : t('w2h_origin_no_campaign')}</p></div>
-        <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_prospect')}</p>
+        <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_prospect')}</p>
           <p className="text-ink">{h.prospect ? h.prospect.name : (h.prospect_ref || '—')}</p></div>
-        <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_invited')}</p>
+        <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_invited')}</p>
           <p className="text-ink text-xs">{fmtD(h.invite_created_at)}</p></div>
-        <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_linked')}</p>
+        <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_linked')}</p>
           <p className="text-ink text-xs">{fmtD(h.linked_at)}</p></div>
-        <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_demo')}</p>
+        <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_demo')}</p>
           <p className="text-ink text-xs">{h.demo ? `${h.demo.title || '—'}${h.demo.kept ? ` · ${t('w2h_origin_demo_kept')}` : ''}` : '—'}</p></div>
-        <div><p className="text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_trades')}</p>
+        <div><p className="text-[12px] lg:text-[10px] uppercase text-ink-muted font-bold">{t('w2h_origin_trades')}</p>
           <p className="text-ink text-xs">{h.trades?.length ? h.trades.map(label).join(', ') : '—'}
             {tr ? ` · ${t(`w2h_trade_req_${tr.status}`)}` : ''}</p></div>
       </div>

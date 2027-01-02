@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, Outlet, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronUp, Clock, CloudOff, Play, Settings, Square, Sun, TriangleAlert, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Clock, CloudOff, LogIn, Play, Settings, Square, Sun, TriangleAlert, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { formatError } from '../../api/client';
+import { formatError, goToLogin } from '../../api/client';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLang } from '../../contexts/LangContext';
 import useIsDesktop from '../../hooks/useIsDesktop';
@@ -13,6 +13,7 @@ import { jobsToPick } from '../../offline/myWorkLogic';
 import { keepAhead, MyWorkContext, useMyWorkActions, usePlan } from '../../offline/useMyWork';
 import { areaOf, clockOf, hoursLabel, WORKER } from '../../utils/staff';
 import { useOfflineQueue } from '../OfflineQueueBadge';
+import { waitsForSignIn } from '../../offline/queue';
 import { elapsedLabel } from '../pro/JobTimer';
 import QueueList from '../QueueList';
 
@@ -85,6 +86,8 @@ function QueueStrip({ entries, online, userId, t, onDone }) {
   const [open, setOpen] = useState(false);
   const refused = entries.filter((e) => e.rejected).length;
   const waiting = entries.length - refused;
+  // A new answer of the queue also renews `entries`, so this is read again.
+  const signIn = waiting > 0 && online && waitsForSignIn();
   const { pathname } = useLocation();
   useEffect(() => { setOpen(false); }, [pathname]);
   useEffect(() => { if (!entries.length) setOpen(false); }, [entries.length]);
@@ -95,6 +98,12 @@ function QueueStrip({ entries, online, userId, t, onDone }) {
       </p>
     );
   }
+  /* The window over the page (components/SessionEnded.jsx); nobody there: the
+     sign-in page. */
+  const signInNow = () => {
+    if (window.dispatchEvent(new CustomEvent('sm:session-ended', { cancelable: true }))) goToLogin();
+  };
+  const waitText = signIn ? (waiting === 1 ? 'b5wo_signin_1' : 'b5wo_signin_n') : (waiting === 1 ? 'b5wo_waiting_1' : 'b5wo_waiting_n');
   const Chev = open ? ChevronUp : ChevronDown;
   return (
     <div className="page-container max-w-2xl !mt-3" data-testid="my-queue">
@@ -104,11 +113,18 @@ function QueueStrip({ entries, online, userId, t, onDone }) {
           {refused ? <TriangleAlert size={20} className="flex-none text-red-warn" aria-hidden="true" />
             : <CloudOff size={20} className="flex-none text-amber-text" aria-hidden="true" />}
           <span className="flex-1 min-w-0 text-[15px] font-semibold text-ink" role="status">
-            {waiting > 0 && <span className="block" data-testid="my-queue-waiting">{t(waiting === 1 ? 'b5wo_waiting_1' : 'b5wo_waiting_n', { n: waiting })}</span>}
+            {waiting > 0 && <span className="block" data-testid="my-queue-waiting">{t(waitText, { n: waiting })}</span>}
             {refused > 0 && <span className="block" data-testid="my-queue-rejected">{t(refused === 1 ? 'b5wo_rejected_1' : 'b5wo_rejected_n', { n: refused })}</span>}
           </span>
           <Chev size={20} className="flex-none text-ink-muted" aria-hidden="true" />
         </button>
+        {signIn && (
+          <div className="px-3.5 pb-3">
+            <button type="button" className="btn-primary w-full !min-h-[48px]" onClick={signInNow} data-testid="my-queue-signin">
+              <LogIn size={17} aria-hidden="true" />{t('auth_sign_in')}
+            </button>
+          </div>
+        )}
         {open && <div className="px-3.5 pb-3.5"><QueueList entries={entries} userId={userId} t={t} onDone={onDone} /></div>}
       </div>
     </div>

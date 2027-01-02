@@ -3,7 +3,9 @@ import { toast } from 'sonner';
 import { Copy, FileText, Image as Postcard, Mail, Phone, Plus, Trash2 } from 'lucide-react';
 import api from '../../../api/client';
 import { API, CHANNEL, errText, fmtDate, nf, pct, pl } from './lib';
-import { CampNav, Empty, Field, Modal, Tag, VStrip } from './parts';
+import { Cancel, CampNav, Empty, Failed, Field, Modal, Tag, VStrip, showBelow } from './parts';
+import useBusy from '../../../hooks/useBusy';
+import useUnsavedGuard from '../../../hooks/useUnsavedGuard';
 
 /**
  * Vorlagen (design screen 29): every text for letters, postcards, e-mails
@@ -19,16 +21,24 @@ export default function VorlagenPage() {
   const [blocked, setBlocked] = useState(null);
   const [sel, setSel] = useState(null);
   const [creating, setCreating] = useState(false);
+  const [failed, setFailed] = useState(null);
+  const detail = useRef(null);
+  /* Unsaved texts by template, so that another tap in the list loses nothing. */
+  const [drafts, setDrafts] = useState({});
   const load = useCallback(() => api.get(`${API}/templates`).then(({ data: d }) => {
     setData(d);
+    setFailed(null);
     setSel((s) => (s && d.templates.some((t) => t.id === s) ? s : d.templates[0]?.id || null));
-  }).catch((e) => toast.error(errText(e))), []);
+  }).catch(setFailed), []);
   useEffect(() => {
     load();
     api.get(API).then(({ data: d }) => setBlocked(d.suppressions)).catch(() => {});
   }, [load]);
   const ts = useMemo(() => data?.templates || [], [data]);
   const t = ts.find((x) => x.id === sel);
+  const open = (x) => !!drafts[x.id] && changed(drafts[x.id], x);
+  useUnsavedGuard(ts.some(open));
+  const pick = (id) => { setSel(id); showBelow(detail); };
   const sum = (k) => ts.filter((x) => x.channel !== 'call').reduce((a, x) => a + (x.stats?.[k] || 0), 0);
   const best = useMemo(() => {
     const cand = ts.filter((x) => x.channel !== 'call' && (x.stats?.sent || 0) >= 20);
@@ -43,14 +53,14 @@ export default function VorlagenPage() {
           <button type="button" className="btn primary" onClick={() => setCreating(true)} data-testid="new-template"><Plus className="i" />Neue Vorlage</button>
         </div>
       </div>
-      <VStrip cls="s5" cells={[
+      {!data ? (failed ? <Failed error={failed} onRetry={load} /> : <p className="meta">Lädt …</p>) : <><VStrip cls="s5" cells={[
         { l: 'Vorlagen', v: nf(ts.length), n: `${ts.filter((x) => x.is_standard).length} Standard` },
         { l: 'Verschickt', v: nf(sum('sent')), n: 'Brief, Postkarte, E-Mail' },
         { l: 'Vorschau besucht', v: pct(rate(sum('visited'), sum('sent'))), n: `${pl(nf(sum('visited')), 'Betrieb', 'Betriebe')}` },
         { l: 'Antworten', v: pct(rate(sum('answered'), sum('sent'))), n: `${pl(nf(sum('answered')), 'Betrieb', 'Betriebe')}` },
         { l: 'Bester Text', v: best ? best.name : '–', n: best ? `${pct(rate(best.stats.answered, best.stats.sent))} Antworten` : 'ab 20 Versendungen', c: 'nx' },
       ]} />
-      {data && !ts.length ? <div className="kcard"><Empty title="Keine Vorlagen" /></div> : (
+      {!ts.length ? <div className="kcard"><Empty title="Keine Vorlagen" /></div> : (
         <div className="c26 c29">
           <div className="tbl-wrap">
             <table className="tbl ctbl">
@@ -67,9 +77,9 @@ export default function VorlagenPage() {
                       const s = x.stats || {};
                       const call = ch === 'call';
                       return (
-                        <tr key={x.id} className={x.id === sel ? 'sel' : ''} tabIndex={0} onClick={() => setSel(x.id)}
-                          onKeyDown={(e) => { if (e.key === 'Enter') setSel(x.id); }} data-testid={`tpl-${x.std_key || x.id}`}>
-                          <td><b>{x.name}</b>{x.is_standard && <Tag l="Standard" c="t-neutral" />}{x.variant_of && <Tag l="Version B" c="t-info" />}
+                        <tr key={x.id} className={x.id === sel ? 'sel' : ''} tabIndex={0} onClick={() => pick(x.id)}
+                          onKeyDown={(e) => { if (e.key === 'Enter') pick(x.id); }} data-testid={`tpl-${x.std_key || x.id}`}>
+                          <td><b>{x.name}</b>{x.is_standard && <Tag l="Standard" c="t-neutral" />}{x.variant_of && <Tag l="Version B" c="t-info" />}{open(x) && <Tag l="nicht gespeichert" c="t-progress" />}
                             <span className="sub">{x.purpose || (x.used_in.length ? `in ${x.used_in.join(', ')}` : 'noch nicht verwendet')}</span></td>
                           <td className="r">{call ? `${nf(s.reached)} erreicht` : nf(s.sent)}</td>
                           <td className="r">{call ? <span className="mut">–</span> : s.sent ? pct(rate(s.visited, s.sent)) : <span className="mut">–</span>}</td>
@@ -84,20 +94,24 @@ export default function VorlagenPage() {
             </table>
             <p className="cap tnote">Je Betrieb einmal gezählt. Antworten = Rückruf über die Vorschau-Seite, Antwort per Post, Telefon oder E-Mail. Bei weniger als etwa 50 Versendungen je Text sind Unterschiede meist Zufall.</p>
           </div>
-          <aside className="cpan">
-            {t && <Detail key={t.id} t={t} all={ts} vars={data.variables} privacy={data.privacy_block} onChanged={load} onSelect={setSel} />}
+          <aside className="cpan" ref={detail}>
+            {t && <Detail key={t.id} t={t} all={ts} vars={data.variables} privacy={data.privacy_block} f={drafts[t.id] || draftOf(t)}
+              setF={(fn) => setDrafts((all) => ({ ...all, [t.id]: fn(all[t.id] || draftOf(t)) }))} onChanged={load} onSelect={setSel} />}
           </aside>
         </div>
-      )}
+      )}</>}
       {creating && <NewTemplate onClose={() => setCreating(false)} onCreated={(x) => { setCreating(false); load().then(() => setSel(x.id)); }} />}
     </div>
   );
 }
 
-function Detail({ t, all, vars, privacy, onChanged, onSelect }) {
-  const [f, setF] = useState({ name: t.name, purpose: t.purpose || '', subject: t.subject || '', body: t.body });
+const draftOf = (t) => ({ name: t.name, purpose: t.purpose || '', subject: t.subject || '', body: t.body });
+const changed = (f, t) => { const was = draftOf(t); return Object.keys(was).some((k) => f[k] !== was[k]); };
+
+function Detail({ t, all, vars, privacy, f, setF, onChanged, onSelect }) {
+  const [busy, once] = useBusy();
   const box = useRef(null);
-  const dirty = f.name !== t.name || f.purpose !== (t.purpose || '') || f.subject !== (t.subject || '') || f.body !== t.body;
+  const dirty = changed(f, t);
   const base = t.variant_of ? all.find((x) => x.id === t.variant_of) : null;
   const twins = all.filter((x) => x.variant_of === t.id);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
@@ -109,17 +123,17 @@ function Detail({ t, all, vars, privacy, onChanged, onSelect }) {
     setF((x) => ({ ...x, body: x.body.slice(0, a) + tok + x.body.slice(b) }));
     requestAnimationFrame(() => { if (el) { el.focus(); el.selectionStart = el.selectionEnd = a + tok.length; } });
   };
-  const save = async () => {
+  const save = () => once(async () => {
     try {
       await api.patch(`${API}/templates/${t.id}`, { name: f.name.trim(), purpose: f.purpose.trim() || null, subject: f.subject || null, body: f.body });
       toast.success('Vorlage gespeichert');
-      onChanged();
+      await onChanged();
     } catch (e) { toast.error(errText(e)); }
-  };
-  const copy = async () => {
+  });
+  const copy = () => once(async () => {
     try { const { data } = await api.post(`${API}/templates/${t.id}/copy`); toast.success('Version B angelegt'); await onChanged(); onSelect(data.id); }
     catch (e) { toast.error(errText(e)); }
-  };
+  });
   const del = async () => {
     if (!window.confirm(`„${t.name}“ löschen?`)) return;
     try { await api.delete(`${API}/templates/${t.id}`); toast.success('Gelöscht'); onChanged(); } catch (e) { toast.error(errText(e)); }
@@ -155,9 +169,9 @@ function Detail({ t, all, vars, privacy, onChanged, onSelect }) {
         </div>
       </div>
       <div className="cp-f okacts">
-        <button type="button" className="btn primary" disabled={!dirty || !f.name.trim() || !f.body.trim()} onClick={save} data-testid="tpl-save">Speichern</button>
-        {dirty && <button type="button" className="btn secondary" onClick={() => setF({ name: t.name, purpose: t.purpose || '', subject: t.subject || '', body: t.body })}>Verwerfen</button>}
-        <button type="button" className="btn secondary" onClick={copy} data-testid="tpl-copy"><Copy className="i s16" />Version B anlegen</button>
+        <button type="button" className="btn primary" disabled={busy || !dirty || !f.name.trim() || !f.body.trim()} onClick={save} data-testid="tpl-save">Speichern</button>
+        {dirty && <button type="button" className="btn secondary" onClick={() => setF(() => draftOf(t))}>Verwerfen</button>}
+        <button type="button" className="btn secondary" disabled={busy} onClick={copy} data-testid="tpl-copy"><Copy className="i s16" />Version B anlegen</button>
         {!t.is_standard && <button type="button" className="btn quiet danger-q" onClick={del}><Trash2 className="i s16" />Löschen</button>}
       </div>
     </>
@@ -185,17 +199,18 @@ function ABCompare({ a, bs }) {
 
 function NewTemplate({ onClose, onCreated }) {
   const [f, setF] = useState({ channel: 'letter', name: '', subject: '', body: '{{anrede}},\n\n' });
-  const go = async () => {
+  const [busy, once] = useBusy();
+  const go = () => once(async () => {
     try {
       const { data } = await api.post(`${API}/templates`, { channel: f.channel, name: f.name.trim(), subject: f.subject || null, body: f.body });
       toast.success('Vorlage angelegt');
       onCreated(data);
     } catch (e) { toast.error(errText(e)); }
-  };
+  });
   return (
     <Modal title="Neue Vorlage" onClose={onClose}
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
-        <button type="button" className="btn primary" disabled={!f.name.trim() || !f.body.trim()} onClick={go}>Anlegen</button></>}>
+      foot={<><Cancel />
+        <button type="button" className="btn primary" disabled={busy || !f.name.trim() || !f.body.trim()} onClick={go} data-testid="create-template">Anlegen</button></>}>
       <div className="okform">
         <Field label="Kanal" htmlFor="nt-c"><select id="nt-c" value={f.channel} onChange={(e) => setF({ ...f, channel: e.target.value })}>
           {Object.entries(CHANNEL).map(([k, v]) => <option key={k} value={k}>{v.l}</option>)}</select></Field>

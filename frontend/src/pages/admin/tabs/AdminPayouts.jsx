@@ -16,7 +16,7 @@ function StatCard({ icon: Icon, label, value, accent = 'text-teal', testid }) {
       </div>
       <div>
         <p className={`text-xl font-headings font-bold ${accent}`}>{value}</p>
-        <p className="text-[11px] text-ink-muted">{label}</p>
+        <p className="text-[12px] lg:text-[11px] text-ink-muted">{label}</p>
       </div>
     </div>
   );
@@ -40,13 +40,13 @@ function ProPayoutCard({ p, onSettle, busy }) {
           </p>
           <div className="flex items-center gap-2 mt-1">
             {p.iban ? (
-              <button onClick={copyIban} className="text-[11px] font-mono text-ink-soft bg-cream-soft px-2 py-0.5 rounded-md flex items-center gap-1 hover:bg-cream-deep transition-colors" data-testid={`payout-iban-${p.pro_id}`}>
+              <button onClick={copyIban} className="text-[12px] lg:text-[11px] font-mono text-ink-soft bg-cream-soft px-2 py-0.5 rounded-md flex items-center gap-1 hover:bg-cream-deep transition-colors" data-testid={`payout-iban-${p.pro_id}`}>
                 {p.iban} {copied ? <Check size={11} className="text-green-text" /> : <Copy size={11} />}
               </button>
             ) : (
-              <span className="text-[11px] text-red-warn">⚠ {t('adm_no_iban')}</span>
+              <span className="text-[12px] lg:text-[11px] text-red-warn">⚠ {t('adm_no_iban')}</span>
             )}
-            <span className="text-[11px] text-ink-muted">{p.count} payment{p.count === 1 ? '' : 's'}</span>
+            <span className="text-[12px] lg:text-[11px] text-ink-muted">{p.count} payment{p.count === 1 ? '' : 's'}</span>
           </div>
         </div>
         <div className="text-right">
@@ -63,7 +63,7 @@ function ProPayoutCard({ p, onSettle, busy }) {
       {open && (
         <div className="mt-3 pt-3 border-t border-sm-border flex items-end gap-2" data-testid={`payout-settle-form-${p.pro_id}`}>
           <div className="flex-1">
-            <label className="text-[11px] font-semibold text-ink-soft">Transfer reference (optional)</label>
+            <label className="text-[12px] lg:text-[11px] font-semibold text-ink-soft">Transfer reference (optional)</label>
             <input value={ref} onChange={(e) => setRef(e.target.value)} placeholder={t('adm_ref_example')} className="sm-input w-full text-sm" data-testid={`payout-ref-${p.pro_id}`} />
           </div>
           <button onClick={() => onSettle(p.pro_id, ref)} disabled={busy} className="btn-primary text-xs px-4 py-2 rounded-[10px] disabled:opacity-50" data-testid={`payout-confirm-${p.pro_id}`}>
@@ -167,13 +167,13 @@ export default function AdminPayouts({ flash }) {
               <div key={r.id} className="bg-paper border border-sm-border rounded-[12px] px-3 py-2.5 flex items-center gap-3" data-testid={`payout-ledger-row-${r.id}`}>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-ink truncate">{r.invoice_number} · {r.pro_name}</p>
-                  <p className="text-[11px] text-ink-muted flex items-center gap-1">
+                  <p className="text-[12px] lg:text-[11px] text-ink-muted flex items-center gap-1">
                     <Clock size={10} />{r.paid_at ? new Date(r.paid_at).toLocaleDateString() : '—'}
                     {r.settled_ref && <span className="ml-1">· {t('adm_ref')} {r.settled_ref}</span>}
                   </p>
                 </div>
                 <span className="text-sm font-semibold text-ink">{eur(r.amount_eur)}</span>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${r.status === 'settled' ? 'bg-green-pos/10 text-green-text' : 'bg-amber/15 text-amber-deep'}`}>
+                <span className={`text-[12px] lg:text-[10px] font-bold px-2 py-0.5 rounded-full ${r.status === 'settled' ? 'bg-green-pos/10 text-green-text' : 'bg-amber/15 text-amber-deep'}`}>
                   {r.status}
                 </span>
               </div>

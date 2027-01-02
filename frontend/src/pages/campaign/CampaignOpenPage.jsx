@@ -46,12 +46,29 @@ export default function CampaignOpenPage({ stop = false }) {
   useNoindex();
   const [info, setInfo] = useState(null);
   const [gone, setGone] = useState(false);
-  useEffect(() => {
+  const [failed, setFailed] = useState(false);
+  const load = () => {
+    setFailed(false);
+    setGone(false);
     api.get(`${OPEN}/${encodeURIComponent(code)}`, { params: stop ? { peek: true } : {} }).then(({ data }) => {
       setInfo(data);
       document.title = `Vorschau für ${data.business}`;
-    }).catch(() => setGone(true));
-  }, [code, stop]);
+    }).catch((e) => {
+      // Only the server can say that the link is gone; anything else is a failure.
+      if ([404, 410].includes(e?.response?.status)) setGone(true); else setFailed(true);
+    });
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(load, [code, stop]);
+  if (failed && !info) {
+    return (
+      <main className="vopen vgone" data-testid="open-failed">
+        <h1>Gerade nicht erreichbar</h1>
+        <p>Die Seite konnte nicht geladen werden. Ihr Link ist davon nicht betroffen – bitte versuchen Sie es noch einmal.</p>
+        <div className="vacts vretry"><button type="button" onClick={load} data-testid="open-retry">Noch einmal versuchen</button></div>
+      </main>
+    );
+  }
   if (gone) {
     return (
       <main className="vopen vgone">

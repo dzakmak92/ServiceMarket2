@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useLang } from '../../../contexts/LangContext';
-import useEscapeKey from '../../../hooks/useEscapeKey';
+import useSheetModal from '../../../hooks/useSheetModal';
 import api, { formatError } from '../../../api/client';
 import AdminPagination from '../../../components/admin/AdminPagination';
 import { ACard, AdmHead, AdmToolbar, Loading } from '../ui';
@@ -26,11 +26,12 @@ function StatusPill({ status }) {
 }
 
 function DetailDrawer({ item, onClose, onUpdate }) {
-  useEscapeKey(true, onClose);
   const { t } = useLang();
   const [status, setStatus] = useState(item.status);
   const [response, setResponse] = useState(item.admin_response || '');
   const [busy, setBusy] = useState(false);
+  const dirty = status !== item.status || response !== (item.admin_response || '');
+  const { panel, dialogProps, close } = useSheetModal(true, onClose, { label: item.subject, dirty });
   const submit = async () => {
     setBusy(true);
     try {
@@ -42,13 +43,13 @@ function DetailDrawer({ item, onClose, onUpdate }) {
   };
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" data-testid="feedback-detail">
-      <div className="dlg bg-paper rounded-2xl max-w-2xl w-full p-5 max-h-[85vh] overflow-auto" role="dialog" aria-modal="true" aria-label={item.subject}>
+      <div ref={panel} {...dialogProps} className="dlg bg-paper rounded-2xl max-w-2xl w-full p-5 max-h-[85vh] overflow-auto">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
             <h3 className="font-headings font-bold text-ink text-lg">{item.subject}</h3>
             <StatusPill status={item.status} />
           </div>
-          <button onClick={onClose} className="p-1 rounded hover:bg-cream-deep" data-testid="feedback-detail-close">
+          <button type="button" onClick={close} aria-label={t('btn_close')} className="tap-44 p-1 rounded hover:bg-cream-deep" data-testid="feedback-detail-close">
             <X size={16} />
           </button>
         </div>
@@ -84,7 +85,7 @@ function DetailDrawer({ item, onClose, onUpdate }) {
         </div>
 
         <div className="flex justify-end gap-2 mt-4">
-          <button onClick={onClose} disabled={busy} className="btn secondary">{t('btn_cancel')}</button>
+          <button type="button" onClick={close} disabled={busy} className="btn secondary">{t('btn_cancel')}</button>
           <button
             onClick={submit}
             disabled={busy}

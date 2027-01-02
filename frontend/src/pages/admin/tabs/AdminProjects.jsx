@@ -103,7 +103,7 @@ export default function AdminProjects({ flash }) {
             <tbody className="divide-y divide-sm-border">
               {projects.map((proj) => (
                 <tr key={proj.id} className="hover:bg-cream-soft transition-colors" data-testid={`admin-project-row-${proj.id}`}>
-                  <td className="px-4 py-3 font-mono text-[10px] text-teal">{proj.job_number || proj.id?.slice(-6)}</td>
+                  <td className="px-4 py-3 font-mono text-[12px] lg:text-[10px] text-teal">{proj.job_number || proj.id?.slice(-6)}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
                       <Building2 size={13} className="text-teal flex-shrink-0" />

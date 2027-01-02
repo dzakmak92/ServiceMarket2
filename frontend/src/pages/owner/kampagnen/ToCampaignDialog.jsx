@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import api from '../../../api/client';
 import { API, STATUS, errText, pl } from './lib';
-import { Field, Modal } from './parts';
+import { Cancel, Field, Modal } from './parts';
 
 /* Prospector › selection › "Zur Kampagne": add the picked businesses to an
    open campaign or start a new draft with them. Businesses that objected are
@@ -37,7 +37,7 @@ export default function ToCampaignDialog({ ids, onClose }) {
   return (
     <Modal title="Zur Kampagne" sub={`${pl(ids.length, 'Betrieb', 'Betriebe')} ausgewählt. Gesperrte Betriebe werden nicht übernommen.`}
       onClose={onClose} testid="to-campaign"
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
+      foot={<><Cancel />
         <button type="button" className="btn primary" onClick={go} disabled={busy || !ok} data-testid="to-campaign-go">Übernehmen</button></>}>
       <div className="okform">
         <label className="check okrad"><input type="radio" name="tc" checked={pick === 'new'} onChange={() => setPick('new')} />

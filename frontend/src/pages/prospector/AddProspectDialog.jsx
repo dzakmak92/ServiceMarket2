@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { toast } from 'sonner';
 import { X } from 'lucide-react';
-import api, { formatError } from '../../api/client';
+import api from '../../api/client';
 import { useLang } from '../../contexts/LangContext';
-import useEscapeKey from '../../hooks/useEscapeKey';
+import useSheetModal from '../../hooks/useSheetModal';
+import useBusy from '../../hooks/useBusy';
+import { showError } from '../../utils/showError';
 
 /* Adding a business by hand. The country is a required, visible choice:
    it used to be copied silently from the current filter, and the country
@@ -14,31 +15,29 @@ const EMPTY = { name: '', category_key: '', country: '', street: '', postal_code
 const inputCls = 'rsp-in mt-1 block !h-10 !text-[13.5px]';
 
 export default function AddProspectDialog({ meta, defaultCategory, onClose, onCreated }) {
-  const ask = useEscapeKey(true, onClose, { typed: true });
   const { t } = useLang();
+  const { panel, dialogProps, close: ask } = useSheetModal(true, onClose, { label: t('pr_add_title'), typed: true });
   const [f, setF] = useState({ ...EMPTY, category_key: defaultCategory || '' });
-  const [busy, setBusy] = useState(false);
+  const [busy, once] = useBusy();
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const ready = f.name.trim().length >= 2 && f.category_key && f.country;
 
-  const save = async (e) => {
-    e.preventDefault();
-    if (!ready) return;
-    setBusy(true);
+  const save = (e) => { e.preventDefault(); if (ready) once(send); };
+  const send = async () => {
     try {
       const body = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, typeof v === 'string' ? (v.trim() || null) : v]));
       const { data } = await api.post('/api/prospector', body);
       onCreated(data.id);
-    } catch (err) { toast.error(formatError(err)); } finally { setBusy(false); }
+    } catch (err) { showError(err); }
   };
 
   return (
     <div className="fixed inset-0 z-[1200] bg-ink/30 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={ask}>
-      <form onSubmit={save} onClick={(e) => e.stopPropagation()} data-testid="add-prospect-dialog"
-        className="bg-paper w-full sm:max-w-[520px] max-h-[92vh] overflow-y-auto rounded-t-[16px] sm:rounded-[16px] shadow-2xl p-5 space-y-3 border border-[#e6d6b8]">
+      <form ref={panel} {...dialogProps} onSubmit={save} onClick={(e) => e.stopPropagation()} data-testid="add-prospect-dialog"
+        className="bg-paper w-full sm:max-w-[520px] max-h-[92dvh] overflow-y-auto rounded-t-[16px] sm:rounded-[16px] shadow-2xl p-5 space-y-3 border border-[#e6d6b8]">
         <div className="flex items-center justify-between">
           <h2 className="font-headings font-bold text-ink text-[20px] leading-6">{t('pr_add_title')}</h2>
-          <button type="button" onClick={ask} className="w-9 h-9 rounded-full hover:bg-cream-deep flex items-center justify-center text-ink-soft" aria-label="Close"><X size={18} /></button>
+          <button type="button" onClick={ask} className="tap-44 w-9 h-9 rounded-full hover:bg-cream-deep flex items-center justify-center text-ink-soft" aria-label={t('rsp_close')}><X size={18} /></button>
         </div>
         <label className="block text-[12px] text-ink-soft">{t('pr_add_name')} *
           <input value={f.name} onChange={set('name')} required minLength={2} maxLength={300} className={inputCls} data-testid="add-name" autoFocus />

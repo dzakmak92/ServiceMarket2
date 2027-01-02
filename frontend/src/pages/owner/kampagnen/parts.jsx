@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
 import api from '../../../api/client';
 import useSheetModal from '../../../hooks/useSheetModal';
+import LoadError from '../../../components/LoadError';
 import { API, errText } from './lib';
 import './kampagnen.css';
 
@@ -50,6 +51,12 @@ export function CampNav({ on, blocked }) {
     items={[['kampagnen', 'Kampagnen'], ['vorlagen', 'Vorlagen'], ['sperr', 'Sperrliste', blocked ?? null]]} />;
 }
 
+const CloseContext = createContext(null);
+/* "Abbrechen" of a Modal: asks like the X does once something was typed. */
+export const Cancel = ({ children = 'Abbrechen' }) => (
+  <button type="button" className="btn secondary" onClick={useContext(CloseContext)}>{children}</button>
+);
+
 /* A small dialog in the campaign style. Back, Escape and the backdrop close
    it, and ask first once something was typed. */
 export function Modal({ title, sub, onClose, children, foot, wide = false, testid }) {
@@ -57,15 +64,23 @@ export function Modal({ title, sub, onClose, children, foot, wide = false, testi
   useEffect(() => {
     box.current?.querySelector('input, textarea, select, button.primary')?.focus();
   }, [box]);
+  // Enter in a one-line field does what the main button does.
+  const onEnter = (e) => {
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing || !e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=search])')) return;
+    e.preventDefault();
+    e.currentTarget.querySelector(':scope > .okm-f .btn.primary:not(:disabled)')?.click();
+  };
   return (
+    <CloseContext.Provider value={close}>
     <div className="okamp okm" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
-      <div className={`okm-box${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={box} data-testid={testid}>
+      <div className={`okm-box${wide ? ' wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={box} onKeyDown={onEnter} data-testid={testid}>
         <div className="okm-h"><div><h3>{title}</h3>{sub && <p className="meta">{sub}</p>}</div>
           <button type="button" className="iconbtn" onClick={close} aria-label="Schließen"><X className="i s16" /></button></div>
         <div className="okm-b">{children}</div>
         {foot && <div className="okm-f">{foot}</div>}
       </div>
     </div>
+    </CloseContext.Provider>
   );
 }
 
@@ -79,10 +94,11 @@ export const Field = ({ label, children, hint, htmlFor }) => (
 
 /* Absender: name, company, postal address (for the letter), phone, e-mail. */
 export function SenderDialog({ onClose, onSaved }) {
+  const [failed, setFailed] = useState(null);
   const [f, setF] = useState(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    api.get(`${API}/settings`).then(({ data }) => setF(data)).catch((e) => toast.error(errText(e)));
+    api.get(`${API}/settings`).then(({ data }) => setF(data)).catch(setFailed);
   }, []);
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   const save = async () => {
@@ -100,9 +116,9 @@ export function SenderDialog({ onClose, onSaved }) {
   return (
     <Modal title="Absender" sub="Steht im Briefkopf, in der Rücksendeangabe und auf der Vorschau-Seite." onClose={onClose}
       testid="sender-dialog"
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
+      foot={<><Cancel />
         <button type="button" className="btn primary" onClick={save} disabled={busy || !f}>Speichern</button></>}>
-      {!f ? <p className="meta">Lädt …</p> : (
+      {failed ? <LoadError compact error={failed} /> : !f ? <p className="meta">Lädt …</p> : (
         <div className="okform">
           <Field label="Name" htmlFor="snd-n"><input id="snd-n" value={f.sender_name || ''} onChange={set('sender_name')} maxLength={120} /></Field>
           <Field label="Firma" htmlFor="snd-c"><input id="snd-c" value={f.sender_company || ''} onChange={set('sender_company')} maxLength={160} /></Field>
@@ -186,9 +202,19 @@ export function RulesBox({ d, onChanged }) {
   );
 }
 
+/* In one column the details stand far below the list: bring them to the eye
+   after a tap. Beside the list (desktop) nothing moves. */
+export function showBelow(ref) {
+  if (!window.matchMedia('(max-width: 1100px)').matches) return;
+  setTimeout(() => ref.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+}
+
 export const Empty = ({ title, children, action }) => (
   <div className="okempty"><b>{title}</b>{children && <p className="meta">{children}</p>}{action}</div>
 );
+
+/* In place of a page or list that could not be loaded. */
+export const Failed = ({ error, onRetry, title }) => <LoadError error={error} onRetry={onRetry} title={title} className="max-w-xl" />;
 
 export const Crumb = ({ to = '/owner/kampagnen', children }) => (
   <Link className="crumbline" to={to}>{children}</Link>

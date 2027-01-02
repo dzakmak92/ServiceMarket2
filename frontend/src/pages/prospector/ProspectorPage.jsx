@@ -4,6 +4,8 @@ import ToCampaignDialog from '../owner/kampagnen/ToCampaignDialog';
 import { toast } from 'sonner';
 import { Radar, ArrowLeft, RefreshCw, Plus, Search, KanbanSquare, CalendarClock, Download, ShieldCheck, Lock, MousePointerClick } from 'lucide-react';
 import api, { formatError } from '../../api/client';
+import LoadError from '../../components/LoadError';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
 import { useLang } from '../../contexts/LangContext';
 import useEscapeKey from '../../hooks/useEscapeKey';
 import { Chips, useWide } from '../pro/arbeit/ui';
@@ -59,7 +61,7 @@ export default function ProspectorPage() {
   }, [setAddress]);
   // Desktop: the detail panel belongs to the Find tab, so leaving it lets go of
   // the open business instead of popping it up again as an overlay.
-  const goTab = (k) => { if (k !== tab) setSelected(null); setTab(k); };
+  const goTab = (k) => { if (k !== tab) { if (selected && !mayLeave()) return; setSelected(null); } setTab(k); };
   const [meta, setMeta] = useState(null);
   const [filters, setFilters] = useState(loadSaved);
   const debounced = useDebounced(filters, 350);
@@ -77,6 +79,9 @@ export default function ProspectorPage() {
   const [checked, setChecked] = useState([]);
   const [selected, setSelected] = useState(() => new URLSearchParams(window.location.search).get('p'));
   const [toCampaign, setToCampaign] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
+  const [failed, setFailed] = useState(null);
+  useUnsavedGuard(unsaved);
   const [flash, setFlash] = useState(0);
   const [flyTo, setFlyTo] = useState(null);
   const [views, setViews] = useState([]);
@@ -100,8 +105,12 @@ export default function ProspectorPage() {
   const catLabel = useCallback((k) => catMap[k] || k, [catMap]);
   const params = useMemo(() => toParams(debounced), [debounced]);
 
+  /* These read again every minute: one line with a retry, not a new toast each time. */
+  const hasMeta = !!meta;
   useEffect(() => {
-    api.get('/api/prospector/meta').then(({ data }) => setMeta(data)).catch((e) => toast.error(formatError(e)));
+    if (!hasMeta) api.get('/api/prospector/meta').then(({ data }) => setMeta(data)).catch(setFailed);
+  }, [version, hasMeta]);
+  useEffect(() => {
     api.get('/api/prospector/views').then(({ data }) => setViews(data.rows)).catch(() => {});
   }, []);
   useEffect(() => { try { localStorage.setItem('prospector.filters', JSON.stringify(filters)); } catch { /* private mode */ } }, [filters]);
@@ -143,8 +152,8 @@ export default function ProspectorPage() {
   useEffect(() => {
     let live = true;
     setRefreshing(true);
-    api.get('/api/prospector/stats', { params }).then(({ data }) => { if (live) setStats(data); })
-      .catch((e) => toast.error(formatError(e))).finally(() => live && setRefreshing(false));
+    api.get('/api/prospector/stats', { params }).then(({ data }) => { if (live) { setStats(data); setFailed(null); } })
+      .catch((e) => { if (live) setFailed(e); }).finally(() => live && setRefreshing(false));
     return () => { live = false; };
   }, [params, version]);
 
@@ -158,7 +167,7 @@ export default function ProspectorPage() {
         (data.points || []).forEach((p) => { names.current[p.id] = p.name; });
         setMapData(data);
       })
-      .catch((e) => toast.error(formatError(e)))
+      .catch((e) => { if (seq === mapSeq.current) setFailed(e); })
       .finally(() => { if (seq === mapSeq.current) setMapLoading(false); });
   }, [params, debouncedView, version, tab]);
 
@@ -173,17 +182,20 @@ export default function ProspectorPage() {
         (data.rows || []).forEach((r) => { names.current[r.id] = r.name; });
         setList(data);
       })
-      .catch((e) => toast.error(formatError(e)))
+      .catch((e) => { if (seq === listSeq.current) setFailed(e); })
       .finally(() => { if (seq === listSeq.current) setListLoading(false); });
   }, [params, sort, page, listBbox, version, tab]);
 
+  const bulking = useRef(false);
   const onBulk = async (change) => {
+    if (bulking.current) return;
     if (change.status === 'do_not_contact' && !window.confirm(t('rsp_bulk_dnc_confirm', { n: checked.length }))) return;
+    bulking.current = true;
     try {
       const { data } = await api.post('/api/prospector/bulk', { ids: checked, ...change });
       toast.success(data.skipped_blocked ? t('rsp_bulk_done_skipped', { n: data.updated, m: data.skipped_blocked }) : t('rsp_bulk_done', { n: data.updated }));
       setChecked([]); bump();
-    } catch (e) { toast.error(formatError(e)); }
+    } catch (e) { toast.error(formatError(e)); } finally { bulking.current = false; }
   };
   const saveView = async () => {
     const name = window.prompt(t('rsp_view_name'));
@@ -193,7 +205,9 @@ export default function ProspectorPage() {
       const { data } = await api.get('/api/prospector/views'); setViews(data.rows); toast.success(t('rsp_view_saved'));
     } catch (e) { toast.error(formatError(e)); }
   };
-  const deleteView = async (id) => { await api.delete(`/api/prospector/views/${id}`); setViews((v) => v.filter((x) => x.id !== id)); };
+  const deleteView = async (id) => {
+    try { await api.delete(`/api/prospector/views/${id}`); setViews((v) => v.filter((x) => x.id !== id)); } catch (e) { toast.error(formatError(e)); }
+  };
   const exportCsv = async () => {
     setExporting(true);
     try {
@@ -212,10 +226,17 @@ export default function ProspectorPage() {
   }, []);
   /* A pin on the desk shows its business on the right at once; on a phone
      the bubble comes first and "Details" opens the business. */
-  const pickOnMap = useCallback((id) => { if (wide) setSelected(id); }, [wide]);
-  const openDetails = useCallback((id) => { setSelected(id); setFlash(Date.now()); }, []);
-  const closeDetails = useCallback(() => setSelected(null), []);
-  useEscapeKey(!!selected && (!wide || tab !== 'find'), closeDetails);
+  const now = useRef({});
+  now.current = { selected, unsaved, t };
+  const mayLeave = useCallback(() => !now.current.unsaved || window.confirm(now.current.t('sh_discard')), []);
+  const pick = useCallback((id) => { if (id === now.current.selected || mayLeave()) setSelected(id); }, [mayLeave]);
+  const pickOnMap = useCallback((id) => { if (wide) pick(id); }, [wide, pick]);
+  const openDetails = useCallback((id) => { pick(id); setFlash(Date.now()); }, [pick]);
+  const gone = useCallback(() => setSelected(null), []);
+  const over = !!selected && (!wide || tab !== 'find');
+  const closeOver = useEscapeKey(over, gone, { dirty: unsaved });
+  const closeBeside = useCallback(() => { if (mayLeave()) setSelected(null); }, [mayLeave]);
+  const closeDetails = over ? closeOver : closeBeside;
   const locate = useCallback((p) => {
     setTab('find');
     setFlyTo({ key: `${p.id}-${Date.now()}`, lat: p.lat, lng: p.lng, zoom: 16 });
@@ -259,7 +280,7 @@ export default function ProspectorPage() {
   const table = (
     <div ref={listRef} className="scroll-mt-20">
       <ProspectTable t={t} data={list} loading={listLoading} sort={sort} setSort={setSort} page={page} setPage={goPage} perPage={PER_PAGE}
-        catLabel={catLabel} onPick={setSelected} selectedId={selected} checked={checked} setChecked={setChecked}
+        catLabel={catLabel} onPick={pick} selectedId={selected} checked={checked} setChecked={setChecked}
         areaOnly={areaOnly} setAreaOnly={setAreaOnly} />
     </div>
   );
@@ -283,14 +304,13 @@ export default function ProspectorPage() {
         <option value="">{t('rsp_bulk_follow')}</option><option value="1">{t('rsp_fu_1')}</option><option value="3">{t('rsp_fu_3')}</option>
         <option value="7">{t('rsp_fu_7')}</option><option value="14">{t('rsp_fu_14')}</option><option value="clear">{t('rsp_fu_clear')}</option>
       </select>
-      <button type="button" className="q2" onClick={() => setToCampaign(true)} data-testid="bulk-campaign">Zur Kampagne</button>
+      <button type="button" className="q2" onClick={() => setToCampaign(true)} data-testid="bulk-campaign">{t('rsp_to_campaign')}</button>
       <button type="button" className="q2" onClick={() => setChecked([])} data-testid="bulk-clear">{t('rsp_unpick')}</button>
-      {toCampaign && <ToCampaignDialog ids={checked} onClose={() => setToCampaign(false)} />}
     </div>
   );
 
   const drawerProps = {
-    id: selected, onClose: closeDetails, onChanged: bump, catLabel, onLocate: locate,
+    id: selected, onClose: closeDetails, onGone: gone, onUnsaved: setUnsaved, onChanged: bump, catLabel, onLocate: locate,
     picked: checked.includes(selected), onTogglePick: togglePick,
   };
 
@@ -299,13 +319,13 @@ export default function ProspectorPage() {
       {!wide && (
         <header className="admin-header">
           <div className="px-4 h-14 flex items-center gap-3">
-            <Link to="/admin" className="text-ink-soft hover:text-ink" aria-label={t('rsp_back_admin')}><ArrowLeft size={18} /></Link>
+            <Link to="/admin" className="tap-44 text-ink-soft hover:text-ink" aria-label={t('rsp_back_admin')}><ArrowLeft size={18} /></Link>
             <span className="admin-logo-mark"><Radar size={18} strokeWidth={1.75} /></span>
             <span className="font-headings font-bold text-ink text-lg">Prospector</span>
             <span className="admin-badge hidden sm:inline-flex"><Lock size={11} className="mr-1" />{t('rsp_owner_badge')}</span>
             <div className="flex-1" />
-            <button type="button" onClick={addManual} className="h-9 px-3 rounded-[10px] border border-[#9c8866] bg-paper text-[13px] font-semibold text-ink inline-flex items-center gap-1.5" data-testid="add-prospect-phone"><Plus size={14} />{t('rsp_add_short')}</button>
-            <button type="button" onClick={bump} className="w-9 h-9 rounded-full hover:bg-cream-deep flex items-center justify-center text-ink-soft" aria-label={t('rsp_refresh')} title={t('rsp_refresh_hint')}>
+            <button type="button" onClick={addManual} className="tap-44 h-9 px-3 rounded-[10px] border border-[#9c8866] bg-paper text-[13px] font-semibold text-ink inline-flex items-center gap-1.5" data-testid="add-prospect-phone"><Plus size={14} />{t('rsp_add_short')}</button>
+            <button type="button" onClick={bump} className="tap-44 w-9 h-9 rounded-full hover:bg-cream-deep flex items-center justify-center text-ink-soft" aria-label={t('rsp_refresh')} title={t('rsp_refresh_hint')}>
               <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
             </button>
           </div>
@@ -337,6 +357,7 @@ export default function ProspectorPage() {
           </>
         )}
 
+        {failed && <LoadError error={failed} compact className="mb-3" onRetry={() => { setFailed(null); bump(); }} />}
         {figures}
         {filterBar}
 
@@ -374,6 +395,8 @@ export default function ProspectorPage() {
         {tab === 'compliance' && <ComplianceTab stats={stats} onChanged={bump} />}
       </main>
 
+      {toCampaign && checked.length > 0 && <ToCampaignDialog ids={checked} onClose={() => setToCampaign(false)} />}
+
       {adding && (
         <AddProspectDialog meta={meta} defaultCategory={filters.category[0] || ''} onClose={() => setAdding(false)}
           onCreated={(id) => { setAdding(false); bump(); setSelected(id); }} />
@@ -393,10 +416,10 @@ export default function ProspectorPage() {
         <nav className="fixed bottom-0 inset-x-0 z-[1000] bg-paper border-t border-[#e6d6b8] grid grid-cols-5 pb-[env(safe-area-inset-bottom)]" data-testid="prospector-bottom-nav">
           {TABS.map(([k, Icon]) => (
             <button type="button" key={k} onClick={() => { setTab(k); window.scrollTo({ top: 0 }); }} data-testid={`mtab-${k}`}
-              className={`relative flex flex-col items-center justify-center gap-0.5 h-14 text-[10.5px] font-semibold ${tab === k ? 'text-teal' : 'text-ink-muted'}`}>
+              className={`relative flex flex-col items-center justify-center gap-0.5 h-14 text-[12px] tracking-[-0.01em] font-semibold ${tab === k ? 'text-teal' : 'text-ink-muted'}`}>
               <Icon size={19} strokeWidth={tab === k ? 2.2 : 1.8} />
               <span className="truncate max-w-full px-0.5">{t(`rsp_mtab_${k}`)}</span>
-              {k === 'followups' && stats?.follow_due ? <span className="absolute top-1.5 right-[22%] bg-red-warn text-paper rounded-full px-1 min-w-[16px] text-[9.5px] leading-4">{stats.follow_due}</span> : null}
+              {k === 'followups' && stats?.follow_due ? <span className="absolute top-1.5 right-[22%] bg-red-warn text-paper rounded-full px-1 min-w-[18px] text-[12px] leading-[18px]">{stats.follow_due}</span> : null}
             </button>
           ))}
         </nav>

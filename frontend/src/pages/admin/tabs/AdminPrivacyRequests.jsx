@@ -1,5 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import api from '../../../api/client';
+import { showError } from '../../../utils/showError';
+import LoadError from '../../../components/LoadError';
+import useUnsavedGuard from '../../../hooks/useUnsavedGuard';
 import { useLang } from '../../../contexts/LangContext';
 import { Loader2, AlertTriangle, Clock, Link2, CheckCircle2 } from 'lucide-react';
 import { ACard, AdmHead, Loading, Seg } from '../ui';
@@ -22,6 +25,7 @@ function RequestCard({ r, onSave, t }) {
   const [status, setStatus] = useState(r.status);
   const [note, setNote] = useState(r.response_note || '');
   const [busy, setBusy] = useState(false);
+  useUnsavedGuard(status !== r.status || note !== (r.response_note || ''));
   const pending = r.status === 'open' || r.status === 'in_progress';
   const left = daysLeft(r.due_at);
   const typeLabel = r.kind === 'removal' ? t('apr_kind_removal') : t(`dsr_type_${r.request_type}`);
@@ -99,19 +103,21 @@ export default function AdminPrivacyRequests({ flash }) {
   const [rows, setRows] = useState([]);
   const [meta, setMeta] = useState({ pending: 0, overdue: 0 });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
 
-  const load = useCallback(async () => {
-    setLoading(true); setError('');
+  /* quiet: after a save, so that answers typed in the other requests stay. */
+  const load = useCallback(async (quiet) => {
+    if (!quiet) setLoading(true);
+    setError(null);
     try {
       const { data } = await api.get('/api/privacy/admin/requests',
         { params: filter === 'all' ? {} : { status: filter } });
       setRows(data.requests || []);
       setMeta({ pending: data.pending || 0, overdue: data.overdue || 0 });
     } catch (e) {
-      setError(e.response?.data?.detail || t('apr_load_error'));
+      setError(e);
     } finally { setLoading(false); }
-  }, [filter, t]);
+  }, [filter]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -119,9 +125,9 @@ export default function AdminPrivacyRequests({ flash }) {
     try {
       await api.patch(`/api/privacy/admin/requests/${id}`, body);
       flash?.(t('apr_saved'));
-      load();
+      await load(true);
     } catch (e) {
-      flash?.(e.response?.data?.detail || t('apr_load_error'));
+      showError(e);
     }
   };
 
@@ -139,7 +145,7 @@ export default function AdminPrivacyRequests({ flash }) {
         {loading ? (
           <Loading />
         ) : error ? (
-          <p className="errbox">{error}</p>
+          <LoadError error={error} title={t('apr_load_error')} compact className="px-4" onRetry={() => load()} />
         ) : rows.length === 0 ? (
           <div className="acard-empty big" data-testid="privacy-requests-empty">
             <CheckCircle2 size={30} className="ico" />

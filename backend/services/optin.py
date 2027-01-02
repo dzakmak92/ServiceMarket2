@@ -102,7 +102,8 @@ async def origin(con, prospect_id: str) -> tuple[str, str, Optional[str]]:
     was not."""
     way = await con.fetchval(
         "select outcome from prospect_activities where prospect_id = $1::uuid and kind = 'consent' "
-        "and (outcome = 'campaign_form' or (outcome = 'granted' and body ilike 'Consent for e-mail%')) "
+        "and (outcome = 'campaign_form' or (outcome = 'granted' and (body ilike 'Consent for e-mail%' "
+        "or body ilike 'Einwilligung für E-Mail%'))) "
         "order by created_at desc limit 1", prospect_id)
     if way == "campaign_form":
         return "campaign_form", "v1", out.CONSENT_WORDING["v1"]

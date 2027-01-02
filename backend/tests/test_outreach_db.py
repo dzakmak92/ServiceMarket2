@@ -409,10 +409,12 @@ with TestClient(entry.app) as c:
         if outcome:
             ex("insert into prospect_activities (prospect_id, kind, outcome, body) values ($1::uuid, 'consent', $2, $3)",
                pid, outcome, "Einwilligung über das Rückruf-Formular" if outcome == "campaign_form"
-               else "Consent for e-mail to x recorded")
+               else "Einwilligung für E-Mail an x eingetragen" if "Neu" in name else "Consent for e-mail to x recorded")
         return pid
     lf = legacy(f"Alt Formular {PID}", "+43 1 555 1111", "campaign_form")
     lo = legacy(f"Alt Inhaber {PID}", "+43 1 555 1112", "granted")
+    # The same entry in German, as the Prospector writes it now.
+    ln = legacy(f"Alt Neu {PID}", "+43 1 555 1115", "granted")
     ll = legacy(f"Alt Unbekannt {PID}", "+43 1 555 1113", None)
     lm = legacy(f"Alt Manuell {PID}", "+43 1 555 1114", "campaign_form")
     login(c, owner)
@@ -430,15 +432,16 @@ with TestClient(entry.app) as c:
         no_mail()
     rows = {r["prospect_id"]: r for r in q(
         "select prospect_id::text as prospect_id, source, wording_version, mail_sent_at from prospect_email_optins "
-        "where prospect_id = any($1::uuid[])", [lf, lo, ll])}
-    check(res.get("optin_links_sent") == 3 and not res2.get("optin_links_sent"),
+        "where prospect_id = any($1::uuid[])", [lf, lo, ln, ll])}
+    check(res.get("optin_links_sent") == 4 and not res2.get("optin_links_sent"),
           f"the hourly run sends the old consents their links, once ({res}, {res2})")
     check((rows.get(lf) or {}).get("source") == "campaign_form" and rows[lf]["wording_version"] == "v1"
           and (rows.get(lo) or {}).get("source") == "owner" and rows[lo]["wording_version"] == "owner_record"
+          and (rows.get(ln) or {}).get("source") == "owner"
           and (rows.get(ll) or {}).get("source") == "legacy" and rows[ll]["wording_version"] == "legacy",
           f"each with its way in from the log, or 'legacy' ({ {k: (v['source'], v['wording_version']) for k, v in rows.items()} })")
     check(sorted(m["to"] for m in fake.sent if m["to"].endswith("@legacy-local.example.com")) == sorted(
-        f"{x}-{PID}@legacy-local.example.com" for x in ("formular", "inhaber", "unbekannt", "manuell")),
+        f"{x}-{PID}@legacy-local.example.com" for x in ("formular", "inhaber", "neu", "unbekannt", "manuell")),
           "one link to each consented address")
 
     print("\n── objection with a grace period ──")

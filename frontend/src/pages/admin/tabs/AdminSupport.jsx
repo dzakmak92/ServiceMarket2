@@ -25,7 +25,7 @@ const STATUS_META = {
 
 function StatusPill({ status }) {
   const m = STATUS_META[status] || STATUS_META.open;
-  return <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${m.color}`}>{m.label}</span>;
+  return <span className={`text-[12px] lg:text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${m.color}`}>{m.label}</span>;
 }
 
 function FeePanel({ jobId, flash }) {
@@ -84,7 +84,7 @@ function FeePanel({ jobId, flash }) {
         <h4 className="text-xs font-bold uppercase tracking-wider text-ink-muted inline-flex items-center gap-1.5">
           <Banknote size={12} /> {t('adm_fees_on_job')}
         </h4>
-        <span className="text-[10px] text-ink-muted">{fees.length} record(s)</span>
+        <span className="text-[12px] lg:text-[10px] text-ink-muted">{fees.length} record(s)</span>
       </div>
       <ul className="space-y-2">
         {fees.map((f) => (
@@ -96,9 +96,9 @@ function FeePanel({ jobId, flash }) {
                   <span className="text-ink-muted"> · {f.kind === 'contact_fee' ? 'Contact fee' : 'Pay-Now 1% fee'}</span>
                 </p>
                 <p className="text-xs text-ink-muted truncate">{f.pro_name || f.pro_id}</p>
-                <p className="text-[10px] text-ink-muted">{f.incurred_at ? new Date(f.incurred_at).toLocaleString() : '—'}</p>
+                <p className="text-[12px] lg:text-[10px] text-ink-muted">{f.incurred_at ? new Date(f.incurred_at).toLocaleString() : '—'}</p>
               </div>
-              <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full
+              <span className={`text-[12px] lg:text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full
                 ${f.status === 'paid' ? 'bg-green-pos/15 text-green-text'
                   : f.status === 'cancelled' ? 'bg-red-warn/15 text-red-text'
                   : 'bg-amber/15 text-amber-deep'}`}>{f.status}</span>
@@ -120,7 +120,7 @@ function FeePanel({ jobId, flash }) {
             {editingId === f.id && (
               <div className="mt-2 pt-2 border-t border-sm-border space-y-2">
                 <div className="flex gap-2 items-center">
-                  <label className="text-[10px] uppercase font-bold text-ink-muted">€</label>
+                  <label className="text-[12px] lg:text-[10px] uppercase font-bold text-ink-muted">€</label>
                   <NumberField
                     min={0}
                     value={editAmount === '' ? null : Number(editAmount)}
@@ -199,14 +199,14 @@ function JobDetailsPanel({ jobId, flash, onJobCancelled }) {
           <Briefcase size={12} /> {t('adm_job_details')}
         </h4>
         <a href={`/jobs/${jobId}`} target="_blank" rel="noreferrer"
-           className="text-[10px] uppercase tracking-wider font-bold text-teal hover:underline inline-flex items-center gap-1">
+           className="text-[12px] lg:text-[10px] uppercase tracking-wider font-bold text-teal hover:underline inline-flex items-center gap-1">
           <ExternalLink size={10} /> {t('adm_open')}
         </a>
       </div>
       <div className="bg-paper rounded p-3 border border-sm-border space-y-1.5">
         <div className="flex items-center gap-2 flex-wrap">
           <p className="font-bold text-ink text-sm">{job.title}</p>
-          <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full
+          <span className={`text-[12px] lg:text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full
             ${job.status === 'cancelled' ? 'bg-red-warn/15 text-red-text'
               : job.status === 'completed' ? 'bg-green-pos/15 text-green-text'
               : 'bg-teal/15 text-teal'}`}>{job.status}</span>
@@ -217,15 +217,15 @@ function JobDetailsPanel({ jobId, flash, onJobCancelled }) {
         <p className="text-xs text-ink-muted line-clamp-2">{job.description}</p>
         <div className="grid grid-cols-3 gap-2 pt-2 border-t border-sm-border">
           <div>
-            <p className="text-[9px] uppercase font-bold text-ink-muted">{t('adm_customer')}</p>
+            <p className="text-[12px] lg:text-[9px] uppercase font-bold text-ink-muted">{t('adm_customer')}</p>
             <p className="text-xs text-ink truncate">{job.homeowner?.name || '—'}</p>
           </div>
           <div>
-            <p className="text-[9px] uppercase font-bold text-ink-muted">{t('adm_accepted_pro')}</p>
+            <p className="text-[12px] lg:text-[9px] uppercase font-bold text-ink-muted">{t('adm_accepted_pro')}</p>
             <p className="text-xs text-ink truncate">{job.accepted_pro?.business_name || job.accepted_pro?.name || '—'}</p>
           </div>
           <div>
-            <p className="text-[9px] uppercase font-bold text-ink-muted">{t('adm_quotes')}</p>
+            <p className="text-[12px] lg:text-[9px] uppercase font-bold text-ink-muted">{t('adm_quotes')}</p>
             <p className="text-xs text-ink">{job.quote_count} received</p>
           </div>
         </div>
@@ -234,7 +234,7 @@ function JobDetailsPanel({ jobId, flash, onJobCancelled }) {
             <button
               onClick={cancelJob}
               disabled={cancelling}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider bg-red-warn/10 text-red-text hover:bg-red-warn/20 disabled:opacity-50"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded text-[12px] lg:text-[11px] font-bold uppercase tracking-wider bg-red-warn/10 text-red-text hover:bg-red-warn/20 disabled:opacity-50"
               data-testid="admin-support-cancel-job"
             >
               {cancelling ? <Loader2 size={10} className="animate-spin" /> : <Ban size={10} />} {t('adm_cancel_job')}
@@ -264,7 +264,7 @@ function DetailDrawer({ item, onClose, onUpdate, flash }) {
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="font-headings font-bold text-ink text-lg">{item.subject}</h3>
             <StatusPill status={item.status} />
-            <span className="text-[10px] uppercase tracking-wider font-bold bg-red-warn/15 text-red-text px-2 py-0.5 rounded-full">{item.category}</span>
+            <span className="text-[12px] lg:text-[10px] uppercase tracking-wider font-bold bg-red-warn/15 text-red-text px-2 py-0.5 rounded-full">{item.category}</span>
           </div>
           <button onClick={onClose} className="p-1 rounded hover:bg-cream-deep" data-testid="support-detail-close"><X size={16} /></button>
         </div>
@@ -290,13 +290,13 @@ function DetailDrawer({ item, onClose, onUpdate, flash }) {
 
         <div className="space-y-3">
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block mb-1">{t('admin_th_status')}</label>
+            <label className="text-[12px] lg:text-[10px] font-bold uppercase tracking-wider text-ink-muted block mb-1">{t('admin_th_status')}</label>
             <select value={status} onChange={(e) => setStatus(e.target.value)} className="admin-input w-full" data-testid="support-status-select">
               {Object.entries(STATUS_META).map(([k, m]) => <option key={k} value={k}>{m.label}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-[10px] font-bold uppercase tracking-wider text-ink-muted block mb-1">{t('adm_response')}</label>
+            <label className="text-[12px] lg:text-[10px] font-bold uppercase tracking-wider text-ink-muted block mb-1">{t('adm_response')}</label>
             <textarea value={response} onChange={(e) => setResponse(e.target.value)} rows={4} className="admin-input w-full" data-testid="support-response" />
           </div>
         </div>
@@ -394,7 +394,7 @@ export default function AdminSupport({ flash }) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-ink text-sm truncate">{i.subject}</span>
                     <StatusPill status={i.status} />
-                    <span className="text-[10px] uppercase tracking-wider font-bold text-ink-muted">{i.category}</span>
+                    <span className="text-[12px] lg:text-[10px] uppercase tracking-wider font-bold text-ink-muted">{i.category}</span>
                   </div>
                   <p className="text-xs text-ink-muted mt-0.5 truncate">
                     {i.user_name} · {new Date(i.created_at).toLocaleDateString()}

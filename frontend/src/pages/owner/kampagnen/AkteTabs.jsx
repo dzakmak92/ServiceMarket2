@@ -9,7 +9,8 @@ import api from '../../../api/client';
 import {
   API, AUDIENCE, CHANNEL, END_OPTIONS, PROBLEM, errText, fmtDate, fmtDateTime, fmtDay, fromLocalInput, nextStart, pl, toLocalInput,
 } from './lib';
-import { Field, Modal, RulesBox, SenderDialog, Seg, Tag } from './parts';
+import useBusy from '../../../hooks/useBusy';
+import { Cancel, Field, Modal, RulesBox, SenderDialog, Seg, Tag } from './parts';
 
 const ICON = { letter: FileText, postcard: Postcard, email: Mail, call: Phone };
 const CHP = { letter: 'brief', postcard: 'brief', email: 'mail', call: 'call' };
@@ -29,21 +30,22 @@ export async function putSteps(cid, steps) {
   return data;
 }
 
-const reachable = (s) => (s.counts?.due || 0) + (s.counts?.later || 0) + (s.counts?.would || 0) + (s.counts?.wait || 0);
+const reachable = (s) => (s.counts?.due || 0) + (s.counts?.later || 0) + (s.counts?.wait || 0);
 
 /* ── Nachricht ─────────────────────────────────────────────────────── */
 
-export function MessageTab({ d, rec, onStep, templates, variables, reloadTemplates, onChanged }) {
+export function MessageTab({ d, rec, onStep, templates, variables, texts, setTexts, reloadTemplates, onChanged }) {
   const c = d.campaign;
   const steps = d.steps;
   const [n, setN] = useState(steps[0]?.n || null);
   const step = steps.find((s) => s.n === n) || steps[0];
   const tplId = step ? ((rec?.variant === 'B' && step.template_b_id) || step.template_id) : null;
   const tpl = templates?.find((t) => t.id === tplId);
-  const [draft, setDraft] = useState(null);
+  const draft = tpl ? texts[tpl.id] || { subject: tpl.subject || '', body: tpl.body } : null;
+  const setDraft = (x) => setTexts((all) => ({ ...all, [tpl.id]: x }));
+  const [busy, once] = useBusy();
   const [pv, setPv] = useState(null);
   const box = useRef(null);
-  useEffect(() => { setDraft(tpl ? { subject: tpl.subject || '', body: tpl.body } : null); }, [tpl]);
   useEffect(() => {
     if (!rec || !tplId) { setPv(null); return undefined; }
     let live = true;
@@ -63,13 +65,13 @@ export function MessageTab({ d, rec, onStep, templates, variables, reloadTemplat
     setDraft({ ...draft, body });
     requestAnimationFrame(() => { el.focus(); el.selectionStart = el.selectionEnd = a + tok.length; });
   };
-  const save = async () => {
+  const save = () => once(async () => {
     try {
       await api.patch(`${API}/templates/${tpl.id}`, { subject: draft.subject || null, body: draft.body });
       toast.success('Vorlage gespeichert');
       await reloadTemplates();
     } catch (e) { toast.error(errText(e)); }
-  };
+  });
   const choose = async (field, id) => {
     try {
       await putSteps(c.id, steps.map((s) => (s.n === step.n ? { ...s, [field]: id || null } : s)));
@@ -118,7 +120,7 @@ export function MessageTab({ d, rec, onStep, templates, variables, reloadTemplat
                 <div className="ft"><span>{step.channel === 'call' ? 'Leitfaden – wird nicht verschickt' : '+ Datenschutzhinweis und Widerspruchs-Link'}</span><span>{draft.body.length} Zeichen</span></div>
               </div>
               <div className="okacts" style={{ marginTop: 8, alignItems: 'center' }}>
-                <button type="button" className="btn primary sm" disabled={!dirty} onClick={save} data-testid="tpl-save">Text speichern</button>
+                <button type="button" className="btn primary sm" disabled={!dirty || busy} onClick={save} data-testid="tpl-save">Text speichern</button>
                 {dirty && <button type="button" className="btn secondary sm" onClick={() => setDraft({ subject: tpl.subject || '', body: tpl.body })}>Verwerfen</button>}
                 {tpl?.used_in?.length > 1 && <span className="cap">Gilt für alle Kampagnen mit dieser Vorlage: {tpl.used_in.join(', ')}</span>}
               </div>
@@ -181,7 +183,7 @@ export function ScheduleTab({ d, templates, onChanged, setData }) {
   const steps = d.steps;
   const tName = (id) => templates?.find((t) => t.id === id)?.name || '–';
   const save = async (list) => {
-    try { setData(await putSteps(c.id, list)); } catch (e) { toast.error(errText(e)); }
+    try { setData(await putSteps(c.id, list)); return true; } catch (e) { toast.error(errText(e)); return false; }
   };
   const del = (s) => { if (window.confirm(`Schritt ${s.n} löschen?`)) save(steps.filter((x) => x.n !== s.n)); };
   const toggle = (s) => save(steps.map((x) => (x.n === s.n ? { ...x, enabled: !x.enabled } : x)));
@@ -276,7 +278,7 @@ export function ScheduleTab({ d, templates, onChanged, setData }) {
       {edit && <StepDialog step={edit} steps={steps} templates={templates} onClose={() => setEdit(null)}
         onSave={async (s) => {
           const list = s.n == null ? [...steps, s] : steps.map((x) => (x.n === s.n ? s : x));
-          await save(list); setEdit(null);
+          if (await save(list)) setEdit(null);
         }} />}
       {sender && <SenderDialog onClose={() => setSender(false)} onSaved={onChanged} />}
       {startDlg && <StartAtDialog d={d} onClose={() => setStartDlg(false)} onSaved={(x) => { setData(x); setStartDlg(false); }} />}
@@ -302,7 +304,8 @@ export function PrintButton({ cid, step, onPrinted, label }) {
     window.open(`${API}/${cid}/print?step=${step.n}&rids=${batch.join(',')}`, '_blank', 'noopener');
     setIds(batch);
   };
-  const confirm = async () => {
+  const [busy, once] = useBusy();
+  const confirm = () => once(async () => {
     try {
       const { data } = await api.post(`${API}/${cid}/steps/${step.n}/printed`, { recipient_ids: ids });
       const p = data.printed;
@@ -310,12 +313,12 @@ export function PrintButton({ cid, step, onPrinted, label }) {
       setIds(null);
       onPrinted(data);
     } catch (e) { toast.error(errText(e)); }
-  };
+  });
   if (ids) {
     return (
       <span className="okacts" style={{ alignItems: 'center' }}>
         <span className="cap">{ids.length} gedruckt und in die Post gegeben?</span>
-        <button type="button" className="btn primary sm" onClick={confirm} data-testid={`printed-${step.n}`}>Ja, als versendet eintragen</button>
+        <button type="button" className="btn primary sm" disabled={busy} onClick={confirm} data-testid={`printed-${step.n}`}>Ja, als versendet eintragen</button>
         <button type="button" className="btn secondary sm" onClick={() => setIds(null)}>Noch nicht</button>
       </span>
     );
@@ -324,6 +327,7 @@ export function PrintButton({ cid, step, onPrinted, label }) {
 }
 
 function StepDialog({ step, templates, onClose, onSave }) {
+  const [busy, once] = useBusy();
   const [s, setS] = useState({ ...step, send_time: String(step.send_time || '08:30').slice(0, 5) });
   const mine = (templates || []).filter((t) => t.channel === s.channel);
   const set = (k) => (e) => setS((x) => ({ ...x, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
@@ -335,8 +339,8 @@ function StepDialog({ step, templates, onClose, onSave }) {
   useEffect(() => { if (!s.template_id && mine[0]) setS((x) => ({ ...x, template_id: mine[0].id })); }, [mine, s.template_id]);
   return (
     <Modal title={step.n ? `Schritt ${step.n}` : 'Neuer Schritt'} onClose={onClose} testid="step-dialog"
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
-        <button type="button" className="btn primary" onClick={() => onSave(s)} disabled={!s.template_id}>Übernehmen</button></>}>
+      foot={<><Cancel />
+        <button type="button" className="btn primary" onClick={() => once(() => onSave(s))} disabled={busy || !s.template_id}>Übernehmen</button></>}>
       <div className="okform">
         <div className="row2">
           <Field label="Tag" htmlFor="st-d" hint="Tage nach dem Start"><input id="st-d" type="number" min={0} max={365} value={s.day_offset} onChange={set('day_offset')} /></Field>
@@ -364,7 +368,7 @@ function StartAtDialog({ d, onClose, onSaved }) {
   };
   return (
     <Modal title="Start" onClose={onClose}
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button><button type="button" className="btn primary" onClick={save}>Speichern</button></>}>
+      foot={<><Cancel /><button type="button" className="btn primary" onClick={save}>Speichern</button></>}>
       <Field label="Datum und Uhrzeit" htmlFor="sa-at" hint="Tag 0 der Kampagne. Die Tage der Schritte zählen ab diesem Datum."><input id="sa-at" type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} /></Field>
     </Modal>
   );
@@ -390,7 +394,7 @@ export function StartDialog({ d, onClose, onStarted, onReload }) {
   };
   return (
     <Modal title="Kampagne starten" sub={c.name} onClose={onClose} wide testid="start-dialog"
-      foot={<><button type="button" className="btn secondary" onClick={onClose}>Abbrechen</button>
+      foot={<><Cancel />
         <button type="button" className="btn primary" onClick={go} disabled={busy || problems.length > 0} data-testid="start-go">Starten</button></>}>
       <div className="okform">
         {problems.length > 0 && (

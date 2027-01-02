@@ -98,6 +98,15 @@ export default function AdminPage() {
     if (window.scrollY > 120) window.scrollTo({ top: 0 });
   }, [section]);
 
+  /* Phones: the menu scrolls sideways, so the open section is brought into
+     view (only sideways: scrollIntoView would move the page too). */
+  const navRef = useRef(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const on = nav?.querySelector('a.on');
+    if (on && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  }, [section, counts]);
+
   /* What waits for the owner, for the badges in the section menu. */
   const loadCounts = useCallback(async () => {
     const [tr, ve, pr, st, pl, er, su] = await Promise.all([
@@ -234,7 +243,7 @@ export default function AdminPage() {
       </div>
 
       <div className="adm-set">
-        <nav className="setnav" aria-label={t('rsa_sections')} data-testid="admin-nav">
+        <nav ref={navRef} className="setnav" aria-label={t('rsa_sections')} data-testid="admin-nav">
           {NAV.map((n) => {
             const Icon = n.icon;
             const on = section === n.key;

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Download, Loader2, RotateCcw, Search } from 'lucide-react';
-import api, { apiBase, formatError } from '../../../api/client';
+import api, { apiBase } from '../../../api/client';
+import LoadError from '../../../components/LoadError';
 import { useLang } from '../../../contexts/LangContext';
 import { ACard, AdmHead, Loading } from '../ui';
 import { AUDIT_PAGE, actionFamilies, auditParams, auditQuery, auditTime, detailsLine } from '../security';
@@ -21,10 +22,10 @@ export default function AdminProtokoll() {
   const [total, setTotal] = useState(0);
   const [retention, setRetention] = useState(null);
   const [more, setMore] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
 
   const load = useCallback(async (filters, offset = 0) => {
-    setError('');
+    setError(null);
     try {
       const { data } = await api.get('/api/admin/audit', {
         params: { ...auditParams(filters, offset), limit: AUDIT_PAGE },
@@ -33,7 +34,7 @@ export default function AdminProtokoll() {
       setTotal(data.total || 0);
       setRetention(data.retention_days ?? null);
     } catch (e) {
-      setError(formatError(e));
+      setError(e);
       setRows((r) => r || []);
     }
   }, []);
@@ -59,7 +60,7 @@ export default function AdminProtokoll() {
           <Download size={13} />{t('w3a_log_csv')}
         </a>
       </AdmHead>
-      {error && <p className="errbox" role="alert">{error}</p>}
+      {error && <LoadError error={error} compact onRetry={() => load(applied)} />}
 
       <ACard testid="audit-filters">
         <form className="flex flex-wrap items-end gap-2" onSubmit={apply}>
@@ -144,12 +145,12 @@ export default function AdminProtokoll() {
                   </td>
                   <td data-label={t('w3a_log_action')}>
                     <code className="text-[12px]">{r.action}</code>
-                    <small className="block text-[11px] text-[color:var(--d-ink-2)]">{r.method} {r.route}</small>
+                    <small className="block text-[12px] lg:text-[11px] text-[color:var(--d-ink-2)]">{r.method} {r.route}</small>
                   </td>
                   <td data-label={t('w3a_log_target')}>
                     <span className="block">{r.target_type || '—'}</span>
                     {r.target_id && (
-                      <button type="button" className="text-[11px] underline font-mono truncate max-w-[180px] block"
+                      <button type="button" className="text-[12px] lg:text-[11px] underline font-mono truncate max-w-[180px] block"
                               title={t('w3a_log_filter_target')}
                               onClick={() => {
                                 const f = { ...EMPTY, target_type: r.target_type || '', target_id: r.target_id };

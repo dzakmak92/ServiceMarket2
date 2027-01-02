@@ -4,6 +4,7 @@ import api, { formatError } from '../../api/client';
 import useIsBoss from '../../hooks/useIsBoss';
 import { hoursByPerson, hoursLabel } from '../../utils/staff';
 import HoursEntries from './HoursEntries';
+import LoadError from '../LoadError';
 import Person from './Person';
 
 /* Timed hours of a job per person. Nothing while only the owner has booked
@@ -16,10 +17,12 @@ export default function JobHours({ jobId, t, onChanged }) {
   const [err, setErr] = useState('');
   const [shown, setShown] = useState(null);      // the person whose entries are open
   const [fix, setFix] = useState(null);          // the entry whose form opens
+  const [failed, setFailed] = useState(null);
   const load = useCallback(() => api.get(`/api/jobs/${jobId}/time-logs`)
-    .then((r) => setLogs(r.data?.logs || [])).catch(() => setLogs([])), [jobId]);
+    .then((r) => { setLogs(r.data?.logs || []); setFailed(null); }).catch(setFailed), [jobId]);
   useEffect(() => { load(); }, [load]);
 
+  if (failed && !logs.length) return <LoadError error={failed} compact onRetry={load} />;
   const rows = hoursByPerson(logs, t('b5st_owner'));
   if (!rows.some((r) => r.id !== 'owner')) return null;
   const stop = async (log) => {
@@ -48,7 +51,7 @@ export default function JobHours({ jobId, t, onChanged }) {
           {boss && (
             <button type="button" onClick={() => { setFix(null); setShown(shown === r.id ? null : r.id); }} aria-expanded={shown === r.id}
                     aria-label={t('b5wo_entries_of', { name: r.name })} data-testid={`job-hours-open-${r.id}`}
-                    className="w-9 h-9 flex-none grid place-items-center text-ink-soft">
+                    className="tap-44 w-9 h-9 flex-none grid place-items-center text-ink-soft">
               <ChevronDown size={16} className={shown === r.id ? 'rotate-180' : ''} aria-hidden="true" />
             </button>
           )}

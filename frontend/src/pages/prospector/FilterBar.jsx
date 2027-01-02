@@ -34,7 +34,7 @@ function Pill({ k, value, valueCls, count, on, children, width = 288, testid, ri
         {icon}
         {k && <span className="k">{k}</span>}
         {value != null && <b className={valueCls}>{value}</b>}
-        {count && (value == null || count > 1) ? <span className="rounded-full bg-paper px-1.5 text-[11px] font-semibold text-ink">{count}</span> : null}
+        {count && (value == null || count > 1) ? <span className="rounded-full bg-paper px-1.5 text-[12px] lg:text-[11px] font-semibold text-ink">{count}</span> : null}
         <ChevronDown />
       </button>
       {open && (
@@ -57,7 +57,7 @@ const Check = ({ on, onChange, children, dot, testid }) => (
 const Tri = ({ label, value, onChange, t }) => (
   <div className="flex items-center justify-between gap-2 py-1 text-[13px] text-ink">
     <span>{label}</span>
-    <div className="flex rounded-lg border border-[#e6d6b8] p-0.5 text-[11.5px] font-semibold shrink-0">
+    <div className="flex rounded-lg border border-[#e6d6b8] p-0.5 text-[12px] lg:text-[11.5px] font-semibold shrink-0">
       {[[null, t('rsp_any')], [true, t('rsp_yes')], [false, t('rsp_no')]].map(([v, l]) => (
         <button type="button" key={l} onClick={() => onChange(v)}
           className={`px-2 py-0.5 rounded-md ${value === v ? 'bg-ink text-paper' : 'text-ink-soft'}`}>{l}</button>
@@ -119,7 +119,7 @@ export default function FilterBar({
         {[1, 2, 9].map((w) => (
           <div key={w} className="mb-2">
             <div className="flex items-center justify-between px-1.5 mb-0.5">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-ink-muted">{t(`rsp_wave_${w}`)}</span>
+              <span className="text-[12px] lg:text-[11px] font-semibold uppercase tracking-[0.05em] text-ink-muted">{t(`rsp_wave_${w}`)}</span>
               <button type="button" className="text-[12px] text-teal font-semibold"
                 onClick={() => {
                   const keys = cats.filter((c) => c.wave === w).map((c) => c.key);
@@ -150,7 +150,7 @@ export default function FilterBar({
               </Check>
             </div>
             {webCounts && <span className="text-[12px] tabular-nums text-ink-muted w-10 text-right">{fmt(webCounts[k] || 0)}</span>}
-            <button type="button" onClick={() => set({ web: [k] })} className="text-[11.5px] font-semibold text-teal px-1.5 hover:underline"
+            <button type="button" onClick={() => set({ web: [k] })} className="text-[12px] lg:text-[11.5px] font-semibold text-teal px-1.5 hover:underline"
               title={t('rsp_only_this')} data-testid={`web-only-${k}`}>{t('rsp_only')}</button>
           </div>
         ))}
@@ -214,7 +214,7 @@ export default function FilterBar({
           <div key={v.id} className="flex items-center gap-1 py-0.5">
             <button type="button" className="flex-1 text-left text-[13px] text-ink px-1.5 py-1 rounded-md hover:bg-cream-soft truncate"
               onClick={() => { setFilters({ ...EMPTY_FILTERS, ...v.filters }); close(); }}>{v.name}</button>
-            <button type="button" className="p-1 text-ink-muted hover:text-red-warn" onClick={() => onDeleteView(v.id)} aria-label={t('rsp_delete_view')}><Trash2 size={13} /></button>
+            <button type="button" className="tap-44 p-1 text-ink-muted hover:text-red-warn" onClick={() => onDeleteView(v.id)} aria-label={t('rsp_delete_view')}><Trash2 size={13} /></button>
           </div>
         ))}
         <button type="button" disabled={!active} onClick={onSaveView} className="mt-2 w-full rsp-mini primary justify-center">{t('rsp_save_view')}</button>

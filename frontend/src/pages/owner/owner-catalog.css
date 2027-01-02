@@ -189,3 +189,27 @@
 .okat .loadbox { padding: 40px; text-align: center; color: var(--d-ink-2); }
 .okat .rule .grow { flex: 1; min-width: 0; }
 .okat .rule .btn.quiet { height: 20px; padding: 0 4px; margin-left: 4px; font-size: 12px; }
+.okat .ked { scroll-margin-top: 72px; }
+
+/* Phones: at least 44 px to hit and 12 px to read, in the same look. */
+@media (max-width: 1023px) {
+  .okat .btn, .okat .btn.quiet, .okat .ked .ef .btn, .okat .rule .btn.quiet, .okat .input { min-height: 44px; }
+  .okat .seg button { min-height: 44px; }
+  .okat .smp-tag,
+  .okat .hint,
+  .okat .cap,
+  .okat .rec,
+  .okat .klad tr.grp th,
+  .okat .klad th.lc .lp small,
+  .okat .klad th.lc .lo,
+  .okat .klad th.lc .ls .tag,
+  .okat .klad tbody th small,
+  .okat .klad .w,
+  .okat .kexp small,
+  .okat .kexp .tag,
+  .okat .kz2 .pr small,
+  .okat .kanc .cap,
+  .okat .scale .me b,
+  .okat .scale .tk,
+  .okat .chg { font-size: 12px; }
+}
