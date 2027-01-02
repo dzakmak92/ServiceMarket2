@@ -353,7 +353,7 @@ export default function CustomersPage() {
             value={plz}
             onChange={(e) => setPlz(e.target.value)}
             aria-label={t('rsc_plz')}
-            className="h-[38px] max-w-[44%] rounded-[8px] border border-navy-edge bg-paper px-1.5
+            className="h-11 max-w-[44%] rounded-[8px] border border-navy-edge bg-paper px-1.5
                        text-[12px] font-extrabold text-ink"
             data-testid="customer-plz-filter"
           >

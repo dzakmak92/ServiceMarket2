@@ -396,7 +396,7 @@ function Breakdown({ est, overrides, rates, excluded, onQty, onRate, onInclude, 
               <button type="button" onClick={() => onInclude(ln.rate_key, !on)}
                       aria-pressed={on} aria-label={ln.description}
                       data-testid={`estimate-line-on-${tid}-${ln.rate_key}`}
-                      className={`tap-44 mt-[3px] grid h-[19px] w-[19px] shrink-0 place-items-center
+                      className={`tap-44 mt-[3px] max-lg:ml-[3px] grid h-[19px] w-[19px] shrink-0 place-items-center
                                   rounded-[6px] border-[1.6px] focus-visible:outline-none
                                   focus-visible:ring-4 focus-visible:ring-teal/30
                                   ${on ? 'border-teal bg-teal'
@@ -804,9 +804,9 @@ function Sources({ job, t, tid }) {
   const rows = sourceRows(job);
   if (!rows.length) return null;
   return (
-    <details className="group mb-3 rounded-[11px] border border-rule px-2.5 py-1.5"
+    <details className="group mb-3 rounded-[11px] border border-rule px-2.5 lg:py-1.5"
              data-testid={`estimate-sources-${tid}`}>
-      <summary className="flex cursor-pointer list-none items-center gap-1 text-[12px] lg:text-[10px]
+      <summary className="flex cursor-pointer list-none items-center gap-1 max-lg:min-h-[44px] text-[12px] lg:text-[10px]
                           font-extrabold uppercase tracking-[.06em] text-ink-muted
                           focus-visible:outline-none focus-visible:ring-4
                           focus-visible:ring-teal/30 rounded">
@@ -814,11 +814,11 @@ function Sources({ job, t, tid }) {
         <ChevronDown size={12} aria-hidden="true"
                      className="ml-auto transition-transform group-open:rotate-180" />
       </summary>
-      <ul className="mt-1.5 space-y-1.5">
+      <ul className="mt-1.5 space-y-1.5 max-lg:space-y-3 max-lg:pb-3">
         {rows.map((r) => (
           <li key={`${r.url}|${r.figure}`} className="text-[12px] lg:text-[11px] leading-snug text-ink">
             <a href={r.url} target="_blank" rel="noopener noreferrer"
-               className="font-bold text-navy underline decoration-navy/30
+               className="tap-44 inline-block font-bold text-navy underline decoration-navy/30
                           underline-offset-2 break-all">
               {r.host}
             </a>
@@ -1811,9 +1811,14 @@ function useTotalBar() {
   const [own, setOwn] = useState(null);              // folded or open by hand
   useEffect(() => {
     if (!el || !window.ResizeObserver) return undefined;
-    const ro = new ResizeObserver(() => setHeight(el.offsetHeight));
+    /* --dock-h: messages (App.js) stay above the bar, not on its button. */
+    const root = document.documentElement.style;
+    const ro = new ResizeObserver(() => {
+      setHeight(el.offsetHeight);
+      root.setProperty('--dock-h', `${el.offsetHeight}px`);
+    });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => { ro.disconnect(); root.removeProperty('--dock-h'); };
   }, [el]);
   useEffect(() => {
     let timer = 0;
@@ -3108,7 +3113,7 @@ export default function EstimateCards({ jobs, sections, lang, onQuote, quoting,
           {levers && (
           <div role="radiogroup" aria-label={t('est_work_time')}
                data-testid="estimate-work-time"
-               className="-mx-4 px-4 pb-1.5 mb-1 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] text-[12px]">
+               className="-mx-4 -mt-1 px-4 pt-1 pb-1.5 mb-1 flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] text-[12px]">
             <span className="shrink-0 font-bold text-ink-muted">{t('est_work_time')}</span>
             {[null, ...WORK_TIME_SLOTS].map((slot) => {
               const on = (workTime?.slot || null) === slot;

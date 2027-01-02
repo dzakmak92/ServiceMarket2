@@ -10,7 +10,7 @@ import { showError, focusFirstError } from '../../utils/showError';
 import { fmtEur, fmtDate } from '../../utils/money';
 import {
   ArrowLeft, Loader2, AlertCircle, Mail, Phone, MapPin, Building2, User,
-  CircleAlert, History,
+  BarChart3, CircleAlert, History,
 } from 'lucide-react';
 import { useWide, FigGrid } from './arbeit/ui';
 import { Dialog } from './kunden/ui';
@@ -19,7 +19,9 @@ import KundeAkteDesk from './kunden/KundeAkteDesk';
 import useCustomerFile from './kunden/useCustomerFile';
 import ContactStrip from './kunden/ContactStrip';
 import { FileTimeline, Points, useFileView } from './kunden/FileView';
-import { FILE_TABS } from './kunden/kundenLogic';
+import { FILE_TABS, yearBars } from './kunden/kundenLogic';
+import ListBack from './kunden/ListBack';
+import { YearBars, MainContact } from './kunden/CustomerBits';
 import { addressLine, mapsHref } from './kunden/contact';
 
 const HEAD = 'text-xs uppercase font-bold text-ink-muted tracking-wider mb-2 flex items-center gap-1.5';
@@ -64,9 +66,10 @@ export default function CustomerDetailPage() {
   const wide = useWide();
   const file = useCustomerFile(customerId);
   const view = useFileView(file, t);
+  const bars = useMemo(() => yearBars(file.act?.paid_by_year || [], view.year), [file.act, view.year]);
   const [fileTab, setFileTab] = useState('all');
   /* "beim Kunden ergänzen" on an invoice draft: after saving, back to it. */
-  const fix = useLocation().state?.fixFor || null;
+  const { fixFor: fix = null, fromList } = useLocation().state || {};
   const [editing, setEditing] = useState(!!fix);
 
   const [customer, setCustomer] = useState(null);
@@ -144,7 +147,7 @@ export default function CustomerDetailPage() {
     try {
       await api.delete(`/api/customers/${customerId}`);
       leave();
-      navigate('/customers', { replace: true });
+      if (fromList) navigate(-1); else navigate('/customers', { replace: true });
     } catch (e) {
       showError(e);
     }
@@ -170,9 +173,9 @@ export default function CustomerDetailPage() {
         <div className="card-lg text-center" data-testid="customer-detail-missing">
           <AlertCircle size={26} className="text-red-warn mx-auto mb-2" />
           <p className="text-ink">{loadError ? formatError(loadError) : t('customer_not_found')}</p>
-          <Link to="/customers" className="btn-secondary mt-4 inline-flex">
+          <ListBack className="btn-secondary mt-4 inline-flex">
             <ArrowLeft size={14} /> {t('customers')}
-          </Link>
+          </ListBack>
         </div>
       </div>
     );
@@ -217,10 +220,10 @@ export default function CustomerDetailPage() {
     <div className="min-h-screen bg-cream pb-28">
       <div className="max-w-3xl mx-auto px-4 pt-6">
         {backToInvoice || (
-          <Link to="/customers"
-                className="text-sm text-ink-muted hover:text-ink inline-flex items-center gap-1 min-h-[44px] pr-3 -mt-2">
+          <ListBack data-testid="kakte-back"
+                    className="text-sm text-ink-muted hover:text-ink inline-flex items-center gap-1 min-h-[44px] pr-3 -mt-2">
             <ArrowLeft size={14} /> {t('customers')}
-          </Link>
+          </ListBack>
         )}
 
         <div className="card-lg mb-4">
@@ -253,6 +256,10 @@ export default function CustomerDetailPage() {
             </div>
           </div>
 
+          {(customer.contact_person || (customer.company_name && customer.name !== customer.company_name)) && (
+            <MainContact c={customer} t={t} className="mt-2" />
+          )}
+
           <ContactStrip c={customer} t={t} onEstimate={() => navigate(`/estimate?customer=${customer.id}`)} className="mt-3 -mx-2" />
 
           <div className="mt-4">
@@ -283,6 +290,14 @@ export default function CustomerDetailPage() {
           <div className="card-lg mb-4" data-testid="kakte-points">
             <p className={HEAD}><CircleAlert size={12} /> {t('rsc_points')}</p>
             <Points points={view.points} loading={file.loading} t={t} />
+          </div>
+        )}
+
+        {bars.some((b) => b.paid > 0) && (
+          <div className="card-lg mb-4" data-testid="kakte-years">
+            <p className={HEAD}><BarChart3 size={12} /> {t('rsc_by_year')}</p>
+            <p className="text-[12px] text-ink-muted mb-2">{t('rsc_by_year_sub')} · €</p>
+            <YearBars bars={bars} />
           </div>
         )}
 

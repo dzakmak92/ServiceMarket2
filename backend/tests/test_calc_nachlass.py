@@ -85,3 +85,18 @@ def test_zero_total_and_another_price_are_refused():
         check_total(AppendIn(positions=body.positions, expected_net=M.net_after(ls) + 0.01), ls)
     assert e.value.status_code == 409 and e.value.detail["code"] == "price_changed"
     check_total(AppendIn(positions=body.positions, expected_net=M.net_after(ls)), ls)
+
+
+def test_an_amount_reads_as_an_amount_on_the_documents():
+    from services.invoice_pdf import _position
+    from services.quote_model import discount_eur
+    ls = lines(83.4)
+    M.apply_nachlass(ls, [(0, 50)])
+    off = [discount_eur(ln, ls) for ln in ls]
+    assert all(off) and sum(off) == D("50.00")
+    assert "%" not in _position(ls[0], ls) and "€ Rabatt" in _position(ls[0], ls)
+    for pct in (7.5, 10, 12.25):
+        ls = lines(83.4)
+        M.apply_nachlass(ls, [(pct, 0)])
+        assert [discount_eur(ln, ls) for ln in ls] == [None] * len(ls)
+    assert discount_eur({"qty": 1, "unit_price": 40}) is None

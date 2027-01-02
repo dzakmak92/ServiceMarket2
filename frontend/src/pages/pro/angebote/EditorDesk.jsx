@@ -10,7 +10,7 @@ import { oz } from '../../../utils/quoteTitles';
 import { Box, StepRail, Tag, Btn, LINE, SUNK } from '../arbeit/ui';
 import { customerOf } from '../arbeit/JobAkte';
 import {
-  verdictOf, headTagParts, tagOf, quoteSteps, stripCells, vatPct, counts, rawNet, lineNet, TIER_KEY,
+  verdictOf, headTagParts, tagOf, quoteSteps, stripCells, vatPct, counts, rawNet, lineNet, discountEur, TIER_KEY,
 } from './angeboteLogic';
 import { RStrip, Konto, Legend, railSteps, QuoteNext, telOf } from './AkteParts';
 import LineFields from './LineFields';
@@ -215,7 +215,8 @@ export default function EditorDesk({
                                 {(Number(l.waste_factor) > 0 || Number(l.discount_pct) > 0) && (
                                   <small className="block text-[11.5px] text-ink-muted">
                                     {[Number(l.waste_factor) > 0 && `+${fmtPct(Number(l.waste_factor) * 100)} ${t('waste_short')}`,
-                                      Number(l.discount_pct) > 0 && `−${fmtPct(l.discount_pct)}`].filter(Boolean).join(' · ')}
+                                      Number(l.discount_pct) > 0 && (discountEur(l, lines) != null
+                                        ? `−${fmtEur(discountEur(l, lines))} ${t('est_discount')}` : `−${fmtPct(l.discount_pct)}`)].filter(Boolean).join(' · ')}
                                   </small>
                                 )}
                                 {l.alt_group && (

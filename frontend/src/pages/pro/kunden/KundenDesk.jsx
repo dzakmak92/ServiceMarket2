@@ -12,6 +12,7 @@ import {
 import { RecentRail, nextText } from './FileView';
 import { addressLine, mapsHref } from './contact';
 import { toLetter } from './PhoneList';
+import { FROM_LIST } from './ListBack';
 import LoadError from '../../../components/LoadError';
 import useCustomerFile from './useCustomerFile';
 
@@ -190,7 +191,7 @@ export default function KundenDesk({
                           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelected(c.id); } }}>
                         <td className={`${cell} pl-3.5`} style={{ ...line, boxShadow: on ? 'inset 3px 0 0 #2d6a7f' : undefined }}>
                           <span className="flex items-center gap-1.5 min-w-0">
-                            <Link to={`/customers/${c.id}`} data-testid="customer-open" onClick={(e) => e.stopPropagation()}
+                            <Link to={`/customers/${c.id}`} state={FROM_LIST} data-testid="customer-open" onClick={(e) => e.stopPropagation()}
                                   className="font-semibold text-ink truncate hover:text-teal hover:underline">{nameOf(c)}</Link>
                             {tax.warn && <Tag tone="warn" className="!h-[18px] !px-1.5 !text-[11px] shrink-0">{tax.label}</Tag>}
                           </span>
@@ -288,7 +289,7 @@ function Preview({ c, fig, year, t, onEstimate }) {
       <div className="pt-3" style={{ borderTop: `1px solid ${LINE}` }}>
         <div className="flex items-center justify-between mb-2 text-[13px] font-semibold text-ink-muted">
           {t('rsc_recent')}
-          <Link to={`/customers/${c.id}`} className="text-teal hover:underline" data-testid="kpv-file">{t('rsc_whole_file')}</Link>
+          <Link to={`/customers/${c.id}`} state={FROM_LIST} className="text-teal hover:underline" data-testid="kpv-file">{t('rsc_whole_file')}</Link>
         </div>
         {file.loading ? <Loader2 size={18} className="text-teal animate-spin" />
           : events.length ? <RecentRail events={events} t={t} />
@@ -327,7 +328,7 @@ function Preview({ c, fig, year, t, onEstimate }) {
       </div>
 
       <div className="flex gap-2">
-        <Btn as={Link} to={`/customers/${c.id}`} primary className="flex-1 justify-center" data-testid="kpv-open">
+        <Btn as={Link} to={`/customers/${c.id}`} state={FROM_LIST} primary className="flex-1 justify-center" data-testid="kpv-open">
           <FolderOpen size={17} aria-hidden="true" />{t('rsc_open_file')}
         </Btn>
         <Btn as="a" href={c.phone ? `tel:${c.phone}` : undefined} aria-label={t('phone')} title={t('phone')}

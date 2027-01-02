@@ -206,6 +206,18 @@ export const counts = (l) => (l.contingent ? false
   : l.alt_group ? !!l.is_selected : !(l.is_optional && !l.is_selected));
 export const rawNet = (l) => Number(l.qty || 0) * (1 + Number(l.waste_factor || 0))
   * Number(l.unit_price || 0) * (1 - Number(l.discount_pct || 0) / 100);
+const typed = (l) => Math.abs(Number(l.discount_pct || 0) * 20 - Math.round(Number(l.discount_pct || 0) * 20)) < 1e-6;
+/** A Nachlass given in EUR is kept as a percentage per line that comes to the
+ *  cent ("1,62 %", services/estimate_merge.py). Such a line says the amount
+ *  instead; `null`: a percentage somebody typed (steps of 0,05,
+ *  and no such line beside it). Same rule as quote_model.discount_eur. */
+export const discountEur = (l, lines = []) => {
+  const d = Number(l.discount_pct || 0);
+  if (!(d > 0) || (typed(l) && !lines.some((x) => Number(x.discount_pct) > 0 && !typed(x)
+    && Math.abs(Number(x.discount_pct) - d) < 0.15))) return null;
+  const cents = (v) => Math.round(v * 100 + 1e-6);
+  return (cents(rawNet({ ...l, discount_pct: 0 })) - cents(rawNet(l))) / 100;
+};
 /** What one line contributes. */
 export const lineNet = (l) => (counts(l) ? rawNet(l) : 0);
 

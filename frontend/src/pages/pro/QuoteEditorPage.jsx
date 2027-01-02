@@ -16,7 +16,7 @@ import SendQuoteSheet from '../../components/pro/SendQuoteSheet';
 import DocumentMailPanel from '../../components/pro/DocumentMailPanel';
 import { Tag, useWide } from './arbeit/ui';
 import {
-  counts, rawNet, lineNet, lostError, lostSub, headTagParts, tagOf, verdictOf, unnamedLine, TIER_KEY,
+  counts, rawNet, lineNet, discountEur, lostError, lostSub, headTagParts, tagOf, verdictOf, unnamedLine, TIER_KEY,
 } from './angebote/angeboteLogic';
 import { say, telOf } from './angebote/AkteParts';
 import { listHref } from './angebote/listPlace';
@@ -652,7 +652,9 @@ export default function QuoteEditorPage() {
                             {Number(l.waste_factor) > 0
                               && ` · +${fmtPct(Number(l.waste_factor) * 100)} ${t('waste_short')}`}
                             {Number(l.discount_pct) > 0
-                              && ` · −${fmtPct(l.discount_pct)}`}
+                              && (discountEur(l, lines) != null
+                                ? ` · −${fmtEur(discountEur(l, lines))} ${t('est_discount')}`
+                                : ` · −${fmtPct(l.discount_pct)}`)}
                           </div>
                           {l.alt_group && (
                             <div className="text-[12px] font-bold text-teal mt-0.5"
