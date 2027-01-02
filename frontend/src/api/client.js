@@ -192,6 +192,7 @@ const tr = (key, vars = {}) => {
 
 const SERVER_MESSAGES = {
   'This link is no longer valid.': 'pa_err_link_invalid',
+  'Dieser Link ist abgelaufen oder wurde bereits verwendet.': 'pa_err_link_invalid',
   'Dieser Link ist nicht mehr gültig.': 'pa_err_link_invalid',
   'Invitation revoked or invalid': 'pa_err_link_invalid',
   /* services/staff_access.py: an employee's access. */

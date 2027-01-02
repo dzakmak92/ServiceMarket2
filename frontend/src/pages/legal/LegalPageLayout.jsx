@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useLang } from '../../contexts/LangContext';
 import Footer from '../../components/Footer';
 
@@ -24,6 +25,22 @@ export default function LegalPageLayout({ title, version, lastUpdated, children,
               })}
             </p>
           </header>
+
+          {toc.length > 0 && (
+            <details className="lg:hidden mb-5 rounded-[14px] border border-sm-border bg-paper" data-testid="legal-toc-phone">
+              <summary className="min-h-[48px] px-4 flex items-center justify-between font-semibold text-ink cursor-pointer list-none">
+                {t('legal_contents')} <ChevronDown size={18} className="text-ink-muted" aria-hidden="true" />
+              </summary>
+              <nav aria-label={t('legal_toc')} className="px-4 pb-2 border-t border-sm-border">
+                {toc.map((item) => (
+                  <a key={item.id} href={`#${item.id}`} onClick={(e) => { e.currentTarget.closest('details').open = false; }}
+                     className="flex items-center min-h-[44px] py-1.5 text-[14px] leading-5 text-teal border-b border-sm-border last:border-b-0">
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+            </details>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-8">
             {/* Main content */}

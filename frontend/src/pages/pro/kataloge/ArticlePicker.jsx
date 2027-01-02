@@ -180,7 +180,7 @@ export default function ArticlePicker({ t, mode, unit, find = '', startQty = 1, 
                     <span className="text-right whitespace-nowrap">
                       <b className="block text-[13.5px] text-ink tabular-nums">{cost.ek == null ? '–' : fmtEur(cost.ek)}</b>
                       <small className="block text-[12px] text-ink-muted">{per(cost.unit)}</small>
-                      {a.basis === 'list' && <Tag tone="warn" className="!h-[18px] !text-[11px]">{t('b5da_list')}</Tag>}
+                      {a.basis === 'list' && <Tag tone="warn" className="!h-[18px] !text-[12px]">{t('b5da_list')}</Tag>}
                     </span>
                   </button>
                 );

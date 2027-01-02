@@ -8,6 +8,7 @@ import api from '../api/client';
 import { toast } from 'sonner';
 import { nextFrom } from '../utils/authNext';
 import { MAIL as CONTACT_MAIL } from './legal/content/privacy.en';
+import useBusy from '../hooks/useBusy';
 import { cleanLoginCode, codeReady } from './admin/security';
 
 export default function AuthPage() {
@@ -16,7 +17,7 @@ export default function AuthPage() {
   const [password, setPassword] = useState('');
   const [name, setName] = useState('');
   const [showPw, setShowPw] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, once] = useBusy();
   const [error, setError] = useState('');
   // GDPR / Austrian-law consent
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -65,10 +66,9 @@ export default function AuthPage() {
   const canRegister = regMode === 'open' || (!!invite && !inviteBad);
   const showForm = mode === 'login' || canRegister;
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = (e) => { e.preventDefault(); once(signIn); };
+  const signIn = async () => {
     setError('');
-    setLoading(true);
     try {
       let user;
       if (mode === 'login') {
@@ -79,14 +79,13 @@ export default function AuthPage() {
           return;
         }
       } else {
-        if (!name.trim()) { setError(t('auth_name_required')); setLoading(false); return; }
+        if (!name.trim()) { setError(t('auth_name_required')); return; }
         /* The server requires eight and answers a shorter one with a
            Pydantic array in English. Caught here so the requirement is
            stated in the pro's language, before the round trip. */
-        if (password.length < 8) { setError(t('pw_too_short')); setLoading(false); return; }
+        if (password.length < 8) { setError(t('pw_too_short')); return; }
         if (!acceptedTerms || !acceptedPrivacy) {
           setError(t('auth_consent_required'));
-          setLoading(false);
           return;
         }
         user = await register(email, password, name, {
@@ -108,15 +107,12 @@ export default function AuthPage() {
       }
     } catch (e) {
       setError(formatError(e));
-    } finally {
-      setLoading(false);
     }
   };
 
-  const submitMfa = async (e) => {
-    e.preventDefault();
+  const submitMfa = (e) => { e.preventDefault(); once(sendCode); };
+  const sendCode = async () => {
     setError('');
-    setLoading(true);
     try {
       const user = await loginMfa(mfaToken, mfaCode);
       if (user?.mfa_recovery_used) toast(t('w3a_recovery_used'));
@@ -128,8 +124,6 @@ export default function AuthPage() {
       }
       setError(formatError(err));
       setMfaCode('');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -195,8 +189,9 @@ export default function AuthPage() {
           <p className="text-ink-muted mb-8">
             {mode === 'login' ? t('auth_no_account') : t('auth_have_account')} {' '}
             <button
+              type="button"
               onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}
-              className="text-teal font-semibold hover:underline"
+              className="tap-44 text-teal font-semibold hover:underline"
               data-testid="toggle-auth-mode"
             >
               {mode === 'login' ? t('auth_sign_up') : t('auth_sign_in')}
@@ -243,7 +238,7 @@ export default function AuthPage() {
                        placeholder="123456" data-testid="mfa-login-code" />
               </div>
               {error && (
-                <div className="bg-red-50 border border-red-200 rounded-[14px] px-4 py-3 text-sm text-red-warn" data-testid="auth-error">
+                <div className="bg-red-50 border border-red-200 rounded-[14px] px-4 py-3 text-sm text-red-warn" role="alert" data-testid="auth-error">
                   {error}
                 </div>
               )}
@@ -252,7 +247,7 @@ export default function AuthPage() {
                 {loading ? t('auth_signing_in') : t('auth_sign_in')}
                 {!loading && <ArrowRight size={16} />}
               </button>
-              <button type="button" className="block w-full text-center text-xs text-ink-muted hover:text-teal mt-3"
+              <button type="button" className="block w-full min-h-[44px] text-center text-[13px] text-ink-muted hover:text-teal mt-1"
                       onClick={() => { setMfaToken(''); setMfaCode(''); setError(''); }} data-testid="mfa-login-back">
                 {t('w3a_login_back')}
               </button>
@@ -263,8 +258,9 @@ export default function AuthPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === 'register' && (
               <div>
-                <label className="block text-sm font-medium text-ink mb-1.5">{t('auth_name')}</label>
+                <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="auth-name">{t('auth_name')}</label>
                 <input
+                  id="auth-name" name="name" autoComplete="name"
                   type="text"
                   value={name}
                   onChange={e => setName(e.target.value)}
@@ -277,8 +273,10 @@ export default function AuthPage() {
             )}
 
             <div>
-              <label className="block text-sm font-medium text-ink mb-1.5">{t('auth_email')}</label>
+              <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="auth-email">{t('auth_email')}</label>
               <input
+                id="auth-email" name="email" autoComplete={mode === 'login' ? 'username' : 'email'} inputMode="email"
+                autoCapitalize="none" autoCorrect="off" spellCheck={false}
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
@@ -290,9 +288,11 @@ export default function AuthPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-ink mb-1.5">{t('auth_password')}</label>
+              <label className="block text-sm font-medium text-ink mb-1.5" htmlFor="auth-password">{t('auth_password')}</label>
               <div className="relative">
                 <input
+                  id="auth-password" name="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  autoCapitalize="none" autoCorrect="off" spellCheck={false}
                   type={showPw ? 'text' : 'password'}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
@@ -304,17 +304,18 @@ export default function AuthPage() {
                   data-testid="auth-password-input"
                 />
                 <button type="button" onClick={() => setShowPw(!showPw)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink">
+                  aria-label={t(showPw ? 'sf_hide_pw' : 'sf_show_pw')} aria-pressed={showPw} data-testid="auth-show-password"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 grid place-items-center text-ink-muted hover:text-ink">
                   {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
               {mode === 'register' && (
-                <p id="pw-rule" className="text-[11px] text-ink-muted mt-1">{t('pw_too_short')}</p>
+                <p id="pw-rule" className="text-[12.5px] text-ink-muted mt-1">{t('pw_too_short')}</p>
               )}
             </div>
 
             {error && (
-              <div className="bg-red-50 border border-red-200 rounded-[14px] px-4 py-3 text-sm text-red-warn" data-testid="auth-error">
+              <div className="bg-red-50 border border-red-200 rounded-[14px] px-4 py-3 text-sm text-red-warn" role="alert" data-testid="auth-error">
                 {error}
               </div>
             )}
@@ -322,42 +323,42 @@ export default function AuthPage() {
             {/* GDPR consent — required for registration only */}
             {mode === 'register' && (
               <div className="space-y-2.5 pt-2" data-testid="consent-checkboxes">
-                <label className="flex items-start gap-2.5 text-xs text-ink-soft leading-relaxed cursor-pointer">
+                <label className="flex items-start gap-2.5 min-h-[44px] py-1 text-[13px] text-ink-soft leading-relaxed cursor-pointer">
                   <input
                     type="checkbox"
                     checked={acceptedTerms}
                     onChange={(e) => setAcceptedTerms(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-teal flex-shrink-0"
+                    className="mt-0.5 h-5 w-5 accent-teal flex-shrink-0"
                     data-testid="consent-terms"
                   />
                   <span>
                     {t('auth_accept_prefix')}{' '}
-                    <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-teal hover:underline font-medium">
+                    <a href="/terms" target="_blank" rel="noopener noreferrer" className="tap-44 text-teal hover:underline font-medium">
                       {t('auth_terms_full')}
                     </a> *
                   </span>
                 </label>
-                <label className="flex items-start gap-2.5 text-xs text-ink-soft leading-relaxed cursor-pointer">
+                <label className="flex items-start gap-2.5 min-h-[44px] py-1 text-[13px] text-ink-soft leading-relaxed cursor-pointer">
                   <input
                     type="checkbox"
                     checked={acceptedPrivacy}
                     onChange={(e) => setAcceptedPrivacy(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-teal flex-shrink-0"
+                    className="mt-0.5 h-5 w-5 accent-teal flex-shrink-0"
                     data-testid="consent-privacy"
                   />
                   <span>
                     {t('auth_accept_prefix')}{' '}
-                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-teal hover:underline font-medium">
+                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="tap-44 text-teal hover:underline font-medium">
                       {t('auth_privacy_full')}
                     </a> *
                   </span>
                 </label>
-                <label className="flex items-start gap-2.5 text-xs text-ink-soft leading-relaxed cursor-pointer">
+                <label className="flex items-start gap-2.5 min-h-[44px] py-1 text-[13px] text-ink-soft leading-relaxed cursor-pointer">
                   <input
                     type="checkbox"
                     checked={marketingOptIn}
                     onChange={(e) => setMarketingOptIn(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-teal flex-shrink-0"
+                    className="mt-0.5 h-5 w-5 accent-teal flex-shrink-0"
                     data-testid="consent-marketing"
                   />
                   <span>{t('pa_marketing_optin')}</span>
@@ -383,7 +384,7 @@ export default function AuthPage() {
                 recovery exists. */}
             {mode === 'login' && (
               <Link to="/forgot-password"
-                    className="block text-center text-xs text-ink-muted hover:text-teal mt-3"
+                    className="flex items-center justify-center min-h-[44px] text-[13px] text-ink-muted hover:text-teal mt-1"
                     data-testid="auth-forgot-link">
                 {t('auth_forgot')}
               </Link>
@@ -406,10 +407,10 @@ export default function AuthPage() {
             </div>
           )}
 
-          <p className="text-center text-xs text-ink-faint mt-6">
+          <p className="text-center text-[12.5px] leading-6 text-ink-muted mt-6">
             {t('auth_signup_agree')}{' '}
-            <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline hover:text-ink-muted">{t('auth_terms_link')}</a>{' '}{t('word_and')}{' '}
-            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="underline hover:text-ink-muted">{t('auth_privacy_link')}</a>
+            <a href="/terms" target="_blank" rel="noopener noreferrer" className="tap-44 underline hover:text-ink">{t('auth_terms_link')}</a>{' '}{t('word_and')}{' '}
+            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="tap-44 underline hover:text-ink">{t('auth_privacy_link')}</a>
           </p>
         </div>
       </div>

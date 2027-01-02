@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import api, { errorText } from '../../api/client';
+import api from '../../api/client';
+import { showError } from '../../utils/showError';
+import useBusy from '../../hooks/useBusy';
+import useUnsavedGuard from '../../hooks/useUnsavedGuard';
 import { useLang } from '../../contexts/LangContext';
 import { Loader2, ClipboardPaste, AlertCircle, Check, Wand2 } from 'lucide-react';
 import { parseLead } from '../../utils/leadParse';
@@ -28,7 +31,9 @@ export default function LeadCapturePage() {
   /* `?mode=project` from "Neues Projekt" on Projekte starts as a project. */
   const [form, setForm] = useState(() => (['project', 'recurring'].includes(search.get('mode'))
     ? { ...EMPTY, mode: search.get('mode') } : EMPTY));
-  const [saving, setSaving] = useState(false);
+  const [saving, once] = useBusy();
+  const [start] = useState(form);
+  const leave = useUnsavedGuard(!!pasted.trim() || JSON.stringify(form) !== JSON.stringify(start));
   const [error, setError] = useState('');
   const [parsed, setParsed] = useState(false);
 
@@ -52,10 +57,12 @@ export default function LeadCapturePage() {
     setParsed(true);
   };
 
-  const submit = async (e) => {
+  const submit = (e) => {
     e.preventDefault();
     if (form.title.trim().length < 3 || !form.customer.name.trim()) return;
-    setSaving(true);
+    once(send);
+  };
+  const send = async () => {
     setError('');
     try {
       const payload = {
@@ -74,6 +81,7 @@ export default function LeadCapturePage() {
       };
       const { data } = await api.post('/api/jobs/from-lead', payload);
       const jobId = data?.job?.id || data?.id;
+      leave();
       /* A near match is reported, never merged: a new record was made, and
          the job card's "Ändern" swaps it for the existing one if it is the
          same person after all. */
@@ -90,9 +98,7 @@ export default function LeadCapturePage() {
       }
       navigate(jobId ? `/projects/${jobId}` : '/projects');
     } catch (e2) {
-      setError(errorText(e2, t('lead_err_capture')));
-    } finally {
-      setSaving(false);
+      setError(showError(e2, t('lead_err_capture')));
     }
   };
 
@@ -130,12 +136,6 @@ export default function LeadCapturePage() {
             </p>
           )}
         </div>
-
-        {error && (
-          <div className="card mb-3 flex items-start gap-2 text-sm text-red-warn" data-testid="lead-error">
-            <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
-          </div>
-        )}
 
         {/* Every field is labelled, and the label is tied to its input with
             htmlFor/id. This form had none: it was placeholders only, with the
@@ -195,7 +195,7 @@ export default function LeadCapturePage() {
             </div>
             <div className="grid grid-cols-3 gap-3 mt-2">
               <Field id="lead-cust-plz-f" label={t('postal_code')}>
-                <input id="lead-cust-plz-f" className="input w-full"
+                <input id="lead-cust-plz-f" className="input w-full" inputMode="numeric"
                        value={form.customer.postal_code}
                        onChange={(e) => setCust('postal_code', e.target.value)} />
               </Field>
@@ -214,6 +214,13 @@ export default function LeadCapturePage() {
                       value={form.description}
                       onChange={(e) => set('description', e.target.value)} />
           </Field>
+
+          {/* At the button that was pressed: above the form it was off the screen. */}
+          {error && (
+            <div className="flex items-start gap-2 text-sm text-red-warn" role="alert" data-testid="lead-error">
+              <AlertCircle size={16} className="mt-0.5 shrink-0" /><span>{error}</span>
+            </div>
+          )}
 
           <button type="submit" className="btn-primary w-full" disabled={saving || !ready}
                   data-testid="lead-save">

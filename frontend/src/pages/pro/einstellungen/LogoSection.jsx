@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Image as ImageIcon, Loader2, Trash2, Upload } from 'lucide-react';
 import api from '../../../api/client';
+import { showError } from '../../../utils/showError';
+import useBusy from '../../../hooks/useBusy';
 import { SetBox, LINE } from './ui';
 
 /* The logo, and only the logo. This section used to sell "White-Label" with
@@ -9,40 +11,39 @@ import { SetBox, LINE } from './ui';
    quote and invoice PDFs and the Job File export, and the copy says so; an
    invoice already issued keeps the PDF it was archived with.
    (Moved here from ProSettingsPage, where it was WhiteLabelSection.) */
-export default function LogoSection({ t, proProfile, reload, initials }) {
+export default function LogoSection({ t, proProfile, onLogo, initials }) {
   const [logoUrl, setLogoUrl] = useState(proProfile?.logo_url || null);
-  const [uploading, setUploading] = useState(false);
+  const [uploading, once] = useBusy();
 
   useEffect(() => { setLogoUrl(proProfile?.logo_url || null); }, [proProfile?.logo_url]);
 
   const onLogoUpload = async (e) => {
     const f = e.target.files?.[0];
     if (!f) return;
-    if (f.size > 1024 * 1024) { window.alert(t('settings_logo_too_large')); return; }
-    setUploading(true);
-    try {
+    if (f.size > 1024 * 1024) { showError(t('settings_logo_too_large')); e.target.value = ''; return; }
+    await once(async () => { try {
       const fd = new FormData();
       fd.append('file', f);
       const { data } = await api.post('/api/profile/pro/logo', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
       setLogoUrl(data.logo_url);
-      if (reload) reload();
+      // Only the logo: loading the whole profile again wiped what was typed.
+      onLogo(data.logo_url);
     } catch (err) {
-      window.alert(err?.response?.data?.detail || t('err_upload_failed'));
+      showError(err, t('err_upload_failed'));
     } finally {
-      setUploading(false);
       e.target.value = '';
-    }
+    } });
   };
 
   const removeLogo = async () => {
     if (!window.confirm(t('settings_logo_remove_confirm'))) return;
-    try {
+    await once(async () => { try {
       await api.delete('/api/profile/pro/logo');
       setLogoUrl(null);
-      if (reload) reload();
+      onLogo(null);
     } catch (err) {
-      window.alert(err?.response?.data?.detail || t('err_generic'));
-    }
+      showError(err, t('err_generic'));
+    } });
   };
 
   return (
@@ -66,7 +67,7 @@ export default function LogoSection({ t, proProfile, reload, initials }) {
             <input type="file" accept="image/png,image/jpeg,image/webp" onChange={onLogoUpload} disabled={uploading} className="hidden" data-testid="logo-input" />
           </label>
           {logoUrl && (
-            <button type="button" onClick={removeLogo} className="btn-ghost text-xs !text-red-warn" data-testid="logo-remove">
+            <button type="button" onClick={removeLogo} disabled={uploading} className="btn-ghost text-xs !text-red-warn" data-testid="logo-remove">
               <Trash2 size={14} /> {t('settings_logo_remove')}
             </button>
           )}

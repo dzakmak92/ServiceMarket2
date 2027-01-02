@@ -70,10 +70,12 @@ export const paywallKey = (r) => `${r?.code}:${r?.section || r?.feature || ''}`;
 
 /** The dialog shows a refusal once; after it was closed, the same refusal
  *  stays quiet for `quietMs` (a page saving in the background would
- *  otherwise open it again and again). */
-export function shouldShowPaywall(refusal, dismissed, now, quietMs = 10 * 60 * 1000) {
+ *  otherwise open it again and again). `tapped`: when a button was last
+ *  pressed; a refusal right after that is the answer to it and is shown. */
+export function shouldShowPaywall(refusal, dismissed, now, quietMs = 10 * 60 * 1000, tapped = 0) {
   if (!refusal) return false;
   const at = dismissed?.[paywallKey(refusal)];
+  if (at && tapped > at && now - tapped < 15000) return true;
   return !(at && now - at < quietMs);
 }
 

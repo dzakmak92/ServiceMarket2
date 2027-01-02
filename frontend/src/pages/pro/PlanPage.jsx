@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, X, Loader2, Send, Inbox, AlertTriangle, Star } from 'lucide-react';
+import { Check, X, Loader2, Send, Inbox, Star } from 'lucide-react';
 import api from '../../api/client';
+import LoadError from '../../components/LoadError';
+import useBusy from '../../hooks/useBusy';
+import { showError } from '../../utils/showError';
 import { useLang } from '../../contexts/LangContext';
 import { usePlan } from '../../contexts/PlanContext';
 import { TermList } from '../../components/billing/PeriodList';
@@ -106,10 +109,10 @@ function PlanCard({ item, current, requested, busy, onRequest, smallBusiness, t 
       <div className="flex items-start justify-between gap-2">
         <h2 className="font-headings font-bold text-ink text-lg">{item.name}</h2>
         {current ? (
-          <span className="tag t-ok text-[11px] font-semibold rounded-full px-2 py-0.5 bg-[#e3f1e6] text-green-text"
+          <span className="tag t-ok text-[12px] font-semibold rounded-full px-2 py-0.5 bg-[#e3f1e6] text-green-text"
                 data-testid={`plan-current-${item.key}`}>{t('w1t_current_marker')}</span>
         ) : item.recommended ? (
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-deep">
+          <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-teal-deep">
             <Star size={12} aria-hidden="true" />{t('w1t_recommended')}
           </span>
         ) : null}
@@ -165,34 +168,35 @@ export default function PlanPage() {
   const [items, setItems] = useState(null);
   const [small, setSmall] = useState(false);
   const [abo, setAbo] = useState(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
+  const [, once] = useBusy();
   const [busy, setBusy] = useState(null);
   const [sendError, setSendError] = useState('');
 
   const load = useCallback(async () => {
-    setError('');
+    setError(null);
     try {
       const { data } = await api.get('/api/plan/catalog');
       setItems(paidPlans(data.plans));
       setSmall(!!data.small_business);
       const r = await api.get('/api/plan/abo');
       setAbo(r.data.abo);
-    } catch {
-      setError(t('w1t_load_error'));
+    } catch (e) {
+      setError(e);
     }
-  }, [t]);
+  }, []);
 
   useEffect(() => { load(); refresh(); }, [load, refresh]);
 
-  const request = async (key) => {
+  const request = (key) => once(async () => {
     setBusy(key); setSendError('');
     try {
       await api.post('/api/plan/request', { plan: key });
       await refresh();
     } catch (e) {
-      setSendError(typeof e?.response?.data?.detail === 'string' ? e.response.data.detail : t('w1t_request_error'));
+      setSendError(showError(e, t('w1t_request_error')));
     } finally { setBusy(null); }
-  };
+  });
 
   const open = plan?.open_request;
   const currentKey = plan?.status === 'active' ? plan.plan : null;
@@ -204,10 +208,8 @@ export default function PlanPage() {
         <p className="text-sm text-ink-soft mt-1">{t('w1t_page_lead')}</p>
 
         {(error || (planError && !plan)) && (
-          <div className="card-lg mt-5 flex items-start gap-2 text-sm text-red-warn" role="alert" data-testid="plan-error">
-            <AlertTriangle size={16} className="shrink-0 mt-0.5" />
-            <span className="flex-1">{error || t('w1t_load_error')}</span>
-            <button type="button" className="btn-ghost" onClick={() => { load(); refresh(); }}>{t('w1t_retry')}</button>
+          <div className="mt-5" data-testid="plan-error">
+            <LoadError error={error || planError} title={t('w1t_load_error')} onRetry={() => { load(); refresh(); }} />
           </div>
         )}
 

@@ -5,6 +5,10 @@
  *
  * Returns { bic: string|null, name: string } or null when the IBAN
  * country is not covered or the bank is not in the table.
+ *
+ * `bic: null` where the BIC is not certain: it is written over the old one
+ * and printed on invoices, and no BIC is better than a wrong one (SEPA does
+ * not need it).
  */
 
 // ── Austria (5-digit BLZ at positions 4-8 of the BBAN) ──────────────────────
@@ -28,9 +32,9 @@ const AT_BLZ = {
   '20208': { bic: 'GIBAATWWXXX', name: 'Erste Bank' },
   '20250': { bic: 'GIBAATWWXXX', name: 'Erste Bank' },
   // s Sparkasse (owned by Erste Group but separate BICs)
-  '20251': { bic: 'OPSKATWWXXX', name: 's Sparkasse' },
-  '20302': { bic: 'OPSKATWWXXX', name: 's Sparkasse' },
-  '20305': { bic: 'OPSKATWWXXX', name: 's Sparkasse' },
+  '20251': { bic: null, name: 's Sparkasse' },
+  '20302': { bic: null, name: 's Sparkasse' },
+  '20305': { bic: null, name: 's Sparkasse' },
   // BAWAG P.S.K.
   '14000': { bic: 'BAWAATWWXXX', name: 'BAWAG P.S.K.' },
   // easybank (BAWAG subsidiary)
@@ -46,8 +50,8 @@ const AT_BLZ = {
   '57200': { bic: 'VBOEATWWXXX', name: 'Volksbank' },
   '58000': { bic: 'VBOEATWWXXX', name: 'Volksbank Ried' },
   // Raiffeisen Zentralbank (Wien)
-  '32000': { bic: 'RZOOAT2LXXX', name: 'Raiffeisen Zentralbank' },
-  '32001': { bic: 'RZOOAT2LXXX', name: 'Raiffeisen Bank International' },
+  '32000': { bic: null, name: 'Raiffeisen Zentralbank' },
+  '32001': { bic: null, name: 'Raiffeisen Bank International' },
   // Raiffeisen regional banks — exact BICs vary, give name only
   '33000': { bic: null, name: 'Raiffeisen (regional)' },
   '34000': { bic: null, name: 'Raiffeisen (regional)' },
@@ -56,30 +60,27 @@ const AT_BLZ = {
   '37000': { bic: null, name: 'Raiffeisen Salzburg' },
   '38400': { bic: null, name: 'Raiffeisen (regional)' },
   // Hypo banks
-  '29000': { bic: 'HYPNATAATXXX', name: 'Hypo Niederösterreich' },
+  '29000': { bic: null, name: 'Hypo Niederösterreich' },
   '30000': { bic: 'HYSTAT2GXXX', name: 'Hypo Steiermark' },
   '55000': { bic: 'HYPKATWKXXX', name: 'Hypo Kärnten' },
-  '56000': { bic: 'HYPTIROL0XXX', name: 'Hypo Tirol' },
+  '56000': { bic: null, name: 'Hypo Tirol' },
   // Austrian National Bank
-  '10000': { bic: 'OENBATWWXXX', name: 'Österreichische Nationalbank' },
+  '10000': { bic: null, name: 'Österreichische Nationalbank' },
   // Postsparkasse
   '60000': { bic: 'OPSKATWWXXX', name: 'Österreichische Postsparkasse' },
   // Sberbank Austria (now Addiko)
-  '18500': { bic: 'ADLKATWWXXX', name: 'Addiko Bank' },
+  '18500': { bic: null, name: 'Addiko Bank' },
   // Austrian Anadi Bank
-  '55100': { bic: 'HAABAT2KXXX', name: 'Anadi Bank' },
+  '55100': { bic: null, name: 'Anadi Bank' },
 };
 
 // ── Germany (8-digit BLZ at positions 4-11 of the BBAN) ────────────────────
 const DE_BLZ = {
   '10010010': { bic: 'PBNKDEFFXXX', name: 'Postbank' },
   '10010111': { bic: 'PBNKDEFFXXX', name: 'Postbank' },
-  '10020030': { bic: 'BELADEBEXXX', name: 'Berliner Bank' },
   '10050000': { bic: 'BELADEBEXXX', name: 'Berliner Sparkasse' },
   '20010020': { bic: 'PBNKDEFFXXX', name: 'Postbank Hamburg' },
   '20030000': { bic: 'DEUTDEDBXXX', name: 'Deutsche Bank Hamburg' },
-  '20060000': { bic: 'HYVEDEMHXXX', name: 'HypoVereinsbank Hamburg' },
-  '30010111': { bic: 'PBNKDEFFXXX', name: 'Postbank Düsseldorf' },
   '37040044': { bic: 'COBADEFFXXX', name: 'Commerzbank' },
   '37050198': { bic: 'COLSDE33XXX', name: 'Sparkasse KölnBonn' },
   '43060967': { bic: 'GENODEM1GLS', name: 'GLS Bank' },
@@ -90,7 +91,6 @@ const DE_BLZ = {
   '70010080': { bic: 'PBNKDEFFXXX', name: 'Postbank München' },
   '70020270': { bic: 'HYVEDEMMXXX', name: 'HypoVereinsbank München' },
   '70050000': { bic: 'SSKMDEMM', name: 'Stadtsparkasse München' },
-  '70090100': { bic: 'DEUTDEMMXXX', name: 'Deutsche Bank München' },
   '75040062': { bic: 'COBADEFFXXX', name: 'Commerzbank Nürnberg' },
   '86055592': { bic: 'OSDDDE81XXX', name: 'Ostsächsische Sparkasse Dresden' },
 };
@@ -170,6 +170,46 @@ export function lookupBankFromIban(iban) {
  */
 export function normalizeIban(iban) {
   return String(iban || '').replace(/[\s-]/g, '').toUpperCase();
+}
+
+/** True for an empty BIC or one of the right shape (8 or 11 characters). */
+export function isBicOk(bic) {
+  const s = String(bic || '').replace(/\s/g, '').toUpperCase();
+  return !s || /^[A-Z]{6}[0-9A-Z]{2}([0-9A-Z]{3})?$/.test(s);
+}
+
+/* The part of an IBAN that names the bank. */
+const bankCode = (iban) => {
+  const s = normalizeIban(iban);
+  return s.slice(0, 2) + s.slice(4, { AT: 9, DE: 12, CH: 9 }[s.slice(0, 2)] || 12);
+};
+
+/**
+ * The bank fields after the IBAN was edited to `raw`.
+ *
+ * BIC and bank name belong to one bank. They used to be filled only when
+ * empty, so a business that changed its bank kept the old BIC on every
+ * invoice. Now they change with the bank: to what the table knows, else to
+ * empty. Half-typed IBANs change nothing.
+ *
+ * @param form  { bank_iban, bank_bic, bank_name } as on screen
+ * @param of    the IBAN the BIC and name on screen belong to
+ * @param saved the three fields as saved, taken again for the saved bank
+ * @returns {{ form, of }}
+ */
+export function followIban(form, raw, of, saved = {}) {
+  const next = { ...form, bank_iban: raw };
+  if (!isValidIban(raw)) return { form: next, of };
+  const match = lookupBankFromIban(normalizeIban(raw));
+  if (of && bankCode(of) !== bankCode(raw)) {
+    const back = isValidIban(saved.bank_iban) && bankCode(saved.bank_iban) === bankCode(raw);
+    next.bank_bic = (back ? saved.bank_bic : match?.bic) || '';
+    next.bank_name = (back ? saved.bank_name : match?.name) || '';
+  } else {
+    next.bank_bic = form.bank_bic || match?.bic || '';
+    next.bank_name = form.bank_name || match?.name || '';
+  }
+  return { form: next, of: raw };
 }
 
 /**

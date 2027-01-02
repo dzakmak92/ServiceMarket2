@@ -11,7 +11,8 @@ import { joinNames, paywallKey, planNamesFor, requiredTitleKey, shouldShowPaywal
    'sm:paywall'): the trial's limit for a section, a feature the plan does
    not include, or a read-only account after the trial. It explains, and
    links to the plan page. Closed, the same refusal stays quiet for ten
-   minutes so a page saving in the background does not reopen it. */
+   minutes so a page saving in the background does not reopen it; the next
+   press of a button does. */
 export default function PaywallDialog() {
   const { t } = useLang();
   const { plan } = usePlan();
@@ -20,10 +21,25 @@ export default function PaywallDialog() {
   const dismissed = useRef({});
   const closeRef = useRef(null);
 
+  const tapped = useRef(0);
+  useEffect(() => {
+    const press = (e) => {
+      if (e.target?.closest?.('button, [type="submit"], [role="button"]')) tapped.current = Date.now();
+    };
+    // `submit` too: Enter in a field presses no button.
+    const sent = () => { tapped.current = Date.now(); };
+    window.addEventListener('click', press, true);
+    window.addEventListener('submit', sent, true);
+    return () => {
+      window.removeEventListener('click', press, true);
+      window.removeEventListener('submit', sent, true);
+    };
+  }, []);
+
   useEffect(() => {
     const h = (e) => {
       const r = e.detail;
-      if (shouldShowPaywall(r, dismissed.current, Date.now())) setRefusal(r);
+      if (shouldShowPaywall(r, dismissed.current, Date.now(), undefined, tapped.current)) setRefusal(r);
     };
     window.addEventListener('sm:paywall', h);
     return () => window.removeEventListener('sm:paywall', h);
