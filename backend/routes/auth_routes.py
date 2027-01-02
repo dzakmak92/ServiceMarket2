@@ -26,9 +26,9 @@ from auth import (JWT_ALGORITHM, clear_auth_cookies, get_current_user,
                   verify_password)
 from db import pg
 from repositories import customer_sites, ownership
-from routes.profile_routes import clean_vat_id, clean_website
+from routes.profile_routes import clean_iban, clean_vat_id, clean_website
 from services import email_verification, mailer, prospect_sales, staff_access, trades
-from services.epc_qr import is_valid_iban, normalize_iban
+from services.epc_qr import normalize_iban
 
 logger = logging.getLogger(__name__)
 
@@ -210,17 +210,7 @@ class OnboardingIn(BaseModel):
     @field_validator("bank_iban")
     @classmethod
     def _iban(cls, v: Optional[str]) -> Optional[str]:
-        """Optional, but never a wrong one: an IBAN that fails the check
-        draws a payment QR that scans to nothing (services/epc_qr)."""
-        clean = normalize_iban(v or "")
-        if not clean:
-            return None
-        if not is_valid_iban(clean):
-            raise PydanticCustomError(
-                "iban_format",
-                "Die IBAN ist nicht gültig. Bitte prüfen oder leer lassen. "
-                "(The IBAN is not valid.)")
-        return clean
+        return normalize_iban(clean_iban(v) or "") or None
 
 
 async def _record_consent(user_id: str, kind: str, data: dict, request: Request) -> None:

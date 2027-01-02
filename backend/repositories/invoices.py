@@ -376,8 +376,7 @@ async def _insert_lines(con, invoice_id: str, lines: list[dict],
         # An explicit rate wins only when it is not a zero-rated treatment;
         # letting a caller put 20% on a §13b line would produce an illegal
         # invoice.
-        if treatment in tax_rules.ZERO_RATED or "vat_rate" not in line:
-            line["vat_rate"] = tax_rules.vat_rate(treatment, ctx.supplier_country)
+        line["vat_rate"] = tax_rules.line_rate(treatment, line.get("vat_rate"), ctx.supplier_country)
 
         line["invoice_id"] = invoice_id
         cols = list(line)

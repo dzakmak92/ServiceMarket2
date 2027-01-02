@@ -29,6 +29,9 @@ from services import trades, widget_cache
 from routes._pro import require_pro_id
 from services import storage
 from services import invoice_readiness as readiness
+from services.epc_qr import is_valid_iban, normalize_iban
+from services.holidays import region_country
+from services.tax_rules import RATES
 from services.company_register import FIELDS as REGISTER_FIELDS
 
 router = APIRouter(prefix="/profile", tags=["profile"])
@@ -85,7 +88,30 @@ def clean_vat_id(v: Optional[str]) -> Optional[str]:
             "UID / USt-IdNr. muss mit dem Länderkürzel beginnen, z. B. "
             "ATU12345678 oder DE123456789. (A VAT ID starts with its "
             "country code.)")
+    # The two home countries have one fixed length each; "ATU123" was saved
+    # and printed on invoices.
+    full = {"AT": r"ATU\d{8}", "DE": r"DE\d{9}"}.get(clean[:2])
+    if full and not re.fullmatch(full, clean):
+        raise PydanticCustomError(
+            "vat_id_format",
+            "Eine österreichische UID ist ATU und 8 Ziffern, eine deutsche "
+            "USt-IdNr. ist DE und 9 Ziffern. (ATU + 8 digits or DE + 9 digits.)")
     return clean
+
+
+def clean_iban(v: Optional[str]) -> Optional[str]:
+    """Optional, but never a wrong one: an IBAN that fails the check draws a
+    payment QR that scans to nothing (services/epc_qr). Kept in the groups it
+    was typed in, as the PDF prints it. "" clears it. Shared with onboarding."""
+    if v is None:
+        return v
+    clean = normalize_iban(v)
+    if clean and not is_valid_iban(clean):
+        raise PydanticCustomError(
+            "iban_format",
+            "Die IBAN ist nicht gültig. Bitte prüfen oder leer lassen. "
+            "(The IBAN is not valid.)")
+    return " ".join(v.upper().split())
 
 
 def clean_website(v: Optional[str]) -> Optional[str]:
@@ -190,6 +216,22 @@ class ProfilePatch(BaseModel):
     @classmethod
     def _vat_id(cls, v: Optional[str]) -> Optional[str]:
         return clean_vat_id(v)
+
+    @field_validator("bank_iban")
+    @classmethod
+    def _iban(cls, v: Optional[str]) -> Optional[str]:
+        return clean_iban(v)
+
+    @field_validator("bank_bic")
+    @classmethod
+    def _bic(cls, v: Optional[str]) -> Optional[str]:
+        clean = re.sub(r"\s", "", v).upper() if v is not None else v
+        if clean and not re.fullmatch(r"[A-Z]{6}[0-9A-Z]{2}([0-9A-Z]{3})?", clean):
+            raise PydanticCustomError(
+                "bic_format",
+                "Der BIC hat 8 oder 11 Zeichen, z. B. BKAUATWWXXX. Bitte prüfen "
+                "oder leer lassen. (The BIC is not valid.)")
+        return clean
 
     @field_validator("tax_number")
     @classmethod
@@ -341,6 +383,17 @@ async def patch_pro_profile(body: ProfilePatch, user: dict = Depends(get_current
     confirm = "is_kleinunternehmer" in data or bool(body.tax_status_confirmed)
     if not data and not confirm:
         return await _payload(pro_id)
+    # The VAT of every new document is read from invoice_country, and no
+    # screen sets it: a business that corrected its address to Germany kept
+    # invoicing at 20 %. Other countries have no rates here, so the tax
+    # country stays and the settings screen says so.
+    if data.get("business_country") in RATES:
+        data.setdefault("invoice_country", data["business_country"])
+    before = None
+    if "invoice_country" in data:
+        before = await pg.fetchrow(
+            "select invoice_country, holiday_region from pro_profiles where id = $1", pro_id)
+    moved = bool(before) and before["invoice_country"] != data["invoice_country"]
     if "service_categories" in data:
         # The profile may not claim a trade the business is not enabled for
         # (migration 091). Before the first choice there is nothing to
@@ -352,9 +405,15 @@ async def patch_pro_profile(body: ProfilePatch, user: dict = Depends(get_current
     sets = "".join(f"{c} = ${i}, " for i, c in enumerate(cols, start=2))
     if confirm:
         sets += "tax_status_confirmed_at = now(), "
+    if moved and before["holiday_region"] \
+            and region_country(before["holiday_region"]) != data["invoice_country"]:
+        sets += "holiday_region = null, "
     await pg.execute(
         f"update pro_profiles set {sets}updated_at = now() where id = $1",
         pro_id, *data.values())
+    if moved:
+        from repositories import quotes
+        await quotes.retax_drafts(pro_id)
     # Name, city, country and hourly rate show in the website widget.
     widget_cache.invalidate_pro(pro_id)
     return await _payload(pro_id)
